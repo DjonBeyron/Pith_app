@@ -3,7 +3,7 @@
   "version": 1,
   "lesson": {
     "title": "Карта приложения · Первый вход",
-    "nodeCount": 83
+    "nodeCount": 103
   },
   "nodes": [
     {
@@ -45,7 +45,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "L2"
+          "then": "L2",
+          "color": "#5fb8ff"
         }
       ],
       "seq": 1
@@ -59,12 +60,12 @@
         -1410
       ],
       "data": {
-        "content": "ℹ️ КАК ЧИТАТЬ · ВИДЫ УЗЛОВ\n▢ ЭКРАН (синий) — что видит человек.\n▶ ДЕЙСТВИЕ (жёлтый) — что делает человек и как отвечает приложение.\n📊 СИГНАЛ (зелёный) — что записываем для ленты и профиля.\n⏹ КОНЕЦ (красный) — человек ушёл; что сохранили.",
+        "content": "ℹ️ КАК ЧИТАТЬ · ВИДЫ УЗЛОВ\n▢ ЭКРАН (синий) — что видит человек.\n▶ ДЕЙСТВИЕ (жёлтый) — что делает человек и как отвечает приложение.\n📊 СИГНАЛ (зелёный) — что записываем для ленты и профиля.\n⏹ КОНЕЦ (красный) — человек ушёл; что сохранили.\nЦвет линий связей (когда редактор их показывает): красная — уход, оранжевая — урок и «Память», фиолетовая — приглашение и игра, бирюзовая — сигналы для ленты, зелёная — лента, серая — пауза при уходе с вкладки, синяя — остальное.",
         "hardWrap": true,
         "highlights": [
           {
             "start": 0,
-            "end": 238,
+            "end": 468,
             "color": "#c6c6c6",
             "mode": "text",
             "opacity": 1
@@ -89,7 +90,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "L3"
+          "then": "L3",
+          "color": "#5fb8ff"
         }
       ],
       "seq": 2
@@ -133,7 +135,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "L4"
+          "then": "L4",
+          "color": "#5fb8ff"
         }
       ],
       "seq": 3
@@ -177,7 +180,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S0"
+          "then": "S0",
+          "color": "#5fb8ff"
         }
       ],
       "seq": 4
@@ -221,7 +225,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S1"
+          "then": "S1",
+          "color": "#5fb8ff"
         }
       ],
       "seq": 5
@@ -265,37 +270,50 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A1a"
+          "then": "A1a",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A1b"
+          "then": "A1b",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A1c"
+          "then": "A1c",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1650,
-          "then": "A1d"
+          "then": "A1d",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1700,
-          "then": "A1e"
+          "then": "A1e",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1750,
-          "then": "A1f"
+          "then": "A1f",
+          "color": "#ff9f5f"
         },
         {
           "if": "timer",
           "ms": 1800,
-          "then": "A1g"
+          "then": "A1g",
+          "color": "#ff6f6f"
+        },
+        {
+          "if": "timer",
+          "ms": 1850,
+          "then": "A1h",
+          "color": "#8aa4b8"
         }
       ],
       "seq": 6
@@ -339,7 +357,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 7
@@ -383,10 +402,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 77
+      "seq": 96
     },
     {
       "ref": "A1c",
@@ -427,10 +447,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 78
+      "seq": 97
     },
     {
       "ref": "A1d",
@@ -471,10 +492,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 79
+      "seq": 98
     },
     {
       "ref": "A1e",
@@ -515,10 +537,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 80
+      "seq": 99
     },
     {
       "ref": "A1f",
@@ -559,10 +582,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "U1"
+          "then": "U1",
+          "color": "#ff9f5f"
         }
       ],
-      "seq": 81
+      "seq": 100
     },
     {
       "ref": "A1g",
@@ -603,10 +627,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "X0"
+          "then": "X0",
+          "color": "#ff6f6f"
         }
       ],
-      "seq": 82
+      "seq": 101
     },
     {
       "ref": "X0",
@@ -644,7 +669,7 @@
         ]
       },
       "triggers": [],
-      "seq": 83
+      "seq": 102
     },
     {
       "ref": "S3",
@@ -685,42 +710,56 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A3a"
+          "then": "A3a",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A3b"
+          "then": "A3b",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A3c"
+          "then": "A3c",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1650,
-          "then": "A3d"
+          "then": "A3d",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1700,
-          "then": "A3e"
+          "then": "A3e",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1750,
-          "then": "A3f"
+          "then": "A3f",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1800,
-          "then": "A3g"
+          "then": "A3g",
+          "color": "#ff9f5f"
         },
         {
           "if": "timer",
           "ms": 1850,
-          "then": "A3h"
+          "then": "A3h",
+          "color": "#ff6f6f"
+        },
+        {
+          "if": "timer",
+          "ms": 1900,
+          "then": "A3i",
+          "color": "#8aa4b8"
         }
       ],
       "seq": 8
@@ -764,7 +803,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S4"
+          "then": "S4",
+          "color": "#c4a7e7"
         }
       ],
       "seq": 9
@@ -808,10 +848,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3q"
+          "then": "S3q",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 67
+      "seq": 79
     },
     {
       "ref": "A3c",
@@ -852,10 +893,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 68
+      "seq": 80
     },
     {
       "ref": "A3d",
@@ -896,10 +938,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 69
+      "seq": 81
     },
     {
       "ref": "A3e",
@@ -940,10 +983,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3r"
+          "then": "S3r",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 70
+      "seq": 82
     },
     {
       "ref": "A3f",
@@ -984,10 +1028,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 74
+      "seq": 86
     },
     {
       "ref": "A3g",
@@ -1028,10 +1073,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "U1"
+          "then": "U1",
+          "color": "#ff9f5f"
         }
       ],
-      "seq": 75
+      "seq": 87
     },
     {
       "ref": "A3h",
@@ -1072,10 +1118,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "X1"
+          "then": "X1",
+          "color": "#ff6f6f"
         }
       ],
-      "seq": 76
+      "seq": 88
     },
     {
       "ref": "S3q",
@@ -1116,22 +1163,26 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A3q1"
+          "then": "A3q1",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A3q2"
+          "then": "A3q2",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A3q3"
+          "then": "A3q3",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1650,
-          "then": "A3q4"
+          "then": "A3q4",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 25
@@ -1175,7 +1226,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 26
@@ -1219,7 +1271,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 27
@@ -1263,7 +1316,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 28
@@ -1307,7 +1361,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 29
@@ -1351,15 +1406,17 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A3r1"
+          "then": "A3r1",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A3r2"
+          "then": "A3r2",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 71
+      "seq": 83
     },
     {
       "ref": "A3r1",
@@ -1400,10 +1457,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 72
+      "seq": 84
     },
     {
       "ref": "A3r2",
@@ -1444,10 +1502,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 73
+      "seq": 85
     },
     {
       "ref": "X1",
@@ -1485,7 +1544,7 @@
         ]
       },
       "triggers": [],
-      "seq": 65
+      "seq": 54
     },
     {
       "ref": "S4",
@@ -1526,27 +1585,32 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A4a"
+          "then": "A4a",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A4b"
+          "then": "A4b",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A4c"
+          "then": "A4c",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1650,
-          "then": "A4d"
+          "then": "A4d",
+          "color": "#ff6f6f"
         },
         {
           "if": "timer",
           "ms": 1700,
-          "then": "A4e"
+          "then": "A4e",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 10
@@ -1590,7 +1654,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G0"
+          "then": "G0",
+          "color": "#c4a7e7"
         }
       ],
       "seq": 11
@@ -1634,10 +1699,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 62
+      "seq": 75
     },
     {
       "ref": "A4c",
@@ -1678,10 +1744,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 63
+      "seq": 76
     },
     {
       "ref": "A4d",
@@ -1722,10 +1789,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "X1"
+          "then": "X1",
+          "color": "#ff6f6f"
         }
       ],
-      "seq": 64
+      "seq": 77
     },
     {
       "ref": "A4e",
@@ -1766,10 +1834,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
-      "seq": 66
+      "seq": 78
     },
     {
       "ref": "G0",
@@ -1810,12 +1879,14 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A5a"
+          "then": "A5a",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A5b"
+          "then": "A5b",
+          "color": "#c4a7e7"
         }
       ],
       "seq": 12
@@ -1859,7 +1930,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G1"
+          "then": "G1",
+          "color": "#c4a7e7"
         }
       ],
       "seq": 13
@@ -1903,10 +1975,17 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G1"
+          "then": "G1",
+          "color": "#c4a7e7"
+        },
+        {
+          "if": "timer",
+          "ms": 1550,
+          "then": "A5k",
+          "color": "#5fb8ff"
         }
       ],
-      "seq": 61
+      "seq": 73
     },
     {
       "ref": "G1",
@@ -1947,32 +2026,56 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A5c"
+          "then": "A5c",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A5d"
+          "then": "A5d",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A5e"
+          "then": "A5e",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1650,
-          "then": "A5f"
+          "then": "A5f",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1700,
-          "then": "A5g"
+          "then": "A5g",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1750,
-          "then": "A5h"
+          "then": "A5h",
+          "color": "#ff6f6f"
+        },
+        {
+          "if": "timer",
+          "ms": 1800,
+          "then": "GT",
+          "color": "#5fb8ff"
+        },
+        {
+          "if": "timer",
+          "ms": 1850,
+          "then": "GR",
+          "color": "#5fb8ff"
+        },
+        {
+          "if": "timer",
+          "ms": 1900,
+          "then": "A5i",
+          "color": "#8aa4b8"
         }
       ],
       "seq": 14
@@ -2016,7 +2119,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G2"
+          "then": "G2",
+          "color": "#c4a7e7"
         }
       ],
       "seq": 15
@@ -2060,10 +2164,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G2"
+          "then": "G2",
+          "color": "#c4a7e7"
         }
       ],
-      "seq": 56
+      "seq": 66
     },
     {
       "ref": "A5e",
@@ -2104,10 +2209,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G2"
+          "then": "G2",
+          "color": "#c4a7e7"
         }
       ],
-      "seq": 57
+      "seq": 67
     },
     {
       "ref": "A5f",
@@ -2148,10 +2254,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G2"
+          "then": "G2",
+          "color": "#c4a7e7"
         }
       ],
-      "seq": 58
+      "seq": 68
     },
     {
       "ref": "A5g",
@@ -2192,10 +2299,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G2"
+          "then": "G2",
+          "color": "#c4a7e7"
         }
       ],
-      "seq": 59
+      "seq": 69
     },
     {
       "ref": "A5h",
@@ -2236,10 +2344,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "X5"
+          "then": "X5",
+          "color": "#ff6f6f"
         }
       ],
-      "seq": 60
+      "seq": 70
     },
     {
       "ref": "G2",
@@ -2280,12 +2389,20 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A6a"
+          "then": "A6a",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A6b"
+          "then": "A6b",
+          "color": "#ff6f6f"
+        },
+        {
+          "if": "timer",
+          "ms": 1600,
+          "then": "A5i",
+          "color": "#8aa4b8"
         }
       ],
       "seq": 16
@@ -2329,7 +2446,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G3"
+          "then": "G3",
+          "color": "#c4a7e7"
         }
       ],
       "seq": 17
@@ -2373,10 +2491,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "X5"
+          "then": "X5",
+          "color": "#ff6f6f"
         }
       ],
-      "seq": 55
+      "seq": 59
     },
     {
       "ref": "G3",
@@ -2417,17 +2536,20 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A7a"
+          "then": "A7a",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A7b"
+          "then": "A7b",
+          "color": "#c4a7e7"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A7c"
+          "then": "A7c",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 18
@@ -2471,7 +2593,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G4"
+          "then": "G4",
+          "color": "#c4a7e7"
         }
       ],
       "seq": 19
@@ -2515,10 +2638,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "G4"
+          "then": "G4",
+          "color": "#c4a7e7"
         }
       ],
-      "seq": 52
+      "seq": 56
     },
     {
       "ref": "A7c",
@@ -2559,10 +2683,11 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "X5"
+          "then": "X5",
+          "color": "#ff6f6f"
         }
       ],
-      "seq": 53
+      "seq": 57
     },
     {
       "ref": "G4",
@@ -2603,27 +2728,50 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "SG1"
+          "then": "SG1",
+          "color": "#6bd4a0"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "SG2"
+          "then": "SG2",
+          "color": "#6bd4a0"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "SG3"
+          "then": "SG3",
+          "color": "#6bd4a0"
         },
         {
           "if": "timer",
           "ms": 1650,
-          "then": "SG4"
+          "then": "SG4",
+          "color": "#6bd4a0"
         },
         {
           "if": "timer",
           "ms": 1700,
-          "then": "SG5"
+          "then": "SG5",
+          "color": "#6bd4a0"
+        },
+        {
+          "if": "timer",
+          "ms": 1750,
+          "then": "A7d",
+          "color": "#6bd4a0"
+        },
+        {
+          "if": "timer",
+          "ms": 1800,
+          "then": "A7e",
+          "color": "#ff6f6f"
+        },
+        {
+          "if": "timer",
+          "ms": 1850,
+          "then": "SGdone",
+          "color": "#6bd4a0"
         }
       ],
       "seq": 20
@@ -2664,7 +2812,7 @@
         ]
       },
       "triggers": [],
-      "seq": 54
+      "seq": 58
     },
     {
       "ref": "SG1",
@@ -2705,7 +2853,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S5"
+          "then": "S5",
+          "color": "#6bd4a0"
         }
       ],
       "seq": 21
@@ -2749,7 +2898,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S5"
+          "then": "S5",
+          "color": "#6bd4a0"
         }
       ],
       "seq": 48
@@ -2793,7 +2943,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S5"
+          "then": "S5",
+          "color": "#6bd4a0"
         }
       ],
       "seq": 49
@@ -2837,7 +2988,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S5"
+          "then": "S5",
+          "color": "#6bd4a0"
         }
       ],
       "seq": 50
@@ -2881,7 +3033,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S5"
+          "then": "S5",
+          "color": "#6bd4a0"
         }
       ],
       "seq": 51
@@ -2925,17 +3078,20 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A8a"
+          "then": "A8a",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A8b"
+          "then": "A8b",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A8c"
+          "then": "A8c",
+          "color": "#ff9f5f"
         }
       ],
       "seq": 22
@@ -2979,7 +3135,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 23
@@ -3023,7 +3180,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3q"
+          "then": "S3q",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 24
@@ -3067,7 +3225,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "U1"
+          "then": "U1",
+          "color": "#ff9f5f"
         }
       ],
       "seq": 30
@@ -3078,7 +3237,7 @@
       "size": "max",
       "pos": [
         4160,
-        2820
+        3760
       ],
       "data": {
         "content": "▢ ЭКРАН · СХЕМА МОДУЛЯ [решено]\nСтарт → слова → Финал. Пит один раз поверх: «Это путь фразы. Начни со Старта».",
@@ -3111,17 +3270,20 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A9a"
+          "then": "A9a",
+          "color": "#ff9f5f"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A9b"
+          "then": "A9b",
+          "color": "#b6fe3b"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A9c"
+          "then": "A9c",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 31
@@ -3132,7 +3294,7 @@
       "size": "max",
       "pos": [
         4680,
-        2350
+        3290
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · ПРОХОДИТ СТАРТ\nЗадания диагностики: по ним строятся полоски приоритета слов. Про уровень не спрашиваем.\n📊 Итоги Старта → общий профиль человека.",
@@ -3165,7 +3327,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "U2"
+          "then": "U2",
+          "color": "#ff9f5f"
         }
       ],
       "seq": 32
@@ -3176,7 +3339,7 @@
       "size": "max",
       "pos": [
         4680,
-        2820
+        3760
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · ВЕРНУЛСЯ В ЛЕНТУ\nЛента продолжается с того же места.",
@@ -3209,7 +3372,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 45
@@ -3220,7 +3384,7 @@
       "size": "max",
       "pos": [
         4680,
-        3290
+        4230
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · ЗАКРЫЛ НА СХЕМЕ\nПри возврате карточка «Продолжим с первого слова?».",
@@ -3253,7 +3417,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "X2"
+          "then": "X2",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 46
@@ -3264,7 +3429,7 @@
       "size": "max",
       "pos": [
         5200,
-        3290
+        4230
       ],
       "data": {
         "content": "⏹ КОНЕЦ · УШЁЛ СО СХЕМЫ\nСлов в памяти нет. Что сохранили: модуль открыт, Старт не пройден.",
@@ -3302,7 +3467,7 @@
       "size": "max",
       "pos": [
         5200,
-        2350
+        3290
       ],
       "data": {
         "content": "▢ ЭКРАН · ПЕРВЫЙ УРОК-СЛОВО [решено]\nУрок слова между Стартом и Финалом. В конце — экран с результатом.",
@@ -3335,12 +3500,14 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A10a"
+          "then": "A10a",
+          "color": "#ff9f5f"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A10b"
+          "then": "A10b",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 33
@@ -3351,7 +3518,7 @@
       "size": "max",
       "pos": [
         5720,
-        1880
+        2820
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · ПРОШЁЛ УРОК\nСлово улетает в панель, в «Память» попадает первое слово.",
@@ -3384,7 +3551,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "E1"
+          "then": "E1",
+          "color": "#ff9f5f"
         }
       ],
       "seq": 34
@@ -3395,7 +3563,7 @@
       "size": "max",
       "pos": [
         5720,
-        2350
+        3290
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · БРОСИЛ В СЕРЕДИНЕ\nПри возврате — «Продолжить урок» с историей чата.",
@@ -3428,7 +3596,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "X3"
+          "then": "X3",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 43
@@ -3439,7 +3608,7 @@
       "size": "max",
       "pos": [
         6240,
-        2350
+        3290
       ],
       "data": {
         "content": "⏹ КОНЕЦ · БРОСИЛ УРОК\nЧто сохранили: прогресс урока. Слов в памяти нет.",
@@ -3477,7 +3646,7 @@
       "size": "max",
       "pos": [
         6240,
-        1880
+        2820
       ],
       "data": {
         "content": "▢ ЭКРАН · ПЕРВОЕ СЛОВО В ПАМЯТИ [решено]\nИконка «Память» появилась и мерцает до первого открытия (вкладка была скрыта).",
@@ -3510,12 +3679,14 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A11a"
+          "then": "A11a",
+          "color": "#ff9f5f"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A11b"
+          "then": "A11b",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 35
@@ -3526,7 +3697,7 @@
       "size": "max",
       "pos": [
         6760,
-        1880
+        2820
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · ОТКРЫЛ «ПАМЯТЬ» [открыто]\nПит рассказывает, как работает память (15–20 с, субтитры всегда, текст — владелец).",
@@ -3559,7 +3730,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "E2"
+          "then": "E2",
+          "color": "#ff9f5f"
         }
       ],
       "seq": 36
@@ -3570,7 +3742,7 @@
       "size": "max",
       "pos": [
         6760,
-        2350
+        3290
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · НЕ ОТКРЫЛ\nИконка мерцает; Пит не торопит. Напомним на втором визите.",
@@ -3603,7 +3775,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "S3"
+          "then": "S3",
+          "color": "#b6fe3b"
         }
       ],
       "seq": 42
@@ -3614,7 +3787,7 @@
       "size": "max",
       "pos": [
         7280,
-        1880
+        2820
       ],
       "data": {
         "content": "▢ ЭКРАН · «КОГДА УДОБНО УЧИТЬСЯ?» [решено]\nПресеты 9:00 / 14:00 / 20:00, своё время, «Не напоминать». Часовой пояс с устройства, не по IP.",
@@ -3647,17 +3820,20 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "A12a"
+          "then": "A12a",
+          "color": "#ff6f6f"
         },
         {
           "if": "timer",
           "ms": 1550,
-          "then": "A12b"
+          "then": "A12b",
+          "color": "#ff6f6f"
         },
         {
           "if": "timer",
           "ms": 1600,
-          "then": "A12c"
+          "then": "A12c",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 37
@@ -3668,7 +3844,7 @@
       "size": "max",
       "pos": [
         7800,
-        1410
+        2350
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · ВЫБРАЛ ВРЕМЯ\nПит: «Я напомню, когда пора вспомнить». На iPhone уведомления только у приложения на экране «Домой», разрешение просим по тапу.\n📊 remind_at, tz.",
@@ -3701,7 +3877,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "XE"
+          "then": "XE",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 38
@@ -3712,7 +3889,7 @@
       "size": "max",
       "pos": [
         7800,
-        1880
+        2820
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · НЕ НАПОМИНАТЬ\nНапоминаний нет. Предложим снова не раньше чем через неделю.",
@@ -3745,7 +3922,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "XE"
+          "then": "XE",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 40
@@ -3756,7 +3934,7 @@
       "size": "max",
       "pos": [
         7800,
-        2350
+        3290
       ],
       "data": {
         "content": "▶ ДЕЙСТВИЕ · ЗАКРЫЛ ШТОРКУ\nВопрос закрыт без последствий.",
@@ -3789,7 +3967,8 @@
         {
           "if": "timer",
           "ms": 1500,
-          "then": "XE"
+          "then": "XE",
+          "color": "#ff6f6f"
         }
       ],
       "seq": 41
@@ -3800,7 +3979,7 @@
       "size": "max",
       "pos": [
         8320,
-        1880
+        2820
       ],
       "data": {
         "content": "⏹ КОНЕЦ · КОНЕЦ ПЕРВОЙ СЕССИИ\nЧто запомнили: уровень (ear/vocab), темы, слова в памяти, время напоминания, ответы Пита, группа. Что предложим при возврате: карточка «Слово ждёт» — см. карту «Возврат».",
@@ -3831,6 +4010,913 @@
       },
       "triggers": [],
       "seq": 39
+    },
+    {
+      "ref": "A1h",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        1040,
+        2820
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · СВЕРНУЛ ПРИЛОЖЕНИЕ ИЛИ УШЁЛ С ВКЛАДКИ\nВидео на паузе, таймеры стоят. Подробности — ветка «Пауза сессии ленты».",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 123,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 50,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 50,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "S3p",
+          "color": "#8aa4b8"
+        }
+      ],
+      "seq": 103
+    },
+    {
+      "ref": "A3i",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        2600,
+        2820
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · УШЁЛ С ВКЛАДКИ ЛЕНТЫ\nДругая вкладка, свернул приложение, блокировка экрана, звонок, шторка. Видео на паузе, таймеры экрана стоят.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 142,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 33,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 33,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "S3p",
+          "color": "#8aa4b8"
+        }
+      ],
+      "seq": 89
+    },
+    {
+      "ref": "S3p",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        3120,
+        3290
+      ],
+      "data": {
+        "content": "▢ ЭКРАН · ПАУЗА СЕССИИ ЛЕНТЫ [предложено]\nСессия заморожена: счётчики быстрых пролистов и досмотров, таймеры простоя (20 и 60 с), чипа «Послушаем?» (8 с) и бюджета вопросов Пита (20 с) не идут и не сбрасываются. Пишем только метки ухода и возврата и сколько прошло.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 265,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 41,
+            "color": "#5fb8ff",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 41,
+            "color": "#5fb8ff",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "A3p1",
+          "color": "#b6fe3b"
+        },
+        {
+          "if": "timer",
+          "ms": 1550,
+          "then": "A3p2",
+          "color": "#b6fe3b"
+        },
+        {
+          "if": "timer",
+          "ms": 1600,
+          "then": "A3p3",
+          "color": "#b6fe3b"
+        },
+        {
+          "if": "timer",
+          "ms": 1650,
+          "then": "A3p4",
+          "color": "#ff6f6f"
+        },
+        {
+          "if": "timer",
+          "ms": 1700,
+          "then": "SGp",
+          "color": "#6bd4a0"
+        }
+      ],
+      "seq": 90
+    },
+    {
+      "ref": "A3p1",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        3640,
+        2820
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · ВЕРНУЛСЯ БЫСТРО (ДО 5 МИНУТ) [предложено]\nТот же слайд, видео с места паузы, таймеры идут с остановленного места.\nНе считается ни пролистом, ни простоем, ни отказом от видео.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 187,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 54,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 54,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "S3",
+          "color": "#b6fe3b"
+        }
+      ],
+      "seq": 91
+    },
+    {
+      "ref": "A3p2",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        3640,
+        3290
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · ВЕРНУЛСЯ ЧЕРЕЗ 5–30 МИНУТ [предложено]\nТот же слайд, видео с начала слайда.\nСчётчики «подряд» (быстрые пролисты, досмотры) обнуляются, старая серия не склеивается с новой. Бюджет вопросов Пита и пауза после закрытий сохраняются.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 241,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 51,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 51,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "S3",
+          "color": "#b6fe3b"
+        }
+      ],
+      "seq": 92
+    },
+    {
+      "ref": "A3p3",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        3640,
+        3760
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · ВЕРНУЛСЯ ПОЗЖЕ (БОЛЬШЕ 30 МИНУТ ИЛИ ДРУГОЙ ДЕНЬ) [предложено]\nНовая сессия: счётчики и бюджет вопросов с нуля; уровень, память и лайки сохранены.\nПриглашение в игру — по правилу «Позже». Лента строится по сохранённому уровню.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 238,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 74,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 74,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "S3",
+          "color": "#b6fe3b"
+        }
+      ],
+      "seq": 93
+    },
+    {
+      "ref": "A3p4",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        3640,
+        4230
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · НЕ ВЕРНУЛСЯ\nНедосмотренный слайд не считается ни досмотром, ни пролистом. Всё до ухода сохранено.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 110,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 24,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 24,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "X1",
+          "color": "#ff6f6f"
+        }
+      ],
+      "seq": 94
+    },
+    {
+      "ref": "SGp",
+      "type": "pin_message",
+      "size": "max",
+      "pos": [
+        3120,
+        3760
+      ],
+      "data": {
+        "content": "📊 СИГНАЛ · АНАЛИЗ ПРИ УХОДЕ И ВОЗВРАТЕ [предложено]\nВремя вне вкладки не входит ни в досмотр, ни во время ответа, ни в простой. Слайд, недосмотренный из-за ухода, не даёт сигнала «не интересно».\nМетки ухода и возврата идут в журнал отдельно, в ранжирование и в оценку уровня не попадают.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 288,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 52,
+            "color": "#6bd4a0",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 52,
+            "color": "#6bd4a0",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [],
+      "seq": 95
+    },
+    {
+      "ref": "A5k",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        5720,
+        -940
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · МИКРОФОН НЕ РАЗРЕШЁН ИЛИ МОДЕЛИ НЕТ\nИгра переходит на тап, Пит объясняет одной строкой. «Голосом» повторно не предлагаем.\n📊 type_affinity: голос не удался.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 169,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 48,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 48,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "G1",
+          "color": "#c4a7e7"
+        }
+      ],
+      "seq": 74
+    },
+    {
+      "ref": "GT",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        6240,
+        -470
+      ],
+      "data": {
+        "content": "▢ ЭКРАН · ЛЕСЕНКА СЛОВ (ОДИНАКОВА У ВСЕХ) [предложено]\nСтупень 1 · A1: water (еда), home (дом), friend (люди), work (работа).\nСтупень 2 · A2: ticket (поездки), kitchen (дом), borrow (быт), angry (чувства).\nСтупень 3 · B1: deadline (работа), luggage (поездки), reliable (люди), ashamed (чувства).\nСтупень 4 · B2: overwhelmed, bargain, reluctant, gather.\nПримеры, список слов утверждаем по частотным данным. В проходах A и B слова разные.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 436,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 54,
+            "color": "#5fb8ff",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 54,
+            "color": "#5fb8ff",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [],
+      "seq": 71
+    },
+    {
+      "ref": "GR",
+      "type": "pin_message",
+      "size": "max",
+      "pos": [
+        6240,
+        0
+      ],
+      "data": {
+        "content": "📊 СИГНАЛ · КАК СЧИТАЕМ СТУПЕНЬ [предложено]\nСтупень пройдена, если верно хотя бы 1 из 2 слов. Потолок = последняя пройденная ступень.\n«Не знаю» ≠ ошибка: ступень не пройдена, но человек честен — это повышает доверие к оценке.\nТри промаха подряд — стоп прохода. Время ответа: быстро / медленно (шкала по слову).",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 311,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 44,
+            "color": "#6bd4a0",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 44,
+            "color": "#6bd4a0",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [],
+      "seq": 72
+    },
+    {
+      "ref": "A5i",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        6760,
+        470
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · СВЕРНУЛ ИЛИ УШЁЛ С ВКЛАДКИ ПОСРЕДИ ИГРЫ\nИгра на паузе: пилюли замёрзли, микрофон выключен, время ответа текущего слова не считается.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 145,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 52,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 52,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "GP",
+          "color": "#8aa4b8"
+        }
+      ],
+      "seq": 60
+    },
+    {
+      "ref": "GP",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        7280,
+        940
+      ],
+      "data": {
+        "content": "▢ ЭКРАН · ПАУЗА ИГРЫ [предложено]\nСлова и ответы до паузы сохранены. Текущее слово не становится ни промахом, ни пропуском.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 123,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 33,
+            "color": "#5fb8ff",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 33,
+            "color": "#5fb8ff",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "AGp1",
+          "color": "#c4a7e7"
+        },
+        {
+          "if": "timer",
+          "ms": 1550,
+          "then": "AGp2",
+          "color": "#c4a7e7"
+        },
+        {
+          "if": "timer",
+          "ms": 1600,
+          "then": "AGp3",
+          "color": "#ff6f6f"
+        },
+        {
+          "if": "timer",
+          "ms": 1650,
+          "then": "SGq",
+          "color": "#6bd4a0"
+        }
+      ],
+      "seq": 61
+    },
+    {
+      "ref": "AGp1",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        7800,
+        470
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · ВЕРНУЛСЯ БЫСТРО (ДО 5 МИНУТ) [предложено]\nПит: «Продолжаем». Игра с того же слова того же прохода, счётчик промахов подряд сохранён.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 145,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 54,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 54,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "G1",
+          "color": "#c4a7e7"
+        }
+      ],
+      "seq": 62
+    },
+    {
+      "ref": "AGp2",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        7800,
+        940
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · ВЕРНУЛСЯ ПОЗЖЕ (БОЛЬШЕ 30 МИНУТ) [открыто]\nПит предлагает «Продолжить» или «Начать заново».",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 104,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 55,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 55,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "G0",
+          "color": "#c4a7e7"
+        }
+      ],
+      "seq": 63
+    },
+    {
+      "ref": "AGp3",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        7800,
+        1410
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · НЕ ВЕРНУЛСЯ\nСохраняем пройденные ступени и отметку «игра не закончена».",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 84,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 24,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 24,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "X5",
+          "color": "#ff6f6f"
+        }
+      ],
+      "seq": 64
+    },
+    {
+      "ref": "SGq",
+      "type": "pin_message",
+      "size": "max",
+      "pos": [
+        7280,
+        1410
+      ],
+      "data": {
+        "content": "📊 СИГНАЛ · АНАЛИЗ ПРИ ПАУЗЕ ИГРЫ [предложено]\nДанные пишутся после каждого слова. Незавершённая игра помечена «частичная» и двигает уровень слабее, чем полная. Пауза не считается ответом.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 188,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 46,
+            "color": "#6bd4a0",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 46,
+            "color": "#6bd4a0",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [],
+      "seq": 65
+    },
+    {
+      "ref": "A7d",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        9880,
+        0
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · НАЖАЛ «В ЛЕНТУ»\nЛента перестраивается по полученным данным; следующие слайды по целевой ступени.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 109,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 28,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 28,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "S5",
+          "color": "#6bd4a0"
+        }
+      ],
+      "seq": 52
+    },
+    {
+      "ref": "A7e",
+      "type": "text",
+      "size": "max",
+      "pos": [
+        9880,
+        470
+      ],
+      "data": {
+        "content": "▶ ДЕЙСТВИЕ · ЗАКРЫЛ ПРИЛОЖЕНИЕ НА ФИНАЛЕ\nДанные игры уже сохранены полностью. При возврате — лента по новому уровню.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 116,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 40,
+            "color": "#ffd75f",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 40,
+            "color": "#ffd75f",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [
+        {
+          "if": "timer",
+          "ms": 1500,
+          "then": "X1",
+          "color": "#ff6f6f"
+        }
+      ],
+      "seq": 53
+    },
+    {
+      "ref": "SGdone",
+      "type": "pin_message",
+      "size": "max",
+      "pos": [
+        9880,
+        940
+      ],
+      "data": {
+        "content": "📊 СИГНАЛ · ЗНАКОМСТВО ПРОЙДЕНО [открыто]\nФлаг intro_done в профиле: приглашение больше не показываем. Перепроверка уровня через месяц.",
+        "hardWrap": true,
+        "highlights": [
+          {
+            "start": 0,
+            "end": 135,
+            "color": "#c6c6c6",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 41,
+            "color": "#6bd4a0",
+            "mode": "text",
+            "opacity": 1
+          },
+          {
+            "start": 0,
+            "end": 41,
+            "color": "#6bd4a0",
+            "mode": "bold",
+            "opacity": 1
+          }
+        ]
+      },
+      "triggers": [],
+      "seq": 55
     }
   ],
   "zones": [
@@ -3848,7 +4934,7 @@
       "x": -70,
       "y": -600,
       "width": 2008,
-      "height": 3400,
+      "height": 3870,
       "label": "1 · Запуск и первый слайд",
       "color": "#5fb8ff"
     },
@@ -3857,7 +4943,7 @@
       "x": 2010,
       "y": -1070,
       "width": 2008,
-      "height": 3870,
+      "height": 5750,
       "label": "2 · Лента: что делает человек и как отвечаем",
       "color": "#b6fe3b"
     },
@@ -3875,7 +4961,7 @@
       "x": 5130,
       "y": -2480,
       "width": 4608,
-      "height": 2930,
+      "height": 4340,
       "label": "4 · Мини-игра «Знакомство»",
       "color": "#ff9f5f"
     },
@@ -3884,14 +4970,14 @@
       "x": 9810,
       "y": -2480,
       "width": 1488,
-      "height": 2460,
+      "height": 3870,
       "label": "5 · Что получает лента",
       "color": "#6bd4a0"
     },
     {
       "id": "z-6 · Пе",
       "x": 4090,
-      "y": 1280,
+      "y": 2220,
       "width": 4608,
       "height": 2460,
       "label": "6 · Первый урок-слово и «Память»",
