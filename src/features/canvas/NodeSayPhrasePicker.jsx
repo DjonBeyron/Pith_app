@@ -161,6 +161,7 @@ export default function NodeSayPhrasePicker({
       <NodeCorrectWrongTriggers
         correctThen={doneThen} wrongThen={wrongThen}
         correctKey="say_done" wrongKey="say_wrong"
+        triggers={triggers} onTriggersChange={onTriggersChange}
         onSetTrigger={setTrigger} otherNodes={others} rowRefs={rowRefs}
       />
     </div>

@@ -3,6 +3,7 @@ import TableEditorModal from './table-editor/TableEditorModal.jsx'
 import NodeTableTts from './NodeTableTts.jsx'
 import NodeTableAnswerCheck from './NodeTableAnswerCheck.jsx'
 import { getVariantList, syncTriggers, triggersNeedSync, migrateDistractors } from './nodeVariants.js'
+import { keepColor } from '../../shared/lib/triggerColor.js'
 import NodeSignalsPicker from './NodeSignalsPicker.jsx'
 import { tableSlots } from '../../shared/lib/signalSlots.js'
 import NodeDistractorList from './NodeDistractorList.jsx'
@@ -140,8 +141,8 @@ export default function NodeTablePicker({
     }
     existing[ifVal] = { ...existing[ifVal], then: then || null }
     onTriggersChange?.([
-      { id: existing.table_correct?.id ?? crypto.randomUUID(), if: 'table_correct', then: existing.table_correct?.then ?? null },
-      { id: existing.table_wrong?.id   ?? crypto.randomUUID(), if: 'table_wrong',   then: existing.table_wrong?.then   ?? null },
+      { id: existing.table_correct?.id ?? crypto.randomUUID(), if: 'table_correct', then: existing.table_correct?.then ?? null, ...keepColor(existing.table_correct) },
+      { id: existing.table_wrong?.id   ?? crypto.randomUUID(), if: 'table_wrong',   then: existing.table_wrong?.then   ?? null, ...keepColor(existing.table_wrong) },
     ])
   }
 
@@ -353,7 +354,8 @@ export default function NodeTablePicker({
         <NodeCorrectWrongTriggers
           correctThen={correctThen} wrongThen={wrongThen}
           correctKey="table_correct" wrongKey="table_wrong"
-          onSetTrigger={setTrigger} otherNodes={otherNodes} rowRefs={rowRefs}
+          triggers={triggers} onTriggersChange={onTriggersChange}
+        onSetTrigger={setTrigger} otherNodes={otherNodes} rowRefs={rowRefs}
         />
       )}
 

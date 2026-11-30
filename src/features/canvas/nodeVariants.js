@@ -1,3 +1,4 @@
+import { keepColor } from '../../shared/lib/triggerColor.js'
 // Особые триггеры по вариантам ответа: у нод с проверкой ответа (word_choice,
 // phrase_assembly, photo_choice, table) помимо общих Верно/Неверно у КАЖДОГО
 // отдельного варианта (слово, фото, слово-ловушка) можно задать свой особый
@@ -51,7 +52,7 @@ export function syncTriggers(baseIfPair, variantList, triggers) {
   const byIf = new Map((triggers ?? []).map(t => [t.if, t]))
   const build = ifVal => {
     const existing = byIf.get(ifVal)
-    return { id: existing?.id ?? crypto.randomUUID(), if: ifVal, then: existing?.then ?? null }
+    return { id: existing?.id ?? crypto.randomUUID(), if: ifVal, then: existing?.then ?? null, ...keepColor(existing) }
   }
   return canonicalIfs(baseIfPair, variantList).map(build)
 }

@@ -1,3 +1,4 @@
+import { keepColor } from '../../../shared/lib/triggerColor.js'
 import { FORMAT, SCHEMA_VERSION, NODE_DOCS, buildLegend } from './lessonSchema.js'
 import { getVariantList } from '../nodeVariants.js'
 import { wordCardToJson } from '../../wordCard/wordCardIo.js'
@@ -76,6 +77,7 @@ function exportTriggers(node, refOf) {
       ...(t.ms != null ? { ms: t.ms } : {}),
       ...(t.offsetOn ? { offsetMs: t.offsetMs ?? 0 } : {}),
       then: t.then ? refOf.get(t.then) ?? null : null,
+      ...keepColor(t),
     }
   })
 }

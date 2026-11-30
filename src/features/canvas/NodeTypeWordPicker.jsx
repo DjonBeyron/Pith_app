@@ -1,3 +1,4 @@
+import { keepColor } from '../../shared/lib/triggerColor.js'
 import { useRef, useEffect } from 'react'
 import NodeCorrectWrongTriggers from './NodeCorrectWrongTriggers.jsx'
 import NodeSignalsPicker from './NodeSignalsPicker.jsx'
@@ -52,8 +53,8 @@ export default function NodeTypeWordPicker({
     }
     existing[ifVal] = { ...existing[ifVal], then: then || null }
     onTriggersChange([
-      { id: existing.type_correct?.id ?? crypto.randomUUID(), if: 'type_correct', then: existing.type_correct?.then ?? null },
-      { id: existing.type_wrong?.id   ?? crypto.randomUUID(), if: 'type_wrong',   then: existing.type_wrong?.then   ?? null },
+      { id: existing.type_correct?.id ?? crypto.randomUUID(), if: 'type_correct', then: existing.type_correct?.then ?? null, ...keepColor(existing.type_correct) },
+      { id: existing.type_wrong?.id   ?? crypto.randomUUID(), if: 'type_wrong',   then: existing.type_wrong?.then   ?? null, ...keepColor(existing.type_wrong) },
     ])
   }
 
@@ -126,6 +127,7 @@ export default function NodeTypeWordPicker({
       <NodeCorrectWrongTriggers
         correctThen={correctThen} wrongThen={wrongThen}
         correctKey="type_correct" wrongKey="type_wrong"
+        triggers={triggers} onTriggersChange={onTriggersChange}
         onSetTrigger={setTrigger} otherNodes={allNodes.filter(n => n.id !== nodeId)} rowRefs={rowRefs}
       />
     </div>

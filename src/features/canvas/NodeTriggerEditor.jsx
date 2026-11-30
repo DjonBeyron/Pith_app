@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { DEFAULT_PLAYED_OFFSET_MS } from '../player/usePlayedOffset.js'
 import NodeSelect from './NodeSelect.jsx'
+import LinkColorPalette, { LinkColorDot } from './LinkColorPicker.jsx'
+import { validColor, setTriggerColor, setAllTriggerColors } from '../../shared/lib/triggerColor.js'
+import { linkColor } from './canvasLineStyle.js'
 
 const IF_OPTIONS = [
   { value: 'played',           label: 'Воспроизведено до конца' },
@@ -17,6 +20,17 @@ export default function NodeTriggerEditor({ triggers, nodeId, nodes, onChange, o
   const thenRefs = useRef([])
   // Строки, где раскрыто поле офсета (по треугольнику) — только вид, не данные
   const [openOffsets, setOpenOffsets] = useState(() => new Set())
+  // Строки с раскрытой палитрой цвета линии
+  const [openColors, setOpenColors] = useState(() => new Set())
+
+  function toggleColor(i) {
+    setOpenColors(prev => {
+      const next = new Set(prev)
+      if (next.has(i)) next.delete(i)
+      else next.add(i)
+      return next
+    })
+  }
 
   function toggleOffset(i) {
     setOpenOffsets(prev => {
@@ -131,8 +145,19 @@ export default function NodeTriggerEditor({ triggers, nodeId, nodes, onChange, o
               getLabel={n => `Нода #${n.seq}${n.id === nodeId ? ' (эта нода)' : ''}`}
               getDisabled={n => n.id === nodeId}
             />
+            <LinkColorDot
+              color={validColor(t.color) ?? linkColor(t.if)} manual={!!validColor(t.color)}
+              open={openColors.has(i)} onToggle={() => toggleColor(i)}
+            />
             <button className="nodeTriggerDel" onClick={e => remove(e, i)}>×</button>
           </div>
+          {openColors.has(i) && (
+            <LinkColorPalette
+              value={validColor(t.color)}
+              onPick={c => onChange(setTriggerColor(triggers, i, c))}
+              onApplyAll={triggers.length > 1 ? c => onChange(setAllTriggerColors(triggers, c)) : null}
+            />
+          )}
         </div>
       ))}
       <button className="nodeTriggerAdd" onClick={add}>+ Триггер</button>

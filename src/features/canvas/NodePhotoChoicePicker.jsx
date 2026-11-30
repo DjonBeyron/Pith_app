@@ -1,5 +1,6 @@
 import { useRef, useState, useLayoutEffect, useEffect } from 'react'
 import { getVariantList, syncTriggers, triggersNeedSync } from './nodeVariants.js'
+import { keepColor } from '../../shared/lib/triggerColor.js'
 import { generateImage } from '../../shared/lib/imageGenApi.js'
 import { NO_AUTOCORRECT } from '../../shared/lib/noAutoCorrectProps.js'
 import NodeSelect from './NodeSelect.jsx'
@@ -164,8 +165,8 @@ export default function NodePhotoChoicePicker({
     }
     existing[ifVal] = { ...existing[ifVal], then: then || null }
     onTriggersChange([
-      { id: existing.photo_correct?.id ?? crypto.randomUUID(), if: 'photo_correct', then: existing.photo_correct?.then ?? null },
-      { id: existing.photo_wrong?.id   ?? crypto.randomUUID(), if: 'photo_wrong',   then: existing.photo_wrong?.then   ?? null },
+      { id: existing.photo_correct?.id ?? crypto.randomUUID(), if: 'photo_correct', then: existing.photo_correct?.then ?? null, ...keepColor(existing.photo_correct) },
+      { id: existing.photo_wrong?.id   ?? crypto.randomUUID(), if: 'photo_wrong',   then: existing.photo_wrong?.then   ?? null, ...keepColor(existing.photo_wrong) },
     ])
   }
 

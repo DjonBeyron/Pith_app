@@ -1,3 +1,4 @@
+import { keepColor } from '../../shared/lib/triggerColor.js'
 import { useRef, useEffect } from 'react'
 import NodeCorrectWrongTriggers from './NodeCorrectWrongTriggers.jsx'
 import { countBlanks } from '../../shared/lib/fillBlanksTemplate.js'
@@ -73,8 +74,8 @@ export default function NodeFillBlanksPicker({
     }
     existing[ifVal] = { ...existing[ifVal], then: then || null }
     onTriggersChange([
-      { id: existing.fill_correct?.id ?? crypto.randomUUID(), if: 'fill_correct', then: existing.fill_correct?.then ?? null },
-      { id: existing.fill_wrong?.id   ?? crypto.randomUUID(), if: 'fill_wrong',   then: existing.fill_wrong?.then   ?? null },
+      { id: existing.fill_correct?.id ?? crypto.randomUUID(), if: 'fill_correct', then: existing.fill_correct?.then ?? null, ...keepColor(existing.fill_correct) },
+      { id: existing.fill_wrong?.id   ?? crypto.randomUUID(), if: 'fill_wrong',   then: existing.fill_wrong?.then   ?? null, ...keepColor(existing.fill_wrong) },
     ])
   }
 
@@ -175,6 +176,7 @@ export default function NodeFillBlanksPicker({
       <NodeCorrectWrongTriggers
         correctThen={correctThen} wrongThen={wrongThen}
         correctKey="fill_correct" wrongKey="fill_wrong"
+        triggers={triggers} onTriggersChange={onTriggersChange}
         onSetTrigger={setTrigger} otherNodes={otherNodes} rowRefs={rowRefs}
       />
     </div>

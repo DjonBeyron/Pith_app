@@ -1,0 +1,42 @@
+/* Ручной цвет линии перехода: кружок в строке и ряд палитры под ней */
+.linkClrDot {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #090b0e;
+  box-shadow: 0 0 0 1px #2a2c33;
+  cursor: pointer;
+  opacity: 0.8;
+}
+.linkClrDot:hover, .linkClrDotOpen { opacity: 1; box-shadow: 0 0 0 1px #6a6e80; }
+.linkClrDotManual { opacity: 1; }
+
+.linkClrPalette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 0 2px 2px;
+}
+.linkClrSwatch {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #090b0e;
+  box-shadow: 0 0 0 1px #2a2c33;
+  cursor: pointer;
+}
+.linkClrSwatchOn { box-shadow: 0 0 0 2px #e8eaf2; }
+.linkClrReset, .linkClrAll {
+  padding: 1px 6px;
+  background: transparent;
+  border: 1px dashed #2a2c33;
+  border-radius: 4px;
+  color: #6a6e80;
+  font-size: 9px;
+  cursor: pointer;
+}
+.linkClrReset:hover, .linkClrAll:hover { color: #c8cbd8; }

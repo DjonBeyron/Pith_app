@@ -280,7 +280,7 @@ export const NODE_FIELDS = {
   note: 'Комментарий продакшена: заметка для своих, ученику не видна. НЕ используется для описания, что должно быть на генерируемом фото/стикере — для этого есть отдельное поле imagePrompt (см. photo/sticker/photo_choice в nodes), note его не заменяет и генерацией не читается',
   data: 'Настройки ноды — поля из fields её типа',
   needs: 'Какой файл нужно подложить в редакторе после импорта (в обмен файлы не попадают)',
-  triggers: 'Переходы: [{ if, ms?, offsetMs?, then: "ref", variantLabel? }]',
+  triggers: 'Переходы: [{ if, ms?, offsetMs?, then: "ref", variantLabel?, color?: "#rrggbb" }]',
 }
 
 // principles/checklist — необязательный override: активные правила из

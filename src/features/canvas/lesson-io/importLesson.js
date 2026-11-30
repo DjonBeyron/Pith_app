@@ -1,3 +1,4 @@
+import { keepColor } from '../../../shared/lib/triggerColor.js'
 import { dbg } from '../../../shared/lib/debug.js'
 import { checkNodes, formatIntegrity } from '../canvasIntegrity.js'
 import { applyMarkup } from '../../../shared/lib/lessonMarkup.js'
@@ -151,6 +152,7 @@ export function importLesson(input, { startX = 120, startY = 80 } = {}) {
         ...(t.ms != null ? { ms: t.ms } : {}),
         ...(t.offsetMs != null ? { offsetOn: true, offsetMs: t.offsetMs } : {}),
         then,
+        ...keepColor(t),
       }
     }).filter(t => t.if)
   }

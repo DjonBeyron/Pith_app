@@ -1,5 +1,6 @@
 import { useRef, useState, useLayoutEffect, useEffect } from 'react'
 import { getVariantList, syncTriggers, triggersNeedSync, migrateDistractors } from './nodeVariants.js'
+import { keepColor } from '../../shared/lib/triggerColor.js'
 import NodeSignalsPicker from './NodeSignalsPicker.jsx'
 import { phraseAssemblySlots } from '../../shared/lib/signalSlots.js'
 import NodeDistractorList from './NodeDistractorList.jsx'
@@ -104,8 +105,8 @@ export default function NodePhraseAssemblyPicker({
     }
     existing[ifVal] = { ...existing[ifVal], then: then || null }
     onTriggersChange([
-      { id: existing.phrase_correct?.id ?? crypto.randomUUID(), if: 'phrase_correct', then: existing.phrase_correct?.then ?? null },
-      { id: existing.phrase_wrong?.id   ?? crypto.randomUUID(), if: 'phrase_wrong',   then: existing.phrase_wrong?.then   ?? null },
+      { id: existing.phrase_correct?.id ?? crypto.randomUUID(), if: 'phrase_correct', then: existing.phrase_correct?.then ?? null, ...keepColor(existing.phrase_correct) },
+      { id: existing.phrase_wrong?.id   ?? crypto.randomUUID(), if: 'phrase_wrong',   then: existing.phrase_wrong?.then   ?? null, ...keepColor(existing.phrase_wrong) },
     ])
   }
 
@@ -199,6 +200,7 @@ export default function NodePhraseAssemblyPicker({
       <NodeCorrectWrongTriggers
         correctThen={correctThen} wrongThen={wrongThen}
         correctKey="phrase_correct" wrongKey="phrase_wrong"
+        triggers={triggers} onTriggersChange={onTriggersChange}
         onSetTrigger={setTrigger} otherNodes={otherNodes} rowRefs={rowRefs}
       />
     </div>

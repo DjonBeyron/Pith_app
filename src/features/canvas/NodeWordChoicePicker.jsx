@@ -2,6 +2,7 @@ import { useRef, useState, useLayoutEffect, useEffect } from 'react'
 import NodeLessonLink from './NodeLessonLink.jsx'
 import NodeWordChoiceResponses from './NodeWordChoiceResponses.jsx'
 import { getVariantList, syncTriggers, triggersNeedSync } from './nodeVariants.js'
+import { keepColor } from '../../shared/lib/triggerColor.js'
 import { NO_AUTOCORRECT } from '../../shared/lib/noAutoCorrectProps.js'
 import NodeSelect from './NodeSelect.jsx'
 
@@ -100,8 +101,8 @@ export default function NodeWordChoicePicker({
     existing[ifVal] = { ...existing[ifVal], then: then || null }
     // Always write normalized format so future lookups are consistent
     onTriggersChange([
-      { id: existing.word_correct?.id ?? crypto.randomUUID(), if: 'word_correct', then: existing.word_correct?.then ?? null },
-      { id: existing.word_wrong?.id   ?? crypto.randomUUID(), if: 'word_wrong',   then: existing.word_wrong?.then   ?? null },
+      { id: existing.word_correct?.id ?? crypto.randomUUID(), if: 'word_correct', then: existing.word_correct?.then ?? null, ...keepColor(existing.word_correct) },
+      { id: existing.word_wrong?.id   ?? crypto.randomUUID(), if: 'word_wrong',   then: existing.word_wrong?.then   ?? null, ...keepColor(existing.word_wrong) },
     ])
   }
 

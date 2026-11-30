@@ -27,5 +27,5 @@ export const findWrongOut = triggers => wrongTrigger(triggers) ?? byKind(trigger
 export function setSayExit(triggers, ifVal, then, newId = () => crypto.randomUUID()) {
   const cur = { [SAY_DONE]: byKind(triggers, SAY_DONE) ?? (triggers ?? [])[0], [SAY_WRONG]: findWrongOut(triggers) }
   cur[ifVal] = { ...cur[ifVal], then: then || null }
-  return [SAY_DONE, SAY_WRONG].map(k => ({ id: cur[k]?.id ?? newId(), if: k, then: cur[k]?.then ?? null }))
+  return [SAY_DONE, SAY_WRONG].map(k => ({ id: cur[k]?.id ?? newId(), if: k, then: cur[k]?.then ?? null, ...(cur[k]?.color ? { color: cur[k].color } : {}) }))
 }

@@ -2,6 +2,7 @@ import { memo } from 'react'
 import { triggerAnchor, nodeEntry, nodeBox } from './canvasPorts.js'
 import { connectionPath } from './canvasLinePath.js'
 import { linkColor } from './canvasLineStyle.js'
+import { validColor } from '../../shared/lib/triggerColor.js'
 
 // Радиус зоны срабатывания входной точки при перетаскивании порта —
 // синхронизирован со SNAP_R в CanvasBoard.
@@ -47,7 +48,9 @@ function CanvasConnections({
       const hot = !!hoveredNodeId && (node.id === hoveredNodeId || toNode.id === hoveredNodeId)
       return {
         key, d, to, toSize: toNode.size, fromNodeId: node.id, triggerIdx: i,
-        color: linkColor(t.if), hot,
+        // Ручной цвет ветки (t.color) главнее цвета по типу условия; берётся
+        // прямо из данных триггера — никаких лишних вычислений
+        color: validColor(t.color) ?? linkColor(t.if), hot,
       }
     }).filter(Boolean)
   )
