@@ -1,3 +1,4 @@
+import '../../styles/canvas/link-color.css'
 import { LINK_PALETTE } from '../../shared/lib/triggerColor.js'
 
 // Кружок цвета линии перехода: тап — раскрыть палитру (сама палитра рисуется

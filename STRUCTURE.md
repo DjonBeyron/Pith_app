@@ -3915,6 +3915,10 @@ A2 из `PLAN_NEW_USER.md`. Чистая модель без React и сети: 
 | `src/features/pitrace/boss/bossScaleDrive.js`, `bossFollow.js` (+ тесты `bossAcceptZone`, `bossFollow`, `pillFillColor`) | Шкала экзамена (v3.3.375): кадры шкалы — слежение за пилюлей, зачёт `accept()` одним числом для линии, треугольника, рамки, трофеев и журнала (вынесено из `RaceBossScale.jsx`) / линия и треугольник едут WAAPI-анимацией часами полёта пилюли; тесты зоны на границах, ведомого и цвета заливки |
 | `src/features/pitrace/boss/bossBonus.js` (+ `.test.js`) | Бонус-круг экзамена (v3.3.376): условие входа, порядок слов по семени, ступени скорости и нижняя граница окна ответа, маршрут директора `bonusRoute` |
 | `_stand/race/perf-moment.mjs` | Покадровая картина моментов Мии по замеру `perf-run.mjs` |
+| `src/features/canvas/LinkColorPicker.jsx` | Кружок цвета линии перехода (`LinkColorDot`) и ряд палитры «сбросить / всем веткам» |
+| `src/shared/lib/triggerColor.js` | Палитра и хелперы ручного цвета связи `triggers[].color`: валидация hex, `keepColor`, покраска одной или всех веток |
+| `src/features/canvas/linkColor.test.jsx` | Тесты цвета линий: отрисовка, обмен pithy-lesson, сохранение при пересборке триггеров, палитра |
+| `src/styles/canvas/link-color.css` | Стили кружка и палитры цвета линий |
 | `_stand/race/perf-events.mjs`, `perf-paint.mjs` | Замер производительности игры: выжимка событий трассы (что шло в длинных кадрах) / сводка «что перекрашивается» из трассы Chromium (v3.3.378) |
 | `_stand/race/vite.perf.config.mjs`, `perfStand.js`, `perf-run.mjs`, `perf-report.mjs`, `perf-trace.mjs` | Замер производительности игры на прод-сборке стенда: прогон полной игры, сводка по этапам «до → после», разбор трассы Chromium |
 | `PLAN_RACE_INTEGRATION.md` | План интеграции игры «Встряхни память» в приложение: решения владельца, три входа («Сыграть», «Ещё игра», «Знакомство»), сборка плана из памяти, запись в память, чистовик, этапы работ, открытые вопросы |
