@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import DialogScreen from '../../dialog/ui/DialogScreen.jsx'
 import { MIKAFE } from '../../dialog/engine/mikafeSample.js'
@@ -6,6 +6,8 @@ import { validateDialog } from '../../dialog/engine/dialogModel.js'
 import { unlockSceneAudio } from '../../scene/v2/sceneAudioUnlock.js'
 import { confirmMicBeforeStart } from '../../../shared/lib/micAccess.js'
 import { closeGameMic } from '../../../shared/lib/gameMic.js'
+import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
+import { savePitDialog } from '../../dialog/dialogApi.js'
 
 // Админ → «Голос» → «Финал-диалог (Микафе)»: пройти пример диалога (engine/mikafeSample.js) на весь экран без урока и модуля. Тап по кнопке — жест:
 // разблокирует звук сцен и (на iPhone) один раз спрашивает микрофон, как «Начать урок». Внизу — результат: огоньки, самостоятельность целевых ходов,
@@ -18,6 +20,17 @@ export default function DialogTestBlock() {
   const [result, setResult] = useState(null)
   const problems = useMemo(() => validateDialog(MIKAFE), [])
   const errors = problems.filter(p => p.level === 'error').length
+  const [mods, setMods] = useState([])
+  const [modId, setModId] = useState('')
+  const [saved, setSaved] = useState('')
+  useEffect(() => { loadCurricula().then(rows => setMods(rows.filter(r => (r.lesson_ids ?? []).length > 1))).catch(() => {}) }, [])
+  const finalOf = mods.find(m => m.id === modId)?.lesson_ids?.at(-1) ?? null
+  async function put(dialog) {
+    if (!finalOf) return
+    const what = dialog ? 'ЗАПИСАТЬ «Микафе» в финал' : 'УБРАТЬ диалог из финала'
+    if (!window.confirm(`${what} модуля «${mods.find(m => m.id === modId)?.title}»? Игроки этого модуля увидят ${dialog ? 'диалог вместо чат-финала' : 'обычный чат-финал'}.`)) return
+    try { await savePitDialog(finalOf, dialog); setSaved(dialog ? 'Записано: финал модуля теперь диалог' : 'Убрано: финал снова чат-урок') } catch (e) { setSaved(`Не получилось: ${e?.message ?? e}`) }
+  }
 
   function start() {
     unlockSceneAudio()
@@ -36,6 +49,16 @@ export default function DialogTestBlock() {
         <div className="dlgOverlay"><DialogScreen key={runs} dialog={MIKAFE} seed={runs} allowTyping withLog onDone={(summary, log) => setResult({ summary, log })} onClose={close} /></div>,
         document.body,
       )}
+      <div className="aspRow" data-testid="dialog-attach">
+        <select className="aspInput" value={modId} onChange={e => { setModId(e.target.value); setSaved('') }} aria-label="Модуль">
+          <option value="">— финал какого модуля —</option>
+          {mods.map(m => <option key={m.id} value={m.id}>{m.title || m.id}</option>)}
+        </select>
+        <button type="button" className="aspChip" disabled={!finalOf || errors > 0} onClick={() => put(MIKAFE)}>Записать «Микафе» в финал</button>
+        <button type="button" className="aspChip" disabled={!finalOf} onClick={() => put(null)}>Убрать из финала</button>
+      </div>
+      {saved && <p className="aspHint" role="status" data-testid="dialog-attach-note">{saved}</p>}
+      <p className="aspHint">Запись меняет только поле script.pitDialog последнего урока выбранного модуля (ноды чата не трогаются). Делай на тестовом модуле: игроки увидят диалог вместо чат-финала.</p>
       {result && (
         <div data-testid="dialog-test-result">
           <p className="aspHint">

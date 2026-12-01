@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import DialogMia from './DialogMia.jsx'
 import DialogListener from './DialogListener.jsx'
 import PitChat from './PitChat.jsx'
+import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
 import PitAvatar from '../../../shared/ui/PitAvatar.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
@@ -53,6 +54,7 @@ export default function DialogScreen({ dialog, seed = 0, allowTyping = false, wi
         <DialogLights lights={run.lights} />
         {withLog && <SendLogButton className="dlgLogBtn" label="📤 лог" send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />}
       </div>
+      {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} />}
       <PitChat lines={coachChat(run.log)} speaking={coach} at={run.idx} onEnded={run.lineDone} />
       <div className={`dlgPanel${listening ? ' is-up' : ''}`} aria-hidden={!listening} inert={!listening || undefined}>
         {turn && <DialogListener key={run.attempt} turn={turn} listening={listening} onHeard={run.heard} allowTyping={allowTyping} />}

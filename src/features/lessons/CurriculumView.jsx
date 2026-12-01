@@ -31,6 +31,7 @@ import { getLastEditorMode } from '../../shared/lib/lastEditorMode.js'
 import { isModuleUnlocked, unlockModule } from '../../shared/lib/moduleUnlock.js'
 import { useModuleAdminActions } from './useModuleAdminActions.js'
 import { LEGEND_SEEN_KEY } from './priorityLegendSeen.js'
+import PitDialogFinal from '../dialog/PitDialogFinalLazy.jsx'
 
 // Экран одного модуля: схема Старт → уроки → Финал, запуск уроков через
 // карточку прогрева, плеер, приоритеты анализа знаний. Используется и во
@@ -133,6 +134,56 @@ export default function CurriculumView({ curriculumId, curriculumTitle, isPro = 
   }, [isAdmin, loading, creating, lessons.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
 
+  // Итог пройденного урока закрыт (чат-плеер или финал-диалог): отметки прохождения, приоритеты, закрытие плеера
+  async function finishPlayer() {
+  if (playingLessonId) {
+    const wasDone = completedIds.has(playingLessonId)
+    markLessonCompleted(playingLessonId)
+    setCompletedIds(getCompletedLessons())
+    if (!wasDone) {
+      const l = lessons.find(x => x.id === playingLessonId)
+      if (l) setJustCompleted({ id: l.id, xp: l.lessonXp ?? 0 })
+    }
+    // Гость прошёл урок-слово — слово в его локальную память (у
+    // залогиненного это делает серверный триггер)
+    if (!user) seedGuestWordOf(lessons, playingLessonId)
+    // Финальный урок = модуль пройден: пометка недели для попапа
+    // «доступна супергонка». Про-модуль — не в счёт (он сам про гонку)
+    if (!isPro && lessons.length > 0 && playingLessonId === lessons[lessons.length - 1].id) {
+      localStorage.setItem(MODULE_DONE_WEEK_KEY, weekKey())
+      // Момент успеха: первое прохождение Финала → мягкое предложение
+      // Pro (только залогиненным без подписки и не админам)
+      const p = getCachedProfile()
+      if (!wasDone && p && !p.has_subscription && !p.is_admin) setProOffer(true)
+    }
+  }
+  // Звёзды: локальный стор уже обновлён плеером — пересобрать карту
+  refreshStars()
+  // Ждём пересчёт приоритетов ДО закрытия плеера — граф отрисуется
+  // сразу с готовыми полосками, без скачка UI на глазах пользователя
+  const map = await refreshPriorities()
+  // Легенда — когда диагностика впервые дала приоритеты (пересдача
+  // теперь обычное прохождение: выбора «без записи» больше нет)
+  const seen = !!localStorage.getItem(LEGEND_SEEN_KEY)
+  dbg('[LEGEND] приоритетов:', map?.size ?? 'null', 'уже видел:', seen)
+  if (map?.size > 0 && !seen) {
+    setShowLegend(true)
+  }
+  setPlayerData(null)
+  setPlayingLessonId(null)
+  }
+
+  // Финал-диалог (lessons.script.pitDialog, features/dialog): вместо чат-плеера — сцена с Мией и Питом на созвоне
+  const isFinalNow = !isPro && user && lessons.length > 0 && playingLessonId === lessons[lessons.length - 1].id
+  if (playerData?.pitDialog) {
+    return (
+      <PitDialogFinal
+        dialog={playerData.pitDialog} lessonId={playingLessonId} finalTicket={isFinalNow ? { moduleId: curriculumId } : null}
+        onClose={() => setPlayerData(null)} onSummaryClose={finishPlayer}
+      />
+    )
+  }
+
   if (playerData) {
     return (
       <LessonPlayer
@@ -158,43 +209,7 @@ export default function CurriculumView({ curriculumId, curriculumTitle, isPro = 
         /* Урок-слово: впервые в памяти → «Новое слово во временной памяти» в итоге */
         memoryWord={lessonWordOf(lessons, playingLessonId)}
         onClose={() => setPlayerData(null)}
-        onSummaryClose={async () => {
-          if (playingLessonId) {
-            const wasDone = completedIds.has(playingLessonId)
-            markLessonCompleted(playingLessonId)
-            setCompletedIds(getCompletedLessons())
-            if (!wasDone) {
-              const l = lessons.find(x => x.id === playingLessonId)
-              if (l) setJustCompleted({ id: l.id, xp: l.lessonXp ?? 0 })
-            }
-            // Гость прошёл урок-слово — слово в его локальную память (у
-            // залогиненного это делает серверный триггер)
-            if (!user) seedGuestWordOf(lessons, playingLessonId)
-            // Финальный урок = модуль пройден: пометка недели для попапа
-            // «доступна супергонка». Про-модуль — не в счёт (он сам про гонку)
-            if (!isPro && lessons.length > 0 && playingLessonId === lessons[lessons.length - 1].id) {
-              localStorage.setItem(MODULE_DONE_WEEK_KEY, weekKey())
-              // Момент успеха: первое прохождение Финала → мягкое предложение
-              // Pro (только залогиненным без подписки и не админам)
-              const p = getCachedProfile()
-              if (!wasDone && p && !p.has_subscription && !p.is_admin) setProOffer(true)
-            }
-          }
-          // Звёзды: локальный стор уже обновлён плеером — пересобрать карту
-          refreshStars()
-          // Ждём пересчёт приоритетов ДО закрытия плеера — граф отрисуется
-          // сразу с готовыми полосками, без скачка UI на глазах пользователя
-          const map = await refreshPriorities()
-          // Легенда — когда диагностика впервые дала приоритеты (пересдача
-          // теперь обычное прохождение: выбора «без записи» больше нет)
-          const seen = !!localStorage.getItem(LEGEND_SEEN_KEY)
-          dbg('[LEGEND] приоритетов:', map?.size ?? 'null', 'уже видел:', seen)
-          if (map?.size > 0 && !seen) {
-            setShowLegend(true)
-          }
-          setPlayerData(null)
-          setPlayingLessonId(null)
-        }}
+        onSummaryClose={finishPlayer}
       />
     )
   }

@@ -49,3 +49,26 @@
 @media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgPitMsg, .dlgLight { transition: none; animation: none; } }
 /* Админский тест: экран поверх всего */
 .dlgOverlay { position: fixed; inset: 0; z-index: 900; background: #0e1016; }
+/* Финал модуля = диалог: экран на весь экран поверх всего (карточка запуска — z 500) и итоговая карточка */
+.dlgFinal { position: fixed; inset: 0; z-index: 600; background: #0e1016; }
+.dlgResult { position: absolute; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(8, 9, 13, 0.78); }
+.dlgResultCard { width: min(360px, 100%); box-sizing: border-box; padding: 22px 20px; border-radius: 20px; background: #171a24; color: #e8eaee; text-align: center; display: flex; flex-direction: column; gap: 10px; }
+.dlgResultTitle { margin: 0; font-size: 22px; font-weight: 800; }
+.dlgResultXp { margin: 0; font-size: 20px; font-weight: 800; color: #ffd257; }
+.dlgResultLine { margin: 0; font-size: 15px; line-height: 1.35; }
+.dlgResultLine--ok { color: #b6fe3b; font-weight: 700; }
+.dlgResultLine--muted { color: rgba(232, 234, 238, 0.65); }
+.dlgResultBtn { margin-top: 6px; padding: 12px; border: 0; border-radius: 14px; background: #b6fe3b; color: #101a08; font-size: 16px; font-weight: 800; }
+/* Карточки-картинки вариантов хода (DialogVisual): в сцене над панелью, проявляются в очередь ученика; не кнопки */
+.dlgVisual {
+  position: absolute; z-index: 2; left: 16px; right: 16px; top: 34%; display: flex; justify-content: center; gap: 12px; pointer-events: none;
+  opacity: 0; transform: translateY(8px); transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.dlgVisual.is-on { opacity: 1; transform: none; }
+.dlgCard { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 92px; padding: 8px 10px 6px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); color: #2b2417; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+.dlgIcon { display: block; width: 64px; height: 64px; }
+.dlgIcon svg { width: 100%; height: 100%; display: block; }
+.dlgPrice { font-size: 30px; font-weight: 800; padding: 14px 8px; }
+.dlgCardLabel { font-size: 15px; font-weight: 700; }
+.dlgVisual[data-count='3'] .dlgCard { min-width: 80px; }
+@media (prefers-reduced-motion: reduce) { .dlgVisual { transition: none; } }

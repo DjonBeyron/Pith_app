@@ -34,7 +34,7 @@ export default function LaunchPreloader({
   // title приходит из схемы модуля и уже нарисован скелетоном — берём его, а не
   // lessonData.title: тот может оказаться своей надписью для шапки чата, и
   // заголовок карточки на полпути подменился бы
-  const { nodes, files, title: chatTitle, name, teacherName, teacherLogo, teacherLogoCrop, videoAutoSound, lessonXp } = lessonData
+  const { nodes, files, title: chatTitle, name, teacherName, teacherLogo, teacherLogoCrop, videoAutoSound, lessonXp, pitDialog } = lessonData
   // Через контекст, а не useIsAdmin напрямую: иначе дебаг-панель предзагрузки
   // пережила бы «режим пользователя» (и это был лишний запрос getProfile)
   const { isAdmin } = useAdmin()
@@ -208,7 +208,7 @@ export default function LaunchPreloader({
     const logoForPlayer = logoBlobRef.current ?? teacherLogo
     logoBlobRef.current = null
     const payload = {
-      nodes, files, blobMap, title: chatTitle, teacherName, teacherLogo: logoForPlayer, teacherLogoCrop, videoAutoSound, lessonXp,
+      nodes, files, blobMap, title: chatTitle, teacherName, teacherLogo: logoForPlayer, teacherLogoCrop, videoAutoSound, lessonXp, pitDialog,
       startNodeId: resume ? resumeOffer.nodeId : null,
       historyIds:  resume ? (resumeOffer.visitedIds ?? []).slice(0, -1) : null,
       resumedXp:   resume ? (resumeOffer.xp ?? 0) : 0,
@@ -216,7 +216,7 @@ export default function LaunchPreloader({
 
     // Игра «Повтори за диктором»: микрофон подтверждаем ДО урока — системный запрос (если доступа ещё нет) запускаем прямо в тапе, а урок стартует после ответа (любого:
     // без микрофона игра идёт вручную). Так диалог ОС не вылезает посреди урока
-    const micDone = nodes.some(n => n.type === 'rotate_phone') ? confirmMicBeforeStart() : null
+    const micDone = pitDialog || nodes.some(n => n.type === 'rotate_phone') ? confirmMicBeforeStart() : null // финал-диалог тоже говорит в микрофон: запрос — в тапе «Начать», до сцены
     // Ошибка старта не должна пропадать молча: пишем в debug-лог
     const start = () => {
       traceLaunch('onStart(payload) вызван')
@@ -248,6 +248,7 @@ export default function LaunchPreloader({
           пока доступа нет. Своим шагом, а не молча в handleStart: системный запрос без
           объяснения получает отказ, а отказ ОС помнит */}
       {nodes.some(n => n.type === 'rotate_phone') && <LaunchMicAsk />}
+      {pitDialog && !nodes.some(n => n.type === 'rotate_phone') && <LaunchMicAsk />}
 
 
       {/* LaunchCtaSlot — одна и та же вёрстка для «Продолжить» и для обычного
