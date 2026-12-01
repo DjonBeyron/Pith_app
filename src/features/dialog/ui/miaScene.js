@@ -10,13 +10,13 @@ const SLOTS = {
   window: 'window', 'wall-menu': 'menu-board', ceiling: 'pendant-lamp', counter: 'coffee-machine', 'floor-left': 'plant', table: 'table',
 }
 
-/** line — { text, ru?, audio? } из режиссёра диалога */
+/** line — { text, ru?, audio?, words? } из режиссёра диалога (audio / words — озвучка Мии из dialog.voice, dialogVoice.withVoice) */
 export function miaScene(line) {
   return normalizeSceneV2({
     version: 2, id: 'dlg-mia', title: 'Мия', location: 'cafe', characters: { a: MIA }, slots: SLOTS,
     timeline: [{
       who: 'a', text: line?.text ?? '', emotion: 'happy', face: 'base',
-      ...(line?.ru ? { translation: line.ru } : {}), ...(line?.audio ? { audioUrl: line.audio } : {}),
+      ...(line?.ru ? { translation: line.ru } : {}), ...(line?.audio ? { audioUrl: line.audio } : {}), ...(line?.audio && line?.words?.length ? { wordTimings: line.words } : {}),
     }],
     options: { bubbles: true, autoplay: false, loop: false, display: 'text' },
   })

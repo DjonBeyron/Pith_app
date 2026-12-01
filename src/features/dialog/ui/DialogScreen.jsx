@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import DialogMia from './DialogMia.jsx'
 import DialogListener from './DialogListener.jsx'
 import PitChat from './PitChat.jsx'
@@ -11,6 +11,7 @@ import { useDialogRun } from './useDialogRun.js'
 import { coachChat } from './dialogRun.js'
 import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { turnOf } from '../engine/dialogDirector.js'
+import { withVoice } from '../dialogVoice.js'
 import '../../../styles/dialog-screen.css'
 
 // Экран финала-диалога: сцена с Мией на весь экран; сверху — «Закрыть», три огонька, (админу) кнопка «лог в GitHub» и аватар Пита (мини-чат подсказок);
@@ -21,6 +22,7 @@ export default function DialogScreen({ dialog, seed = 0, allowTyping = false, wi
   const run = useDialogRun(dialog, { seed })
   const { phase, line, summary } = run
   const logged = useRef(0)
+  const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length }) }, [dialog, seed])
   useEffect(() => {
     for (const l of run.log.slice(logged.current)) dlog(l.who === 'you' ? 'you' : 'say', { who: l.who, kind: l.kind, text: l.text, ...(l.intent ? { intent: l.intent } : {}) })
@@ -47,7 +49,7 @@ export default function DialogScreen({ dialog, seed = 0, allowTyping = false, wi
   return (
     <div className="dlg" data-phase={phase}>
       <div className="dlgScene">
-        {run.npc && <DialogMia key={run.npcKey} line={run.npc} at={run.npcAt} onEnded={run.lineDone} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} />}
       </div>
       <div className="dlgTop">
         {onClose && <button type="button" className="dlgClose" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} aria-label="Закрыть">✕</button>}
@@ -55,7 +57,7 @@ export default function DialogScreen({ dialog, seed = 0, allowTyping = false, wi
         {withLog && <SendLogButton className="dlgLogBtn" label="📤 лог" send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />}
       </div>
       {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} />}
-      <PitChat lines={coachChat(run.log)} speaking={coach} at={run.idx} onEnded={run.lineDone} />
+      <PitChat lines={coachChat(run.log)} speaking={coach} voice={dialog.voice} at={run.idx} onEnded={run.lineDone} />
       <div className={`dlgPanel${listening ? ' is-up' : ''}`} aria-hidden={!listening} inert={!listening || undefined}>
         {turn && <DialogListener key={run.attempt} turn={turn} listening={listening} onHeard={run.heard} allowTyping={allowTyping} />}
         <div className="dlgActions">

@@ -9,7 +9,9 @@ import { pickLine } from './dialogLines.js'
 
 export const MAX_ATTEMPTS = 3 // неудач подряд в ходе, после которых Пит даёт образец и диалог идёт дальше
 
-const SIDE_REACT = { yes: 'Great!', no: 'No problem.', unsure: 'Take your time.', thanks: 'You are welcome!' }
+/** Реплики Мии по умолчанию (когда автор не задал свои): реакции на боковые ответы, «не расслышала», «идём дальше». Их тоже надо озвучить (dialogVoice.js) */
+export const SIDE_REACT = { yes: 'Great!', no: 'No problem.', unsure: 'Take your time.', thanks: 'You are welcome!' }
+export const FALLBACK_LINES = { reprompt: 'Sorry, I did not catch that.', giveup: 'No worries, let us move on.' }
 const clone = s => JSON.parse(JSON.stringify(s))
 const normNext = n => (n == null || n === 'end' ? null : n)
 
@@ -74,7 +76,7 @@ function giveModel(s, out, dialog, turn) {
     const h = requestHelp(s, turn, s.seed)
     out.push({ who: 'coach', kind: 'tease', ...h.lead }, { who: 'coach', kind: 'model', text: h.chunk, level: h.level })
   } else {
-    speak(s, out, 'npc', 'giveup', turn.giveUp ?? 'No worries, let us move on.', `${turn.id}:giveup`)
+    speak(s, out, 'npc', 'giveup', turn.giveUp ?? FALLBACK_LINES.giveup, `${turn.id}:giveup`)
   }
   s.assisted.push({ turn: turn.id, forced: true })
   enter(s, out, dialog, resolveNext(exitIntent(turn)?.next ?? turn.next, s))
@@ -95,7 +97,7 @@ function onIntent(s, out, dialog, turn, j) {
 function onFail(s, out, dialog, turn, nearIntent) {
   const n = (s.attempts[turn.id] = (s.attempts[turn.id] ?? 0) + 1)
   if (n >= MAX_ATTEMPTS) return giveModel(s, out, dialog, turn)
-  if (n === 1) return void speak(s, out, 'npc', 'reprompt', nearIntent?.nearRecast ?? turn.reprompt ?? 'Sorry, I did not catch that.', `${turn.id}:reprompt`)
+  if (n === 1) return void speak(s, out, 'npc', 'reprompt', nearIntent?.nearRecast ?? turn.reprompt ?? FALLBACK_LINES.reprompt, `${turn.id}:reprompt`)
   return void speak(s, out, 'npc', 'choices', turn.choices ?? turn.reprompt ?? turn.ask, `${turn.id}:choices`)
 }
 

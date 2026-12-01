@@ -1,0 +1,73 @@
+// Озвучка финала-диалога через ElevenLabs: реплики Мии — голосом Мии (второй аккаунт, как в игре «Встряхни память»: pitrace/mia/miaVoice.js, голос выбирается
+// в админке «Голос Мии»), подсказки Пита («тизеры» и подсказки по ступеням) — голосом Пита (основной аккаунт). Файл → R2 → длительность; в карту кладётся
+// { url, duration, words (тайминги слов для рта), text, who } по ключу — тексту реплики без регистра и лишних пробелов (voiceKey). Карта лежит в диалоге:
+// dialog.voice — едет вместе с уроком (script.pitDialog), экран берёт аудио по тексту реплики (audioOf), так что реплики режиссёра, которых нет в JSON
+// (автоподсказки, реплики по умолчанию), озвучиваются тем же путём. В озвучку идёт ТОЛЬКО то, что говорят вслух: «___» (дырка подсказки) убирается.
+import { TEASE, hintChunk, MAX_LEVEL } from './engine/dialogHints.js'
+import { linesOf } from './engine/dialogLines.js'
+import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
+import { timingsFromTts } from '../scene/v2/sceneVoice.js'
+import { MIA_VOICE, miaVoiceChosen } from '../pitrace/mia/miaVoice.js'
+
+export const voiceKey = text => String(text ?? '').toLowerCase().replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
+export const spokenText = text => String(text ?? '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
+
+const MIA_FIELDS = ['ask', 'rephrase', 'reprompt', 'choices', 'giveUp']
+const INTENT_FIELDS = ['react', 'recast', 'nearRecast']
+
+/** Все реплики, которые диалог может сказать вслух: [{ key, text, who: 'mia' | 'pit' }], без повторов */
+export function collectVoiceLines(dialog) {
+  const out = new Map()
+  const add = (text, who) => { const t = spokenText(text); const key = voiceKey(t); if (t && !out.has(key)) out.set(key, { key, text: t, who }) }
+  const addAll = (list, who) => linesOf(list).forEach(l => add(l.text, who))
+  for (const turn of dialog?.turns ?? []) {
+    MIA_FIELDS.forEach(f => addAll(turn[f], 'mia'))
+    for (const it of turn.intents ?? []) INTENT_FIELDS.forEach(f => addAll(it[f], 'mia'))
+    for (let level = 1; level <= MAX_LEVEL; level++) add(hintChunk(turn, level), 'pit') // что Пит говорит подсказкой (начало / фраза без конца / образец)
+  }
+  Object.values(dialog?.side ?? {}).forEach(v => addAll(v, 'mia'))
+  Object.values(SIDE_REACT).forEach(t => add(t, 'mia'))
+  Object.values(FALLBACK_LINES).forEach(t => add(t, 'mia'))
+  Object.values(TEASE).flat().forEach(t => add(t, 'pit'))
+  return [...out.values()]
+}
+
+/** Сводка: сколько реплик озвучено и сколько символов осталось озвучить → { mia: {done,total}, pit: {done,total}, chars } */
+export function voiceStats(dialog, voice = {}) {
+  const lines = collectVoiceLines(dialog)
+  const stat = who => { const l = lines.filter(x => x.who === who); return { done: l.filter(x => voice[x.key]?.url).length, total: l.length } }
+  return { mia: stat('mia'), pit: stat('pit'), chars: lines.filter(x => !voice[x.key]?.url).reduce((n, x) => n + x.text.length, 0) }
+}
+
+/** Реплика с озвучкой из карты: { ...line, audio, words, duration } (нет озвучки — как была) */
+export function withVoice(line, voice) {
+  const hit = line ? voice?.[voiceKey(line.text)] : null
+  return hit?.url ? { ...line, audio: hit.url, ...(hit.words?.length ? { words: hit.words } : {}), ...(hit.duration ? { duration: hit.duration } : {}) } : line
+}
+
+/** Голос Мии: настройки игры + выбранный в админке голос (если выбран); иначе голос из секрета аккаунта Мии */
+export const miaVoiceSpec = () => ({ ...MIA_VOICE, ...(miaVoiceChosen() ? { voiceId: miaVoiceChosen().voiceId } : {}) })
+
+/**
+ * Озвучить недостающие реплики (нет url в карте). Последовательно; ошибка одной реплики не останавливает остальные.
+ * speak(text, voice) → { file, wordTimings }; upload(file) → url; probe(blobUrl) → секунды; onStep(text) — какая озвучивается; onSave(map) — записать карту после каждой удачной
+ * (чтобы сбой на середине не терял уже озвученное). → { voice: новая карта, done, failed: { key: сообщение } }
+ */
+export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, onStep = () => {}, onSave = null, only = null }) {
+  const map = { ...voice }
+  const failed = {}
+  let done = 0
+  const todo = collectVoiceLines(dialog).filter(l => !map[l.key]?.url && (!only || only === l.who))
+  for (const { key, text, who } of todo) {
+    onStep(text)
+    try {
+      const { file, wordTimings } = who === 'mia' ? await speak(text, miaVoiceSpec()) : await speak(text)
+      const blob = URL.createObjectURL(file)
+      const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
+      map[key] = { url, duration: Math.round(duration * 100) / 100, words: timingsFromTts(wordTimings, duration), text, who }
+      done++
+      await onSave?.(map)
+    } catch (e) { failed[key] = e?.message || String(e) }
+  }
+  return { voice: map, done, failed }
+}

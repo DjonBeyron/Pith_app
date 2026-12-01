@@ -1,0 +1,18 @@
+import { describe, it, expect, vi } from 'vitest'
+import { voiceKeyOf, loadDialogVoice, saveDialogVoice } from './dialogVoiceStore.js'
+
+describe('dialogVoiceStore', () => {
+  const d = { id: 'mikafe-pizza' }
+  it('ключ на диалог', () => expect(voiceKeyOf(d)).toBe('pit_dialog_voice_mikafe-pizza'))
+  it('читает карту, а при отсутствии / ошибке отдаёт пустую', async () => {
+    expect(await loadDialogVoice(d, async () => ({ hi: { url: 'u' } }))).toEqual({ hi: { url: 'u' } })
+    expect(await loadDialogVoice(d, async () => null)).toEqual({})
+    expect(await loadDialogVoice(d, async () => 'мусор')).toEqual({})
+    expect(await loadDialogVoice(d, async () => { throw new Error('rls') })).toEqual({})
+  })
+  it('пишет карту под своим ключом', async () => {
+    const save = vi.fn(async () => {})
+    await saveDialogVoice(d, { a: 1 }, save)
+    expect(save).toHaveBeenCalledWith('pit_dialog_voice_mikafe-pizza', { a: 1 })
+  })
+})

@@ -8,6 +8,8 @@ import { confirmMicBeforeStart } from '../../../shared/lib/micAccess.js'
 import { closeGameMic } from '../../../shared/lib/gameMic.js'
 import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
 import { savePitDialog } from '../../dialog/dialogApi.js'
+import DialogVoiceBlock from './DialogVoiceBlock.jsx'
+import { loadDialogVoice } from '../../dialog/dialogVoiceStore.js'
 
 // Админ → «Голос» → «Финал-диалог (Микафе)»: пройти пример диалога (engine/mikafeSample.js) на весь экран без урока и модуля. Тап по кнопке — жест:
 // разблокирует звук сцен и (на iPhone) один раз спрашивает микрофон, как «Начать урок». Внизу — результат: огоньки, самостоятельность целевых ходов,
@@ -18,6 +20,9 @@ export default function DialogTestBlock() {
   const [open, setOpen] = useState(false)
   const [runs, setRuns] = useState(0)
   const [result, setResult] = useState(null)
+  const [voice, setVoice] = useState({})      // озвучка из настроек приложения (DialogVoiceBlock): вшивается в диалог для теста и записи в финал
+  useEffect(() => { loadDialogVoice(MIKAFE).then(setVoice) }, [])
+  const dialog = useMemo(() => ({ ...MIKAFE, voice }), [voice])
   const problems = useMemo(() => validateDialog(MIKAFE), [])
   const errors = problems.filter(p => p.level === 'error').length
   const [mods, setMods] = useState([])
@@ -44,9 +49,10 @@ export default function DialogTestBlock() {
       <h3 className="aspH">Финал-диалог (Микафе) — тест</h3>
       <p className="aspHint">Мия за стойкой ведёт диалог по JSON-сценарию, Пит подсказывает «на созвоне». Тап по кружку — говоришь, остановка сама; можно ввести ответ текстом.
         Линтер сценария: {errors ? <span className="aspErr">ошибок {errors}</span> : <span className="aspOk">ошибок нет</span>}, предупреждений {problems.length - errors}.</p>
+      <DialogVoiceBlock dialog={MIKAFE} voice={voice} onVoice={setVoice} />
       <div className="aspRow"><button type="button" className="aspSay" onClick={start} data-testid="dialog-test-start">{runs ? 'Ещё раз' : 'Играть «Микафе»'}</button></div>
       {open && createPortal(
-        <div className="dlgOverlay"><DialogScreen key={runs} dialog={MIKAFE} seed={runs} allowTyping withLog onDone={(summary, log) => setResult({ summary, log })} onClose={close} /></div>,
+        <div className="dlgOverlay"><DialogScreen key={runs} dialog={dialog} seed={runs} allowTyping withLog onDone={(summary, log) => setResult({ summary, log })} onClose={close} /></div>,
         document.body,
       )}
       <div className="aspRow" data-testid="dialog-attach">
@@ -54,7 +60,7 @@ export default function DialogTestBlock() {
           <option value="">— финал какого модуля —</option>
           {mods.map(m => <option key={m.id} value={m.id}>{m.title || m.id}</option>)}
         </select>
-        <button type="button" className="aspChip" disabled={!finalOf || errors > 0} onClick={() => put(MIKAFE)}>Записать «Микафе» в финал</button>
+        <button type="button" className="aspChip" disabled={!finalOf || errors > 0} onClick={() => put(dialog)}>Записать «Микафе» в финал</button>
         <button type="button" className="aspChip" disabled={!finalOf} onClick={() => put(null)}>Убрать из финала</button>
       </div>
       {saved && <p className="aspHint" role="status" data-testid="dialog-attach-note">{saved}</p>}
