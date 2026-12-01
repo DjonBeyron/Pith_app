@@ -1,0 +1,310 @@
+[16:26:23.756] [DB READ] curricula list
+[16:26:23.758] [DB READ] app_settings prompt_control
+[16:26:23.759] [DB READ] app_settings ui_sound_volume eq_sensitivity
+[16:26:23.759] [DB READ] app_settings feed_signals
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.760] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:23.778] [DB RPC] set_prompt_group
+[16:26:23.779] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[16:26:23.780] [AUTH] restore: user accuratekemper@gmail.com
+[16:26:24.076] [RATING] моё место: 3 из 15
+[16:26:24.098] [DB OK] curricula loaded 9 rows
+[16:26:24.236] [RACE] гонок с датами: 1 → выбрана: «Новая гонка» 2026-10-09T14:00:00+00:00 — 2026-10-11T13:59:00+00:00
+[16:26:24.237] [RACE-POPUP] проверка: фаза ended | юзер: есть | итоги видел: false
+[16:26:24.238] [RATING] топ: 15 строк лидер: Eеуууу (8960 XP)
+[16:26:24.257] [RATING] мои достижения: journey_start, level10, clean_final
+[16:26:24.567] [STREAK] touch_daily_login → {"ok":true,"today":"2026-12-01","is_pro":true,"streak":0,"longest":190,"saved_by":null,"first_today":false,"pro_weekday_used":false,"has_freeze_charge":false,"auto_freeze_charges_left":0}
+[16:26:24.584] [RACE] моя запись в гонке: нет
+[16:26:24.584] [RACE-POPUP] итоги не показываем: не финишировал
+[16:26:24.584] [RACE-POPUP] анонс: неделя 2026-11-30 | модуль пройден: — | анонс показан: — → нет
+[16:26:24.584] [RACE] моя запись в гонке: нет
+[16:26:24.584] [RACE] состояние: фаза ended, модули: нет
+[16:26:25.021] [DB READ] app_settings rotate_cat_lines
+[16:26:25.021] [DB READ] app_settings race_phrase_ru
+[16:26:25.021] [DB READ] app_settings race_phrase_scene
+[16:26:25.022] [DB READ] app_settings race_scene_pauses
+[16:26:25.023] [DB READ] app_settings pit_dialog_voice_mikafe-pizza
+[16:26:25.023] [DB READ] curricula list
+[16:26:25.023] [DB READ] app_settings game2_phrases
+[16:26:25.027] [DB READ] app_settings race_phrase_ru
+[16:26:25.027] [DB READ] app_settings race_phrase_scene
+[16:26:25.365] [DB OK] curricula loaded 9 rows
+[16:26:44.004] [DB READ] app_settings race_mia_voice
+[16:26:46.665] [R2] uploadToR2 called {"fileName":"tts-1796106406662.mp3","contentType":"audio/mpeg","sizeKb":49}
+[16:26:47.189] [R2] Edge Function response status: 200
+[16:26:47.190] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/daae0546-4589-4e9f-bf3b-3997ae9806f1.mp3
+[16:26:47.983] [R2] upload progress: 100% 50198/50198
+[16:26:48.578] [R2] R2 upload status: 200
+[16:26:48.579] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:26:49.620] [R2] uploadToR2 called {"fileName":"tts-1796106409619.mp3","contentType":"audio/mpeg","sizeKb":37}
+[16:26:49.941] [R2] Edge Function response status: 200
+[16:26:49.942] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/c2c7ab6c-a83f-4363-8ba0-c9b79eb5339e.mp3
+[16:26:50.549] [R2] upload progress: 100% 37659/37659
+[16:26:51.020] [R2] R2 upload status: 200
+[16:26:51.020] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:26:51.914] [R2] uploadToR2 called {"fileName":"tts-1796106411914.mp3","contentType":"audio/mpeg","sizeKb":35}
+[16:26:52.278] [R2] Edge Function response status: 200
+[16:26:52.278] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/1a181aba-b6b5-430d-a22f-8685afdf7ef1.mp3
+[16:26:52.926] [R2] upload progress: 100% 35987/35987
+[16:26:53.435] [R2] R2 upload status: 200
+[16:26:53.435] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:26:54.397] [R2] uploadToR2 called {"fileName":"tts-1796106414397.mp3","contentType":"audio/mpeg","sizeKb":24}
+[16:26:54.712] [R2] Edge Function response status: 200
+[16:26:54.713] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/8cd8da87-3600-4b4b-a963-703dfcc0d062.mp3
+[16:26:55.346] [R2] upload progress: 100% 24702/24702
+[16:26:55.800] [R2] R2 upload status: 200
+[16:26:55.800] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:26:56.740] [R2] uploadToR2 called {"fileName":"tts-1796106416739.mp3","contentType":"audio/mpeg","sizeKb":24}
+[16:26:57.081] [R2] Edge Function response status: 200
+[16:26:57.082] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/23c86d0d-419f-47a5-bcb0-8495dd44871e.mp3
+[16:26:57.700] [R2] upload progress: 100% 24284/24284
+[16:26:58.184] [R2] R2 upload status: 200
+[16:26:58.185] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:26:59.015] [R2] uploadToR2 called {"fileName":"tts-1796106419015.mp3","contentType":"audio/mpeg","sizeKb":23}
+[16:26:59.336] [R2] Edge Function response status: 200
+[16:26:59.336] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/66c70038-5d67-4ac6-b1fb-dd55ea7b7798.mp3
+[16:26:59.993] [R2] upload progress: 100% 23448/23448
+[16:27:00.500] [R2] R2 upload status: 200
+[16:27:00.500] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:01.704] [R2] uploadToR2 called {"fileName":"tts-1796106421704.mp3","contentType":"audio/mpeg","sizeKb":28}
+[16:27:02.084] [R2] Edge Function response status: 200
+[16:27:02.084] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/b539aade-1b0c-40e8-8e8c-486772ed2dcb.mp3
+[16:27:02.717] [R2] upload progress: 100% 28464/28464
+[16:27:03.177] [R2] R2 upload status: 200
+[16:27:03.177] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:04.028] [R2] uploadToR2 called {"fileName":"tts-1796106424028.mp3","contentType":"audio/mpeg","sizeKb":24}
+[16:27:04.411] [R2] Edge Function response status: 200
+[16:27:04.412] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/bb0a7257-5c03-4a47-8342-8442891e6fb9.mp3
+[16:27:05.011] [R2] upload progress: 100% 24702/24702
+[16:27:05.501] [R2] R2 upload status: 200
+[16:27:05.502] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:06.358] [R2] uploadToR2 called {"fileName":"tts-1796106426357.mp3","contentType":"audio/mpeg","sizeKb":23}
+[16:27:06.635] [R2] Edge Function response status: 200
+[16:27:06.643] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/08cf4aba-84e0-4c05-befe-a7468565f576.mp3
+[16:27:07.288] [R2] upload progress: 100% 23448/23448
+[16:27:07.814] [R2] R2 upload status: 200
+[16:27:07.814] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:08.788] [R2] uploadToR2 called {"fileName":"tts-1796106428787.mp3","contentType":"audio/mpeg","sizeKb":47}
+[16:27:09.119] [R2] Edge Function response status: 200
+[16:27:09.120] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/d991dcd3-18fb-4f01-8a40-6084cf4e1b0f.mp3
+[16:27:09.717] [R2] upload progress: 100% 48526/48526
+[16:27:10.327] [R2] R2 upload status: 200
+[16:27:10.327] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:11.246] [R2] uploadToR2 called {"fileName":"tts-1796106431245.mp3","contentType":"audio/mpeg","sizeKb":47}
+[16:27:11.661] [R2] Edge Function response status: 200
+[16:27:11.662] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/749a909c-b843-46ae-8162-e23d024de08c.mp3
+[16:27:12.208] [R2] upload progress: 100% 47690/47690
+[16:27:12.830] [R2] R2 upload status: 200
+[16:27:12.830] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:13.763] [R2] uploadToR2 called {"fileName":"tts-1796106433762.mp3","contentType":"audio/mpeg","sizeKb":47}
+[16:27:14.136] [R2] Edge Function response status: 200
+[16:27:14.136] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/6cb33c80-0778-402a-98fd-43007cc39d80.mp3
+[16:27:14.721] [R2] upload progress: 100% 48526/48526
+[16:27:15.206] [R2] R2 upload status: 200
+[16:27:15.206] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:16.038] [R2] uploadToR2 called {"fileName":"tts-1796106436037.mp3","contentType":"audio/mpeg","sizeKb":28}
+[16:27:16.452] [R2] Edge Function response status: 200
+[16:27:16.455] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/6fadd236-b60c-4b0d-adfe-dcd3870a7e48.mp3
+[16:27:17.060] [R2] upload progress: 100% 28464/28464
+[16:27:17.503] [R2] R2 upload status: 200
+[16:27:17.503] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:18.405] [R2] uploadToR2 called {"fileName":"tts-1796106438405.mp3","contentType":"audio/mpeg","sizeKb":34}
+[16:27:18.778] [R2] Edge Function response status: 200
+[16:27:18.779] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/815b75e3-4a9a-4eb5-8c48-24773948b0d6.mp3
+[16:27:19.354] [R2] upload progress: 100% 34315/34315
+[16:27:19.910] [R2] R2 upload status: 200
+[16:27:19.911] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:20.800] [R2] uploadToR2 called {"fileName":"tts-1796106440800.mp3","contentType":"audio/mpeg","sizeKb":39}
+[16:27:21.136] [R2] Edge Function response status: 200
+[16:27:21.137] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/de0103ea-fa48-4747-a32b-f82fd77577c4.mp3
+[16:27:21.751] [R2] upload progress: 100% 39749/39749
+[16:27:22.231] [R2] R2 upload status: 200
+[16:27:22.231] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:23.242] [R2] uploadToR2 called {"fileName":"tts-1796106443241.mp3","contentType":"audio/mpeg","sizeKb":53}
+[16:27:23.626] [R2] Edge Function response status: 200
+[16:27:23.626] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/db6793b1-0962-4c0d-9135-1c138adb1f88.mp3
+[16:27:24.273] [R2] upload progress: 100% 54377/54377
+[16:27:24.978] [R2] R2 upload status: 200
+[16:27:24.978] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:25.967] [R2] uploadToR2 called {"fileName":"tts-1796106445967.mp3","contentType":"audio/mpeg","sizeKb":58}
+[16:27:26.257] [R2] Edge Function response status: 200
+[16:27:26.257] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/f44a2ff0-bdc2-40bf-8c53-427f9f8d809f.mp3
+[16:27:26.869] [R2] upload progress: 100% 58975/58975
+[16:27:27.519] [R2] R2 upload status: 200
+[16:27:27.520] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:28.371] [R2] uploadToR2 called {"fileName":"tts-1796106448371.mp3","contentType":"audio/mpeg","sizeKb":31}
+[16:27:28.697] [R2] Edge Function response status: 200
+[16:27:28.698] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/f353315a-2807-4ca7-b78f-c273eb784df1.mp3
+[16:27:29.557] [R2] upload progress: 100% 31390/31390
+[16:27:30.024] [R2] R2 upload status: 200
+[16:27:30.024] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:30.822] [R2] uploadToR2 called {"fileName":"tts-1796106450822.mp3","contentType":"audio/mpeg","sizeKb":26}
+[16:27:31.125] [R2] Edge Function response status: 200
+[16:27:31.125] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/4b66cdb3-d11a-4182-be7d-60f5aa2d9da3.mp3
+[16:27:31.745] [R2] upload progress: 100% 26374/26374
+[16:27:32.211] [R2] R2 upload status: 200
+[16:27:32.211] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:33.303] [R2] uploadToR2 called {"fileName":"tts-1796106453302.mp3","contentType":"audio/mpeg","sizeKb":18}
+[16:27:33.665] [R2] Edge Function response status: 200
+[16:27:33.666] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/8f0c3e66-77ba-4387-a0cf-cfb10787d3a1.mp3
+[16:27:34.295] [R2] upload progress: 100% 18015/18015
+[16:27:34.766] [R2] R2 upload status: 200
+[16:27:34.766] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:35.588] [R2] uploadToR2 called {"fileName":"tts-1796106455588.mp3","contentType":"audio/mpeg","sizeKb":18}
+[16:27:35.873] [R2] Edge Function response status: 200
+[16:27:35.873] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/e0d0990b-4f8a-4935-99af-3d811437e866.mp3
+[16:27:36.467] [R2] upload progress: 100% 18851/18851
+[16:27:36.981] [R2] R2 upload status: 200
+[16:27:36.981] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:37.823] [R2] uploadToR2 called {"fileName":"tts-1796106457823.mp3","contentType":"audio/mpeg","sizeKb":38}
+[16:27:38.117] [R2] Edge Function response status: 200
+[16:27:38.117] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/48626eab-4447-4a01-8d50-675246782df4.mp3
+[16:27:39.107] [R2] upload progress: 100% 38913/38913
+[16:27:39.625] [R2] R2 upload status: 200
+[16:27:39.625] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:40.504] [R2] uploadToR2 called {"fileName":"tts-1796106460503.mp3","contentType":"audio/mpeg","sizeKb":39}
+[16:27:40.783] [R2] Edge Function response status: 200
+[16:27:40.783] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/73017205-61b7-4502-bda4-f428e4066c98.mp3
+[16:27:41.374] [R2] upload progress: 100% 39749/39749
+[16:27:41.854] [R2] R2 upload status: 200
+[16:27:41.854] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:42.703] [R2] uploadToR2 called {"fileName":"tts-1796106462702.mp3","contentType":"audio/mpeg","sizeKb":37}
+[16:27:42.999] [R2] Edge Function response status: 200
+[16:27:42.999] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/7f5a5269-049c-4bb6-a1ed-c4d1445873d4.mp3
+[16:27:43.971] [R2] upload progress: 100% 37659/37659
+[16:27:44.504] [R2] R2 upload status: 200
+[16:27:44.504] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:45.446] [R2] uploadToR2 called {"fileName":"tts-1796106465446.mp3","contentType":"audio/mpeg","sizeKb":29}
+[16:27:45.747] [R2] Edge Function response status: 200
+[16:27:45.747] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/ebf4d3f9-d948-4a6b-bcd5-26a8b05e5d20.mp3
+[16:27:46.709] [R2] upload progress: 100% 30136/30136
+[16:27:47.305] [R2] R2 upload status: 200
+[16:27:47.305] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:48.110] [R2] uploadToR2 called {"fileName":"tts-1796106468110.mp3","contentType":"audio/mpeg","sizeKb":14}
+[16:27:48.405] [R2] Edge Function response status: 200
+[16:27:48.405] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/99a10cf7-5a09-48a6-9efc-df4a893e79b8.mp3
+[16:27:49.038] [R2] upload progress: 100% 14253/14253
+[16:27:49.361] [R2] R2 upload status: 200
+[16:27:49.361] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:50.217] [R2] uploadToR2 called {"fileName":"tts-1796106470216.mp3","contentType":"audio/mpeg","sizeKb":22}
+[16:27:50.580] [R2] Edge Function response status: 200
+[16:27:50.584] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/5ada8be7-07d7-41df-928a-78b9de4d2185.mp3
+[16:27:51.190] [R2] upload progress: 100% 22612/22612
+[16:27:51.666] [R2] R2 upload status: 200
+[16:27:51.667] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:52.474] [R2] uploadToR2 called {"fileName":"tts-1796106472474.mp3","contentType":"audio/mpeg","sizeKb":20}
+[16:27:52.830] [R2] Edge Function response status: 200
+[16:27:52.834] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/9c4728ea-8256-4a02-8096-99166d2da2d8.mp3
+[16:27:53.467] [R2] upload progress: 100% 20941/20941
+[16:27:53.927] [R2] R2 upload status: 200
+[16:27:53.927] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:54.750] [R2] uploadToR2 called {"fileName":"tts-1796106474749.mp3","contentType":"audio/mpeg","sizeKb":26}
+[16:27:55.049] [R2] Edge Function response status: 200
+[16:27:55.050] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/7431a89c-8677-4b7d-8438-49a4a30ea059.mp3
+[16:27:55.669] [R2] upload progress: 100% 26374/26374
+[16:27:56.123] [R2] R2 upload status: 200
+[16:27:56.123] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:56.912] [R2] uploadToR2 called {"fileName":"tts-1796106476911.mp3","contentType":"audio/mpeg","sizeKb":18}
+[16:27:57.190] [R2] Edge Function response status: 200
+[16:27:57.190] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/bba58803-bb73-4393-8d7c-2172eb8ec07d.mp3
+[16:27:57.816] [R2] upload progress: 100% 18851/18851
+[16:27:58.287] [R2] R2 upload status: 200
+[16:27:58.287] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:27:59.310] [R2] uploadToR2 called {"fileName":"tts-1796106479310.mp3","contentType":"audio/mpeg","sizeKb":37}
+[16:27:59.596] [R2] Edge Function response status: 200
+[16:27:59.599] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/c3c42bbb-9d80-4ddd-8859-1d854b9544e9.mp3
+[16:28:00.229] [R2] upload progress: 100% 38077/38077
+[16:28:00.753] [R2] R2 upload status: 200
+[16:28:00.753] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:02.152] [R2] uploadToR2 called {"fileName":"tts-1796106482151.mp3","contentType":"audio/mpeg","sizeKb":16}
+[16:28:02.625] [R2] Edge Function response status: 200
+[16:28:02.625] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/9d937d3c-6081-4ba3-bb67-210ae3f72106.mp3
+[16:28:03.221] [R2] upload progress: 100% 16761/16761
+[16:28:03.772] [R2] R2 upload status: 200
+[16:28:03.772] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:04.549] [R2] uploadToR2 called {"fileName":"tts-1796106484548.mp3","contentType":"audio/mpeg","sizeKb":14}
+[16:28:04.979] [R2] Edge Function response status: 200
+[16:28:04.983] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/c1de47de-30d2-4445-91d1-466799d903c1.mp3
+[16:28:05.572] [R2] upload progress: 100% 13835/13835
+[16:28:05.957] [R2] R2 upload status: 200
+[16:28:05.957] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:06.970] [R2] uploadToR2 called {"fileName":"tts-1796106486969.mp3","contentType":"audio/mpeg","sizeKb":56}
+[16:28:07.279] [R2] Edge Function response status: 200
+[16:28:07.279] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/2bc7926c-dc09-4cd6-8bba-de14faec03fd.mp3
+[16:28:07.851] [R2] upload progress: 100% 56885/56885
+[16:28:08.657] [R2] R2 upload status: 200
+[16:28:08.657] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:09.443] [R2] uploadToR2 called {"fileName":"tts-1796106489442.mp3","contentType":"audio/mpeg","sizeKb":26}
+[16:28:09.812] [R2] Edge Function response status: 200
+[16:28:09.812] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/641a922b-cc64-4ee8-b3fb-8cd661463e2e.mp3
+[16:28:10.429] [R2] upload progress: 100% 26374/26374
+[16:28:10.920] [R2] R2 upload status: 200
+[16:28:10.920] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:11.863] [R2] uploadToR2 called {"fileName":"tts-1796106491862.mp3","contentType":"audio/mpeg","sizeKb":43}
+[16:28:12.256] [R2] Edge Function response status: 200
+[16:28:12.257] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/e0629fb3-1838-480f-bbeb-64de52ceb9d4.mp3
+[16:28:12.844] [R2] upload progress: 100% 44346/44346
+[16:28:13.372] [R2] R2 upload status: 200
+[16:28:13.372] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:14.296] [R2] uploadToR2 called {"fileName":"tts-1796106494296.mp3","contentType":"audio/mpeg","sizeKb":18}
+[16:28:14.656] [R2] Edge Function response status: 200
+[16:28:14.657] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/c2d5f9fb-c5b2-4f52-a05d-aa78412c5ac9.mp3
+[16:28:15.277] [R2] upload progress: 100% 18851/18851
+[16:28:15.722] [R2] R2 upload status: 200
+[16:28:15.722] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:16.616] [R2] uploadToR2 called {"fileName":"tts-1796106496615.mp3","contentType":"audio/mpeg","sizeKb":20}
+[16:28:16.928] [R2] Edge Function response status: 200
+[16:28:16.928] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/9c0a3e1a-0a50-4836-9e92-1c8988a760f6.mp3
+[16:28:17.559] [R2] upload progress: 100% 20523/20523
+[16:28:18.065] [R2] R2 upload status: 200
+[16:28:18.065] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:18.830] [R2] uploadToR2 called {"fileName":"tts-1796106498830.mp3","contentType":"audio/mpeg","sizeKb":13}
+[16:28:19.134] [R2] Edge Function response status: 200
+[16:28:19.139] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/4197d8f1-7021-4478-97d9-f6a67a875179.mp3
+[16:28:19.782] [R2] upload progress: 100% 12999/12999
+[16:28:20.125] [R2] R2 upload status: 200
+[16:28:20.125] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:21.058] [R2] uploadToR2 called {"fileName":"tts-1796106501058.mp3","contentType":"audio/mpeg","sizeKb":17}
+[16:28:21.411] [R2] Edge Function response status: 200
+[16:28:21.411] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/80d8f555-51f7-41e1-b9fd-de3ad1334993.mp3
+[16:28:22.037] [R2] upload progress: 100% 17597/17597
+[16:28:22.486] [R2] R2 upload status: 200
+[16:28:22.486] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:23.439] [R2] uploadToR2 called {"fileName":"tts-1796106503439.mp3","contentType":"audio/mpeg","sizeKb":19}
+[16:28:23.779] [R2] Edge Function response status: 200
+[16:28:23.779] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/afa05b46-e5f2-4c8c-afca-10e0aaa24460.mp3
+[16:28:24.388] [R2] upload progress: 100% 19687/19687
+[16:28:24.857] [R2] R2 upload status: 200
+[16:28:24.857] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:25.739] [R2] uploadToR2 called {"fileName":"tts-1796106505737.mp3","contentType":"audio/mpeg","sizeKb":27}
+[16:28:26.070] [R2] Edge Function response status: 200
+[16:28:26.071] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/bfefe909-b4a3-4d58-a119-4d8aedaf8130.mp3
+[16:28:26.651] [R2] upload progress: 100% 27210/27210
+[16:28:27.153] [R2] R2 upload status: 200
+[16:28:27.153] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
+[16:28:28.256] [R2] uploadToR2 called {"fileName":"tts-1796106508256.mp3","contentType":"audio/mpeg","sizeKb":27}
+[16:28:28.617] [R2] Edge Function response status: 200
+[16:28:28.617] [R2] Got publicUrl: https://pub-045dc128a8954174a6d82f218e0836b9.r2.dev/chat/a8ec4534-1bd9-4310-98e5-e2e746599ea2.mp3
+[16:28:29.226] [R2] upload progress: 100% 27210/27210
+[16:28:29.690] [R2] R2 upload status: 200
+[16:28:29.690] [DB WRITE] app_settings pit_dialog_voice_mikafe-pizza
