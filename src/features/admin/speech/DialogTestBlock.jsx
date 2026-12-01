@@ -33,7 +33,7 @@ export default function DialogTestBlock() {
         Линтер сценария: {errors ? <span className="aspErr">ошибок {errors}</span> : <span className="aspOk">ошибок нет</span>}, предупреждений {problems.length - errors}.</p>
       <div className="aspRow"><button type="button" className="aspSay" onClick={start} data-testid="dialog-test-start">{runs ? 'Ещё раз' : 'Играть «Микафе»'}</button></div>
       {open && createPortal(
-        <div className="dlgOverlay"><DialogScreen key={runs} dialog={MIKAFE} seed={runs} allowTyping onDone={(summary, log) => setResult({ summary, log })} onClose={close} /></div>,
+        <div className="dlgOverlay"><DialogScreen key={runs} dialog={MIKAFE} seed={runs} allowTyping withLog onDone={(summary, log) => setResult({ summary, log })} onClose={close} /></div>,
         document.body,
       )}
       {result && (

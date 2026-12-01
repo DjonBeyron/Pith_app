@@ -52,3 +52,9 @@ export function onRepeat(r, dialog) {
   if (runPhase(r) !== 'listening') return r
   return applyGame(r, repeatAsk(r.game, dialog), { who: 'you', kind: 'repeat', text: '(ещё раз)' })
 }
+
+/** Сообщения Пита за ТЕКУЩИЙ ход для мини-чата: реплики коуча после последнего ОТВЕТА ученика (ответ — новая страница; просьбы «помоги» и «ещё раз» страницу не меняют) */
+export function coachChat(log) {
+  const from = log.map(l => (l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' ? 'a' : '')).lastIndexOf('a') + 1
+  return log.slice(from).filter(l => l.who === 'coach')
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { initialRun, runPhase, advance, onHeard, onHelp, onRepeat } from './dialogRun.js'
+import { initialRun, runPhase, advance, onHeard, onHelp, onRepeat, coachChat } from './dialogRun.js'
 import { dialogSayData, dialogVerdict } from './dialogSayData.js'
 import { miaScene } from './miaScene.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
@@ -83,5 +83,19 @@ describe('miaScene', () => {
     expect(s.timeline).toHaveLength(1)
     expect(s.timeline[0]).toMatchObject({ who: 'a', text: 'Hello!', translation: 'Привет!' })
     expect(s.options.display).toBe('text')
+  })
+})
+
+describe('coachChat: мини-чат Пита', () => {
+  it('сообщения Пита видны, пока ученик не ответил, после ответа начинается чистая страница', () => {
+    let r = speakAll(initialRun(MIKAFE))
+    for (const a of ['a pizza please', 'large']) r = speakAll(onHeard(r, MIKAFE, a))
+    expect(coachChat(r.log)).toEqual([])
+    r = speakAll(onHelp(r, MIKAFE))
+    r = speakAll(onHelp(r, MIKAFE))
+    const chat = coachChat(r.log)
+    expect(chat.map(l => l.kind)).toEqual(['tease', 'hint', 'tease', 'hint'])
+    r = speakAll(onHeard(r, MIKAFE, "I'm trying to please both"))
+    expect(coachChat(r.log)).toEqual([])
   })
 })

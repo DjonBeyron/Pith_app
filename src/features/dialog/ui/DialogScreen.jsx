@@ -1,37 +1,66 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import DialogMia from './DialogMia.jsx'
 import DialogListener from './DialogListener.jsx'
-import PitCall from './PitCall.jsx'
+import PitChat from './PitChat.jsx'
 import DialogLights from './DialogLights.jsx'
+import PitAvatar from '../../../shared/ui/PitAvatar.jsx'
+import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
+import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDialogRun } from './useDialogRun.js'
+import { coachChat } from './dialogRun.js'
+import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { turnOf } from '../engine/dialogDirector.js'
 import '../../../styles/dialog-screen.css'
 
-// Экран финала-диалога: сцена с Мией на весь экран; кружок Пита «на созвоне» со своими репликами; снизу панель микрофона. Пока говорит
-// Мия или Пит — панель уезжает вниз (не перебивать), когда очередь реплик закончилась — выезжает. Три огонька подсказок и кнопки «Ещё раз» /
-// «Пит, помоги» — над панелью. dialog — JSON pit-dialog; onDone(summary) — диалог закончен (огоньки, самостоятельность, замечание для разбора).
-export default function DialogScreen({ dialog, seed = 0, allowTyping = false, onDone, onClose }) {
+// Экран финала-диалога: сцена с Мией на весь экран; сверху — «Закрыть», три огонька, (админу) кнопка «лог в GitHub» и аватар Пита (мини-чат подсказок);
+// снизу панель микрофона ПОВЕРХ сцены (сцена не двигается). Пока говорит Мия или Пит — панель уезжает вниз (не перебивать), потом выезжает.
+// «Закрыть» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass — раньше первый тап по ✕ только закрывал попап), Escape, лог нажатия (и что лежит поверх кнопки, если нажатие не прошло).
+// dialog — JSON pit-dialog; onDone(summary, log) — диалог закончен; allowTyping/withLog — админский тест (поле текста, кнопка лога).
+export default function DialogScreen({ dialog, seed = 0, allowTyping = false, withLog = false, onDone, onClose }) {
   const run = useDialogRun(dialog, { seed })
   const { phase, line, summary } = run
-  useEffect(() => { if (summary) onDone?.(summary, run.log) }, [summary]) // eslint-disable-line react-hooks/exhaustive-deps
+  const logged = useRef(0)
+  useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length }) }, [dialog, seed])
+  useEffect(() => {
+    for (const l of run.log.slice(logged.current)) dlog(l.who === 'you' ? 'you' : 'say', { who: l.who, kind: l.kind, text: l.text, ...(l.intent ? { intent: l.intent } : {}) })
+    logged.current = run.log.length
+  }, [run.log])
+  useEffect(() => { dlog('phase', { phase, turn: run.turnId, lights: run.lights.used }) }, [phase, run.turnId, run.lights.used])
+  useEffect(() => { if (summary) { dlog('done', summary); onDone?.(summary, run.log) } }, [summary]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!onClose) return undefined
+    const onKey = e => { if (e.key === 'Escape') { dlog('ui', 'закрыто клавишей Escape'); onClose() } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
   const listening = phase === 'listening'
   const coach = phase === 'speaking' && line?.who === 'coach' ? line : null
   const turn = turnOf(dialog, run.turnId)
+  const closeDown = e => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    dlog('ui', `нажато «Закрыть»; поверх кнопки: ${top === e.currentTarget ? 'сама кнопка' : `${top?.tagName?.toLowerCase()}.${String(top?.className ?? '').slice(0, 40)}`}`)
+  }
+  const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
     <div className="dlg" data-phase={phase}>
       <div className="dlgScene">
         {run.npc && <DialogMia key={run.npcKey} line={run.npc} at={run.npcAt} onEnded={run.lineDone} />}
       </div>
       <div className="dlgTop">
+        {onClose && <button type="button" className="dlgClose" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} aria-label="Закрыть">✕</button>}
         <DialogLights lights={run.lights} />
-        {onClose && <button type="button" className="dlgClose" onClick={onClose} aria-label="Закрыть">✕</button>}
+        {withLog && <SendLogButton className="dlgLogBtn" label="📤 лог" send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />}
       </div>
-      <PitCall key={`${run.idx}-${coach?.text ?? ''}`} line={coach} at={run.idx} onEnded={run.lineDone} />
+      <PitChat lines={coachChat(run.log)} speaking={coach} at={run.idx} onEnded={run.lineDone} />
       <div className={`dlgPanel${listening ? ' is-up' : ''}`} aria-hidden={!listening} inert={!listening || undefined}>
         {turn && <DialogListener key={run.attempt} turn={turn} listening={listening} onHeard={run.heard} allowTyping={allowTyping} />}
         <div className="dlgActions">
           <button type="button" className="dlgBtn" onClick={run.repeat} disabled={!listening}>Ещё раз</button>
-          <button type="button" className="dlgBtn dlgBtn--pit" onClick={run.help} disabled={!listening}>Пит, помоги</button>
+          <button type="button" className="dlgBtn dlgBtn--pit" onClick={run.help} disabled={!listening}>
+            <span className="dlgBtnAva"><PitAvatar size={22} /></span>Пит, помоги
+          </button>
         </div>
       </div>
     </div>

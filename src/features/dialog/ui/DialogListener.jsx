@@ -9,6 +9,7 @@ import { micLabel } from '../../../shared/lib/speech/sayMic.js'
 import { micVisualState, hasMicAccess } from '../../../shared/lib/speech/sayMicState.js'
 import { autoPopupWanted } from '../../../shared/lib/speech/sayAutoPopup.js'
 import { dialogSayData } from './dialogSayData.js'
+import { dlog } from './dialogLog.js'
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
 // круга — micVisualState + useDelayedMicState). Один тап — слушает, остановка сама (Vosk — по концу речи). Здесь только проводка: результат
@@ -27,13 +28,18 @@ function DialogListener({ turn, onHeard, listening = true, allowTyping = false }
   useSayAutoPopup({ visible: listening, phase: sp.phase, open: sp.openExplain, wanted: autoPopupWanted({ visible: listening, phase: sp.phase, taps: sp.taps, micState: micTarget, decision: sp.perm.decide() }) })
   const was = useRef(sp.phase)
   const spRef = useRef(sp)
+  const tapAt = useRef(0)
   useEffect(() => { spRef.current = sp })
   useEffect(() => {
     const before = was.current
     was.current = sp.phase
-    if (before !== 'run' || before === sp.phase) return
-    if (sp.phase === 'passed' || sp.phase === 'failed') onHeard(spRef.current.verdict?.heard ?? '')
+    if (before === sp.phase) return
+    const cur = spRef.current
+    dlog('mic', { phase: `${before}→${sp.phase}`, engine: cur.engine, ...(cur.errorCode ? { error: cur.errorCode } : {}), ...(cur.fallbackReason ? { fallback: cur.fallbackReason } : {}), ...(before === 'run' ? { ms: Date.now() - tapAt.current, heard: cur.verdict?.heard ?? '' } : {}) })
+    if (before !== 'run') return
+    if (sp.phase === 'passed' || sp.phase === 'failed') onHeard(cur.verdict?.heard ?? '')
   }, [sp.phase, onHeard])
+  const tap = () => { tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic() }
   const [typed, setTyped] = useState('')
   const noMic = !!sp.fallbackReason
   const submit = e => { e.preventDefault(); if (typed.trim()) { onHeard(typed.trim()); setTyped('') } }
@@ -42,7 +48,7 @@ function DialogListener({ turn, onHeard, listening = true, allowTyping = false }
       <div className="sayPanel dlgMicPanel">
         <div className="sayInner">
           <div className="sayBody dlgMicBody">
-            <SayStage label={mic.label} mode={mic.mode} state={micState} level={sp.level} disabled={noMic || !listening} onTap={sp.tapMic} />
+            <SayStage label={mic.label} mode={mic.mode} state={micState} level={sp.level} disabled={noMic || !listening} onTap={tap} />
           </div>
         </div>
       </div>
