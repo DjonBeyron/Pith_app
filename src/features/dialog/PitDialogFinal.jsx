@@ -4,6 +4,7 @@ import DialogChat from './ui/DialogChat.jsx'
 import { finishDialog } from './ui/dialogFinish.js'
 import { introMessages, outroMessages, goLabel } from './ui/dialogChatText.js'
 import { loadDialogVoice } from './dialogVoiceStore.js'
+import { useVoiceWarm } from './ui/useVoiceWarm.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
 import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
@@ -11,7 +12,7 @@ import '../../styles/dialog-chat.css'
 // Финал модуля = диалог (lessons.script.pitDialog) вместо чат-урока. Цепочка (владелец 2026-12-01): обычный чат — Пит встречает, объясняет правила (картинка-схема) и даёт кнопку
 // «Отправиться в кафе» → сцена (DialogScreen) → снова чат: Пит разбирает пройденное (огоньки, самостоятельность, замечание, XP, билет) → «Готово» (onSummaryClose: отметки
 // прохождения и закрытие, как у чат-плеера). Закрытие крестиком до конца (onClose) ничего не начисляет. Начисления (XP, билет — dialogFinish.js) считаются при выходе из сцены.
-// Админу — ввод текстом и кнопка лога; onDone(summary, log) — наружу (админский тест). finalTicket — { moduleId } у финала модуля залогиненного не-Pro, иначе null.
+// Админу — кнопки лога и «что сказать»; onDone(summary, log) — наружу (админский тест). finalTicket — { moduleId } у финала модуля залогиненного не-Pro, иначе null.
 export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = null, onClose, onSummaryClose, onDone = null }) {
   const { isRealAdmin } = useAdmin()
   // Озвучка: вшитая в урок карта (script.pitDialog.voice) + свежая из настроек приложения (её пишет админский блок «Озвучить»): настройки главнее — озвучили ПОСЛЕ записи диалога
@@ -25,6 +26,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     return () => { live = false; clearTimeout(wait) }
   }, [given])
   const dialog = useMemo(() => ({ ...given, voice }), [given, voice])
+  const { srcOf } = useVoiceWarm(voice) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
   const [stage, setStage] = useState('intro') // intro → scene → outro
   const [result, setResult] = useState(null)  // { summary, reward } после сцены
   const intro = useMemo(() => introMessages(dialog), [dialog])
@@ -38,7 +40,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   return (
     <div className="dlgFinal">
       {stage === 'intro' && <DialogChat messages={intro} title={dialog.title} button={{ label: goLabel(dialog), onClick: () => setStage('scene'), disabled: !voiceReady }} onClose={onClose} />}
-      {stage === 'scene' && <DialogScreen dialog={dialog} allowTyping={isRealAdmin} withLog={isRealAdmin} onDone={sceneDone} onClose={onClose} />}
+      {stage === 'scene' && <DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} />}
       {stage === 'outro' && (result
         ? <DialogChat key="outro" messages={outro} title={dialog.title} button={{ label: 'Готово', onClick: onSummaryClose }} onClose={onSummaryClose} />
         : <DialogChat key="wait" messages={[{ id: 'w', text: 'Сейчас всё посчитаю…' }]} title={dialog.title} quick />)}

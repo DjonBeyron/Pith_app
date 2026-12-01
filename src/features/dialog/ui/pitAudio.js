@@ -3,12 +3,12 @@
 import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 import { dlog } from './dialogLog.js'
 
-export function playPitUrl(url) {
+export function playPitUrl(url, srcOf = null) {
   const el = getSceneAudioElement()
   if (!el || !url) return false
   try {
     el.pause()
-    el.src = url
+    el.src = srcOf?.(url) ?? url // прогретый blob (useVoiceWarm) — играет сразу
     el.currentTime = 0
     const p = el.play()
     p?.then?.(() => dlog('pit', { audio: 'играет' }), e => dlog('pit', { audio: 'отказ', err: e?.name ?? String(e) }))

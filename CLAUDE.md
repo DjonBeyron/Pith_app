@@ -123,6 +123,9 @@
 правил и линтер — один источник: если правило меняется, меняй и текст (`lessonRulesDefaults.js`),
 и проверку.
 
+## Анимации окон — «колебания» (2026-12-01)
+Просит «включи колебания» / «как у окна энергии» — используй стандарт приложения: появление `popSpringIn` (`styles/pop-spring.css`), скрытие `hudPopOut` + `useHudPopupExit` (`styles/hud-pop-out.css`). Подробности — `PROJECT.md` → «Стандарт анимаций окон».
+
 ## Стек
 React 19 + Vite 8, Supabase JS v2 (база данных + edge functions), Cloudflare R2 (файлы).
 Подробности по бэкенду — в `PROJECT.md`.

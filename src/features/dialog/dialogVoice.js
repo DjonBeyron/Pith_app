@@ -8,6 +8,7 @@ import { linesOf } from './engine/dialogLines.js'
 import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
 import { timingsFromTts } from '../scene/v2/sceneVoice.js'
 import { MIA_VOICE, miaVoiceChosen } from '../pitrace/mia/miaVoice.js'
+import { PIT_GREETING } from './dialogDefaults.js'
 
 export const voiceKey = text => String(text ?? '').toLowerCase().replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
 export const spokenText = text => String(text ?? '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
@@ -29,6 +30,7 @@ export function collectVoiceLines(dialog) {
   Object.values(SIDE_REACT).forEach(t => add(t, 'mia'))
   Object.values(FALLBACK_LINES).forEach(t => add(t, 'mia'))
   Object.values(TEASE).flat().forEach(t => add(t, 'pit'))
+  add(PIT_GREETING, 'pit') // приветствие в мини-чате сцены
   return [...out.values()]
 }
 

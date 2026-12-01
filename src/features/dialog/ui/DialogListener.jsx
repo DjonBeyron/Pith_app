@@ -16,8 +16,9 @@ import { dlog } from './dialogLog.js'
 // попытки отдаётся наверх ОДИН раз (onHeard(text), пустая строка — тишина), а решает, верно ли сказано, режиссёр диалога. Экран пересоздаёт
 // слушатель на каждую попытку (key), поэтому счёт неудач «Сказать фразу» (три тишины подряд закрывают микрофон) тут не копится.
 // listening — ждём ответа (панель выехала): пока говорит Мия/Пит, круг заблокирован, попап разрешения не всплывает. Слушатель смонтирован всегда, чтобы панель
-// не «пустела» при уезде вниз. allowTyping — только админский тест: поле «ввести ответ текстом» (без микрофона, на десктопе). Нет распознавания (Firefox, отказ) — тоже поле.
-function DialogListener({ turn, onHeard, listening = true, allowTyping = false }) {
+// не «пустела» при уезде вниз. typing — режим «ответить текстом» (кнопка в нижней панели; владелец 2026-12-01): круг-микрофон ПЛАВНО заменяется окном ввода на том же месте, ничего не
+// поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно.
+function DialogListener({ turn, onHeard, listening = true, typing = false }) {
   const data = useMemo(() => dialogSayData(turn), [turn])
   const sp = useSayPhrase({ data })
   const pop = useHudPopupExit(sp.phase === 'explain')
@@ -41,24 +42,30 @@ function DialogListener({ turn, onHeard, listening = true, allowTyping = false }
   }, [sp.phase, onHeard])
   const tap = () => { tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic() }
   const [typed, setTyped] = useState('')
+  const inputRef = useRef(null)
+  useEffect(() => { if (typing && listening) inputRef.current?.focus({ preventScroll: true }) }, [typing, listening])
+  useEffect(() => { if (typing && sp.phase === 'explain') sp.cancelExplain() }, [typing, sp.phase]) // eslint-disable-line react-hooks/exhaustive-deps -- выбрали ввод текстом: попап про микрофон не нужен
   const noMic = !!sp.fallbackReason
-  const submit = e => { e.preventDefault(); if (typed.trim()) { onHeard(typed.trim()); setTyped('') } }
+  const submit = e => { e.preventDefault(); if (typed.trim()) { dlog('you', { typed: true }); onHeard(typed.trim()); setTyped('') } }
   return (
-    <div className="dlgListener" data-no-unlock>
-      <div className="sayPanel dlgMicPanel">
-        <div className="sayInner">
-          <div className="sayBody dlgMicBody">
-            <SayStage label={mic.label} mode={mic.mode} state={micState} level={sp.level} disabled={noMic || !listening} onTap={tap} />
+    <div className="dlgListener" data-no-unlock data-mode={typing ? 'type' : 'voice'}>
+      <div className="dlgLayer dlgLayer--voice" inert={typing || undefined}>
+        <div className="sayPanel dlgMicPanel">
+          <div className="sayInner">
+            <div className="sayBody dlgMicBody">
+              <SayStage label={mic.label} mode={mic.mode} state={micState} level={sp.level} disabled={noMic || !listening || typing} onTap={tap} />
+            </div>
           </div>
         </div>
       </div>
+      <form className="dlgLayer dlgLayer--type" onSubmit={submit} inert={!typing || undefined} aria-label="Ответ текстом">
+        <p className="dlgTypeHint">{noMic ? 'Микрофона нет — напиши ответ' : 'Напиши ответ по-английски'}</p>
+        <div className="dlgType">
+          <input ref={inputRef} value={typed} onChange={e => setTyped(e.target.value)} placeholder="Your answer…" aria-label="Ответ текстом" autoCapitalize="sentences" autoComplete="off" enterKeyHint="send" />
+          <button type="submit" disabled={!typed.trim()}>Ответить</button>
+        </div>
+      </form>
       {pop.shown && <SayMicPopup kind={sp.explainKind} closing={pop.closing} onConfirm={sp.confirmExplain} onCancel={sp.cancelExplain} />}
-      {(allowTyping || noMic) && (
-        <form className="dlgType" onSubmit={submit}>
-          <input value={typed} onChange={e => setTyped(e.target.value)} placeholder={noMic ? 'Микрофона нет — напиши ответ' : 'или введи ответ текстом (тест)'} aria-label="Ответ текстом" />
-          <button type="submit" disabled={!typed.trim()}>Сказать</button>
-        </form>
-      )}
     </div>
   )
 }

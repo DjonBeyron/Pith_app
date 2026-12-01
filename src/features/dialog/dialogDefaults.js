@@ -3,7 +3,11 @@
 import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
 import { TEASE } from './engine/dialogHints.js'
 
+/** Первое сообщение Пита в мини-чате сцены (висит у аватара в начале и открывает историю): «если нужна помощь — пиши» */
+export const PIT_GREETING = 'Need help? Just text me!'
+
 const RU = {
+  'Need help? Just text me!': 'Нужна помощь? Просто напиши мне!',
   'Great!': 'Отлично!',
   'No problem.': 'Без проблем.',
   'Take your time.': 'Не торопись.',

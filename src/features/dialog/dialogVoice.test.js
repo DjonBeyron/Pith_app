@@ -20,6 +20,9 @@ describe('collectVoiceLines', () => {
     expect(pit).toContain("I'm trying to please")            // «___» не говорим
     expect(pit).toContain("I'm trying to please both")
   })
+  it('приветствие Пита в мини-чате тоже озвучивается', () => {
+    expect(lines.find(l => l.text === 'Need help? Just text me!')).toMatchObject({ who: 'pit' })
+  })
   it('без повторов и без дырок', () => {
     const keys = lines.map(l => l.key)
     expect(new Set(keys).size).toBe(keys.length)
