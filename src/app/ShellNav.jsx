@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
-import { Cog, Video, UserRound, Trophy, Brain, Flame } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Video, UserRound, Trophy, Brain, Flame } from 'lucide-react'
 import { requestLessonsHome } from '../shared/lib/lessonsHomeEvent.js'
 import { requestLearnHome } from '../shared/lib/learnHomeEvent.js'
 import { requestProfileHome } from '../shared/lib/profileHomeEvent.js'
-import { navTapAction, learnTap } from './navTap.js'
+import { learnTap, profileTap } from './navTap.js'
+import ProfileAdminIcon from './ProfileAdminIcon.jsx'
 import MemoryTabHello from '../features/learn/MemoryTabHello.jsx'
 
-// Нижняя панель оболочки: Уроки / Память / Профиль / Рейтинг (+ Админ).
+// Нижняя панель оболочки: Уроки / Память / Профиль / Рейтинг. Кнопки «Админ» нет: у админа одиночное нажатие на «Профиль» открывает «Админ», двойное — профиль
+// (у него иконка профиля половинчатая: человек + шестерёнка; в «режиме пользователя» — с жёлтой точкой, `shellV2NavBtnUserMode`).
 // «Память» зовёт, когда есть что повторить сегодня или новое слово из урока
 // (learnDot): иконка залита цветом, светится и мягко пульсирует — без числа,
 // число давило бы долгом (PROJECT.md → «Вкладки»). Когда всё повторено (learnSleeping) — мозг спит:
@@ -38,6 +40,7 @@ export default function ShellNav({ tab, setTab, memoryTab = 'normal', onMemoryTa
   const cls = (id, extra = '') => `shellV2NavBtn${tab === id ? ' shellV2NavBtnActive' : ''}${extra}`
   const dueFading = useFadeOut(!!learnDot) // повторить стало нечего — мозг ещё мягко гаснет
   const due = learnDot || dueFading
+  const lastProfileTap = useRef(null) // время прошлого нажатия на «Профиль» — для двойного нажатия админа
   return (
     <>
     {/* Строка «Здесь твои слова не потеряются» — вне <nav>: у панели will-change: transform, position: fixed внутри неё считался бы от панели */}
@@ -67,15 +70,15 @@ export default function ShellNav({ tab, setTab, memoryTab = 'normal', onMemoryTa
         Память
       </button>
       )}
-      <button className={cls('profile')}
-        // Уже в «Профиле» — повторное нажатие = «назад» из подэкрана (достижения, настройки, схема модуля)
-        onClick={() => { if (navTapAction(tab, 'profile') === 'home') requestProfileHome(); setTab('profile') }}>
+      <button className={cls('profile', isRealAdmin && userMode ? ' shellV2NavBtnUserMode' : '')}
+        // Уже в «Профиле» — повторное нажатие = «назад» из подэкрана (достижения, настройки, схема модуля); у админа одиночное нажатие — «Админ», два подряд — профиль
+        onClick={() => { lastProfileTap.current = profileTap(tab, { setTab, requestHome: requestProfileHome, isRealAdmin, lastTapAt: lastProfileTap.current }) }}>
         {rewardsDot ? (
           <span className="shellV2NavProfile">
             <span className="shellV2NavSpark" aria-hidden="true"><i /><i /></span>
-            <UserRound />
+            {isRealAdmin ? <ProfileAdminIcon /> : <UserRound />}
           </span>
-        ) : <UserRound />}
+        ) : isRealAdmin ? <ProfileAdminIcon /> : <UserRound />}
         Профиль
       </button>
       <button className={cls('rating')} onClick={() => setTab('rating')}>
@@ -87,14 +90,6 @@ export default function ShellNav({ tab, setTab, memoryTab = 'normal', onMemoryTa
         ) : <Trophy />}
         Рейтинг
       </button>
-      {isRealAdmin && (
-        /* В «режиме пользователя» это единственная админская кнопка на экране —
-           помечаем точкой, иначе легко забыть, что режим ещё включён */
-        <button className={cls('admin', userMode ? ' shellV2NavBtnUserMode' : '')} onClick={() => setTab('admin')}>
-          <Cog />
-          Админ
-        </button>
-      )}
     </nav>
     </>
   )

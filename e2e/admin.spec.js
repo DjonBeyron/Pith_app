@@ -20,7 +20,7 @@ const TABS = ['Модули', 'Файлы', 'Пуши', 'Гонка', 'Стри�
 
 async function openAdmin(page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   // Список модулей загрузился — в нём всегда есть тест-модуль из сида
   await expect(page.locator('.amRow', { hasText: 'E2E-ТЕСТ' })).toBeVisible({ timeout: 30_000 })
 }

@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 test('админ выдаёт себе «10-й уровень»: блок кастомизации блестит до просмотра; «Начало пути» уже есть', async ({ page }) => {
   test.slow()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Админ', exact: true }).click({ timeout: 30_000 })
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click({ timeout: 30_000 })
   await page.getByRole('button', { name: 'Достижения', exact: true }).click()
   const row = name => page.locator('.aaRow', { hasText: name })
 
@@ -29,7 +29,7 @@ test('админ выдаёт себе «10-й уровень»: блок кас
   await expect(row('10-й уровень').locator('.aaState')).toContainText('есть')
 
   // Профиль: блок «Кастомизация профиля» блестит — открытая косметика ещё не просмотрена
-  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).dblclick()
   const custom = page.getByRole('button', { name: /Кастомизация профиля/ })
   await expect(custom).toHaveClass(/pvShine/, { timeout: 30_000 })
   await custom.click()
@@ -39,7 +39,7 @@ test('админ выдаёт себе «10-й уровень»: блок кас
   await expect(page.getByRole('button', { name: /Кастомизация профиля/ })).not.toHaveClass(/pvShine/, { timeout: 30_000 })
 
   // Вернуть как было
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   await row('10-й уровень').getByRole('button', { name: 'Снять' }).click()
   await expect(row('10-й уровень').locator('.aaState')).toHaveText('нет')
 })

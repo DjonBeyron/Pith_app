@@ -48,3 +48,19 @@ describe('learnTap: нажатие на «Память»', () => {
     expect(() => learnTap('feed', { setTab: () => {}, requestHome: () => {} })).not.toThrow()
   })
 })
+
+describe('ShellNav: «Админ» — жест на кнопке «Профиль» (нет отдельной кнопки)', () => {
+  const nav = props => renderToStaticMarkup(<ShellNav tab="feed" setTab={() => {}} {...props} />)
+  it('кнопки «Админ» в панели нет ни у кого', () => {
+    expect(nav({ isRealAdmin: true })).not.toContain('Админ')
+    expect(nav({})).not.toContain('Админ')
+  })
+  it('у админа иконка профиля половинчатая, у остальных — обычная', () => {
+    expect(nav({ isRealAdmin: true })).toContain('shellV2NavHalf')
+    expect(nav({})).not.toContain('shellV2NavHalf')
+  })
+  it('«режим пользователя» помечает кнопку профиля админа точкой', () => {
+    expect(nav({ isRealAdmin: true, userMode: true })).toContain('shellV2NavBtnUserMode')
+    expect(nav({ isRealAdmin: false, userMode: true })).not.toContain('shellV2NavBtnUserMode')
+  })
+})
