@@ -1,40 +1,45 @@
-import { memo, useEffect, useRef, useState } from 'react'
-import PitAvatar from '../../../shared/ui/PitAvatar.jsx'
+import { memo, useEffect, useState } from 'react'
+import PlayerTopBar from '../../player/PlayerTopBar.jsx'
+import WaitingDots from '../../player/waiting/WaitingDots.jsx'
 import DialogRulesCard from './DialogRulesCard.jsx'
+import { playSound } from '../../../shared/lib/sounds.js'
 
-// Обычный чат с Питом вокруг сцены (до кафе и после): сообщения Пита выезжают по одному с «печатает…», потом появляется кнопка (button = { label, onClick }).
-// Стиль — чат приложения (тёмный пузырь учителя, Montserrat). messages — [{ id, text } | { id, kind: 'rules' }], tone 'xp' | 'ok' | 'muted' красит строку.
-// quick — без пауз (тесты / повторный показ). onClose — крестик «выйти» (в итоге его нет: выход — кнопка).
-const typingMs = m => (m.kind === 'rules' ? 700 : Math.min(1300, 500 + String(m.text ?? '').length * 14))
+// Обычный чат с Питом вокруг сцены (до кафе и после) — КОПИЯ чата урока (владелец 2026-12-01): тот же корень `.lessonPlayer`, та же шапка (`PlayerTopBar`: назад, аватар, имя,
+// «изучаем …», громкость, шестерёнка), та же лента `.playerFeed` (перевёрнутая прокруткой: новое сообщение внизу, история уходит вверх), те же ряды `.playerMsgRow` и пузыри
+// `.playerMsgBubble--text`, индикатор «учитель печатает» (`WaitingDots`), звук «новое сообщение», въезд снизу. Ответы Пита выезжают по одному; кнопка действия лежит панелью
+// у нижнего края (как панели ответа в уроке) и появляется, когда всё показано. messages — [{ id, text, tone? } | { id, kind: 'rules' }]; button — { label, onClick, disabled? };
+// onClose — «назад» в шапке; quick — без пауз (тесты). title — что «изучаем» в шапке.
+const typingMs = m => (m.kind === 'rules' ? 900 : Math.min(1400, 700 + String(m.text ?? '').length * 10))
+const PANEL_H = 84 // место под нижнюю панель с кнопкой: лента держит его распоркой, как распорки панелей ответа в уроке
 
-function DialogChat({ messages, button = null, onClose = null, quick = false, title = 'Пит' }) {
+function DialogChat({ messages, button = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
   const [shown, setShown] = useState(quick ? messages.length : 0)
-  const bodyRef = useRef(null)
   useEffect(() => {
     if (quick || shown >= messages.length) return undefined
     const t = setTimeout(() => setShown(n => n + 1), typingMs(messages[shown]))
     return () => clearTimeout(t)
   }, [shown, messages, quick])
-  useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight }, [shown])
+  useEffect(() => { if (shown > 0 && !quick) playSound('message-in', 'финал-диалог: чат') }, [shown, quick])
   const typing = shown < messages.length
-  const done = !typing
+  const ready = !typing && !!button
   return (
-    <div className="dlgChat" data-testid="dialog-chat">
-      <div className="dlgChatHead">
-        <span className="dlgChatAva"><PitAvatar size={38} /></span>
-        <span className="dlgSheetName">{title}<small>на связи</small></span>
-        {onClose && <button type="button" className="dlgChatX" onClick={onClose} aria-label="Закрыть">✕</button>}
+    <div className="lessonPlayer dlgChatRoot" data-testid="dialog-chat">
+      <PlayerTopBar title={title} onClose={onClose ?? (() => {})} teacherName={teacherName} progress={0} />
+      <div className="playerFeed">
+        <div className="playerFeedInner">
+          {messages.slice(0, shown).map(m => (
+            <div key={m.id} className="playerMsgRow dlgRow">
+              <div className={`playerMsgBubble playerMsgBubble--text${m.kind === 'rules' ? ' dlgBubbleRules' : ''}`}>
+                {m.kind === 'rules' ? <DialogRulesCard /> : <p className={`playerText${m.tone ? ` dlgText--${m.tone}` : ''}`}>{m.text}</p>}
+              </div>
+            </div>
+          ))}
+          <div className="dlgChatSpacer" style={{ height: ready ? PANEL_H : 0 }} aria-hidden="true" />
+        </div>
       </div>
-      <div className="dlgChatBody" ref={bodyRef} role="log" aria-live="polite">
-        {messages.slice(0, shown).map(m => (
-          m.kind === 'rules'
-            ? <div key={m.id} className="dlgChatRow"><DialogRulesCard /></div>
-            : <p key={m.id} className={`dlgMsg dlgMsg--pit${m.tone ? ` dlgMsg--${m.tone}` : ''}`}>{m.text}</p>
-        ))}
-        {typing && <p className="dlgMsg dlgMsg--pit dlgTyping" aria-label="Пит печатает"><i /><i /><i /></p>}
-      </div>
-      <div className="dlgChatFoot">
-        {button && <button type="button" className={`dlgChatBtn${done ? ' is-on' : ''}`} disabled={!done} onClick={button.onClick} data-testid="dialog-chat-btn">{button.label}</button>}
+      <WaitingDots visible={typing} />
+      <div className={`dlgChatPanel${ready ? ' is-on' : ''}`}>
+        {button && <button type="button" className="dlgChatBtn" disabled={!ready || button.disabled} onClick={button.onClick} data-testid="dialog-chat-btn">{button.label}</button>}
       </div>
     </div>
   )

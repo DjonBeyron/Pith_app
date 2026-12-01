@@ -13,8 +13,8 @@ function DialogRulesCard() {
       </div>
       <p className="dlgRulesArrow">тап по Питу — откроется наш чат ↑</p>
       <div className="dlgRulesChat">
-        <span className="dlgMsg dlgMsg--me">Пит, помоги</span>
-        <span className="dlgMsg dlgMsg--pit" data-kind="hint">I'm trying…</span>
+        <div className="playerMsgRow playerMsgRowRight"><div className="playerMsgBubble playerMsgBubble--response"><p className="playerText">Пит, помоги</p></div></div>
+        <div className="playerMsgRow"><div className="playerMsgBubble playerMsgBubble--text"><p className="playerText dlgText--hint">I'm trying…</p></div></div>
       </div>
       <div className="dlgRulesBtns">
         <span className="dlgBtn">Ещё раз</span>

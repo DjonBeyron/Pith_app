@@ -29,7 +29,7 @@ export default function DialogScreen({ dialog, seed = 0, allowTyping = false, wi
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
   useEffect(() => { setSheet(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
   const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
-  useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length }) }, [dialog, seed])
+  useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
   useEffect(() => {
     for (const l of run.log.slice(logged.current)) dlog(l.who === 'you' ? 'you' : 'say', { who: l.who, kind: l.kind, text: l.text, ...(l.intent ? { intent: l.intent } : {}) })
     logged.current = run.log.length

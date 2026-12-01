@@ -29,22 +29,15 @@
 .dlgPitBtn { position: relative; width: 44px; height: 44px; padding: 0; border: 2px solid #ff9f43; border-radius: 50%; overflow: hidden; background: #1b1205; touch-action: manipulation; }
 .dlgPitDot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #b6fe3b; }
 .dlgSheet {
-  position: absolute; z-index: 6; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 60px); max-height: 46%; display: flex; flex-direction: column;
-  border-radius: 20px; background: #12141d; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); animation: dlgSheetIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden;
-  font-family: 'Montserrat', 'Comfortaa', sans-serif;
+  position: absolute; z-index: 6; left: 10px; right: 10px; top: calc(env(safe-area-inset-top) + 60px); max-height: 46%; display: flex; flex-direction: column;
+  border-radius: 18px; background: #0e1013; border: 1px solid #252830; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); animation: dlgSheetIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden;
+  color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
-.dlgSheetHead { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #232634; }
-.dlgSheetAva { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex: none; border: 2px solid #ff9f43; box-sizing: border-box; }
-.dlgSheetName { flex: 1; font-weight: 700; font-size: 15px; display: flex; flex-direction: column; line-height: 1.15; }
-.dlgSheetName small { font-weight: 500; font-size: 11px; color: #b6fe3b; }
-.dlgSheetX { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #8a90a2; font-size: 15px; touch-action: manipulation; }
-.dlgSheetBody { flex: 1; min-height: 64px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-.dlgSheetEmpty { margin: auto; text-align: center; font-size: 13px; line-height: 1.4; color: #8a90a2; }
-.dlgMsg { margin: 0; padding: 8px 12px; max-width: 82%; font-size: 15px; line-height: 1.3; word-break: break-word; animation: dlgMsgIn 0.24s ease-out; }
-.dlgMsg--pit { align-self: flex-start; background: #1a1d22; border-radius: 4px 18px 18px 18px; }
-.dlgMsg--pit[data-kind='hint'], .dlgMsg--pit[data-kind='model'] { font-weight: 700; color: #b6fe3b; }
-.dlgMsg--me { align-self: flex-end; background: #b6fe3b; color: #101a08; font-weight: 700; border-radius: 18px 4px 18px 18px; }
-.dlgSheetFoot { padding: 8px 12px 12px; display: flex; }
+.dlgSheetBar { min-height: 46px; }
+.dlgSheetX { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #8a90a2; font-size: 15px; touch-action: manipulation; }
+.dlgSheetFeed { min-height: 70px; }
+.dlgSheetEmpty { margin: auto; padding: 12px; text-align: center; font-size: 13px; line-height: 1.4; color: #888; }
+.dlgSheetFoot { padding: 8px 12px 12px; display: flex; border-top: 1px solid #252830; background: #1a1d22; }
 @keyframes dlgSheetIn { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes dlgMsgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .dlgPanel {
@@ -65,22 +58,25 @@
 .dlgType { display: flex; gap: 8px; width: 100%; }
 .dlgType input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
 .dlgType button { padding: 8px 14px; border-radius: 10px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgSheet, .dlgMsg, .dlgLight { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgSheet, .dlgLight { transition: none; animation: none; } }
 /* Админский тест: экран поверх всего */
 .dlgOverlay { position: fixed; inset: 0; z-index: 900; background: #0e1016; }
 /* Финал модуля = диалог: экран на весь экран поверх всего (карточка запуска — z 500); чат вокруг сцены — dialog-chat.css */
 .dlgFinal { position: fixed; inset: 0; z-index: 600; background: #0e1016; }
 
+/* Облачко Мии — ниже (у головы, не под верхней панелью): по умолчанию стоит на 43% от низа сцены, а сцена поднята над панелью микрофона */
+.dlgScene .scn-bubble { bottom: 31%; }
+
 /* Карточки-картинки вариантов хода (DialogVisual): в сцене над панелью, проявляются в очередь ученика; не кнопки */
 .dlgVisual {
-  position: absolute; z-index: 2; left: 16px; right: 16px; top: 34%; display: flex; justify-content: center; gap: 12px; pointer-events: none;
+  position: absolute; z-index: 2; left: 16px; right: 16px; top: calc(env(safe-area-inset-top) + 64px); display: flex; justify-content: center; gap: 12px; pointer-events: none;
   opacity: 0; transform: translateY(8px); transition: opacity 0.28s ease, transform 0.28s ease;
 }
 .dlgVisual.is-on { opacity: 1; transform: none; }
-.dlgCard { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 92px; padding: 8px 10px 6px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); color: #2b2417; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
-.dlgIcon { display: block; width: 64px; height: 64px; }
+.dlgCard { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 84px; padding: 6px 10px 5px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); color: #2b2417; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+.dlgIcon { display: block; width: 52px; height: 52px; }
 .dlgIcon svg { width: 100%; height: 100%; display: block; }
 .dlgPrice { font-size: 30px; font-weight: 800; padding: 14px 8px; }
-.dlgCardLabel { font-size: 15px; font-weight: 700; }
+.dlgCardLabel { font-size: 14px; font-weight: 700; }
 .dlgVisual[data-count='3'] .dlgCard { min-width: 80px; }
 @media (prefers-reduced-motion: reduce) { .dlgVisual { transition: none; } }

@@ -1,3 +1,4 @@
+import { lazy, Suspense, useState } from 'react'
 import CanvasXpField from './CanvasXpField.jsx'
 import WordAudioButton from './word-audio/WordAudioButton.jsx'
 import AudioMetaBackfillBadge from './AudioMetaBackfillBadge.jsx'
@@ -6,6 +7,8 @@ import { useLessonHealth } from './health/useLessonHealth.js'
 import { computeMenuPos } from '../../shared/lib/menuPosition.js'
 import { unlockLessonAudio } from '../../shared/lib/lessonAudioUnlock.js'
 import { unlockSceneAudioForLesson } from '../scene/v2/sceneAudioUnlock.js'
+
+const FinalTabPanel = lazy(() => import('./finalTab/FinalTabPanel.jsx')) // вкладка «Финал» (диалог Пита): отдельный чанк, нужна только админу и только по кнопке
 
 // Правая группа кнопок шапки канваса — вынесена из CanvasPage.jsx (тот упирался
 // в потолок 400 строк). Сама логика (что открывается по клику) остаётся в
@@ -24,6 +27,7 @@ export default function CanvasHeaderActions({
 }) {
   // Сломанные ноды (файл потерян / ссылка 404 / пустой файл) — проверка ссылок в фоне, значок ⚠ со списком и телепортом к ноде
   const health = useLessonHealth({ nodes, files, enabled: !loading })
+  const [showFinal, setShowFinal] = useState(false) // вкладка «Финал» (finalTab/): окно поверх холста, не про этот урок — финал любого модуля
   return (
     <div className="canvasPageActions">
       {/* Мигающая точка — есть несохранённые правки */}
@@ -129,6 +133,11 @@ export default function CanvasHeaderActions({
       >
         Сцены<span className="scTabNavBadge">{sceneTab?.count ?? 0}</span>
       </button>
+      {/* «Финал» — финал модуля как диалог Пита: разбор всех реплик с переводами, озвучка, JSON, запись в финал (finalTab/) */}
+      <button className="pageTabBtn" title="Финал модуля — диалог Пита: разбор, озвучка, JSON" onClick={() => setShowFinal(true)} disabled={loading} data-testid="canvas-final-tab">
+        Финал
+      </button>
+      {showFinal && <Suspense fallback={null}><FinalTabPanel onClose={() => setShowFinal(false)} /></Suspense>}
       <button className="pageTabBtn" onClick={switchToProduction} disabled={isSaving || loading}>
         Продакшен
       </button>

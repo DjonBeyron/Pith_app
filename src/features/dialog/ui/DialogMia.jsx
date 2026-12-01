@@ -14,16 +14,17 @@ function DialogMia({ line, at, onEnded, paused = false }) {
   const doneRef = useRef(false)
   const endRef = useRef(onEnded)
   useEffect(() => { endRef.current = onEnded })
-  const t0 = useRef(0) // время появления реплики (ставится в эффекте: Date.now() в рендере не чистый)
+  const t0 = useRef(0) // время появления реплики (ставится при первом событии сцены: Date.now() в рендере не чистый)
   const finish = useCallback(why => { if (!doneRef.current) { doneRef.current = true; dlog('mia', { end: why, ms: Date.now() - t0.current }); endRef.current?.(at) } }, [at])
   const onState = useCallback(s => {
     // журнал: чем реально звучит реплика (audio — файл, speech — голос системы, timer — БЕЗ ЗВУКА) и что с общим <audio> сцен
     const a = getSceneAudioElement()
+    if (!t0.current) t0.current = Date.now()
     dlog('mia', { status: s.status, mode: s.mode, ms: Date.now() - t0.current, audio: a ? { paused: a.paused, err: a.error?.code ?? null, ready: a.readyState } : null })
     if (s.status === 'ended') finish('ended')
   }, [finish])
   useEffect(() => {
-    t0.current = Date.now()
+    if (!t0.current) t0.current = Date.now()
     // после записи iPhone мог оставить звук в «записи» (тихо / в разговорный динамик): на время речи Мии просим «воспроизведение»
     try { const as = globalThis.navigator?.audioSession; if (as && as.type !== 'playback') { dlog('mia', { audioSession: `${as.type}→playback` }); as.type = 'playback' } } catch { /* нет API */ }
     dlog('mia', { say: String(line?.text ?? '').slice(0, 60), audio: line?.audio ? 'файл' : 'нет файла (голос системы)', duration: line?.duration ?? null })
