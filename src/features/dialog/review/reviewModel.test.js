@@ -56,10 +56,10 @@ describe('buildReview: «Микафе»', () => {
     expect(taste.hints.map(h => h.text)).toEqual(["I'm trying", "I'm trying to please ___", "I'm trying to please both"])
     expect(taste.hints.every(h => !h.manual)).toBe(true)
   })
-  it('стандартные реплики и подколки Пита с переводом', () => {
+  it('стандартные реплики Мии с переводом; подколки Пита по-русски (перевод не нужен)', () => {
     const r = buildReview(MIKAFE, {})
     expect(r.defaults.every(l => l.ru)).toBe(true)
-    expect(r.pit.flatMap(g => g.rows).every(l => l.ru)).toBe(true)
+    expect(r.pit.flatMap(g => g.rows).every(l => /[а-яё]/i.test(l.text))).toBe(true)
   })
   it('lineRow: ключ озвучки по тексту', () => {
     expect(lineRow({ text: 'Hi!', ru: 'Привет!' }, 'mia', { 'hi!': { url: 'u' } })).toMatchObject({ voiced: true, ru: 'Привет!' })

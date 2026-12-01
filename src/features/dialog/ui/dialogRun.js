@@ -38,19 +38,19 @@ export function advance(r, at) {
 export function onHeard(r, dialog, heard) {
   if (runPhase(r) !== 'listening') return r
   const g = hear(r.game, dialog, heard)
-  return applyGame(r, g, { who: 'you', kind: g.judge.kind, intent: g.judge.intent?.id ?? g.judge.side ?? null, text: heard || '(тишина)' })
+  return applyGame(r, g, { who: 'you', kind: g.judge.kind, intent: g.judge.intent?.id ?? g.judge.side ?? null, text: heard || '(тишина)', turn: r.game.turnId, ...(g.judge.near ? { missed: g.judge.near.missed } : {}) })
 }
 
 /** «Пит, помоги» */
 export function onHelp(r, dialog) {
   if (runPhase(r) !== 'listening') return r
-  return applyGame(r, askHelp(r.game, dialog), { who: 'you', kind: 'help', text: '(помощь Пита)' })
+  return applyGame(r, askHelp(r.game, dialog), { who: 'you', kind: 'help', text: '(помощь Пита)', turn: r.game.turnId })
 }
 
 /** «Ещё раз»: переслушать вопрос Мии — бесплатно */
 export function onRepeat(r, dialog) {
   if (runPhase(r) !== 'listening') return r
-  return applyGame(r, repeatAsk(r.game, dialog), { who: 'you', kind: 'repeat', text: '(ещё раз)' })
+  return applyGame(r, repeatAsk(r.game, dialog), { who: 'you', kind: 'repeat', text: '(ещё раз)', turn: r.game.turnId })
 }
 
 /**

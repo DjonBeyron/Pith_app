@@ -15,13 +15,13 @@ describe('collectVoiceLines', () => {
   })
   it('реплики Пита: подколки по ступеням и подсказки (начало / фраза без дырки / образец)', () => {
     const pit = lines.filter(l => l.who === 'pit').map(l => l.text)
-    expect(pit).toContain('Hint already? Okay okay, start with')
+    expect(pit).toContain('Уже подсказка? Ладно, ладно, начни с')
     expect(pit).toContain("I'm trying")
     expect(pit).toContain("I'm trying to please")            // «___» не говорим
     expect(pit).toContain("I'm trying to please both")
   })
   it('приветствие Пита в мини-чате тоже озвучивается', () => {
-    expect(lines.find(l => l.text === 'Need help? Just text me!')).toMatchObject({ who: 'pit' })
+    expect(lines.find(l => l.text === 'Нужна помощь? Пиши мне')).toMatchObject({ who: 'pit' })
   })
   it('без повторов и без дырок', () => {
     const keys = lines.map(l => l.key)
@@ -67,7 +67,7 @@ describe('voiceDialog', () => {
     const r = await voiceDialog({ dialog: tiny, voice: {}, ...deps, only: null })
     const calls = deps.speak.mock.calls
     expect(calls.find(c => c[0] === 'Hello!')[1]).toMatchObject({ account: 'mia' })
-    expect(calls.find(c => c[0] === 'Hint already? Okay okay, start with')).toHaveLength(1) // без голоса — основной
+    expect(calls.find(c => c[0] === 'Уже подсказка? Ладно, ладно, начни с')).toHaveLength(1) // без голоса — основной
     expect(r.voice['hello!']).toMatchObject({ url: 'https://media.example.com/a.mp3', duration: 1.5, who: 'mia' })
     expect(r.voice['hello!'].words[0]).toMatchObject({ word: 'hi' })
     const again = mk()

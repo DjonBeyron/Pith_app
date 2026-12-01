@@ -1,5 +1,5 @@
 // Формат финала-диалога `pit-dialog` (v1) и его проверка (линтер автора). Диалог — JSON: сцена (Мия — NPC, Пит — коуч на созвоне), целевая фраза
-// модуля, ходы главной линии. Ход: { id, role, ask[], visual, intents[], reprompt[], rephrase[], choices[], hints[3], next }.
+// модуля, ходы главной линии. Ход: { id, label (русское имя хода для разбора Пита: «про размер»), role, ask[], visual, intents[], reprompt[], rephrase[], choices[], hints[3], next }.
 // Интент: { id, say (шаблон sayPattern или список), ideal, target, transfer, retry, fillers[], counter, react[], recast[], next }.
 // Реплики Мии и Пита — ТОЛЬКО английский. Чистые функции, без React.
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'

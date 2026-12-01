@@ -10,6 +10,7 @@ import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDialogRun } from './useDialogRun.js'
 import { useKeyboardInset } from './useKeyboardInset.js'
+import { useSceneFit } from './useSceneFit.js'
 import { helpHistory } from './dialogRun.js'
 import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { turnOf } from '../engine/dialogDirector.js'
@@ -26,7 +27,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const run = useDialogRun(dialog, { seed })
   const { phase, line, summary } = run
   const rootRef = useRef(null)
+  const panelRef = useRef(null)
   useKeyboardInset(rootRef)
+  useSceneFit(rootRef, panelRef) // сдвиг и масштаб сцены по размерам экрана и панели: лицо Мии над панелью даже на маленьком экране
   const logged = useRef(0)
   const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
   const [sheet, setSheet] = useState(false) // окно чата с Питом: открывается на помощи (кнопкой или голосом) и по тапу на аватар, закрывается на ответе ученика
@@ -75,7 +78,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} />}
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false) }} history={history} canAsk={listening} onHelp={run.help}
         speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} />
-      <div className={`dlgPanel${listening ? ' is-up' : ''}`} aria-hidden={!listening} inert={!listening || undefined}>
+      <div className={`dlgPanel${listening ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!listening} inert={!listening || undefined}>
         {turn && <DialogListener key={run.attempt} turn={turn} listening={listening} typing={typing} onHeard={run.heard} />}
         <div className="dlgActions">
           <button type="button" className="dlgBtn" onClick={run.repeat} disabled={!listening}>Ещё раз</button>

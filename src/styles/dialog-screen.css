@@ -8,7 +8,7 @@
 }
 .dlgScene .scn { width: 100%; height: 100%; aspect-ratio: auto; }
 /* Сцена НЕ двигается (панель микрофона лежит поверх неё): раз и навсегда ближе и выше — Мия и облачко видны над панелью, облачко не подрезается */
-.dlgScene .scn { transform: translateY(-36%) scale(1.14); transform-origin: 50% 50%; }
+.dlgScene .scn { transform: translateY(var(--dlg-shift, -36%)) scale(var(--dlg-k, 1.14)); transform-origin: 50% 50%; } /* --dlg-shift / --dlg-k считает useSceneFit по высоте экрана и панели */
 .dlgTop {
   position: absolute; top: 0; left: 0; right: 0; z-index: 1000; display: flex; align-items: center; gap: 10px;
   padding: calc(env(safe-area-inset-top) + 10px) 12px 0 calc(env(safe-area-inset-left) + 56px); pointer-events: none; /* слева место под «Закрыть» */
@@ -23,13 +23,13 @@
 .dlgLogBtn { margin-left: auto; margin-right: 56px; font-size: 13px; }
 .dlgLogBtn + .dlgAdminBtn { margin-left: -50px; margin-right: 56px; }
 .dlgPanel {
-  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--dlg-kb, 0px); padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); /* --dlg-kb — высота экранной клавиатуры (useKeyboardInset): панель стоит над ней, сцена не двигается */
-  background: #12141d; border-radius: 20px 20px 0 0; transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--dlg-kb, 0px); padding: 20px 16px calc(env(safe-area-inset-bottom) + 18px); /* --dlg-kb — высота экранной клавиатуры (useKeyboardInset): панель стоит над ней, сцена не двигается */
+  /* Панель — как панели ответа в чате уроков (phrase-assembly.css): фон #1a1d22, сверху тонкая линия-ободок #2a2d35, без скругления, те же кривые въезда и ухода */
+  background: #1a1d22; border-top: 1px solid #2a2d35; transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1); will-change: transform;
 }
-.dlgPanel.is-up { transform: translateY(0); }
-.dlgActions { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; } /* над сценой микрофона: её зона (sayMicStage) заходит вниз за тело и перекрывала бы кнопки */
-.dlgBtn { flex: 1; padding: 9px 12px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 14px; }
+.dlgPanel.is-up { transform: translateY(0); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+.dlgActions { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; } /* над сценой микрофона: её зона (sayMicStage) заходит вниз за тело и перекрывала бы кнопки */
+.dlgBtn { flex: 1; padding: 11px 12px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 14px; }
 .dlgBtn:disabled { opacity: 0.4; }
 .dlgBtn--pit { border-color: #ffd257; color: #ffd257; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .dlgBtn--type[aria-pressed='true'] { border-color: #b6fe3b; color: #b6fe3b; }
@@ -54,7 +54,7 @@
 .dlgFinal { position: fixed; inset: 0; z-index: 600; background: #0e1016; }
 
 /* Облачко Мии — ниже (у головы, не под верхней панелью): по умолчанию стоит на 43% от низа сцены, а сцена поднята над панелью микрофона */
-.dlgScene .scn-bubble { bottom: 28%; }
+.dlgScene .scn-bubble { bottom: 28%; max-width: 88%; } /* шире — меньше переносов строк */
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: 50% 100%; --pop-dy: 14px; animation: popSpringIn 0.45s backwards; }
 .dlgTok { opacity: 0; transition: opacity 0.14s ease-out; }
@@ -73,3 +73,6 @@
 .dlgCardLabel { font-size: 14px; font-weight: 700; }
 .dlgVisual[data-count='3'] .dlgCard { min-width: 80px; }
 @media (prefers-reduced-motion: reduce) { .dlgVisual { transition: none; } .dlgScene .scn--live .scn-bubble.dlgBubble { animation: popFadeIn 0.2s ease-out backwards; } .dlgLayer { transition: none; } }
+
+/* Низкий экран (iPhone mini в Safari, PWA с панелями): карточки-картинки компактнее, чтобы не наезжать на облачко */
+@media (max-height: 640px) { .dlgIcon { width: 40px; height: 40px; } .dlgCard { min-width: 70px; padding: 5px 8px 4px; } .dlgCardLabel { font-size: 13px; } }

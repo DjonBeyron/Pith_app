@@ -80,6 +80,7 @@ function DialogReview({ dialog, voice }) {
       <section className="drvTurn">
         <header><b>Стандартные реплики движка</b><span className="drvNext">нужны любому диалогу</span></header>
         <Group title="Мия" list={r.defaults} />
+        <Group title="Пит · чат до и после сцены (кружок, голосовые, заключения)" list={r.chat} />
         {r.pit.map(g => <Group key={g.level} title={g.level === 'hello' ? 'Пит · приветствие в мини-чате' : `Пит · подколки ${g.level === 'pick' ? '(ход без фразы)' : `ступень ${g.level}`}`} list={g.rows} />)}
       </section>
     </div>

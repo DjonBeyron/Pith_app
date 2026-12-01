@@ -1,7 +1,7 @@
 // Пример финала-диалога «Микафе» (кафе-пиццерия): Мия за стойкой, Пит на созвоне. Целевая фраза модуля — «I'm trying to please both».
 // Служит эталоном формата `pit-dialog` и фикстурой тестов; боевые диалоги автор загружает JSON-файлом.
 // Ход-перенос (dessert): та же рамка «I'm trying to …» как вежливый отказ от допродажи — применение в жизни, а не повтор заученного.
-const RU_BRIEF = 'Сегодня ты заказываешь пиццу друзьям: Аня любит сырную, Том — пепперони. Мия за стойкой, говори с ней по-английски. Я на связи, застрянешь — позови.'
+const RU_BRIEF = 'Сегодня заказываешь пиццу друзьям: Аня любит сырную, Том пепперони'
 const FILL = ['save money', 'eat less sugar', 'eat healthy', 'lose weight']
 const REASON = { id: 'reason', say: "(no)? (thanks|thank you)? i'm trying to **", fillers: FILL, transfer: true, react: [{ text: 'Fair enough, saving is smart!', ru: 'Справедливо, экономить — это разумно!' }], next: 'bill' }
 
@@ -16,7 +16,7 @@ export const MIKAFE = {
   side: { thanks: [{ text: 'You are welcome!', ru: 'Пожалуйста!' }] },
   turns: [
     {
-      id: 'order', role: 'warmup', visual: { kind: 'menu', items: ['pizza', 'drink', 'dessert'] },
+      id: 'order', label: 'про заказ', role: 'warmup', visual: { kind: 'menu', items: ['pizza', 'drink', 'dessert'] },
       ask: [{ text: 'Hi! Welcome to Mikafe. What would you like?', ru: 'Привет! Добро пожаловать в Микафе. Что вы хотите?' }],
       rephrase: [{ text: 'So, a pizza? What can I get you?', ru: 'Так, пицца? Что вам принести?' }],
       reprompt: [{ text: 'Sorry, what would you like? A pizza?', ru: 'Извините, что вы хотите? Пиццу?' }],
@@ -28,7 +28,7 @@ export const MIKAFE = {
       next: 'size',
     },
     {
-      id: 'size', role: 'choice', visual: { kind: 'sizes', items: ['small', 'large'] },
+      id: 'size', label: 'про размер', role: 'choice', visual: { kind: 'sizes', items: ['small', 'large'] },
       ask: [{ text: 'Small or large?', ru: 'Маленькую или большую?' }],
       reprompt: [{ text: 'Sorry, small or large?', ru: 'Извините, маленькую или большую?' }],
       intents: [
@@ -38,7 +38,7 @@ export const MIKAFE = {
       next: 'taste',
     },
     {
-      id: 'taste', role: 'target', visual: { kind: 'halves', items: ['cheese', 'pepperoni'] },
+      id: 'taste', label: 'про твою фразу', role: 'target', visual: { kind: 'halves', items: ['cheese', 'pepperoni'] },
       ask: [{ text: 'So, what do your friends like? Cheese? Pepperoni?', ru: 'Так, что любят ваши друзья? Сыр? Пепперони?' }],
       rephrase: [{ text: 'Anna likes cheese, right? And Tom likes pepperoni?', ru: 'Аня любит сыр, верно? А Том любит пепперони?' }],
       reprompt: [{ text: 'Cheese? Pepperoni? What do your friends like?', ru: 'Сыр? Пепперони? Что любят ваши друзья?' }],
@@ -53,7 +53,7 @@ export const MIKAFE = {
       next: 'drink',
     },
     {
-      id: 'drink', role: 'choice', visual: { kind: 'cups', items: ['cola', 'juice'] },
+      id: 'drink', label: 'про напиток', role: 'choice', visual: { kind: 'cups', items: ['cola', 'juice'] },
       ask: [{ text: 'And to drink? Cola or juice?', ru: 'А пить? Колу или сок?' }],
       reprompt: [{ text: 'Sorry, cola or juice?', ru: 'Извините, колу или сок?' }],
       intents: [
@@ -63,7 +63,7 @@ export const MIKAFE = {
       next: 'dessert',
     },
     {
-      id: 'dessert', role: 'transfer', visual: { kind: 'cake', items: ['cake'] },
+      id: 'dessert', label: 'про десерт', role: 'transfer', visual: { kind: 'cake', items: ['cake'] },
       ask: [{ text: 'Do you want dessert? A chocolate cake?', ru: 'Хотите десерт? Шоколадный торт?' }],
       rephrase: [{ text: 'A piece of chocolate cake? Yes or no?', ru: 'Кусочек шоколадного торта? Да или нет?' }],
       reprompt: [{ text: 'Sorry, dessert? A chocolate cake?', ru: 'Извините, десерт? Шоколадный торт?' }],
@@ -74,13 +74,13 @@ export const MIKAFE = {
       ],
     },
     {
-      id: 'why', role: 'transfer', visual: { kind: 'cake', items: ['cake'] },
+      id: 'why', label: 'про десерт', role: 'transfer', visual: { kind: 'cake', items: ['cake'] },
       ask: [{ text: 'Oh, why not?', ru: 'О, почему нет?' }],
       reprompt: [{ text: 'Why not? Is it the price?', ru: 'Почему нет? Дело в цене?' }],
       intents: [REASON, { id: 'dont', say: 'i do not (want|like) (it)?', react: [{ text: 'That is fine.', ru: 'Ничего страшного.' }], next: 'bill' }],
     },
     {
-      id: 'more', role: 'choice', visual: { kind: 'menu', items: ['ice cream', 'salad'] },
+      id: 'more', label: 'про добавки', role: 'choice', visual: { kind: 'menu', items: ['ice cream', 'salad'] },
       ask: [{ text: 'Anything else? Ice cream? A salad?', ru: 'Что-нибудь ещё? Мороженое? Салат?' }],
       intents: [
         { id: 'yes', say: ['(yes|yeah|sure|okay) (please)?', '(some)? (ice cream|salad) (please)?'], counter: 'extras', react: [{ text: 'Coming up!', ru: 'Сейчас будет!' }], next: [{ if: { counter: 'extras', gte: 2 }, goto: 'bigbill' }, { goto: 'more' }] },
@@ -88,12 +88,12 @@ export const MIKAFE = {
       ],
     },
     {
-      id: 'bigbill', role: 'transfer', visual: { kind: 'bill', items: ['38'] },
+      id: 'bigbill', label: 'про большой чек', role: 'transfer', visual: { kind: 'bill', items: ['38'] },
       ask: [{ text: 'That is thirty eight dollars! Wow. Are you sure?', ru: 'Тридцать восемь долларов! Ого. Вы уверены?' }],
       intents: [REASON, { id: 'sure', say: ['(yes|yeah) (i am)?', '(it is|that is) (fine|okay)'], react: [{ text: 'Okay, big appetite!', ru: 'Ну что ж, хороший аппетит!' }], next: 'bill' }],
     },
     {
-      id: 'bill', role: 'close', visual: { kind: 'bill', items: ['20'] },
+      id: 'bill', label: 'про счёт', role: 'close', visual: { kind: 'bill', items: ['20'] },
       ask: [{ text: 'That is twenty dollars. Enjoy your pizza!', ru: 'С вас двадцать долларов. Приятного аппетита!' }],
       intents: [{ id: 'thanks', say: '(thanks|thank you) (very much)?', react: [{ text: 'See you soon!', ru: 'До скорой встречи!' }] }],
       next: 'end',

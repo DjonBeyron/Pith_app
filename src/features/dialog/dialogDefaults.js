@@ -1,31 +1,18 @@
-// Русские переводы реплик, которые диалогу задают не автор, а движок (реплики Мии по умолчанию и подколки Пита по ступеням): нужны «Разбору» (админу виден перевод каждой
+// Русские переводы стандартных реплик Мии (их задаёт не автор, а движок; подколки Пита уже по-русски, перевода не требуют): нужны «Разбору» (админу виден перевод каждой
 // реплики), в плеере ученику не показываются. Тексты — те же константы, что у режиссёра и подсказок (dialogDirector.SIDE_REACT / FALLBACK_LINES, dialogHints.TEASE).
 import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
 import { TEASE } from './engine/dialogHints.js'
 
 /** Первое сообщение Пита в мини-чате сцены (висит у аватара в начале и открывает историю): «если нужна помощь — пиши» */
-export const PIT_GREETING = 'Need help? Just text me!'
+export const PIT_GREETING = 'Нужна помощь? Пиши мне'
 
 const RU = {
-  'Need help? Just text me!': 'Нужна помощь? Просто напиши мне!',
   'Great!': 'Отлично!',
   'No problem.': 'Без проблем.',
   'Take your time.': 'Не торопись.',
   'You are welcome!': 'Пожалуйста!',
   'Sorry, I did not catch that.': 'Извини, я не расслышала.',
   'No worries, let us move on.': 'Ничего страшного, пойдём дальше.',
-  'Hint already? Okay okay, start with': 'Уже подсказка? Ладно-ладно, начни с…',
-  'Need a hand? Fine, it starts like this': 'Нужна помощь? Ладно, начинается так…',
-  'I got you, begin with': 'Я с тобой, начни с…',
-  'Almost there, it goes like this': 'Почти, звучит так…',
-  'Okay, a little more help, fill in the blank': 'Ладно, ещё помощь: заполни пропуск',
-  'So close, finish this one': 'Совсем рядом, закончи это…',
-  'Fine, I will carry you, say it with me': 'Ладно, вытащу тебя, говори со мной',
-  'Okay, together this time': 'Хорошо, на этот раз вместе',
-  'Listen first, then say it after me': 'Сначала послушай, потом повтори за мной',
-  'Easy one, just pick one': 'Лёгкий вопрос, просто выбери',
-  'No stress, choose one': 'Без стресса, выбери одно',
-  'Come on, you got this one': 'Давай, ты справишься',
 }
 
 /** Перевод стандартной реплики движка или null */

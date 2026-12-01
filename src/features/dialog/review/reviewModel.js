@@ -5,6 +5,7 @@ import { expandPattern } from '../engine/dialogPattern.js'
 import { hintChunk, MAX_LEVEL } from '../engine/dialogHints.js'
 import { validateDialog, nextIds } from '../engine/dialogModel.js'
 import { voiceKey, spokenText, collectVoiceLines } from '../dialogVoice.js'
+import { chatVoiceLines } from '../ui/dialogChatText.js'
 import { ruOfDefault, defaultMiaLines, defaultPitLines, PIT_GREETING } from '../dialogDefaults.js'
 
 const MAX_ANSWERS = 8
@@ -58,8 +59,9 @@ export function buildReview(dialog, voice = dialog?.voice ?? {}) {
   }))
   const defaults = defaultMiaLines().map(l => lineRow(l, 'mia', voice))
   const pit = [{ level: 'hello', rows: [lineRow({ text: PIT_GREETING }, 'pit', voice)] }, ...Object.entries(defaultPitLines()).map(([k, list]) => ({ level: k, rows: list.map(l => lineRow(l, 'pit', voice)) }))]
+  const chat = chatVoiceLines(dialog).map(t => lineRow({ text: t }, 'pit', voice)) // чат Пита до и после сцены: кружок, голосовые, голосовые заключения
   const gaps = { noRu: [], noVoice: [], noVisual: [], problems: [] }
-  const where = (turnId, field) => (turnId ? `ход «${turnId}», ${FIELD_NAMES[field] ?? field}` : 'стандартная реплика')
+  const where = (turnId, field) => (field === 'chat' ? 'чат Пита (до / после сцены)' : turnId ? `ход «${turnId}», ${FIELD_NAMES[field] ?? field}` : 'стандартная реплика')
   const check = (list, turnId, field) => list.forEach(r => {
     if (r.who === 'mia' && !r.ru) gaps.noRu.push({ where: where(turnId, field), text: r.text })
     if (!r.voiced) gaps.noVoice.push({ where: where(turnId, field), text: r.text, who: r.who })
@@ -71,6 +73,7 @@ export function buildReview(dialog, voice = dialog?.voice ?? {}) {
   }
   check(defaults, null, 'default')
   pit.forEach(g => check(g.rows, null, 'pit'))
+  check(chat, null, 'chat')
   for (const t of turns) t.hints.filter(h => h.text && !h.voiced).forEach(h => gaps.noVoice.push({ where: `ход «${t.id}», подсказка ${h.level}`, text: h.text, who: 'pit' }))
   gaps.problems = validateDialog(dialog)
   const lines = collectVoiceLines(dialog)
@@ -80,5 +83,5 @@ export function buildReview(dialog, voice = dialog?.voice ?? {}) {
     errors: gaps.problems.filter(p => p.level === 'error').length, warns: gaps.problems.filter(p => p.level === 'warn').length,
   }
   summary.ready = !summary.noRu && !summary.noVoice && !summary.noVisual && !summary.errors
-  return { turns, defaults, pit, gaps, summary }
+  return { turns, defaults, pit, chat, gaps, summary }
 }

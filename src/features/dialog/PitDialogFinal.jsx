@@ -3,6 +3,7 @@ import DialogScreen from './ui/DialogScreen.jsx'
 import DialogChat from './ui/DialogChat.jsx'
 import { finishDialog } from './ui/dialogFinish.js'
 import { introMessages, outroMessages, goLabel } from './ui/dialogChatText.js'
+import { buildStats } from './ui/dialogStats.js'
 import { loadDialogVoice } from './dialogVoiceStore.js'
 import { useVoiceWarm } from './ui/useVoiceWarm.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
@@ -28,21 +29,21 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const dialog = useMemo(() => ({ ...given, voice }), [given, voice])
   const { srcOf } = useVoiceWarm(voice) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
   const [stage, setStage] = useState('intro') // intro → scene → outro
-  const [result, setResult] = useState(null)  // { summary, reward } после сцены
+  const [result, setResult] = useState(null)  // { summary, log, reward } после сцены
   const intro = useMemo(() => introMessages(dialog), [dialog])
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
     setStage('outro')
     const reward = await finishDialog({ lessonId, finalTicket, hints: summary.lights.used })
-    setResult({ summary, reward })
+    setResult({ summary, log, reward })
   }, [lessonId, finalTicket, onDone])
-  const outro = useMemo(() => (result ? outroMessages({ ...result, finalTicket }) : []), [result, finalTicket])
+  const outro = useMemo(() => (result ? outroMessages({ stats: buildStats(result.log, result.summary, dialog), summary: result.summary, reward: result.reward, finalTicket, dialog }) : []), [result, finalTicket, dialog])
   return (
     <div className="dlgFinal">
-      {stage === 'intro' && <DialogChat messages={intro} title={dialog.title} button={{ label: goLabel(dialog), onClick: () => setStage('scene'), disabled: !voiceReady }} onClose={onClose} />}
+      {stage === 'intro' && <DialogChat messages={intro} voice={voice} srcOf={srcOf} title={dialog.title} button={{ label: goLabel(dialog), onClick: () => setStage('scene'), disabled: !voiceReady }} onClose={onClose} />}
       {stage === 'scene' && <DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} />}
       {stage === 'outro' && (result
-        ? <DialogChat key="outro" messages={outro} title={dialog.title} button={{ label: 'Готово', onClick: onSummaryClose }} onClose={onSummaryClose} />
+        ? <DialogChat key="outro" messages={outro} voice={voice} srcOf={srcOf} title={dialog.title} button={{ label: 'Готово', onClick: onSummaryClose }} onClose={onSummaryClose} />
         : <DialogChat key="wait" messages={[{ id: 'w', text: 'Сейчас всё посчитаю…' }]} title={dialog.title} quick />)}
     </div>
   )
