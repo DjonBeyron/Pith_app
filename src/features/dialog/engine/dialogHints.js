@@ -1,0 +1,63 @@
+// Подсказки Пита «на созвоне» в финале-диалоге. Огоньки — те же три, что у финала сейчас (HINT_LIMIT из useFinalHints.js: ≤ 3 → золотой билет,
+// 0 → «Чистый финал»). Огонёк тратится ОДИН раз на ход — при первом обращении за помощью в этом ходу; дальше в том же ходу ступени бесплатны,
+// но глубина помощи записывается (helpLevel). Ступени: 1 — начало фразы, 2 — фраза с «дыркой», 3 — образец целиком («повторяй за мной»).
+// Тон Пита — подколка над ситуацией, не над учеником; варианты идут по кругу. Чистые функции, без React.
+import { HINT_LIMIT } from '../../player/useFinalHints.js'
+import { pickLine, lineOf } from './dialogLines.js'
+
+export { HINT_LIMIT }
+export const MAX_LEVEL = 3
+
+/** Подколки Пита по ступеням (английский, без знаков, которые ломают озвучку: многоточий и тире) */
+export const TEASE = {
+  1: ['Hint already? Okay okay, start with', 'Need a hand? Fine, it starts like this', 'I got you, begin with'],
+  2: ['Almost there, it goes like this', 'Okay, a little more help, fill in the blank', 'So close, finish this one'],
+  3: ['Fine, I will carry you, say it with me', 'Okay, together this time', 'Listen first, then say it after me'],
+}
+
+const words = phrase => String(phrase ?? '').replace(/[.!?]+$/g, '').split(/\s+/).filter(Boolean)
+
+/** Автоподсказка из целевой фразы: ступень 1 — первые слова, 2 — без последнего слова + «___», 3 — вся фраза */
+export function autoHint(phrase, level) {
+  const w = words(phrase)
+  if (!w.length) return ''
+  if (level >= 3) return w.join(' ')
+  if (level === 2) return w.length > 1 ? `${w.slice(0, w.length - 1).join(' ')} ___` : '___'
+  return `${w.slice(0, Math.min(2, Math.max(1, Math.ceil(w.length / 2)))).join(' ')}`
+}
+
+/** Фраза-цель хода: идеал целевого интента; нет целевого — идеал первого интента с эталоном; иначе null (у хода нет «правильной фразы», помощь — варианты) */
+export const turnTarget = turn => (turn.intents ?? []).find(it => it.target && it.ideal)?.ideal ?? (turn.intents ?? []).find(it => it.ideal)?.ideal ?? null
+
+/** Текст ступени: ручной (turn.hints[level-1]) или автоматический по фразе-цели */
+export function hintChunk(turn, level) {
+  const manual = turn.hints?.[level - 1]
+  if (manual) return lineOf(manual).text
+  const target = turnTarget(turn)
+  return target ? autoHint(target, level) : ''
+}
+
+/** Сводка по огонькам: used — сколько ходов брали помощь */
+export function lightsInfo(state) {
+  const used = state.lights.length
+  return { used, left: Math.max(0, HINT_LIMIT - used), over: used > HINT_LIMIT, ticketOk: used <= HINT_LIMIT, clean: used === 0 }
+}
+
+/** Отметить, что в ходе брали помощь (один огонёк на ход). Мутирует переданное состояние (копия состояния — забота вызывающего) */
+export function markLight(state, turnId) {
+  if (!state.lights.includes(turnId)) state.lights.push(turnId)
+}
+
+/**
+ * Запрос помощи. Углубляет ступень хода; первый запрос в ходе тратит огонёк. Мутирует state.
+ * @returns {{ level: number, lead: object, chunk: string, costsLight: boolean, lights: object }}
+ */
+export function requestHelp(state, turn, seed = 0) {
+  const level = Math.min(MAX_LEVEL, (state.helpLevel[turn.id] ?? 0) + 1)
+  const costsLight = !state.lights.includes(turn.id)
+  state.helpLevel[turn.id] = level
+  markLight(state, turn.id)
+  const picked = pickLine(TEASE[level], `tease${level}`, state.memory, seed)
+  state.memory = picked.memory
+  return { level, lead: picked.line, chunk: hintChunk(turn, level), costsLight, lights: lightsInfo(state) }
+}
