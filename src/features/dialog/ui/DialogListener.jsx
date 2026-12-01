@@ -18,7 +18,7 @@ import { dlog } from './dialogLog.js'
 // listening — ждём ответа (панель выехала): пока говорит Мия/Пит, круг заблокирован, попап разрешения не всплывает. Слушатель смонтирован всегда, чтобы панель
 // не «пустела» при уезде вниз. typing — режим «ответить текстом» (кнопка в нижней панели; владелец 2026-12-01): круг-микрофон ПЛАВНО заменяется окном ввода на том же месте, ничего не
 // поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно.
-function DialogListener({ turn, onHeard, listening = true, typing = false }) {
+function DialogListener({ turn, onHeard, onCancel = null, listening = true, typing = false }) {
   const data = useMemo(() => dialogSayData(turn), [turn])
   const sp = useSayPhrase({ data })
   const pop = useHudPopupExit(sp.phase === 'explain')
@@ -40,7 +40,11 @@ function DialogListener({ turn, onHeard, listening = true, typing = false }) {
     if (before !== 'run') return
     if (sp.phase === 'passed' || sp.phase === 'failed') onHeard(cur.verdict?.heard ?? '')
   }, [sp.phase, onHeard])
-  const tap = () => { tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic() }
+  // Повторный тап по микрофону во время записи ВЫКЛЮЧАЕТ его (владелец 2026-12-01): запись гасится без ответа и без штрафа — экран пересоздаёт слушатель (onCancel), микрофон снова готов. Защита от двойного тапа — 400 мс.
+  const tap = () => {
+    if (sp.phase === 'run' && onCancel && Date.now() - tapAt.current > 400) { dlog('mic', { cancel: true, ms: Date.now() - tapAt.current }); onCancel(); return }
+    tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic()
+  }
   const [typed, setTyped] = useState('')
   const inputRef = useRef(null)
   useEffect(() => { if (typing && listening) inputRef.current?.focus({ preventScroll: true }) }, [typing, listening])

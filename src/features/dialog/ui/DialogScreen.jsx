@@ -34,6 +34,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
   const [sheet, setSheet] = useState(false) // окно чата с Питом: открывается на помощи (кнопкой или голосом) и по тапу на аватар, закрывается на ответе ученика
   const [typing, setTyping] = useState(false) // режим «ответить текстом»
+  const [micKey, setMicKey] = useState(0) // растёт, когда запись выключили повторным тапом: слушатель пересоздаётся (микрофон гаснет, ответа нет)
   const [hello, setHello] = useState(true) // приветствие Пита у аватара: висит несколько секунд, до первого ответа / открытия чата
   const history = useMemo(() => helpHistory(run.log), [run.log])
   const helpCount = history.length
@@ -79,7 +80,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false) }} history={history} canAsk={listening} onHelp={run.help}
         speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} />
       <div className={`dlgPanel${listening ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!listening} inert={!listening || undefined}>
-        {turn && <DialogListener key={run.attempt} turn={turn} listening={listening} typing={typing} onHeard={run.heard} />}
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onCancel={() => setMicKey(k => k + 1)} />}
         <div className="dlgActions">
           <button type="button" className="dlgBtn" onClick={run.repeat} disabled={!listening}>Ещё раз</button>
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} data-testid="dialog-type-toggle">

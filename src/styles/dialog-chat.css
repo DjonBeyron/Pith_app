@@ -27,13 +27,3 @@
 .dlgRulesBtns { display: flex; gap: 8px; }
 .dlgRulesBtns .dlgBtn { font-size: 13px; padding: 7px 10px; }
 @media (prefers-reduced-motion: reduce) { .dlgRow, .dlgChatPanel, .dlgChatSpacer { transition: none; animation: none; } }
-/* Голосовое сообщение Пита (DialogVoiceMsg): кнопка, полоски голоса (заполняются за длительность записи), длительность, расшифровка */
-.dlgVoice { display: flex; flex-direction: column; gap: 6px; min-width: 220px; }
-.dlgVoiceRow { display: flex; align-items: center; gap: 10px; }
-.dlgVoicePlay { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #b6fe3b; color: #101a08; display: flex; align-items: center; justify-content: center; }
-.dlgVoiceBars { flex: 1; display: flex; align-items: center; gap: 2px; height: 24px; }
-.dlgVoiceBars i { flex: 1; min-width: 2px; border-radius: 2px; background: #3a3f4a; }
-.dlgVoice[data-playing='1'] .dlgVoiceBars i { animation: dlgBarOn 0.01s linear forwards; } /* полоски зеленеют по очереди (задержка у каждой — доля длительности записи) */
-@keyframes dlgBarOn { to { background: #b6fe3b; } }
-.dlgVoiceDur { flex: none; font-size: 12px; color: #888; }
-.dlgVoiceText { margin: 0; font-size: 13px; color: #aab; opacity: 0.85; }

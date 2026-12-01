@@ -23,7 +23,7 @@
 .dlgLogBtn { margin-left: auto; margin-right: 56px; font-size: 13px; }
 .dlgLogBtn + .dlgAdminBtn { margin-left: -50px; margin-right: 56px; }
 .dlgPanel {
-  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--dlg-kb, 0px); padding: 20px 16px calc(env(safe-area-inset-bottom) + 18px); /* --dlg-kb — высота экранной клавиатуры (useKeyboardInset): панель стоит над ней, сцена не двигается */
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--dlg-kb, 0px); padding: 10px 16px calc(env(safe-area-inset-bottom) + 18px); /* --dlg-kb — высота экранной клавиатуры (useKeyboardInset): панель стоит над ней, сцена не двигается */
   /* Панель — как панели ответа в чате уроков (phrase-assembly.css): фон #1a1d22, сверху тонкая линия-ободок #2a2d35, без скругления, те же кривые въезда и ухода */
   background: #1a1d22; border-top: 1px solid #2a2d35; transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1); will-change: transform;
 }
@@ -34,14 +34,14 @@
 .dlgBtn--pit { border-color: #ffd257; color: #ffd257; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .dlgBtn--type[aria-pressed='true'] { border-color: #b6fe3b; color: #b6fe3b; }
 .dlgBtnAva { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex: none; }
-.dlgListener { position: relative; height: 130px; }
+.dlgListener { position: relative; height: 112px; }
 /* Два слоя на одном месте: круг-микрофон и окно ввода текстом — плавно заменяют друг друга (opacity), высота панели и всё над ней стоят на месте */
 .dlgLayer { position: absolute; inset: 0; transition: opacity 0.28s ease; }
 .dlgListener[data-mode='type'] .dlgLayer--voice, .dlgListener[data-mode='voice'] .dlgLayer--type { opacity: 0; pointer-events: none; }
 .dlgLayer--type { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
 .dlgTypeHint { margin: 0; text-align: center; font-size: 13px; color: #8a90a2; }
 .dlgMicPanel { width: 100%; max-width: 600px; margin: 0 auto; box-sizing: border-box; }
-.dlgMicBody { height: 130px; } /* круг по центру; ниже, чем в уроке (206 px): панель не должна закрывать Мию */
+.dlgMicBody { height: 130px; transform: scale(0.85); transform-origin: 50% 0; } /* кнопка и надпись на 15 % меньше; надпись у самого верха панели */ /* круг по центру; ниже, чем в уроке (206 px): панель не должна закрывать Мию */
 .dlg .sayWaveClip { bottom: -20px; padding-bottom: 12px; }
 .dlgType { display: flex; gap: 8px; width: 100%; }
 .dlgType input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
@@ -54,7 +54,7 @@
 .dlgFinal { position: fixed; inset: 0; z-index: 600; background: #0e1016; }
 
 /* Облачко Мии — ниже (у головы, не под верхней панелью): по умолчанию стоит на 43% от низа сцены, а сцена поднята над панелью микрофона */
-.dlgScene .scn-bubble { bottom: 28%; max-width: 88%; } /* шире — меньше переносов строк */
+.dlgScene .scn-bubble { bottom: 28%; max-width: calc(88% / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 1.1); } /* облачко внутри увеличенной сцены: размер и ширина пересчитаны, чтобы на экране оно было шире прежнего (≤ 88 %), а текст ≈ 17 px */
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: 50% 100%; --pop-dy: 14px; animation: popSpringIn 0.45s backwards; }
 .dlgTok { opacity: 0; transition: opacity 0.14s ease-out; }
@@ -62,7 +62,7 @@
 
 /* Карточки-картинки вариантов хода (DialogVisual): в сцене над панелью, проявляются в очередь ученика; не кнопки */
 .dlgVisual {
-  position: absolute; z-index: 2; left: 16px; right: 16px; top: calc(env(safe-area-inset-top) + 64px); display: flex; justify-content: center; gap: 12px; pointer-events: none;
+  position: absolute; z-index: 2; left: 16px; right: 16px; top: var(--dlg-cards-top, calc(env(safe-area-inset-top) + 64px)); display: flex; justify-content: center; gap: 12px; pointer-events: none;
   opacity: 0; transform: translateY(8px); transition: opacity 0.28s ease, transform 0.28s ease;
 }
 .dlgVisual.is-on { opacity: 1; transform: none; }
