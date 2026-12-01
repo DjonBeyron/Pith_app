@@ -1,7 +1,11 @@
 /* Экран финала-диалога с Пит/Мия (features/dialog/ui/DialogScreen.jsx): сцена на весь экран, огоньки сверху, кружок Пита, нижняя панель микрофона,
    которая уезжает вниз, пока говорят Мия или Пит. Только transform/opacity в анимациях; safe-area для iPhone. */
 .dlg { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0e1016; color: #e8eaee; }
-.dlgScene { position: absolute; inset: 0; overflow: hidden; }
+.dlgScene {
+  position: absolute; inset: 0; overflow: hidden;
+  /* Сцена поднята над панелью микрофона — снизу остаётся продолжение пола кафе (цвет пола и доски как в sprites/backgrounds.js), а не чёрная пустота */
+  background: #6f5b4a repeating-linear-gradient(to bottom, transparent 0 54px, rgba(90, 72, 56, 0.6) 54px 56px);
+}
 .dlgScene .scn { width: 100%; height: 100%; aspect-ratio: auto; }
 /* Сцена НЕ двигается (панель микрофона лежит поверх неё): раз и навсегда ближе и выше — Мия и облачко видны над панелью, облачко не подрезается */
 .dlgScene .scn { transform: translateY(-31%) scale(1.14); transform-origin: 50% 50%; }
@@ -20,14 +24,29 @@
   font-size: 18px; touch-action: manipulation; flex: none;
 }
 .dlgLogBtn { margin-left: auto; margin-right: 56px; font-size: 13px; }
-/* Мини-чат Пита: аватар всегда в правом верхнем углу, под ним сообщения за текущий ход */
-.dlgPitChat { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 8px); right: 12px; width: 70%; max-width: 300px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
-.dlgPitBtn { position: relative; pointer-events: auto; width: 44px; height: 44px; padding: 0; border: 2px solid #ff9f43; border-radius: 50%; overflow: hidden; background: #1b1205; touch-action: manipulation; }
+/* Чат с Питом: аватар всегда в правом верхнем углу, по тапу — окно в стиле чата приложения (история помощи) */
+.dlgPit { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 8px); right: 12px; }
+.dlgPitBtn { position: relative; width: 44px; height: 44px; padding: 0; border: 2px solid #ff9f43; border-radius: 50%; overflow: hidden; background: #1b1205; touch-action: manipulation; }
 .dlgPitDot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #b6fe3b; }
-.dlgPitMsgs { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: auto; }
-.dlgPitMsg { margin: 0; padding: 8px 12px; border-radius: 16px 4px 16px 16px; background: rgba(20, 22, 30, 0.92); font-size: 16px; line-height: 1.3; animation: dlgPitIn 0.28s ease-out; }
-.dlgPitMsg[data-kind='hint'], .dlgPitMsg[data-kind='model'] { font-weight: 700; color: #b6fe3b; }
-@keyframes dlgPitIn { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+.dlgSheet {
+  position: absolute; z-index: 6; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 60px); max-height: 46%; display: flex; flex-direction: column;
+  border-radius: 20px; background: #12141d; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); animation: dlgSheetIn 0.26s cubic-bezier(0.22, 1, 0.36, 1); overflow: hidden;
+  font-family: 'Montserrat', 'Comfortaa', sans-serif;
+}
+.dlgSheetHead { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #232634; }
+.dlgSheetAva { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; flex: none; border: 2px solid #ff9f43; box-sizing: border-box; }
+.dlgSheetName { flex: 1; font-weight: 700; font-size: 15px; display: flex; flex-direction: column; line-height: 1.15; }
+.dlgSheetName small { font-weight: 500; font-size: 11px; color: #b6fe3b; }
+.dlgSheetX { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: #8a90a2; font-size: 15px; touch-action: manipulation; }
+.dlgSheetBody { flex: 1; min-height: 64px; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.dlgSheetEmpty { margin: auto; text-align: center; font-size: 13px; line-height: 1.4; color: #8a90a2; }
+.dlgMsg { margin: 0; padding: 8px 12px; max-width: 82%; font-size: 15px; line-height: 1.3; word-break: break-word; animation: dlgMsgIn 0.24s ease-out; }
+.dlgMsg--pit { align-self: flex-start; background: #1a1d22; border-radius: 4px 18px 18px 18px; }
+.dlgMsg--pit[data-kind='hint'], .dlgMsg--pit[data-kind='model'] { font-weight: 700; color: #b6fe3b; }
+.dlgMsg--me { align-self: flex-end; background: #b6fe3b; color: #101a08; font-weight: 700; border-radius: 18px 4px 18px 18px; }
+.dlgSheetFoot { padding: 8px 12px 12px; display: flex; }
+@keyframes dlgSheetIn { from { opacity: 0; transform: translateY(-8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes dlgMsgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .dlgPanel {
   position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
   background: #12141d; border-radius: 20px 20px 0 0; transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -46,19 +65,12 @@
 .dlgType { display: flex; gap: 8px; width: 100%; }
 .dlgType input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
 .dlgType button { padding: 8px 14px; border-radius: 10px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgPitMsg, .dlgLight { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgSheet, .dlgMsg, .dlgLight { transition: none; animation: none; } }
 /* Админский тест: экран поверх всего */
 .dlgOverlay { position: fixed; inset: 0; z-index: 900; background: #0e1016; }
-/* Финал модуля = диалог: экран на весь экран поверх всего (карточка запуска — z 500) и итоговая карточка */
+/* Финал модуля = диалог: экран на весь экран поверх всего (карточка запуска — z 500); чат вокруг сцены — dialog-chat.css */
 .dlgFinal { position: fixed; inset: 0; z-index: 600; background: #0e1016; }
-.dlgResult { position: absolute; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(8, 9, 13, 0.78); }
-.dlgResultCard { width: min(360px, 100%); box-sizing: border-box; padding: 22px 20px; border-radius: 20px; background: #171a24; color: #e8eaee; text-align: center; display: flex; flex-direction: column; gap: 10px; }
-.dlgResultTitle { margin: 0; font-size: 22px; font-weight: 800; }
-.dlgResultXp { margin: 0; font-size: 20px; font-weight: 800; color: #ffd257; }
-.dlgResultLine { margin: 0; font-size: 15px; line-height: 1.35; }
-.dlgResultLine--ok { color: #b6fe3b; font-weight: 700; }
-.dlgResultLine--muted { color: rgba(232, 234, 238, 0.65); }
-.dlgResultBtn { margin-top: 6px; padding: 12px; border: 0; border-radius: 14px; background: #b6fe3b; color: #101a08; font-size: 16px; font-weight: 800; }
+
 /* Карточки-картинки вариантов хода (DialogVisual): в сцене над панелью, проявляются в очередь ученика; не кнопки */
 .dlgVisual {
   position: absolute; z-index: 2; left: 16px; right: 16px; top: 34%; display: flex; justify-content: center; gap: 12px; pointer-events: none;

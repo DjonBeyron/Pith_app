@@ -53,8 +53,15 @@ export function onRepeat(r, dialog) {
   return applyGame(r, repeatAsk(r.game, dialog), { who: 'you', kind: 'repeat', text: '(ещё раз)' })
 }
 
-/** Сообщения Пита за ТЕКУЩИЙ ход для мини-чата: реплики коуча после последнего ОТВЕТА ученика (ответ — новая страница; просьбы «помоги» и «ещё раз» страницу не меняют) */
-export function coachChat(log) {
-  const from = log.map(l => (l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' ? 'a' : '')).lastIndexOf('a') + 1
-  return log.slice(from).filter(l => l.who === 'coach')
+/**
+ * История чата с Питом за весь диалог: реплики Пита (подколка, подсказка) слева и просьбы ученика о помощи («Пит, помоги» кнопкой или голосом) справа.
+ * @returns {{ side: 'pit' | 'me', text: string, kind?: string }[]}
+ */
+export function helpHistory(log) {
+  const out = []
+  for (const l of log) {
+    if (l.who === 'coach') out.push({ side: 'pit', text: l.text, kind: l.kind })
+    else if (l.who === 'you' && (l.kind === 'help' || (l.kind === 'side' && l.intent === 'help'))) out.push({ side: 'me', text: 'Пит, помоги', kind: 'help' })
+  }
+  return out
 }

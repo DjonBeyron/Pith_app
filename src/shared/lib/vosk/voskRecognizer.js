@@ -133,8 +133,9 @@ export function createVoskRecognizer({
         const g = open ? { json: null, phrases: [] } : buildSayGrammar(data ?? { phrase: reference })
         a.tailWord = g.phrases[0]?.split(' ').at(-1) ?? ''
         const isComplete = open ? (data.pattern ? text => matchPattern(data.pattern, text).passed : () => false) : sayCompleteCheck(data ?? { phrase: reference })
+        // data.autoStopMs / data.completeMs — свои паузы остановки у шага (финал-диалог: короткие ответы, 2,5 с ждать незачем); без них — паузы «Сказать фразу»
         p = listen(model, g.json, callbacks(a), {
-          autoStopMs: SAY_AUTOSTOP_MS, completeMs: SAY_FULL_MS, maxMs: SAY_MAX_MS, session: getSession(), chunk: SAY_CHUNK,
+          autoStopMs: data?.autoStopMs ?? SAY_AUTOSTOP_MS, completeMs: data?.completeMs ?? SAY_FULL_MS, maxMs: SAY_MAX_MS, session: getSession(), chunk: SAY_CHUNK,
           gate: true, cleanPartial, isComplete, record: !!record,
         })
       } catch (e) { p = Promise.reject(e) }

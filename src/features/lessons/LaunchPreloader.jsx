@@ -203,6 +203,7 @@ export default function LaunchPreloader({
     // И прогреваем элемент под автозапуск таблиц (primeAudio) и открываем звук сцен: разрешение Safari даёт конкретному <audio>
     // только в жесте. Каждый шаг в try/catch (launchUnlock.js): исключение больше не обрывает тап «Начать/Продолжить»
     unlockSafely(nodes)
+    if (pitDialog) unlockSafely([{ type: 'scene' }]) // финал-диалог: Мия говорит сценой — звук сцен открываем в этом же тапе (нод scene в уроке нет)
     releaseBlobs()
     // Transfer logo blob ownership to player — clear ref so cleanup won't revoke it
     const logoForPlayer = logoBlobRef.current ?? teacherLogo

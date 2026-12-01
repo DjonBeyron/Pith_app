@@ -1,6 +1,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import SceneRenderer from '../../scene/v2/SceneRenderer.jsx'
 import { miaScene } from './miaScene.js'
+import { dlog } from './dialogLog.js'
+import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 
 // Мия в сцене говорит одну реплику (облачко с английским текстом, озвучка, рот). Сцена пересоздаётся на каждую реплику (key снаружи) и после
 // конца остаётся с последней репликой на экране, пока говорит ученик. at — номер реплики в очереди экрана: onEnded(at) зовётся ОДИН раз —
@@ -12,11 +14,22 @@ function DialogMia({ line, at, onEnded, paused = false }) {
   const doneRef = useRef(false)
   const endRef = useRef(onEnded)
   useEffect(() => { endRef.current = onEnded })
-  const finish = useCallback(() => { if (!doneRef.current) { doneRef.current = true; endRef.current?.(at) } }, [at])
-  const onState = useCallback(s => { if (s.status === 'ended') finish() }, [finish])
+  const t0 = useRef(0) // время появления реплики (ставится в эффекте: Date.now() в рендере не чистый)
+  const finish = useCallback(why => { if (!doneRef.current) { doneRef.current = true; dlog('mia', { end: why, ms: Date.now() - t0.current }); endRef.current?.(at) } }, [at])
+  const onState = useCallback(s => {
+    // журнал: чем реально звучит реплика (audio — файл, speech — голос системы, timer — БЕЗ ЗВУКА) и что с общим <audio> сцен
+    const a = getSceneAudioElement()
+    dlog('mia', { status: s.status, mode: s.mode, ms: Date.now() - t0.current, audio: a ? { paused: a.paused, err: a.error?.code ?? null, ready: a.readyState } : null })
+    if (s.status === 'ended') finish('ended')
+  }, [finish])
   useEffect(() => {
+    t0.current = Date.now()
+    // после записи iPhone мог оставить звук в «записи» (тихо / в разговорный динамик): на время речи Мии просим «воспроизведение»
+    try { const as = globalThis.navigator?.audioSession; if (as && as.type !== 'playback') { dlog('mia', { audioSession: `${as.type}→playback` }); as.type = 'playback' } } catch { /* нет API */ }
+    dlog('mia', { say: String(line?.text ?? '').slice(0, 60), audio: line?.audio ? 'файл' : 'нет файла (голос системы)', duration: line?.duration ?? null })
     const t = setTimeout(() => apiRef.current?.play?.(), 60)
-    const guard = setTimeout(finish, 5000 + String(line?.text ?? '').length * 110)
+    // страховка: файл известной длины — конец через длину + 0,9 с (сцена могла не прислать 'ended'), иначе по длине текста
+    const guard = setTimeout(() => finish('страховка'), line?.duration ? Math.round(line.duration * 1000) + 900 : 5000 + String(line?.text ?? '').length * 110)
     return () => { clearTimeout(t); clearTimeout(guard) }
   }, [line, finish])
   return <SceneRenderer scene={scene} mode="live" apiRef={apiRef} onState={onState} paused={paused} showProgress={false} />

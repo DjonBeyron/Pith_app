@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import DialogScreen from '../../dialog/ui/DialogScreen.jsx'
+import PitDialogFinal from '../../dialog/PitDialogFinal.jsx'
 import { MIKAFE } from '../../dialog/engine/mikafeSample.js'
 import { validateDialog } from '../../dialog/engine/dialogModel.js'
 import { unlockSceneAudio } from '../../scene/v2/sceneAudioUnlock.js'
@@ -11,7 +11,7 @@ import { savePitDialog } from '../../dialog/dialogApi.js'
 import DialogVoiceBlock from './DialogVoiceBlock.jsx'
 import { loadDialogVoice } from '../../dialog/dialogVoiceStore.js'
 
-// Админ → «Голос» → «Финал-диалог (Микафе)»: пройти пример диалога (engine/mikafeSample.js) на весь экран без урока и модуля. Тап по кнопке — жест:
+// Админ → «Голос» → «Финал-диалог (Микафе)»: пройти пример диалога (engine/mikafeSample.js) всей цепочкой — чат Пита → кафе → чат с разбором — без урока и модуля. Тап по кнопке — жест:
 // разблокирует звук сцен и (на iPhone) один раз спрашивает микрофон, как «Начать урок». Внизу — результат: огоньки, самостоятельность целевых ходов,
 // замечание Пита и весь разговор с русским переводом реплик Мии (ru из JSON), чтобы видеть ветки без озвучки. Билет и XP здесь не выдаются.
 const WHO = { npc: 'Мия', coach: 'Пит', you: 'Ты' }
@@ -52,7 +52,7 @@ export default function DialogTestBlock() {
       <DialogVoiceBlock dialog={MIKAFE} voice={voice} onVoice={setVoice} />
       <div className="aspRow"><button type="button" className="aspSay" onClick={start} data-testid="dialog-test-start">{runs ? 'Ещё раз' : 'Играть «Микафе»'}</button></div>
       {open && createPortal(
-        <div className="dlgOverlay"><DialogScreen key={runs} dialog={dialog} seed={runs} allowTyping withLog onDone={(summary, log) => setResult({ summary, log })} onClose={close} /></div>,
+        <div className="dlgOverlay"><PitDialogFinal key={runs} dialog={dialog} lessonId={null} finalTicket={null} onDone={(summary, log) => setResult({ summary, log })} onClose={close} onSummaryClose={close} /></div>,
         document.body,
       )}
       <div className="aspRow" data-testid="dialog-attach">
