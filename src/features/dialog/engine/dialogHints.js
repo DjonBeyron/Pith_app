@@ -13,6 +13,8 @@ export const TEASE = {
   1: ['Hint already? Okay okay, start with', 'Need a hand? Fine, it starts like this', 'I got you, begin with'],
   2: ['Almost there, it goes like this', 'Okay, a little more help, fill in the blank', 'So close, finish this one'],
   3: ['Fine, I will carry you, say it with me', 'Okay, together this time', 'Listen first, then say it after me'],
+  // ход без «правильной фразы» (выбор размера, напитка): подсказывать нечего, Пит только подбадривает, варианты называет Мия
+  pick: ['Easy one, just pick one', 'No stress, choose one', 'Come on, you got this one'],
 }
 
 const words = phrase => String(phrase ?? '').replace(/[.!?]+$/g, '').split(/\s+/).filter(Boolean)
@@ -57,7 +59,8 @@ export function requestHelp(state, turn, seed = 0) {
   const costsLight = !state.lights.includes(turn.id)
   state.helpLevel[turn.id] = level
   markLight(state, turn.id)
-  const picked = pickLine(TEASE[level], `tease${level}`, state.memory, seed)
+  const chunk = hintChunk(turn, level)
+  const picked = pickLine(chunk ? TEASE[level] : TEASE.pick, chunk ? `tease${level}` : 'teasePick', state.memory, seed)
   state.memory = picked.memory
-  return { level, lead: picked.line, chunk: hintChunk(turn, level), costsLight, lights: lightsInfo(state) }
+  return { level, lead: picked.line, chunk, costsLight, lights: lightsInfo(state) }
 }

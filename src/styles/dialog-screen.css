@@ -1,0 +1,46 @@
+/* Экран финала-диалога с Пит/Мия (features/dialog/ui/DialogScreen.jsx): сцена на весь экран, огоньки сверху, кружок Пита, нижняя панель микрофона,
+   которая уезжает вниз, пока говорят Мия или Пит. Только transform/opacity в анимациях; safe-area для iPhone. */
+.dlg { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0e1016; color: #e8eaee; }
+.dlgScene { position: absolute; inset: 0; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+/* Ждём ответа: панель закрывает низ — сцена поднимается, чтобы Мия оставалась видна над кругом (та же кривая, что у панели) */
+.dlg[data-phase='listening'] .dlgScene { transform: translateY(-27%); }
+.dlgScene .scn { width: 100%; height: 100%; aspect-ratio: auto; }
+.dlgTop {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 0; pointer-events: none;
+}
+.dlgTop > * { pointer-events: auto; }
+.dlgLights { display: flex; gap: 8px; padding: 6px 10px; border-radius: 999px; background: rgba(14, 16, 22, 0.55); }
+.dlgLight { width: 12px; height: 12px; border-radius: 50%; background: #ffd257; box-shadow: 0 0 6px rgba(255, 210, 87, 0.7); transition: opacity 0.3s, transform 0.3s; }
+.dlgLight.is-used { background: #4a4f5c; box-shadow: none; opacity: 0.6; transform: scale(0.8); }
+.dlgLights.is-over .dlgLight { background: #ff6b6b; box-shadow: none; }
+.dlgClose { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(14, 16, 22, 0.55); color: #e8eaee; font-size: 16px; }
+.dlgPit {
+  position: absolute; z-index: 3; top: calc(env(safe-area-inset-top) + 56px); right: 12px; max-width: 78%;
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px 8px 8px; border-radius: 22px; background: rgba(20, 22, 30, 0.92);
+  animation: dlgPitIn 0.28s ease-out;
+}
+.dlgPitAva { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #ff9f43; color: #1b1205; font-weight: 800; display: grid; place-items: center; }
+.dlgPitText { font-size: 16px; line-height: 1.3; padding-top: 5px; }
+.dlgPit[data-kind='hint'] .dlgPitText, .dlgPit[data-kind='model'] .dlgPitText { font-weight: 700; color: #b6fe3b; }
+@keyframes dlgPitIn { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+.dlgPanel {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px);
+  background: #12141d; border-radius: 20px 20px 0 0; transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.dlgPanel.is-up { transform: translateY(0); }
+.dlgActions { display: flex; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.dlgBtn { flex: 1; padding: 9px 12px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 14px; }
+.dlgBtn:disabled { opacity: 0.4; }
+.dlgBtn--pit { border-color: #ffd257; color: #ffd257; }
+.dlgListener { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dlgMicPanel { width: 100%; max-width: 600px; margin: 0 auto; box-sizing: border-box; }
+.dlgMicBody { height: 150px; } /* круг по центру; ниже, чем в уроке (206 px): панель не должна закрывать Мию */
+.dlg .sayWaveClip { bottom: -20px; padding-bottom: 12px; }
+.dlgType { display: flex; gap: 8px; width: 100%; }
+.dlgType input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
+.dlgType button { padding: 8px 14px; border-radius: 10px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgPit, .dlgLight { transition: none; animation: none; } }
+/* Админский тест: экран поверх всего */
+.dlgOverlay { position: fixed; inset: 0; z-index: 900; background: #0e1016; }

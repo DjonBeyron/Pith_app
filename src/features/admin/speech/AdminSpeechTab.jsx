@@ -10,6 +10,7 @@ import { useTabSilence } from './useTabSilence.js'
 import { phraseFor } from './controlSeries.js'
 import RehearsalPolishBlock from './RehearsalPolishBlock.jsx'
 import RaceBlock from './RaceBlock.jsx'
+import DialogTestBlock from './DialogTestBlock.jsx'
 import Game2Block from './Game2Block.jsx'
 import SpeechCapsBlock from './SpeechCapsBlock.jsx'
 import SimpleTestsBlock from './SimpleTestsBlock.jsx'
@@ -81,6 +82,7 @@ export default function AdminSpeechTab() {
       {/* v3.3.344 (владелец: «режимы запуска звука закинь тоже в олд, встряхни память в самом верху, а таймлайн под ним компактно. два олда объедини»): «Встряхни память» → таймлайн одной строкой → ОДНО «Старое» */}
       <RaceOldSlot.Provider value={oldSlot}>
       <RaceBlock />
+      <DialogTestBlock />
       <TimelineOpenButton />
       <details className="aspOld" data-testid="speech-old">
       <summary className="aspOldSum">🗄 Старое — прежние проверки и настройки (нажми, чтобы открыть)</summary>

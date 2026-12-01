@@ -155,6 +155,7 @@ describe('подсказки Пита', () => {
     let r = run('a pizza please')
     r = askHelp(r.state, MIKAFE)
     expect(r.say.map(l => l.kind)).toEqual(['tease', 'choices'])
+    expect(r.say[0].text).not.toMatch(/start with/i) // подбадривание, а не «начни с…» без продолжения
   })
 })
 
