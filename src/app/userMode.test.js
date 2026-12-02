@@ -52,11 +52,11 @@ describe('что режим гасит, а что оставляет', () => {
     expect(ctx).toContain('userMode: base.isAdmin && userMode')
   })
 
-  it('дверь назад не запирается: вкладка «Админ» на настоящем статусе', () => {
+  it('дверь назад не запирается: вход в «Админ» (нажатие на «Профиль») на настоящем статусе', () => {
     // Нижняя панель вынесена в ShellNav.jsx — ей передаётся настоящий статус
     const nav   = read('./ShellNav.jsx')
     const panel = shell.slice(shell.indexOf('<div className="shellV2Content">'), shell.indexOf('<ShellNav '))
-    expect(nav).toContain('{isRealAdmin && (')
+    expect(nav).toContain('isRealAdmin, lastTapAt: lastProfileTap.current')
     expect(shell).toContain('isRealAdmin={isRealAdmin}')
     expect(panel).toContain('{isRealAdmin && (')
   })

@@ -1,0 +1,32 @@
+/* «Разбор» финала-диалога (features/dialog/review/DialogReview.jsx, админ): светлая читаемая вёрстка внутри окна вкладки «Финал» канваса. */
+.drv { display: flex; flex-direction: column; gap: 12px; color: #1f2430; font-size: 14px; }
+.drvEmpty { color: #6b7180; padding: 16px; }
+.drvGaps { border: 1px solid #f0b4b4; background: #fff5f5; border-radius: 10px; padding: 10px 12px; }
+.drvGaps.is-ok { border-color: #b6dfae; background: #f3fbf1; }
+.drvSum { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.drvBad { color: #c0392b; }
+.drvWarn { color: #b7791f; }
+.drvReady { margin: 8px 0 0; color: #2e7d32; font-weight: 600; }
+.drvNeed { margin: 8px 0 4px; font-weight: 700; }
+.drvGap { margin: 4px 0; }
+.drvGap summary { cursor: pointer; }
+.drvGap ul { margin: 4px 0 0 18px; padding: 0; font-size: 13px; }
+.drvCount { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px; background: #c0392b; color: #fff; font-size: 12px; text-align: center; }
+.drvTurn { border: 1px solid #d9dde6; border-radius: 10px; padding: 10px 12px; background: #fff; }
+.drvTurn > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.drvChip { padding: 1px 8px; border-radius: 10px; background: #eef1f6; font-size: 12px; }
+.drvChip--vis { background: #fff4d6; }
+.drvChip--flag { background: #e1f3d8; margin-left: 4px; }
+.drvNext { margin-left: auto; font-size: 12px; color: #6b7180; }
+.drvGroup h5, .drvIntent h5 { margin: 8px 0 3px; font-size: 12px; font-weight: 700; color: #4a5160; }
+.drvGroup ul, .drvGroup ol { margin: 0; padding: 0; list-style: none; }
+.drvLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; padding: 2px 0; }
+.drvLine[data-voiced='0'] .drvText { color: #8a4b00; }
+.drvVoice { font-size: 12px; }
+.drvText { font-weight: 600; }
+.drvRu { color: #5b6b86; font-size: 13px; }
+.drvRu::before { content: '— '; }
+.drvMissing { color: #c0392b; font-size: 12px; font-weight: 700; }
+.drvIntent { border-left: 3px solid #d9dde6; padding-left: 10px; margin: 8px 0; }
+.drvAnswers { margin: 2px 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.drvAnswers code { background: #eef1f6; border-radius: 6px; padding: 1px 6px; font-size: 12px; }

@@ -1,0 +1,93 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { X } from 'lucide-react'
+import DialogMia from './DialogMia.jsx'
+import DialogListener from './DialogListener.jsx'
+import PitSheet from './PitSheet.jsx'
+import DialogVisual from './DialogVisual.jsx'
+import DialogLights from './DialogLights.jsx'
+import AdminAnswers from './AdminAnswers.jsx'
+import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
+import { sendLogs } from '../../../shared/lib/logUpload.js'
+import { useDialogRun } from './useDialogRun.js'
+import { useKeyboardInset } from './useKeyboardInset.js'
+import { useSceneFit } from './useSceneFit.js'
+import { helpHistory } from './dialogRun.js'
+import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
+import { turnOf } from '../engine/dialogDirector.js'
+import { withVoice } from '../dialogVoice.js'
+import '../../../styles/dialog-screen.css'
+import '../../../styles/dialog-pit.css'
+
+// Экран финала-диалога: сцена с Мией на весь экран; слева сверху «Закрыть» (такой же, как в «Встряхни память»: `.wlClose`), три огонька, (админу) «лог в GitHub» и «✓ что сказать»,
+// справа сверху — аватар Пита (мини-чат: окно с историей помощи; в начале у аватара «висит» приветствие). Снизу панель ПОВЕРХ сцены (сцена не двигается): микрофон, «Ещё раз» и
+// «Ответить текстом» (круг плавно заменяется окном ввода). Пока говорит Мия или Пит — панель уезжает вниз (не перебивать), потом выезжает.
+// «Закрыть» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
+// dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
+export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = null, onDone, onClose }) {
+  const run = useDialogRun(dialog, { seed })
+  const { phase, line, summary } = run
+  const rootRef = useRef(null)
+  const panelRef = useRef(null)
+  useKeyboardInset(rootRef)
+  useSceneFit(rootRef, panelRef) // сдвиг и масштаб сцены по размерам экрана и панели: лицо Мии над панелью даже на маленьком экране
+  const logged = useRef(0)
+  const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
+  const [sheet, setSheet] = useState(false) // окно чата с Питом: открывается на помощи (кнопкой или голосом) и по тапу на аватар, закрывается на ответе ученика
+  const [typing, setTyping] = useState(false) // режим «ответить текстом»
+  const [micKey, setMicKey] = useState(0) // растёт, когда запись выключили повторным тапом: слушатель пересоздаётся (микрофон гаснет, ответа нет)
+  const [hello, setHello] = useState(true) // приветствие Пита у аватара: висит несколько секунд, до первого ответа / открытия чата
+  const history = useMemo(() => helpHistory(run.log), [run.log])
+  const helpCount = history.length
+  useEffect(() => { if (helpCount > 0) setSheet(true) }, [helpCount]) // eslint-disable-line react-hooks/set-state-in-effect
+  const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
+  useEffect(() => { setSheet(false); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
+  useEffect(() => { const t = setTimeout(() => setHello(false), 8000); return () => clearTimeout(t) }, [])
+  useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
+  useEffect(() => {
+    for (const l of run.log.slice(logged.current)) dlog(l.who === 'you' ? 'you' : 'say', { who: l.who, kind: l.kind, text: l.text, ...(l.intent ? { intent: l.intent } : {}) })
+    logged.current = run.log.length
+  }, [run.log])
+  useEffect(() => { dlog('phase', { phase, turn: run.turnId, lights: run.lights.used }) }, [phase, run.turnId, run.lights.used])
+  useEffect(() => { if (summary) { dlog('done', summary); onDone?.(summary, run.log) } }, [summary]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!onClose) return undefined
+    const onKey = e => { if (e.key === 'Escape') { dlog('ui', 'закрыто клавишей Escape'); onClose() } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const listening = phase === 'listening'
+  const coach = phase === 'speaking' && line?.who === 'coach' ? line : null
+  const turn = turnOf(dialog, run.turnId)
+  const closeDown = e => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    dlog('ui', `нажато «Закрыть»; поверх кнопки: ${top === e.currentTarget ? 'сама кнопка' : `${top?.tagName?.toLowerCase()}.${String(top?.className ?? '').slice(0, 40)}`}`)
+  }
+  const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
+  return (
+    <div className="dlg" data-phase={phase} ref={rootRef}>
+      <div className="dlgScene">
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} />}
+      </div>
+      {onClose && <button type="button" className="wlClose dlgClose" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} aria-label="Закрыть" data-testid="dialog-close"><X size={20} /></button>}
+      <div className="dlgTop">
+        <DialogLights lights={run.lights} />
+        {admin && <SendLogButton className="dlgLogBtn" label="📤 лог" send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />}
+        {admin && <AdminAnswers turn={turn} />}
+      </div>
+      {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} />}
+      <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false) }} history={history} canAsk={listening} onHelp={run.help}
+        speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} />
+      <div className={`dlgPanel${listening ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!listening} inert={!listening || undefined}>
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onCancel={() => setMicKey(k => k + 1)} />}
+        <div className="dlgActions">
+          <button type="button" className="dlgBtn" onClick={run.repeat} disabled={!listening}>Ещё раз</button>
+          <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} data-testid="dialog-type-toggle">
+            {typing ? 'Микрофон' : 'Ответить текстом'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

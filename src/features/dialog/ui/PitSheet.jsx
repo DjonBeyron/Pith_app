@@ -1,0 +1,74 @@
+import { memo, useEffect, useRef } from 'react'
+import PitAvatar from '../../../shared/ui/PitAvatar.jsx'
+import { useHudPopupExit } from '../../../app/hudPopupState.js'
+import { withVoice } from '../dialogVoice.js'
+import { PIT_GREETING } from '../dialogDefaults.js'
+import { playPitUrl, stopPitAudio } from './pitAudio.js'
+
+// Чат с Питом «на созвоне» (владелец 2026-12-01): аватар Пита ВСЕГДА в правом верхнем углу; у аватара в начале сцены «висит» сообщение Пита «Нужна помощь? Просто напиши мне!» (greeting),
+// оно же первое в истории. Тап по аватару открывает окно — КОПИЮ чата приложения: шапка `.playerTopBar`, лента `.playerFeed` (новое внизу), пузыри Пита `.playerMsgBubble--text` слева и просьбы
+// ученика («Пит, помоги») `.playerMsgBubble--response` справа; внутри своя кнопка «Пит, помоги» (то же можно сказать вслух: Pit, help). Открытие/закрытие — стандарт приложения для окон худа
+// (как окно энергии): «пружинка» popSpringIn, закрытие hudPopOut (см. PROJECT.md → «Стандарт анимаций окон»). Новая реплика Пита звучит (если озвучена) и держит очередь «говорят» на
+// время озвучки: onEnded(at) один раз. history — helpHistory(log), speaking — реплика очереди или null, srcOf — прогретая озвучка (useVoiceWarm).
+const holdMs = line => (line?.duration ? Math.round(line.duration * 1000) + 250 : 900 + String(line?.text ?? '').length * 45)
+
+function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaking = null, voice = null, srcOf = null, at = 0, onEnded, greeting = false }) {
+  const endRef = useRef(onEnded)
+  const heard = useRef(0)
+  const pop = useHudPopupExit(open)
+  useEffect(() => { endRef.current = onEnded })
+  useEffect(() => {
+    if (!speaking) return undefined
+    const t = setTimeout(() => endRef.current?.(at), holdMs(withVoice(speaking, voice)))
+    return () => clearTimeout(t)
+  }, [speaking, at, voice])
+  const pitCount = history.filter(m => m.side === 'pit').length
+  useEffect(() => {
+    if (pitCount <= heard.current) { heard.current = pitCount; return }
+    heard.current = pitCount
+    const last = [...history].reverse().find(m => m.side === 'pit')
+    const url = withVoice(last, voice)?.audio
+    if (url) playPitUrl(url, srcOf)
+  }, [pitCount, history, voice, srcOf])
+  useEffect(() => () => stopPitAudio(), [])
+  const full = [{ side: 'pit', text: PIT_GREETING, kind: 'hello' }, ...history]
+  return (
+    <>
+      <div className="dlgPit">
+        <button type="button" className="dlgPitBtn" onClick={onToggle} aria-label="Пит" aria-expanded={open} data-popup-pass="">
+          <PitAvatar size={44} />
+          {!open && pitCount > 0 && <span className="dlgPitDot" aria-hidden="true" />}
+        </button>
+        {greeting && !open && <p className="dlgPitHello" role="status">{PIT_GREETING}</p>}
+      </div>
+      {pop.shown && (
+        <div className={`dlgSheet${pop.closing ? ' dlgSheet--out' : ''}`} role="dialog" aria-label="Чат с Питом" data-testid="dialog-pit-sheet">
+          <div className="playerTopBar dlgSheetBar">
+            <div className="playerTopBarAvatar"><PitAvatar size={36} /></div>
+            <div className="playerTopBarInfo">
+              <span className="playerTopBarName">Пит</span>
+              <span className="playerTopBarStatus">онлайн</span>
+            </div>
+            <button type="button" className="dlgSheetX" onClick={onToggle} aria-label="Свернуть чат">✕</button>
+          </div>
+          <div className="playerFeed dlgSheetFeed" role="log" aria-live="polite">
+            <div className="playerFeedInner">
+              {full.map((m, i) => (
+                m.side === 'me'
+                  ? <div key={`${i}-${m.text}`} className="playerMsgRow playerMsgRowRight dlgRow"><div className="playerMsgBubble playerMsgBubble--response"><p className="playerText">{m.text}</p></div></div>
+                  : <div key={`${i}-${m.text}`} className="playerMsgRow dlgRow"><div className="playerMsgBubble playerMsgBubble--text"><p className={`playerText${m.kind === 'hint' || m.kind === 'model' ? ' dlgText--hint' : ''}`}>{m.text}</p></div></div>
+              ))}
+            </div>
+          </div>
+          <div className="dlgSheetFoot">
+            <button type="button" className="dlgBtn dlgBtn--pit" disabled={!canAsk} onClick={onHelp} data-testid="dialog-sheet-help">
+              <span className="dlgBtnAva"><PitAvatar size={22} /></span>Пит, помоги
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+export default memo(PitSheet)

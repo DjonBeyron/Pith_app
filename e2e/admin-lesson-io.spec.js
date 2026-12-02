@@ -25,7 +25,7 @@ const WORD_CARD_FILE = JSON.stringify({
 
 async function openCanvas(page, word) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   await page.locator('.avTab', { hasText: 'Колоды' }).click()
   await page.locator('.adkFilter input').uncheck()
   const row = page.locator('.adkRow').filter({ has: page.locator('.adkWord', { hasText: new RegExp(`^${word}$`) }) })

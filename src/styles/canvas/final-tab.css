@@ -1,0 +1,13 @@
+/* Вкладка «Финал» канваса (features/canvas/finalTab/FinalTabPanel.jsx): панель действий, вкладки «Разбор» / «JSON», светлая карточка разбора внутри тёмного окна. */
+.ftRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ftSel { flex: 1 1 220px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid #2a2e37; background: #14171d; color: #dfe2ea; font-size: 14px; }
+.ftBtn { padding: 8px 12px; border-radius: 8px; border: 1px solid #2a2e37; background: #1a1d24; color: #dfe2ea; font-size: 13px; cursor: pointer; }
+.ftBtn:disabled { opacity: 0.4; cursor: default; }
+.ftBtn--go { background: #b6fe3b; border-color: #b6fe3b; color: #101a08; font-weight: 700; }
+.ftNote { margin: 0; font-size: 13px; color: #b8bdca; }
+.ftNote--err { color: #f0a3a3; }
+.ftTabs { display: flex; gap: 6px; }
+.ftTabs button { padding: 6px 14px; border-radius: 8px; border: 1px solid #2a2e37; background: transparent; color: #b8bdca; cursor: pointer; }
+.ftTabs button.is-on { background: #23262e; color: #fff; }
+.ftReview { background: #f4f6fa; border-radius: 10px; padding: 12px; }
+.ftJson { width: 100%; min-height: 360px; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #2a2e37; background: #14171d; color: #dfe2ea; font: 12px/1.4 ui-monospace, Menlo, monospace; resize: vertical; }

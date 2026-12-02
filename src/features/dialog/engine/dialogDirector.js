@@ -1,0 +1,154 @@
+// «Режиссёр» финала-диалога: что говорит Мия (NPC) и Пит (коуч «на созвоне») в ответ на сказанное. Автор рисует только ГЛАВНУЮ линию ходов; боковые
+// реплики, переспросы, подсказки и возвраты к нужной реплике делает режиссёр — провода «назад» рисовать не нужно.
+// Лестница при непонятном ответе: переспрос (бесплатно) → два варианта → образец от Пита (тратит огонёк) и ход дальше — диалог не застревает.
+// Состояние — обычный JSON (хранится в плеере/можно сохранить); каждая операция возвращает НОВОЕ состояние.
+// Чистые функции, без React.
+import { judgeTurn } from './dialogJudge.js'
+import { requestHelp, lightsInfo, turnTarget, MAX_LEVEL } from './dialogHints.js'
+import { pickLine } from './dialogLines.js'
+
+export const MAX_ATTEMPTS = 3 // неудач подряд в ходе, после которых Пит даёт образец и диалог идёт дальше
+
+/** Реплики Мии по умолчанию (когда автор не задал свои): реакции на боковые ответы, «не расслышала», «идём дальше». Их тоже надо озвучить (dialogVoice.js) */
+export const SIDE_REACT = { yes: 'Great!', no: 'No problem.', unsure: 'Take your time.', thanks: 'You are welcome!' }
+export const FALLBACK_LINES = { reprompt: 'Sorry, I did not catch that.', giveup: 'No worries, let us move on.' }
+const clone = s => JSON.parse(JSON.stringify(s))
+const normNext = n => (n == null || n === 'end' ? null : n)
+
+export const turnOf = (dialog, id) => dialog.turns.find(t => t.id === id) ?? null
+
+export function createDialogState(dialog, { seed = 0 } = {}) {
+  return { turnId: dialog.start, seed, attempts: {}, rephrased: {}, helpLevel: {}, lights: [], counters: {}, memory: {}, assisted: [], targetHits: [], omitted: [], log: [], done: false }
+}
+
+/** Куда идём: строка, «end»/пусто — конец, или список правил [{ if: { counter, gte }, goto }, { goto }] */
+export function resolveNext(rule, s) {
+  if (!Array.isArray(rule)) return normNext(rule)
+  for (const r of rule) {
+    if (!r.if || (s.counters[r.if.counter] ?? 0) >= (r.if.gte ?? 1)) return normNext(r.goto)
+  }
+  return null
+}
+
+function speak(s, out, who, kind, list, key) {
+  const p = pickLine(list, key, s.memory, s.seed)
+  s.memory = p.memory
+  if (p.line) out.push({ who, kind, ...p.line })
+  return !!p.line
+}
+
+const askTurn = (s, out, turn, kind = 'ask') => speak(s, out, 'npc', kind, kind === 'ask' ? turn.ask : turn.rephrase?.length ? turn.rephrase : turn.ask, `${turn.id}:${kind}`)
+
+/** Войти в ход (или закончить диалог) и сказать его вопрос */
+function enter(s, out, dialog, nextId) {
+  const turn = nextId ? turnOf(dialog, nextId) : null
+  if (!turn) { s.done = true; return }
+  s.turnId = turn.id
+  s.attempts[turn.id] = 0
+  s.rephrased[turn.id] = false
+  askTurn(s, out, turn)
+}
+
+/** Начало диалога: состояние + первая реплика Мии */
+export function beginDialog(dialog, opts) {
+  const state = createDialogState(dialog, opts)
+  const out = []
+  askTurn(state, out, turnOf(dialog, state.turnId))
+  return { state, say: out }
+}
+
+/** «Ещё раз» — бесплатно переслушать вопрос хода (это слух, не помощь) */
+export function repeatAsk(state, dialog) {
+  const s = clone(state)
+  const out = []
+  askTurn(s, out, turnOf(dialog, s.turnId), 'repeat')
+  return { state: s, say: out }
+}
+
+function exitIntent(turn) {
+  return (turn.intents ?? []).find(i => i.target) ?? (turn.intents ?? []).find(i => !i.retry)
+}
+
+/** Образец от Пита после неудач и переход дальше. Есть целевая фраза — Пит произносит её (тратит огонёк); нет — Мия мягко идёт дальше */
+function giveModel(s, out, dialog, turn) {
+  if (turnTarget(turn)) {
+    s.helpLevel[turn.id] = MAX_LEVEL - 1
+    const h = requestHelp(s, turn, s.seed)
+    out.push({ who: 'coach', kind: 'tease', ...h.lead }, { who: 'coach', kind: 'model', text: h.chunk, level: h.level })
+  } else {
+    speak(s, out, 'npc', 'giveup', turn.giveUp ?? FALLBACK_LINES.giveup, `${turn.id}:giveup`)
+  }
+  s.assisted.push({ turn: turn.id, forced: true })
+  enter(s, out, dialog, resolveNext(exitIntent(turn)?.next ?? turn.next, s))
+}
+
+function onIntent(s, out, dialog, turn, j) {
+  const it = j.intent
+  if (it.retry) { speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`); return } // остаёмся в ходе: мягко ведём к цели
+  if (it.counter) s.counters[it.counter] = (s.counters[it.counter] ?? 0) + 1
+  const omitted = j.articleOmitted ?? []
+  if (omitted.length) s.omitted.push({ turn: turn.id, words: omitted })
+  if (it.target || it.transfer) s.targetHits.push({ turn: turn.id, role: it.transfer ? 'transfer' : 'target', help: s.helpLevel[turn.id] ?? 0 })
+  const recast = omitted.length > 0 && it.recast
+  speak(s, out, 'npc', recast ? 'recast' : 'react', recast ? it.recast : it.react, `${turn.id}:${it.id}:react`)
+  enter(s, out, dialog, resolveNext(it.next ?? turn.next, s))
+}
+
+function onFail(s, out, dialog, turn, nearIntent) {
+  const n = (s.attempts[turn.id] = (s.attempts[turn.id] ?? 0) + 1)
+  if (n >= MAX_ATTEMPTS) return giveModel(s, out, dialog, turn)
+  if (n === 1) return void speak(s, out, 'npc', 'reprompt', nearIntent?.nearRecast ?? turn.reprompt ?? FALLBACK_LINES.reprompt, `${turn.id}:reprompt`)
+  return void speak(s, out, 'npc', 'choices', turn.choices ?? turn.reprompt ?? turn.ask, `${turn.id}:choices`)
+}
+
+/** Ученик помощи просит словом («Pit help») или кнопкой — одно и то же */
+function help(s, out, turn) {
+  const h = requestHelp(s, turn, s.seed)
+  out.push({ who: 'coach', kind: 'tease', ...h.lead })
+  if (h.chunk) out.push({ who: 'coach', kind: 'hint', text: h.chunk, level: h.level })
+  else speak(s, out, 'npc', 'choices', turn.choices ?? turn.ask, `${turn.id}:choices`) // хода без целевой фразы: помощь — варианты ответа
+  if (h.level === MAX_LEVEL && !s.assisted.some(a => a.turn === turn.id)) s.assisted.push({ turn: turn.id, forced: false })
+  return h
+}
+
+/**
+ * Реакция на сказанное. heard — текст распознавания («» — тишина).
+ * @returns {{ state, say: object[], done: boolean, judge: object, help?: object }}
+ */
+export function hear(state, dialog, heard) {
+  const s = clone(state)
+  const out = []
+  if (s.done) return { state: s, say: out, done: true, judge: { kind: 'none', heard: '' } }
+  const turn = turnOf(dialog, s.turnId)
+  const j = judgeTurn(turn, heard)
+  s.log.push({ turn: turn.id, kind: j.kind, intent: j.intent?.id ?? j.side ?? null })
+  let h
+  if (j.kind === 'intent') onIntent(s, out, dialog, turn, j)
+  else if (j.kind === 'near') onFail(s, out, dialog, turn, j.intent)
+  else if (j.kind === 'side' && j.side === 'help') h = help(s, out, turn)
+  else if (j.kind === 'side') {
+    if (j.side !== 'repeat') speak(s, out, 'npc', 'side', dialog.side?.[j.side] ?? SIDE_REACT[j.side], `side:${j.side}`)
+    askTurn(s, out, turn, 'rephrase') // вернуть к вопросу хода другими словами — бесплатно
+  } else if (j.kind === 'silence' && !s.rephrased[turn.id]) {
+    s.rephrased[turn.id] = true
+    askTurn(s, out, turn, 'rephrase') // пауза: Мия переформулирует вопрос проще — это не помощь, огонёк не тратится
+  } else onFail(s, out, dialog, turn)
+  return { state: s, say: out, done: s.done, judge: j, ...(h ? { help: h } : {}) }
+}
+
+/** Кнопка «Пит, помоги» */
+export function askHelp(state, dialog) {
+  const s = clone(state)
+  const out = []
+  const turn = turnOf(dialog, s.turnId)
+  const h = help(s, out, turn)
+  s.log.push({ turn: turn.id, kind: 'help', intent: null })
+  return { state: s, say: out, done: s.done, help: h }
+}
+
+/** Итог после сцены для разбора Пита в чате: огоньки, самостоятельность целевых ходов и ОДНО замечание (по замерам, не по ощущениям) */
+export function summarize(state) {
+  const words = state.omitted.flatMap(o => o.words)
+  const note = words.length ? { kind: 'article', word: words[0], count: words.length } : state.assisted.length ? { kind: 'assisted', turn: state.assisted[0].turn } : null
+  return { lights: lightsInfo(state), targetHits: state.targetHits, assisted: state.assisted, omitted: state.omitted, note }
+}

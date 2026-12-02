@@ -16,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
-const adminTab = page => page.getByRole('button', { name: 'Админ', exact: true })
+const adminTab = page => page.getByRole('button', { name: 'Профиль', exact: true }) // у админа одиночное нажатие на «Профиль» открывает «Админ», двойное — профиль
 // Тумблеры админки лежат в одном свёрнутом блоке «Переключатели» — раскрываем, если свёрнут
 const openToggles = async page => {
   const head = page.getByRole('button', { name: 'Переключатели' })
@@ -66,7 +66,7 @@ test('«Я новенький»: приложение как у нового г�
   await expect.poll(keys).toContain('nb:pithy_memory_intro_v1')
   expect(await keys()).toContain('pithy_memory_intro_v1')
   // Профиль — как у гостя: вход, а не аккаунт админа
-  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).dblclick()
   await expect(page.getByPlaceholder('Email')).toBeVisible({ timeout: 30_000 })
 
   // Выключаем: вкладка админки на месте, прежняя память вернулась

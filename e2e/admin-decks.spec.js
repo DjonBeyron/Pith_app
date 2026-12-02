@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openDecks(page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   await page.locator('.avTab', { hasText: 'Колоды' }).click()
   // Все слова, не только проблемные — cook может стать «готово» в повторах
   await page.locator('.adkFilter input').uncheck()

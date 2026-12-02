@@ -90,6 +90,8 @@ export default function LessonLaunchCard({ lessonId, lessonTitle = '', retake = 
           teacherLogoCrop: teacher.crop,
           videoAutoSound:  raw?.script?.videoAutoSound ?? false,
           lessonXp:        raw?.script?.lessonXp ?? 0,
+          // Финал-диалог (features/dialog): урок хранит сценарий в script.pitDialog, плеер модуля открывает вместо него сцену (CurriculumView)
+          pitDialog:       raw?.script?.pitDialog ?? null,
         })
       })
       .catch(() => setError('Не удалось загрузить урок'))

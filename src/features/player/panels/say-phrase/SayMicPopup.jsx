@@ -34,7 +34,7 @@ export default function SayMicPopup({ kind = 'full', voice = false, closing, onC
     const onKey = e => { if (e.key === 'Escape') onCancel() }
     const swallow = e => { e.stopPropagation(); e.preventDefault() }
     const onDown = e => {
-      if (cardRef.current?.contains(e.target)) return
+      if (cardRef.current?.contains(e.target) || e.target?.closest?.('[data-popup-pass]')) return // [data-popup-pass] — кнопка, которую попап не глушит (например «Закрыть» экрана диалога)
       e.stopPropagation()
       e.preventDefault()
       document.addEventListener('click', swallow, { capture: true, once: true })

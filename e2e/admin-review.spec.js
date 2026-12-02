@@ -40,7 +40,7 @@ test('сессия: ошибка → слово в конце → верно; ж
     }).observe(document, { subtree: true, childList: true, characterData: true })
   })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   await page.locator('.avTab', { hasText: 'Повторение' }).click()
 
   // ── 1. Ошибка возвращает слово в конец сессии ───────────────────────
@@ -131,7 +131,7 @@ test('сессия: ошибка → слово в конце → верно; ж
   await expect(page.locator('.feedModuleScreen')).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('.feedModuleScreen')).toContainText("I'm trying to cook · E2E-КОЛОДЫ")
 
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   await expect(page.locator('.arvRow', { hasText: 'cook' })).toContainText('шаг 2')
 })
 
@@ -142,7 +142,7 @@ test.describe('на касании', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } })
   test('ответ: карточка на месте, подсказка под ней, полоска прогресса ниже', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('button', { name: 'Админ', exact: true }).click()
+    await page.getByRole('button', { name: 'Профиль', exact: true }).click()
     await page.locator('.avTab', { hasText: 'Повторение' }).click()
     const screen = await startSession(page)
     await expect(screen.locator('.reviewCard')).toBeVisible({ timeout: 30_000 })
@@ -186,7 +186,7 @@ async function swipeLeft(page, card) {
 // сессия выше keep не видит: в конце теста слово убрано
 test('админ вручную добавляет слово в обучение и убирает его', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   await page.locator('.avTab', { hasText: 'Колоды' }).click()
   await page.locator('.adkFilter input').uncheck()
   const row = page.locator('.adkRow').filter({ has: page.locator('.adkWord', { hasText: /^keep$/ }) })
@@ -207,7 +207,7 @@ test('админ вручную добавляет слово в обучени�
   await expect(review.locator('.reviewCard')).toBeVisible({ timeout: 30_000 }) // сразу карточка, без «Начать»
   await review.getByRole('button', { name: 'Назад' }).click()
 
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   await page.locator('.avTab', { hasText: 'Повторение' }).click()
   await page.locator('.arvRow', { hasText: 'keep' }).getByRole('button', { name: 'Убрать' }).click()
   await expect(page.locator('.aeHint', { hasText: '«keep» убрано из обучения' })).toBeVisible()
@@ -222,7 +222,7 @@ test('админ вручную добавляет слово в обучени�
 test('«Прожить день» освобождает лимит карточек дня, «На сегодня» ставит слово к повтору сегодня', async ({ page }) => {
   test.slow()
   await page.goto('/')
-  await page.getByRole('button', { name: 'Админ', exact: true }).click()
+  await page.getByRole('button', { name: 'Профиль', exact: true }).click()
   await page.locator('.avTab', { hasText: 'Повторение' }).click()
   const screen = await startSession(page)
   await option(screen, 'cook').click({ timeout: 30_000 })
