@@ -1,22 +1,44 @@
-import { useState, useMemo, useRef, useCallback } from 'react'
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import RotatePhoneModule from '../../player/modules/rotate-phone/RotatePhoneModule.jsx'
 import { buildGamePlan } from '../../pitrace/plan/racePlanGame.js'
-import { sprintWords } from '../../pitrace/raceWords.js'
+import { sprintWords, extrasOf } from '../../pitrace/raceWords.js'
+import { buildRaceActs } from '../../pitrace/raceRecipe.js'
+import { STAGES_ROUND, RACE_TITLES } from '../../pitrace/raceOnly.js'
+import { summarizePlan, planLogLine } from '../../pitrace/plan/racePlanSummary.js'
+import { loadRehearsalForm, parsePlanJson } from '../../rehearsal/rehearsalTestForm.js'
+import { normalizePlan } from '../../rehearsal/rehearsalPlan.js'
+import { pLog } from '../../../shared/lib/debug.js'
 import { plural } from '../../../shared/lib/plural.js'
 import '../../../styles/learn-race.css'
 
 // Слой запуска игры «Встряхни память» из «Моей памяти» (portal в body; грузится отдельным куском по тапу кнопки RaceLaunch). Собирает прод-план из памяти (plan/racePlanGame.buildGamePlan) и держит
 // модуль игры (RotatePhoneModule bare): он проверяет слух Vosk, греет звук и по тапу «Начать» (жест) открывает сцену на весь экран с попапом «Голосом / Пальцами». Игра закончилась — слой закрывается,
-// вкладка перечитывает память. Админу: галочка «Режим теста» (порог слов не мешает, память не пишется) и отладочный HUD игры.
+// вкладка перечитывает память. Админу: галочка «Режим теста» (порог слов не мешает, память не пишется), отладочный HUD игры и «Игра со стенда» — та же полная игра, что запускала кнопка стенда в админке
+// (фикстура плана из «Голос» → настройки, все этапы с Питом и Мией; память не пишется). Под кнопкой — состав игры: какие этапы соберутся из памяти и почему каких-то нет (та же строка — в журнале «[plan] …»).
 const WHY = { no_phrase: 'Нет ни одной начатой фразы — начни любой модуль, и игра соберётся из его слов', few: 'Слов для игры пока мало', empty: 'Память пока пуста', offline: 'Не получилось загрузить слова — проверь сеть' }
 const words = n => `${n} ${plural(n, 'слово', 'слова', 'слов')}`
+
+/** План стенда админки: фикстура из настроек «Голос» в режиме главной кнопки стенда (как RaceBlock) */
+function standPlan() {
+  const { plan } = parsePlanJson(loadRehearsalForm().json)
+  return plan ? { ok: true, reason: null, due: 0, plan: normalizePlan({ ...plan, source: 'sim', game: 'race', round: STAGES_ROUND, extraWords: extrasOf(plan) }) } : { ok: false, reason: 'no_phrase', plan: null }
+}
+
+/** Состав игры для игрока и журнала: какие этапы будут и чего нет */
+function stagesNote(plan) {
+  const ids = buildRaceActs(plan, false).acts.map(a => a.id)
+  const has = id => ids.includes(id)
+  return [has('sprint') ? 'конвейер слов' : null, has('phrases') ? '«Скажи»' : 'без «Скажи» (нужна хотя бы одна доученная фраза)', has('boss') ? 'экзамен Мии' : plan.starter ? 'без экзамена (нужно 3 усвоенных слова, которым пора)' : null].filter(Boolean).join(' · ')
+}
 
 export default function RaceOverlay({ deps, isAdmin = false, onClose }) {
   const [test, setTest] = useState(false)
   const [run] = useState(() => Date.now()) // семя игры: каждая открытая игра — свой порядок слов
-  const built = useMemo(() => buildGamePlan(deps, { test: isAdmin && test, run }), [deps, isAdmin, test, run])
+  const [stand, setStand] = useState(false) // админ: игра со стенда (фикстура), а не из памяти
+  const built = useMemo(() => (isAdmin && stand ? standPlan() : buildGamePlan(deps, { test: isAdmin && test, run })), [deps, isAdmin, test, stand, run])
+  useEffect(() => { if (built.plan) pLog(`${planLogLine(summarizePlan(built.plan, deps))} · этапы: ${stagesNote(built.plan)}${stand ? ' · план стенда' : ''}`) }, [built.plan, deps, stand])
   const node = useMemo(() => (built.plan ? { id: 'race-learn', type: 'rotate_phone', isHistory: false, typeData: { rotate_phone: { plan: built.plan } } } : null), [built.plan])
   const [status, setStatus] = useState({ phase: 'wait', busy: false, ready: false, problem: '' })
   const startRef = useRef(null)
@@ -31,13 +53,19 @@ export default function RaceOverlay({ deps, isAdmin = false, onClose }) {
       <div className="sayCenter">
         <p className="sayTitle">Встряхнём память</p>
         {built.plan
-          ? <p className="saySub">В игре {words(count)}{built.due > 0 ? `, из них пора повторить: ${Math.min(built.due, count)}` : ''}. Около пяти минут</p>
+          ? <><p className="saySub">В игре {words(count)}{built.due > 0 ? `, из них пора повторить: ${Math.min(built.due, count)}` : ''}</p><p className="rcStages" data-testid="race-sheet-stages">{stand ? `Игра со стенда: ${RACE_TITLES[STAGES_ROUND]}` : stagesNote(built.plan)}</p></>
           : <p className="saySub" data-testid="race-sheet-why">{WHY[built.reason] ?? 'Игра пока не собирается'}</p>}
         {built.plan && <button type="button" className="sayBtn" onClick={start} disabled={!idle} data-testid="race-begin">{idle ? 'Начать' : status.phase === 'wait' ? 'Готовлю игру…' : 'Игра идёт'}</button>}
         {isAdmin && (
           <label className="rcTest">
             <input type="checkbox" checked={test} disabled={status.phase !== 'wait'} onChange={e => setTest(e.target.checked)} data-testid="race-test-mode" />
             <span>Режим теста (админ): порог слов не мешает, память и XP не пишутся</span>
+          </label>
+        )}
+        {isAdmin && (
+          <label className="rcTest">
+            <input type="checkbox" checked={stand} disabled={status.phase !== 'wait'} onChange={e => setStand(e.target.checked)} data-testid="race-stand-mode" />
+            <span>Игра со стенда (админ): полная игра на фикстуре, как кнопка в «Голосе»; память не пишется</span>
           </label>
         )}
         {node && <RotatePhoneModule node={node} bare forceDebug={isAdmin} startRef={startRef} onStatus={setStatus} onDone={done} />}

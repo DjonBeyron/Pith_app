@@ -35,6 +35,7 @@ describe('вход в игру из «Моей памяти»', () => {
     expect(read('../LearnTab.jsx')).toContain('{isAdmin && <Suspense fallback={null}><TimelineOpenButton /></Suspense>}')
     const sheet = read('./RaceOverlay.jsx')
     expect(sheet).toContain('buildGamePlan(deps, { test: isAdmin && test, run })')
+    expect(sheet).toContain('data-testid="race-stand-mode"') // админ может запустить ту же игру, что на стенде
     expect(sheet).toContain('forceDebug={isAdmin}')
   })
 })
