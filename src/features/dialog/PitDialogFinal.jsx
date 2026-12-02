@@ -6,7 +6,7 @@ import { introMessages, outroMessages, goLabel } from './ui/dialogChatText.js'
 import { buildStats } from './ui/dialogStats.js'
 import { loadDialogVoice } from './dialogVoiceStore.js'
 import { useVoiceWarm } from './ui/useVoiceWarm.js'
-import { targetHelp } from './revisit/dialogRevisit.js'
+import { targetHelp, phraseWords } from './revisit/dialogRevisit.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
 import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
@@ -35,7 +35,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
     setStage('outro')
-    const reward = await finishDialog({ lessonId, finalTicket, hints: summary.lights.used, moduleId, visit: given.visit ?? 1, help: targetHelp(summary) })
+    const reward = await finishDialog({ lessonId, finalTicket, hints: summary.lights.used, moduleId, visit: given.visit ?? 1, help: targetHelp(summary), words: phraseWords(given) })
     setResult({ summary, log, reward })
   }, [lessonId, finalTicket, onDone, moduleId, given.visit])
   const outro = useMemo(() => (result ? outroMessages({ stats: buildStats(result.log, result.summary, dialog), summary: result.summary, reward: result.reward, finalTicket, dialog }) : []), [result, finalTicket, dialog])

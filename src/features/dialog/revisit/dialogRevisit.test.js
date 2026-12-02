@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { dueVisit, dueVisits, visitDialog, hasRevisit, targetHelp, addDays, dayOf } from './dialogRevisit.js'
+import { dueVisit, dueVisits, visitDialog, hasRevisit, targetHelp, phraseWords, addDays, dayOf } from './dialogRevisit.js'
+import { miaRate, SLOW_RATE } from '../ui/miaRate.js'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { MIKAFE } from '../engine/mikafeSample.js'
 import { validateDialog } from '../engine/dialogModel.js'
 import { beginDialog, hear, summarize } from '../engine/dialogDirector.js'
@@ -85,5 +88,28 @@ describe('поиск визита для «Моей памяти»', () => {
     expect(await findRevisit({ visits: async () => [v(1, '2026-12-01')], curricula, script: async () => ({ script: {} }), today: '2026-12-03' })).toBeNull()
     const { revisit: _r, ...plain } = MIKAFE
     expect(await findRevisit({ visits: async () => [v(1, '2026-12-01')], curricula, script: async () => ({ script: { pitDialog: plain } }), today: '2026-12-03' })).toBeNull()
+  })
+})
+
+describe('память слов и темп Мии', () => {
+  const read = rel => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8')
+  it('слова целевой фразы для памяти: без повторов, сокращение раскрыто', () => {
+    expect(phraseWords(MIKAFE)).toEqual(['i', 'am', 'trying', 'to', 'please', 'both'])
+    expect(phraseWords(null)).toEqual([])
+  })
+  it('слова и глубина помощи уходят на сервер и из финала, и из повторного визита', () => {
+    const fin = read('../ui/dialogFinish.js')
+    expect(fin.split('lights: hints, words })').length - 1).toBe(2)
+    expect(read('../PitDialogFinal.jsx')).toContain('help: targetHelp(summary), words: phraseWords(given)')
+    expect(read('../../../shared/api/dialogVisitsApi.js')).toContain("if (error && words?.length) ({ data, error } = await supabase.rpc('dialog_visit_done', base))") // старая функция без p_words
+  })
+  it('Мия говорит медленнее только при низком уровне слуха; подписи и страховка идут в том же темпе', () => {
+    expect(miaRate({ ear: { level: 0.2 } })).toBe(SLOW_RATE)
+    expect(miaRate({ ear: { level: 0.5 } })).toBe(1)
+    expect(miaRate(null)).toBe(1)
+    const mia = read('../ui/DialogMia.jsx')
+    expect(mia).toContain('rate={rate} apiRef={apiRef}')
+    expect(mia).toContain('(line.duration * 1000) / rate')
+    expect(read('../ui/DialogBubble.jsx')).toContain('ms / rate')
   })
 })

@@ -4,6 +4,8 @@
 //  • визит 3 — через VISIT3_DAYS дней после финала: первый сценарий целиком. Если во втором визите понадобилась глубокая помощь (фраза с пропуском или образец),
 //    третий приходит раньше — через EARLY_DAYS дня после второго («понадобилась помощь — вернётся раньше»).
 // Визит ждёт WINDOW_DAYS дней и пропадает без последствий: он необязательный. Сразу два визита одного модуля не предлагаем (старший не раньше, чем закрыт или просрочен младший).
+import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
+
 // rows — строки dialog_visits [{ module_id, visit, help, done_at }]; today — 'YYYY-MM-DD' по часам устройства.
 export const VISIT2_DAYS = 2
 export const VISIT3_DAYS = 7
@@ -58,3 +60,6 @@ export function visitDialog(dialog, visit) {
 
 /** Глубина помощи на целевой фразе из итога сцены (dialogDirector.summarize): 0…3 или null */
 export const targetHelp = summary => (summary?.targetHits ?? []).find(h => h.role === 'target')?.help ?? null
+
+/** Слова целевой фразы диалога (для памяти слов: при глубокой помощи сервер вернёт те из них, что есть у ученика, на повторение завтра) */
+export const phraseWords = dialog => [...new Set(tokenize(dialog?.target?.phrase ?? ''))].slice(0, 20)

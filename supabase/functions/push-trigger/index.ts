@@ -113,6 +113,19 @@ async function sendPersonalized<T extends { uid: string }>(
 
 type ReviewRow = { uid: string; words: number; words_label: string; minutes: number };
 
+// Повторный визит в сцену финала модуля открылся сегодня (миграция 20261203120000_dialog_visit_memory_push.sql: push_audience_dialog_visit
+// отдаёт uid и название сцены — плейсхолдер {place}). Ошибка не должна ронять остальные пуши — возвращаем её в отчёт
+async function runDialogVisit(): Promise<Record<string, unknown>> {
+  const { data, error } = await service.rpc("push_audience_dialog_visit");
+  if (error) return { error: error.message };
+  const rows = (data ?? []) as { uid: string; place: string }[];
+  const tpl = rows.length ? await loadTemplate("dialog_visit") : null;
+  if (!tpl) return { audience: rows.length, skipped: true };
+  const res = await sendPersonalized(rows, tpl, r => ({ place: r.place }));
+  await logSent(rows.map(r => r.uid), "dialog_visit");
+  return { audience: rows.length, ...res };
+}
+
 // Повторение ждёт: один пуш в день в привычный час. Ошибка здесь не должна
 // ронять вечерние пуши — возвращаем её в отчёт
 async function runReviewDue(): Promise<Record<string, unknown>> {
@@ -174,6 +187,8 @@ async function runEvening() {
 
   // После вечерних: кому в этот час уже ушло «не занимался», review_due не получит
   out.review_due = await runReviewDue();
+  // Повторный визит в сцену финала («Мия зовёт в кафе»): после остальных — в день уходит один пуш-напоминание
+  out.dialog_visit = await runDialogVisit();
 
   return json(200, out);
 }

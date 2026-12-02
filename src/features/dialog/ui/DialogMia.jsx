@@ -4,6 +4,8 @@ import { miaScene } from './miaScene.js'
 import DialogBubble from './DialogBubble.jsx'
 import { dlog } from './dialogLog.js'
 import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
+import { getLevel } from '../../../shared/lib/level/levelFeed.js'
+import { miaRate } from './miaRate.js'
 
 // Мия в сцене говорит одну реплику (облачко с английским текстом, озвучка, рот). Сцена пересоздаётся на каждую реплику (key снаружи) и после
 // конца остаётся с последней репликой на экране, пока говорит ученик. at — номер реплики в очереди экрана: onEnded(at) зовётся ОДИН раз —
@@ -12,6 +14,7 @@ import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 function DialogMia({ line, at, onEnded, paused = false, srcOf = null }) {
   const scene = useMemo(() => miaScene(line), [line])
   const apiRef = useRef(null)
+  const [rate] = useState(() => miaRate(getLevel())) // темп Мии по уровню слуха ученика: при низком — чуть медленнее (miaRate.js)
   const doneRef = useRef(false)
   const endRef = useRef(onEnded)
   useEffect(() => { endRef.current = onEnded })
@@ -34,13 +37,13 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null }) {
     dlog('mia', { say: String(line?.text ?? '').slice(0, 60), audio: line?.audio ? 'файл' : 'нет файла (голос системы)', duration: line?.duration ?? null })
     const t = setTimeout(() => apiRef.current?.play?.(), 60)
     // страховка только на случай, что звук так и не пошёл: файл грузится до секунды (журнал v3.3.411) — запас 3,5 с поверх длины; раньше было +0,9 с и реплику обрывали на полуслове
-    const guard = setTimeout(() => finish('страховка'), line?.duration ? Math.round(line.duration * 1000) + 3500 : 5000 + String(line?.text ?? '').length * 110)
+    const guard = setTimeout(() => finish('страховка'), line?.duration ? Math.round((line.duration * 1000) / rate) + 3500 : 5000 + String(line?.text ?? '').length * 110)
     const late = setTimeout(() => setStartedAt(prev => prev ?? performance.now()), 1500) // звук не подтвердил старт — слова всё равно проявятся
     return () => { clearTimeout(t); clearTimeout(guard); clearTimeout(late) }
-  }, [line, finish])
+  }, [line, finish, rate])
   return (
-    <SceneRenderer scene={scene} mode="live" apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf}>
-      <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words ?? null} duration={line?.duration ?? null} startedAt={startedAt} />
+    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf}>
+      <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} />
     </SceneRenderer>
   )
 }
