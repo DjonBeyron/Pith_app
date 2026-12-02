@@ -32,7 +32,7 @@ export default function RaceMiaVoice({ rows, t, off, open, onToggle, deps, confi
         {' '}— после смены нажми «Переозвучить Мию». Чем пафоснее, тем сильнее разброс между дублями: ставь 3–5 дублей в блоке интонации Пита.
       </label>
       <MiaVoicePicker deps={deps?.voicePicker} />
-      <p className="rhpHint">Реплики Мии идут голосом второго аккаунта ElevenLabs. Реплики Пита в эпизоде и финале — в блоке «Озвучка Пита». Прослушать — кнопка ▶.</p>
+      <p className="rhpHint">Как выбрать голос и манеру Мии — в памятке «📖 Голоса Пита и Мии» выше, раздел «Голос Мии: пафосная манера». Реплики Мии идут голосом второго аккаунта ElevenLabs. Реплики Пита в эпизоде и финале — в блоке «Озвучка Пита». Прослушать — кнопка ▶.</p>
       <ul className="rvList" data-testid="rv-mia">{unvoicedFirst(rows).map(row)}</ul>
     </PolishSettings>
   )
