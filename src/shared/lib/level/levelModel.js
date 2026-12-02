@@ -109,6 +109,14 @@ export function applySignal(level, signal, now = Date.now()) {
       }
       return level
     }
+    case 'intro': { // мини-игра «Знакомство» (pitrace/intro/introResult.introSignal): каждое слово — своё наблюдение со своим весом и осью
+      let out = level
+      for (const o of Array.isArray(s.obs) ? s.obs : []) {
+        if (!AXES.includes(o?.axis) || !(o.at >= 0) || !(o.weight > 0)) continue
+        out = observeAxes(out, o.axis, o.at, !!o.ok, Math.min(1, o.weight) * w, now)
+      }
+      return out
+    }
     case 'start_result': {
       // ok — доля верных 0..1 (или boolean)
       const frac = typeof s.ok === 'number' ? clamp01(s.ok) : s.ok ? 1 : 0
