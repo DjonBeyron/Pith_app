@@ -30,6 +30,7 @@ export function planContext(deps = {}) {
     started: new Set(deps.startedIds ?? []),
     pinned: new Set((deps.phraseRows ?? []).map(r => r?.module_id).filter(Boolean)),
     today: deps.today || todayIso(),
+    held: deps.held instanceof Set ? deps.held : new Set(), // слова, отложенные на экзамен Мии (racePlanGame.js): в памяти есть, но в deps.memory их нет
   }
 }
 
@@ -59,10 +60,11 @@ export function buildPhrases({ base, deps = {}, seed = base?.seed ?? 'memory', c
   const ctx = planContext(deps)
   const curricula = Array.isArray(deps.curricula) ? deps.curricula : []
   const first = currentPhrase(base, curricula, currentId, ctx)
-  const out = first ? [first] : []
+  const learnt = p => p.words.length > 0 && p.words.every(w => ctx.memByWord.has(w.text) || ctx.held.has(w.text)) // прод-план: в «Скажи» только доученные фразы (решение владельца 2026-12-02) — за неизученное слово не наказываем
+  const out = first && (!base?.starter || learnt(first)) ? [first] : []
   const keys = new Set(out.map(p => p.key))
   const own = curricula.filter(m => m?.published).map(m => phraseOfModule(m, { ...ctx, own: true }))
-    .filter(p => p && !keys.has(p.key) && ownPhrase(p, ctx))
+    .filter(p => p && !keys.has(p.key) && (base?.starter ? learnt(p) : ownPhrase(p, ctx)))
     .filter((p, i, list) => list.findIndex(x => x.key === p.key) === i)
   const rank = rankBy(seed, 'race-phrases', own.map(p => p.id))
   const weak = p => (p.words.some(w => weakRow(ctx.memByWord.get(w.text), ctx.today)) ? 0 : 1)

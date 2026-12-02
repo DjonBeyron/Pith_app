@@ -24,6 +24,7 @@ import { askRemindOnce } from './remindAskOnce.js'
 import ProPaywall from '../pro/ProPaywall.jsx'
 
 const ReviewScreen = lazy(loadReviewScreen)
+const TimelineOpenButton = lazy(() => import('../timeline/TimelineOpenButton.jsx')) // таймлайн игры «Встряхни память» — только админу, отдельным куском
 
 // Вкладка «Моя память» — отвечает на вопрос «что я помню?» (PROJECT.md →
 // «Вкладки»). Главный экран — шапка с главным действием и лестница памяти
@@ -96,10 +97,11 @@ export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth }) 
         {view && !page && (
           <>
             <MemoryLadder ladder={ladder} sleeping={view.sleeping} onOpen={setPage} onWord={openWord}>
-              <LearnMainAction view={view} onStart={() => openReview(null)} onChanged={reload} />
+              <LearnMainAction view={view} onStart={() => openReview(null)} onChanged={reload} isAdmin={isAdmin} />
             </MemoryLadder>
             <MemoryPhrases list={view.phraseList} started={view.startedPhrases} today={today} onOpen={setPhrases} onAll={() => setPhrases('all')}
               onOpenStarted={openStarted} onAllStarted={() => setStartedAll(true)} />
+            {isAdmin && <Suspense fallback={null}><TimelineOpenButton /></Suspense>}
             {!isLoggedIn && (
               <div className="lrGuestLead">
                 <p className="lrMainSub">Войди — память слов сохранится, и завтра напомним повторить. Сейчас она живёт только в этом браузере</p>

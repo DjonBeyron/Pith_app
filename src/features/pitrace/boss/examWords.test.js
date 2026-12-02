@@ -4,6 +4,10 @@ import { personalNorm, examZone, examOutcome, examEvents, EXAM_TUNE, EXAM_HELP }
 import { buildGamePlan } from '../plan/racePlanGame.js'
 import { ruKey } from '../plan/racePlanReady.js'
 import { sprintWords, extrasOf } from '../raceWords.js'
+import { buildRaceActs } from '../raceRecipe.js'
+import { raceTexts } from '../raceTexts.js'
+import { buildRaceStages } from '../raceStages.js'
+import { bossFill } from './bossWords.js'
 import { row, deps } from '../plan/racePlanTestData.js'
 
 const ALL = ['nice', 'meet', 'where', 'from', 'how', 'old', 'good', 'morning', 'thank', 'see', 'later']
@@ -31,10 +35,20 @@ describe('слова экзамена: усвоенные, которым пор
     expect(plan.exam.map(w => w.text).sort()).toEqual(['meet', 'nice', 'where'])
     const flying = [...sprintWords(plan), ...extrasOf(plan)].map(w => w.text)
     for (const w of ['nice', 'meet', 'where']) expect(flying).not.toContain(w)
+    expect(buildRaceActs(plan, false, false).acts.find(x => x.id === 'boss').words.map(w => w.text).sort()).toEqual(['meet', 'nice', 'where']) // финал — экзамен по этим словам
+    expect(raceTexts(plan)).toEqual(expect.arrayContaining(['nice', 'meet', 'where'])) // их озвучка греется к старту
+    expect(plan.examLeft).toBe(0)
+    const { stages } = buildRaceStages({ plan, rate: 1, tap: false, ru: false })
+    expect(bossFill(stages, { sprint: { words: [], results: {} }, catch: { words: [], results: {} } }, plan.seed)).toBeGreaterThanOrEqual(0)
+    const round = stages.find(x => x.sid === 'boss')
+    expect(round.empty).toBe(false)
+    expect(round.words.map(w => w.text).sort()).toEqual(['meet', 'nice', 'where']) // круг экзамена едет на этих словах
   })
   it('экзамена нет — усвоенные слова летят как обычные, plan.exam пуст', () => {
     const { plan } = buildGamePlan(D([due('nice', 5), ...['meet', 'where', 'from', 'how', 'old'].map(w => due(w, 2))]))
     expect(plan.exam).toEqual([])
+    expect(plan.examLeft).toBe(2)
+    expect(buildRaceActs(plan, false, false).acts.some(x => x.id === 'boss')).toBe(false) // нет слов экзамена — финала нет
     expect(sprintWords(plan).map(w => w.text)).toContain('nice')
   })
 })

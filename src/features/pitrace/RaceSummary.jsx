@@ -48,6 +48,7 @@ export default function RaceSummary({ plan, result, onAgain = null, onShown = nu
         {r?.exam?.bonus && <div><dt>Бонус-круг</dt><dd data-testid="race-summary-exam-bonus">{`${r.exam.bonus.won} из ${r.exam.bonus.total}`}</dd></div>}
         {r?.exam && <div><dt>Забрала Мия</dt><dd data-testid="race-summary-exam-mia">{r.exam.lost}</dd></div>}
         {r?.exam && <div><dt>Пит</dt><dd data-testid="race-summary-exam-pit" data-outcome={r.exam.outcome}>{EXAM_PIT[r.exam.outcome]}</dd></div>}
+        {plan?.starter && !r?.exam && plan.examLeft > 0 && <div><dt>До экзамена Мии</dt><dd data-testid="race-summary-exam-left">{`ещё ${plan.examLeft} ${plan.examLeft === 1 ? 'усвоенное слово' : 'усвоенных слова'}`}</dd></div>}
         <div><dt>XP</dt><dd data-testid="race-summary-xp">{r ? `+${r.xp}${r.capped ? ' (потолок дня)' : ''}` : '…'}</dd></div>
       </dl>
       <RaceMetrics metrics={r?.metrics} />

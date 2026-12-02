@@ -60,10 +60,11 @@ describe('pickBasePhrase: опорная фраза', () => {
     expect(pickBasePhrase(D([], { startedIds: ['m6'] })).id).toBe('m6')
     expect(pickBasePhrase(D([row('good', 1)], { curricula: CURRICULA.filter(m => m.id === 'm7') }))).toBeNull() // черновик не в счёт
   })
-  it('basePlanOf: только слова модуля из памяти, «пора» первыми', () => {
+  it('basePlanOf: слова модуля из памяти, «пора» первыми, потом до двух временных', () => {
     const d = D([later('nice'), due('meet')])
     expect(basePlanOf(CURRICULA[0], d)).toEqual({ phrase: 'Nice to meet you', chunks: ['Nice to meet you'], translation: 'скажи, что рад знакомству', moduleId: 'm1',
-      words: [{ text: 'meet', translation: 'пер-meet', level: 1, due: true, lapses: 0 }, { text: 'nice', translation: 'пер-nice', level: 1, due: false, lapses: 0 }] })
+      words: [{ text: 'meet', translation: 'пер-meet', level: 1, due: true, lapses: 0 }, { text: 'nice', translation: 'пер-nice', level: 1, due: false, lapses: 0 },
+        { text: 'you', translation: 'пер-you', level: 0, due: false, lapses: 0 }] }) // «временное» слово: урок не пройден — серое, в память не пишется
   })
 })
 
@@ -80,21 +81,24 @@ describe('buildGamePlan: прод-план без чужих слов', () => {
     expect(memoryOn(plan)).toBe(true)
     const flying = sprintWords(plan).map(w => w.text)
     expect(flying).toHaveLength(6)
-    expect(flying.slice(0, 2).sort()).toEqual(['meet', 'nice']) // слова опорной фразы первыми
-    for (const w of flying) expect(eight.some(r => r.word === w)).toBe(true)
-    expect(buildRaceActs(plan, false, false).acts.map(a => a.id)).toEqual(['sprint', 'catch', 'phrases', 'boss', 'summary']) // без «Вершины» и «Спуска»
+    expect(flying.slice(0, 3).sort()).toEqual(['meet', 'nice', 'you']) // слова опорной фразы первыми; you — временное (урок не пройден)
+    expect(sprintWords(plan).find(w => w.text === 'you').level).toBe(0)
+    for (const w of flying) expect(w === 'you' || eight.some(r => r.word === w)).toBe(true)
+    expect(plan.phrases.filter(p => p.own).map(p => p.id)).toEqual(['m4']) // «Скажи»: только доученные фразы — «Nice to meet you» без you не идёт
+    expect(buildRaceActs(plan, false, false).acts.map(a => a.id)).toEqual(['sprint', 'catch', 'phrases', 'summary']) // без «Вершины» и «Спуска»; экзамена нет — усвоенных слов «пора» меньше трёх
     expect(buildRaceActs(plan, true, false).acts.map(a => a.id)).toEqual(['sprint', 'catch', 'summary'])
   })
   it('слов «пора» много — игра берёт до десяти, просроченные вперёд', () => {
     const mem = ALL.filter(w => w !== 'you').map(w => due(w))
     const flying = sprintWords(buildGamePlan(D(mem)).plan)
     expect(flying).toHaveLength(SPRINT_MAX)
-    expect(flying.every(w => w.due)).toBe(true)
+    expect(flying.filter(w => w.level > 0).every(w => w.due)).toBe(true)
+    expect(flying.filter(w => w.level === 0).length).toBeLessThanOrEqual(2)
   })
   it('добор — только стартовый набор: ни дежурных слов, ни фикстур, ни чужих модулей', () => {
     const { plan } = buildGamePlan(D([due('how')]), { test: true })
     const starter = new Set(starterWords().map(w => w.text))
-    const mine = new Set(['how'])
+    const mine = new Set(['how', 'old', 'you']) // how — из памяти, old и you — временные слова опорной фразы
     for (const w of [...sprintWords(plan), ...extrasOf(plan), ...standbyWords([], plan)]) expect(mine.has(w.text) || starter.has(w.text)).toBe(true)
     expect(plan.phrases.filter(p => !p.own).every(p => starterPhrases().some(s => s.id === p.id))).toBe(true)
     expect(plan.phrases.some(p => p.id === 'm5')).toBe(false) // первые модули по дате больше не дежурные

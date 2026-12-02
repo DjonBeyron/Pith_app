@@ -72,7 +72,7 @@ export function useRaceActs(args) {
   useEffect(() => { mspeech.use({ lines, cat: args.cat, listener: listenerRef, sayText }) }) // свежие реплики, кот и слушатель — на каждом рендере
   useEffect(() => { const off = args.cat?.onStop?.(() => mspeech.stop()); return () => { off?.(); mspeech.stop() } }, [mspeech]) // eslint-disable-line react-hooks/exhaustive-deps -- подписка на остановку один раз (onStop кладёт в реф кота): пауза и выход обрывают реплики Мии
   const [result, setResult] = useState(null)
-  const mem = useRaceMemoryWrite({ on, plan, running, box }) // память слов: запись после каждого этапа и на итоге (raceStageWrite.js), повтор безопасен
+  const examGet = useCallback(() => ({ m: mb.m, stages }), [mb, stages]); const mem = useRaceMemoryWrite({ on, plan, running, box, exam: examGet }) // память слов: запись после каждого этапа и на итоге (raceStageWrite.js), повтор безопасен
   const sayRef = useRef({ sayLine, sayLineLater, sayText, lines, rate }) // свежие реплики берёт эффект ниже; первый рендер — из аргументов
   const [phr] = useState(createPhraseVoice) // этап «Фразы»: голос Пита перед ходом и после итога (racePhraseVoice.js); свежие реплики и Пит — phr.use в эффекте
   useEffect(() => { sayRef.current = { sayLine, sayLineLater, sayText, lines, rate }; phr.use({ sayLine, sayText, cat: args.cat, lines }) })

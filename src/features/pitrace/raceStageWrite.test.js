@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { stageOf, capTap, stageDelta, pushRaceStage } from './raceStageWrite.js'
+import { stageOf, capTap, stageDelta, pushRaceStage, examOutcomes, withoutExam } from './raceStageWrite.js'
 import { newGameId } from '../../shared/api/gameStageApi.js'
 import { cardsShownToday } from '../../shared/lib/memory/dailyPick.js'
 import { weekSummary } from '../learn/learnView.js'
@@ -82,5 +82,29 @@ describe('игра в учёте дня и недели', () => {
   it('итоги недели считают игру', () => {
     const w = weekSummary([{ source: 'game', word: 'cat', step_before: 1, step_after: 2, created_at: at }], '2026-12-02')
     expect(w).toMatchObject({ days: 1, words: 1, grew: 1 })
+  })
+})
+
+describe('экзамен Мии в памяти', () => {
+  const stages = [{ sid: 'boss', offset: 0, words: [{ text: 'Cat' }, { text: 'dog' }] }, { sid: 'boss2', offset: 2, words: [{ text: 'fox' }, { text: 'owl' }] }, { sid: 'boss-bonus', words: [{ text: 'cat' }] }]
+  it('зелёная — good, медленнее — hard, не названо — again; оба блока, бонус-круг не в счёт', () => {
+    const m = { total: 4, won: { 0: true, 1: true, 3: true }, zones: { 0: 'fast', 1: 'slow', 3: 'mid' } }
+    const out = examOutcomes(m, stages)
+    expect(Object.fromEntries(Object.entries(out).map(([k, o]) => [k, o.outcome]))).toEqual({ cat: 'good', dog: 'hard', fox: 'again', owl: 'hard' })
+    expect(out.cat).toMatchObject({ exam: true, zone: 'fast' })
+  })
+  it('экзамена не было — пусто', () => {
+    expect(examOutcomes({ total: 0 }, stages)).toEqual({})
+    expect(examOutcomes(null, stages)).toEqual({})
+  })
+  it('слово экзамена до экзамена в память не идёт (фраза «Скажи» его не оценивает)', () => {
+    const src = { cat: o('cat', 'good'), dog: o('dog', 'good') }
+    expect(Object.keys(withoutExam(src, { exam: [{ text: 'Cat' }] }))).toEqual(['dog'])
+    expect(withoutExam(src, { exam: [] })).toBe(src)
+  })
+  it('в запрос уходит пометка экзамена и зона', async () => {
+    const send = vi.fn(async () => ({ ok: true, xp: 2, written: 1 }))
+    await pushRaceStage({ gameId: 'g12345678', stage: 'boss', outcomes: { cat: { word: 'cat', outcome: 'good', exam: true, zone: 'fast' } }, send, log: quiet })
+    expect(send.mock.calls[0][0].items).toEqual([{ word: 'cat', outcome: 'good', events: { exam: true, zone: 'fast' } }])
   })
 })

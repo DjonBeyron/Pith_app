@@ -2,10 +2,13 @@
 //  • stageOf(running) — к какому этапу записи относится стадия: 'words' («Конвейер слов»: проходы A и B вместе), 'phrases' («Скажи»), 'boss' (Мия), 'final' (итог); прочее — null;
 //  • capTap(outcomes, tap) — режим «Пальцами» шаг вверх не двигает: 'good' → 'hard' (тап по одной из трёх пилюль слишком легко угадать);
 //  • stageDelta(sent, outcomes) — что слать сейчас: слова, которых ещё не слали, и слова, чей исход стал 'again' (лучший исход задним числом не шлём: шаг уже сдвинут);
+//  • examOutcomes / withoutExam — экзамен Мии пишет свои слова сам (по зоне шкалы), до него они в память не идут;
 //  • pushRaceStage — один запрос memory_game_stage (слова + XP + серия, повтор безопасен по ключу игры); гость, нет миграции или сбой сети — по-старому, по слову (raceMemory.pushRaceMemory, без XP).
 import { pLog } from '../../shared/lib/debug.js'
 import { sendGameStage } from '../../shared/api/gameStageApi.js'
 import { pushRaceMemory } from './raceMemory.js'
+import { wordKey } from '../../shared/lib/wordAudio/wordKey.js'
+import { examOutcome } from './boss/examNorm.js'
 
 const STAGES = { sprint: 'words', catch: 'words', phrases: 'phrases', boss: 'boss' }
 
@@ -25,7 +28,31 @@ export function stageDelta(sent, outcomes) {
   return out
 }
 
-const itemOf = o => ({ word: o.word, outcome: o.outcome, events: { acc: o.acc, passes: o.passes, ...(o.tap ? { tap: true } : {}), ...(o.unknown ? { unknown: true } : {}) } })
+const itemOf = o => ({ word: o.word, outcome: o.outcome, events: o.exam ? { exam: true, zone: o.zone } : { acc: o.acc, passes: o.passes, ...(o.tap ? { tap: true } : {}), ...(o.unknown ? { unknown: true } : {}) } })
+
+/**
+ * Исходы экзамена Мии для памяти (решение владельца 2026-12-02): m — состояние машины Мии (boss/bossMia.js: total, won, zones по номеру слова в общем счёте), stages — стадии игры (слова блоков boss и boss2).
+ * Верно в зелёной зоне — good (усвоенное слово, которому пора, уходит в постоянную память), верно медленнее — hard (остаётся на ступени), не названо — again. Экзамена не было — {}.
+ */
+export function examOutcomes(m, stages) {
+  if (!(m?.total > 0)) return {}
+  const out = {}
+  for (const st of (stages ?? []).filter(x => x.sid === 'boss' || x.sid === 'boss2')) {
+    (st.words ?? []).forEach((w, i) => {
+      const gi = i + (st.offset ?? 0), k = wordKey(w?.text)
+      if (!k || gi >= m.total) return
+      const ok = !!m.won?.[gi], zone = ok ? m.zones?.[gi] ?? 'fast' : null
+      out[k] = { word: k, outcome: examOutcome({ ok, zone }), exam: true, zone }
+    })
+  }
+  return out
+}
+
+/** Слова экзамена до экзамена в память не идут: фраза «Скажи» с таким словом его не оценивает */
+export function withoutExam(outcomes, plan) {
+  const held = new Set((plan?.exam ?? []).map(w => wordKey(w.text)))
+  return held.size ? Object.fromEntries(Object.entries(outcomes ?? {}).filter(([k]) => !held.has(k))) : outcomes
+}
 
 /**
  * Записать этап: { gameId, stage, outcomes (только новое — stageDelta), lessonId } → { ok, server, xp, streak, capped, written }.

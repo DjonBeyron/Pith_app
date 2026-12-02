@@ -1,0 +1,40 @@
+/* Вход в игру «Встряхни память» из «Моей памяти» (features/learn/race/): слой запуска, счётчик кнопки, подсказка «нужно ещё N слов». Кнопка — общий .sayLaunch (say-aloud.css).
+   Слой ниже сцены игры (.wl, z-index 10000) и выше вкладок; переменные акцента — как у сцены, чтобы кнопка «Начать» (.sayBtn) была того же цвета. */
+.rcSheet {
+  --wl-accent: var(--lvl1, #b6fe3b);
+  --wl-ink: #0d1500;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  height: 100dvh;
+  background: #0e1116;
+  color: #f2f3f7;
+}
+.rcSheet .sayBtn:disabled { opacity: 0.55; cursor: default; }
+.rcClose {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: calc(env(safe-area-inset-right, 0px) + 10px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f2f3f7;
+  cursor: pointer;
+}
+.rcTest {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 320px;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #aab2c0;
+  text-align: left;
+}
+.rcLaunchCount { font-weight: 500; opacity: 0.8; }
+.rcNeed { margin: 10px 0 0; font-size: 13px; line-height: 1.35; color: #8a93a3; text-align: center; }

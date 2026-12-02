@@ -5,12 +5,14 @@ import { setVacation } from '../../shared/api/memoryApi.js'
 import SleepingBrain from './SleepingBrain.jsx'
 import { titleFlicker } from './sparkTiming.js'
 import SayAloudLaunch from './say-aloud/SayAloudLaunch.jsx'
+import RaceLaunch from './race/RaceLaunch.jsx'
+import '../../styles/learn-race.css'
 
 // Шапка «Моей памяти» — главное действие по состоянию, одно:
 // «Отпуск» (+ вернуться) | память пуста | «Сегодня повторяем N слов» +
 // «Повторить» | «Закрепить фразу» | «Памяти пора отдыхать» (всё на сегодня повторено: спящий мозг с «Z»).
 // От низа шапки идёт ствол линий к ступеням (MemoryLadderWires.jsx). Под главным действием — вторичная «Скажи вслух» (SayAloudLaunch, видна при ≥ 3 слов с переводом);
-// когда памяти пора отдыхать, она единственное действие
+// когда памяти пора отдыхать, она единственное действие. Рядом — вход в игру «Встряхни память» (race/RaceLaunch: «Сыграть» / «Ещё игра» / «нужно ещё N слов»); в отпуске и при пустой памяти его нет
 const fmtDate = d => new Date(`${d}T12:00:00`).toLocaleDateString('ru', { day: 'numeric', month: 'long' })
 const words = n => `${n} ${plural(n, 'слово', 'слова', 'слов')}`
 
@@ -43,7 +45,7 @@ function Hero({ mod = '', title, sub, flash = false, children }) {
   )
 }
 
-export default function LearnMainAction({ view, onStart, onChanged }) {
+export default function LearnMainAction({ view, onStart, onChanged, isAdmin = false }) {
   const [busy, setBusy] = useState(false)
 
   if (view.vacation) {
@@ -69,6 +71,8 @@ export default function LearnMainAction({ view, onStart, onChanged }) {
       <Hero title={`Сегодня повторяем ${words(picked.length)}`} sub="чтобы они ушли в долгую память">
         <Cta onClick={onStart}><Brain className="lrCtaIcon" size={16} aria-hidden="true" />Повторить<span className="lrCtaCount">{words(picked.length)}</span></Cta>
         <SayAloudLaunch view={view} />
+      <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
+        <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
       </Hero>
     )
   }
@@ -77,6 +81,8 @@ export default function LearnMainAction({ view, onStart, onChanged }) {
       <Hero mod=" lrMainPhrase" title="Сегодня закрепляем фразу" sub={`Ты уверенно вспоминаешь все слова «${phrase.title}» — собери её целиком`}>
         <Cta onClick={onStart}>Закрепить фразу</Cta>
         <SayAloudLaunch view={view} />
+      <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
+        <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
       </Hero>
     )
   }
@@ -84,6 +90,7 @@ export default function LearnMainAction({ view, onStart, onChanged }) {
     <Hero mod=" lrMainDone" flash title="Памяти пора отдыхать" sub="Сегодня все слова записаны в твою память">
       <SleepingBrain />
       <SayAloudLaunch view={view} />
+      <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
     </Hero>
   )
 }

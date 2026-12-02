@@ -6,10 +6,10 @@ import { phraseTexts } from './racePhraseData.js'
 import { isMode } from './raceOnly.js'
 import { readTapMode } from '../player/modules/rotate-phone/wordLaneHudSettings.js'
 
-/** Тексты, которые должна озвучить библиотека слов: куски, слова плана, двойники, слова фразы, добор «Разгона» (слова других планов) и слова фраз этапа 2 (Пит читает фразу по словам, racePhraseData.js); у раунда (plan.round) — всё то же */
+/** Тексты, которые должна озвучить библиотека слов: куски, слова плана, двойники, слова фразы, добор «Разгона» (слова других планов), слова экзамена Мии (plan.exam) и слова фраз этапа 2 (Пит читает фразу по словам, racePhraseData.js); у раунда (plan.round) — всё то же */
 export function raceTexts(plan) {
   const seen = new Set()
-  return [...planTexts(plan), ...extrasOf(plan).flatMap(w => [w.text, ...(w.confusers ?? [])]), ...phraseTexts(plan)].filter(t => { const k = normText(t); if (!k || seen.has(k)) return false; seen.add(k); return true })
+  return [...planTexts(plan), ...extrasOf(plan).flatMap(w => [w.text, ...(w.confusers ?? [])]), ...(plan.exam ?? []).map(w => w.text), ...phraseTexts(plan)].filter(t => { const k = normText(t); if (!k || seen.has(k)) return false; seen.add(k); return true })
 }
 
 /** Стартовая фраза по режиму: «Голосом» — race_start, «Пальцами» (tap) — race_start_tap */
