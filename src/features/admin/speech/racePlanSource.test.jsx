@@ -4,7 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import RacePlanSource, { PLAN_SOURCE_KEY } from './RacePlanSource.jsx'
 
-// Админ → «Голос» → «Встряхни память (стенд)»: переключатель «План: фикстура / из памяти»
+// Админ → «Голос» → «Встряхнём память (стенд)»: переключатель «План: фикстура / из памяти»
 const read = rel => readFileSync(new URL(rel, import.meta.url), 'utf8')
 afterEach(() => vi.unstubAllGlobals())
 

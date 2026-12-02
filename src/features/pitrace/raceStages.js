@@ -1,4 +1,4 @@
-// Игра «Встряхни память» («Гонка с Питом»): акты рецепта (raceRecipe.js) → плоский список стадий в ТОМ ЖЕ формате, что у rehearsalStages.js / wordLaneStages.js (директор useWordLaneFlow проходит их по порядку). wordLaneStages.buildStages
+// Игра «Встряхнём память» («Гонка с Питом»): акты рецепта (raceRecipe.js) → плоский список стадий в ТОМ ЖЕ формате, что у rehearsalStages.js / wordLaneStages.js (директор useWordLaneFlow проходит их по порядку). wordLaneStages.buildStages
 // делегирует сюда, когда у плана game === 'race'. Раунды по файлам: raceStagesSprint.js, raceStagesCatch.js (оба — очередь пилюль, общая сборка в raceStageKit.js), raceStagesPhrases.js (этап 2 «Фразы»), raceStagesClimb.js, raceStagesDescent.js; общее — raceStageKit.js.
 // Стадии гонки (все с race: true и act): announce — плашка раунда с репликой Пита (line); student — «Разгон» и «Слушай и лови» (одна ступень на все пилюли круга), ступени лестницы «Вершины», ответ «Спуска»; read / turn — читка Пита в «Спуске»; summary — итог. buildStages возвращает { recipe, stages, chunkMs, chunkCurves, lanes, clipMode }, как buildStages движка.
 import { orderLanes } from '../player/modules/rotate-phone/wordLaneRecipe.js'
@@ -51,7 +51,7 @@ export function buildRaceStages({ plan, rate = 1, lib = () => null, tap = readTa
   for (const act of acts) {
     if (act.id === 'phrases' && russian) { kit.push({ type: 'announce', act: 'phrases', sid: 'phrases-sw', switchTo: 'en', round: { kind: 'switch', title: '', task: '', brief: '' }, ms: SWITCH_MS, line: null }); russian = false } // фразы слушает английская модель
     if (act.id === 'climb' && russian) kit.push({ type: 'announce', act: 'climb', sid: 'climb-sw', switchTo: 'en', round: { kind: 'switch', title: '', task: '', brief: '' }, ms: SWITCH_MS, line: null })
-    if (act.id === 'catch') { catchStages(kit, act, { tap, ready: ru }); russian = byVoice; if (!byVoice) pLog(`[race] проход B на тапе (три пилюли): ${tap ? 'выбрано «Тапаю», русская модель не нужна' : 'русской модели Vosk нет в кэше телефона (скачать: Админ, Голос, «Встряхни память»)'}`) }
+    if (act.id === 'catch') { catchStages(kit, act, { tap, ready: ru }); russian = byVoice; if (!byVoice) pLog(`[race] проход B на тапе (три пилюли): ${tap ? 'выбрано «Тапаю», русская модель не нужна' : 'русской модели Vosk нет в кэше телефона (скачать: Админ, Голос, «Встряхнём память»)'}`) }
     else if (ROUNDS[act.id]) ROUNDS[act.id](kit, act, { voice: byVoice }) // voice — русская модель Vosk есть (финал: второй блок слов по-русски)
     else kit.push({ type: 'summary', act: 'summary', sid: 'summary', line: null }) // итог: реплику говорит директор (useRaceActs): золото или обычная
   }

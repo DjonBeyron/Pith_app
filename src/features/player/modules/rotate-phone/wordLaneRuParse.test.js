@@ -4,7 +4,7 @@ import { createStudentGame } from './wordLaneStudent.js'
 import { STANDBY_WORDS } from '../../../pitrace/raceStandby.js'
 import { fixtureSource, FIXTURE_IDS } from '../../../rehearsal/rehearsalFixtures.js'
 
-// Разбор русских partial / final для прохода B «назови перевод» («Встряхни память»): цели — переводы слов круга (дежурные слова raceStandby.js и фикстуры),
+// Разбор русских partial / final для прохода B «назови перевод» («Встряхнём память»): цели — переводы слов круга (дежурные слова raceStandby.js и фикстуры),
 // строки — как их отдаёт русская модель Vosk со словарём круга (сняты прогоном vosk-model-small-ru-0.22 на синтезированной речи: близкие формы словарь сводит к цели).
 const fixtureTrans = FIXTURE_IDS.flatMap(id => fixtureSource(id).words.map(w => w.translation))
 const ROUND = [...new Set([...STANDBY_WORDS.map(w => w.translation), ...fixtureTrans, 'добрый день', 'ещё'])]

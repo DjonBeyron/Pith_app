@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
 
-// «⬇ Скачать журнал игры · Скопировать» на итоге «Встряхни память» (RaceJournalLinks.jsx в RaceSummary.jsx): есть только при отладочном интерфейсе; нажатие зовёт формирование журнала из wordLaneJournal.js
+// «⬇ Скачать журнал игры · Скопировать» на итоге «Встряхнём память» (RaceJournalLinks.jsx в RaceSummary.jsx): есть только при отладочном интерфейсе; нажатие зовёт формирование журнала из wordLaneJournal.js
 // и отдачу файла (saveDebugFile — тот же путь, что в шестерёнке, с «Поделиться» на iPhone), не всплывает к экрану итога и не запускает выход. useState подменён: компонент зовётся как функция, кнопки — вызовом onClick.
 const h = vi.hoisted(() => ({ states: [], i: 0, fake: false }))
 vi.mock('react', async orig => {

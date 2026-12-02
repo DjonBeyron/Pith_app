@@ -121,10 +121,10 @@ export function buildLearnView({ memory = [], curricula = [], lessons = [], revi
 
 // Итоги недели (пассивные — PROJECT.md → «Вкладки»): за последние 7 дней —
 // дней с повторением, слов повторено, слов окрепло (сессии и «Помнишь?» в
-// ленте, игра «Встряхни память»); prevGrew — окрепло неделей раньше (дни 8–14) для сравнения, null —
+// ленте, игра «Встряхнём память»); prevGrew — окрепло неделей раньше (дни 8–14) для сравнения, null —
 // тогда не повторял. today не задан — весь журнал считается текущей неделей
 export function weekSummary(reviews, today = null) {
-  const rs = (reviews ?? []).filter(r => r.source === 'review' || r.source === 'feed' || r.source === 'game') // игра «Встряхни память» — такое же повторение (решение 6)
+  const rs = (reviews ?? []).filter(r => r.source === 'review' || r.source === 'feed' || r.source === 'game') // игра «Встряхнём память» — такое же повторение (решение 6)
   const weekStart = today ? addDaysIso(today, -6) : ''
   const cur = rs.filter(r => localDate(r.created_at) >= weekStart)
   const prev = today ? rs.filter(r => localDate(r.created_at) < weekStart && localDate(r.created_at) >= addDaysIso(today, -13)) : []

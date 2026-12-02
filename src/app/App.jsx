@@ -30,7 +30,7 @@ export default function App() {
   // Прогрев чанков плеера/повторения/админки в простое после ленты (useIdlePrewarm.js)
   const { isRealAdmin } = useAdmin()
   useIdlePrewarm(isRealAdmin)
-  // Админ доиграл «Встряхни память» → таймлайн прохождения сам уходит на сервер (сыграть на телефоне, смотреть на ПК); у не-админа подписки нет (features/timeline/timelineAutosave.js)
+  // Админ доиграл «Встряхнём память» → таймлайн прохождения сам уходит на сервер (сыграть на телефоне, смотреть на ПК); у не-админа подписки нет (features/timeline/timelineAutosave.js)
   useTimelineAutosave(isRealAdmin)
   // Возврат из фона: снять остатки блокировок и проверить, что панель вкладок кликабельна (resumeHeal.js)
   useResumeHeal()

@@ -1,4 +1,4 @@
-// Фикстура настроек реплик для «Проверки сценария» (стенд _stand/timeline ?fixture=check и тесты): весь каталог «Встряхни память» озвучен как надо (длина — 14,5 знака в секунду, тайминги слов как у ElevenLabs),
+// Фикстура настроек реплик для «Проверки сценария» (стенд _stand/timeline ?fixture=check и тесты): весь каталог «Встряхнём память» озвучен как надо (длина — 14,5 знака в секунду, тайминги слов как у ElevenLabs),
 // а в набор PROBLEMS подмешаны все виды проблем. clean: true — без проблем (всё зелёное, кроме известной тишины в церемонии). Формат — сырое значение app_settings.rotate_cat_lines: { lines: { [id]: { text, url, duration, words, said } } }.
 import { RACE_LINES } from '../../pitrace/raceLines.js'
 import { MIA_LINES } from '../../pitrace/mia/miaLines.js'

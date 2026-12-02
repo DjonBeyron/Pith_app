@@ -55,7 +55,7 @@ export default function useRaceVoiceTable({ plan, list = RACE_LINES, onChange = 
     return subscribeWordAudio(setLib)
   }, [])
 
-  const audit = useMemo(() => auditVoice(raw, raceCatalog(), CAT_LINES), [raw]) // только реплики «Встряхни память»; остальные игры — в «Старом»
+  const audit = useMemo(() => auditVoice(raw, raceCatalog(), CAT_LINES), [raw]) // только реплики «Встряхнём память»; остальные игры — в «Старом»
   const groups = useMemo(() => {
     const meanings = meaningVoiceRows(plan, saved, lib), scenes = [] // ситуации говорил только вырезанный круг «Пойми»: в таблицу и в «не озвучено» не идут
     return { whole: wholeRows(plan, lib), lines: lineRows(list, lines, audit.byId), mia: miaRows(MIA_LINES.filter(l => isMiaLine(l.id)), lines, audit.byId), pitMia: miaRows(MIA_LINES.filter(l => !isMiaLine(l.id)), lines, audit.byId), meanings, scenes, trans: transVoiceRows(plan, [...meanings, ...scenes], lib) }

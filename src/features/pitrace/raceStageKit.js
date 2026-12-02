@@ -1,4 +1,4 @@
-// Общий набор для сборки стадий игры «Встряхни память» («Гонка с Питом») (raceStages*.js): длина озвучки слова, список стадий, плашка раунда, шаг ученика. Чистые функции. Формат стадий — тот же, что у репетиции (rehearsalStages.js) и обычной игры
+// Общий набор для сборки стадий игры «Встряхнём память» («Гонка с Питом») (raceStages*.js): длина озвучки слова, список стадий, плашка раунда, шаг ученика. Чистые функции. Формат стадий — тот же, что у репетиции (rehearsalStages.js) и обычной игры
 // (wordLaneStages.js): announce / dictor / turn / student / discern; сверх формата — race: true, act (sprint, catch, climb, descent, summary) и поля раундов (words, k, ci).
 import { normText } from '../player/modules/rotate-phone/wordLaneRecipe.js'
 import { makeLib } from '../player/modules/rotate-phone/wordLaneLib.js'

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { VOSK_RU_MODEL_URL, defaultRuModelUrl, readRuModelUrl, resetRuModelUrl, writeRuModelUrl } from '../../../shared/lib/vosk/voskConfigRu.js'
 
-// Адрес русской модели Vosk для прохода «назови перевод» игры «Встряхни память» (CONCEPT_RACE.md, «Русская модель»): поле, как у английской в лаборатории Vosk, и «Вернуть по умолчанию».
+// Адрес русской модели Vosk для прохода «назови перевод» игры «Встряхнём память» (CONCEPT_RACE.md, «Русская модель»): поле, как у английской в лаборатории Vosk, и «Вернуть по умолчанию».
 // Сохранённый адрес (VOSK_RU_URL_KEY в localStorage админа) важнее VITE_VOSK_RU_MODEL_URL и встроенного. Формат — tar.gz с одной папкой модели внутри (zip vosk-browser не читает); свой файл можно положить в бакет R2 так же, как английскую.
 export default function RuModelAddress({ locked = false }) {
   const [url, setUrl] = useState(readRuModelUrl)

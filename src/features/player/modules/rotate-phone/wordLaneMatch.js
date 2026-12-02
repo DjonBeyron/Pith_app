@@ -6,7 +6,7 @@ import { tokenizeRu, phraseFormsRu, altsRu } from '../../../../shared/lib/speech
 import { SLOT_COUNT } from './wordLaneTimeline.js'
 
 const UNK = '[unk]'
-const tokenizerOf = lang => (lang === 'ru' ? tokenizeRu : tokenize) // русские цели («Встряхни память», проход «назови перевод»): кириллица, ё ≡ е
+const tokenizerOf = lang => (lang === 'ru' ? tokenizeRu : tokenize) // русские цели («Встряхнём память», проход «назови перевод»): кириллица, ё ≡ е
 
 /**
  * Сколько услышанных слов (с позиции i) составляют цель целиком, 0 — не составляют. Сравнение по токенам с границами по СЛОВАМ: «i'm» (одно слово Vosk) ≡ «i am» (два слова) —

@@ -18,7 +18,7 @@
 .dlgLight { width: 12px; height: 12px; border-radius: 50%; background: #ffd257; box-shadow: 0 0 6px rgba(255, 210, 87, 0.7); transition: opacity 0.3s, transform 0.3s; }
 .dlgLight.is-used { background: #4a4f5c; box-shadow: none; opacity: 0.6; transform: scale(0.8); }
 .dlgLights.is-over .dlgLight { background: #ff6b6b; box-shadow: none; }
-/* «Закрыть» — тот же `.wlClose`, что в «Встряхни память» (word-lane.css: круг 36 px слева сверху, safe-area); здесь только слой: над всем (панель, попап микрофона, чат Пита), жест без задержки — не должна блокироваться никогда */
+/* «Закрыть» — тот же `.wlClose`, что в «Встряхнём память» (word-lane.css: круг 36 px слева сверху, safe-area); здесь только слой: над всем (панель, попап микрофона, чат Пита), жест без задержки — не должна блокироваться никогда */
 .dlgClose { z-index: 1000; touch-action: manipulation; background: rgba(14, 16, 22, 0.55); } /* фон темнее, чем в игре (там сцена тёмная, а кафе светлое — круг пропадал) */
 .dlgLogBtn { margin-left: auto; margin-right: 56px; font-size: 13px; }
 .dlgLogBtn + .dlgAdminBtn { margin-left: -50px; margin-right: 56px; }

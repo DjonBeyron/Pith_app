@@ -24,7 +24,7 @@ import { askRemindOnce } from './remindAskOnce.js'
 import ProPaywall from '../pro/ProPaywall.jsx'
 
 const ReviewScreen = lazy(loadReviewScreen)
-const TimelineOpenButton = lazy(() => import('../timeline/TimelineOpenButton.jsx')) // таймлайн игры «Встряхни память» — только админу, отдельным куском
+const TimelineOpenButton = lazy(() => import('../timeline/TimelineOpenButton.jsx')) // таймлайн игры «Встряхнём память» — только админу, отдельным куском
 
 // Вкладка «Моя память» — отвечает на вопрос «что я помню?» (PROJECT.md →
 // «Вкладки»). Главный экран — шапка с главным действием и лестница памяти

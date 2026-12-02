@@ -6,7 +6,7 @@ import VoiceTonePanel from './VoiceTonePanel.jsx'
 import useRaceVoiceTable from './useRaceVoiceTable.js'
 import { voiceCount, missingRows, voiceable, unvoicedFirst, missingNote } from './raceVoiceTable.js'
 
-// Админ → «Голос» → «Встряхни память» → «Озвучка Пита»: фразы плана целиком (английская фраза одной записью, game2_phrases), все реплики игры (каталог raceLines.js), смыслы и ситуации фраз текущего плана и (свёрнуто) переводы слов — текст, статус озвучки, переозвучка.
+// Админ → «Голос» → «Встряхнём память» → «Озвучка Пита»: фразы плана целиком (английская фраза одной записью, game2_phrases), все реплики игры (каталог raceLines.js), смыслы и ситуации фраз текущего плана и (свёрнуто) переводы слов — текст, статус озвучки, переозвучка.
 // Реплики Мии (mia_*, boss_mia_*) — отдельный сворачиваемый блок рядом, «Озвучка Мии» (RaceMiaVoice.jsx, miaOpen / onMiaToggle), на тех же данных; реплики Пита в эпизоде и финале (pit_*, boss_pit_*) — здесь, его голосом (v3.3.240). Сворачивается (open / onToggle ведёт блок через usePolishOpen, по умолчанию свёрнуто). Сверху — «озвучено N из M», «Озвучить недостающие» и «Переозвучить все» (оба тратят ElevenLabs, второе — с подтверждением).
 // Сохранённый здесь текст реплики главнее каталога кода: игра говорит и показывает его (raceLineText.js), до переозвучки статус «текст изменён после озвучки».
 export default function RaceVoiceTable({ plan, locked = false, open, onToggle, miaOpen = false, onMiaToggle = () => {}, onChange, confirm = q => globalThis.confirm?.(q) ?? false, deps }) {

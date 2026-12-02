@@ -5,7 +5,7 @@ import { setRateBoost } from '../player/modules/rotate-phone/wordLaneBuffers.js'
 import { makeBox, putState, markEntered, reduceRace, climbTarget, climbStageIdx } from './raceState.js'
 import { leftMs, isOut } from './raceClimbTimer.js'
 import { reportRace } from './raceSim.js'
-import { useRaceMemoryWrite } from './useRaceMemoryWrite.js'
+import { useRaceMemoryWrite } from './useRaceMemoryWrite.js'; import { raceDoneLine } from './raceDoneLine.js'
 import { DESCENT_RATE } from './raceRecipe.js'
 import { sayTrap } from './raceTrapVoice.js'
 import { isLate } from './raceExtraRound.js'
@@ -37,7 +37,7 @@ import { afterLeaveSpeech } from './mia/miaLeave.js'; import { revBack } from '.
 import { bossFill } from './boss/bossWords.js'; import { markBossAnswer } from './boss/bossAnswer.js'
 import { bonusRoute } from './boss/bossBonus.js'; import { useExamSpeech } from './boss/useExamSpeech.js'; import { examPlateOn } from './boss/lineWordAt.js'; import { useExamEnd } from './boss/examEndWait.js'; import { examOf, bonusOf, markClaimed, markAsked, spokeSince } from './boss/bossMia.js'; import { examWordLine, bonusPreLine } from './boss/examLog.js'; import { peekBossZone } from './boss/bossZoneNow.js'; import { wordTrophies } from './boss/bossTrophies.js'; import { logPre } from './raceVoiceLog.js'
 
-// Директор игры «Встряхни память» («Гонка с Питом», CONCEPT_RACE.md) поверх директора репетиции: useWordLaneFlow зовёт ЭТОТ хук вместо useRehearsalActs. Без плана гонки (plan.game !== 'race') он возвращает то, что вернул бы useRehearsalActs, —
+// Директор игры «Встряхнём память» («Гонка с Питом», CONCEPT_RACE.md) поверх директора репетиции: useWordLaneFlow зовёт ЭТОТ хук вместо useRehearsalActs. Без плана гонки (plan.game !== 'race') он возвращает то, что вернул бы useRehearsalActs, —
 // остальные хуки внутри бездействуют. Что делает для гонки сверх репетиции (реплики на старте стадий, отсчёт, тишина экрана, вступление race_start, пауза — всё это уже у useRehearsalActs, он знает про plan.game):
 //  • состояние раундов (raceState.js): реакции движка win / miss / fail приходят в rec(kind, info) → «Разгон» и «Слушай и лови» (мини-реплики успеха на принятии слова, время ответа, два круга: raceGood.js, raceExtraRound.js), лестница «Вершины»; экран читает rh.race;
 //  • nextIdx: после ступени лестницы идёт стадия не «следующая по списку», а та, что решает лестница (k + 1 после попадания, ниже после соскальзывания, плашка вершины — после верха; raceState.climbTarget);
@@ -160,7 +160,7 @@ export function useRaceActs(args) {
     const t = setTimeout(() => {
       const res = reportRace({ plan, race: box.s }); setResult(mb.m.act === 'boss' && mb.m.total ? { ...res, exam: { ...examOf(mb.m, true), stay: miaStays(mb), bonus: bonusOf(mb.m) } } : res)
       if (miaStays(mb)) pLog('[race] итог: Пит остался в коробке — обычную реплику итога не играю (она оборвала бы «Тут темно и тесно…»)')
-      else sayRef.current.sayLine?.(res.gold ? 'race_done_gold' : 'race_done')
+      else sayRef.current.sayLine?.(raceDoneLine({ plan, exam: mb.m.act === 'boss' && mb.m.total > 0, lines: sayRef.current.lines, old: res.gold ? 'race_done_gold' : 'race_done' }))
       mem.final(res).then(x => { if (x?.server) setResult(r => r && { ...r, xp: x.xp, capped: x.capped, streak: x.streak }) }) // память слов и НАСТОЯЩИЕ XP / серия (memory_game_stage); гость и стенд — прежняя симуляция XP
     }, 0)
     return () => clearTimeout(t)

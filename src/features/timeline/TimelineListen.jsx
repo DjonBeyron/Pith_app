@@ -4,7 +4,7 @@ import { useListenQueue } from './useListenQueue.js'
 import { dur } from './timelineFormat.js'
 
 // Вкладка «Прослушать» экрана «Таймлайн игры» (v3.3.357, владелец: «режим, в котором можно просто без пауз, чисто блоками прослушать озвучку в той последовательности, как они будут в игре; только для админа»):
-// реплики «Встряхни память» по блокам (стадиям) в порядке прохождения; «▶ Блок» играет только этот блок, «▶ Весь сценарий» — всё подряд; клип стартует сразу после предыдущего (listenQueue.js), без пауз
+// реплики «Встряхнём память» по блокам (стадиям) в порядке прохождения; «▶ Блок» играет только этот блок, «▶ Весь сценарий» — всё подряд; клип стартует сразу после предыдущего (listenQueue.js), без пауз
 // игры. Нажатие на реплику — играть блок с неё. Звук — из ТЕКУЩИХ настроек реплик и библиотеки слов (как карточка клипа), реплики без озвучки пропускаются и помечены. audio — useClipAudio (null — звука нет).
 const WHO = { pit: 'Пит', mia: 'Мия', dictor: 'диктор' }
 const RATES = [1, 1.25, 1.5]
@@ -36,7 +36,7 @@ export default function TimelineListen({ m, audio, make }) {
       {stale.length > 0 && <p className="tlRed" role="status" data-testid="tl-listen-stale">Текст изменился, озвучка говорит старое — переозвучить ({stale.length}): {stale.join(', ')}. Вкладка «Голос» → «Озвучка Пита» → «Озвучить недостающее».</p>}
       {q.st.status === 'error' && <p className="tlRed" role="status">{q.st.error}</p>}
       {q.st.skipped.length > 0 && <p className="tlRed" role="status">не загрузились и пропущены: {q.st.skipped.length}</p>}
-      {!blocks.length && <p className="tlMuted">В этом прохождении нет реплик «Встряхни память» для прослушивания.</p>}
+      {!blocks.length && <p className="tlMuted">В этом прохождении нет реплик «Встряхнём память» для прослушивания.</p>}
       {blocks.map(b => (
         <section key={b.key} className="tlLBlock" data-testid="tl-listen-block">
           <header className="tlLHead">

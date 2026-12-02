@@ -1,4 +1,4 @@
-/* «Встряхни память», этап 2 «Фразы»: круги видно сразу (features/pitrace/raceStagesPhrases.js ROUND_PLATES, racePhraseScene.js data-mode; CONCEPT_PHRASES.md «Лента и круги»).
+/* «Встряхнём память», этап 2 «Фразы»: круги видно сразу (features/pitrace/raceStagesPhrases.js ROUND_PLATES, racePhraseScene.js data-mode; CONCEPT_PHRASES.md «Лента и круги»).
    Плашки кругов (WordLaneTurnPlate look → data-tone): круг 1 «Пойми» — рамка и подзадача цвета ленты (--lvl2, средняя дорожка), круг 2 «Скажи» / «Узнай» — акцентные (--lvl3) с лёгкой подложкой;
    значок перед подзадачей (.wlTurnIcon: палец — «Тапни фразу» / «Тапни смысл», микрофон — «Скажи сам») — SVG lucide цвета текста, без эмодзи-шрифтов.
    Пилюли: pick — как лента (без своих правил); say — акцентный цвет, пунктирная рамка и тонкое внутреннее кольцо (двойная обводка), текст — маска слов (.racePhraseMask, racePhraseMaskView.js) вместо ::after;

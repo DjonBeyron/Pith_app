@@ -4,7 +4,7 @@ import { transKey } from '../../pitrace/raceTrans.js'
 import { RACE_PHRASE_RU_KEY, RACE_PHRASE_SCENE_KEY, MEANING_HINT, SCENE_HINT, meaningMap, meaningRows, mergeMeanings, isDirty, meaningTexts } from './racePhraseMeaning.js'
 import useTransVoice from './useTransVoice.js'
 
-// Админ → «Голос» → «Встряхни память (стенд)» → «Смысл фразы» (этап 2 «Фразы», CONCEPT_PHRASES.md): у каждой фразы плана два поля —
+// Админ → «Голос» → «Встряхнём память (стенд)» → «Смысл фразы» (этап 2 «Фразы», CONCEPT_PHRASES.md): у каждой фразы плана два поля —
 // «Смысл (круг 2)» — русское НАМЕРЕНИЕ («скажи, что рад знакомству»), его Пит говорит в круге «Скажи» / «Узнай»; «Ситуация (круг 1)» — контекст без подсказки слов
 // («ты знакомишься с новым человеком»), её Пит говорит в круге «Пойми» (пусто — там тоже смысл). Сохранение — по кнопке «Сохранить» в app_settings.race_phrase_ru и
 // app_settings.race_phrase_scene ({ [key]: text }); озвучка — та же, что у переводов слов (useTransVoice: ElevenLabs → R2 → word_audio, ключ transKey(текст)),

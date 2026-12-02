@@ -6,7 +6,7 @@ import { memoryOn, outcomesOf } from './raceMemory.js'
 import { newGameId } from '../../shared/api/gameStageApi.js'
 import { stageOf, capTap, stageDelta, pushRaceStage, examOutcomes, withoutExam } from './raceStageWrite.js'
 
-// Память слов игры «Встряхни память»: запись после каждого этапа (raceStageWrite.js). Хук директора useRaceActs: следит за сменой этапа (running) и пишет слова закончившегося этапа;
+// Память слов игры «Встряхнём память»: запись после каждого этапа (raceStageWrite.js). Хук директора useRaceActs: следит за сменой этапа (running) и пишет слова закончившегося этапа;
 // на итоге директор зовёт final(res) — дописывается остаток, ответ — сумма настоящих XP игры. Запросы идут строго по очереди (chain), одно слово — один раз (sent), новая игра (другое семя плана) — новый ключ.
 // Память не пишут: фикстуры стенда, режим теста админа, старт с этапа (raceMemory.memoryOn).
 const blank = () => ({ seed: null, id: null, sent: {}, stage: null, xp: 0, streak: null, capped: false, server: false, chain: Promise.resolve() })

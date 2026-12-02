@@ -29,7 +29,7 @@ describe('каталог: tts отличается от text только зна
       expect(l.tts.split(/\s+/).filter(w => LETTER.test(w)).length, l.id).toBe(l.text.split(/\s+/).filter(w => LETTER.test(w)).length) // так считает слова рот (mouthTrack)
     }
   })
-  it('tts есть у всех реплик «Встряхни память», кроме одного слова-связки; «фраза продолжается» — без конечной точки', () => {
+  it('tts есть у всех реплик «Встряхнём память», кроме одного слова-связки; «фраза продолжается» — без конечной точки', () => {
     expect(CATALOG.filter(l => !l.tts).map(l => l.id)).toEqual(['race_trap_pre'])
     expect(CATALOG.filter(l => l.open).map(l => l.id)).toEqual(['race_trap_pre', 'race_trap_mid', 'race_slip_word', 'boss_help_1', 'boss_help_2', 'boss_help_3'])
     expect(dictorText('race_trap_pre', { text: 'это' })).toBe('это'); expect(dictorText('boss_help_1', { text: 'это значит' })).toBe('Это значит:')

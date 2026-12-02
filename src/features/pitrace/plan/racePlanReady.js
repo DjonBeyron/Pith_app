@@ -1,4 +1,4 @@
-// Готовность игры «Встряхни память» к запуску из «Моей памяти» (PLAN_RACE_INTEGRATION_FABLE.md, раздел 3 «Пороги»): хватает ли своих слов и почему нет. Чистые функции без сети; deps — racePlanSources.loadPlanDeps.
+// Готовность игры «Встряхнём память» к запуску из «Моей памяти» (PLAN_RACE_INTEGRATION_FABLE.md, раздел 3 «Пороги»): хватает ли своих слов и почему нет. Чистые функции без сети; deps — racePlanSources.loadPlanDeps.
 // Слово ГОДИТСЯ в игру, если оно в памяти (ступень ≥ 1), не служебное (rehearsalStopWords.js — такие в «Конвейер слов» не едут), у него есть перевод (curricula.word_translations) и озвучка:
 // английское слово (word_audio по wordKey) и его перевод голосом Пита (word_audio по ключу `ru:перевод`, как raceTrans.transKey). Библиотека не загружена — про озвучку судить нельзя (reason 'offline').
 import { wordKey, cleanWordText } from '../../../shared/lib/wordAudio/wordKey.js'

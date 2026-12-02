@@ -69,7 +69,7 @@ export default function WordLaneGame({ cfg, audioSrc, lines: rawLines = null, fo
   const [safe0] = useState(readPillSafe) // «безопасные слои пилюль» (HUD): класс только на старте, дальше его меняет сам HUD через classList — className не меняется, React его не трогает
   const [comment, setComment] = useState(null) // открыт оверлей комментария к этапу репетиции (шлифовка): { snap (что было на экране в момент тапа 💬), at }
   const catApi = useRef(null) // Пит (кот-маскот): рот по голосу и реакции лицом — через api, минуя React на кадрах
-  const lines = useMemo(() => (cfg.plan?.game === 'race' ? raceLinesOf(rawLines) : rawLines), [cfg.plan, rawLines]) // «Встряхни память»: неозвученные реплики — короткая подпись вместо тишины (raceSilentLine.js)
+  const lines = useMemo(() => (cfg.plan?.game === 'race' ? raceLinesOf(rawLines) : rawLines), [cfg.plan, rawLines]) // «Встряхнём память»: неозвученные реплики — короткая подпись вместо тишины (raceSilentLine.js)
   const f = useWordLaneFlow({ chunks: cfg.chunks, translation: cfg.translation, lang: cfg.lang, clips: cfg.clips, audioSrc, audio: cfg.audio, catApi, lines, confusers: cfg.confusers, plan: cfg.plan, forceDebug, hold: startHold, onFinished })
   useEffect(() => { if (cfg.plan?.game === 'race' && !tapMode) trackHead(rootRef.current?.querySelector('.wlCat')) }, [cfg.plan, tapMode]) // «Голосом»: Пит по центру с первой фразы, вертикаль ведёт один владелец (pitrace/raceHeadDepth.js); раньше выскакивания ниже
   useEffect(() => { if (startHold) { catApi.current?.peek?.(PIT_PEEK_MS); raceStart.pit() } }, []) // eslint-disable-line react-hooks/exhaustive-deps -- «Гонка»: Пит выскакивает при открытии сцены (≤ 300 мс, пружина головы) и ждёт первую реплику; раз за монтирование

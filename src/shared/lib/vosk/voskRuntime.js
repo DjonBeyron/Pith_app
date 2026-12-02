@@ -174,7 +174,7 @@ export function createVoskRuntime(deps = {}) {
       startLoad(trigger, { force: true })
       return st.loading ?? Promise.resolve()
     },
-    /** Выгрузить модель СЕЙЧАС, даже если её кто-то держит (переключение языка в игре «Встряхни память»: две модели в памяти iPhone вместе рискованны; держатели остаются, вернуть модель — warmNow). false — выгружать было нечего */
+    /** Выгрузить модель СЕЙЧАС, даже если её кто-то держит (переключение языка в игре «Встряхнём память»: две модели в памяти iPhone вместе рискованны; держатели остаются, вернуть модель — warmNow). false — выгружать было нечего */
     evict(why = 'переключение') {
       d.clearTimer(st.timer); st.timer = 0; st.freeAt = 0
       if (st.loading) { abandon(st.run); st.run = null; st.loading = null }

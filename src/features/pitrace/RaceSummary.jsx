@@ -13,7 +13,7 @@ import { useShowDebugUi } from '../player/useShowDebugUi.js'
 // над ними метрики (RaceMetrics.jsx, raceMetrics.js): точность по этапам, среднее время ответа, самое медленное слово, ловушки; под счётом «Самые слабые слова» — чипы слов обоих этапов от слабых к сильным (raceWeak.js, не больше 8), цвет по слабости, перевод мелко;
 // в режимах этапов (raceOnly.MODES: «Пинг-понг + фразы + финал», «Пинг-понг + финал») строк «Вершина» и «Спуск» нет; был этап «Фразы» — строка «Фразы N/M» и под словами блок «Слабые фразы» (RacePhrasesWeak.jsx); вопрос «Ещё заезд?» и кнопки «Ещё заезд» (следующий план, run + 1) и «Нет». result — итог raceSim.reportRace или null, пока не посчитан; onAgain — null, если следующего плана нет (один раунд, шлифовка).
 // onShown — итог показан (один раз): карточка игры прогревает озвучку следующего плана. (Не путать с features/race/RaceSummary.jsx — итогом супер-урока недельной гонки: это другая функция.)
-// Экран итога на всю сцену (v3.3.118): заголовок «Встряхни память: итог», счёт проходов, метрики двумя строками, список слов от слабых к сильным (строка: слово, перевод, пометка, цвет по слабости — стиль «Моей памяти»; у каждого слова — полоса точности RaceAccuracyBar.jsx, raceAccuracy.js), кнопки внизу.
+// Экран итога на всю сцену (v3.3.118): заголовок «Встряхнём память: итог», счёт проходов, метрики двумя строками, список слов от слабых к сильным (строка: слово, перевод, пометка, цвет по слабости — стиль «Моей памяти»; у каждого слова — полоса точности RaceAccuracyBar.jsx, raceAccuracy.js), кнопки внизу.
 // Под кнопками — «⬇ Скачать журнал игры · Скопировать» (RaceJournalLinks.jsx), только при отладочном интерфейсе: journal — dbg.enabled игры (RaceActs), или админ / player_debug_ui (useShowDebugUi, как «⬇ лог» в шапке).
 const mark = d => (d === 'ok' ? '✓' : d === 'miss' ? '✗' : '—')
 const EXAM_PIT = { free: 'свободен', mid: 'свободен', stay: 'остался в коробке' } // исход экзамена «Шкала памяти» (boss/bossTrophies.js): строки «Экзамен: трофеи N из M», «Забрала Мия K», «Пит …» — только если экзамен был (result.exam)
@@ -36,7 +36,7 @@ export default function RaceSummary({ plan, result, onAgain = null, onShown = nu
   const twoStages = isMode(plan.round)
   return (
     <div ref={ref} className={`wlTurn rhScreen raceFinal raceSum${r?.gold ? ' raceSum--gold' : ''}${lite ? ' wlTurn--lite' : ''}${leaving && lite ? ' wlTurn--leave' : ''}`} data-testid="race-summary" data-leaving={leaving || undefined} data-hold={hold || undefined} aria-hidden={hold || undefined}>
-      <div className="raceFinalHead"><div className="wlRevealLabel" data-testid="race-summary-title">Встряхни память: итог{r?.gold ? ' · золото' : ''}</div>
+      <div className="raceFinalHead"><div className="wlRevealLabel" data-testid="race-summary-title">Встряхнём память: итог{r?.gold ? ' · золото' : ''}</div>
       <div className="raceFinalPhrase" data-testid="race-summary-phrase">{plan.chunks.join(' ')}</div></div>
       <dl className="rhStats">
         <div className="raceFinalDup"><dt>Скажи слово</dt><dd data-testid="race-summary-sprint">{r ? `${r.sprint.hit}/${r.sprint.total}` : '…'}</dd></div>

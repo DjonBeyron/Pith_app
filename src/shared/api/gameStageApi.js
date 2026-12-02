@@ -3,7 +3,7 @@ import { viewSession } from './viewSession.js'
 import { dbg } from '../lib/debug.js'
 import { notifyMemoryChanged } from '../lib/memoryChangedEvent.js'
 
-// Этап игры «Встряхни память» → память слов, XP и серия одним запросом (миграция 20261202100000_memory_game_stage.sql).
+// Этап игры «Встряхнём память» → память слов, XP и серия одним запросом (миграция 20261202100000_memory_game_stage.sql).
 // items: [{ word, outcome: 'good' | 'hard' | 'again', events }] — слова этапа; gameId — ключ игры (повтор того же этапа сервер не пишет второй раз).
 // → { ok, xp, xp_today, xp_cap, extra_today, extra_cap, written, skipped, streak, items, repeat? } | { ok: false, reason }
 // reason 'guest' — гость (XP и серия серверные), 'no_rpc' — миграция ещё не применена, 'net' — сбой сети: вызывающий пишет слова по-старому (raceStageWrite.js)

@@ -16,11 +16,11 @@ const src = rel => readFileSync(new URL(`../../pitrace/${rel}`, import.meta.url)
 const block = key => sc.blocks.find(b => b.key === key)
 const idsOf = (b, test = () => true) => b.parts.filter(test).flatMap(p => p.items.map(x => x.id))
 
-describe('сценарий «Встряхни память» из кода игры', () => {
+describe('сценарий «Встряхнём память» из кода игры', () => {
   it('блоки идут в порядке игры', () => {
     expect(sc.blocks.map(b => b.title)).toEqual(['Старт', 'Конвейер слов', 'Допрос у Мии', 'Разворот и обратный конвейер', 'Фразы — круг «Скажи»', 'Экзамен «Шкала памяти»', 'Итог'])
   })
-  it('КАЖДАЯ реплика каталога «Встряхни память» — либо в сценарии, либо в списке «не звучит в игре» с причиной (и не там и там сразу)', () => {
+  it('КАЖДАЯ реплика каталога «Встряхнём память» — либо в сценарии, либо в списке «не звучит в игре» с причиной (и не там и там сразу)', () => {
     const lost = [...RACE_LINE_SET].filter(id => !sc.ids.has(id) && !UNUSED_WHY[id])
     expect(lost, `реплики каталога, которых нет ни в сценарии, ни в scenarioUnused.js: ${lost.join(', ')} — впиши в блок сценария (scenarioBuild.js) или в список с причиной`).toEqual([])
     const both = Object.keys(UNUSED_WHY).filter(id => sc.ids.has(id))

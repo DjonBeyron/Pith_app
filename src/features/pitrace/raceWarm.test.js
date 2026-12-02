@@ -6,7 +6,7 @@ import { normalizePlan } from '../rehearsal/rehearsalPlan.js'
 import { raceFirstLines } from './raceTexts.js'
 import { buildRaceActs } from './raceRecipe.js'
 
-// Прогрев «Встряхни память» в жесте «Начать» (без звука и микрофона): AudioContext открыт, первые реплики, похвалы и первые слова декодируются ПЕРВЫМИ, журнал «[warm] гонка: …»; при входе в игру — что уже в памяти.
+// Прогрев «Встряхнём память» в жесте «Начать» (без звука и микрофона): AudioContext открыт, первые реплики, похвалы и первые слова декодируются ПЕРВЫМИ, журнал «[warm] гонка: …»; при входе в игру — что уже в памяти.
 const plan = normalizePlan({ ...fixturePlan('three'), game: 'race' })
 const ln = id => ({ url: `https://x/${id}.mp3`, text: id, duration: 2 })
 const lines = { race_start: ln('race_start'), race_reverse: ln('race_reverse'), race_good_1: ln('race_good_1'), race_good_3: ln('race_good_3'), race_climb: ln('race_climb') }

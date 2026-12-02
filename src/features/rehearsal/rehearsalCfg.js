@@ -12,7 +12,7 @@ export function readRehearsalCfg(rawPlan) {
   const plan = withPhrases(normalizePlan(rawPlan), rawPlan) // этап «Фразы»: plan.phrases (racePhraseData.withPhrases)
   if (!plan) return null
   return {
-    title: plan.game === 'race' ? 'Встряхни память' : 'Репетиция с Питом',
+    title: plan.game === 'race' ? 'Встряхнём память' : 'Репетиция с Питом',
     chunks: plan.chunks,
     word: plan.chunks.join(' '),
     translation: plan.translation,

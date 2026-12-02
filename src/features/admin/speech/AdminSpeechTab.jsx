@@ -79,14 +79,14 @@ export default function AdminSpeechTab() {
     <div className="aeWrap" ref={rootRef}>
       <div className="aeHead"><span className="aeTitle">Голос (проба распознавания речи)</span></div>
       <p className="aeHint">Тест Web Speech API перед модулем «Сказать фразу». Ничего не отправляется на наш сервер и не сохраняется, кроме журнала в этом браузере.</p>
-      {/* v3.3.344 (владелец: «режимы запуска звука закинь тоже в олд, встряхни память в самом верху, а таймлайн под ним компактно. два олда объедини»): «Встряхни память» → таймлайн одной строкой → ОДНО «Старое» */}
+      {/* v3.3.344 (владелец: «режимы запуска звука закинь тоже в олд, встряхни память в самом верху, а таймлайн под ним компактно. два олда объедини»): «Встряхнём память» → таймлайн одной строкой → ОДНО «Старое» */}
       <RaceOldSlot.Provider value={oldSlot}>
       <RaceBlock />
       <DialogTestBlock />
       <TimelineOpenButton />
       <details className="aspOld" data-testid="speech-old">
       <summary className="aspOldSum">🗄 Старое — прежние проверки и настройки (нажми, чтобы открыть)</summary>
-      <section className="aspBlock rhpBlock" data-testid="race-old-home"><h3 className="aspH">Встряхни память — старое (old), не в прод</h3><div ref={setOldSlot} data-testid="race-old-slot" /></section>
+      <section className="aspBlock rhpBlock" data-testid="race-old-home"><h3 className="aspH">Встряхнём память — старое (old), не в прод</h3><div ref={setOldSlot} data-testid="race-old-slot" /></section>
       <OtherLinesAudit />
       <StartModeBlock />
       <GameVolumeBlock />

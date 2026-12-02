@@ -25,7 +25,7 @@ import { summaryStand } from './summaryStand.js'
 import { setPauseOverrides, parsePausesParam } from '/src/shared/lib/scenePauses.js'
 import { createPhraseListener as stubPhraseListener, stubSay, stubDraft, stubLevel } from '/src/features/pitrace/racePhraseListenStub.js'
 
-// Стенд «Встряхни память» («Гонка с Питом», dev, в сборку не входит): настоящие раунды гонки на игре «Повтори за диктором» без входа, Supabase и телефона.
+// Стенд «Встряхнём память» («Гонка с Питом», dev, в сборку не входит): настоящие раунды гонки на игре «Повтори за диктором» без входа, Supabase и телефона.
 //  • ?ask=voice|tap — ответ на попап «Говорю / Тапаю» внутри игры (по умолчанию voice), ?ask=none — стоять на попапе; ?lines=1 — реплики Пита с озвучкой (гудки);
 //  • этап «Фразы»: plan.phrases — фикстура racePhraseFixture.js (3 свои + 1 дежурная, audio: null; ?phrases=0 — без фраз; ?whole=1 — целые записи фраз в word_audio, ключ phrase:<key>), ?only=phrases — один этап; слушатель фраз — подставной, речь драйвер подаёт window.__phraseSay('слова');  //  (+?only=phrases — один этап; слушатель фраз — подставной, речь драйвер подаёт window.__phraseSay('слова') (черновиком — window.__phraseDraft);)
 //  • ?meaning=1 — смысл (ru) и ситуация (scene) фраз этапа 2 озвучены гудком ≈ 2 с (реплика Пита перед ходом «Скажи» со звуком — ранний выезд пилюли, racePhraseEarly.js)

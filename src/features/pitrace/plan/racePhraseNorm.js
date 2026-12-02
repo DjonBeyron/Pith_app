@@ -1,4 +1,4 @@
-// Нормализация plan.phrases (этап 2 «Фразы» игры «Встряхни память», контракт — CONCEPT_RACE.md → «Данные: план из памяти»): что угодно → [{ id, text, key, words: [{ text, translation, level }], ru, scene, own, level, audio }] ≤ 6.
+// Нормализация plan.phrases (этап 2 «Фразы» игры «Встряхнём память», контракт — CONCEPT_RACE.md → «Данные: план из памяти»): что угодно → [{ id, text, key, words: [{ text, translation, level }], ru, scene, own, level, audio }] ≤ 6.
 // Вызывает normalizePlan (rehearsalPlan.js) для плана с game: 'race'. Фраза без текста отбрасывается, повторы (по key) схлопываются. Чистые функции.
 import { normText } from '../../player/modules/rotate-phone/wordLaneRecipe.js'
 

@@ -28,8 +28,8 @@ import { RaceOldSlot } from './raceOldSlot.js'
 import '../../../styles/admin-rehearsal-polish.css'
 import '../../../styles/admin-race-ask.css'
 
-// Админ → «Голос» → «Встряхни память (стенд)» (САМЫЙ ВЕРХ вкладки, над «Шлифовкой репетиции»): проверка игры на движке репетиции (CONCEPT_RACE.md, src/features/pitrace/). Раскладка на 375 px:
-// сверху одна крупная кнопка «Встряхни память» — режим по умолчанию из raceOnly.js (raceMainMode.js: новый режим движка подхватывается сам), под ней причина серой кнопки и ошибки;
+// Админ → «Голос» → «Встряхнём память (стенд)» (САМЫЙ ВЕРХ вкладки, над «Шлифовкой репетиции»): проверка игры на движке репетиции (CONCEPT_RACE.md, src/features/pitrace/). Раскладка на 375 px:
+// сверху одна крупная кнопка «Встряхнём память» — режим по умолчанию из raceOnly.js (raceMainMode.js: новый режим движка подхватывается сам), под ней причина серой кнопки и ошибки;
 // ниже сворачиваемая таблица «Озвучка Пита» (RaceVoiceTable: все реплики игры, смыслы фраз плана, переводы слов — текст, статус, переозвучка; правка текста главнее каталога);
 // ещё ниже — свёрнутый раздел «Старое (old), не в прод»: прежние кнопки (режимы, проходы, «Скачать отладку»), статус русской модели слуха и «Настройки» (фикстура плана — общая форма с «Шлифовкой репетиции»,
 // источник плана, прежняя озвучка реплик race_* / кусков / переводов, смыслы фраз, адрес модели, «Тап вместо речи»). Развёрнутость разделов — usePolishOpen (localStorage), по умолчанию всё свёрнуто.
@@ -120,8 +120,8 @@ export default function RaceBlock({ save = saveDebugFile }) {
 
   return (
     <section className="aspBlock rhpBlock" data-testid="race-block">
-      <h3 className="aspH">Встряхни память (стенд)</h3>
-      <button type="button" className="aspSay rhpBig" onClick={() => launch(main)} disabled={!idle || !racePlan} title={mainRaceTitle()} data-testid="race-run-main">Встряхни память</button>
+      <h3 className="aspH">Встряхнём память (стенд)</h3>
+      <button type="button" className="aspSay rhpBig" onClick={() => launch(main)} disabled={!idle || !racePlan} title={mainRaceTitle()} data-testid="race-run-main">Встряхнём память</button>
       {!idle && !playing && <p className="rhpHint" role="status" data-testid="race-why">{whyNotIdle(status)}</p>}
       {status.warm && <p className="rhpHint" role="status" data-testid="race-warm">{status.warm}</p>}
       {status.problem && <p className="aspErr" role="alert" data-testid="race-problem">{status.problem}</p>}

@@ -61,7 +61,7 @@ describe('корень проблемы: правка текста реплик�
 
 const raceCatalog0 = () => CAT_LINES.filter(d => ['race_start', 'mia_push'].includes(d.id))
 
-describe('аудит делится на «Встряхни память» и другие игры (v3.3.356)', () => {
+describe('аудит делится на «Встряхнём память» и другие игры (v3.3.356)', () => {
   it('реплики других игр не попадают в аудит блока «Озвучка Пита», а в «Старом» они есть', async () => {
     const { raceCatalog, otherCatalog, RACE_LINE_SET } = await import('./voiceAudit.js')
     const ids = c => c.map(d => d.id)

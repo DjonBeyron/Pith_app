@@ -1,4 +1,4 @@
-/* Итог «Встряхни память»: блок «Слабые фразы» под списком слов (features/pitrace/RacePhrasesWeak.jsx): строка на фразу — текст и смысл мелко слева, «спутал с …» и метка круга 2 справа.
+/* Итог «Встряхнём память»: блок «Слабые фразы» под списком слов (features/pitrace/RacePhrasesWeak.jsx): строка на фразу — текст и смысл мелко слева, «спутал с …» и метка круга 2 справа.
    Цвет — красный (как слабое слово, race-weak.css); круг 1 ✓ и круг 2 ✓ — зелёные метки. Без анимаций и filter. */
 .racePhW { margin: 0 0 10px; text-align: left; }
 .racePhWList { display: flex; flex-direction: column; gap: 6px; max-height: 30dvh; margin: 0; padding: 0 2px 2px 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; } /* слова над блоком не выдавливаются: у блока своя прокрутка */

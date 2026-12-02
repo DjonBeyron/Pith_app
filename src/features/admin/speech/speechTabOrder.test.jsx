@@ -8,7 +8,7 @@ import { statusLine, noteServerCount, readServerCount, SERVER_COUNT_KEY } from '
 import { fixtureEvents } from '../../timeline/timelineFixture.js'
 
 // v3.3.344 (владелец: «режимы запуска звука закинь тоже в олд, встряхни память в самом верху, а таймлайн под ним компактно. так кстати два олда объедини»):
-// порядок блоков вкладки «Голос», одно «Старое» (в нём старая часть «Встряхни память» и режим запуска) и компактная шапка экрана таймлайна.
+// порядок блоков вкладки «Голос», одно «Старое» (в нём старая часть «Встряхнём память» и режим запуска) и компактная шапка экрана таймлайна.
 vi.mock('../../../shared/lib/vosk/useVoskReady.js', () => ({ useVoskReady: () => ({ status: 'preparing', download() {}, retry() {} }) })) // фоновая загрузка Vosk в разметке без браузера не нужна
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
 afterEach(() => vi.unstubAllGlobals())
@@ -16,17 +16,17 @@ afterEach(() => vi.unstubAllGlobals())
 describe('вкладка «Голос»: порядок блоков', () => {
   const src = read('./AdminSpeechTab.jsx')
   const at = s => { const i = src.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i }
-  it('«Встряхни память» — в самом верху, сразу под ним таймлайн, потом ОДНО «Старое»', () => {
+  it('«Встряхнём память» — в самом верху, сразу под ним таймлайн, потом ОДНО «Старое»', () => {
     const race = at('<RaceBlock />'), tl = at('<TimelineOpenButton />'), old = at('<details className="aspOld"'), end = at('</details>')
     expect(race).toBeLessThan(tl); expect(tl).toBeLessThan(old)
-    expect(src.slice(0, race)).not.toMatch(/<[A-Z]\w*Block\b/) // над «Встряхни память» других блоков нет
+    expect(src.slice(0, race)).not.toMatch(/<[A-Z]\w*Block\b/) // над «Встряхнём память» других блоков нет
     expect(src.match(/<details/g)).toHaveLength(1)
     expect(end).toBeGreaterThan(old)
   })
-  it('в «Старое» первым стоит место старой части «Встряхни память», за ним режим запуска звука, дальше прежние блоки', () => {
+  it('в «Старое» первым стоит место старой части «Встряхнём память», за ним режим запуска звука, дальше прежние блоки', () => {
     const old = at('<details className="aspOld"'), end = at('</details>'), home = at('data-testid="race-old-home"'), slot = at('ref={setOldSlot}'), start = at('<StartModeBlock />')
     expect(old).toBeLessThan(home); expect(home).toBeLessThan(slot); expect(slot).toBeLessThan(start); expect(start).toBeLessThan(at('<GameVolumeBlock />')); expect(start).toBeLessThan(end)
-    expect(src).toContain('Встряхни память — старое (old), не в прод'); expect(src).toContain('<RaceOldSlot.Provider value={oldSlot}>')
+    expect(src).toContain('Встряхнём память — старое (old), не в прод'); expect(src).toContain('<RaceOldSlot.Provider value={oldSlot}>')
   })
   it('RaceBlock во вкладке (есть место в общем «Старое») своего раздела «Старое (old)» не рисует; сам по себе — рисует, как раньше', () => {
     vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(['race-old']), setItem() {} })

@@ -72,7 +72,7 @@ export function actArmedLanes({ stages, idx, ignited = false, leaving = false, n
   return join(next.filter(k => ignited || stage.demoRun || prev.includes(k)))
 }
 
-/** «Встряхни память» (v3.3.142; до неё — «медленный ход» 's', 30 %): четвёртый знак команды — игра идёт, дорожки между ступенями не тормозят, а держат ход (laneConveyorDrive → модель hold) */
+/** «Встряхнём память» (v3.3.142; до неё — «медленный ход» 's', 30 %): четвёртый знак команды — игра идёт, дорожки между ступенями не тормозят, а держат ход (laneConveyorDrive → модель hold) */
 export const HOLD_CHAR = 'h'
 
 /**

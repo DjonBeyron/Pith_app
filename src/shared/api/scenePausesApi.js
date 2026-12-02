@@ -2,7 +2,7 @@ import { supabase } from './supabase.js'
 import { dbg } from '../lib/debug.js'
 import { PAUSES_SETTING_KEY, PAUSES_V, validatePauses, setPauseOverrides } from '../lib/scenePauses.js'
 
-// Паузы сценария игры «Встряхни память» на сервере (CONCEPT_TIMELINE.md, «Шаг 2»): строка app_settings, ключ race_scene_pauses —
+// Паузы сценария игры «Встряхнём память» на сервере (CONCEPT_TIMELINE.md, «Шаг 2»): строка app_settings, ключ race_scene_pauses —
 // { v: 1, pauses: { ключ реестра: мс }, savedAt, by }. Реестр и пределы — shared/lib/scenePauses.js. Образец — catLinesApi.js.
 // Читают ВСЕ игроки (ключ должен быть в белом списке app_settings_public_keys — миграция 20261123090000_scene_pauses_public_key.sql; без неё строку видит только админ,
 // остальные получают «нет строки» и играют на значениях по умолчанию). Пишет только админ (RLS app_settings_write_admin).

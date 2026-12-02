@@ -3,7 +3,7 @@ import { listVoices } from '../../../shared/lib/ttsApi.js'
 import { getAppSetting, saveAppSetting } from '../../../shared/api/appSettingsApi.js'
 import { MIA_VOICE_KEY, setMiaVoice, isFreeVoice } from '../../pitrace/mia/miaVoice.js'
 
-// «Выбрать голос Мии» (Админ → «Голос» → «Встряхни память» → «Озвучка Пита» → «Эпизод «Мия»»): список голосов ВТОРОГО аккаунта ElevenLabs прямо из аккаунта (ключ с правом Voices: Read),
+// «Выбрать голос Мии» (Админ → «Голос» → «Встряхнём память» → «Озвучка Пита» → «Эпизод «Мия»»): список голосов ВТОРОГО аккаунта ElevenLabs прямо из аккаунта (ключ с правом Voices: Read),
 // с примером звучания ▶ и пометкой, какие голоса бесплатные: на Free через API работают только стандартные (premade); библиотечные дают 402 paid_plan_required. «Взять» сохраняет
 // голос в app_settings.race_mia_voice — им озвучиваются реплики Мии (главнее секрета ELEVENLABS_VOICE_ID_MIA). Зависимости подменяются в тестах (deps).
 const play = url => { try { new Audio(url).play() } catch { /* нет звука — не страшно */ } }

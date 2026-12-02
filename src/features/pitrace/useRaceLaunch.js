@@ -14,7 +14,7 @@ import { readMicGrantedAt } from '../../shared/lib/micGrantFlag.js'
 import useRaceStartStage, { cfgWithStart } from './useRaceStartStage.js'
 import { warmGameArt } from './raceWarmArt.js'
 
-// Проводка запуска «Встряхни память» в RotatePhoneModule (порядок — raceLaunch.js, CONCEPT_RACE.md «Попап внутри игры»): open — тап «Начать» (сцена с попапом + прогрев без звука, raceWarm.js), pick — «Говорю» / «Тапаю»
+// Проводка запуска «Встряхнём память» в RotatePhoneModule (порядок — raceLaunch.js, CONCEPT_RACE.md «Попап внутри игры»): open — тап «Начать» (сцена с попапом + прогрев без звука, raceWarm.js), pick — «Говорю» / «Тапаю»
 // (жест: startGameAudio синхронно; «Говорю» ждёт микрофон в попапе — wait 'mic' / 'sound', до тапа — note «iPhone спросит…», отказ — плашка hint (raceMicHelp.js) в попапе; «Тапаю» — без микрофона, игра сразу), cancel — крестик попапа (поднятое в жесте отпускается),
 // reset — игра кончилась. hold — часы игры стоят, пока звук реплик не готов. Режим тапа на игру (useRaceAsk) возвращается, когда фаза уходит из 'ask' / 'game'. askAuto ('voice' | 'tap') — стенд отвечает на попап сам.
 // release — отпустить звук и микрофон, поднятые в жесте (без выхода из полного экрана), leave — выйти из полного экрана, onPlayed — игра действительно началась.

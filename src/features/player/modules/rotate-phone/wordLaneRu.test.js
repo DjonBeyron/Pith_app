@@ -7,7 +7,7 @@ import { voskRuntime } from '../../../../shared/lib/vosk/voskRuntime.js'
 import { modelUrlOf, readRuModelUrl, writeRuModelUrl, resetRuModelUrl, defaultRuModelUrl, VOSK_RU_MODEL_URL, VOSK_RU_URL_KEY } from '../../../../shared/lib/vosk/voskConfigRu.js'
 import { VOSK_MODEL_URL } from '../../../../shared/lib/vosk/voskConfig.js'
 
-// Русская модель Vosk для прохода «назови перевод» игры «Встряхни память»: разбор кириллицы, словарь (грамматика), выбор модели слушателем, ожидание модели при переключении, адрес модели.
+// Русская модель Vosk для прохода «назови перевод» игры «Встряхнём память»: разбор кириллицы, словарь (грамматика), выбор модели слушателем, ожидание модели при переключении, адрес модели.
 const memStore = (init = {}) => { const m = { ...init }; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v) }, removeItem: k => { delete m[k] } } }
 
 describe('кириллица: разбор слов', () => {

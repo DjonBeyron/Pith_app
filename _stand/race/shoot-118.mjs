@@ -1,4 +1,4 @@
-// Снимки v3.3.118 «Встряхни память» (Playwright, 375×812): плашка «Вспомни на слух», переключение слуха, проход B (на пилюле русский перевод), экран итога.
+// Снимки v3.3.118 «Встряхнём память» (Playwright, 375×812): плашка «Вспомни на слух», переключение слуха, проход B (на пилюле русский перевод), экран итога.
 // Запуск: npx vite --port 5477 --strictPort; BASE=http://localhost:5477/_stand/race/index.html PW_CHROMIUM_PATH=/opt/pw-browsers/chromium OUT=/tmp/raceshots-118 node _stand/race/shoot-118.mjs
 import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'

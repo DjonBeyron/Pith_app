@@ -3,7 +3,7 @@ import { createLane, stepLane, laneLook, IGNITE_MS, ACCEL_MS, DECEL_MS, RUN_SPEE
 import { raceHoldLanes, HOLD_CHAR } from './wordLaneConveyorStart.js'
 import { createConveyorDrive } from './laneConveyorDrive.js'
 
-// «Встряхни память» (v3.3.142): между ступенями конвейер не тормозит (раньше — провал до 30 %), а держит ход и плавно переходит к скорости следующей ступени; полная остановка — пауза, итог, выход;
+// «Встряхнём память» (v3.3.142): между ступенями конвейер не тормозит (раньше — провал до 30 %), а держит ход и плавно переходит к скорости следующей ступени; полная остановка — пауза, итог, выход;
 // после паузы горячие дорожки разгоняются без «зажигания»
 const STEP = 1000 / 60
 const RUN = { armed: true, keep: true, hold: true }

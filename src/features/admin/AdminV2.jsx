@@ -50,7 +50,7 @@ function storedSub() {
 
 export default function AdminV2({ onOpenCanvas, onOpenProduction, onOpenCards, openModule = null, onModuleOpened, learnView = null }) {
   const [sub, setSubState] = useState(storedSub) // modules | files | push | race | streak | teacher | errors | analytics | decks | review | catch | achievements | speech | start | signals | launch | scenes
-  const voiceNeed = useVoiceNeed(sub) // красный счётчик на «Голос»: сколько реплик «Встряхни память» нужно переозвучить (текст в коде изменился)
+  const voiceNeed = useVoiceNeed(sub) // красный счётчик на «Голос»: сколько реплик «Встряхнём память» нужно переозвучить (текст в коде изменился)
   const setSub = id => {
     setSubState(id)
     try { localStorage.setItem(SUB_KEY, id) } catch { /* приватный режим — запомнится до перезагрузки */ }

@@ -1,4 +1,4 @@
-// Сборка стенда «Встряхни память» для замеров производительности (dev-режим React искажает цифры): прод-сборка _stand/race/index.html в каталог OUT.
+// Сборка стенда «Встряхнём память» для замеров производительности (dev-режим React искажает цифры): прод-сборка _stand/race/index.html в каталог OUT.
 //   OUT=/tmp/perf-dist npx vite build -c _stand/race/vite.perf.config.mjs && OUT=/tmp/perf-dist npx vite preview -c _stand/race/vite.perf.config.mjs --port 5476 --host 127.0.0.1
 // Прогон — _stand/race/perf-run.mjs, сводка — _stand/race/perf-report.mjs. В обычную сборку приложения стенд не входит.
 import { defineConfig } from 'vite'

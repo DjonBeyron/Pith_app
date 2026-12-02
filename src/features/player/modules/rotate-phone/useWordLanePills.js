@@ -106,7 +106,7 @@ export function useWordLanePills(rootRef, { scene, levels, fx, live, sceneApi, t
       return () => { frameCancel(raf); pool.giveAll() }
     }
 
-    // ---------- «Встряхни память», этап «Фразы»: широкие пилюли на одной ленте (своя сцена, pitrace/racePhraseScene.js) ----------
+    // ---------- «Встряхнём память», этап «Фразы»: широкие пилюли на одной ленте (своя сцена, pitrace/racePhraseScene.js) ----------
     if (kind === 'student' && scene.step?.phrases) {
       setDots(0)
       const run = runPhraseScene({ pool, root, scene, fxRef, raf: frameTick, caf: frameCancel })

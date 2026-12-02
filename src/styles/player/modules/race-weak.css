@@ -1,4 +1,4 @@
-/* Итог «Встряхни память»: список слов от самых слабых к самым сильным (features/pitrace/RaceSummary.jsx, счёт и пометка — raceWeak.js). Строка в стиле «Моей памяти»: слово и перевод слева, пометка
+/* Итог «Встряхнём память»: список слов от самых слабых к самым сильным (features/pitrace/RaceSummary.jsx, счёт и пометка — raceWeak.js). Строка в стиле «Моей памяти»: слово и перевод слева, пометка
    («ошибка» / «молчал» / «поздно» / «верно») справа, цвет по слабости: красный, жёлтый, зелёный (как уровни --lvl). Список прокручивается внутри экрана итога (race-final.css). Только фон и обводка, без filter и анимаций. */
 .raceWeak { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin: 0 0 10px; text-align: left; }
 .raceWeakTitle { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }

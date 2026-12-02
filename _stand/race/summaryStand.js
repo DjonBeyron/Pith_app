@@ -1,4 +1,4 @@
-// Стенд итога «Встряхни память» (?only=summary в _stand/race/index.html): экран итога (RaceSummary.jsx) сразу, без прохождения этапов — фикстура результата со словами, метриками и слабыми фразами
+// Стенд итога «Встряхнём память» (?only=summary в _stand/race/index.html): экран итога (RaceSummary.jsx) сразу, без прохождения этапов — фикстура результата со словами, метриками и слабыми фразами
 // внутри той же обёртки, что у игры (.wl[data-race] → .wlStage[data-tex] с узором сцены, race-stage-bg.css): видно, просвечивает ли узор сквозь подложки карточек. Только для снимков, в сборку не входит.
 import React from 'react'
 import RaceSummary from '/src/features/pitrace/RaceSummary.jsx'

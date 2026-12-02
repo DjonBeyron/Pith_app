@@ -36,7 +36,7 @@ import useRaceLaunch from '../../../pitrace/useRaceLaunch.js'
 // Пауза после конца игры перед переходом дальше: подпись «закончена» должна успеть прочитаться
 const DONE_AFTER_MS = 700
 const FINISHED_TEXT = 'Голосовая тренировка закончена'
-const RACE_START = 'Встряхни память' // кнопка запуска игры вместо «Начать»
+const RACE_START = 'Встряхнём память' // кнопка запуска игры вместо «Начать»
 const RACE_CAPTION = 'Игра с Питом: лови, говори и вспоминай слова урока'
 const MIC_PROBLEM = {
   denied: 'Нет доступа к микрофону. Разреши микрофон для сайта в настройках браузера и нажми «Начать» ещё раз.',
@@ -63,7 +63,7 @@ export default function RotatePhoneModule({ node, file, onDone, forceDebug = fal
 }
 
 function RotateCard({ cfg, done = false, busy = false, locked = false, onStart = null, label = null, children = null }) {
-  const race = cfg.plan?.game === 'race' // «Встряхни память»: своя подпись и кнопка (заголовок — cfg.title, rehearsalCfg.js); «Готовлю звук…» (label) — как у всех
+  const race = cfg.plan?.game === 'race' // «Встряхнём память»: своя подпись и кнопка (заголовок — cfg.title, rehearsalCfg.js); «Готовлю звук…» (label) — как у всех
   return (
     <div className="playerMsgRow">
       <PlayerBubble className="playerMsgBubble playerMsgBubble--lessonRef">
@@ -102,7 +102,7 @@ function RotateLive({ node, file, onDone, forceDebug, bare, startRef, onStatus, 
   const ready = vosk.status === 'ready'
   const [phase, setPhase] = useState('wait') // wait → (race: ask — сцена с попапом) → (tap: жест истёк, ждём касания) → game → finished (в тест-запуске после игры снова wait)
   const race = cfg.plan?.game === 'race'
-  const voskRu = useVoskReady({ lang: 'ru', hold: false, on: race }) // «Встряхни память», проход B: русская модель скачана? (в память не грузим — это делает переключатель слуха игры); нет её — проход B на тапе
+  const voskRu = useVoskReady({ lang: 'ru', hold: false, on: race }) // «Встряхнём память», проход B: русская модель скачана? (в память не грузим — это делает переключатель слуха игры); нет её — проход B на тапе
   useEffect(() => { setRuReady(race && voskRu.status === 'ready') }, [race, voskRu.status])
   useRuModelBackground(race && voskRu.status !== 'ready' && (phase === 'wait' || phase === 'ask')) // русскую модель тихо докачиваем в кэш, пока карточка открыта (раньше — только вручную из Админки): на слабом Android проход B шёл тапом
   useEffect(() => { if (race) loadScenePauses() }, [race]) // паузы-настройки сценария (app_settings.race_scene_pauses): один запрос на сеанс, старт игры его не ждёт — не пришло, игра идёт на значениях по умолчанию

@@ -111,7 +111,7 @@ describe('отчёт таймлайна в отправке логов', () => {
 
 describe('вход из админки и стили', () => {
   const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
-  it('блок таймлайна стоит в Админ → «Голос» сразу под «Встряхни память», не в «Старом» (v3.3.344: режим запуска уехал в «Старое»)', () => {
+  it('блок таймлайна стоит в Админ → «Голос» сразу под «Встряхнём память», не в «Старом» (v3.3.344: режим запуска уехал в «Старое»)', () => {
     const tab = read('../admin/speech/AdminSpeechTab.jsx')
     expect(tab.indexOf('<RaceBlock />')).toBeLessThan(tab.indexOf('<TimelineOpenButton />')); expect(tab.indexOf('<TimelineOpenButton />')).toBeLessThan(tab.indexOf('<details className="aspOld"'))
     expect(read('./TimelineOpenButton.jsx')).toContain('>🎬 Таймлайн игры</button>')

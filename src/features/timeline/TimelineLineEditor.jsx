@@ -51,7 +51,7 @@ export default function TimelineLineEditor({ line, edit = null }) {
       )}
       {dirty && ask && (
         <div className="tlLeAsk" data-testid="tl-le-ask">
-          <p><b>Текст изменится везде и сразу у всех игроков.</b> Эта реплика звучит: {st.when || 'в игре «Встряхни память»'}. Прежняя озвучка играть перестанет (будет подпись), пока не озвучишь заново.</p>
+          <p><b>Текст изменится везде и сразу у всех игроков.</b> Эта реплика звучит: {st.when || 'в игре «Встряхнём память»'}. Прежняя озвучка играть перестанет (будет подпись), пока не озвучишь заново.</p>
           <div className="tlLeRow">
             <button type="button" className="tlBtn tlLeGo" disabled={off} onClick={save} data-testid="tl-le-confirm">Да, сохранить</button>
             <button type="button" className="tlBtn" disabled={off} onClick={() => setAsk(false)}>Отмена</button>

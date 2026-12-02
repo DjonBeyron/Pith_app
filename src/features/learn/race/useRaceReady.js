@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { loadPlanDeps } from '../../pitrace/plan/racePlanSources.js'
 import { planReadiness } from '../../pitrace/plan/racePlanReady.js'
 
-// Готовность игры «Встряхни память» для кнопки в «Моей памяти»: данные плана (racePlanSources.loadPlanDeps, кэш 5 минут) и решение planReadiness. on — вкладка видна (иначе не грузим);
+// Готовность игры «Встряхнём память» для кнопки в «Моей памяти»: данные плана (racePlanSources.loadPlanDeps, кэш 5 минут) и решение planReadiness. on — вкладка видна (иначе не грузим);
 // reload() — перечитать мимо кэша (после игры слова сдвинулись). → { deps, ready } — null, пока не загрузилось.
 export function useRaceReady(on) {
   const [deps, setDeps] = useState(null)

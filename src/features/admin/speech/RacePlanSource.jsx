@@ -3,7 +3,7 @@ import { pLog } from '../../../shared/lib/debug.js'
 import { loadPlanDeps } from '../../pitrace/plan/racePlanSources.js'
 import { summarizePlan, summaryText, planLogLine } from '../../pitrace/plan/racePlanSummary.js'
 
-// Админ → «Голос» → «Встряхни память (стенд)» → «Настройки»: переключатель «План: фикстура / из памяти» (этап 2 «Фразы», CONCEPT_RACE.md → «Данные: план из памяти»). Выбор помнится в localStorage.
+// Админ → «Голос» → «Встряхнём память (стенд)» → «Настройки»: переключатель «План: фикстура / из памяти» (этап 2 «Фразы», CONCEPT_RACE.md → «Данные: план из памяти»). Выбор помнится в localStorage.
 // «Из памяти» — грузит данные (racePlanSources.loadPlanDeps) и отдаёт их наверх (onDeps): RaceBlock пропускает план через buildMemoryPlan перед запуском; «фикстура» — onDeps(null).
 // Под переключателем — короткая сводка (слова памяти, свои и дежурные фразы, у каких нет смысла / озвучки); та же сводка одной строкой «[plan] …» уходит в журнал (pLog) при каждой смене плана.
 export const PLAN_SOURCE_KEY = 'pithy_race_plan_source_v1'

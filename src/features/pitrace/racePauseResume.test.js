@@ -12,7 +12,7 @@ import { createPhraseListener, stubSay } from './racePhraseListenStub.js'
 import { phrasesOf } from './racePhraseData.js'
 import { PHRASE_FIXTURE } from './racePhraseFixture.js'
 
-// «Продолжить» после паузы в «Встряхни память»: ступень идёт с хода, на котором была пауза (он заново), сыгранные ходы не повторяются,
+// «Продолжить» после паузы в «Встряхнём память»: ступень идёт с хода, на котором была пауза (он заново), сыгранные ходы не повторяются,
 // их итоги остаются в состоянии гонки один раз (raceState.resumeQueue), сцена фраз начинает с хода from (racePhraseScene), Пит встаёт под дорожку текущей пилюли (raceDodge).
 const plan = normalizePlan({ ...fixturePlan('three'), game: 'race' })
 const { stages } = buildRaceStages({ plan })

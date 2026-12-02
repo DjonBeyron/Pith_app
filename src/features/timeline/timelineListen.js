@@ -4,7 +4,7 @@ import { RACE_LINE_SET } from '../admin/speech/voiceAudit.js'
 import { CAT_LINES } from '../player/modules/rotate-phone/wordLaneCatLines.js'
 import { CODE_TEXT_OF } from '../rehearsal/rehearsalLines.js'
 
-// Блоки режима «Прослушать» (TimelineListen.jsx): реплики прохождения по стадиям в порядке игры. Только «Встряхни память» (владелец: «именно только из Встряхни память»): реплики Пита и Мии — из её каталога
+// Блоки режима «Прослушать» (TimelineListen.jsx): реплики прохождения по стадиям в порядке игры. Только «Встряхнём память» (владелец: «именно только из Встряхнём память»): реплики Пита и Мии — из её каталога
 // (гонка + эпизод Мии, voiceAudit.RACE_LINE_SET), диктор — как есть; чужие реплики трассы не берутся. ofLine — useClipAudio.of: { url, duration } либо { url: null, why }.
 // → [{ key, title, t, items: [{ key, line, url, duration, why }], playable, sec }] — блоки без единой реплики пропускаются.
 // v3.3.360 (владелец: «в режиме «Прослушать» старый текст — обнови»): прохождение записано на прежней сборке, поэтому текст реплики Пита и Мии берётся из ТЕКУЩЕГО каталога кода (по id), а реплики,

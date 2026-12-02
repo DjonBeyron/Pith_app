@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-// «Встряхни память»: микрофон ДО входа в игру и «Тапаю» без микрофона (CONCEPT_RACE.md, «Попап внутри игры»). startGameAudio с mic: false (по умолчанию — режим тапа у гонки) не ставит тип сессии записи и не зовёт
+// «Встряхнём память»: микрофон ДО входа в игру и «Тапаю» без микрофона (CONCEPT_RACE.md, «Попап внутри игры»). startGameAudio с mic: false (по умолчанию — режим тапа у гонки) не ставит тип сессии записи и не зовёт
 // getUserMedia (ответ mic: 'off'); onMic сообщает ответ системы (попап «Разрешите микрофон…» → «Готовлю звук…»); «Гонка» с запущенным контекстом не требует «Тапни, чтобы начать», даже если жест истёк (диалог доступа).
 const calls = vi.hoisted(() => { const m = new Map(); globalThis.localStorage ??= { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; return [] })
 const rec = name => vi.fn((...a) => { calls.push(name); return a })

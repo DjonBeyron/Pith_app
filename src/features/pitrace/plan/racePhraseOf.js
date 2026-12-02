@@ -1,4 +1,4 @@
-// Одна фраза плана «Встряхни память» (этап 2 «Фразы», контракт plan.phrases — CONCEPT_RACE.md, «Данные: план из памяти»): модуль curricula → { id, text, key, words, ru, scene, own, level, audio }. Чистые функции без сети.
+// Одна фраза плана «Встряхнём память» (этап 2 «Фразы», контракт plan.phrases — CONCEPT_RACE.md, «Данные: план из памяти»): модуль curricula → { id, text, key, words, ru, scene, own, level, audio }. Чистые функции без сети.
 //   words — слова модуля: lesson_ids.slice(1, -1) → wordKey(lesson.title) (как learnView.js); уроков нет (без сети) — слова из word_translations, нет и их — слова названия;
 //   translation — из curricula.word_translations, level — levelOfWord(строка word_memory) (нет строки — 0);
 //   ru — смысл по-русски: app_settings.race_phrase_ru[key] → черновик racePhraseRuDefaults.js → curricula.title_translation → '';

@@ -18,7 +18,7 @@ import RaceBlockLazy from './RaceBlock.jsx'
 
 vi.mock('../../../shared/lib/vosk/useVoskReady.js', () => ({ useVoskReady: () => ({ status: 'preparing', download() {}, retry() {} }) }))
 
-// «Озвучка Пита» (Админ → «Голос» → «Встряхни память»): статусы реплик, правка текста главнее каталога, переозвучка, рендер таблицы и новый вид блока.
+// «Озвучка Пита» (Админ → «Голос» → «Встряхнём память»): статусы реплик, правка текста главнее каталога, переозвучка, рендер таблицы и новый вид блока.
 const [A, B, C] = RACE_LINES
 const raw = { lines: {
   [A.id]: { text: A.text, url: 'u/a.mp3', duration: 2.34 },                                // озвучено
@@ -102,11 +102,11 @@ describe('таблица и блок', () => {
     const h = html({ open: false })
     expect(h).toContain('Озвучка Пита'); expect(h).toContain('aria-expanded="false"'); expect(h).toContain(`озвучено 1 из ${ALL}`); expect(h).not.toContain('rv-row-')
   })
-  it('блок: сверху одна «Встряхни память» (режим по умолчанию), ниже «Озвучка Пита», всё прежнее — в свёрнутом «Старое (old), не в прод»', () => {
+  it('блок: сверху одна «Встряхнём память» (режим по умолчанию), ниже «Озвучка Пита», всё прежнее — в свёрнутом «Старое (old), не в прод»', () => {
     vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} })
     let h; try { h = renderToStaticMarkup(createElement(RaceBlockLazy)) } finally { vi.unstubAllGlobals() }
     const at = id => h.indexOf(`data-testid="${id}"`)
-    expect(at('race-run-main')).toBeGreaterThan(0); expect(h).toContain('>Встряхни память<'); expect(at('race-run-main')).toBeLessThan(at('race-voice')); expect(at('race-voice')).toBeLessThan(at('race-old'))
+    expect(at('race-run-main')).toBeGreaterThan(0); expect(h).toContain('>Встряхнём память<'); expect(at('race-run-main')).toBeLessThan(at('race-voice')); expect(at('race-voice')).toBeLessThan(at('race-old'))
     expect(h).toContain('Старое (old), не в прод'); for (const id of ['race-run-stages', 'race-run-full', 'race-export', 'race-settings']) expect(h).not.toContain(`data-testid="${id}"`)
     expect(mainRaceTitle()).toBe(RACE_TITLES[STAGES_ROUND]) // нет defaultRaceMode() в raceOnly.js — режим этапов (какой он — решает движок)
     expect(mainRaceMode({ defaultRaceMode: () => 'x', RACE_TITLES: { x: 'X' } })).toBe('x'); expect(mainRaceMode({ RACE_TITLES: { a: 'A' } })).toBe('a')

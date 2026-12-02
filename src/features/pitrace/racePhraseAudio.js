@@ -1,4 +1,4 @@
-// Целая озвучка фраз этапа 2 «Фразы» («Встряхни память», CONCEPT_PHRASES.md → «Озвучка фраз целиком»). Хранилище — библиотека слов word_audio (lang en), ключ phrase:<normText фразы>: её читает любой игрок (RLS select для всех),
+// Целая озвучка фраз этапа 2 «Фразы» («Встряхнём память», CONCEPT_PHRASES.md → «Озвучка фраз целиком»). Хранилище — библиотека слов word_audio (lang en), ключ phrase:<normText фразы>: её читает любой игрок (RLS select для всех),
 // а app_settings.game2_phrases — только админ. Озвучивает админ (таблица «Озвучка Пита» → «Фразы целиком»: generateWordAudio — ElevenLabs тем же голосом диктора, что и слова → R2 → word_audio).
 // План из памяти кладёт запись в phrase.audio (racePhrasePool.planContext: phraseAudioMap — word_audio и game2_phrases); у плана без неё (симуляция, план собран до озвучки) запись ищется на ходу в уже загруженной библиотеке (cachedWordAudio).
 // Прогрев: файл фразы качается и декодируется вместе с остальной озвучкой игры (cfg.phraseAudio → wordsPlan.late, ключ слота тот же phrase:<key>), Пит играет его буфером (playWordSlot), нет буфера — элементом <audio> (playTrack). Чистые функции, зависимости подставляются.
