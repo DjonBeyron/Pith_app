@@ -5,7 +5,7 @@ import { useRaceReady } from './useRaceReady.js'
 import { launchState } from './raceLaunchState.js'
 
 // Вход в игру «Встряхни память» из «Моей памяти» (PLAN_RACE_INTEGRATION_FABLE.md, этап 3): вторичная кнопка под главным действием, рядом со «Скажи вслух».
-//  • слов хватает и есть слова «пора повторить» — «Сыграть» со счётчиком; все слова на сегодня повторены — «Ещё игра»;
+//  • слов хватает — кнопка «Встряхнём память» (название игры, решение владельца 2026-12-02); есть слова «пора повторить» — рядом их число, всё повторено — без числа («ещё игра»);
 //  • годных слов меньше шести — вместо кнопки подсказка «нужно ещё N слов»; память пуста или данные не загрузились — ничего;
 //  • админ видит кнопку всегда (режим теста в слое запуска обходит порог слов и не пишет память).
 // Сам слой (движок игры, Vosk, звук) грузится отдельным куском только по тапу. В отпуске шапка кнопку не рисует вовсе.
@@ -21,11 +21,11 @@ export default function RaceLaunch({ isAdmin = false, onChanged = null }) {
   return (
     <>
       {st.kind === 'need'
-        ? <p className="rcNeed" data-testid="race-need">До игры «Встряхни память» нужно ещё {words(st.need)}</p>
+        ? <p className="rcNeed" data-testid="race-need">До игры «Встряхнём память» нужно ещё {words(st.need)}</p>
         : (
           <button type="button" className="sayLaunch sayLaunch--tab" onClick={() => setOpen(true)} data-testid="race-launch">
             <Gamepad2 size={16} aria-hidden="true" />
-            <span>{st.kind === 'play' ? 'Сыграть' : 'Ещё игра'}</span>
+            <span>Встряхнём память</span>
             {st.kind === 'play' && <span className="rcLaunchCount">{words(st.count)}</span>}
           </button>
         )}

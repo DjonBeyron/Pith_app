@@ -29,7 +29,7 @@ export default function RaceOverlay({ deps, isAdmin = false, onClose }) {
   return createPortal(
     <div className="rcSheet" data-testid="race-sheet">
       <div className="sayCenter">
-        <p className="sayTitle">Встряхни память</p>
+        <p className="sayTitle">Встряхнём память</p>
         {built.plan
           ? <p className="saySub">В игре {words(count)}{built.due > 0 ? `, из них пора повторить: ${Math.min(built.due, count)}` : ''}. Около пяти минут</p>
           : <p className="saySub" data-testid="race-sheet-why">{WHY[built.reason] ?? 'Игра пока не собирается'}</p>}

@@ -12,7 +12,7 @@ import '../../styles/learn-race.css'
 // «Отпуск» (+ вернуться) | память пуста | «Сегодня повторяем N слов» +
 // «Повторить» | «Закрепить фразу» | «Памяти пора отдыхать» (всё на сегодня повторено: спящий мозг с «Z»).
 // От низа шапки идёт ствол линий к ступеням (MemoryLadderWires.jsx). Под главным действием — вторичная «Скажи вслух» (SayAloudLaunch, видна при ≥ 3 слов с переводом);
-// когда памяти пора отдыхать, она единственное действие. Рядом — вход в игру «Встряхни память» (race/RaceLaunch: «Сыграть» / «Ещё игра» / «нужно ещё N слов»); в отпуске и при пустой памяти его нет
+// когда памяти пора отдыхать, она единственное действие. Рядом — вход в игру «Встряхнём память» (race/RaceLaunch: кнопка с названием игры и числом слов «пора» / «нужно ещё N слов»); в отпуске и при пустой памяти его нет
 const fmtDate = d => new Date(`${d}T12:00:00`).toLocaleDateString('ru', { day: 'numeric', month: 'long' })
 const words = n => `${n} ${plural(n, 'слово', 'слова', 'слов')}`
 
@@ -71,7 +71,6 @@ export default function LearnMainAction({ view, onStart, onChanged, isAdmin = fa
       <Hero title={`Сегодня повторяем ${words(picked.length)}`} sub="чтобы они ушли в долгую память">
         <Cta onClick={onStart}><Brain className="lrCtaIcon" size={16} aria-hidden="true" />Повторить<span className="lrCtaCount">{words(picked.length)}</span></Cta>
         <SayAloudLaunch view={view} />
-      <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
         <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
       </Hero>
     )
@@ -81,7 +80,6 @@ export default function LearnMainAction({ view, onStart, onChanged, isAdmin = fa
       <Hero mod=" lrMainPhrase" title="Сегодня закрепляем фразу" sub={`Ты уверенно вспоминаешь все слова «${phrase.title}» — собери её целиком`}>
         <Cta onClick={onStart}>Закрепить фразу</Cta>
         <SayAloudLaunch view={view} />
-      <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
         <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
       </Hero>
     )
