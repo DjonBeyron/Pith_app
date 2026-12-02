@@ -37,9 +37,9 @@ describe('что уходит в ElevenLabs при озвучке реплики
   it('voicePitLines: текст для диктора + голос + соседи; в настройки — чистый said, saidTts и тайминги слов со знаками', async () => {
     const f = fake(); let saved = null
     const r = await voicePitLines({ ids: ['boss_mia_bye', 'race_good_ok'], ...f, load: async () => ({ lines: {} }), save: async v => { saved = v }, context: true })
-    expect(r).toEqual({ done: 2, failed: {} })
+    expect(r).toEqual({ done: 2, failed: {}, weak: {} })
     expect(f.calls[0]).toEqual(['Коробка мне ещё пригодится. Пока!', expect.objectContaining({ account: 'mia' }), { previousText: TTS_OF.boss_mia_free, nextText: TTS_OF.boss_pit_well }])
-    expect(f.calls[1]).toEqual(['Отлично!']) // соседей нет, голос по умолчанию — как раньше, один аргумент
+    expect(f.calls[1]).toEqual(['Отлично!', expect.objectContaining({ voiceSettings: expect.objectContaining({ style: 0, use_speaker_boost: true }), seed: expect.any(Number) })]) // соседей нет: третьего аргумента нет; голос по умолчанию с пресетом Пита и зерном
     expect(saved.lines.boss_mia_bye).toMatchObject({ text: 'Коробка мне ещё пригодится, пока', said: 'Коробка мне ещё пригодится, пока', saidTts: 'Коробка мне ещё пригодится. Пока!', url: 'https://r2/new.mp3', duration: 2 })
     expect(saved.lines.boss_mia_bye.words.map(w => w.w)).toEqual(['Коробка', 'мне', 'ещё', 'пригодится.', 'Пока!'])
   })
@@ -49,7 +49,7 @@ describe('что уходит в ElevenLabs при озвучке реплики
     expect(f.calls[0]).toEqual(['Коробка мне ещё пригодится… Пока.', expect.objectContaining({ account: 'mia' })])
     const g = fake(); let saved = null
     await voiceMissingPitLines({ list: RACE_LINES.filter(l => l.id === 'race_demo_2'), ...g, load: async () => ({ lines: {} }), save: async v => { saved = v }, context: true })
-    expect(g.calls[0]).toEqual(['Затем второе.', null, { previousText: 'Смотри: начинаем с первого слова.', nextText: 'Потом третье.' }])
+    expect(g.calls[0]).toEqual(['Затем второе.', expect.objectContaining({ voiceSettings: expect.objectContaining({ style: 0, use_speaker_boost: true }), seed: expect.any(Number) }), { previousText: 'Смотри: начинаем с первого слова.', nextText: 'Потом третье.' }])
     expect(saved.lines.race_demo_2).toMatchObject({ said: 'затем второе', saidTts: 'Затем второе.' })
   })
 })

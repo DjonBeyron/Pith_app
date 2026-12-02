@@ -17,7 +17,7 @@ export default function RaceVoiceTable({ plan, locked = false, open, onToggle, m
   const missing = missingRows(all)
   const off = locked || t.busy || !t.loaded
   const voiceAll = () => { if (confirm(`Переозвучить все ${count.total} (тратит символы ElevenLabs)?`)) t.voice(all.filter(voiceable)) }
-  const row = r => <RaceVoiceRow key={`${r.id}|${r.text}`} row={r} locked={off} error={t.errors[r.id]} onSave={t.save} onVoice={x => t.voice([x])} />
+  const row = r => <RaceVoiceRow key={`${r.id}|${r.text}`} row={r} locked={off} error={t.errors[r.id] ?? (t.weak?.[r.id] ? `⚠ ${t.weak[r.id]}` : undefined)} onSave={t.save} onVoice={x => t.voice([x])} />
   const transCount = voiceCount(trans)
   return (
     <>
@@ -32,6 +32,7 @@ export default function RaceVoiceTable({ plan, locked = false, open, onToggle, m
       <VoiceTonePanel t={t} off={off} confirm={confirm} />
       {t.busy && <p className="rhpHint" role="status" data-testid="rv-step">{t.step ? `озвучиваю ${t.step}…` : 'работаю…'}</p>}
       {t.errors._all && <p className="aspErr" role="alert">Не озвучилось: {t.errors._all}</p>}
+      {Object.keys(t.weak ?? {}).length > 0 && <p className="rhpHint" role="status" data-testid="rv-weak">Автопроверка дублей: {Object.keys(t.weak).length} — стоит послушать, пометки «⚠ проверка» в строках</p>}
       {Object.keys(t.errors).length > 0 && <p className="rhpHint">Ошибки — в строках. Нужны права админа и доступ к ElevenLabs.</p>}
       {whole.length > 0 && <><h4 className="rvGroup">Фразы целиком</h4><ul className="rvList" data-testid="rv-whole">{unvoicedFirst(whole).map(row)}</ul></>}
       <h4 className="rvGroup">Реплики игры</h4>

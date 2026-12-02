@@ -1,5 +1,6 @@
 import { generateSpeech } from '../../shared/lib/ttsApi.js'
 import { uploadToR2 } from '../../shared/lib/r2.js'
+import { bestTake, pitVoice } from '../../shared/lib/tts/voiceTakes.js'
 import { probeAudioDuration } from '../../shared/lib/audioUtils.js'
 import { getCatLines, saveCatLines } from '../../shared/api/catLinesApi.js'
 import { normalizeLines, linesToSave } from '../player/modules/rotate-phone/wordLaneCatLines.js'
@@ -35,7 +36,7 @@ export async function voiceMissingPitLines({ list = REHEARSAL_LINES, onStep = ()
   try {
     for (const { id, text } of todo) {
       onStep(id)
-      lines[id] = await voiceOne(lines[id], text, { speak, upload, probe }, id, contextOf(id, lines, context))
+      lines[id] = (await voiceOne(lines[id], text, { speak, upload, probe }, id, contextOf(id, lines, context))).line
       done++
     }
   } finally {
@@ -45,31 +46,34 @@ export async function voiceMissingPitLines({ list = REHEARSAL_LINES, onStep = ()
 }
 
 /** Одна реплика: ElevenLabs → R2 → длительность; said — какой (чистый) текст говорит файл, saidTts — что ушло диктору (со знаками); ctx — соседние реплики { previousText, nextText } или null */
-async function voiceOne(line, text, { speak, upload, probe }, id, ctx = null) { // голос Мии (mia_*) — второй аккаунт ElevenLabs (pitrace/mia/miaVoice.js); у остальных — голос по умолчанию
-  const voice = voiceOf(id), say = dictorText(id, line, text)
-  const { file, wordTimings } = await (ctx ? speak(say, voice, ctx) : voice ? speak(say, voice) : speak(say))
+async function voiceOne(line, text, { speak, upload, probe }, id, ctx = null) { // голос Мии (mia_*) — второй аккаунт ElevenLabs (pitrace/mia/miaVoice.js); у остальных — голос Пита с пресетом «спокойный учитель» (shared/lib/tts/voiceTakes.js)
+  const mia = voiceOf(id), say = dictorText(id, line, text)
+  const { file, wordTimings, qc } = await bestTake({ say, text, voice: mia ?? pitVoice(), ctx, who: mia ? 'mia' : 'pit', speak }) // несколько дублей с разными зёрнами → автопроверка → лучший
   const blob = URL.createObjectURL(file)
   const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
-  return { ...line, url, duration, words: wordTimings?.length ? wordTimings : null, said: text, saidTts: say }
+  return { line: { ...line, url, duration, words: wordTimings?.length ? wordTimings : null, said: text, saidTts: say }, qc }
 }
+
+/** Строка для админа о проверке дубля: пусто — всё хорошо */
+export const qcNote = qc => (qc?.checked && qc.problems.length ? `проверка: ${qc.problems.join('; ')} (лучший из ${qc.takes})` : '')
 
 /**
  * Переозвучить выбранные реплики (ids) их текущим текстом, даже если они уже озвучены (таблица «Озвучка Пита», admin/speech/useRaceVoiceTable.js). Реплики с {word} и неизвестные id пропускаются.
- * Ошибка одной реплики не останавливает остальные: → { done, failed: { id: текст ошибки } }; удавшиеся записываются в настройки одним сохранением.
+ * Ошибка одной реплики не останавливает остальные: → { done, failed: { id: текст ошибки }, weak: { id: что нашла автопроверка } }; удавшиеся записываются в настройки одним сохранением.
  */
 export async function voicePitLines({ ids = [], onStep = () => {}, speak = generateSpeech, upload = uploadToR2, probe = probeAudioDuration, load = () => getCatLines({ fresh: true }), save = saveCatLines, loadVoice = loadMiaVoice, context } = {}) { // context: true / false — контекст соседних реплик (по умолчанию — выключатель админки, ttsContext.contextOn); fresh: перед озвучкой читаем настройки с сервера (кэш сессии мог устареть)
   const lines = normalizeLines(await load())
   if (ids.some(isMiaLine)) await loadVoice() // голос Мии, выбранный в админке
-  const failed = {}
+  const failed = {}, weak = {} // weak — озвучено, но автопроверка нашла проблемы даже у лучшего дубля: послушать вручную
   let done = 0
   for (const id of ids) {
     const text = lines[id]?.text
     if (!text || text.includes('{')) continue
     onStep(id)
-    try { lines[id] = await voiceOne(lines[id], text, { speak, upload, probe }, id, contextOf(id, lines, context)); done++ } catch (e) { failed[id] = e?.message || String(e) }
+    try { const r = await voiceOne(lines[id], text, { speak, upload, probe }, id, contextOf(id, lines, context)); lines[id] = r.line; done++; if (qcNote(r.qc)) weak[id] = qcNote(r.qc) } catch (e) { failed[id] = e?.message || String(e) }
   }
   if (done) await save(linesToSave(lines))
-  return { done, failed }
+  return { done, failed, weak }
 }
 
 /** Озвучить куски и слова плана без озвучки в библиотеку слов (generateWordAudio: ElevenLabs → R2 → word_audio); onStep(key) — какой озвучивается. → { done, failed: { ключ: текст ошибки } } */

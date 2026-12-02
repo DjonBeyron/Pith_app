@@ -64,7 +64,7 @@ describe('статусы и правка текста', () => {
     const saved = vi.fn(async v => v)
     const res = await voicePitLines({ ids: [A.id, B.id], speak, upload: async () => 'u/new.mp3', probe: async () => 1.5, load: async () => raw, save: saved })
     expect(res.done).toBe(1); expect(res.failed[A.id]).toBe('квота')
-    expect(speak).toHaveBeenCalledWith('новый текст.') // текст поправлен в админке, слова не те, что у tts каталога: диктору — текст с конечной точкой
+    expect(speak).toHaveBeenCalledWith('новый текст.', expect.objectContaining({ voiceSettings: expect.objectContaining({ style: 0, use_speaker_boost: true }), seed: expect.any(Number) })) // текст поправлен в админке, слова не те, что у tts каталога: диктору — текст с конечной точкой
     expect(saved.mock.calls[0][0].lines[B.id]).toMatchObject({ url: 'u/new.mp3', said: 'новый текст', saidTts: 'новый текст.', duration: 1.5 })
     expect(lineStatus(normalizeLines(saved.mock.calls[0][0])[B.id])).toBe('ok')
   })

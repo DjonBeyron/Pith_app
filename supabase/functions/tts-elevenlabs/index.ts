@@ -92,7 +92,7 @@ function wordTimingsFromAlignment(alignment: Alignment) {
 // Необязательные параметры голоса от клиента (сцены «два кота»: у каждого
 // персонажа свой голос и настройки; аудио-ноды уроков их не шлют — остаётся
 // голос из секрета ELEVENLABS_VOICE_ID). Всё, что не прошло проверку, отбрасывается.
-const MODELS = ["eleven_multilingual_v2", "eleven_turbo_v2_5", "eleven_flash_v2_5", "eleven_v3"];
+const MODELS = ["eleven_multilingual_v2", "eleven_turbo_v2_5", "eleven_flash_v2_5", "eleven_v3", "eleven_v4", "eleven_v4_turbo"];
 const clamp = (v: unknown, lo: number, hi: number) =>
   typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined;
 
@@ -101,14 +101,25 @@ function voiceParams(body: Record<string, unknown>, defaultVoice = ELEVENLABS_VO
     ? body.voiceId : defaultVoice;
   const modelId = typeof body.modelId === "string" && MODELS.includes(body.modelId) ? body.modelId : ELEVENLABS_MODEL_ID;
   const vs = (body.voiceSettings ?? {}) as Record<string, unknown>;
-  const settings: Record<string, number> = {};
+  const settings: Record<string, number | boolean> = {};
   const stability = clamp(vs.stability, 0, 1);
   const similarity = clamp(vs.similarity_boost ?? vs.similarity, 0, 1);
   const speed = clamp(vs.speed, 0.7, 1.2);
   if (stability !== undefined) settings.stability = stability;
   if (similarity !== undefined) settings.similarity_boost = similarity;
   if (speed !== undefined) settings.speed = speed;
-  return { voiceId, modelId, settings: Object.keys(settings).length ? settings : null };
+  // v3.3.425 (сверено с документацией 2026-12-02): style — «усиление манеры» (0 — ровнее), use_speaker_boost, clone_strength — только для профессионального клона на v4.
+  // У моделей v4 настроек Style и Speed нет — им эти поля не шлём.
+  const v4 = modelId.startsWith("eleven_v4");
+  const style = clamp(vs.style, 0, 1);
+  const cloneStrength = clamp(vs.clone_strength, 0, 1);
+  if (style !== undefined && !v4) settings.style = style;
+  if (typeof vs.use_speaker_boost === "boolean") settings.use_speaker_boost = vs.use_speaker_boost;
+  if (cloneStrength !== undefined && v4) settings.clone_strength = cloneStrength;
+  if (v4) delete settings.speed;
+  // seed — повторяемость «по возможности» (целое 0…4294967295)
+  const seed = typeof body.seed === "number" && Number.isInteger(body.seed) && body.seed >= 0 && body.seed <= 4294967295 ? body.seed : null;
+  return { voiceId, modelId, settings: Object.keys(settings).length ? settings : null, seed };
 }
 
 // Контекст соседних реплик (необязательно): previousText / nextText от клиента → previous_text / next_text ElevenLabs — модель слышит, что было до и что будет после,
@@ -229,6 +240,7 @@ Deno.serve(async (req) => {
         text,
         model_id: voice.modelId,
         ...(voice.settings ? { voice_settings: voice.settings } : {}),
+        ...(voice.seed != null ? { seed: voice.seed } : {}),
         ...extra,
       }),
     });

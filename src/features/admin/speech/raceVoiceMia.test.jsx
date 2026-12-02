@@ -24,9 +24,9 @@ describe('группа «Эпизод Мия» в таблице озвучки'
     expect(h).toContain('data-testid="rv-row-mia_leave"'); expect(h).toContain('data-testid="rv-play"'); expect(h).toContain('второй аккаунт ElevenLabs')
     expect(h).toMatch(/data-testid="rv-count">Озвучено (<!-- -->)?0(<!-- -->)? из (<!-- -->)?\d+</) // основной счёт Пита Мию не считает (в нём 0: озвучена только mia_push)
   })
-  it('озвучка реплик Мии идёт голосом Мии (generateSpeech получает account mia), реплик Пита — без голоса', async () => {
+  it('озвучка реплик Мии идёт голосом Мии (generateSpeech получает account mia), реплик Пита — голосом по умолчанию с пресетом', async () => {
     const src = readFileSync(new URL('../../rehearsal/rehearsalVoice.js', import.meta.url), 'utf8')
-    expect(src).toContain('voiceOf(id)'); expect(src).toContain('speak(say, voice)'); expect(src).toContain('{ speak, upload, probe }, id, contextOf(id, lines, context))')
+    expect(src).toContain('voiceOf(id)'); expect(src).toContain('voice: mia ?? pitVoice()'); expect(src).toContain('bestTake('); expect(src).toContain('{ speak, upload, probe }, id, contextOf(id, lines, context))')
     const { voicePitLines } = await import('../../rehearsal/rehearsalVoice.js')
     const speak = vi.fn(async () => ({ file: new File(['x'], 'a.mp3'), wordTimings: [] }))
     globalThis.URL.createObjectURL = () => 'blob:x'; globalThis.URL.revokeObjectURL = () => {}
@@ -35,7 +35,8 @@ describe('группа «Эпизод Мия» в таблице озвучки'
     const r = await voicePitLines({ ids: ['mia_push', 'pit_back_1'], speak, upload: async () => 'https://r2.dev/x.mp3', probe: async () => 1.5, load, save, loadVoice: async () => null, context: false })
     expect(r.done).toBe(2)
     expect(speak.mock.calls[0]).toEqual(['Посиди в коробке, пушистик. Дальше командую я.', expect.objectContaining({ account: 'mia' })]) // диктору — текст со знаками (tts каталога), в настройки — чистый
-    expect(speak.mock.calls[1]).toEqual(['Спасибо за помощь! Вот это у неё характер…']) // Пит — голос по умолчанию, второго аргумента нет
+    expect(speak.mock.calls[1]).toEqual(['Спасибо за помощь! Вот это у неё характер…', expect.objectContaining({ voiceSettings: expect.objectContaining({ style: 0, use_speaker_boost: true }), seed: expect.any(Number) })]) // Пит — голос по умолчанию с пресетом «спокойный учитель» и зерном дубля (v3.3.425)
+    expect(speak.mock.calls[1][1].account).toBeUndefined()
     expect(Object.keys(saved[0].lines ?? saved[0])).toEqual(expect.arrayContaining(['mia_push', 'pit_back_1']))
     expect((saved[0].lines ?? saved[0]).mia_push).toMatchObject({ said: 'Посиди в коробке, пушистик, дальше командую я', saidTts: 'Посиди в коробке, пушистик. Дальше командую я.' })
   })

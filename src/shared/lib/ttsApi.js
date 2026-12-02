@@ -12,7 +12,7 @@ const QUOTA_URL = `${SUPABASE_URL}/functions/v1/elevenlabs-quota`
  * ElevenLabs отдаёт сразу вместе с аудио.
  *
  * voice — необязательно (сцены «два кота»: свой голос у каждого персонажа):
- * { voiceId?, modelId?, voiceSettings?: { stability, similarity_boost, speed } }.
+ * { voiceId?, modelId?, voiceSettings?: { stability, similarity_boost, style, use_speaker_boost, speed, clone_strength }, seed? }.
  * Без него — голос из серверного секрета ELEVENLABS_VOICE_ID, как у аудио-нод.
  *
  * @param {string} text
@@ -28,6 +28,7 @@ export async function generateSpeech(text, voice = null, context = null) {
   if (voice?.voiceId) body.voiceId = voice.voiceId
   if (voice?.modelId) body.modelId = voice.modelId
   if (voice?.voiceSettings) body.voiceSettings = voice.voiceSettings
+  if (Number.isInteger(voice?.seed)) body.seed = voice.seed // повторяемость дубля «по возможности» (ElevenLabs seed); старая функция поле не читает
   if (voice?.account === 'mia') body.account = 'mia'
   if (typeof context?.previousText === 'string' && context.previousText.trim()) body.previousText = context.previousText.trim()
   if (typeof context?.nextText === 'string' && context.nextText.trim()) body.nextText = context.nextText.trim()

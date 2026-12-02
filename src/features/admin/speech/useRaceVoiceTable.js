@@ -35,6 +35,7 @@ export default function useRaceVoiceTable({ plan, list = RACE_LINES, onChange = 
   const [busy, setBusy] = useState(false)
   const [step, setStep] = useState('')
   const [errors, setErrors] = useState({})
+  const [weak, setWeak] = useState({}) // озвучено, но автопроверка дублей нашла проблемы (rehearsalVoice.voicePitLines → weak): послушать вручную
   useEffect(() => {
     let live = true
     Promise.resolve(loadLines()).then(r => { if (live) { setRaw(r ?? null); setLines(normalizeLines(r)) } }).catch(() => { if (live) { setRaw(null); setLines(normalizeLines(null)) } })
@@ -67,7 +68,7 @@ export default function useRaceVoiceTable({ plan, list = RACE_LINES, onChange = 
     const failed = {}
     try {
       const ids = rows.filter(r => r.group === 'line').map(r => r.id)
-      if (ids.length) Object.assign(failed, (await d.voiceLines({ ids, onStep: setStep })).failed)
+      if (ids.length) { const res = await d.voiceLines({ ids, onStep: setStep }); Object.assign(failed, res.failed); setWeak(res.weak ?? {}) }
       const words = rows.filter(r => r.group !== 'line')
       const keyOf = r => r.key ?? transKey(r.text) // фраза целиком — свой ключ phrase:…, смысл и перевод — ru:…
       const byKey = Object.fromEntries(words.map(r => [keyOf(r), r.id]))
@@ -91,5 +92,5 @@ export default function useRaceVoiceTable({ plan, list = RACE_LINES, onChange = 
     setBusy(false)
   }, [d.saveText, d.saveMeanings, d.saveScenes, saved, savedScene, onChange]) // eslint-disable-line react-hooks/exhaustive-deps -- см. выше
 
-  return { loaded: !!lines, audit, groups, busy, step, errors, voice, save }
+  return { loaded: !!lines, audit, groups, busy, step, errors, weak, voice, save }
 }
