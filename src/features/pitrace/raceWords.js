@@ -25,7 +25,8 @@ const fixtureWords = () => FIXTURE_IDS.flatMap(id => (fixtureSource(id).words ??
 /** Слова с переводом, которыми добирают «Разгон» (без служебных и без слов самой фразы), по порядку: plan.extraWords (слова памяти), слова дежурных фраз plan.phrases (own: false), их меньше SPRINT_MIN — ещё старый запас (дежурные слова STANDBY_WORDS и слова других фикстур) */
 export function extrasOf(plan) {
   const own = new Set([...plan.words.map(w => key(w.text)), ...plan.chunks.flatMap(wordsOfChunk).map(key)])
-  const fit = pool => uniq(pool.filter(w => w.translation && !isStopWord(w.text) && !own.has(key(w.text))))
+  const held = new Set((plan.exam ?? []).map(w => key(w.text))) // слова экзамена Мии до финала не летят (boss/examWords.js)
+  const fit = pool => uniq(pool.filter(w => w.translation && !isStopWord(w.text) && !own.has(key(w.text)) && !held.has(key(w.text))))
   const main = fit([...(plan.extraWords ?? []), ...standbyPhraseWords(plan)])
   if (plan.starter) return main // прод-план: чужих слов нет — только память и стартовый набор (слова его фраз уже в main)
   return main.length >= SPRINT_MIN ? main : fit([...main, ...STANDBY_WORDS, ...fixtureWords()])
