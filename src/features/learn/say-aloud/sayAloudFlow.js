@@ -21,6 +21,7 @@ const miss = s => (s.mode === 'ask' ? { ...s, mode: 'miss', answers: [...s.answe
 export function flowReduce(s, a) {
   switch (a.type) {
     case 'hear': return settle({ ...s, seq: a.seq })
+    case 'relisten': return { ...s, seq: [], handled: 0 } // слушатель создан заново (микрофон переоткрыт, пауза, потолок времени): его seq начинается с нуля — старую отметку «разобрано» сбрасываем, иначе новые слова не засчитывались бы
     case 'timeout': case 'skip': return miss(s)
     case 'advance': {
       if (s.mode !== 'ok' && s.mode !== 'miss') return s

@@ -27,6 +27,14 @@ describe('ход раунда', () => {
     expect(run(s, { type: 'advance' })).toMatchObject({ idx: 1, mode: 'ok', answers: [true, true] })
   })
 
+  it('слушатель создан заново (пауза, микрофон переоткрыт): счёт услышанного с нуля — новые слова засчитываются', () => {
+    let s = run(initFlow(3), { type: 'hear', seq: [0] }, { type: 'advance' }) // cat принято (handled 1), ждём dog
+    expect(run(s, { type: 'hear', seq: [1] }).mode).toBe('ask')               // без сброса новое слово нового слушателя терялось бы: его seq короче отметки
+    s = run(s, { type: 'relisten' })
+    expect(s).toMatchObject({ idx: 1, mode: 'ask', handled: 0, seq: [], answers: [true] })
+    expect(run(s, { type: 'hear', seq: [1] })).toMatchObject({ mode: 'ok', answers: [true, true] })
+  })
+
   it('повтор уже принятого слова не засчитывается за следующее', () => {
     const s = run(initFlow(3), { type: 'hear', seq: [0] }, { type: 'advance' }, { type: 'hear', seq: [0, 0] })
     expect(s).toMatchObject({ idx: 1, mode: 'ask', answers: [true] })

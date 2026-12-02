@@ -34,4 +34,17 @@ describe('«Скажи вслух»: только Vosk', () => {
     expect(sharedSrc[1][1]).toContain('Нужно скачать распознавание речи')
     expect(sharedSrc[1][1]).toContain('≈39 МБ')
   })
+  it('надёжность микрофона — как у «Встряхнём память»: тип сессии до микрофона, пауза при сворачивании, микрофон только из тапа', () => {
+    const over = strip(sources.find(([n]) => n === 'SayAloudOverlay.jsx')[1]), hook = strip(sources.find(([n]) => n === 'useSayAloudGame.js')[1])
+    expect(over.indexOf('gameAudioSession.begin()')).toBeGreaterThan(-1)
+    expect(over.indexOf('gameAudioSession.begin()')).toBeLessThan(over.indexOf('const asked = openGameMic()')) // тип сессии — до getUserMedia, в том же тапе
+    expect(over).toContain('subscribePauseEvents(pause)')
+    expect(over).toContain('gameMicGesture.require()')
+    expect(over).toContain('setGameMounted(true)')
+    expect(over).toContain('gameAudioSession.end()')
+    expect(hook).toContain('getStream: guardStream(getGameMic)')
+    expect(hook).not.toContain('gesture: false') // оглохший поток после паузы сам не переоткрываем: вне жеста iOS показывает диалог доступа
+    expect(hook).toContain("st === 'timeout'")
+    expect(hook).toContain("dispatch({ type: 'relisten' })")
+  })
 })

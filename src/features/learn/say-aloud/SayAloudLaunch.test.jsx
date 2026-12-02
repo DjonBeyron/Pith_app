@@ -77,7 +77,9 @@ describe('места запуска (связка по исходникам)', (
     const begin = src.slice(src.indexOf('const begin = () =>'), src.indexOf('const finished'))
     expect(begin).toContain('const asked = openGameMic()') // на всех платформах один поток без эхо/шумоподавления (gameMic)
     expect(begin).not.toMatch(/await /)
-    expect(src.match(/ensureMicAccess\(\)|openGameMic\(\)/g)).toHaveLength(1) // одно место запроса
+    expect(src.match(/ensureMicAccess\(\)|openGameMic\(\)/g)).toHaveLength(2) // два места, оба — жесты: тап «Начать» и тап «Продолжить» после паузы (v3.3.422)
+    const goOn = src.slice(src.indexOf('const goOn = () =>'), src.indexOf('const finished'))
+    expect(goOn.slice(0, goOn.indexOf('openGameMic()'))).not.toMatch(/await |\.then\(/) // и там микрофон просим синхронно в тапе
     // порядок экрана: итог → не готов Vosk → «Начать» (idle) → ожидание → нет микрофона → игра
     const order = ['result', "vosk.status !== 'ready'", "mic === 'idle'", "mic === 'pending'", "mic !== 'granted'"].map(k => src.indexOf(k, src.indexOf('let body')))
     expect(order).toEqual([...order].sort((x, y) => x - y))

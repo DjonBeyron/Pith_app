@@ -105,3 +105,6 @@
 .sayItem b { color: var(--wl-accent); }
 .sayItem span { color: #aab2c0; text-align: right; }
 .sayItem--miss b { color: #ffb4bf; }
+
+/* Пауза раунда (свернули приложение / микрофону нужен тап): поверх игры, игра под ней смонтирована и ждёт */
+.sayPause { z-index: 5; background: var(--wl-bg, #0e1116); }

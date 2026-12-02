@@ -7,8 +7,8 @@ import { useSayAloudGame } from './useSayAloudGame.js'
 // Почему не RotatePhoneModule с синтетической нодой: он целиком про диктора и повторы одной фразы по ступеням (рецепт → стадии → пилюли), режима «перевод → слово голосом» у него нет, а добавить его —
 // значит переписать рецепт, стадии и движок пилюль. Здесь тот же слушатель Vosk (createWordListener), те же микрофон и Пит, но свой короткий сценарий (sayAloudFlow.js).
 // Верное слово — Пит радуется и слово появляется зелёным; не успел (10 с) или «Пропустить» — Пит смущается, правильное слово показано на 2 секунды. Сценарий и таймеры — useSayAloudGame.js.
-export default function SayAloudGame({ words, onFinished, onClose }) {
-  const g = useSayAloudGame({ words, onFinished })
+export default function SayAloudGame({ words, onFinished, onClose, paused = false, onNeedTap = null }) { // paused / onNeedTap — пауза при сворачивании и «микрофону нужен тап» (SayAloudOverlay)
+  const g = useSayAloudGame({ words, onFinished, paused, onNeedTap })
   const { s } = g
   const cur = words[Math.min(s.idx, words.length - 1)]
   const verdict = i => (i < s.answers.length ? (s.answers[i] ? 'ok' : 'miss') : i === s.idx ? 'now' : 'wait')
