@@ -107,10 +107,12 @@ describe('pushRaceMemory', () => {
     expect(memoryOn({ source: 'memory' })).toBe(false)
     expect(memoryOn(null)).toBe(false)
   })
-  it('без Math.random; финал зовёт запись один раз за игру и не на стенде (source sim)', () => {
+  it('без Math.random; запись идёт по этапам через useRaceMemoryWrite и не на стенде (source sim)', () => {
     expect(read('./raceMemory.js')).not.toContain('Math.random')
     const acts = read('./useRaceActs.js')
-    expect(acts).toContain('pushRaceMemory')
-    expect(acts).toContain('memoryOn(plan)')
+    expect(acts).toContain('useRaceMemoryWrite')
+    expect(acts).toContain('mem.final(res)')
+    expect(read('./useRaceMemoryWrite.js')).toContain('memoryOn(plan)')
+    expect(read('./raceStageWrite.js')).toContain('pushRaceMemory') // запасной путь по слову
   })
 })

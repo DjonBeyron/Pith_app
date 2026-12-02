@@ -45,11 +45,14 @@ export function pickToday(memory, { today, budget, canReview = () => true }) {
 // Сколько карточек уже показано сегодня (бюджет дня — на все сессии дня):
 // reviews — журнал review_events; сегодняшние по дате устройства — сессии
 // повторения и «Помнишь?» в ленте (source 'review' | 'feed'); карточка —
-// уникальный cardId в ответах строки (возврат после ошибки — та же карточка)
+// уникальный cardId в ответах строки (возврат после ошибки — та же карточка);
+// source 'game' — слово игры «Встряхни память»: карточек нет, считаем по ступени
 export function cardsShownToday(reviews, today) {
   let n = 0
   for (const r of reviews ?? []) {
-    if ((r.source !== 'review' && r.source !== 'feed') || localDate(r.created_at) !== today) continue
+    if (localDate(r.created_at) !== today) continue
+    if (r.source === 'game') { n += cardsForStep(r.step_before ?? 1); continue } // слово, сыгранное в «Встряхни память», стоит столько карточек, сколько заняло бы в повторении
+    if (r.source !== 'review' && r.source !== 'feed') continue
     const ids = new Set((Array.isArray(r.events) ? r.events : []).map(e => e?.cardId))
     n += Math.max(1, ids.size)
   }

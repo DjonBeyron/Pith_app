@@ -5,7 +5,7 @@ import { setRateBoost } from '../player/modules/rotate-phone/wordLaneBuffers.js'
 import { makeBox, putState, markEntered, reduceRace, climbTarget, climbStageIdx } from './raceState.js'
 import { leftMs, isOut } from './raceClimbTimer.js'
 import { reportRace } from './raceSim.js'
-import { memoryOn, outcomesOf, pushRaceMemory } from './raceMemory.js'
+import { useRaceMemoryWrite } from './useRaceMemoryWrite.js'
 import { DESCENT_RATE } from './raceRecipe.js'
 import { sayTrap } from './raceTrapVoice.js'
 import { isLate } from './raceExtraRound.js'
@@ -72,7 +72,7 @@ export function useRaceActs(args) {
   useEffect(() => { mspeech.use({ lines, cat: args.cat, listener: listenerRef, sayText }) }) // свежие реплики, кот и слушатель — на каждом рендере
   useEffect(() => { const off = args.cat?.onStop?.(() => mspeech.stop()); return () => { off?.(); mspeech.stop() } }, [mspeech]) // eslint-disable-line react-hooks/exhaustive-deps -- подписка на остановку один раз (onStop кладёт в реф кота): пауза и выход обрывают реплики Мии
   const [result, setResult] = useState(null)
-  const memSent = useRef(false) // игра уже записана в память слов (повтор экрана итога и перерисовки не пишут второй раз)
+  const mem = useRaceMemoryWrite({ on, plan, running, box }) // память слов: запись после каждого этапа и на итоге (raceStageWrite.js), повтор безопасен
   const sayRef = useRef({ sayLine, sayLineLater, sayText, lines, rate }) // свежие реплики берёт эффект ниже; первый рендер — из аргументов
   const [phr] = useState(createPhraseVoice) // этап «Фразы»: голос Пита перед ходом и после итога (racePhraseVoice.js); свежие реплики и Пит — phr.use в эффекте
   useEffect(() => { sayRef.current = { sayLine, sayLineLater, sayText, lines, rate }; phr.use({ sayLine, sayText, cat: args.cat, lines }) })
@@ -161,10 +161,10 @@ export function useRaceActs(args) {
       const res = reportRace({ plan, race: box.s }); setResult(mb.m.act === 'boss' && mb.m.total ? { ...res, exam: { ...examOf(mb.m, true), stay: miaStays(mb), bonus: bonusOf(mb.m) } } : res)
       if (miaStays(mb)) pLog('[race] итог: Пит остался в коробке — обычную реплику итога не играю (она оборвала бы «Тут темно и тесно…»)')
       else sayRef.current.sayLine?.(res.gold ? 'race_done_gold' : 'race_done')
-      if (memoryOn(plan) && !memSent.current) { memSent.current = true; pushRaceMemory({ outcomes: outcomesOf(res), lessonId: plan.lessonId ?? null }).catch(e => pLog(`[memory] игра: сбой записи (${e?.message ?? e})`)) } // память слов: одно событие на слово, source 'game' (raceMemory.js), один раз за игру; результат — только в журнал
+      mem.final(res).then(x => { if (x?.server) setResult(r => r && { ...r, xp: x.xp, capped: x.capped, streak: x.streak }) }) // память слов и НАСТОЯЩИЕ XP / серия (memory_game_stage); гость и стенд — прежняя симуляция XP
     }, 0)
     return () => clearTimeout(t)
-  }, [on, running, plan, box, mb])
+  }, [on, running, plan, box, mb, mem])
 
   const miaComesNext = st => miaOn() && /^(sprint|catch)$/.test(st?.act ?? '') && st?.type === 'student' && /^(sprint|catch)3-(intro-)?ann$/.test(stages[(st.idx ?? -9) + 1]?.sid ?? '') && !Object.values(mb.m.used).some(Boolean) // за кругом 1 прохода идёт плашка круга 2, и Мия в этой игре ещё не была — вместо неё придёт она
   const baseNext = rh.nextIdx // стабильна (useCallback в useRehearsalActs): на ней держится next директора
