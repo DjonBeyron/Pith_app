@@ -35,7 +35,7 @@ describe('judgeTurn', () => {
     expect(judgeTurn(order, "I'd like a pizza").kind).toBe('intent')
   })
   it('целевая фраза принимается строго, неверная форма — «почти»', () => {
-    const taste = turn('taste')
+    const taste = turn('both')
     const ok = judgeTurn(taste, "I'm trying to please both")
     expect(ok.kind).toBe('intent')
     expect(ok.intent.target).toBe(true)
@@ -71,13 +71,13 @@ describe('omittedArticles', () => {
 
 describe('turnGrammar (словарь Vosk хода)', () => {
   it('в словаре: верная фраза в обеих формах, ошибочная форма и боковой банк', () => {
-    const { grammar, open } = turnGrammar(turn('taste'))
+    const { grammar, open } = turnGrammar(turn('both'))
     expect(open).toBe(false)
     expect(grammar).toContain("i'm trying to please both")
     expect(grammar).toContain('i am trying to please both')
     expect(grammar.some(p => /\btry to please both\b/.test(p))).toBe(true)
     expect(grammar).toContain('pit help')
-    expect(grammar).toContain('half and half')
+    expect(grammar).toContain('for my friends') // ответ по смыслу, но без фразы: Мия подтолкнёт началом
   })
   it('перенос закрыт заполнителями — Vosk, не системное', () => {
     const { grammar, open } = turnGrammar(turn('dessert'))

@@ -1,6 +1,9 @@
 // «Режиссёр» финала-диалога: что говорит Мия (NPC) и Пит (коуч «на созвоне») в ответ на сказанное. Автор рисует только ГЛАВНУЮ линию ходов; боковые
 // реплики, переспросы, подсказки и возвраты к нужной реплике делает режиссёр — провода «назад» рисовать не нужно.
-// Лестница при непонятном ответе: переспрос (бесплатно) → два варианта → образец от Пита (тратит огонёк) и ход дальше — диалог не застревает.
+// Лестница при непонятном ответе зависит от хода (v3.3.428, по исследованиям — PLAN_PIT_DIALOG.md, разбор 2026-12-03):
+//  • ход с целью (целевая фраза или перенос): переспрос → варианты → образец от Пита (тратит огонёк) и ход дальше;
+//  • «почти верно» на целевой фразе: сначала ПОБУЖДЕНИЕ без готового ответа (nearPrompt: «Sorry, you are trying to…?»), пересказ с верной формой (nearRecast) — вторым;
+//  • обычный ход (заказ, размер, напиток): переспрос → Мия САМА выбирает и идёт дальше (softpick) — осмысленный, но непредусмотренный ответ не превращается в допрос, огонёк не тратится.
 // Состояние — обычный JSON (хранится в плеере/можно сохранить); каждая операция возвращает НОВОЕ состояние.
 // Чистые функции, без React.
 import { judgeTurn } from './dialogJudge.js'
@@ -11,14 +14,17 @@ export const MAX_ATTEMPTS = 3 // неудач подряд в ходе, посл
 
 /** Реплики Мии по умолчанию (когда автор не задал свои): реакции на боковые ответы, «не расслышала», «идём дальше». Их тоже надо озвучить (dialogVoice.js) */
 export const SIDE_REACT = { yes: 'Great!', no: 'No problem.', unsure: 'Take your time.', thanks: 'You are welcome!' }
-export const FALLBACK_LINES = { reprompt: 'Sorry, I did not catch that.', giveup: 'No worries, let us move on.' }
+export const FALLBACK_LINES = { reprompt: 'Sorry, I did not catch that.', giveup: 'No worries, let us move on.', nearPrompt: 'Almost! Can you say that again?', softpick: 'Okay, let me choose for you.' }
+export const HEARD_MAX = 60 // сколько знаков услышанного (непонятого) ответа пишем в журнал для автора
+/** Ход с целью: в нём звучит целевая фраза модуля или её перенос */
+export const isGoalTurn = turn => (turn?.intents ?? []).some(i => i.target || i.transfer)
 const clone = s => JSON.parse(JSON.stringify(s))
 const normNext = n => (n == null || n === 'end' ? null : n)
 
 export const turnOf = (dialog, id) => dialog.turns.find(t => t.id === id) ?? null
 
 export function createDialogState(dialog, { seed = 0 } = {}) {
-  return { turnId: dialog.start, seed, attempts: {}, rephrased: {}, helpLevel: {}, lights: [], counters: {}, memory: {}, assisted: [], targetHits: [], omitted: [], log: [], done: false }
+  return { turnId: dialog.start, seed, attempts: {}, rephrased: {}, helpLevel: {}, lights: [], counters: {}, memory: {}, assisted: [], soft: [], targetHits: [], omitted: [], log: [], done: false }
 }
 
 /** Куда идём: строка, «end»/пусто — конец, или список правил [{ if: { counter, gte }, goto }, { goto }] */
@@ -94,10 +100,27 @@ function onIntent(s, out, dialog, turn, j) {
   enter(s, out, dialog, resolveNext(it.next ?? turn.next, s))
 }
 
+/** Обычный ход, второй непонятный ответ: Мия сама выбирает (turn.pickIntent или первый обычный ответ) и идёт дальше — без огонька и без образца */
+function softPick(s, out, dialog, turn) {
+  const it = (turn.intents ?? []).find(i => i.id === turn.pickIntent) ?? exitIntent(turn)
+  speak(s, out, 'npc', 'softpick', turn.pick ?? FALLBACK_LINES.softpick, `${turn.id}:softpick`)
+  if (it?.react) speak(s, out, 'npc', 'react', it.react, `${turn.id}:${it.id}:react`)
+  ;(s.soft ??= []).push(turn.id)
+  enter(s, out, dialog, resolveNext(it?.next ?? turn.next, s))
+}
+
 function onFail(s, out, dialog, turn, nearIntent) {
   const n = (s.attempts[turn.id] = (s.attempts[turn.id] ?? 0) + 1)
+  if (!isGoalTurn(turn)) {
+    if (n === 1) return void speak(s, out, 'npc', 'reprompt', turn.reprompt ?? FALLBACK_LINES.reprompt, `${turn.id}:reprompt`)
+    return softPick(s, out, dialog, turn)
+  }
   if (n >= MAX_ATTEMPTS) return giveModel(s, out, dialog, turn)
-  if (n === 1) return void speak(s, out, 'npc', 'reprompt', nearIntent?.nearRecast ?? turn.reprompt ?? FALLBACK_LINES.reprompt, `${turn.id}:reprompt`)
+  if (nearIntent) { // почти верная форма: побуждение (ученик исправляется сам) → пересказ с верной формой
+    if (n === 1) return void speak(s, out, 'npc', 'prompt', nearIntent.nearPrompt ?? FALLBACK_LINES.nearPrompt, `${turn.id}:nearprompt`)
+    return void speak(s, out, 'npc', 'recast', nearIntent.nearRecast ?? turn.choices ?? turn.reprompt ?? turn.ask, `${turn.id}:nearrecast`)
+  }
+  if (n === 1) return void speak(s, out, 'npc', 'reprompt', turn.reprompt ?? FALLBACK_LINES.reprompt, `${turn.id}:reprompt`)
   return void speak(s, out, 'npc', 'choices', turn.choices ?? turn.reprompt ?? turn.ask, `${turn.id}:choices`)
 }
 
@@ -121,7 +144,7 @@ export function hear(state, dialog, heard) {
   if (s.done) return { state: s, say: out, done: true, judge: { kind: 'none', heard: '' } }
   const turn = turnOf(dialog, s.turnId)
   const j = judgeTurn(turn, heard)
-  s.log.push({ turn: turn.id, kind: j.kind, intent: j.intent?.id ?? j.side ?? null })
+  s.log.push({ turn: turn.id, kind: j.kind, intent: j.intent?.id ?? j.side ?? null, ...(j.kind === 'none' || j.kind === 'near' ? { heard: String(heard ?? '').slice(0, HEARD_MAX) } : {}) }) // непонятый ответ — текстом: по нему автор расширяет допустимые ответы
   let h
   if (j.kind === 'intent') onIntent(s, out, dialog, turn, j)
   else if (j.kind === 'near') onFail(s, out, dialog, turn, j.intent)
@@ -150,5 +173,5 @@ export function askHelp(state, dialog) {
 export function summarize(state) {
   const words = state.omitted.flatMap(o => o.words)
   const note = words.length ? { kind: 'article', word: words[0], count: words.length } : state.assisted.length ? { kind: 'assisted', turn: state.assisted[0].turn } : null
-  return { lights: lightsInfo(state), targetHits: state.targetHits, assisted: state.assisted, omitted: state.omitted, note }
+  return { lights: lightsInfo(state), targetHits: state.targetHits, assisted: state.assisted, soft: state.soft ?? [], omitted: state.omitted, note }
 }

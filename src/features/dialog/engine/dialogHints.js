@@ -43,7 +43,7 @@ export function hintChunk(turn, level) {
 /** Сводка по огонькам: used — сколько ходов брали помощь */
 export function lightsInfo(state) {
   const used = state.lights.length
-  return { used, left: Math.max(0, HINT_LIMIT - used), over: used > HINT_LIMIT, ticketOk: used <= HINT_LIMIT, clean: used === 0 }
+  return { used, left: Math.max(0, HINT_LIMIT - used), over: used > HINT_LIMIT, ticketOk: true, clean: used === 0 } // v3.3.428: билет за прохождение всегда, помощь не наказывается; «Чистый финал» (0 подсказок) — бонус
 }
 
 /** Отметить, что в ходе брали помощь (один огонёк на ход). Мутирует переданное состояние (копия состояния — забота вызывающего) */

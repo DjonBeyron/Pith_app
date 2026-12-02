@@ -43,7 +43,7 @@ describe('buildReview: «Микафе»', () => {
   })
   it('интенты: развёрнутые ответы, флаги цели и переноса, открытые шаблоны', () => {
     const r = buildReview(MIKAFE, {})
-    const taste = r.turns.find(t => t.id === 'taste')
+    const taste = r.turns.find(t => t.id === 'both')
     expect(taste.intents.find(i => i.id === 'target').flags).toContain('цель')
     expect(r.turns.find(t => t.id === 'dessert').intents.find(i => i.id === 'reason').flags).toContain('перенос')
     const a = answersOf({ say: '(a)? pizza (please)?' })
@@ -52,7 +52,7 @@ describe('buildReview: «Микафе»', () => {
   })
   it('подсказки по ступеням с пометкой «авто» и озвучкой', () => {
     const r = buildReview(MIKAFE, {})
-    const taste = r.turns.find(t => t.id === 'taste')
+    const taste = r.turns.find(t => t.id === 'both')
     expect(taste.hints.map(h => h.text)).toEqual(["I'm trying", "I'm trying to please ___", "I'm trying to please both"])
     expect(taste.hints.every(h => !h.manual)).toBe(true)
   })

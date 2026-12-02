@@ -10,23 +10,23 @@ const stats = r => buildStats(r.log, summarize(r.game), MIKAFE)
 
 describe('buildStats: настоящая статистика', () => {
   it('идеальный проход: без помощи, без неточностей, обе фразы сами', () => {
-    const s = stats(play('a pizza please', 'large', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", 'thank you'))
+    const s = stats(play('a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", 'thank you'))
     expect(s).toMatchObject({ helps: 0, helpTurns: [], inexact: [], unclear: 0, skipped: [], omitted: [], goals: { target: 0, transfer: 0 } })
   })
   it('сколько раз обращались к Питу и на каких вопросах', () => {
-    const s = stats(play('a pizza please', 'large', 'help', 'help', "I'm trying to please both"))
+    const s = stats(play('a pizza please', 'large', 'both', 'help', 'help', "I'm trying to please both"))
     expect(s.helps).toBe(2)
     expect(s.helpTurns).toEqual(['про твою фразу'])
     expect(s.goals.target).toBe(2) // ступень помощи на момент ответа
   })
   it('неточно: что сказали и чего не хватило (неверная форма фразы)', () => {
-    const s = stats(play('a pizza please', 'large', "I'm try to please both"))
+    const s = stats(play('a pizza please', 'large', 'both', "I'm try to please both"))
     expect(s.inexact).toHaveLength(1)
     expect(s.inexact[0]).toMatchObject({ turn: 'про твою фразу', heard: "I'm try to please both" })
     expect(s.inexact[0].missed).toContain('trying')
   })
   it('пропущено: ход, который Пит проговорил сам после неудач; Мия не расслышала', () => {
-    const s = stats(play('a pizza please', 'large', 'banana', 'bicycle', 'cloud'))
+    const s = stats(play('a pizza please', 'large', 'both', 'banana', 'bicycle', 'cloud'))
     expect(s.skipped).toEqual(['про твою фразу'])
     expect(s.unclear).toBe(3)
     expect(s.goals.target).toBeNull()

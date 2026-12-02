@@ -5,7 +5,6 @@ export function ticketLine(ticket, hints, finalTicket) {
   if (!finalTicket) return null
   if (ticket?.ok) return { tone: 'ok', text: ticket.clean ? 'Золотой билет получен — «Чистый финал»: без подсказок!' : 'Золотой билет получен' }
   if (ticket?.reason === 'already') return { tone: 'muted', text: 'Билет за этот модуль у тебя уже есть' }
-  if (ticket?.reason === 'hints' || hints > 3) return { tone: 'muted', text: 'Подсказок больше трёх — билет в этот раз не выдаётся, пройди финал ещё раз' }
   return { tone: 'muted', text: 'Билет сейчас выдать не получилось' }
 }
 

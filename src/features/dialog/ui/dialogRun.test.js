@@ -38,7 +38,7 @@ describe('dialogRun: очередь реплик и фазы', () => {
   })
   it('подсказка Пита: кружок Пита, Мия остаётся на экране с прежней репликой', () => {
     let r = speakAll(initialRun(MIKAFE))
-    for (const a of ['a pizza please', 'large']) r = speakAll(onHeard(r, MIKAFE, a))
+    for (const a of ['a pizza please', 'large', 'both']) r = speakAll(onHeard(r, MIKAFE, a))
     const keyBefore = r.npcKey
     const h = onHelp(r, MIKAFE)
     expect(h.queue.map(l => l.who)).toEqual(['coach', 'coach'])
@@ -54,7 +54,7 @@ describe('dialogRun: очередь реплик и фазы', () => {
   })
   it('идеальный проход доводит до done и не принимает больше ответов', () => {
     let r = speakAll(initialRun(MIKAFE))
-    for (const a of ['a pizza please', 'large', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", 'thank you']) r = speakAll(onHeard(r, MIKAFE, a))
+    for (const a of ['a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", 'thank you']) r = speakAll(onHeard(r, MIKAFE, a))
     expect(runPhase(r)).toBe('done')
     expect(onHeard(r, MIKAFE, 'hello')).toBe(r)
   })
@@ -62,7 +62,7 @@ describe('dialogRun: очередь реплик и фазы', () => {
 
 describe('dialogSayData / dialogVerdict', () => {
   it('закрытый словарь хода и проверка «что-то сказали»', () => {
-    const d = dialogSayData(MIKAFE.turns.find(t => t.id === 'taste'))
+    const d = dialogSayData(MIKAFE.turns.find(t => t.id === 'both'))
     expect(d.open).toBe(false)
     expect(d.grammar).toContain("i'm trying to please both")
     expect(d.judge(['  hmm  [unk] ']).heard).toBe('hmm')
@@ -89,7 +89,7 @@ describe('miaScene', () => {
 describe('helpHistory: чат с Питом за весь диалог', () => {
   it('просьбы ученика справа, реплики Пита слева, история не обнуляется ответами', () => {
     let r = speakAll(initialRun(MIKAFE))
-    for (const a of ['a pizza please', 'large']) r = speakAll(onHeard(r, MIKAFE, a))
+    for (const a of ['a pizza please', 'large', 'both']) r = speakAll(onHeard(r, MIKAFE, a))
     r = speakAll(onHelp(r, MIKAFE))
     r = speakAll(onHelp(r, MIKAFE))
     expect(helpHistory(r.log).map(m => `${m.side}:${m.kind}`)).toEqual(['me:help', 'pit:tease', 'pit:hint', 'me:help', 'pit:tease', 'pit:hint'])

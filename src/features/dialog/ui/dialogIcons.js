@@ -1,7 +1,7 @@
 // Картинки вариантов ответа в диалоге (правило владельца: «в диалогах стремиться к простым вещам, визуализация очевидна»): простые плоские SVG — пицца
 // (малая/большая, сырная, пепперони, «пополам»), стаканы (кола, сок), торт, мороженое, салат, чек. Фигуры — dialogIconShapes.jsx, здесь таблица
 // id → { C: фигура, props } и помощники. iconFor(id) → спецификация или null (тогда карточка без картинки). Подпись по умолчанию — id с заглавной (Cheese, Cola).
-import { Pizza, Cup, Cake, IceCream, Salad } from './dialogIconShapes.jsx'
+import { Pizza, Cup, Cake, IceCream, Salad, Coin, Apple } from './dialogIconShapes.jsx'
 
 const ICONS = {
   pizza: { C: Pizza, props: { toppings: 'cheese' } },
@@ -18,6 +18,8 @@ const ICONS = {
   dessert: { C: Cake, props: {} },
   'ice cream': { C: IceCream, props: {} },
   salad: { C: Salad, props: {} },
+  'save money': { C: Coin, props: {} },   // причины для хода-переноса («I'm trying to save money / eat healthy»)
+  'eat healthy': { C: Apple, props: {} },
 }
 
 export const iconFor = id => ICONS[String(id ?? '').toLowerCase()] ?? null

@@ -14,8 +14,8 @@ import { chatVoiceLines } from './ui/dialogChatText.js'
 export const voiceKey = text => String(text ?? '').toLowerCase().replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
 export const spokenText = text => String(text ?? '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
 
-const MIA_FIELDS = ['ask', 'rephrase', 'reprompt', 'choices', 'giveUp']
-const INTENT_FIELDS = ['react', 'recast', 'nearRecast']
+const MIA_FIELDS = ['ask', 'rephrase', 'reprompt', 'choices', 'giveUp', 'pick']
+const INTENT_FIELDS = ['react', 'recast', 'nearRecast', 'nearPrompt']
 
 /** Все реплики, которые диалог может сказать вслух: [{ key, text, who: 'mia' | 'pit' }], без повторов */
 export function collectVoiceLines(dialog) {

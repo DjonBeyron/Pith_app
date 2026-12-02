@@ -1,6 +1,7 @@
 // Формат финала-диалога `pit-dialog` (v1) и его проверка (линтер автора). Диалог — JSON: сцена (Мия — NPC, Пит — коуч на созвоне), целевая фраза
 // модуля, ходы главной линии. Ход: { id, label (русское имя хода для разбора Пита: «про размер»), role, ask[], visual, intents[], reprompt[], rephrase[], choices[], hints[3], next }.
-// Интент: { id, say (шаблон sayPattern или список), ideal, target, transfer, retry, fillers[], counter, react[], recast[], next }.
+// Интент: { id, say (шаблон sayPattern или список), ideal, target, transfer, retry, fillers[], counter, react[], recast[], nearPrompt[] (побуждение на «почти верно»), nearRecast[] (пересказ вторым), next }.
+// Ход ещё: pick[] (что говорит Мия, когда сама выбирает после двух непонятных ответов), pickIntent (какой ответ она выбирает; по умолчанию первый обычный).
 // Реплики Мии и Пита — ТОЛЬКО английский. Чистые функции, без React.
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { parsePattern } from '../../../shared/lib/speech/sayPattern.js'
@@ -10,8 +11,8 @@ import { asList, linesOf } from './dialogLines.js'
 export const DIALOG_FORMAT = 'pit-dialog'
 export const DIALOG_VERSION = 1
 const CYRILLIC = /[Ѐ-ӿ]/
-const LINE_FIELDS = ['ask', 'reprompt', 'rephrase', 'choices', 'giveUp']
-const INTENT_LINE_FIELDS = ['react', 'recast', 'nearRecast']
+const LINE_FIELDS = ['ask', 'reprompt', 'rephrase', 'choices', 'giveUp', 'pick']
+const INTENT_LINE_FIELDS = ['react', 'recast', 'nearRecast', 'nearPrompt']
 
 const err = (path, text) => ({ level: 'error', path, text })
 const warn = (path, text) => ({ level: 'warn', path, text })
@@ -30,6 +31,14 @@ function containsSeq(tokens, seq) {
   for (let i = 0; i + seq.length <= tokens.length; i++) if (seq.every((w, k) => tokens[i + k] === w)) return true
   return false
 }
+
+/** Реплика выдаёт целевую фразу: содержит её целиком или без подлежащего («You are trying to please both» выдаёт «I'm trying to please both») */
+export function revealsTarget(tokens, target) {
+  return containsSeq(tokens, target) || (target.length >= 4 && containsSeq(tokens, target.slice(-Math.max(3, target.length - 2)))) // хвост без подлежащего: «I'm» разбирается в «i am», а Мия говорит «you are» — сравниваем «trying to please both»
+}
+
+/** Вопрос-выбор («Cheese or pepperoni?», «Cheese? Pepperoni?»): на него естественно ответить одним словом */
+export const isChoiceQuestion = text => /\bor\b/i.test(String(text ?? '')) || (String(text ?? '').match(/\?/g) ?? []).length >= 2
 
 /** Ходы, достижимые из start */
 export function reachable(dialog) {
@@ -62,6 +71,7 @@ export function validateDialog(d) {
   if (!target.length) p.push(err('target.phrase', 'не задана целевая фраза модуля'))
   let targetIntents = 0
   let hasTransfer = false
+  let transferTurns = 0, transferShown = 0
   const corpus = []
   d.turns.forEach((t, ti) => {
     const at = `turns[${ti}]`
@@ -71,8 +81,11 @@ export function validateDialog(d) {
     for (const f of LINE_FIELDS) for (const l of linesOf(t[f])) {
       corpus.push(...tokenize(l.text))
       if (CYRILLIC.test(l.text)) p.push(err(`${at}.${f}`, `русский в реплике: «${l.text}»`))
-      if (['ask', 'rephrase', 'reprompt', 'choices'].includes(f) && target.length && containsSeq(tokenize(l.text), target)) p.push(warn(`${at}.${f}`, 'вопрос раскрывает целевую фразу заранее'))
+      if (['ask', 'rephrase', 'reprompt', 'choices'].includes(f) && target.length && revealsTarget(tokenize(l.text), target)) p.push(warn(`${at}.${f}`, 'вопрос раскрывает целевую фразу заранее'))
     }
+    const goal = (t.intents ?? []).some(it => it.target)
+    if (goal && linesOf(t.ask).some(l => isChoiceQuestion(l.text))) p.push(warn(`${at}.ask`, 'целевой ход задан вопросом-выбором: на него естественно ответить одним словом, фраза не понадобится — спроси «почему» или «что ты пытаешься сделать»'))
+    if (t.pickIntent && !(t.intents ?? []).some(it => it.id === t.pickIntent)) p.push(err(`${at}.pickIntent`, `ответа «${t.pickIntent}» в ходе нет`))
     ;(t.hints ?? []).forEach((h, hi) => { if (CYRILLIC.test(String(h?.text ?? h))) p.push(err(`${at}.hints[${hi}]`, 'русский в подсказке')) })
     ;(t.intents ?? []).forEach((it, ii) => {
       const ip = `${at}.intents[${ii}]`
@@ -88,7 +101,9 @@ export function validateDialog(d) {
       for (const f of INTENT_LINE_FIELDS) for (const l of linesOf(it[f])) {
         corpus.push(...tokenize(l.text))
         if (CYRILLIC.test(l.text)) p.push(err(`${ip}.${f}`, `русский в реплике: «${l.text}»`))
+        if (target.length && (f === 'nearPrompt' || (f === 'react' && it.retry)) && revealsTarget(tokenize(l.text), target)) p.push(warn(`${ip}.${f}`, 'реплика Мии произносит целевую фразу за ученика — он повторит за ней, а не вспомнит; оставь только начало («So you are trying to…?»)'))
       }
+      if (it.transfer && (it.fillers ?? []).length) { transferTurns++; if ((it.fillers ?? []).some(x => (t.visual?.items ?? []).includes(x))) transferShown++ }
       if (it.target) { targetIntents++; if (!it.ideal) p.push(warn(ip, 'у целевого интента нет ideal — не будет «почти» и автоподсказок')) }
       if (it.transfer) hasTransfer = true
       for (const n of nextIds({ next: it.next })) if (!idSet.has(n)) p.push(err(`${ip}.next`, `хода «${n}» нет`))
@@ -97,6 +112,7 @@ export function validateDialog(d) {
   })
   if (!targetIntents) p.push(err('turns', 'ни один интент не помечен target — целевую фразу негде сказать'))
   if (!hasTransfer) p.push(warn('turns', 'нет хода-переноса (transfer): без него фраза остаётся заученной'))
+  if (transferTurns && !transferShown) p.push(warn('turns', 'слова для переноса нигде не показаны картинками хода (visual.items): ученик может их не знать и уйдёт в подсказки на главном ходу'))
   if (idSet.has(d.start)) {
     const seen = reachable(d)
     for (const t of d.turns) if (!seen.has(t.id)) p.push(warn(`turns.${t.id}`, `ход «${t.id}» недостижим из старта`))

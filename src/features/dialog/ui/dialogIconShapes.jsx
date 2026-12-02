@@ -73,3 +73,25 @@ export function Salad() {
     </svg>
   )
 }
+
+/** «Save money» — монета */
+export function Coin() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="24" fill="#f7c948" />
+      <circle cx="32" cy="32" r="18" fill="none" stroke="#d9a520" strokeWidth="3" />
+      <path d="M36 25 Q32 21 28 24 Q24 28 32 32 Q40 36 36 40 Q32 43 27 39 M32 19 V45" fill="none" stroke="#b8860b" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** «Eat healthy» — яблоко */
+export function Apple() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 20 Q20 12 12 24 Q6 40 20 54 Q26 58 32 54 Q38 58 44 54 Q58 40 52 24 Q44 12 32 20 Z" fill="#e5554f" />
+      <path d="M32 20 Q32 12 36 8" fill="none" stroke="#7a4b2a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M36 12 Q46 6 50 14 Q42 18 36 12 Z" fill="#5fae4b" />
+    </svg>
+  )
+}

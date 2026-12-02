@@ -62,12 +62,12 @@ describe('finishDialog', () => {
 
 describe('тексты итога', () => {
   const fin = { moduleId: 'M1' }
-  it('билет: получен / «Чистый финал» / уже был / больше трёх подсказок', () => {
+  it('билет: получен / «Чистый финал» / уже был; число подсказок билет не отнимает', () => {
     expect(ticketLine({ ok: true, clean: false }, 2, fin).text).toBe('Золотой билет получен')
     expect(ticketLine({ ok: true, clean: true }, 0, fin).text).toMatch(/Чистый финал/)
     expect(ticketLine({ ok: false, reason: 'already' }, 1, fin).text).toMatch(/уже есть/)
-    expect(ticketLine({ ok: false, reason: 'hints' }, 4, fin).text).toMatch(/больше трёх/)
-    expect(ticketLine(null, 4, fin).text).toMatch(/больше трёх/)
+    expect(ticketLine({ ok: true, clean: false }, 5, fin).text).toBe('Золотой билет получен')
+    expect(ticketLine(null, 4, fin).text).toMatch(/не получилось/)
     expect(ticketLine(null, 1, fin).text).toMatch(/не получилось/)
   })
   it('не финал модуля — строки про билет нет', () => {

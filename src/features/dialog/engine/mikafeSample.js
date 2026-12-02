@@ -1,5 +1,6 @@
 // Пример финала-диалога «Микафе» (кафе-пиццерия): Мия за стойкой, Пит на созвоне. Целевая фраза модуля — «I'm trying to please both».
 // Служит эталоном формата `pit-dialog` и фикстурой тестов; боевые диалоги автор загружает JSON-файлом.
+// v3.3.428: целевая фраза — ответ на «почему» (ход both), а не на вопрос-выбор; на обычных ходах Мия после двух непонятных ответов выбирает сама (pick / pickIntent).
 // Ход-перенос (dessert): та же рамка «I'm trying to …» как вежливый отказ от допродажи — применение в жизни, а не повтор заученного.
 const RU_BRIEF = 'Сегодня заказываешь пиццу друзьям: Аня любит сырную, Том пепперони'
 const FILL = ['save money', 'eat less sugar', 'eat healthy', 'lose weight']
@@ -38,17 +39,32 @@ export const MIKAFE = {
       next: 'taste',
     },
     {
-      id: 'taste', label: 'про твою фразу', role: 'target', visual: { kind: 'halves', items: ['cheese', 'pepperoni'] },
-      ask: [{ text: 'So, what do your friends like? Cheese? Pepperoni?', ru: 'Так, что любят ваши друзья? Сыр? Пепперони?' }],
+      id: 'taste', label: 'про вкус', role: 'choice', visual: { kind: 'halves', items: ['cheese', 'pepperoni'] }, pickIntent: 'both',
+      ask: [{ text: 'And the pizza? Cheese or pepperoni?', ru: 'А пицца? Сырная или пепперони?' }],
       rephrase: [{ text: 'Anna likes cheese, right? And Tom likes pepperoni?', ru: 'Аня любит сыр, верно? А Том любит пепперони?' }],
-      reprompt: [{ text: 'Cheese? Pepperoni? What do your friends like?', ru: 'Сыр? Пепперони? Что любят ваши друзья?' }],
+      reprompt: [{ text: 'Sorry, cheese or pepperoni?', ru: 'Извините, сырная или пепперони?' }],
+      pick: [{ text: 'Okay, let me guess. Half and half?', ru: 'Ладно, угадаю. Пополам?' }],
       intents: [
-        { id: 'target', say: "i'm trying to please both", ideal: "I'm trying to please both", target: true,
-          react: [{ text: 'Ha! Half and half, then!', ru: 'Ха! Тогда пополам!' }],
-          nearRecast: [{ text: 'You are trying to please both, right?', ru: 'Вы пытаетесь угодить обоим, да?' }] },
-        { id: 'halfhalf', say: '(half and half|both)', retry: true, react: [{ text: 'Ah, you are trying to please both, right?', ru: 'А, вы пытаетесь угодить обоим, да?' }] },
+        { id: 'both', say: ['(half and half|both) (please)?', '(cheese and pepperoni|pepperoni and cheese) (please)?'], react: [{ text: 'Half and half?', ru: 'Пополам?' }] },
         { id: 'cheese', say: '(i like)? cheese (please)?', retry: true, react: [{ text: 'Only cheese? What about Tom? He likes pepperoni.', ru: 'Только сыр? А Том? Он любит пепперони.' }] },
         { id: 'pepperoni', say: '(i like)? pepperoni (please)?', retry: true, react: [{ text: 'Only pepperoni? What about Anna? She likes cheese.', ru: 'Только пепперони? А Аня? Она любит сыр.' }] },
+      ],
+      next: 'both',
+    },
+    {
+      // Целевой ход. Вопрос «почему», а не выбор: на него нельзя ответить одним словом, пройденная фраза — естественный ответ. Мия цель за ученика не произносит:
+      // на ответ «по смыслу» она подталкивает началом («So you are trying to…?»), на почти верную форму сначала переспрашивает (nearPrompt), верную форму говорит вторым шагом (nearRecast).
+      id: 'both', label: 'про твою фразу', role: 'target', visual: { kind: 'halves', items: ['half and half'] },
+      ask: [{ text: 'Hmm, that is more work for me. Why not just one?', ru: 'Хм, мне так больше работы. Почему не одну?' }],
+      rephrase: [{ text: 'Why two halves? Why not just cheese?', ru: 'Зачем две половинки? Почему не просто сырную?' }],
+      reprompt: [{ text: 'Sorry, why half and half?', ru: 'Извините, почему пополам?' }],
+      intents: [
+        { id: 'target', say: "i'm trying to please both", ideal: "I'm trying to please both", target: true,
+          react: [{ text: 'Ha! That is sweet. Half and half, then!', ru: 'Ха! Как мило. Тогда пополам!' }],
+          nearPrompt: [{ text: 'Sorry, you are trying to what?', ru: 'Простите, вы пытаетесь что?' }],
+          nearRecast: [{ text: 'You are trying to please both, right?', ru: 'Вы пытаетесь угодить обоим, да?' }] },
+        { id: 'friends', say: ['(because)? my friends like (both|different pizza)', '(it is)? for my friends', '(because of)? my friends'], retry: true,
+          react: [{ text: 'For your friends? So you are trying to do what?', ru: 'Для друзей? Так что вы пытаетесь сделать?' }] },
       ],
       next: 'drink',
     },
@@ -74,13 +90,13 @@ export const MIKAFE = {
       ],
     },
     {
-      id: 'why', label: 'про десерт', role: 'transfer', visual: { kind: 'cake', items: ['cake'] },
+      id: 'why', label: 'про десерт', role: 'transfer', visual: { kind: 'reasons', items: ['save money', 'eat healthy'] }, // слова для переноса показаны карточками: рамку «I'm trying to…» ученик достаёт сам, а содержание может взять с экрана
       ask: [{ text: 'Oh, why not?', ru: 'О, почему нет?' }],
       reprompt: [{ text: 'Why not? Is it the price?', ru: 'Почему нет? Дело в цене?' }],
       intents: [REASON, { id: 'dont', say: 'i do not (want|like) (it)?', react: [{ text: 'That is fine.', ru: 'Ничего страшного.' }], next: 'bill' }],
     },
     {
-      id: 'more', label: 'про добавки', role: 'choice', visual: { kind: 'menu', items: ['ice cream', 'salad'] },
+      id: 'more', label: 'про добавки', role: 'choice', visual: { kind: 'menu', items: ['ice cream', 'salad'] }, pickIntent: 'no',
       ask: [{ text: 'Anything else? Ice cream? A salad?', ru: 'Что-нибудь ещё? Мороженое? Салат?' }],
       intents: [
         { id: 'yes', say: ['(yes|yeah|sure|okay) (please)?', '(some)? (ice cream|salad) (please)?'], counter: 'extras', react: [{ text: 'Coming up!', ru: 'Сейчас будет!' }], next: [{ if: { counter: 'extras', gte: 2 }, goto: 'bigbill' }, { goto: 'more' }] },

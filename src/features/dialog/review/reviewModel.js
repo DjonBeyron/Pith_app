@@ -45,11 +45,11 @@ export function answersOf(intent) {
 export function buildReview(dialog, voice = dialog?.voice ?? {}) {
   const turns = (dialog?.turns ?? []).map(t => ({
     id: t.id, role: t.role ?? '', visual: t.visual ?? null, next: nextLabel(t.next),
-    mia: Object.fromEntries(['ask', 'rephrase', 'reprompt', 'choices', 'giveUp'].map(f => [f, rows(t[f], 'mia', voice)]).filter(([, r]) => r.length)),
+    mia: Object.fromEntries(['ask', 'rephrase', 'reprompt', 'choices', 'giveUp', 'pick'].map(f => [f, rows(t[f], 'mia', voice)]).filter(([, r]) => r.length)),
     intents: (t.intents ?? []).map(it => ({
       id: it.id, flags: [it.target && 'цель', it.transfer && 'перенос', it.retry && 'возврат', it.counter && `счётчик «${it.counter}»`].filter(Boolean),
       ideal: it.ideal ?? null, ...(({ patterns, shown, total, open }) => ({ patterns, shown, total, open }))(answersOf(it)), fillers: it.fillers ?? [],
-      react: rows(it.react, 'mia', voice), recast: rows(it.recast, 'mia', voice), nearRecast: rows(it.nearRecast, 'mia', voice), next: nextLabel(it.next ?? t.next),
+      react: rows(it.react, 'mia', voice), recast: rows(it.recast, 'mia', voice), nearPrompt: rows(it.nearPrompt, 'mia', voice), nearRecast: rows(it.nearRecast, 'mia', voice), next: nextLabel(it.next ?? t.next),
     })),
     hints: Array.from({ length: MAX_LEVEL }, (_, i) => {
       const text = hintChunk(t, i + 1)
@@ -68,7 +68,7 @@ export function buildReview(dialog, voice = dialog?.voice ?? {}) {
   })
   for (const t of turns) {
     Object.entries(t.mia).forEach(([f, r]) => check(r, t.id, f))
-    t.intents.forEach(it => ['react', 'recast', 'nearRecast'].forEach(f => check(it[f], t.id, f)))
+    t.intents.forEach(it => ['react', 'recast', 'nearRecast', 'nearPrompt'].forEach(f => check(it[f], t.id, f)))
     if (!t.visual) gaps.noVisual.push(t.id)
   }
   check(defaults, null, 'default')

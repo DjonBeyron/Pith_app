@@ -13,6 +13,8 @@ const RU = {
   'You are welcome!': 'Пожалуйста!',
   'Sorry, I did not catch that.': 'Извини, я не расслышала.',
   'No worries, let us move on.': 'Ничего страшного, пойдём дальше.',
+  'Almost! Can you say that again?': 'Почти! Можешь сказать ещё раз?',
+  'Okay, let me choose for you.': 'Ладно, я выберу за тебя.',
 }
 
 /** Перевод стандартной реплики движка или null */

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validateDialog, reachable, nextIds } from './dialogModel.js'
+import { validateDialog, reachable, nextIds, revealsTarget, isChoiceQuestion } from './dialogModel.js'
 import { MIKAFE } from './mikafeSample.js'
 
 const clone = () => JSON.parse(JSON.stringify(MIKAFE))
@@ -21,7 +21,7 @@ describe('validateDialog', () => {
   it('несуществующий next и нет целевого интента — ошибки', () => {
     const d = clone()
     d.turns[0].next = 'nowhere'
-    d.turns.find(t => t.id === 'taste').intents.forEach(i => { delete i.target })
+    d.turns.find(t => t.id === 'both').intents.forEach(i => { delete i.target })
     const t = errors(d).map(p => p.text).join('|')
     expect(t).toMatch(/нет/)
     expect(errors(d).some(p => p.path === 'turns' && /target/.test(p.text))).toBe(true)
@@ -61,5 +61,27 @@ describe('nextIds', () => {
   it('собирает переходы хода и интентов, включая правила со счётчиком', () => {
     const dessert = MIKAFE.turns.find(t => t.id === 'dessert')
     expect(nextIds(dessert).sort()).toEqual(['bigbill', 'bill', 'more', 'why'])
+  })
+  it('целевой ход вопросом-выбором, эхо с готовой фразой, нет картинок для переноса, неизвестный pickIntent — замечания', () => {
+    const d = JSON.parse(JSON.stringify(MIKAFE))
+    const both = d.turns.find(t => t.id === 'both')
+    both.ask = [{ text: 'Cheese or pepperoni?', ru: 'x' }]
+    both.intents.find(i => i.id === 'friends').react = [{ text: 'Ah, you are trying to please both, right?', ru: 'x' }]
+    d.turns.find(t => t.id === 'why').visual = { kind: 'cake', items: ['cake'] }
+    d.turns.find(t => t.id === 'more').pickIntent = 'nope'
+    const texts = validateDialog(d).map(p => p.text).join(' | ')
+    expect(texts).toMatch(/вопросом-выбором/)
+    expect(texts).toMatch(/произносит целевую фразу за ученика/)
+    expect(texts).toMatch(/слова для переноса нигде не показаны/)
+    expect(texts).toMatch(/ответа «nope» в ходе нет/)
+  })
+  it('пересказ на «почти верно» (nearRecast) может содержать фразу — это второй шаг после побуждения; побуждение — нет', () => {
+    const d = JSON.parse(JSON.stringify(MIKAFE))
+    expect(validateDialog(d)).toEqual([])
+    d.turns.find(t => t.id === 'both').intents.find(i => i.target).nearPrompt = [{ text: 'You are trying to please both?', ru: 'x' }]
+    expect(validateDialog(d).map(p => p.path).join()).toMatch(/nearPrompt/)
+    expect(revealsTarget(['you', 'are', 'trying', 'to', 'please', 'both'], ['i', 'am', 'trying', 'to', 'please', 'both'])).toBe(true)
+    expect(isChoiceQuestion('Why not just one?')).toBe(false)
+    expect(isChoiceQuestion('Cheese? Pepperoni?')).toBe(true)
   })
 })
