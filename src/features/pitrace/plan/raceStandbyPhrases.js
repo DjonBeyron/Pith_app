@@ -5,6 +5,7 @@ import { normText } from '../../player/modules/rotate-phone/wordLaneRecipe.js'
 import { STANDBY_WORDS } from '../raceStandby.js'
 import { levelOfWord } from '../../../shared/lib/memory/memoryLevels.js'
 import { phraseOfModule, phraseRu, phraseScene, phraseAudio, phraseLevel } from './racePhraseOf.js'
+import { starterPhrases } from '../intro/introSet.js'
 
 export const STANDBY_COUNT = 3
 
@@ -47,4 +48,16 @@ export function standbyExtraWords(phrases, taken = new Set()) {
   return (phrases ?? []).filter(p => !p.own).flatMap(p => p.words)
     .filter(w => { const k = normText(w.text); if (!k || !w.translation || seen.has(k)) return false; seen.add(k); return true })
     .map(w => ({ text: w.text, translation: w.translation, level: w.level, due: false, lapses: 0 }))
+}
+
+/**
+ * Фразы официального стартового набора (intro/introSet.js) в формате plan.phrases (own: false) — единственный добор фраз прод-плана (plan.starter): чужие модули и запас RESERVE в него не идут.
+ * Уровень слова — из памяти (нет строки — 0); skip — ключи фраз, которые уже в плане.
+ */
+export function starterPhraseList(ctx = {}, skip = new Set()) {
+  return starterPhrases().map(p => {
+    const key = normText(p.text)
+    const words = p.words.map(w => ({ text: w.text, translation: w.translation, level: levelOfWord(ctx.memByWord?.get(w.text) ?? null) }))
+    return { id: p.id, text: p.text, key, words, ru: phraseRu(ctx.ruMap, key, p.ru), scene: phraseScene(ctx.sceneMap, key), own: false, level: phraseLevel(words), audio: phraseAudio(ctx.audioMap, key) }
+  }).filter(p => !skip.has(p.key))
 }

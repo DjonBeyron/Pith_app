@@ -2,6 +2,7 @@
 // когда у плана слов с переводом мало (raceWords.extrasOf). Источник — слова ДЕЖУРНЫХ ФРАЗ плана (plan.phrases с own: false — фразы первых трёх опубликованных модулей, plan/raceStandbyPhrases.js);
 // пять слов STANDBY_WORDS ниже — только последний запас (нет сети, фикстура без фраз, тесты). level — ступень памяти 0–4 (цвет --lvl0…--lvl4). Чистые данные и функции без React.
 import { normText } from '../player/modules/rotate-phone/wordLaneRecipe.js'
+import { starterWords } from './intro/introSet.js'
 
 const w = (text, translation, level, confusers = []) => ({ text, translation, due: false, lapses: 0, confusers, level })
 
@@ -28,6 +29,7 @@ export function standbyWords(taken = [], plan = null) {
   const fresh = list => list.filter(x => !skip.has(normText(x.text)))
   const own = fresh(standbyPhraseWords(plan))
   const keys = new Set(own.map(x => normText(x.text)))
-  const pool = own.length >= STANDBY_MIN ? own : [...own, ...fresh(STANDBY_WORDS).filter(x => !keys.has(normText(x.text)))]
+  const reserve = plan?.starter ? starterWords() : STANDBY_WORDS // прод-план: запас — официальный стартовый набор (intro/introSet.js), а не слова фикстур
+  const pool = own.length >= STANDBY_MIN ? own : [...own, ...fresh(reserve).filter(x => !keys.has(normText(x.text)))]
   return pool.map(x => ({ ...x, confusers: [...x.confusers] }))
 }

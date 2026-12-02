@@ -11,6 +11,7 @@ import { FIXTURE_IDS, fixtureSource } from '../rehearsal/rehearsalFixtures.js'
 import { rngFor, rngShuffle } from '../rehearsal/rehearsalSeed.js'
 import { normText } from '../player/modules/rotate-phone/wordLaneRecipe.js'
 import { STANDBY_WORDS, standbyPhraseWords } from './raceStandby.js'
+import { starterWords } from './intro/introSet.js'
 
 export const SPRINT_MIN = 6      // меньше слов в «Разгоне» не бывает (если слов не хватает у плана, берём чужие)
 export const SPRINT_MAX = 10
@@ -26,19 +27,23 @@ export function extrasOf(plan) {
   const own = new Set([...plan.words.map(w => key(w.text)), ...plan.chunks.flatMap(wordsOfChunk).map(key)])
   const fit = pool => uniq(pool.filter(w => w.translation && !isStopWord(w.text) && !own.has(key(w.text))))
   const main = fit([...(plan.extraWords ?? []), ...standbyPhraseWords(plan)])
+  if (plan.starter) return main // прод-план: чужих слов нет — только память и стартовый набор (слова его фраз уже в main)
   return main.length >= SPRINT_MIN ? main : fit([...main, ...STANDBY_WORDS, ...fixtureWords()])
 }
 
 /** Перевод слова: из слов плана, добора и фикстур; нет — null */
 export function translationOf(plan, text) {
-  return [...plan.words, ...(plan.extraWords ?? []), ...fixtureWords()].find(w => key(w.text) === key(text) && w.translation)?.translation || null
+  return [...plan.words, ...(plan.extraWords ?? []), ...(plan.starter ? starterWords() : fixtureWords())].find(w => key(w.text) === key(text) && w.translation)?.translation || null
 }
 
 /** Слова «Разгона» по порядку выезда: [{ text, translation, due, confusers, idx, lane, speed }] */
 export function sprintWords(plan) {
   const base = orderWarmup(warmupWords(plan), plan.seed).slice(0, SPRINT_MAX)
   const taken = new Set(base.map(w => key(w.text)))
-  const more = extrasOf(plan).filter(w => !taken.has(key(w.text))).slice(0, Math.max(0, SPRINT_MIN - base.length))
+  const rest = extrasOf(plan).filter(w => !taken.has(key(w.text)))
+  const fill = Math.max(0, SPRINT_MIN - base.length)
+  const dueMore = plan.starter ? rest.slice(fill).filter(w => w.due).slice(0, Math.max(0, SPRINT_MAX - base.length - fill)) : [] // прод-план: игра закрывает до SPRINT_MAX слов «пора повторить» (решение 6), а не только добор до шести
+  const more = [...rest.slice(0, fill), ...dueMore]
   return [...base, ...more].map((w, idx) => ({ text: w.text, translation: w.translation, due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) }))
 }
 

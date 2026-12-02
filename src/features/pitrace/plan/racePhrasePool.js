@@ -1,13 +1,15 @@
 // Сборка фраз и слов плана «Встряхни память» из памяти (этап 2 «Фразы», CONCEPT_RACE.md → «Данные: план из памяти»). Чистые функции: все данные — аргументами (их грузит racePlanSources.js),
 // случайность — только rngFor(seed) при равенстве (без Math.random), поэтому один и тот же план из одних и тех же данных.
 //  • phrases: фраза текущего урока первой (own), затем свои (модуль начат, закреплён или его слово в памяти; сначала со слабыми словами, потом по уровню фразы), затем дежурные, пока фраз меньше трёх; всего 3…6;
+//  • прод-план (base.starter, plan/racePlanGame.js): дежурные — ТОЛЬКО официальный стартовый набор (intro/introSet.js), слова памяти — только озвученные (racePlanReady.voicedWord);
 //  • extraWords: слова памяти с переводом (сначала просроченные, потом низкие уровни, потом с промахами), до 12; меньше шести — добор словами дежурных фраз.
 import { normText } from '../../player/modules/rotate-phone/wordLaneRecipe.js'
 import { wordKey } from '../../../shared/lib/wordAudio/wordKey.js'
 import { levelOfWord } from '../../../shared/lib/memory/memoryLevels.js'
 import { rngFor, rngShuffle, todayIso } from '../../rehearsal/rehearsalSeed.js'
 import { phraseOfModule, phraseOfPlan, allTranslations, phraseAudioMap } from './racePhraseOf.js'
-import { standbyPhrases, standbyExtraWords } from './raceStandbyPhrases.js'
+import { standbyPhrases, standbyExtraWords, starterPhraseList } from './raceStandbyPhrases.js'
+import { voicedWord } from './racePlanReady.js'
 
 export const PHRASES_MIN = 3
 export const PHRASES_MAX = 6
@@ -66,7 +68,7 @@ export function buildPhrases({ base, deps = {}, seed = base?.seed ?? 'memory', c
   const weak = p => (p.words.some(w => weakRow(ctx.memByWord.get(w.text), ctx.today)) ? 0 : 1)
   own.sort((a, b) => weak(a) - weak(b) || a.level - b.level || rank.get(a.id) - rank.get(b.id))
   for (const p of own) { if (out.length >= PHRASES_MAX) break; out.push(p); keys.add(p.key) }
-  if (out.length < PHRASES_MIN) for (const p of standbyPhrases(curricula, ctx, keys)) { if (out.length >= PHRASES_MIN) break; out.push(p); keys.add(p.key) }
+  if (out.length < PHRASES_MIN) for (const p of (base?.starter ? starterPhraseList(ctx, keys) : standbyPhrases(curricula, ctx, keys))) { if (out.length >= PHRASES_MIN) break; out.push(p); keys.add(p.key) }
   return out
 }
 
@@ -78,11 +80,11 @@ export function buildExtraWords({ base, deps = {}, seed = base?.seed ?? 'memory'
   const ctx = planContext(deps)
   const tr = allTranslations(deps.curricula)
   const skip = new Set([...(base?.chunks ?? []).join(' ').split(/\s+/), ...(base?.words ?? []).map(w => w.text)].map(wordKey).filter(Boolean))
-  const list = [...ctx.memByWord.entries()].filter(([k, row]) => !skip.has(k) && levelOfWord(row) >= 1 && tr.get(k))
+  const list = [...ctx.memByWord.entries()].filter(([k, row]) => !skip.has(k) && levelOfWord(row) >= 1 && tr.get(k) && (!base?.starter || voicedWord(k, tr.get(k), deps.wordAudio)))
     .map(([k, row]) => ({ text: k, translation: tr.get(k), level: levelOfWord(row), due: isDue(row, ctx.today), lapses: Math.max(0, Math.floor(Number(row.lapses) || 0)) }))
   const rank = rankBy(seed, 'race-extra', list.map(w => w.text))
   list.sort((a, b) => (b.due - a.due) || a.level - b.level || b.lapses - a.lapses || rank.get(a.text) - rank.get(b.text))
   const out = list.slice(0, EXTRA_MAX)
-  if (out.length < EXTRA_MIN) out.push(...standbyExtraWords(standbyPhrases(deps.curricula, ctx), new Set([...skip, ...out.map(w => w.text)])).slice(0, EXTRA_MIN - out.length))
+  if (out.length < EXTRA_MIN) out.push(...standbyExtraWords(base?.starter ? starterPhraseList(ctx) : standbyPhrases(deps.curricula, ctx), new Set([...skip, ...out.map(w => w.text)])).slice(0, EXTRA_MIN - out.length))
   return out
 }
