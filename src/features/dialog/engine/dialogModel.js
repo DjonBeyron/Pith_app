@@ -2,6 +2,7 @@
 // модуля, ходы главной линии. Ход: { id, label (русское имя хода для разбора Пита: «про размер»), role, ask[], visual, intents[], reprompt[], rephrase[], choices[], hints[3], next }.
 // Интент: { id, say (шаблон sayPattern или список), ideal, target, transfer, retry, fillers[], counter, react[], recast[], nearPrompt[] (побуждение на «почти верно»), nearRecast[] (пересказ вторым), next }.
 // Ход ещё: pick[] (что говорит Мия, когда сама выбирает после двух непонятных ответов), pickIntent (какой ответ она выбирает; по умолчанию первый обычный).
+// revisit: { brief: { ru }, start, turns } — второе содержание той же сцены для визита через два дня (revisit/dialogRevisit.js).
 // Реплики Мии и Пита — ТОЛЬКО английский. Чистые функции, без React.
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { parsePattern } from '../../../shared/lib/speech/sayPattern.js'
@@ -38,7 +39,7 @@ export function revealsTarget(tokens, target) {
 }
 
 /** Вопрос-выбор («Cheese or pepperoni?», «Cheese? Pepperoni?»): на него естественно ответить одним словом */
-export const isChoiceQuestion = text => /\bor\b/i.test(String(text ?? '')) || (String(text ?? '').match(/\?/g) ?? []).length >= 2
+export const isChoiceQuestion = text => { const t = String(text ?? ''); return /\bor\b/i.test(t) || ((t.match(/\?/g) ?? []).length >= 2 && !/\b(why|what|how)\b/i.test(t)) } // два вопроса подряд — выбор, если среди них нет «почему / что / как»
 
 /** Ходы, достижимые из start */
 export function reachable(dialog) {
@@ -120,6 +121,11 @@ export function validateDialog(d) {
   const have = new Set(corpus)
   for (const w of d.target?.words ?? []) {
     if (!tokenize(w).every(x => have.has(x))) p.push(warn('target.words', `слово модуля «${w}» не встречается в диалоге`))
+  }
+  if (d.revisit) { // второе содержание сцены (визит через два дня): проверяется как самостоятельный диалог с той же целевой фразой; покрытие слов модуля с него не спрашиваем
+    const { revisit, ...base } = d
+    const sub = { ...base, start: revisit.start ?? revisit.turns?.[0]?.id, turns: revisit.turns, target: { ...(d.target ?? {}), words: [] } }
+    for (const x of validateDialog(sub)) p.push({ ...x, path: `revisit.${x.path}`, text: `второй визит: ${x.text}` })
   }
   return p
 }

@@ -6,6 +6,7 @@ import { introMessages, outroMessages, goLabel } from './ui/dialogChatText.js'
 import { buildStats } from './ui/dialogStats.js'
 import { loadDialogVoice } from './dialogVoiceStore.js'
 import { useVoiceWarm } from './ui/useVoiceWarm.js'
+import { targetHelp } from './revisit/dialogRevisit.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
 import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
@@ -14,7 +15,7 @@ import '../../styles/dialog-chat.css'
 // «Отправиться в кафе» → сцена (DialogScreen) → снова чат: Пит разбирает пройденное (огоньки, самостоятельность, замечание, XP, билет) → «Готово» (onSummaryClose: отметки
 // прохождения и закрытие, как у чат-плеера). Закрытие крестиком до конца (onClose) ничего не начисляет. Начисления (XP, билет — dialogFinish.js) считаются при выходе из сцены.
 // Админу — кнопки лога и «что сказать»; onDone(summary, log) — наружу (админский тест). finalTicket — { moduleId } у финала модуля залогиненного не-Pro, иначе null.
-export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = null, onClose, onSummaryClose, onDone = null }) {
+export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = null, moduleId = null, onClose, onSummaryClose, onDone = null }) { // moduleId — модуль финала: по нему пишутся визиты (первый — сам финал, повторные — dialog.visit 2 / 3 из «Моей памяти», revisit/)
   const { isRealAdmin } = useAdmin()
   // Озвучка: вшитая в урок карта (script.pitDialog.voice) + свежая из настроек приложения (её пишет админский блок «Озвучить»): настройки главнее — озвучили ПОСЛЕ записи диалога
   // в финал, а урок не перезаписывали (по журналу с iPhone, v3.3.410: «нет файла» у всех реплик — в уроке лежала пустая карта). Кнопка перехода в сцену ждёт загрузку (не дольше 4 с).
@@ -34,9 +35,9 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
     setStage('outro')
-    const reward = await finishDialog({ lessonId, finalTicket, hints: summary.lights.used })
+    const reward = await finishDialog({ lessonId, finalTicket, hints: summary.lights.used, moduleId, visit: given.visit ?? 1, help: targetHelp(summary) })
     setResult({ summary, log, reward })
-  }, [lessonId, finalTicket, onDone])
+  }, [lessonId, finalTicket, onDone, moduleId, given.visit])
   const outro = useMemo(() => (result ? outroMessages({ stats: buildStats(result.log, result.summary, dialog), summary: result.summary, reward: result.reward, finalTicket, dialog }) : []), [result, finalTicket, dialog])
   return (
     <div className="dlgFinal">

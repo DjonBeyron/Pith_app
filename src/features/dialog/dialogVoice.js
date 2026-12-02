@@ -22,7 +22,7 @@ export function collectVoiceLines(dialog) {
   const out = new Map()
   const add = (text, who) => { const t = spokenText(text); const key = voiceKey(t); if (t && !out.has(key)) out.set(key, { key, text: t, who }) }
   const addAll = (list, who) => linesOf(list).forEach(l => add(l.text, who))
-  for (const turn of dialog?.turns ?? []) {
+  for (const turn of [...(dialog?.turns ?? []), ...(dialog?.revisit?.turns ?? [])]) { // и реплики второго визита (dialog.revisit): озвучка одна на диалог
     MIA_FIELDS.forEach(f => addAll(turn[f], 'mia'))
     for (const it of turn.intents ?? []) INTENT_FIELDS.forEach(f => addAll(it[f], 'mia'))
     for (let level = 1; level <= MAX_LEVEL; level++) add(hintChunk(turn, level), 'pit') // что Пит говорит подсказкой (начало / фраза без конца / образец)

@@ -10,6 +10,7 @@ import { unlockReviewAudio, loadReviewScreen, prefetchReviewScreen } from '../re
 import { startOfReview } from '../review/reviewLevel.js'
 import ReviewLaunching from '../review/ReviewLaunching.jsx'
 import LearnMainAction from './LearnMainAction.jsx'
+import RevisitCard from './revisit/RevisitCard.jsx'
 import MemoryLadder from './MemoryLadder.jsx'
 import LearnPattern from './LearnPattern.jsx'
 import MemoryLevelPage from './MemoryLevelPage.jsx'
@@ -99,6 +100,7 @@ export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth }) 
             <MemoryLadder ladder={ladder} sleeping={view.sleeping} onOpen={setPage} onWord={openWord}>
               <LearnMainAction view={view} onStart={() => openReview(null)} onChanged={reload} isAdmin={isAdmin} />
             </MemoryLadder>
+            <RevisitCard on={visible} onChanged={reload} />
             <MemoryPhrases list={view.phraseList} started={view.startedPhrases} today={today} onOpen={setPhrases} onAll={() => setPhrases('all')}
               onOpenStarted={openStarted} onAllStarted={() => setStartedAll(true)} />
             {isAdmin && <Suspense fallback={null}><TimelineOpenButton /></Suspense>}

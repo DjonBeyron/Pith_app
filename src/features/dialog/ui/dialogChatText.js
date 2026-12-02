@@ -20,6 +20,11 @@ export const OUTRO_VOICE = {
 
 /** Сообщения до сцены */
 export function introMessages(dialog) {
+  if (dialog?.visit > 1) return [ // повторный визит: правила уже знакомы — одна строка о ситуации и напоминание про помощь
+    { id: 'again', kind: 'text', text: dialog.visit === 2 ? 'Мия снова ждёт в кафе, ситуация новая, фраза та же' : 'прошла неделя, заглянем в кафе ещё раз, проверим, что фраза на месте' },
+    { id: 'brief', kind: 'text', text: dialog?.scene?.brief?.ru || 'Говорить нужно по-английски' },
+    { id: 'help', kind: 'text', text: 'если что-то не выходит, нажми на мою иконку сверху, я подскажу' },
+  ]
   const custom = dialog?.intro
   if (Array.isArray(custom) && custom.length) return custom.map((m, i) => (typeof m === 'string' ? { id: `i${i}`, kind: 'text', text: m } : { id: `i${i}`, kind: 'text', ...m }))
   return [

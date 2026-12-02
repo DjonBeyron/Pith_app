@@ -76,7 +76,12 @@ function DialogReview({ dialog, voice }) {
   return (
     <div className="drv" data-testid="dialog-review">
       <Gaps gaps={r.gaps} summary={r.summary} />
-      {r.turns.map(t => <Turn key={t.id} t={t} />)}
+      {r.turns.map((t, i) => (
+        <div key={`${t.visit}:${t.id}`}>
+          {t.visit === 2 && r.turns[i - 1]?.visit !== 2 && <h4 className="aspH" data-testid="dr-revisit">Второй визит (через два дня): новое содержание той же сцены</h4>}
+          <Turn t={t} />
+        </div>
+      ))}
       <section className="drvTurn">
         <header><b>Стандартные реплики движка</b><span className="drvNext">нужны любому диалогу</span></header>
         <Group title="Мия" list={r.defaults} />

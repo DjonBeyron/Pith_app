@@ -13,6 +13,8 @@ const ICONS = {
   'half and half': { C: Pizza, props: { half: true } },
   cola: { C: Cup, props: { fill: '#4a2a1b' } },
   juice: { C: Cup, props: { fill: '#f08a24' } },
+  tea: { C: Cup, props: { fill: '#c98a3c' } },
+  coffee: { C: Cup, props: { fill: '#5a3a26' } },
   drink: { C: Cup, props: { fill: '#4aa3d6' } },
   cake: { C: Cake, props: {} },
   dessert: { C: Cake, props: {} },

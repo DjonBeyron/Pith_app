@@ -39,3 +39,10 @@
 .rcLaunchCount { font-weight: 500; opacity: 0.8; }
 .rcNeed { margin: 10px 0 0; font-size: 13px; line-height: 1.35; color: #8a93a3; text-align: center; }
 .rcStages { margin: 0; max-width: 320px; font-size: 13px; line-height: 1.4; color: #8a93a3; }
+
+/* Карточка повторного визита в сцену финала («Мия зовёт в кафе», features/learn/revisit/) */
+.rcVisit { display: flex; align-items: center; gap: 12px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 16px; background: #14171c; border: 1px solid rgba(196, 167, 231, 0.35); color: #c4a7e7; }
+.rcVisitText { flex: 1; min-width: 0; }
+.rcVisitTitle { margin: 0; font-weight: 700; color: #f2f3f7; }
+.rcVisitSub { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: #aab2c0; }
+.rcVisit .lrBtn { flex: none; }

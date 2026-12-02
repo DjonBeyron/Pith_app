@@ -43,8 +43,8 @@ export function answersOf(intent) {
  * @returns {{ turns, defaults, pit, gaps, summary, problems }}
  */
 export function buildReview(dialog, voice = dialog?.voice ?? {}) {
-  const turns = (dialog?.turns ?? []).map(t => ({
-    id: t.id, role: t.role ?? '', visual: t.visual ?? null, next: nextLabel(t.next),
+  const turns = [...(dialog?.turns ?? []).map(t => [t, 1]), ...(dialog?.revisit?.turns ?? []).map(t => [t, 2])].map(([t, visit]) => ({ // visit 2 — ходы второго визита (dialog.revisit)
+    visit, id: t.id, role: t.role ?? '', visual: t.visual ?? null, next: nextLabel(t.next),
     mia: Object.fromEntries(['ask', 'rephrase', 'reprompt', 'choices', 'giveUp', 'pick'].map(f => [f, rows(t[f], 'mia', voice)]).filter(([, r]) => r.length)),
     intents: (t.intents ?? []).map(it => ({
       id: it.id, flags: [it.target && 'цель', it.transfer && 'перенос', it.retry && 'возврат', it.counter && `счётчик «${it.counter}»`].filter(Boolean),
