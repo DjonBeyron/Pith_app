@@ -37,7 +37,7 @@ export function soundSpan(samples, rate) {
  * @param {{ samples: Float32Array, rate: number, text: string, wordTimings?: Array<{ t: number, e?: number }>, ref?: { medianHz?: number, pace?: number } | null }} take
  * @returns {{ ok: boolean, score: number, problems: string[], metrics: object }}
  */
-export function checkTake({ samples, rate, text, wordTimings = [], ref = null }) {
+export function checkTake({ samples, rate, text, wordTimings = [], ref = null, expressive = false }) { // expressive — пафосная манера (Мия): размашистая интонация и подъём в конце для неё норма, за них не штрафуем
   const problems = [], hard = []
   let score = 0
   const bad = (msg, pts, grave = false) => { problems.push(msg); score += pts; if (grave) hard.push(msg) }
@@ -68,9 +68,9 @@ export function checkTake({ samples, rate, text, wordTimings = [], ref = null })
 
   const p = pitchOf(samples, rate)
   if (p.medianHz) {
-    if (!isQuestion(text) && p.endRatio > CHECK.endRise) bad('конец фразы идёт вверх, как у вопроса', 3 + (p.endRatio - CHECK.endRise) * 10)
+    if (expressive) { /* интонацию не судим */ } else if (!isQuestion(text) && p.endRatio > CHECK.endRise) bad('конец фразы идёт вверх, как у вопроса', 3 + (p.endRatio - CHECK.endRise) * 10)
     else if (!isQuestion(text)) score += Math.max(0, p.endRatio - 1) * 4 // чем ровнее опускается конец, тем лучше
-    if (ref?.medianHz > 0) { const d = p.medianHz / ref.medianHz - 1; if (Math.abs(d) > CHECK.pitchDrift) bad(d > 0 ? 'голос заметно выше обычного' : 'голос заметно ниже обычного', 3 + Math.abs(d) * 10); else score += Math.abs(d) * 6 }
+    if (ref?.medianHz > 0 && !expressive) { const d = p.medianHz / ref.medianHz - 1; if (Math.abs(d) > CHECK.pitchDrift) bad(d > 0 ? 'голос заметно выше обычного' : 'голос заметно ниже обычного', 3 + Math.abs(d) * 10); else score += Math.abs(d) * 6 }
   }
   return { ok: !hard.length, score: +score.toFixed(2), problems, metrics: { sec: +total.toFixed(2), short: !long, pace: +pace.toFixed(4), db: Number.isFinite(db) ? +db.toFixed(1) : null, peak: +peak.toFixed(3), medianHz: p.medianHz, endRatio: p.endRatio, head: +span.from.toFixed(2), tail: +(total - span.to).toFixed(2) } }
 }

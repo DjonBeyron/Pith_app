@@ -7,7 +7,7 @@ import { TEASE, hintChunk, MAX_LEVEL } from './engine/dialogHints.js'
 import { linesOf } from './engine/dialogLines.js'
 import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
 import { timingsFromTts } from '../scene/v2/sceneVoice.js'
-import { MIA_VOICE, miaVoiceChosen } from '../pitrace/mia/miaVoice.js'
+import { miaVoice } from '../pitrace/mia/miaVoice.js'
 import { PIT_GREETING } from './dialogDefaults.js'
 import { chatVoiceLines } from './ui/dialogChatText.js'
 
@@ -50,7 +50,7 @@ export function withVoice(line, voice) {
 }
 
 /** Голос Мии: настройки игры + выбранный в админке голос (если выбран); иначе голос из секрета аккаунта Мии */
-export const miaVoiceSpec = () => ({ ...MIA_VOICE, ...(miaVoiceChosen() ? { voiceId: miaVoiceChosen().voiceId } : {}) })
+export const miaVoiceSpec = () => miaVoice() // тот же голос и та же манера, что у Мии в игре (pitrace/mia/miaVoice.js)
 
 /**
  * Озвучить недостающие реплики (нет url в карте). Последовательно; ошибка одной реплики не останавливает остальные.

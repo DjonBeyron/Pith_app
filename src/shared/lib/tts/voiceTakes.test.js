@@ -55,6 +55,11 @@ describe('проверка дубля', () => {
     expect(fast.ok).toBe(false); expect(fast.problems).toContain('сказано заметно быстрее обычного')
     expect(checkTake({ ...good(), samples: tone({ hz: () => 200 }), ref }).problems).toContain('голос заметно выше обычного')
   })
+  it('пафосная манера (Мия): подъём в конце и другая высота — не проблема; края и темп проверяются как у всех', () => {
+    const up = { ...good(), samples: tone({ hz: t => (t > 0.7 ? 230 : 190) }), ref: { medianHz: 160, pace: 0.06 }, expressive: true }
+    expect(checkTake(up).problems).toEqual([])
+    expect(checkTake({ ...up, wordTimings: words(0.1, 0.6) }).ok).toBe(false)
+  })
   it('короткая реплика: темп не проверяется (на букву она всегда медленнее)', () => {
     const r = checkTake({ samples: tone({ sec: 0.7 }), rate: RATE, text: 'Мимо', wordTimings: [{ w: 'мимо', t: 0.1, e: 0.8 }], ref: { medianHz: 160, pace: 0.06 } })
     expect(r.ok).toBe(true); expect(r.metrics.short).toBe(true)

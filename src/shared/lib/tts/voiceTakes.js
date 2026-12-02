@@ -68,7 +68,7 @@ export async function bestTake({ say, text = say, voice = null, ctx = null, who 
       const v = { ...(voice ?? {}), seed: SEED_BASE + i }
       const res = await (ctx ? speak(say, v, ctx) : speak(say, v))
       const pcm = await decode(res.file)
-      list.push({ ...res, n: i + 1, qc: pcm ? check({ ...pcm, text, wordTimings: res.wordTimings ?? [], ref }) : null })
+      list.push({ ...res, n: i + 1, qc: pcm ? check({ ...pcm, text, wordTimings: res.wordTimings ?? [], ref, expressive: who === 'mia' }) : null })
     } catch (e) { lastError = e }
   }
   if (!list.length) throw lastError ?? new Error('озвучка не получилась')
