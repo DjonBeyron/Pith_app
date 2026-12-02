@@ -6,6 +6,7 @@ import SleepingBrain from './SleepingBrain.jsx'
 import { titleFlicker } from './sparkTiming.js'
 import SayAloudLaunch from './say-aloud/SayAloudLaunch.jsx'
 import RaceLaunch from './race/RaceLaunch.jsx'
+import { useRaceReady } from './race/useRaceReady.js'
 import '../../styles/learn-race.css'
 
 // Шапка «Моей памяти» — главное действие по состоянию, одно:
@@ -47,6 +48,10 @@ function Hero({ mod = '', title, sub, flash = false, children }) {
 
 export default function LearnMainAction({ view, onStart, onChanged, isAdmin = false }) {
   const [busy, setBusy] = useState(false)
+  const race = useRaceReady(!view.vacation && !view.empty) // готовность игры «Встряхнём память»: одна загрузка на шапку
+  // Вторичные игры под главным действием. «Скажи вслух» остаётся только там, где «Встряхнём память» ещё не собирается (слов меньше шести или данные не загрузились) — решение владельца 2026-12-02:
+  // две игровые кнопки рядом путают, а новичку с 3–5 словами нужна хоть одна игра. Пока готовность не известна — ни одной (без мигания)
+  const games = <>{race.ready && !race.ready.ok && <SayAloudLaunch view={view} />}<RaceLaunch race={race} isAdmin={isAdmin} onChanged={onChanged} /></>
 
   if (view.vacation) {
     async function back() {
@@ -70,8 +75,7 @@ export default function LearnMainAction({ view, onStart, onChanged, isAdmin = fa
     return (
       <Hero title={`Сегодня повторяем ${words(picked.length)}`} sub="чтобы они ушли в долгую память">
         <Cta onClick={onStart}><Brain className="lrCtaIcon" size={16} aria-hidden="true" />Повторить<span className="lrCtaCount">{words(picked.length)}</span></Cta>
-        <SayAloudLaunch view={view} />
-        <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
+        {games}
       </Hero>
     )
   }
@@ -79,16 +83,14 @@ export default function LearnMainAction({ view, onStart, onChanged, isAdmin = fa
     return (
       <Hero mod=" lrMainPhrase" title="Сегодня закрепляем фразу" sub={`Ты уверенно вспоминаешь все слова «${phrase.title}» — собери её целиком`}>
         <Cta onClick={onStart}>Закрепить фразу</Cta>
-        <SayAloudLaunch view={view} />
-        <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
+        {games}
       </Hero>
     )
   }
   return (
     <Hero mod=" lrMainDone" flash title="Памяти пора отдыхать" sub="Сегодня все слова записаны в твою память">
       <SleepingBrain />
-      <SayAloudLaunch view={view} />
-      <RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />
+      {games}
     </Hero>
   )
 }

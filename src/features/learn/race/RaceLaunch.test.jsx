@@ -28,8 +28,9 @@ describe('вход в игру из «Моей памяти»', () => {
   })
   it('кнопка стоит в шапке «Моей памяти», слой грузится отдельным куском, таймлайн — только админу', () => {
     const head = read('../LearnMainAction.jsx')
-    expect(head.split('<RaceLaunch isAdmin={isAdmin} onChanged={onChanged} />').length - 1).toBe(3) // по одной кнопке на каждое состояние шапки (ошибка v3.3.418: в двух состояниях кнопка стояла дважды)
-    expect(head.split('<SayAloudLaunch view={view} />').length - 1).toBe(3)
+    expect(head.split('{games}').length - 1).toBe(3) // по одному набору кнопок на каждое состояние шапки (ошибка v3.3.418: кнопка стояла дважды)
+    expect(head.split('<RaceLaunch ').length - 1).toBe(1)
+    expect(head).toContain('{race.ready && !race.ready.ok && <SayAloudLaunch view={view} />}') // «Скажи вслух» — только пока «Встряхнём память» не собирается
     expect(read('./RaceLaunch.jsx')).toContain('<span>Встряхнём память</span>')
     expect(read('./RaceLaunch.jsx')).toContain("lazy(() => import('./RaceOverlay.jsx'))")
     expect(read('../LearnTab.jsx')).toContain('{isAdmin && <Suspense fallback={null}><TimelineOpenButton /></Suspense>}')

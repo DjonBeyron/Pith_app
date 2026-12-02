@@ -57,9 +57,11 @@ describe('SayAloudResult — «Я услышал N слов»', () => {
 describe('места запуска (связка по исходникам)', () => {
   it('вкладка «Память»: кнопка в трёх состояниях шапки, но не в отпуске и не в пустой памяти', () => {
     const src = read('../LearnMainAction.jsx')
-    expect(src.match(/<SayAloudLaunch view=\{view\} \/>/g)).toHaveLength(3) // «Повторить», «Закрепить фразу», «Памяти пора отдыхать»
+    expect(src.match(/\{games\}/g)).toHaveLength(3) // «Повторить», «Закрепить фразу», «Памяти пора отдыхать»
+    expect(src).toContain('{race.ready && !race.ready.ok && <SayAloudLaunch view={view} />}') // v3.3.421: только пока игра «Встряхнём память» не собирается (слов меньше шести)
     const vacation = src.slice(src.indexOf('if (view.vacation)'), src.indexOf('if (view.empty)'))
     expect(vacation).not.toContain('SayAloudLaunch')
+    expect(vacation).not.toContain('{games}')
   })
   it('окно слова получает view от LearnTab и ставит кнопку со словом', () => {
     expect(read('../LearnWordSheet.jsx')).toContain('<SayAloudLaunch view={view} withWord={word.word} variant="sheet" />')

@@ -1,7 +1,6 @@
 import { useState, lazy, Suspense } from 'react'
 import { Gamepad2 } from 'lucide-react'
 import { plural } from '../../../shared/lib/plural.js'
-import { useRaceReady } from './useRaceReady.js'
 import { launchState } from './raceLaunchState.js'
 
 // Вход в игру «Встряхни память» из «Моей памяти» (PLAN_RACE_INTEGRATION_FABLE.md, этап 3): вторичная кнопка под главным действием, рядом со «Скажи вслух».
@@ -12,8 +11,8 @@ import { launchState } from './raceLaunchState.js'
 const RaceOverlay = lazy(() => import('./RaceOverlay.jsx'))
 const words = n => `${n} ${plural(n, 'слово', 'слова', 'слов')}`
 
-export default function RaceLaunch({ isAdmin = false, onChanged = null }) {
-  const { deps, ready, reload } = useRaceReady(true)
+export default function RaceLaunch({ race, isAdmin = false, onChanged = null }) { // race — useRaceReady шапки (LearnMainAction): по нему же шапка решает, показывать ли «Скажи вслух»
+  const { deps, ready, reload } = race
   const [open, setOpen] = useState(false)
   const st = launchState(ready, isAdmin)
   if (st.kind === 'none') return null
