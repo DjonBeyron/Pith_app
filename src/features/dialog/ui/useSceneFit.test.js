@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { fitOf, KMAX, COLLAR, HEAD } from './useSceneFit.js'
+import { fitOf, KMAX, COLLAR, HEAD, COUNTER } from './useSceneFit.js'
 
 const at = (H, f, frac) => H / 2 + (frac - 0.5) * H * f.k + f.shift
 
 describe('fitOf: посадка сцены', () => {
-  it('линия под ошейником Мии — у верха панели: голова и ошейник над панелью', () => {
+  it('ошейник Мии — у края столешницы стойки над панелью: над стойкой голова и ошейник', () => {
     for (const [H, P] of [[812, 265], [874, 270], [700, 260], [560, 265]]) {
       const f = fitOf(H, P)
-      expect(Math.abs(at(H, f, COLLAR) - (H - P - 4))).toBeLessThan(2)
+      expect(Math.abs(at(H, f, COLLAR) - (H - P - COUNTER))).toBeLessThan(2)
       expect(f.k).toBeLessThanOrEqual(KMAX)
     }
   })
@@ -16,10 +16,10 @@ describe('fitOf: посадка сцены', () => {
     expect(fitOf(874, 270).k).toBe(KMAX)
     expect(KMAX).toBeCloseTo(1.48 * 1.2, 1)
   })
-  it('над ушами Мии остаётся место облачку и картинкам под верхней строкой', () => {
+  it('над головой Мии остаётся место облачку с историей и картинкам под верхней строкой', () => {
     for (const [H, P] of [[812, 265], [700, 260]]) {
-      const f = fitOf(H, P), ears = at(H, f, COLLAR - HEAD)
-      expect(ears - 20 * f.k - 114 - 88).toBeGreaterThanOrEqual(56 - 1)
+      const f = fitOf(H, P), top = at(H, f, COLLAR - HEAD)
+      expect(top - 10 * f.k - 176 - 88).toBeGreaterThanOrEqual(56 - 1)
       expect(f.cardsTop).toBeGreaterThanOrEqual(48)
     }
   })

@@ -12,7 +12,7 @@ import { dialogSayData } from './dialogSayData.js'
 import { isIOSNavigator } from '../../../shared/lib/iosDetect.js'
 import { dlog } from './dialogLog.js'
 
-const AUTO_MS = 350 // пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон
+const AUTO_MS = 650 // пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
 // круга — micVisualState + useDelayedMicState). Один тап — слушает, остановка сама (Vosk — по концу речи). Здесь только проводка: результат
@@ -22,7 +22,7 @@ const AUTO_MS = 350 // пауза перед автозапуском запис
 // не «пустела» при уезде вниз. typing — режим «ответить текстом» (кнопка в нижней панели; владелец 2026-12-01): круг-микрофон ПЛАВНО заменяется окном ввода на том же месте, ничего не
 // поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно.
 // АВТОМИКРОФОН (владелец 2026-12-03): Мия договорила — запись включается САМА (auto), если доступ к микрофону уже выдан и в этом запуске он уже работал по тапу; на iPhone — только когда
-// слушает Vosk (системное распознавание iOS без жеста не стартует и может записать «отказ»). Автозапись, в которую ничего не сказали, ответом НЕ считается: микрофон просто гаснет (серый),
+// слушает Vosk (системное распознавание iOS без жеста не стартует и может записать «отказ»). Сбой движка (не «тишина») ответом тоже не считается — ни после автозапуска, ни после тапа. Автозапись, в которую ничего не сказали, ответом НЕ считается: микрофон просто гаснет (серый),
 // дальше — по тапу. Запись гасится и тогда, когда очередь ушла от ученика (заговорила Мия или Пит). Пока идёт запись, на месте надписи печатается то, что слышит распознавание (interim).
 function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
   const data = useMemo(() => dialogSayData(turn), [turn])
@@ -50,14 +50,16 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
     if (before !== 'run') return
     if (sp.phase !== 'passed' && sp.phase !== 'failed') return
     const heard = cur.verdict?.heard ?? ''
-    if (autoRun.current && !heard && onCancel) { dlog('mic', { auto: 'тишина — микрофон выключен, ответом не считается' }); onCancel() } else onHeard(heard)
+    const broke = !heard && cur.errorCode && cur.errorCode !== 'no-speech' // сбой движка (aborted, network, audio-capture, vosk…), а не молчание ученика
+    if ((autoRun.current || broke) && !heard && onCancel) { dlog('mic', { skip: broke ? `сбой движка (${cur.errorCode}) — ответом не считается` : 'автозапись: тишина — микрофон выключен, ответом не считается' }); onCancel() } else onHeard(heard)
   }, [sp.phase, onHeard, onCancel])
   const canAuto = auto && listening && !typing && sp.phase === 'idle' && micTarget === 'ready' && !!sp.access?.sessionOk
   useEffect(() => {
     if (!canAuto) return undefined
     const t = setTimeout(() => {
       const cur = spRef.current, engine = cur.engineNext()
-      if (cur.phase !== 'idle' || (engine !== 'vosk' && isIOSNavigator(globalThis.navigator))) return
+      // Без жеста безопасно стартует Vosk (поток уже разрешён) и системное распознавание там, где браузер сам подтвердил доступ (Permissions API: granted) — не iPhone: там оно вне жеста даёт «отказ» и закрыло бы микрофон до конца запуска
+      if (cur.phase !== 'idle' || (engine !== 'vosk' && (cur.access?.permission !== 'granted' || isIOSNavigator(globalThis.navigator)))) return
       autoRun.current = true; tapAt.current = Date.now(); dlog('mic', { auto: 'старт', engine }); onAuto?.(); cur.tapMic()
     }, AUTO_MS)
     return () => clearTimeout(t)

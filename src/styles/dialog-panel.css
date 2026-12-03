@@ -28,10 +28,18 @@
 .dlgType input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
 .dlgType button { padding: 12px 16px; border-radius: 14px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 800; }
 .dlgType button:disabled { opacity: 0.45; }
-/* Круг-микрофон в сцене (владелец 2026-12-03): НЕ записывает — всегда серый и неподвижный (и когда нажать можно, и когда нельзя); записывает — заливается зелёным, значок тёмный, идут волны (штатное состояние active) */
-.dlg .sayMicBox--ready { --mic-bg: var(--say-gray); --mic-rim: var(--say-gray); --mic-ink: var(--say-gray-ink); --ring-full-o: 0; }
+/* Круг-микрофон в сцене (владелец 2026-12-03): НЕ записывает — серый и неподвижный, ТОГО ЖЕ размера, что в записи (×1,15), вокруг одна ровная серая линия-обводка. Записывает — заливается
+   зелёным, а эта же серая линия «уходит волной» (расширяется и гаснет), за ней идут штатные волны. Значок не схлопывается (на телефоне это выглядело «рваным») — только плавно темнеет */
+.dlg .sayMicBox--ready { --mic-scale: 1.15; --ring-scale: 1.15; --mic-bg: var(--say-gray); --mic-rim: var(--say-gray); --mic-ink: var(--say-gray-ink); --ring-track: #6b7180; --ring-track-o: 0.7; --ring-full-o: 0; }
+.dlg .sayMicBox--active { --ring-track: #6b7180; --ring-track-o: 0.7; --ring-full-o: 0; --size-t: 0.3s ease; }
 .dlg .sayMicBox--active:not(.sayMicBox--from-locked) { --from-bg: var(--say-gray); --from-ink: var(--say-gray-ink); }
 .dlg .sayMicBox--ready .sayMicBtn:disabled { opacity: 1; }
+.dlg .sayMicBox--ready .sayRing { animation: dlgRingIn 0.35s ease both; }
+.dlg .sayMicBox--active .sayRing { animation: dlgRingWave 0.9s ease-out both; }
+.dlg .sayMicBox--active .sayFaceMic { animation: none; }
+.dlg .sayMicBox--active .sayMicBtn { transition: transform var(--size-t), scale 0.12s ease-out, background 0s, border-color 0.4s, color 0.4s ease 0.25s, opacity 0.2s; }
+@keyframes dlgRingIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dlgRingWave { from { transform: scale(1.15); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
 /* Что слышит распознавание — печатается на месте надписи, пока ученик говорит (надпись на это время гаснет) */
 .dlgHeard { position: absolute; top: -8px; left: 0; right: 0; margin: 0; height: 24px; line-height: 24px; text-align: center; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-size: 15px; font-weight: 600; color: #b6fe3b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.16s ease; pointer-events: none; }
 .dlgListener[data-heard] .dlgHeard { opacity: 1; }

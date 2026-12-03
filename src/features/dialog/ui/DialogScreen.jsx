@@ -25,10 +25,10 @@ import '../../../styles/dialog-screen.css'
 import '../../../styles/dialog-pit.css'
 import '../../../styles/dialog-panel.css'
 
-// Экран финала-диалога: сцена с Мией на весь экран (над панелью — голова и ошейник Мии, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
+// Экран финала-диалога: сцена с Мией на весь экран (Мия за барной стойкой: над стойкой её голова и ошейник, глаза — на оси экрана, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
 // под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита (мини-чат с историей помощи). Снизу панель ПОВЕРХ сцены: микрофон,
 // «Ещё раз» (Мия повторит медленнее) и «Ответить текстом». Панель уезжает вниз, только когда сцена идёт ДАЛЬШЕ (новый ход): внутри хода она остаётся на месте.
-// ПОМОЩЬ: тап по слову Мии (и в истории двух её прошлых реплик над облачком) — перевод пишет Пит пузырём у аватара; подсказки Пита («скажи: …», «нажми на слово») всплывают пузырями слева от его аватара по очереди, через несколько
+// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик над облачком) — перевод пишет Пит пузырём у аватара; подсказки Пита («скажи: …», «нажми на слово») всплывают пузырями слева от его аватара по очереди, через несколько
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
@@ -70,7 +70,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }, [onClose])
 
   const listening = phase === 'listening'
-  const prev = useMemo(() => { const said = run.log.filter(l => l.who === 'npc').slice(0, Math.max(0, run.npcKey - 1)).map(l => l.text).filter((t, i, all) => t !== run.npc?.text && t !== all[i - 1]); return said.slice(-2) }, [run.log, run.npcKey, run.npc]) // две прошлые реплики Мии — «история» над облачком
+  const prev = useMemo(() => { const said = run.log.filter(l => l.who === 'npc').slice(0, Math.max(0, run.npcKey - 1)).map(l => l.text).filter((t, i, all) => t !== run.npc?.text && t !== all[i - 1]); return said.slice(-3) }, [run.log, run.npcKey, run.npc]) // до трёх прошлых реплик Мии — «история» над облачком
   const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
   const micOff = useCallback(() => setMicKey(k => k + 1), [])
@@ -93,9 +93,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const translate = e => {
     const root = rootRef.current, box = root?.querySelector('.dlgBubble')?.getBoundingClientRect()
     if (!box) return
-    const seen = el => { const o = el.closest('.dlgBubOld'); return !o || (getComputedStyle(o).opacity !== '0' && getComputedStyle(o.parentElement).opacity !== '0') } // строка истории, спрятанная под картинками, не нажимается
     const far = r => Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom))
-    const tok = [...root.querySelectorAll('.dlgScene .dlgTok')].filter(seen).map(el => ({ el, d: far(el.getBoundingClientRect()) })).sort((x, y) => x.d - y.d)[0]
+    const tok = [...root.querySelectorAll('.dlgScene .dlgTok')].map(el => ({ el, d: far(el.getBoundingClientRect()) })).sort((x, y) => x.d - y.d)[0]
     const inBubble = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
     if (!inBubble && !(tok && tok.d <= 14)) return
     const word = tok?.el.textContent?.trim().replace(/[.,!?]+$/, '') ?? '', ru = word ? glossOf(dialog, word) : ''
@@ -113,10 +112,11 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-cards={turn?.visual && listening ? '' : undefined} ref={rootRef}>
+    <div className="dlg" data-phase={phase} ref={rootRef}>
       <div className="dlgScene" onClick={translate}>
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} />}
       </div>
+      <div className="dlgCounter" aria-hidden="true" />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (
