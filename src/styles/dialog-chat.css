@@ -27,5 +27,11 @@
 .dlgRulesBtns { display: flex; gap: 8px; }
 .dlgRulesBtns .dlgBtn { font-size: 13px; padding: 7px 10px; }
 @media (prefers-reduced-motion: reduce) { .dlgRow, .dlgChatPanel, .dlgChatSpacer { transition: none; animation: none; } }
-/* Репетиция фразы перед сценой: круг-микрофон в нижней панели чата (DialogRehearse) */
-.dlgRehearse { width: 100%; }
+/* Карточка «Отправиться в Микафе» в чате перед сценой: разметка ссылки на урок (lesson-ref.css), цвет свой — золотой, чтобы не путалась с обычной ссылкой */
+.dlgGo .playerLessonRefPreview { border-color: rgba(255, 210, 87, 0.45); background: #1a1710; touch-action: manipulation; }
+.dlgGo .playerLessonRefPreview:active { transform: scale(0.98); }
+.dlgGo .playerLessonRefPreview:disabled { opacity: 0.5; }
+.dlgGo .playerLessonRefBar { background: linear-gradient(180deg, #ffe28a 0%, #ffd257 100%); }
+.dlgGo .playerLessonRefIconWrap { background: rgba(255, 210, 87, 0.12); border-color: rgba(255, 210, 87, 0.35); color: #ffd257; }
+.dlgGo .playerLessonRefTitle { font-size: 15px; font-weight: 700; color: #ffd257; white-space: normal; }
+.dlgGo .playerLessonRefCaption { font-size: 13px; line-height: 1.35; color: #c9cdd8; }

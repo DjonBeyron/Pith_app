@@ -27,3 +27,14 @@ export function nudgeOptions(turn) {
   }
   return items.length ? { lead: 'можно сказать', items: items.slice(0, OPTIONS_MAX) } : null
 }
+
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1)
+
+/** Те же варианты — сообщениями Пита (всплывают у его аватара по очереди и остаются в его чате): «скажи: A pizza please (пиццу, пожалуйста)», «или: Yes (да)» */
+export function nudgeNotes(turn) {
+  const o = nudgeOptions(turn)
+  if (!o) return []
+  const lead = o.lead === 'можно сказать' ? 'скажи' : o.lead
+  return o.items.map((it, i) => `${i ? 'или' : lead}: ${cap(it.text)}${it.ru ? ` (${it.ru})` : ''}`)
+}
+

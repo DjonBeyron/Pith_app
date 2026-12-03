@@ -5,7 +5,7 @@
 .dlgPitDot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: #b6fe3b; }
 /* «Нужна помощь? Просто напиши мне!» — сообщение Пита, висит у аватара в начале сцены (пружинка от угла аватара) */
 .dlgPitHello {
-  position: absolute; top: 6px; right: 54px; width: max-content; max-width: 230px; margin: 0; padding: 8px 12px; border-radius: 18px 4px 18px 18px;
+  position: absolute; top: 6px; right: 54px; width: max-content; max-width: min(230px, calc(100vw - 210px)); margin: 0; padding: 8px 12px; border-radius: 18px 4px 18px 18px;
   background: #1a1d22; color: #e0e0e0; font-size: 14px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   --pop-dy: -10px; transform-origin: top right; animation: popSpringIn 0.45s backwards; pointer-events: none; /* слева от аватара: не закрывает картинки вариантов */
 }

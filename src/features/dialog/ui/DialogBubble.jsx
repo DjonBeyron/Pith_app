@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo, useState } from 'react'
 import { tokensOf, tokenStarts } from './dialogTyping.js'
 
 // Облачко Мии (над головой): слова проявляются СИНХРОННО с голосом — по таймингам озвучки от момента, когда звук реально пошёл (startedAt, performance.now()); нет таймингов —
-// сразу весь текст. Появляется «пружинкой» (popSpringIn, pop-spring.css — стандарт приложения для окон; стили .dlgBubble в dialog-screen.css). Классы облачка сцены (.scn-bubble) те же,
+// сразу весь текст. Хвостик — SVG-контур со скруглённым кончиком и плавным примыканием к облачку (владелец 2026-12-03). Появляется «пружинкой» (popSpringIn, pop-spring.css — стандарт приложения для окон; стили .dlgBubble в dialog-screen.css). Классы облачка сцены (.scn-bubble) те же,
 // поэтому положение и вид как у штатного; штатное облачко сцены отключено (display 'none'). Лежит внутри .scn (children SceneRenderer).
 function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1 }) {
   const tokens = useMemo(() => tokensOf(text), [text])
@@ -21,7 +21,7 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
       <div className="scn-bubble__text" aria-hidden="true">
         {tokens.map((t, i) => <span key={i} className={all || i < shown ? 'dlgTok is-on' : 'dlgTok'}>{t}{' '}</span>)}
       </div>
-      <span className="scn-bubble__tail" aria-hidden="true" />
+      <span className="scn-bubble__tail" aria-hidden="true"><svg viewBox="0 0 26 16"><path d="M0 0 H26 C22 0 20.5 1.2 19 3.6 L14.8 13.6 C14 15.6 12 15.6 11.2 13.6 L7 3.6 C5.5 1.2 4 0 0 0 Z" fill="#fff" /></svg></span>
     </div>
   )
 }

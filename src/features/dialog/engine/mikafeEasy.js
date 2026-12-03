@@ -37,7 +37,7 @@ export const MIKAFE_EASY = {
       rephrase: [{ text: 'Hello!', ru: 'Здравствуйте!' }],
       reprompt: [{ text: 'Hi! Say hello.', ru: 'Привет! Поздоровайтесь.' }],
       pick: [{ text: 'Okay. Hello to you.', ru: 'Ладно. И вам здравствуйте.' }],
-      intents: [{ id: 'hi', say: ['(hi|hello|hey) (there|mia)?', 'good (morning|afternoon|evening)'], ideal: 'hi', ru: 'привет', react: [{ text: 'Nice to see you.', ru: 'Рада вас видеть.' }] }],
+      intents: [{ id: 'hi', say: ['(hi|hello|hey|high|hay|i) (there|mia)?', 'good (morning|afternoon|evening)'] /* «i», «high», «hay» — так распознавание слышит короткое «hi» (журнал владельца v3.3.443) */, ideal: 'hi', ru: 'привет', react: [{ text: 'Nice to see you.', ru: 'Рада вас видеть.' }] }],
       next: 'order',
     },
     {

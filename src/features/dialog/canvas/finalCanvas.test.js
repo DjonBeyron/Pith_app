@@ -9,7 +9,10 @@ import { outroText } from '../ui/dialogChatText.js'
 import { pitHello } from '../dialogDefaults.js'
 import { patchTurn, patchIntent, addTurn, removeTurn, renameTurn, addIntent, removeIntent, renameIntent, addRevisit, removeRevisit, patchMeta, setStart } from './finalEdit.js'
 import { validateDialog } from '../engine/dialogModel.js'
-import { MIKAFE } from '../engine/mikafeSample.js'
+import { MIKAFE as BASE } from '../engine/mikafeSample.js'
+
+// Чат до сцены у теста — свой, из нескольких сообщений разных видов (стандартное вступление теперь один видео-кружок): проверяем цепочку нод и её сборку обратно
+const MIKAFE = { ...BASE, intro: [{ kind: 'circle', lines: ['привет, это Пит'] }, 'Сегодня заказываешь пиццу', { kind: 'voice', text: 'нажимаешь на микрофон и говоришь' }, { kind: 'rules' }, 'удачи'] }
 import { beginDialog, askHelp } from '../engine/dialogDirector.js'
 
 const errors = d => validateDialog(d).filter(p => p.level === 'error')
@@ -80,14 +83,15 @@ describe('холст финала: ноды собираются обратно 
   const flat = d => (d.turns ?? []).map(t => ({ ...t, next: undefined, intents: t.intents.map(i => ({ ...i, next: i.retry ? undefined : i.next ?? t.next })) }))
   const back = (nodes, base = MIKAFE, visit = 1) => nodesToDialog(base, visit, nodes)
   it('туда и обратно без правок: сцена та же (ходы, ответы, реплики, переходы), стандартный чат в JSON не пишется, ошибок нет', () => {
-    const d = back(dialogToNodes(MIKAFE, 1).nodes)
-    expect(flat(d)).toEqual(flat(MIKAFE))
-    expect(d.start).toBe(MIKAFE.start)
-    expect([d.intro, d.outro, d.pit, d.scene]).toEqual([MIKAFE.intro, MIKAFE.outro, MIKAFE.pit, MIKAFE.scene])
-    expect(validateDialog(d)).toEqual(validateDialog(MIKAFE))
-    const d2 = back(dialogToNodes(MIKAFE, 2).nodes, MIKAFE, 2)
-    expect(flat(d2.revisit)).toEqual(flat(MIKAFE.revisit))
-    expect(d2.turns).toEqual(MIKAFE.turns)
+    // стандартный чат (без своего intro): в JSON он писаться не должен
+    const d = back(dialogToNodes(BASE, 1).nodes, BASE)
+    expect(flat(d)).toEqual(flat(BASE))
+    expect(d.start).toBe(BASE.start)
+    expect([d.intro, d.outro, d.pit, d.scene]).toEqual([BASE.intro, BASE.outro, BASE.pit, BASE.scene])
+    expect(validateDialog(d)).toEqual(validateDialog(BASE))
+    const d2 = back(dialogToNodes(BASE, 2).nodes, BASE, 2)
+    expect(flat(d2.revisit)).toEqual(flat(BASE.revisit))
+    expect(d2.turns).toEqual(BASE.turns)
   })
   it('правка текста в ноде, своя реплика события, перетянутая связь и подсказка Пита попадают в диалог', () => {
     const { nodes } = dialogToNodes(MIKAFE, 1)

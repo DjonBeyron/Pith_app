@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
-import { initialRun, runPhase, advance, onHeard, onHelp, onRepeat } from './dialogRun.js'
+import { initialRun, runPhase, advance, onHeard, onHelp, onRepeat, onIdle } from './dialogRun.js'
 import { lightsInfo } from '../engine/dialogHints.js'
 import { summarize, HEARD_MAX } from '../engine/dialogDirector.js'
 import { starsInfo } from '../engine/dialogStars.js'
@@ -16,6 +16,7 @@ export function useDialogRun(dialog, { seed = 0 } = {}) {
   const heard = useCallback(text => { setR(cur => onHeard(cur, dialog, text)); setAttempt(n => n + 1) }, [dialog])
   const help = useCallback(() => setR(cur => onHelp(cur, dialog)), [dialog])
   const repeat = useCallback(() => setR(cur => onRepeat(cur, dialog)), [dialog])
+  const hint = useCallback(() => setR(cur => onIdle(cur, dialog)), [dialog])
   const phase = runPhase(r)
   // Аналитика финала (v3.3.428): старт, каждый ход ученика и итог. Считается по журналу разговора — редьюсер остаётся чистым
   const sent = useRef({ n: 0, start: false, done: false })
@@ -35,6 +36,6 @@ export function useDialogRun(dialog, { seed = 0 } = {}) {
   return {
     phase, line: r.queue[r.idx] ?? null, idx: r.idx, npc: r.npc, npcKey: r.npcKey, npcAt: r.npcAt, turnId: r.game.turnId, attempt,
     nudged: !!r.game.nudged?.[r.game.turnId], lights: lightsInfo(r.game), stars: starsInfo(r.game, dialog), log: r.log, summary: phase === 'done' ? summarize(r.game, dialog) : null,
-    lineDone, heard, help, repeat,
+    lineDone, heard, help, repeat, hint,
   }
 }

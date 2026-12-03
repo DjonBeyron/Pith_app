@@ -4,7 +4,7 @@ import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 // Шапка вкладки «Финал» — тот же вид и те же значки, что у шапки классического урока (CanvasHeaderActions.jsx; владелец 2026-12-03: «позаимствовать окно кнопок
 // классического урока»): 💾 с мигающей точкой (записать в финал), ▶ (сыграть финал), ⇄ (JSON: импорт, экспорт, образец), «Разбор», 🗑 (убрать из финала), ⚡ (озвучка),
 // значок проверки, 📤 (замечание), дальше вкладки «Граф» (назад к уроку), «Финал» (холст, подсвечена), «Правила». Здесь только разметка — действия приходят готовыми.
-export default function FinalHeader({ mods, modId, onModule, tab, setTab, dialog, canSave, dirty, saving, onSave, onRemove, onPlay, onClose, check, sendNote, onNote }) {
+export default function FinalHeader({ mods, modId, onModule, tab, setTab, dialog, canSave, dirty, saving, onSave, onRemove, onPlay, onClose, check, unvoiced = 0, sendNote, onNote }) {
   const on = k => (tab === k ? ' canvasPageFilterOn' : '')
   return (
     <div className="canvasPageHeader">
@@ -21,7 +21,7 @@ export default function FinalHeader({ mods, modId, onModule, tab, setTab, dialog
         <button type="button" className={`canvasPageShare${on('json')}`} title="JSON диалога: импорт, экспорт, образец «Микафе»" onClick={() => setTab('json')}>⇄</button>
         <button type="button" className={`canvasPageShare canvasPageReview${on('review')}`} title="Разбор: все реплики сцены и Пита, ветки, замечания проверки" onClick={() => setTab('review')}>Разбор</button>
         <button type="button" className="canvasPageShare canvasPageClear" title="Убрать диалог из финала: финал снова обычный чат-урок" onClick={onRemove} disabled={!modId}>🗑</button>
-        <button type="button" className={`canvasPageBatchGen${on('voice')}`} title="Озвучка реплик Мии и Пита" onClick={() => setTab('voice')}>⚡</button>
+        <button type="button" className={`canvasPageBatchGen${on('voice')}`} title={unvoiced ? `Не озвучено реплик: ${unvoiced} — в сцене они прозвучат без голоса. Открыть озвучку` : 'Озвучка реплик Мии и Пита: всё озвучено'} onClick={() => setTab('voice')}>⚡{unvoiced > 0 && <b className="ftBadge">{unvoiced}</b>}</button>
         {check && <button type="button" className={`ftCheck${check.tone ? ` is-${check.tone}` : ''}`} onClick={() => setTab('review')} title="Проверка диалога — подробности в «Разборе»">{check.text}</button>}
         <SendLogButton className="canvasPageShare" label="📤" title="Замечание о финале — уйдёт в GitHub вместе с диалогом" prefill={`[финал${dialog?.id ? ` ${dialog.id}` : ''}]`} send={sendNote} onResult={onNote} data-testid="final-send-note" />
         <button type="button" className="pageTabBtn" onClick={onClose}>Граф</button>

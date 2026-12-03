@@ -141,7 +141,7 @@
         {
           "id": "hi",
           "say": [
-            "(hi|hello|hey) (there|mia)?",
+            "(hi|hello|hey|high|hay|i) (there|mia)?",
             "good (morning|afternoon|evening)"
           ],
           "ideal": "hi",

@@ -12,6 +12,7 @@ import { MIKAFE_EASY as MIKAFE } from '../../dialog/engine/mikafeEasy.js'
 import { parseDialogJson } from '../../dialog/dialogImport.js'
 import { savePitDialog, readPitDialog, dialogPrint } from '../../dialog/dialogApi.js'
 import { loadDialogVoice } from '../../dialog/dialogVoiceStore.js'
+import { voiceStats } from '../../dialog/dialogVoice.js'
 import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
 import { unlockSceneAudio } from '../../scene/v2/sceneAudioUnlock.js'
 import '../../../styles/canvas/final-tab.css'
@@ -79,13 +80,14 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
   const errors = parsed.problems.filter(p => p.level === 'error').length
   const warns = parsed.problems.length - errors
   const dirty = !!finalId && !!dialog && voiceOf === dialog.id && snap(dialog, voice) !== saved // как точка на «Сохранить» у обычного урока: есть что отправить на сервер
+  const unvoiced = useMemo(() => { if (!dialog || voiceOf !== dialog.id) return 0; const v = voiceStats(dialog, voice); return v.mia.total - v.mia.done + v.pit.total - v.pit.done }, [dialog, voice, voiceOf]) // неозвученные реплики: Мия в сцене будет МОЛЧАТЬ (журнал владельца v3.3.443)
   const check = dialog ? { tone: errors ? 'err' : warns ? 'warn' : '', text: errors ? `Ошибок: ${errors}` : warns ? `Замечаний: ${warns}` : 'Проверка чиста' } : null
   const empty = <p className="ftEmpty">Диалога нет: выберите модуль слева вверху, либо возьмите образец «Микафе» или импортируйте .json (кнопка ⇄).</p>
 
   return createPortal(
     <div className="ftPage" role="region" aria-label="Финал модуля — диалог Пита">
       <FinalHeader mods={mods} modId={modId} onModule={id => loadFinal(mods, id)} tab={tab} setTab={setTab} dialog={dialog} canSave={!!finalId && !!dialog && errors === 0} dirty={dirty} saving={saving}
-        onSave={() => save(false)} onRemove={() => save(true)} onPlay={() => { unlockSceneAudio(); setPlay(n => n + 1) }} onClose={onClose} check={check} sendNote={sendNote} onNote={setNote} />
+        onSave={() => save(false)} onRemove={() => save(true)} onPlay={() => { unlockSceneAudio(); setPlay(n => n + 1) }} onClose={onClose} check={check} unvoiced={unvoiced} sendNote={sendNote} onNote={setNote} />
       {(note || parsed.error) && <p className={`canvasSyncStatus${parsed.error || note.startsWith('⚠') ? ' ftNote--err' : ''}`} role="status">{parsed.error ?? note}</p>}
       <div className="ftMain">
         {tab === 'canvas' && (dialog ? <FinalCanvas dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}

@@ -11,11 +11,21 @@ const BUBBLE = 0.29    // от подбородка до верха облачк
 const TOP_BAND = 56    // верхняя строка (закрыть, огоньки, Пит)
 const CARDS_H = 88     // ряд картинок вариантов с зазором
 
+const EYES = 0.8       // линия глаз Мии в долях высоты сцены (до масштаба)
+
+// Глаза Мии — по центру экрана по вертикали (владелец 2026-12-03); масштаб — наибольший, при котором над облачком ещё помещается ряд картинок под верхней строкой.
+// На низком экране (подбородок при этом ушёл бы под панель) действует прежнее правило: подбородок у верха панели.
 export function fitOf(H, P) {
   const line = H - P - 4
-  const k = Math.min(KMAX, Math.max(0.92, (line - TOP_BAND - CARDS_H) / (BUBBLE * H)))
-  const shift = Math.round(0.5 * H - (CHIN - 0.5) * H * k - P - 4)
-  const bubbleTop = line - BUBBLE * H * k
+  let k = Math.min(KMAX, Math.max(0.92, (H / 2 - TOP_BAND - CARDS_H) / ((BUBBLE - (CHIN - EYES)) * H)))
+  let chin = H / 2 + (CHIN - EYES) * H * k
+  let shift = Math.round(-(EYES - 0.5) * H * k)
+  if (chin > line) {
+    k = Math.min(KMAX, Math.max(0.92, (line - TOP_BAND - CARDS_H) / (BUBBLE * H)))
+    shift = Math.round(0.5 * H - (CHIN - 0.5) * H * k - P - 4)
+    chin = line
+  }
+  const bubbleTop = chin - BUBBLE * H * k
   return { k, shift, cardsTop: Math.max(TOP_BAND - 8, Math.round(bubbleTop - CARDS_H)) }
 }
 

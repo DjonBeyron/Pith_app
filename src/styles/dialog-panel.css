@@ -1,0 +1,45 @@
+/* Нижняя панель сцены финала-диалога (DialogScreen.jsx): круг-микрофон, «Ещё раз медленно», «Ответить текстом»; всплывающие сообщения Пита у его аватара (PitToasts.jsx).
+   Только transform/opacity в анимациях; safe-area для iPhone. */
+.dlgPanel {
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--dlg-kb, 0px); padding: 10px 16px calc(env(safe-area-inset-bottom) + 18px); /* --dlg-kb — высота экранной клавиатуры (useKeyboardInset): панель стоит над ней, сцена не двигается */
+  /* Панель — как панели ответа в чате уроков (phrase-assembly.css): фон #1a1d22, сверху тонкая линия-ободок #2a2d35, без скругления, те же кривые въезда и ухода */
+  background: #1a1d22; border-top: 1px solid #2a2d35; transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1); will-change: transform;
+}
+.dlgPanel.is-up { transform: translateY(0); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+.dlgActions { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; } /* над сценой микрофона: её зона (sayMicStage) заходит вниз за тело и перекрывала бы кнопки */
+.dlgBtn { flex: 1; padding: 11px 12px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 14px; }
+.dlgBtn:disabled { opacity: 0.4; }
+.dlgBtn--slow { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.dlgBtn--slow svg { flex: none; color: #b6fe3b; }
+.dlgBtn--pit { border-color: #ffd257; color: #ffd257; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.dlgBtn--type[aria-pressed='true'] { border-color: #b6fe3b; color: #b6fe3b; }
+.dlgBtnAva { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex: none; }
+.dlgListener { position: relative; height: 150px; } /* панель выше прежней на треть (владелец 2026-12-03): место надписи, кругу и его волнам */
+/* Два слоя на одном месте: круг-микрофон и окно ввода текстом — плавно заменяют друг друга (opacity), высота панели и всё над ней стоят на месте */
+.dlgLayer { position: absolute; inset: 0; transition: opacity 0.28s ease; }
+.dlgListener[data-mode='type'] .dlgLayer--voice, .dlgListener[data-mode='voice'] .dlgLayer--type { opacity: 0; pointer-events: none; }
+.dlgLayer--type { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.dlgTypeHint { margin: 0; text-align: center; font-size: 13px; color: #8a90a2; }
+.dlgMicPanel { width: 100%; max-width: 600px; margin: 0 auto; box-sizing: border-box; }
+.dlgMicBody { height: 176px; transform: scale(0.85); transform-origin: 50% 0; } /* кнопка и надпись на 15 % меньше, чем в уроке; надпись у самого верха панели, круг — по центру остального */
+.dlg .sayWaveClip { overflow: visible; } /* волны круга не подрезаются: панели хватает высоты, а выше её края они просто растворяются над сценой */
+.dlg .sayCaption { top: -8px; } /* надпись «нажми и говори» — выше, у самой кромки панели */
+.dlgType { display: flex; gap: 8px; width: 100%; }
+.dlgType input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
+.dlgType button { padding: 12px 16px; border-radius: 14px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 800; }
+.dlgType button:disabled { opacity: 0.45; }
+/* Круг-микрофон в сцене (владелец 2026-12-03): можно говорить — круг ЗАЛИТ зелёным, значок тёмный, круг слегка «дышит»; нельзя (говорит Мия, нет доступа) — серый и неподвижный */
+.dlg .sayMicBox--ready { --mic-bg: var(--say-lime); --mic-rim: var(--say-lime); --mic-ink: var(--say-ink); }
+.dlg .sayMicBox--ready:has(.sayMicBtn:not(:disabled)) { animation: dlgMicBreath 2s ease-in-out infinite; }
+.dlg .sayMicBox--active:not(.sayMicBox--from-locked) { --from-bg: var(--say-lime); --from-ink: var(--say-ink); }
+.dlg .sayMicBox--ready:has(.sayMicBtn:disabled) { --mic-bg: var(--say-gray); --mic-rim: var(--say-gray); --mic-ink: var(--say-gray-ink); --ring-full-o: 0; }
+.dlg .sayMicBox--ready .sayMicBtn:disabled { opacity: 1; }
+@keyframes dlgMicBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+/* Сообщения Пита у аватара: пузыри чата слева от него, по очереди сверху вниз; гаснут сами и при ответе (тапы сквозь них проходят) */
+.dlgToasts { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 12px); right: 64px; left: calc(env(safe-area-inset-left) + 142px); /* слева остаются «назад» и звёзды — пузыри их не закрывают */ display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.dlgToast {
+  margin: 0; max-width: 100%; padding: 8px 12px; border-radius: 18px 4px 18px 18px; background: #1a1d22; color: #e0e0e0; font-size: 13.5px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --pop-dy: -10px; transform-origin: top right; animation: popSpringIn 0.45s backwards; transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.dlgToast.is-out { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .dlgToast { animation: popFadeIn 0.2s ease-out backwards; transition: opacity 0.2s; } .dlg .sayMicBox--ready { animation: none !important; } }

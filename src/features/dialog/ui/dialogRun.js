@@ -3,7 +3,7 @@
 //   run = { game (состояние режиссёра), queue (реплики, которые сейчас идут по очереди), idx, npc (последняя реплика Мии — её показывает сцена),
 //           npcKey (новая реплика Мии = новый ключ сцены), npcAt (какой idx у этой реплики), log (весь разговор для админа) }
 // Фазы: speaking — идёт очередь реплик (панель микрофона уехала вниз), listening — ждём ученика, done — диалог закончен.
-import { beginDialog, hear, askHelp, repeatAsk } from '../engine/dialogDirector.js'
+import { beginDialog, hear, askHelp, repeatAsk, idleNudge } from '../engine/dialogDirector.js'
 
 const isNpc = l => l?.who === 'npc'
 
@@ -51,6 +51,12 @@ export function onHelp(r, dialog) {
 export function onRepeat(r, dialog) {
   if (runPhase(r) !== 'listening') return r
   return applyGame(r, repeatAsk(r.game, dialog), { who: 'you', kind: 'repeat', text: '(ещё раз)', turn: r.game.turnId })
+}
+
+/** Долгое молчание без попытки (таймер экрана): включить варианты ответа хода. Очередь реплик и журнал не меняются */
+export function onIdle(r, dialog) {
+  if (runPhase(r) !== 'listening' || r.game.nudged?.[r.game.turnId]) return r
+  return { ...r, game: idleNudge(r.game, dialog).state }
 }
 
 /**

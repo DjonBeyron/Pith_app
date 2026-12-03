@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { introMessages, outroMessages, goLabel, chatVoiceLines, OUTRO_VOICE } from './dialogChatText.js'
+import { introMessages, outroMessages, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE } from './dialogChatText.js'
 import { buildStats } from './dialogStats.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
 
@@ -10,9 +10,8 @@ const text = m => m.map(x => x.text).join(' | ')
 
 describe('introMessages: диалог перед кафе', () => {
   const m = introMessages(MIKAFE)
-  it('коротко: видео-кружок Пита, ситуация и одна строка о помощи (без шпаргалки и схемы правил)', () => {
-    expect(m.map(x => x.kind)).toEqual(['circle', 'text', 'text'])
-    expect(m.at(-1).text).toMatch(/нажми на него.*появятся варианты/)
+  it('только видео-кружок Пита: текста в чате до сцены нет', () => {
+    expect(m.map(x => x.kind)).toEqual(['circle'])
     expect(m[0].lines.length).toBeGreaterThanOrEqual(2)
   })
   it('по правилам уроков: текст короткий (≈120 знаков); без родовых форм', () => {
@@ -23,11 +22,12 @@ describe('introMessages: диалог перед кафе', () => {
     for (const t of chatVoiceLines(MIKAFE)) expect(t).not.toMatch(/[.!…—–]/)
   })
   it('брифинг сценария и свои сообщения автора', () => {
-    expect(m.find(x => x.id === 'brief').text).toBe(MIKAFE.scene.brief.ru)
+    expect(goMessage(MIKAFE)).toEqual({ id: 'go', kind: 'go', title: 'Отправиться в Микафе', text: MIKAFE.scene.brief.ru }) // задание — на карточке перехода в сцену
     expect(introMessages({ intro: ['Привет', { text: 'Ещё', tone: 'ok' }] })).toEqual([{ id: 'i0', kind: 'text', text: 'Привет' }, { id: 'i1', kind: 'text', text: 'Ещё', tone: 'ok' }])
   })
   it('кнопка: кафе, своя подпись, запасная', () => {
-    expect(goLabel(MIKAFE)).toBe('Отправиться в кафе')
+    expect(goLabel(MIKAFE)).toBe('Отправиться в Микафе')
+    expect(goLabel({ scene: { place: 'cafe' } })).toBe('Отправиться в кафе')
     expect(goLabel({ scene: { go: 'Войти' } })).toBe('Войти')
     expect(goLabel({})).toBe('Начать сценку')
   })

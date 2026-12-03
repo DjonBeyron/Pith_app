@@ -32,3 +32,5 @@
 .ftPage .ftSel { flex: 0 1 260px; max-width: 260px; text-align: left; background: #14171d; border-color: #2a2d35; }
 .ftPage .canvasSyncStatus.ftNote--err { color: #f87171; }
 .ftIo { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px; border-bottom: 1px solid #1a1d22; }
+/* Число неозвученных реплик на ⚡ (такие реплики Мия в сцене «говорит» молча) */
+.ftBadge { margin-left: 4px; padding: 0 5px; border-radius: 999px; background: #f87171; color: #0e1013; font-size: 11px; font-weight: 800; }

@@ -18,35 +18,12 @@
 .dlgStar { display: block; fill: none; stroke: #7b8191; opacity: 0.55; transform: scale(1); }
 .dlgStar.is-on { fill: #ffd257; stroke: #ffd257; opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 210, 87, 0.7)); animation: dlgStarPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes dlgStarPop { 0% { transform: scale(0.4); opacity: 0.3; } 60% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
-/* «Закрыть» — тот же `.wlClose`, что в «Встряхнём память» (word-lane.css: круг 36 px слева сверху, safe-area); здесь только слой: над всем (панель, попап микрофона, чат Пита), жест без задержки — не должна блокироваться никогда */
-.dlgClose { z-index: 1000; touch-action: manipulation; background: rgba(14, 16, 22, 0.55); } /* фон темнее, чем в игре (там сцена тёмная, а кафе светлое — круг пропадал) */
-.dlgLogBtn { margin-left: auto; margin-right: 56px; font-size: 13px; }
-.dlgLogBtn + .dlgAdminBtn { margin-left: -50px; margin-right: 56px; }
-.dlgPanel {
-  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--dlg-kb, 0px); padding: 10px 16px calc(env(safe-area-inset-bottom) + 18px); /* --dlg-kb — высота экранной клавиатуры (useKeyboardInset): панель стоит над ней, сцена не двигается */
-  /* Панель — как панели ответа в чате уроков (phrase-assembly.css): фон #1a1d22, сверху тонкая линия-ободок #2a2d35, без скругления, те же кривые въезда и ухода */
-  background: #1a1d22; border-top: 1px solid #2a2d35; transform: translateY(100%); transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1); will-change: transform;
-}
-.dlgPanel.is-up { transform: translateY(0); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
-.dlgActions { position: relative; z-index: 2; display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; } /* над сценой микрофона: её зона (sayMicStage) заходит вниз за тело и перекрывала бы кнопки */
-.dlgBtn { flex: 1; padding: 11px 12px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 14px; }
-.dlgBtn:disabled { opacity: 0.4; }
-.dlgBtn--pit { border-color: #ffd257; color: #ffd257; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.dlgBtn--type[aria-pressed='true'] { border-color: #b6fe3b; color: #b6fe3b; }
-.dlgBtnAva { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex: none; }
-.dlgListener { position: relative; height: 112px; }
-/* Два слоя на одном месте: круг-микрофон и окно ввода текстом — плавно заменяют друг друга (opacity), высота панели и всё над ней стоят на месте */
-.dlgLayer { position: absolute; inset: 0; transition: opacity 0.28s ease; }
-.dlgListener[data-mode='type'] .dlgLayer--voice, .dlgListener[data-mode='voice'] .dlgLayer--type { opacity: 0; pointer-events: none; }
-.dlgLayer--type { display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-.dlgTypeHint { margin: 0; text-align: center; font-size: 13px; color: #8a90a2; }
-.dlgMicPanel { width: 100%; max-width: 600px; margin: 0 auto; box-sizing: border-box; }
-.dlgMicBody { height: 130px; transform: scale(0.85); transform-origin: 50% 0; } /* кнопка и надпись на 15 % меньше; надпись у самого верха панели */ /* круг по центру; ниже, чем в уроке (206 px): панель не должна закрывать Мию */
-.dlg .sayWaveClip { bottom: -20px; padding-bottom: 12px; }
-.dlgType { display: flex; gap: 8px; width: 100%; }
-.dlgType input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
-.dlgType button { padding: 12px 16px; border-radius: 14px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 800; }
-.dlgType button:disabled { opacity: 0.45; }
+/* «Назад» — общая кнопка приложения (.backBtn, как в гонке «Встряхни память»): круг 36 px слева сверху; свой слой над всем (панель, попап микрофона, чат Пита) — не должна блокироваться никогда */
+.dlgClose { position: absolute; z-index: 1000; top: calc(env(safe-area-inset-top) + 10px); left: calc(env(safe-area-inset-left) + 10px); width: 36px; height: 36px; touch-action: manipulation; background: rgba(14, 16, 22, 0.6); }
+.dlgClose svg { width: 14px; height: 14px; }
+/* Кнопки админа (лог, «что сказать»): мелкие, столбиком ПОД «назад»; абсолютные — ничего не занимают и не сдвигают; ученик их не видит */
+.dlgAdmin { position: absolute; z-index: 999; top: calc(env(safe-area-inset-top) + 52px); left: calc(env(safe-area-inset-left) + 14px); display: flex; flex-direction: column; gap: 6px; }
+.dlgAdmin .dlgLogBtn, .dlgAdmin .dlgAdminBtn { width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.75; }
 @media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgSheet, .dlgStar, .dlgStar.is-on { transition: none; animation: none; } }
 /* Админский тест: экран поверх всего */
 .dlgOverlay { position: fixed; inset: 0; z-index: 900; background: #0e1016; }
@@ -67,32 +44,25 @@
   opacity: 0; transform: translateY(8px); transition: opacity 0.28s ease, transform 0.28s ease;
 }
 .dlgVisual.is-on { opacity: 1; transform: none; }
-.dlgCard { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 84px; padding: 6px 10px 5px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); color: #2b2417; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); border: 0; font: inherit; transition: transform 0.12s ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dlgCard { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 84px; padding: 7px 10px 6px; border-radius: 14px; background: rgba(20, 23, 29, 0.92); color: #f1f3f7; border: 1.5px solid rgba(255, 210, 87, 0.75); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); font: inherit; transition: transform 0.12s ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } /* «меню»: тёмная табличка с золотой рамкой — отличается от белого облачка Мии (владелец 2026-12-03) */
 /* Карточка прожимается под пальцем, но ответом не считается: Пит в мини-чате просит сказать вслух */
 .dlgVisual.is-on .dlgCard { pointer-events: auto; }
 .dlgCard:active { transform: scale(0.92); }
 .dlgIcon { display: block; width: 52px; height: 52px; }
 .dlgIcon svg { width: 100%; height: 100%; display: block; }
 .dlgPrice { font-size: 30px; font-weight: 800; padding: 14px 8px; }
-.dlgCardLabel { font-size: 14px; font-weight: 700; }
+.dlgCardLabel { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: #ffd257; }
 .dlgVisual[data-count='3'] .dlgCard { min-width: 80px; }
 @media (prefers-reduced-motion: reduce) { .dlgVisual { transition: none; } .dlgScene .scn--live .scn-bubble.dlgBubble { animation: popFadeIn 0.2s ease-out backwards; } .dlgLayer { transition: none; } }
 
 /* Низкий экран (iPhone mini в Safari, PWA с панелями): карточки-картинки компактнее, чтобы не наезжать на облачко */
 @media (max-height: 640px) { .dlgIcon { width: 40px; height: 40px; } .dlgCard { min-width: 70px; padding: 5px 8px 4px; } .dlgCardLabel { font-size: 13px; } }
-/* Перевод слова Мии по тапу: слой плашки из ленты (WordTranslateLine, feed-word-translate.css) поверх сцены; тапы сквозь слой проходят, кроме самой плашки */
-.dlgTip { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+/* Хвостик облачка Мии — со скруглённым кончиком и скруглёнными верхними углами (DialogBubble рисует его SVG-контуром; штатный треугольник из рамок выключен) */
+.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 26px; height: 16px; bottom: -14px; margin-left: -13px; }
+.dlgBubble .scn-bubble__tail svg { display: block; width: 100%; height: 100%; }
+/* Перевод слова Мии по тапу (DialogWordTip): плашка и линия в стиле ленты (feed-word-translate.css) поверх сцены; тапы сквозь слой проходят, кроме самой плашки.
+   Линия с тёмной обводкой: на белом облачке её видно целиком */
+.dlgTip { z-index: 5; }
 .dlgTip .wtPlate { pointer-events: auto; max-width: calc(100% - 32px); white-space: normal; text-align: center; }
-/* Варианты ответа после заминки (DialogOptions): по бокам от круга-микрофона, высота панели не меняется; в режиме «текстом» — строкой над полем ввода */
-.dlgOptsBox { position: absolute; left: 16px; right: 16px; top: 10px; height: 112px; z-index: 1; pointer-events: none; }
-.dlgOpts { position: absolute; inset: 0; animation: popFadeIn 0.3s ease-out backwards; }
-.dlgOpt { position: absolute; top: 60%; transform: translateY(-50%); width: calc(50% - 62px); margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.25; }
-.dlgOpt--l { left: 0; text-align: right; }
-.dlgOpt--r { right: 0; text-align: left; }
-.dlgOpt b { color: #b6fe3b; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
-.dlgOptLead { font-size: 11px; color: #8a90a2; }
-.dlgOptRu { font-size: 12px; color: rgba(232, 234, 238, 0.7); }
-.dlgOptsBox.is-type .dlgOpts { display: flex; justify-content: center; gap: 14px; inset: 0 0 auto 0; }
-.dlgOptsBox.is-type .dlgOpt { position: static; transform: none; width: auto; flex-direction: row; align-items: baseline; gap: 5px; text-align: left; }
-.dlgOptsBox.is-type .dlgOptRu { display: none; }
-.dlgPanel:has(.dlgOptsBox.is-type .dlgOpts) .dlgTypeHint { visibility: hidden; }
+.dlgTipEdge { fill: none; stroke: #0e1016; stroke-width: 4.5; stroke-linecap: round; opacity: 0.85; stroke-dasharray: 1; stroke-dashoffset: 1; animation: wtDraw 300ms ease-out 40ms both; }
+.dlgTip .wtPath { stroke-width: 2; }

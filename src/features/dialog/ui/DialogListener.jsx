@@ -18,7 +18,7 @@ import { dlog } from './dialogLog.js'
 // listening — ждём ответа (панель выехала): пока говорит Мия/Пит, круг заблокирован, попап разрешения не всплывает. Слушатель смонтирован всегда, чтобы панель
 // не «пустела» при уезде вниз. typing — режим «ответить текстом» (кнопка в нижней панели; владелец 2026-12-01): круг-микрофон ПЛАВНО заменяется окном ввода на том же месте, ничего не
 // поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно.
-function DialogListener({ turn, onHeard, onCancel = null, listening = true, typing = false }) {
+function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listening = true, typing = false }) { // onBusy(true) — идёт запись (экран не показывает подсказку «молчишь» поверх говорящего)
   const data = useMemo(() => dialogSayData(turn), [turn])
   const sp = useSayPhrase({ data })
   const pop = useHudPopupExit(sp.phase === 'explain')
@@ -27,6 +27,7 @@ function DialogListener({ turn, onHeard, onCancel = null, listening = true, typi
   const visualPhase = micState === 'locked' && micTarget === 'active' ? 'idle' : sp.phase
   const mic = micLabel({ phase: visualPhase, fallbackReason: sp.fallbackReason, go: sp.go, locked: micState === 'locked' })
   useSayAutoPopup({ visible: listening, phase: sp.phase, open: sp.openExplain, wanted: autoPopupWanted({ visible: listening, phase: sp.phase, taps: sp.taps, micState: micTarget, decision: sp.perm.decide() }) })
+  useEffect(() => { onBusy?.(sp.phase === 'run') }, [sp.phase, onBusy])
   const was = useRef(sp.phase)
   const spRef = useRef(sp)
   const tapAt = useRef(0)

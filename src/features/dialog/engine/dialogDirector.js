@@ -175,6 +175,13 @@ export function hear(state, dialog, heard) {
   return { state: s, say: out, done: s.done, judge: j, ...(h ? { help: h } : {}) }
 }
 
+/** Ученик молчит и к микрофону не притронулся (таймер экрана): те же варианты ответа, что после заминки, — без реплики Мии и без штрафа */
+export function idleNudge(state, dialog) {
+  const s = clone(state)
+  if (!s.done) nudge(s, turnOf(dialog, s.turnId))
+  return { state: s, say: [] }
+}
+
 /** Кнопка «Пит, помоги» */
 export function askHelp(state, dialog) {
   const s = clone(state)
