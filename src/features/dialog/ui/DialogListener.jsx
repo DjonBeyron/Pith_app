@@ -9,7 +9,10 @@ import { micLabel } from '../../../shared/lib/speech/sayMic.js'
 import { micVisualState, hasMicAccess } from '../../../shared/lib/speech/sayMicState.js'
 import { autoPopupWanted } from '../../../shared/lib/speech/sayAutoPopup.js'
 import { dialogSayData } from './dialogSayData.js'
+import { isIOSNavigator } from '../../../shared/lib/iosDetect.js'
 import { dlog } from './dialogLog.js'
+
+const AUTO_MS = 350 // пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
 // круга — micVisualState + useDelayedMicState). Один тап — слушает, остановка сама (Vosk — по концу речи). Здесь только проводка: результат
@@ -18,7 +21,10 @@ import { dlog } from './dialogLog.js'
 // listening — ждём ответа (панель выехала): пока говорит Мия/Пит, круг заблокирован, попап разрешения не всплывает. Слушатель смонтирован всегда, чтобы панель
 // не «пустела» при уезде вниз. typing — режим «ответить текстом» (кнопка в нижней панели; владелец 2026-12-01): круг-микрофон ПЛАВНО заменяется окном ввода на том же месте, ничего не
 // поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно.
-function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listening = true, typing = false }) { // onBusy(true) — идёт запись (экран не показывает подсказку «молчишь» поверх говорящего)
+// АВТОМИКРОФОН (владелец 2026-12-03): Мия договорила — запись включается САМА (auto), если доступ к микрофону уже выдан и в этом запуске он уже работал по тапу; на iPhone — только когда
+// слушает Vosk (системное распознавание iOS без жеста не стартует и может записать «отказ»). Автозапись, в которую ничего не сказали, ответом НЕ считается: микрофон просто гаснет (серый),
+// дальше — по тапу. Запись гасится и тогда, когда очередь ушла от ученика (заговорила Мия или Пит). Пока идёт запись, на месте надписи печатается то, что слышит распознавание (interim).
+function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
   const data = useMemo(() => dialogSayData(turn), [turn])
   const sp = useSayPhrase({ data })
   const pop = useHudPopupExit(sp.phase === 'explain')
@@ -27,7 +33,9 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
   const visualPhase = micState === 'locked' && micTarget === 'active' ? 'idle' : sp.phase
   const mic = micLabel({ phase: visualPhase, fallbackReason: sp.fallbackReason, go: sp.go, locked: micState === 'locked' })
   useSayAutoPopup({ visible: listening, phase: sp.phase, open: sp.openExplain, wanted: autoPopupWanted({ visible: listening, phase: sp.phase, taps: sp.taps, micState: micTarget, decision: sp.perm.decide() }) })
-  useEffect(() => { onBusy?.(sp.phase === 'run') }, [sp.phase, onBusy])
+  const heardLive = sp.phase === 'run' ? String(sp.view?.interim ?? '').trim() : ''
+  useEffect(() => { onBusy?.(!!heardLive) }, [heardLive, onBusy])
+  const autoRun = useRef(false) // текущая запись включилась сама
   const was = useRef(sp.phase)
   const spRef = useRef(sp)
   const tapAt = useRef(0)
@@ -36,15 +44,29 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
     const before = was.current
     was.current = sp.phase
     if (before === sp.phase) return
+    if (sp.phase === 'run' && before === 'explain') tapAt.current = Date.now() // запись пошла с кнопки попапа, а не с круга
     const cur = spRef.current
     dlog('mic', { phase: `${before}→${sp.phase}`, engine: cur.engine, ...(cur.errorCode ? { error: cur.errorCode } : {}), ...(cur.fallbackReason ? { fallback: cur.fallbackReason } : {}), ...(before === 'run' ? { ms: Date.now() - tapAt.current, heard: cur.verdict?.heard ?? '' } : {}) })
     if (before !== 'run') return
-    if (sp.phase === 'passed' || sp.phase === 'failed') onHeard(cur.verdict?.heard ?? '')
-  }, [sp.phase, onHeard])
+    if (sp.phase !== 'passed' && sp.phase !== 'failed') return
+    const heard = cur.verdict?.heard ?? ''
+    if (autoRun.current && !heard && onCancel) { dlog('mic', { auto: 'тишина — микрофон выключен, ответом не считается' }); onCancel() } else onHeard(heard)
+  }, [sp.phase, onHeard, onCancel])
+  const canAuto = auto && listening && !typing && sp.phase === 'idle' && micTarget === 'ready' && !!sp.access?.sessionOk
+  useEffect(() => {
+    if (!canAuto) return undefined
+    const t = setTimeout(() => {
+      const cur = spRef.current, engine = cur.engineNext()
+      if (cur.phase !== 'idle' || (engine !== 'vosk' && isIOSNavigator(globalThis.navigator))) return
+      autoRun.current = true; tapAt.current = Date.now(); dlog('mic', { auto: 'старт', engine }); onAuto?.(); cur.tapMic()
+    }, AUTO_MS)
+    return () => clearTimeout(t)
+  }, [canAuto, onAuto])
+  useEffect(() => { if (!listening && sp.phase === 'run' && onCancel) { dlog('mic', { off: 'очередь ушла от ученика — запись выключена' }); onCancel() } }, [listening, sp.phase, onCancel])
   // Повторный тап по микрофону во время записи ВЫКЛЮЧАЕТ его (владелец 2026-12-01): запись гасится без ответа и без штрафа — экран пересоздаёт слушатель (onCancel), микрофон снова готов. Защита от двойного тапа — 400 мс.
   const tap = () => {
     if (sp.phase === 'run' && onCancel && Date.now() - tapAt.current > 400) { dlog('mic', { cancel: true, ms: Date.now() - tapAt.current }); onCancel(); return }
-    tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic()
+    autoRun.current = false; tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic()
   }
   const [typed, setTyped] = useState('')
   const inputRef = useRef(null)
@@ -53,7 +75,7 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
   const noMic = !!sp.fallbackReason
   const submit = e => { e.preventDefault(); if (typed.trim()) { dlog('you', { typed: true }); onHeard(typed.trim()); setTyped('') } }
   return (
-    <div className="dlgListener" data-no-unlock data-mode={typing ? 'type' : 'voice'}>
+    <div className="dlgListener" data-no-unlock data-mode={typing ? 'type' : 'voice'} data-heard={heardLive ? '' : undefined}>
       <div className="dlgLayer dlgLayer--voice" inert={typing || undefined}>
         <div className="sayPanel dlgMicPanel">
           <div className="sayInner">
@@ -62,6 +84,7 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
             </div>
           </div>
         </div>
+        <p className="dlgHeard" aria-live="off" data-testid="dialog-heard">{heardLive}</p>
       </div>
       <form className="dlgLayer dlgLayer--type" onSubmit={submit} inert={!typing || undefined} aria-label="Ответ текстом">
         <p className="dlgTypeHint">{noMic ? 'Микрофона нет — напиши ответ' : 'Напиши ответ по-английски'}</p>

@@ -11,7 +11,7 @@ import { miaRate, REPEAT_RATE } from './miaRate.js'
 // конца остаётся с последней репликой на экране, пока говорит ученик. at — номер реплики в очереди экрана: onEnded(at) зовётся ОДИН раз —
 // когда режиссёр сцены дошёл до 'ended', либо по страховочному таймеру (озвучки нет и голос системы молчит — иначе диалог встал бы).
 // Запуск — apiRef.play() сразу после монтирования (жест «Начать» экран уже дал: звук разблокирован в тапе).
-function DialogMia({ line, at, onEnded, paused = false, srcOf = null }) {
+function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = null }) { // prev — до двух прошлых реплик Мии (история над облачком)
   const scene = useMemo(() => miaScene(line), [line])
   const apiRef = useRef(null)
   const [rate] = useState(() => (line?.slow ? Math.min(REPEAT_RATE, miaRate(getLevel())) : miaRate(getLevel()))) // темп Мии по уровню слуха ученика: при низком — чуть медленнее (miaRate.js)
@@ -43,7 +43,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null }) {
   }, [line, finish, rate])
   return (
     <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf}>
-      <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} />
+      <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} />
     </SceneRenderer>
   )
 }

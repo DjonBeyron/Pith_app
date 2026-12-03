@@ -9,7 +9,6 @@ import PitToasts from './PitToasts.jsx'
 import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
 import AdminAnswers from './AdminAnswers.jsx'
-import DialogWordTip from './DialogWordTip.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDialogRun } from './useDialogRun.js'
@@ -26,10 +25,10 @@ import '../../../styles/dialog-screen.css'
 import '../../../styles/dialog-pit.css'
 import '../../../styles/dialog-panel.css'
 
-// Экран финала-диалога: сцена с Мией на весь экран (глаза Мии — по центру экрана, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
+// Экран финала-диалога: сцена с Мией на весь экран (над панелью — голова и ошейник Мии, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
 // под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита (мини-чат с историей помощи). Снизу панель ПОВЕРХ сцены: микрофон,
 // «Ещё раз» (Мия повторит медленнее) и «Ответить текстом». Панель уезжает вниз, только когда сцена идёт ДАЛЬШЕ (новый ход): внутри хода она остаётся на месте.
-// ПОМОЩЬ: тап по слову Мии — перевод плашкой сверху (как в ленте); подсказки Пита («скажи: …», «нажми на слово») всплывают пузырями слева от его аватара по очереди, через несколько
+// ПОМОЩЬ: тап по слову Мии (и в истории двух её прошлых реплик над облачком) — перевод пишет Пит пузырём у аватара; подсказки Пита («скажи: …», «нажми на слово») всплывают пузырями слева от его аватара по очереди, через несколько
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
@@ -39,7 +38,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const rootRef = useRef(null)
   const panelRef = useRef(null)
   useKeyboardInset(rootRef)
-  useSceneFit(rootRef, panelRef) // сдвиг и масштаб сцены по размерам экрана и панели: глаза Мии по центру экрана, лицо над панелью даже на маленьком экране
+  useSceneFit(rootRef, panelRef) // сдвиг и масштаб сцены по размерам экрана и панели: голова и ошейник Мии над панелью
   const logged = useRef(0)
   const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
   const [sheet, setSheet] = useState(false) // окно чата с Питом: открывается на помощь по просьбе (кнопкой или голосом) и по тапу на аватар, закрывается на ответе ученика
@@ -49,7 +48,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [notes, setNotes] = useState([]) // сообщения Пита не из режиссёра (подсказки-варианты, «нажми на слово», «не тыкай пальцем»): всплывают у аватара и лежат в его чате; at — после какой записи истории
   const helps = useMemo(() => helpHistory(run.log), [run.log])
   const history = useMemo(() => { const out = []; for (let i = 0; i <= helps.length; i++) { for (const n of notes) if (n.at === i) out.push({ side: 'pit', text: n.text, kind: n.kind }); if (i < helps.length) out.push(helps[i]) } return out }, [helps, notes])
-  const note = useCallback((texts, kind) => { setHello(false); setNotes(list => { const at = helps.length, fresh = texts.filter(t => !list.some(n => n.at === at && n.text === t)); return fresh.length ? [...list, ...fresh.map((text, i) => ({ id: `${list.length + i}`, at, text, kind }))] : list }) }, [helps.length])
+  // again — перевод слова: повторный тап показывает его снова (кроме тапа подряд по тому же слову)
+  const note = useCallback((texts, kind, again = false) => { setHello(false); setNotes(list => { const at = helps.length, fresh = texts.filter(t => (again ? list.at(-1)?.text !== t : !list.some(n => n.at === at && n.text === t))); return fresh.length ? [...list, ...fresh.map((text, i) => ({ id: `${list.length + i}`, at, text, kind }))] : list }) }, [helps.length])
   useEffect(() => { if (helps.length > 0) setSheet(true) }, [helps.length]) // eslint-disable-line react-hooks/set-state-in-effect
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
   // Ответ ученика сворачивает чат Пита — кроме случая, когда Пит как раз ответил на этот ответ (образец после трёх неудач): тогда окно открыто, чтобы подсказку увидели
@@ -70,6 +70,10 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }, [onClose])
 
   const listening = phase === 'listening'
+  const prev = useMemo(() => { const said = run.log.filter(l => l.who === 'npc').slice(0, Math.max(0, run.npcKey - 1)).map(l => l.text).filter((t, i, all) => t !== run.npc?.text && t !== all[i - 1]); return said.slice(-2) }, [run.log, run.npcKey, run.npc]) // две прошлые реплики Мии — «история» над облачком
+  const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
+  const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
+  const micOff = useCallback(() => setMicKey(k => k + 1), [])
   const turn = turnOf(dialog, run.turnId)
   const [held, setHeld] = useState(null) // ход, на котором панель уже выезжала: пока сцена не ушла с него, панель не прячем
   if (listening && held !== run.turnId) setHeld(run.turnId)
@@ -84,24 +88,22 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const first = run.turnId === dialog.start && !tipped
   useIdleHint({ listening: listening && !sheet, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: first ? [[IDLE_MS, wordTip], [IDLE_MS * 2 + 1500, run.hint]] : [[IDLE_MS, run.hint]] })
   const poke = id => { dlog('ui', `тап по картинке «${id}» — Пит: не тыкай пальцем`); note([pitPoke(dialog)], 'poke') }
-  // Тап по слову в облачке Мии — перевод слова плашкой сверху, как в ленте (DialogWordTip; словарик dialog.gloss): берётся БЛИЖАЙШЕЕ к пальцу слово; слова нет в словарике — перевод всей реплики.
-  // Бесплатно, звезду не отнимает, Пит не открывается. Облачко лежит под слоем сцены, поэтому попадание считаем по рамкам слов.
-  const [tip, setTip] = useState(null)
-  const closeTip = useCallback(() => setTip(null), [])
-  useEffect(() => { setTip(null) }, [run.npcKey]) // eslint-disable-line react-hooks/set-state-in-effect -- новая реплика: старый перевод убираем
+  // Тап по слову Мии (в облачке или в истории её реплик над ним) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
+  // Берётся БЛИЖАЙШЕЕ к пальцу слово; слова нет в словарике или тап по облачку мимо слов — перевод всей реплики. Бесплатно. Облачко лежит под слоем сцены — попадание считаем по рамкам слов.
   const translate = e => {
-    const root = rootRef.current, bub = root?.querySelector('.dlgBubble'), box = bub?.getBoundingClientRect()
-    if (!box || e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return
-    const host = root.getBoundingClientRect()
+    const root = rootRef.current, box = root?.querySelector('.dlgBubble')?.getBoundingClientRect()
+    if (!box) return
+    const seen = el => { const o = el.closest('.dlgBubOld'); return !o || (getComputedStyle(o).opacity !== '0' && getComputedStyle(o.parentElement).opacity !== '0') } // строка истории, спрятанная под картинками, не нажимается
     const far = r => Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom))
-    const tok = [...bub.querySelectorAll('.dlgTok')].map(el => ({ el, d: far(el.getBoundingClientRect()) })).sort((a, b) => a.d - b.d)[0]?.el
-    const word = tok?.textContent?.trim() ?? '', ru = word ? glossOf(dialog, word) : ''
-    const text = ru ? `${word.replace(/[.,!?]+$/, '')} — ${ru}` : run.npc?.ru
+    const tok = [...root.querySelectorAll('.dlgScene .dlgTok')].filter(seen).map(el => ({ el, d: far(el.getBoundingClientRect()) })).sort((x, y) => x.d - y.d)[0]
+    const inBubble = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
+    if (!inBubble && !(tok && tok.d <= 14)) return
+    const word = tok?.el.textContent?.trim().replace(/[.,!?]+$/, '') ?? '', ru = word ? glossOf(dialog, word) : ''
+    const text = ru ? `${word} — ${ru}` : inBubble && run.npc?.ru ? `${run.npc.text} — ${run.npc.ru}` : ''
     if (!text) return
     setTipped(true) // переводом уже пользуются — подсказка «нажми на слово» не нужна
-    const r = (ru ? tok : bub).getBoundingClientRect()
-    dlog('ui', ru ? `тап по слову «${word}» — перевод` : 'тап по облачку Мии — перевод реплики')
-    setTip({ x: r.left + r.width / 2 - host.left, y: r.top - host.top + 2, blockTop: box.top - host.top, hostW: host.width, text })
+    dlog('ui', ru ? `тап по слову «${word}» — перевод от Пита` : 'тап по облачку Мии — перевод реплики от Пита')
+    note([text], 'tr', true)
   }
   const coach = phase === 'speaking' && line?.who === 'coach' ? line : null
   const closeDown = e => {
@@ -111,9 +113,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} ref={rootRef}>
+    <div className="dlg" data-phase={phase} data-cards={turn?.visual && listening ? '' : undefined} ref={rootRef}>
       <div className="dlgScene" onClick={translate}>
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} />}
       </div>
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
@@ -123,13 +125,12 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
           <AdminAnswers turn={turn} />
         </div>
       )}
-      <DialogWordTip tip={tip} onClose={closeTip} />
       {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} onPoke={poke} />}
       <PitToasts notes={notes} hideKey={answers} />
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false) }} history={history} canAsk={listening} onHelp={run.help}
         speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={pitHello(dialog)} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
-        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onBusy={onBusy} onCancel={() => setMicKey(k => k + 1)} />}
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onBusy={onBusy} onCancel={micOff} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
         <div className="dlgActions">
           <button type="button" className="dlgBtn dlgBtn--slow" onClick={run.repeat} disabled={!listening} title="Мия повторит медленнее" data-testid="dialog-repeat"><Turtle size={18} aria-hidden="true" />Ещё раз</button>
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} data-testid="dialog-type-toggle">

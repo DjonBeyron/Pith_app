@@ -3,8 +3,9 @@ import { tokensOf, tokenStarts } from './dialogTyping.js'
 
 // Облачко Мии (над головой): слова проявляются СИНХРОННО с голосом — по таймингам озвучки от момента, когда звук реально пошёл (startedAt, performance.now()); нет таймингов —
 // сразу весь текст. Хвостик — SVG-контур со скруглённым кончиком и плавным примыканием к облачку (владелец 2026-12-03). Появляется «пружинкой» (popSpringIn, pop-spring.css — стандарт приложения для окон; стили .dlgBubble в dialog-screen.css). Классы облачка сцены (.scn-bubble) те же,
-// поэтому положение и вид как у штатного; штатное облачко сцены отключено (display 'none'). Лежит внутри .scn (children SceneRenderer).
-function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1 }) {
+// prev — до двух прошлых реплик Мии: лежат над облачком «уходящими вверх» (мельче и тусклее, .dlgBubHist), слова в них тоже нажимаются (перевод даёт Пит); пока видны картинки вариантов — спрятаны.
+// Поэтому положение и вид как у штатного; штатное облачко сцены отключено (display 'none'). Лежит внутри .scn (children SceneRenderer).
+function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null }) {
   const tokens = useMemo(() => tokensOf(text), [text])
   const starts = useMemo(() => tokenStarts(tokens, words, duration), [tokens, words, duration])
   const [shown, setShown] = useState(0)
@@ -17,6 +18,11 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
   const all = !starts || shown >= tokens.length
   return (
     <div className="scn-bubble scn-bubble--c dlgBubble" role="status" aria-live="polite" aria-label={text}>
+      {prev?.length > 0 && (
+        <div className="dlgBubHist" aria-hidden="true">
+          {prev.map((p, i) => <p key={`${i}-${p}`} className="dlgBubOld" data-age={prev.length - i}>{tokensOf(p).map((t, j) => <span key={j} className="dlgTok is-on">{t}{' '}</span>)}</p>)}
+        </div>
+      )}
       {name && <div className="scn-bubble__name">{name}</div>}
       <div className="scn-bubble__text" aria-hidden="true">
         {tokens.map((t, i) => <span key={i} className={all || i < shown ? 'dlgTok is-on' : 'dlgTok'}>{t}{' '}</span>)}

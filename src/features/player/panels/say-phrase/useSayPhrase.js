@@ -175,5 +175,6 @@ export function useSayPhrase({ data, onEvent, perm = sayPermission, lessonId = n
     fallbackReason: s.fallbackReason, autoRetries: s.autoRetries, failStreak: s.failStreak, exhausted: s.exhausted, silenceExit: s.silenceExit,
     engine: s.engine?.engine ?? null, go: isGo(s), access: { ...perm.access(), checked: perm.isChecked() }, adminLine: waitNote ?? s.adminLine, hint: s.hint, reply: s.reply, level: levels, explainKind: s.explainKind,
     tapMic, openExplain, confirmExplain, cancelExplain, enableMic, emit, perm,
+    engineNext: () => ctrl.choose(data).engine, // каким движком пошла бы попытка прямо сейчас (сцена финала: автозапуск микрофона без жеста — только там, где это безопасно)
   }
 }

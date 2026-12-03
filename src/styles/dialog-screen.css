@@ -30,8 +30,8 @@
 /* Финал модуля = диалог: экран на весь экран поверх всего (карточка запуска — z 500); чат вокруг сцены — dialog-chat.css */
 .dlgFinal { position: fixed; inset: 0; z-index: 600; background: #0e1016; }
 
-/* Облачко Мии — ниже (у головы, не под верхней панелью): по умолчанию стоит на 43% от низа сцены, а сцена поднята над панелью микрофона */
-.dlgScene .scn-bubble { bottom: 28%; max-width: calc(88% / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 1.1); } /* облачко внутри увеличенной сцены: размер и ширина пересчитаны, чтобы на экране оно было шире прежнего (≤ 88 %), а текст ≈ 17 px */
+/* Облачко Мии — прямо над её ушами (кончики ушей — 72,7 % высоты сцены; 20 px — хвостик и зазор): Мия крупнее, а зазор до облачка не растёт */
+.dlgScene .scn-bubble { bottom: calc(27.3% + 20px); max-width: calc(88% / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 1.1); } /* облачко внутри увеличенной сцены: размер и ширина пересчитаны, чтобы на экране оно было шире прежнего (≤ 88 %), а текст ≈ 17 px */
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: 50% 100%; --pop-dy: 14px; animation: popSpringIn 0.45s backwards; }
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; } /* текст облачка Мии — Montserrat 600 (грузится 400/600/700, latin; кириллица падает в Comfortaa) */
@@ -60,9 +60,10 @@
 /* Хвостик облачка Мии — со скруглённым кончиком и скруглёнными верхними углами (DialogBubble рисует его SVG-контуром; штатный треугольник из рамок выключен) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 26px; height: 16px; bottom: -14px; margin-left: -13px; }
 .dlgBubble .scn-bubble__tail svg { display: block; width: 100%; height: 100%; }
-/* Перевод слова Мии по тапу (DialogWordTip): плашка и линия в стиле ленты (feed-word-translate.css) поверх сцены; тапы сквозь слой проходят, кроме самой плашки.
-   Линия с тёмной обводкой: на белом облачке её видно целиком */
-.dlgTip { z-index: 5; }
-.dlgTip .wtPlate { pointer-events: auto; max-width: calc(100% - 32px); white-space: normal; text-align: center; }
-.dlgTipEdge { fill: none; stroke: #0e1016; stroke-width: 4.5; stroke-linecap: round; opacity: 0.85; stroke-dasharray: 1; stroke-dashoffset: 1; animation: wtDraw 300ms ease-out 40ms both; }
-.dlgTip .wtPath { stroke-width: 2; }
+/* История реплик Мии над облачком (DialogBubble, владелец 2026-12-03): две прошлые реплики «уходят вверх» — мельче и тусклее; слова нажимаются (перевод даёт Пит). Пока видны картинки вариантов, остаётся столько строк истории, сколько помещается под ними (DialogVisual пишет data-hist) */
+.dlgBubHist { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.35em); display: flex; flex-direction: column; align-items: center; gap: 0.15em; transition: opacity 0.25s ease; }
+.dlgBubOld { margin: 0; max-width: 100%; padding: 0.3em 0.75em; border-radius: 0.9em; background: #fff; color: #23262e; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; line-height: 1.25; text-align: center; transform-origin: 50% 100%; }
+.dlgBubOld[data-age='1'] { font-size: 0.8em; opacity: 0.72; }
+.dlgBubOld[data-age='2'] { font-size: 0.64em; opacity: 0.46; }
+.dlgBubOld { transition: opacity 0.25s ease; }
+.dlg[data-cards]:not([data-hist='1'], [data-hist='2']) .dlgBubHist, .dlg[data-cards][data-hist='1'] .dlgBubOld[data-age='2'] { opacity: 0; }

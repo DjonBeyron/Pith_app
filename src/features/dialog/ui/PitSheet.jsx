@@ -1,11 +1,12 @@
 import { memo, useEffect, useRef } from 'react'
 import PitAvatar from '../../../shared/ui/PitAvatar.jsx'
+import pitHead from '../../../shared/assets/pitHead.webp'
 import { useHudPopupExit } from '../../../app/hudPopupState.js'
 import { withVoice } from '../dialogVoice.js'
 import { PIT_GREETING } from '../dialogDefaults.js'
 import { playPitUrl, stopPitAudio } from './pitAudio.js'
 
-// Чат с Питом «на созвоне» (владелец 2026-12-01): аватар Пита ВСЕГДА в правом верхнем углу; у аватара в начале сцены «висит» сообщение Пита «Нужна помощь? Просто напиши мне!» (greeting),
+// Чат с Питом «на созвоне» (владелец 2026-12-01): аватар Пита ВСЕГДА в правом верхнем углу (голова в кружке, уши и зелёная точка «онлайн» выходят за кружок — pitHead.webp); у аватара в начале сцены «висит» сообщение Пита «Нужна помощь? Просто напиши мне!» (greeting),
 // оно же первое в истории. Тап по аватару открывает окно — КОПИЮ чата приложения: шапка `.playerTopBar`, лента `.playerFeed` (новое внизу), пузыри Пита `.playerMsgBubble--text` слева и просьбы
 // ученика («Пит, помоги») `.playerMsgBubble--response` справа; внутри своя кнопка «Пит, помоги» (то же можно сказать вслух: Pit, help). Открытие/закрытие — стандарт приложения для окон худа
 // (как окно энергии): «пружинка» popSpringIn, закрытие hudPopOut (см. PROJECT.md → «Стандарт анимаций окон»). Новая реплика Пита звучит (если озвучена) и держит очередь «говорят» на
@@ -43,8 +44,9 @@ function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaki
     <>
       <div className="dlgPit">
         <button type="button" className="dlgPitBtn" onClick={onToggle} aria-label="Пит" aria-expanded={open} data-popup-pass="">
-          <PitAvatar size={44} />
-          {!open && pitCount > 0 && <span className="dlgPitDot" aria-hidden="true" />}
+          <span className="dlgPitRing" aria-hidden="true" />
+          <span className="dlgPitHead" aria-hidden="true"><img src={pitHead} alt="" draggable={false} decoding="async" /></span>
+          <span className="dlgPitDot" aria-hidden="true" />
         </button>
         {greeting && !open && <p className="dlgPitHello" role="status">{hello}</p>}
       </div>

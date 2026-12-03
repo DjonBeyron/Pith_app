@@ -13,9 +13,15 @@ function DialogVisual({ visual, visible, onPoke = null }) {
       const root = ref.current?.closest('.dlg')
       const bubble = root?.querySelector('.scn-bubble')
       if (!root || !bubble || !ref.current) { setTop(-1); return }
-      setTop(Math.max(48, Math.round(bubble.getBoundingClientRect().top - root.getBoundingClientRect().top - ref.current.offsetHeight - 8)))
+      // Над облачком лежит история реплик Мии (до двух строк): картинки встают НАД той её частью, что ещё помещается под верхней строкой; что не поместилось — прячется (data-hist на корне, dialog-screen.css)
+      const base = root.getBoundingClientRect().top, h = ref.current.offsetHeight
+      const tops = [bubble, ...[...root.querySelectorAll('.dlgBubOld')].reverse()].map(el => el.getBoundingClientRect().top - base)
+      let n = tops.length - 1
+      while (n > 0 && tops[n] - h - 10 < 50) n--
+      root.dataset.hist = String(n)
+      setTop(Math.max(48, Math.round(tops[n] - h - (n ? 10 : 20)))) // зазор между «меню» и облачком — побольше (владелец 2026-12-03)
     }, 520)
-    return () => clearTimeout(t)
+    return () => { clearTimeout(t); const root = ref.current?.closest('.dlg'); if (root) delete root.dataset.hist }
   }, [visible])
   const items = (visual?.items ?? []).slice(0, 3)
   if (!items.length) return null
