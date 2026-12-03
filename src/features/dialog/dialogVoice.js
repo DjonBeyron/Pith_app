@@ -8,7 +8,7 @@ import { linesOf } from './engine/dialogLines.js'
 import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
 import { timingsFromTts } from '../scene/v2/sceneVoice.js'
 import { miaVoice } from '../pitrace/mia/miaVoice.js'
-import { PIT_GREETING, pitHello } from './dialogDefaults.js'
+import { PIT_GREETING, pitHello, pitPoke } from './dialogDefaults.js'
 import { chatVoiceLines } from './ui/dialogChatText.js'
 
 export const voiceKey = text => String(text ?? '').toLowerCase().replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
@@ -35,6 +35,7 @@ export function collectVoiceLines(dialog) {
   for (const m of dialog?.revisit?.intro ?? []) { if (m?.kind === 'circle') (m.lines ?? []).forEach(t => add(t, 'pit')); else if (m?.kind === 'voice') add(m.text, 'pit') } // чат перед вторым визитом
   add(PIT_GREETING, 'pit')
   add(pitHello(dialog), 'pit') // приветствие в мини-чате сцены
+  add(pitPoke(dialog), 'pit') // «не тыкай пальцем»: тап по картинке варианта
   chatVoiceLines(dialog).forEach(t => add(t, 'pit')) // чат до и после сцены: кружок Пита, голосовые, голосовое заключение
   return [...out.values()]
 }

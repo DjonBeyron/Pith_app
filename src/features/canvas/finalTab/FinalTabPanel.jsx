@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import FinalCanvas from './FinalCanvas.jsx'
 import FinalReview from './FinalReview.jsx'
+import FinalRules from './FinalRules.jsx'
+import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
+import { sendLogs } from '../../../shared/lib/logUpload.js'
 import DialogVoiceBlock from '../../admin/speech/DialogVoiceBlock.jsx'
 import { MIKAFE } from '../../dialog/engine/mikafeSample.js'
 import { parseDialogJson } from '../../dialog/dialogImport.js'
@@ -11,7 +14,7 @@ import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
 import { loadScript } from '../../../shared/lib/lessonsApi.js'
 import '../../../styles/canvas/final-tab.css'
 
-const TABS = [['canvas', 'Холст'], ['review', 'Разбор'], ['voice', 'Озвучка'], ['json', 'JSON']]
+const TABS = [['canvas', 'Холст'], ['review', 'Разбор'], ['voice', 'Озвучка'], ['json', 'JSON'], ['rules', 'Правила']]
 
 // Вкладка «Финал» канваса — полноэкранная, как «Разбор урока» (владелец 2026-12-03: «не отдельным окном, а полноценной вкладкой»). Финал модуля = диалог Пита (lessons.script.pitDialog).
 // Сверху одна строка: «← Граф», модуль, режимы «Холст / Разбор / Озвучка / JSON», импорт / экспорт, запись в финал. Режим занимает весь остальной экран.
@@ -51,6 +54,8 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
   }, [dialog?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setDialog = d => setJson(JSON.stringify(d, null, 2)) // правка с холста: JSON — единственный источник
+  // «📤 Замечание»: слова владельца о финале (и сам диалог файлом) уходят в GitHub, ветка logs — по ним правится диалог и свод правил (FinalRules.jsx)
+  const sendNote = (comment, opts) => sendLogs({ comment, ...opts, journal: { name: `pithy-final-${dialog?.id ?? 'empty'}.json`, text: json || '(диалога нет)' }, debugLines: [], last: null })
   const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...dialog, voice }, null, 2)], { type: 'application/json' })); a.download = `${dialog.id ?? 'final'}.pit-dialog.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
   async function save(remove) {
     if (!finalId) return
@@ -77,6 +82,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
         </div>
         {dialog && <button type="button" className={`ftCheck${errors ? ' is-err' : warns ? ' is-warn' : ''}`} onClick={() => setTab('review')} title="Проверка диалога — подробности в «Разборе»">{errors ? `Ошибок: ${errors}` : warns ? `Замечаний: ${warns}` : 'Проверка чиста'}</button>}
         <span className="ftSpacer" />
+        <SendLogButton className="ftBtn" label="📤 Замечание" prefill={`[финал${dialog?.id ? ` ${dialog.id}` : ''}]`} send={sendNote} onResult={setNote} data-testid="final-send-note" />
         <button type="button" className="ftBtn" onClick={() => { setJson(JSON.stringify(MIKAFE, null, 2)); setNote('Загружен образец «Микафе»') }}>Образец «Микафе»</button>
         <label className="ftBtn">Импорт .json…<input type="file" accept=".json,application/json" onChange={onFile} hidden /></label>
         <button type="button" className="ftBtn" disabled={!dialog} onClick={download}>Экспорт .json</button>
@@ -88,6 +94,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
         {tab === 'canvas' && (dialog ? <FinalCanvas dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'review' && (dialog ? <FinalReview dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'voice' && (dialog ? <div className="ftPad"><DialogVoiceBlock dialog={dialog} voice={voice} onVoice={setVoice} /></div> : empty)}
+        {tab === 'rules' && <FinalRules />}
         {tab === 'json' && <textarea className="ftJson" value={json} onChange={e => setJson(e.target.value)} spellCheck={false} placeholder="Вставьте JSON диалога (format: «pit-dialog») или обёртку с полем pitDialog" aria-label="JSON диалога" />}
       </div>
     </div>,

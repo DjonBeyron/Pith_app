@@ -9,14 +9,21 @@ import { playPitUrl, stopPitAudio } from './pitAudio.js'
 // оно же первое в истории. Тап по аватару открывает окно — КОПИЮ чата приложения: шапка `.playerTopBar`, лента `.playerFeed` (новое внизу), пузыри Пита `.playerMsgBubble--text` слева и просьбы
 // ученика («Пит, помоги») `.playerMsgBubble--response` справа; внутри своя кнопка «Пит, помоги» (то же можно сказать вслух: Pit, help). Открытие/закрытие — стандарт приложения для окон худа
 // (как окно энергии): «пружинка» popSpringIn, закрытие hudPopOut (см. PROJECT.md → «Стандарт анимаций окон»). Новая реплика Пита звучит (если озвучена) и держит очередь «говорят» на
-// время озвучки: onEnded(at) один раз. history — helpHistory(log), speaking — реплика очереди или null, srcOf — прогретая озвучка (useVoiceWarm).
+// время озвучки (тап вне окна и вне аватара закрывает окно): onEnded(at) один раз. history — helpHistory(log), speaking — реплика очереди или null, srcOf — прогретая озвучка (useVoiceWarm).
 const holdMs = line => (line?.duration ? Math.round(line.duration * 1000) + 250 : 900 + String(line?.text ?? '').length * 45)
 
 function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaking = null, voice = null, srcOf = null, at = 0, onEnded, greeting = false, hello = PIT_GREETING }) {
   const endRef = useRef(onEnded)
   const heard = useRef(0)
   const pop = useHudPopupExit(open)
-  useEffect(() => { endRef.current = onEnded })
+  const toggleRef = useRef(onToggle)
+  useEffect(() => { endRef.current = onEnded; toggleRef.current = onToggle })
+  useEffect(() => {
+    if (!open) return undefined
+    const onDown = e => { if (!e.target.closest?.('.dlgSheet, .dlgPit')) toggleRef.current?.() } // тап вне окна закрывает его, сам тап не глушим
+    document.addEventListener('pointerdown', onDown, true)
+    return () => document.removeEventListener('pointerdown', onDown, true)
+  }, [open])
   useEffect(() => {
     if (!speaking) return undefined
     const t = setTimeout(() => endRef.current?.(at), holdMs(withVoice(speaking, voice)))

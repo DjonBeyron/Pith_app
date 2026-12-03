@@ -57,16 +57,20 @@
 .dlgScene .scn-bubble { bottom: 28%; max-width: calc(88% / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 1.1); } /* облачко внутри увеличенной сцены: размер и ширина пересчитаны, чтобы на экране оно было шире прежнего (≤ 88 %), а текст ≈ 17 px */
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: 50% 100%; --pop-dy: 14px; animation: popSpringIn 0.45s backwards; }
+.dlgScene .scn-bubble.dlgBubble .scn-bubble__text { font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; } /* текст облачка Мии — Montserrat 600 (грузится 400/600/700, latin; кириллица падает в Comfortaa) */
 .dlgTok { opacity: 0; transition: opacity 0.14s ease-out; }
 .dlgTok.is-on { opacity: 1; }
 
-/* Карточки-картинки вариантов хода (DialogVisual): в сцене над панелью, проявляются в очередь ученика; не кнопки */
+/* Карточки-картинки вариантов хода (DialogVisual): в сцене над панелью, проявляются в очередь ученика; не кнопки ответа */
 .dlgVisual {
   position: absolute; z-index: 2; left: 16px; right: 16px; top: var(--dlg-cards-top, calc(env(safe-area-inset-top) + 64px)); display: flex; justify-content: center; gap: 12px; pointer-events: none;
   opacity: 0; transform: translateY(8px); transition: opacity 0.28s ease, transform 0.28s ease;
 }
 .dlgVisual.is-on { opacity: 1; transform: none; }
-.dlgCard { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 84px; padding: 6px 10px 5px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); color: #2b2417; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+.dlgCard { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 84px; padding: 6px 10px 5px; border-radius: 16px; background: rgba(255, 255, 255, 0.94); color: #2b2417; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); border: 0; font: inherit; transition: transform 0.12s ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* Карточка прожимается под пальцем, но ответом не считается: Пит в мини-чате просит сказать вслух */
+.dlgVisual.is-on .dlgCard { pointer-events: auto; }
+.dlgCard:active { transform: scale(0.92); }
 .dlgIcon { display: block; width: 52px; height: 52px; }
 .dlgIcon svg { width: 100%; height: 100%; display: block; }
 .dlgPrice { font-size: 30px; font-weight: 800; padding: 14px 8px; }

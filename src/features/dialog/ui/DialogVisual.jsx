@@ -2,9 +2,9 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { iconFor, isPrice, labelOf } from './dialogIcons.js'
 
 // Картинки вариантов хода (turn.visual = { kind, items: ['small', 'large'], labels?: false }): 2–3 крупные карточки в сцене над панелью микрофона — показ, не кнопки
-// (отвечают голосом). Подпись — английское слово под картинкой; labels: false убирает подписи (ход потруднее: опора только картинкой). Цена («38») — ценник.
+// (отвечают голосом): тап по карточке её «прожимает», а ответом не считается — onPoke зовёт Пита («не тыкай пальцем — скажи ей»). Подпись — английское слово под картинкой; labels: false убирает подписи (ход потруднее: опора только картинкой). Цена («38») — ценник.
 // Появляются, когда очередь ученика (visible), мягко проявляются. Только opacity/transform.
-function DialogVisual({ visual, visible }) {
+function DialogVisual({ visual, visible, onPoke = null }) {
   const ref = useRef(null)
   const [top, setTop] = useState(null) // положение по ФАКТИЧЕСКОМУ облачку Мии (его высота зависит от числа строк): картинки прямо над ним
   useEffect(() => {
@@ -25,10 +25,10 @@ function DialogVisual({ visual, visible }) {
       {items.map(id => {
         const icon = iconFor(id)
         return (
-          <div key={id} className="dlgCard">
+          <button type="button" key={id} className="dlgCard" tabIndex={-1} data-popup-pass="" onClick={() => onPoke?.(id)}>
             {isPrice(id) ? <span className="dlgPrice">${id}</span> : icon ? <span className="dlgIcon"><icon.C {...icon.props} /></span> : null}
             {labels && !isPrice(id) && <span className="dlgCardLabel">{labelOf(id)}</span>}
-          </div>
+          </button>
         )
       })}
     </div>

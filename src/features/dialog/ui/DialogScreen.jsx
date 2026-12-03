@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import DialogMia from './DialogMia.jsx'
 import DialogListener from './DialogListener.jsx'
-import { pitHello } from '../dialogDefaults.js'
+import { pitHello, pitPoke } from '../dialogDefaults.js'
 import PitSheet from './PitSheet.jsx'
 import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
@@ -21,7 +21,8 @@ import '../../../styles/dialog-pit.css'
 
 // Экран финала-диалога: сцена с Мией на весь экран; слева сверху «Закрыть» (такой же, как в «Встряхнём память»: `.wlClose`), три огонька, (админу) «лог в GitHub» и «✓ что сказать»,
 // справа сверху — аватар Пита (мини-чат: окно с историей помощи; в начале у аватара «висит» приветствие). Снизу панель ПОВЕРХ сцены (сцена не двигается): микрофон, «Ещё раз» и
-// «Ответить текстом» (круг плавно заменяется окном ввода). Пока говорит Мия или Пит — панель уезжает вниз (не перебивать), потом выезжает.
+// «Ответить текстом» (круг плавно заменяется окном ввода). Панель уезжает вниз, только когда сцена идёт ДАЛЬШЕ (новый ход): пока Мия говорит внутри того же хода — повторяет по «Ещё раз»,
+// переспрашивает молчащего, отвечает встречной репликой, говорит Пит — панель остаётся на месте (владелец 2026-12-03), микрофон просто ждёт конца реплики.
 // «Закрыть» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
 export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = null, onDone, onClose }) {
@@ -37,7 +38,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [typing, setTyping] = useState(false) // режим «ответить текстом»
   const [micKey, setMicKey] = useState(0) // растёт, когда запись выключили повторным тапом: слушатель пересоздаётся (микрофон гаснет, ответа нет)
   const [hello, setHello] = useState(true) // приветствие Пита у аватара: висит несколько секунд, до первого ответа / открытия чата
-  const history = useMemo(() => helpHistory(run.log), [run.log])
+  const [pokes, setPokes] = useState([]) // «не тыкай пальцем»: тап по картинке варианта — Пит отвечает в мини-чате (не ход, бесплатно); at — после какой записи истории
+  const history = useMemo(() => { const h = helpHistory(run.log); const out = []; for (let i = 0; i <= h.length; i++) { for (const p of pokes) if (p.at === i) out.push({ side: 'pit', text: p.text, kind: 'poke' }); if (i < h.length) out.push(h[i]) } return out }, [run.log, pokes])
   const helpCount = history.length
   useEffect(() => { if (helpCount > 0) setSheet(true) }, [helpCount]) // eslint-disable-line react-hooks/set-state-in-effect
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
@@ -58,6 +60,15 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }, [onClose])
 
   const listening = phase === 'listening'
+  const [held, setHeld] = useState(null) // ход, на котором панель уже выезжала: пока сцена не ушла с него, панель не прячем
+  if (listening && held !== run.turnId) setHeld(run.turnId)
+  const panelUp = listening || (phase === 'speaking' && held === run.turnId)
+  const poke = id => {
+    dlog('ui', `тап по картинке «${id}» — Пит: не тыкай пальцем`)
+    const at = helpHistory(run.log).length
+    setPokes(list => (list.at(-1)?.at === at ? list : [...list, { at, text: pitPoke(dialog) }])) // подряд одно и то же не повторяем
+    setSheet(true); setHello(false)
+  }
   const coach = phase === 'speaking' && line?.who === 'coach' ? line : null
   const turn = turnOf(dialog, run.turnId)
   const closeDown = e => {
@@ -74,13 +85,13 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       {onClose && <button type="button" className="wlClose dlgClose" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} aria-label="Закрыть" data-testid="dialog-close"><X size={20} /></button>}
       <div className="dlgTop">
         <DialogLights lights={run.lights} />
-        {admin && <SendLogButton className="dlgLogBtn" label="📤 лог" send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />}
+        {admin && <SendLogButton className="dlgLogBtn" label="📤 лог" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />}
         {admin && <AdminAnswers turn={turn} />}
       </div>
-      {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} />}
+      {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} onPoke={poke} />}
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false) }} history={history} canAsk={listening} onHelp={run.help}
         speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={pitHello(dialog)} />
-      <div className={`dlgPanel${listening ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!listening} inert={!listening || undefined}>
+      <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onCancel={() => setMicKey(k => k + 1)} />}
         <div className="dlgActions">
           <button type="button" className="dlgBtn" onClick={run.repeat} disabled={!listening}>Ещё раз</button>
