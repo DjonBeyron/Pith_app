@@ -1,12 +1,14 @@
-// Холст финала-диалога (вкладка «Финал» канваса): из JSON pit-dialog собирает ноды и стрелки с готовыми координатами. Ход диалога = строка холста:
-// слева синяя нода «Мия спрашивает» и под ней красная «События» (тишина, непонятный ответ, почти верно, «Пит, помоги»), справа — по ноде на каждый ожидаемый ответ ученика
-// (зелёная — обычный, золотая — целевая фраза, фиолетовая — перенос, жёлтая — возврат: ход не двигается). Стрелки идут от ответа к следующему ходу. Чистые функции, без React и без DOM.
+// Холст финала-диалога (вкладка «Финал» канваса): из JSON pit-dialog собирает ноды, рамки ходов и связи с готовыми координатами. Раскладка — как у классического холста урока:
+// сцена идёт слева направо, ход = рамка с номером (#1, #2…): слева синяя нода «Мия спрашивает», под ней узкая красная «События», справа ноды ответов ученика (#1.1, #1.2…:
+// зелёная — обычный, золотая — целевая фраза, фиолетовая — перенос, жёлтая — возврат: ход не двигается). Связи идут от ответа к вопросу следующего хода той же схемной
+// разводкой, что и на холсте урока (canvasLinePath.js). Чистые функции, без React и без DOM.
 import { asList, linesOf } from '../engine/dialogLines.js'
 import { hintChunk, MAX_LEVEL } from '../engine/dialogHints.js'
 import { isGoalTurn, FALLBACK_LINES } from '../engine/dialogDirector.js'
 import { voiceKey, spokenText } from '../dialogVoice.js'
+import { connectionPath } from '../../canvas/canvasLinePath.js'
 
-export const SIZE = { askW: 290, askH: 150, evH: 172, intW: 310, intH: 132, gapX: 48, gapY: 10, rowGap: 46, lane: 9, endH: 44 }
+export const SIZE = { askW: 270, askH: 124, evH: 46, intW: 270, intH: 96, gapX: 40, gapY: 12, pad: 14, head: 30, colGap: 150, rowGap: 44, endW: 170, endH: 46 }
 const FIELDS_TURN = ['ask', 'rephrase', 'reprompt', 'choices', 'giveUp', 'pick']
 const FIELDS_INTENT = ['react', 'recast', 'nearPrompt', 'nearRecast']
 
@@ -22,21 +24,30 @@ export function targetsOf(rule) {
   return list.length ? [...new Set(list)] : ['end']
 }
 
+/** Шаблон ответа простыми словами: необязательные слова убраны, из «a|b» взято первое — «(a)? (large|big) (one)?» → «large» */
+export const plainAnswer = say => String(say ?? '').replace(/\([^()]*\)\?/g, ' ').replace(/\(([^()|]*)\|[^()]*\)/g, '$1').replace(/[()]/g, '').replace(/\s+/g, ' ').trim()
+
 export const toneOf = intent => (intent.target ? 'gold' : intent.transfer ? 'violet' : intent.retry ? 'yellow' : 'green')
 
-/** Порядок ходов на холсте: как идёт сцена от старта (в ширину), недостижимые — в конце с пометкой lost */
+/** Порядок ходов: глубина хода от старта (самый длинный путь — ход встаёт правее всех, кто в него ведёт) и логический номер. Недостижимые — в конце, с пометкой lost */
 export function orderTurns(part) {
   const byId = new Map(part.turns.map(t => [t.id, t]))
-  const seen = []
-  const queue = [part.start]
-  while (queue.length) {
-    const t = byId.get(queue.shift())
-    if (!t || seen.includes(t)) continue
-    seen.push(t)
-    for (const it of t.intents ?? []) if (!it.retry) queue.push(...targetsOf(it.next ?? t.next))
-    if (!(t.intents ?? []).length) queue.push(...targetsOf(t.next))
+  const kids = t => ((t.intents ?? []).some(i => !i.retry) ? t.intents.filter(i => !i.retry).flatMap(i => targetsOf(i.next ?? t.next)) : targetsOf(t.next)).map(id => byId.get(id)).filter(Boolean)
+  const level = new Map()
+  const found = []
+  const walk = (t, depth, path) => {
+    if (path.includes(t)) return // петля: назад не углубляемся
+    if (!found.includes(t)) found.push(t)
+    if ((level.get(t) ?? -1) >= depth) return
+    level.set(t, depth)
+    for (const k of kids(t)) walk(k, depth + 1, [...path, t])
   }
-  return [...seen.map(t => ({ turn: t, lost: false })), ...part.turns.filter(t => !seen.includes(t)).map(t => ({ turn: t, lost: true }))]
+  const start = byId.get(part.start)
+  if (start) walk(start, 0, [])
+  const reached = [...found].sort((a, b) => level.get(a) - level.get(b))
+  const last = reached.length ? level.get(reached.at(-1)) + 1 : 0
+  const lost = part.turns.filter(t => !found.includes(t))
+  return [...reached.map(t => ({ turn: t, lost: false, level: level.get(t) })), ...lost.map(t => ({ turn: t, lost: true, level: last }))].map((o, i) => ({ ...o, num: i + 1 }))
 }
 
 const first = (list, fallback = '') => linesOf(list)[0]?.text ?? fallback
@@ -66,41 +77,51 @@ function unvoiced(obj, fields, voice) {
   return n
 }
 
+const box = n => ({ left: n.x, right: n.x + n.w, top: n.y, bottom: n.y + n.h })
+
 /**
  * @param dialog JSON pit-dialog; visit 1|2; voice — карта озвучки
- * @returns {{ nodes: object[], edges: object[], width: number, height: number }} nodes: { key, kind: 'ask'|'events'|'intent'|'end', turnId, intentId, x, y, w, h, tone, ... }
+ * @returns {{ nodes, zones, edges, width, height }} nodes: { key, kind: 'ask'|'events'|'intent'|'end', seq, turnId, intentId, x, y, w, h, tone, ... }; zones — рамки ходов с номером
  */
 export function buildFinalGraph(dialog, visit = 1, voice = {}) {
   const part = visitPart(dialog, visit)
+  const order = orderTurns(part)
   const nodes = []
-  const intX = SIZE.askW + SIZE.gapX
-  const askAt = new Map()
+  const zones = []
   const outs = []
-  let y = 0
-  for (const { turn, lost } of orderTurns(part)) {
+  const askOf = new Map()
+  const numOf = new Map(order.map(o => [o.turn.id, o.num]))
+  const toText = to => to.map(t => (t === 'end' ? 'конец' : `#${numOf.get(t) ?? '?'} ${t}`)).join(', ')
+  const zoneW = SIZE.pad * 2 + SIZE.askW + SIZE.gapX + SIZE.intW
+  const colY = new Map()
+  for (const { turn, lost, level, num } of order) {
     const intents = turn.intents ?? []
-    const leftH = SIZE.askH + SIZE.gapY + SIZE.evH
-    const rightH = intents.length * (SIZE.intH + SIZE.gapY) - SIZE.gapY
-    nodes.push({ key: `ask:${turn.id}`, kind: 'ask', turnId: turn.id, x: 0, y, w: SIZE.askW, h: SIZE.askH, turn, lost, start: turn.id === part.start, unvoiced: unvoiced(turn, FIELDS_TURN, voice) })
-    nodes.push({ key: `ev:${turn.id}`, kind: 'events', turnId: turn.id, x: 0, y: y + SIZE.askH + SIZE.gapY, w: SIZE.askW, h: SIZE.evH, events: turnEvents(turn) })
-    askAt.set(turn.id, y)
+    const x = level * (zoneW + SIZE.colGap)
+    const y = colY.get(level) ?? 0
+    const inner = Math.max(SIZE.askH + SIZE.gapY + SIZE.evH, intents.length * (SIZE.intH + SIZE.gapY) - SIZE.gapY)
+    const h = SIZE.head + inner + SIZE.pad
+    zones.push({ key: `zone:${turn.id}`, turnId: turn.id, num, label: turn.label ?? '', role: turn.role ?? '', lost, x, y, w: zoneW, h })
+    const top = y + SIZE.head
+    const ask = { key: `ask:${turn.id}`, kind: 'ask', seq: `${num}`, turnId: turn.id, x: x + SIZE.pad, y: top, w: SIZE.askW, h: SIZE.askH, turn, lost, start: turn.id === part.start, unvoiced: unvoiced(turn, FIELDS_TURN, voice) }
+    askOf.set(turn.id, ask)
+    nodes.push(ask, { key: `ev:${turn.id}`, kind: 'events', seq: `${num}`, turnId: turn.id, x: x + SIZE.pad, y: top + SIZE.askH + SIZE.gapY, w: SIZE.askW, h: SIZE.evH, events: turnEvents(turn) })
     intents.forEach((it, i) => {
-      const iy = y + i * (SIZE.intH + SIZE.gapY)
       const to = it.retry ? [] : targetsOf(it.next ?? turn.next)
-      nodes.push({ key: `int:${turn.id}:${it.id}`, kind: 'intent', turnId: turn.id, intentId: it.id, x: intX, y: iy, w: SIZE.intW, h: SIZE.intH, intent: it, tone: toneOf(it), to, unvoiced: unvoiced(it, FIELDS_INTENT, voice) })
-      for (const t of to) outs.push({ from: `int:${turn.id}:${it.id}`, to: t, tone: toneOf(it), y: iy + SIZE.intH / 2 })
+      const n = { key: `int:${turn.id}:${it.id}`, kind: 'intent', seq: `${num}.${i + 1}`, turnId: turn.id, intentId: it.id, x: x + SIZE.pad + SIZE.askW + SIZE.gapX, y: top + i * (SIZE.intH + SIZE.gapY), w: SIZE.intW, h: SIZE.intH, intent: it, tone: toneOf(it), to, toText: toText(to), unvoiced: unvoiced(it, FIELDS_INTENT, voice) }
+      nodes.push(n)
+      for (const t of to) outs.push({ from: n, to: t })
     })
-    y += Math.max(leftH, rightH) + SIZE.rowGap
+    colY.set(level, y + h + SIZE.rowGap)
   }
-  const endY = y
-  nodes.push({ key: 'end', kind: 'end', x: 0, y: endY, w: SIZE.askW, h: SIZE.endH })
-  const laneX0 = intX + SIZE.intW + 18
+  const cols = order.length ? Math.max(...order.map(o => o.level)) + 1 : 0
+  const end = { key: 'end', kind: 'end', x: cols * (zoneW + SIZE.colGap), y: SIZE.head, w: SIZE.endW, h: SIZE.endH }
+  nodes.push(end)
+  const boxes = nodes.map(box)
   const edges = outs.map((o, i) => {
-    const ty = o.to === 'end' ? endY : askAt.get(o.to)
-    if (ty == null) return { ...o, missing: true, d: '' } // ход, которого нет: стрелки нет, нода показывает ошибку
-    const lx = laneX0 + i * SIZE.lane
-    const ax = SIZE.askW / 2 + ((i % 7) - 3) * 10 // стрелки в один ход входят рядом, а не в одну точку
-    return { ...o, d: `M ${intX + SIZE.intW} ${o.y} H ${lx} V ${ty - 16} H ${ax} V ${ty - 2}`, ax, ay: ty - 2 }
+    const target = o.to === 'end' ? end : askOf.get(o.to)
+    if (!target) return { from: o.from.key, to: o.to, tone: o.from.tone, missing: true, d: '' } // ход, которого нет: связи нет, нода показывает ошибку
+    const x1 = o.from.x + o.from.w, y1 = o.from.y + o.from.h / 2, x2 = target.x, y2 = target.y + Math.min(target.h / 2, 28)
+    return { from: o.from.key, to: o.to, tone: o.from.tone, x1, y1, x2, y2, d: connectionPath(x1, y1, x2, y2, i, box(target), boxes, box(o.from)) }
   })
-  return { nodes, edges, width: laneX0 + Math.max(outs.length, 1) * SIZE.lane + 12, height: endY + SIZE.endH + 12 }
+  return { nodes, zones, edges, width: end.x + end.w, height: Math.max(end.y + end.h, ...zones.map(z => z.y + z.h), 0) }
 }

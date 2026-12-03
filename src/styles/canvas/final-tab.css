@@ -1,15 +1,23 @@
-/* Вкладка «Финал» канваса (features/canvas/finalTab/FinalTabPanel.jsx): панель действий, вкладки «Разбор» / «JSON», светлая карточка разбора внутри тёмного окна. */
-.ftRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.ftSel { flex: 1 1 220px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid #2a2e37; background: #14171d; color: #dfe2ea; font-size: 14px; }
-.ftBtn { padding: 8px 12px; border-radius: 8px; border: 1px solid #2a2e37; background: #1a1d24; color: #dfe2ea; font-size: 13px; cursor: pointer; }
-.ftBtn:disabled { opacity: 0.4; cursor: default; }
-.ftBtn--go { background: #b6fe3b; border-color: #b6fe3b; color: #101a08; font-weight: 700; }
-.ftNote { margin: 0; font-size: 13px; color: #b8bdca; }
-.ftNote--err { color: #f0a3a3; }
-.ftTabs { display: flex; gap: 6px; }
-.ftTabs button { padding: 6px 14px; border-radius: 8px; border: 1px solid #2a2e37; background: transparent; color: #b8bdca; cursor: pointer; }
-.ftTabs button.is-on { background: #23262e; color: #fff; }
-.ftReview { background: #f4f6fa; border-radius: 10px; padding: 12px; }
-.ftJson { width: 100%; min-height: 360px; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #2a2e37; background: #14171d; color: #dfe2ea; font: 12px/1.4 ui-monospace, Menlo, monospace; resize: vertical; }
-.ftProblems { margin: 0; padding: 8px 10px 8px 26px; border-radius: 8px; background: #1d1a10; border: 1px solid #3a3320; font-size: 12.5px; line-height: 1.45; color: #e7d9a8; }
-.ftProblems .is-err { color: #f0a3a3; }
+/* Вкладка «Финал» канваса (features/canvas/finalTab/FinalTabPanel.jsx): на весь экран, как «Разбор урока» — строка действий сверху, режим («Холст / Разбор / Озвучка / JSON») на всё остальное. */
+.ftPage { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 300; height: 100dvh; box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); background: #0e1013; color: #dfe2ea; display: flex; flex-direction: column; overflow: hidden;
+  --fs-panel-2: #1a1e25; --fs-text: #e8e8ea; --fs-muted: #8b94a1; --fs-border: #232932; --fs-focus: #b6fe3b; }
+.ftTop { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #22252c; }
+.ftBack { padding: 8px 14px; background: #b6fe3b; border: none; border-radius: 8px; color: #0e1013; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ftTitle { font-weight: 700; font-size: 15px; }
+.ftSpacer { flex: 1 1 0; }
+.ftSel { flex: 0 1 240px; min-width: 140px; padding: 7px 10px; border-radius: 8px; border: 1px solid #2a2d35; background: #14171d; color: #dfe2ea; font-size: 13px; }
+.ftBtn { padding: 7px 12px; border-radius: 8px; border: 1px solid #2a2d35; background: #1a1d22; color: #ccc; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ftBtn:disabled { opacity: 0.35; cursor: default; }
+.ftBtn--go { background: #b6fe3b; border-color: #b6fe3b; color: #0e1013; font-weight: 700; }
+.ftTabs { display: inline-flex; border: 1px solid #2a2d35; border-radius: 8px; overflow: hidden; }
+.ftTabs button { padding: 7px 14px; border: 0; background: transparent; color: #b8bdca; font-size: 13px; cursor: pointer; }
+.ftTabs button.is-on { background: #b6fe3b; color: #0e1013; font-weight: 700; }
+.ftCheck { padding: 5px 10px; border-radius: 999px; border: 1px solid #2f4a1c; background: #1a2210; color: #b6fe3b; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.ftCheck.is-warn { border-color: #5a4a1c; background: #221d10; color: #ffd75f; }
+.ftCheck.is-err { border-color: #5a2a2a; background: #2a1414; color: #f87171; }
+.ftNote { flex: none; margin: 0; padding: 6px 14px; font-size: 12px; color: #8a90a0; border-bottom: 1px solid #1a1d22; }
+.ftNote--err { color: #f87171; }
+.ftMain { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.ftEmpty { margin: 0; padding: 24px 16px; color: #6a6f78; font-size: 14px; }
+.ftPad { padding: 16px; overflow-y: auto; }
+.ftJson { flex: 1 1 0; min-height: 0; width: 100%; box-sizing: border-box; padding: 14px; border: 0; background: #0a0c0f; color: #dfe2ea; font: 12px/1.45 ui-monospace, Menlo, monospace; resize: none; }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildFinalGraph, orderTurns, visitPart, turnEvents, targetsOf } from './finalGraph.js'
+import { buildFinalGraph, orderTurns, visitPart, turnEvents, targetsOf, plainAnswer } from './finalGraph.js'
 import { patchTurn, patchIntent, addTurn, removeTurn, renameTurn, addIntent, removeIntent, renameIntent, addRevisit, removeRevisit, patchMeta, setStart } from './finalEdit.js'
 import { validateDialog } from '../engine/dialogModel.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
@@ -15,11 +15,19 @@ describe('холст финала: граф из диалога', () => {
     expect(count('intent')).toBe(MIKAFE.turns.reduce((n, t) => n + t.intents.length, 0))
     expect(count('end')).toBe(1)
   })
-  it('ходы идут в порядке сцены от старта; ноды не налезают друг на друга', () => {
-    expect(orderTurns(visitPart(MIKAFE)).map(o => o.turn.id).slice(0, 4)).toEqual(['order', 'size', 'taste', 'both'])
-    expect(orderTurns(visitPart(MIKAFE)).some(o => o.lost)).toBe(false)
+  it('ходы идут слева направо по сцене и пронумерованы; ответы — #ход.ответ; ноды не налезают друг на друга', () => {
+    const order = orderTurns(visitPart(MIKAFE))
+    expect(order.map(o => `${o.num}:${o.turn.id}`).slice(0, 5)).toEqual(['1:order', '2:size', '3:taste', '4:both', '5:drink'])
+    expect(order.some(o => o.lost)).toBe(false)
+    const lv = id => order.find(o => o.turn.id === id).level
+    expect(lv('why')).toBe(lv('bigbill')) // ветки одного шага стоят в одной колонке
+    expect(lv('recall')).toBeGreaterThan(lv('why')) // ход встаёт правее всех, кто в него ведёт
+    expect(lv('bill')).toBe(lv('recall') + 1)
+    expect(g.nodes.find(n => n.key === 'int:size:small').seq).toBe('2.2')
+    expect(g.zones.map(z => z.num)).toEqual(order.map(o => o.num))
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
     for (const a of g.nodes) for (const b of g.nodes) if (a !== b) expect(hit(a, b), `${a.key} × ${b.key}`).toBe(false)
+    for (const a of g.zones) for (const b of g.zones) if (a !== b) expect(hit(a, b), `${a.key} × ${b.key}`).toBe(false)
   })
   it('цвета ответов: цель — золотая, перенос — фиолетовый, возврат — жёлтый и без стрелки, обычный — зелёный', () => {
     const tone = key => g.nodes.find(n => n.key === key).tone
@@ -30,7 +38,7 @@ describe('холст финала: граф из диалога', () => {
     expect(g.edges.some(e => e.from === 'int:taste:cheese')).toBe(false)
     expect(g.edges.find(e => e.from === 'int:dessert:plainno').to).toBe('why')
     expect(g.edges.find(e => e.from === 'int:bill:thanks').to).toBe('end')
-    expect(g.edges.every(e => e.d.startsWith('M '))).toBe(true)
+    expect(g.edges.every(e => /^M/.test(e.d))).toBe(true)
   })
   it('события хода: у целевого — образец Пита и ступени подсказки, у обычного — Мия выбирает сама', () => {
     const ev = id => turnEvents(MIKAFE.turns.find(t => t.id === id)).map(e => `${e.name}: ${e.text}`).join(' | ')
@@ -48,6 +56,14 @@ describe('холст финала: граф из диалога', () => {
     expect(bad.nodes.filter(n => n.kind === 'ask' && n.lost).length).toBeGreaterThan(0)
     expect(g.nodes.find(n => n.key === 'ask:order').unvoiced).toBe(4)
     expect(targetsOf([{ if: { counter: 'x', gte: 2 }, goto: 'a' }, 'b'])).toEqual(['a', 'b'])
+  })
+})
+
+describe('подпись ответа на ноде', () => {
+  it('шаблон показан простыми словами', () => {
+    expect(plainAnswer('(a)? (large|big) (one)? (please)?')).toBe('large')
+    expect(plainAnswer('(half and half|both) (please)?')).toBe('half and half')
+    expect(plainAnswer('no (thanks|thank you)?')).toBe('no')
   })
 })
 
