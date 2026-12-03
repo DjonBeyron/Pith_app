@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validateDialog, reachable, nextIds, revealsTarget, isChoiceQuestion } from './dialogModel.js'
+import { validateDialog, reachable, nextIds, canSkip, revealsTarget, isChoiceQuestion } from './dialogModel.js'
 import { MIKAFE } from './mikafeSample.js'
 
 const clone = () => JSON.parse(JSON.stringify(MIKAFE))
@@ -10,7 +10,7 @@ describe('validateDialog', () => {
   it('эталонный диалог «Микафе» чист: ни ошибок, ни предупреждений', () => {
     expect(validateDialog(MIKAFE)).toEqual([])
   })
-  it('все ходы достижимы, ветки «why», «more», «bigbill» тоже', () => {
+  it('все ходы достижимы, ветки «why», «bigbill», «recall» тоже', () => {
     expect([...reachable(MIKAFE)].sort()).toEqual(MIKAFE.turns.map(t => t.id).sort())
   })
   it('русский в репликах Мии — ошибка', () => {
@@ -21,7 +21,7 @@ describe('validateDialog', () => {
   it('несуществующий next и нет целевого интента — ошибки', () => {
     const d = clone()
     d.turns[0].next = 'nowhere'
-    d.turns.find(t => t.id === 'both').intents.forEach(i => { delete i.target })
+    for (const t of d.turns) for (const i of t.intents) delete i.target
     const t = errors(d).map(p => p.text).join('|')
     expect(t).toMatch(/нет/)
     expect(errors(d).some(p => p.path === 'turns' && /target/.test(p.text))).toBe(true)
@@ -51,6 +51,17 @@ describe('validateDialog', () => {
     expect(errors(d).some(p => /шаблон/.test(p.text))).toBe(true)
     expect(warns(d).some(p => /перенос/.test(p.text))).toBe(true)
   })
+  it('перенос и цель обязательны на любом пути: обход ловится замечанием', () => {
+    expect(canSkip(MIKAFE, 'target')).toBe(false)
+    expect(canSkip(MIKAFE, 'transfer')).toBe(false)
+    const d = clone()
+    delete d.turns.find(t => t.id === 'bigbill').intents.find(i => i.id === 'sure').retry // «да, беру торт» снова двигает сцену — перенос можно обойти
+    expect(warns(d).some(p => /минуя перенос/.test(p.text))).toBe(true)
+    const e = clone()
+    e.turns.find(t => t.id === 'both').intents.find(i => i.id === 'justno').retry = false // «нет» принято как ответ — цель можно не сказать
+    e.turns.find(t => t.id === 'recall').intents.find(i => i.id === 'friends').retry = false
+    expect(warns(e).some(p => /не сказав целевую фразу/.test(p.text))).toBe(true)
+  })
   it('не диалог вовсе', () => {
     expect(errors(null)).toHaveLength(1)
     expect(errors({ format: 'pit-dialog', v: 1, turns: [] })[0].path).toBe('turns')
@@ -60,15 +71,15 @@ describe('validateDialog', () => {
 describe('nextIds', () => {
   it('собирает переходы хода и интентов, включая правила со счётчиком', () => {
     const dessert = MIKAFE.turns.find(t => t.id === 'dessert')
-    expect(nextIds(dessert).sort()).toEqual(['bigbill', 'bill', 'more', 'why'])
+    expect(nextIds(dessert).sort()).toEqual(['bigbill', 'recall', 'why'])
   })
   it('целевой ход вопросом-выбором, эхо с готовой фразой, нет картинок для переноса, неизвестный pickIntent — замечания', () => {
     const d = JSON.parse(JSON.stringify(MIKAFE))
     const both = d.turns.find(t => t.id === 'both')
     both.ask = [{ text: 'Cheese or pepperoni?', ru: 'x' }]
     both.intents.find(i => i.id === 'friends').react = [{ text: 'Ah, you are trying to please both, right?', ru: 'x' }]
-    d.turns.find(t => t.id === 'why').visual = { kind: 'cake', items: ['cake'] }
-    d.turns.find(t => t.id === 'more').pickIntent = 'nope'
+    for (const id of ['why', 'bigbill']) d.turns.find(t => t.id === id).visual = { kind: 'cake', items: ['cake'] }
+    d.turns.find(t => t.id === 'drink').pickIntent = 'nope'
     const texts = validateDialog(d).map(p => p.text).join(' | ')
     expect(texts).toMatch(/вопросом-выбором/)
     expect(texts).toMatch(/произносит целевую фразу за ученика/)

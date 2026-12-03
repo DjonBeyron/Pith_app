@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>final canvas</title>
+<style>body{margin:0;background:#0e1013;color:#fff;font-family:system-ui}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд холста финала (dev, в сборку не входит): окно «Финал» канваса без Supabase — кнопка «Образец „Микафе“» загружает диалог, холст и правки работают как в канвасе.
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import FinalTabPanel from '/src/features/canvas/finalTab/FinalTabPanel.jsx'
+createRoot(document.getElementById('root')).render(React.createElement(FinalTabPanel, { onClose() {} }))
+</script></body></html>

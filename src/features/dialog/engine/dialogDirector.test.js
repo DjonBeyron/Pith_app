@@ -10,11 +10,11 @@ describe('идеальный проход', () => {
     const start = beginDialog(MIKAFE)
     expect(start.say[0]).toMatchObject({ who: 'npc', kind: 'ask' })
     expect(start.say[0].text).toMatch(/Mikafe/)
-    const end = run('a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", 'thank you')
+    const end = run('a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", "I'm trying to please both", 'thank you')
     expect(end.done).toBe(true)
     const sum = summarize(end.state)
     expect(sum.lights).toMatchObject({ used: 0, clean: true, ticketOk: true })
-    expect(sum.targetHits.map(h => [h.role, h.help])).toEqual([['target', 0], ['transfer', 0]])
+    expect(sum.targetHits.map(h => [h.role, h.help])).toEqual([['target', 0], ['transfer', 0], ['target', 0]]) // цель, перенос и возврат к фразе перед счётом
     expect(sum.note).toBeNull()
   })
   it('реплика Мии после ответа и вопрос следующего хода идут подряд', () => {
@@ -27,7 +27,7 @@ describe('идеальный проход', () => {
 describe('артикль', () => {
   it('пропуск не правится в сцене: Мия повторяет верно, замечание копится на разбор Пита', () => {
     const r = run('pizza please')
-    expect(r.say[0]).toMatchObject({ kind: 'recast', text: 'A pizza, sure!' })
+    expect(r.say[0]).toMatchObject({ kind: 'recast', text: 'A pizza. Of course.' })
     const sum = summarize(r.state)
     expect(sum.note).toEqual({ kind: 'article', word: 'a', count: 1 })
     expect(sum.lights.used).toBe(0)
@@ -99,9 +99,10 @@ describe('возврат к нужной реплике', () => {
     expect(r.state.turnId).toBe('both') // вкус: Мия «угадала» пополам
     expect(r.say[0]).toMatchObject({ kind: 'softpick', text: expect.stringMatching(/Half and half/) })
     expect(r.state.log.filter(l => l.kind === 'none').map(l => l.heard)).toEqual(['banana', 'bicycle'])
-    r = run('a pizza please', 'large', 'both', "I'm trying to please both", 'juice', 'yes please')
+    r = run('a pizza please', 'large', 'both', "I'm trying to please both")
     for (const w of ['banana', 'bicycle']) r = say(r.state, w)
-    expect(r.state.turnId).toBe('bill') // добавки: выбран ответ «нет», допродажа не накручивается
+    expect(r.state.turnId).toBe('dessert') // напиток: Мия выбрала сок сама
+    expect(r.say[0]).toMatchObject({ kind: 'softpick', text: expect.stringMatching(/Juice/) })
   })
 })
 
@@ -182,16 +183,25 @@ describe('ветки по сцене', () => {
     let r = run('a pizza please', 'large', 'both', "I'm trying to please both", 'juice', 'no thanks')
     expect(r.state.turnId).toBe('why')
     r = say(r.state, "I'm trying to eat healthy")
+    expect(r.state.turnId).toBe('recall') // перед счётом Мия переспрашивает — фраза нужна второй раз
+    r = say(r.state, "I'm trying to please both")
     expect(r.state.turnId).toBe('bill')
   })
-  it('допродажи доводят до большого чека, а чек ведёт к «I\'m trying to save money»', () => {
+  it('согласие на торт не обходит перенос: большой счёт ведёт к «I\'m trying to save money»', () => {
     let r = run('a pizza please', 'large', 'both', "I'm trying to please both", 'juice', 'yes please')
-    expect(r.state.turnId).toBe('more')
-    r = say(r.state, 'ice cream please')
     expect(r.state.turnId).toBe('bigbill')
+    r = say(r.state, 'yes')
+    expect(r.state.turnId).toBe('bigbill') // «да» сцену не двигает: с собой только двадцать долларов
+    expect(r.say[0].text).toMatch(/Think again/)
     r = say(r.state, "I'm trying to save money")
-    expect(r.state.turnId).toBe('bill')
+    expect(r.state.turnId).toBe('recall')
     expect(summarize(r.state).targetHits.map(h => h.role)).toEqual(['target', 'transfer'])
+  })
+  it('возврат: ответ по смыслу без фразы — Мия называет только начало рамки', () => {
+    const r = run('a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "I'm trying to eat less sugar", 'for my friends')
+    expect(r.state.turnId).toBe('recall')
+    expect(r.say[0].text).toMatch(/trying to/)
+    expect(r.say[0].text).not.toMatch(/please both/)
   })
   it('состояние — чистый JSON и не мутируется', () => {
     const a = beginDialog(MIKAFE)
@@ -201,7 +211,7 @@ describe('ветки по сцене', () => {
     expect(JSON.parse(frozen)).toEqual(a.state)
   })
   it('после конца диалога ответы ничего не меняют', () => {
-    const end = run('a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", 'thank you')
+    const end = run('a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", "I'm trying to please both", 'thank you')
     const again = say(end.state, 'hello')
     expect(again.done).toBe(true)
     expect(again.say).toEqual([])

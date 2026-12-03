@@ -54,7 +54,7 @@ describe('dialogRun: очередь реплик и фазы', () => {
   })
   it('идеальный проход доводит до done и не принимает больше ответов', () => {
     let r = speakAll(initialRun(MIKAFE))
-    for (const a of ['a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", 'thank you']) r = speakAll(onHeard(r, MIKAFE, a))
+    for (const a of ['a pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks I'm trying to save money", "I'm trying to please both", 'thank you']) r = speakAll(onHeard(r, MIKAFE, a))
     expect(runPhase(r)).toBe('done')
     expect(onHeard(r, MIKAFE, 'hello')).toBe(r)
   })

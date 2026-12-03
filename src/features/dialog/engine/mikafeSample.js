@@ -1,10 +1,16 @@
 // Пример финала-диалога «Микафе» (кафе-пиццерия): Мия за стойкой, Пит на созвоне. Целевая фраза модуля — «I'm trying to please both».
-// Служит эталоном формата `pit-dialog` и фикстурой тестов; боевые диалоги автор загружает JSON-файлом.
-// v3.3.428: целевая фраза — ответ на «почему» (ход both), а не на вопрос-выбор; на обычных ходах Мия после двух непонятных ответов выбирает сама (pick / pickIntent).
-// Ход-перенос (dessert): та же рамка «I'm trying to …» как вежливый отказ от допродажи — применение в жизни, а не повтор заученного.
-const RU_BRIEF = 'Сегодня заказываешь пиццу друзьям: Аня любит сырную, Том пепперони'
+// Служит эталоном формата `pit-dialog` и фикстурой тестов; боевые диалоги автор собирает на холсте финала (canvas/finalTab) или загружает JSON-файлом.
+// Сценарий (редакция 2026-12-03, решения владельца):
+//  • Мия — та же пафосная Мия, что в игре «Встряхнём память»: говорит свысока, но не грубо и не зло; язык простой (A1–A2);
+//  • целевая фраза — ответ на её совет («Why not just pepperoni?»), а не на вопрос-выбор; Мия цель за ученика не произносит;
+//  • перенос обязателен на любом пути: и отказ от десерта, и согласие ведут к ходу, где рамка «I'm trying to…» — естественный ответ;
+//  • возврат в конце (recall): перед счётом Мия переспрашивает — фраза звучит второй раз;
+//  • второй визит (revisit) — та же сцена через два дня с новым содержанием: напитки родителям.
+const RU_BRIEF = 'Сегодня заказываешь пиццу друзьям: Аня любит сырную, Том пепперони. С собой 20 долларов'
 const FILL = ['save money', 'eat less sugar', 'eat healthy', 'lose weight']
-const REASON = { id: 'reason', say: "(no)? (thanks|thank you)? i'm trying to **", fillers: FILL, transfer: true, react: [{ text: 'Fair enough, saving is smart!', ru: 'Справедливо, экономить — это разумно!' }], next: 'bill' }
+const SAY_REASON = "(no)? (thanks|thank you)? i'm trying to **"
+const TARGET = "I'm trying to please both"
+const NEAR = { nearPrompt: [{ text: 'Sorry, you are trying to what?', ru: 'Простите, вы пытаетесь что?' }], nearRecast: [{ text: 'You are trying to please both, yes?', ru: 'Вы пытаетесь угодить обоим, да?' }] }
 
 export const MIKAFE = {
   format: 'pit-dialog',
@@ -12,166 +18,171 @@ export const MIKAFE = {
   id: 'mikafe-pizza',
   title: 'Микафе',
   scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: RU_BRIEF } },
-  target: { phrase: "I'm trying to please both", ru: 'Я пытаюсь угодить обоим', words: ['pizza', 'large', 'friends', 'cheese', 'pepperoni', 'cola', 'juice', 'dessert', 'cake', 'trying', 'please'] },
+  target: { phrase: TARGET, ru: 'Я пытаюсь угодить обоим', words: ['pizza', 'large', 'friends', 'cheese', 'pepperoni', 'cola', 'juice', 'dessert', 'cake', 'trying', 'please'] },
   start: 'order',
-  side: { thanks: [{ text: 'You are welcome!', ru: 'Пожалуйста!' }] },
+  side: { thanks: [{ text: 'Of course.', ru: 'Разумеется.' }] },
   turns: [
     {
       id: 'order', label: 'про заказ', role: 'warmup', visual: { kind: 'menu', items: ['pizza', 'drink', 'dessert'] },
-      ask: [{ text: 'Hi! Welcome to Mikafe. What would you like?', ru: 'Привет! Добро пожаловать в Микафе. Что вы хотите?' }],
-      rephrase: [{ text: 'So, a pizza? What can I get you?', ru: 'Так, пицца? Что вам принести?' }],
-      reprompt: [{ text: 'Sorry, what would you like? A pizza?', ru: 'Извините, что вы хотите? Пиццу?' }],
+      ask: [{ text: 'Welcome to Mikafe. The best cafe in town, obviously. What would you like?', ru: 'Добро пожаловать в Микафе. Лучшее кафе в городе, разумеется. Что вы хотите?' }],
+      rephrase: [{ text: 'A pizza, I suppose? What can I get you?', ru: 'Пиццу, полагаю? Что вам принести?' }],
+      reprompt: [{ text: 'Sorry? What would you like? A pizza?', ru: 'Простите? Что вы хотите? Пиццу?' }],
+      pick: [{ text: 'Let me guess. A pizza.', ru: 'Дайте угадаю. Пиццу.' }],
       intents: [{
         id: 'pizza', say: '(i would like|i want|can i have)? (a)? pizza (please)?', ideal: 'a pizza please',
-        react: [{ text: 'A pizza, great!', ru: 'Пицца, отлично!' }],
-        recast: [{ text: 'A pizza, sure!', ru: 'Пицца, конечно!' }],
+        react: [{ text: 'A pizza. Excellent choice, of course.', ru: 'Пицца. Отличный выбор, разумеется.' }],
+        recast: [{ text: 'A pizza. Of course.', ru: 'Пиццу. Разумеется.' }],
       }],
       next: 'size',
     },
     {
       id: 'size', label: 'про размер', role: 'choice', visual: { kind: 'sizes', items: ['small', 'large'] },
       ask: [{ text: 'Small or large?', ru: 'Маленькую или большую?' }],
-      reprompt: [{ text: 'Sorry, small or large?', ru: 'Извините, маленькую или большую?' }],
+      reprompt: [{ text: 'Sorry? Small or large?', ru: 'Простите? Маленькую или большую?' }],
+      pick: [{ text: 'I will choose for you. Large.', ru: 'Я выберу за вас. Большую.' }],
       intents: [
-        { id: 'large', say: '(a)? (large|big) (one)? (please)?', react: [{ text: 'A large one, nice!', ru: 'Большую, отлично!' }] },
-        { id: 'small', say: '(a)? small (one)? (please)?', react: [{ text: 'A small one, okay!', ru: 'Маленькую, хорошо!' }] },
+        { id: 'large', say: '(a)? (large|big) (one)? (please)?', react: [{ text: 'A large one. Naturally.', ru: 'Большую. Естественно.' }] },
+        { id: 'small', say: '(a)? small (one)? (please)?', react: [{ text: 'A small one. How modest.', ru: 'Маленькую. Как скромно.' }] },
       ],
       next: 'taste',
     },
     {
       id: 'taste', label: 'про вкус', role: 'choice', visual: { kind: 'halves', items: ['cheese', 'pepperoni'] }, pickIntent: 'both',
       ask: [{ text: 'And the pizza? Cheese or pepperoni?', ru: 'А пицца? Сырная или пепперони?' }],
-      rephrase: [{ text: 'Anna likes cheese, right? And Tom likes pepperoni?', ru: 'Аня любит сыр, верно? А Том любит пепперони?' }],
-      reprompt: [{ text: 'Sorry, cheese or pepperoni?', ru: 'Извините, сырная или пепперони?' }],
-      pick: [{ text: 'Okay, let me guess. Half and half?', ru: 'Ладно, угадаю. Пополам?' }],
+      rephrase: [{ text: 'Your friend Anna likes cheese, yes? And Tom likes pepperoni?', ru: 'Ваша подруга Аня любит сыр, да? А Том любит пепперони?' }],
+      reprompt: [{ text: 'Sorry? Cheese or pepperoni?', ru: 'Простите? Сырная или пепперони?' }],
+      pick: [{ text: 'Let me guess. Half and half.', ru: 'Дайте угадаю. Пополам.' }],
       intents: [
-        { id: 'both', say: ['(half and half|both) (please)?', '(cheese and pepperoni|pepperoni and cheese) (please)?'], react: [{ text: 'Half and half?', ru: 'Пополам?' }] },
-        { id: 'cheese', say: '(i like)? cheese (please)?', retry: true, react: [{ text: 'Only cheese? What about Tom? He likes pepperoni.', ru: 'Только сыр? А Том? Он любит пепперони.' }] },
-        { id: 'pepperoni', say: '(i like)? pepperoni (please)?', retry: true, react: [{ text: 'Only pepperoni? What about Anna? She likes cheese.', ru: 'Только пепперони? А Аня? Она любит сыр.' }] },
+        { id: 'both', say: ['(half and half|both) (please)?', '(cheese and pepperoni|pepperoni and cheese) (please)?'], react: [{ text: 'Half and half? Hmm.', ru: 'Пополам? Хм.' }] },
+        { id: 'cheese', say: '(i like)? cheese (please)?', retry: true, react: [{ text: 'Only cheese? And Tom? He likes pepperoni.', ru: 'Только сыр? А Том? Он любит пепперони.' }] },
+        { id: 'pepperoni', say: '(i like)? pepperoni (please)?', retry: true, react: [{ text: 'Only pepperoni? And Anna? She likes cheese.', ru: 'Только пепперони? А Аня? Она любит сыр.' }] },
       ],
       next: 'both',
     },
     {
-      // Целевой ход. Вопрос «почему», а не выбор: на него нельзя ответить одним словом, пройденная фраза — естественный ответ. Мия цель за ученика не произносит:
-      // на ответ «по смыслу» она подталкивает началом («So you are trying to…?»), на почти верную форму сначала переспрашивает (nearPrompt), верную форму говорит вторым шагом (nearRecast).
+      // Целевой ход. Мия советует своё — естественный ответ ученика: объяснить, зачем ему пополам. Цель за него она не произносит:
+      // на «нет» и на ответ по смыслу подталкивает, на почти верную форму сначала переспрашивает (nearPrompt), верную форму говорит вторым шагом (nearRecast).
       id: 'both', label: 'про твою фразу', role: 'target', visual: { kind: 'halves', items: ['half and half'] },
-      ask: [{ text: 'Hmm, that is more work for me. Why not just one?', ru: 'Хм, мне так больше работы. Почему не одну?' }],
-      rephrase: [{ text: 'Why two halves? Why not just cheese?', ru: 'Зачем две половинки? Почему не просто сырную?' }],
-      reprompt: [{ text: 'Sorry, why half and half?', ru: 'Извините, почему пополам?' }],
+      ask: [{ text: 'Darling, pepperoni is our best pizza. Why not just pepperoni?', ru: 'Дорогуша, пепперони у нас лучшая. Почему не просто пепперони?' }],
+      rephrase: [{ text: 'Why two halves? Why not one good pizza?', ru: 'Зачем две половинки? Почему не одну хорошую пиццу?' }],
+      reprompt: [{ text: 'Sorry? Why half and half?', ru: 'Простите? Почему пополам?' }],
       intents: [
-        { id: 'target', say: "i'm trying to please both", ideal: "I'm trying to please both", target: true,
-          react: [{ text: 'Ha! That is sweet. Half and half, then!', ru: 'Ха! Как мило. Тогда пополам!' }],
-          nearPrompt: [{ text: 'Sorry, you are trying to what?', ru: 'Простите, вы пытаетесь что?' }],
-          nearRecast: [{ text: 'You are trying to please both, right?', ru: 'Вы пытаетесь угодить обоим, да?' }] },
+        { id: 'target', say: "(no)? i'm trying to please both", ideal: TARGET, target: true, react: [{ text: 'How sweet. Half and half, then.', ru: 'Как мило. Тогда пополам.' }], ...NEAR },
         { id: 'friends', say: ['(because)? my friends like (both|different pizza)', '(it is)? for my friends', '(because of)? my friends'], retry: true,
           react: [{ text: 'For your friends? So you are trying to do what?', ru: 'Для друзей? Так что вы пытаетесь сделать?' }] },
+        { id: 'justno', say: 'no (thanks|thank you)?', retry: true, react: [{ text: 'No? Tell me why.', ru: 'Нет? Скажите почему.' }] },
       ],
       next: 'drink',
     },
     {
       id: 'drink', label: 'про напиток', role: 'choice', visual: { kind: 'cups', items: ['cola', 'juice'] },
       ask: [{ text: 'And to drink? Cola or juice?', ru: 'А пить? Колу или сок?' }],
-      reprompt: [{ text: 'Sorry, cola or juice?', ru: 'Извините, колу или сок?' }],
+      reprompt: [{ text: 'Sorry? Cola or juice?', ru: 'Простите? Колу или сок?' }],
+      pick: [{ text: 'I will choose for you. Juice.', ru: 'Я выберу за вас. Сок.' }], pickIntent: 'juice',
       intents: [
-        { id: 'cola', say: '(a)? cola (please)?', react: [{ text: 'Cola, good!', ru: 'Кола, хорошо!' }] },
-        { id: 'juice', say: '(a)? juice (please)?', react: [{ text: 'Juice, good!', ru: 'Сок, хорошо!' }] },
+        { id: 'cola', say: '(a)? cola (please)?', react: [{ text: 'Cola. Fine.', ru: 'Кола. Ладно.' }] },
+        { id: 'juice', say: '(a)? juice (please)?', react: [{ text: 'Juice. How healthy of you.', ru: 'Сок. Как полезно с вашей стороны.' }] },
       ],
       next: 'dessert',
     },
     {
+      // Перенос: рамка «I'm trying to…» как вежливый отказ. Обязателен на любом пути: «нет» ведёт к «почему нет?», «да» — к большому счёту (с собой только 20 долларов), где та же рамка — единственный ответ, который двигает сцену.
       id: 'dessert', label: 'про десерт', role: 'transfer', visual: { kind: 'cake', items: ['cake'] },
-      ask: [{ text: 'Do you want dessert? A chocolate cake?', ru: 'Хотите десерт? Шоколадный торт?' }],
+      ask: [{ text: 'Dessert? My chocolate cake is famous.', ru: 'Десерт? Мой шоколадный торт знаменит.' }],
       rephrase: [{ text: 'A piece of chocolate cake? Yes or no?', ru: 'Кусочек шоколадного торта? Да или нет?' }],
-      reprompt: [{ text: 'Sorry, dessert? A chocolate cake?', ru: 'Извините, десерт? Шоколадный торт?' }],
+      reprompt: [{ text: 'Sorry? Dessert? A chocolate cake?', ru: 'Простите? Десерт? Шоколадный торт?' }],
       intents: [
-        REASON,
-        { id: 'plainno', say: 'no (thanks|thank you)?', react: [{ text: 'Okay.', ru: 'Хорошо.' }], next: 'why' },
-        { id: 'cake', say: ['(yes|yeah|sure|okay) (please)?', '(a)? (chocolate)? cake (please)?'], counter: 'extras', react: [{ text: 'One cake, great!', ru: 'Один торт, отлично!' }], next: [{ if: { counter: 'extras', gte: 2 }, goto: 'bigbill' }, { goto: 'more' }] },
+        { id: 'reason', say: SAY_REASON, fillers: FILL, transfer: true, react: [{ text: 'I see. Your loss.', ru: 'Понятно. Вам же хуже.' }], next: 'recall' },
+        { id: 'plainno', say: 'no (thanks|thank you)?', react: [{ text: 'No?', ru: 'Нет?' }], next: 'why' },
+        { id: 'cake', say: ['(yes|yeah|sure|okay) (please)?', '(a)? (chocolate)? cake (please)?'], react: [{ text: 'One cake. A wise choice.', ru: 'Один торт. Мудрый выбор.' }], next: 'bigbill' },
       ],
     },
     {
-      id: 'why', label: 'про десерт', role: 'transfer', visual: { kind: 'reasons', items: ['save money', 'eat healthy'] }, // слова для переноса показаны карточками: рамку «I'm trying to…» ученик достаёт сам, а содержание может взять с экрана
-      ask: [{ text: 'Oh, why not?', ru: 'О, почему нет?' }],
+      id: 'why', label: 'про отказ', role: 'transfer', visual: { kind: 'reasons', items: ['save money', 'eat healthy'] }, // слова для переноса показаны карточками: рамку «I'm trying to…» ученик достаёт сам, содержание может взять с экрана
+      ask: [{ text: 'Nobody says no to my cake. Why not?', ru: 'Моему торту никто не отказывает. Почему нет?' }],
       reprompt: [{ text: 'Why not? Is it the price?', ru: 'Почему нет? Дело в цене?' }],
-      intents: [REASON, { id: 'dont', say: 'i do not (want|like) (it)?', react: [{ text: 'That is fine.', ru: 'Ничего страшного.' }], next: 'bill' }],
-    },
-    {
-      id: 'more', label: 'про добавки', role: 'choice', visual: { kind: 'menu', items: ['ice cream', 'salad'] }, pickIntent: 'no',
-      ask: [{ text: 'Anything else? Ice cream? A salad?', ru: 'Что-нибудь ещё? Мороженое? Салат?' }],
       intents: [
-        { id: 'yes', say: ['(yes|yeah|sure|okay) (please)?', '(some)? (ice cream|salad) (please)?'], counter: 'extras', react: [{ text: 'Coming up!', ru: 'Сейчас будет!' }], next: [{ if: { counter: 'extras', gte: 2 }, goto: 'bigbill' }, { goto: 'more' }] },
-        { id: 'no', say: 'no (thanks|thank you)?', react: [{ text: 'Okay!', ru: 'Хорошо!' }], next: 'bill' },
+        { id: 'reason', say: SAY_REASON, fillers: FILL, transfer: true, react: [{ text: 'I see. Your loss.', ru: 'Понятно. Вам же хуже.' }], next: 'recall' },
+        { id: 'dont', say: 'i do not (want|like) (it)?', retry: true, react: [{ text: 'You do not want it? So you are trying to do what?', ru: 'Не хотите? Так что вы пытаетесь сделать?' }] },
       ],
     },
     {
-      id: 'bigbill', label: 'про большой чек', role: 'transfer', visual: { kind: 'bill', items: ['38'] },
-      ask: [{ text: 'That is thirty eight dollars! Wow. Are you sure?', ru: 'Тридцать восемь долларов! Ого. Вы уверены?' }],
-      intents: [REASON, { id: 'sure', say: ['(yes|yeah) (i am)?', '(it is|that is) (fine|okay)'], react: [{ text: 'Okay, big appetite!', ru: 'Ну что ж, хороший аппетит!' }], next: 'bill' }],
+      id: 'bigbill', label: 'про большой счёт', role: 'transfer', visual: { kind: 'reasons', items: ['30', 'save money'] },
+      ask: [{ text: 'With the cake that is thirty dollars. Still want the cake?', ru: 'С тортом выходит тридцать долларов. Всё ещё хотите торт?' }],
+      reprompt: [{ text: 'Sorry? Cake or no cake?', ru: 'Простите? Торт или без торта?' }],
+      intents: [
+        { id: 'reason', say: SAY_REASON, fillers: FILL, transfer: true, react: [{ text: 'No cake, then. Smart.', ru: 'Значит, без торта. Разумно.' }], next: 'recall' },
+        { id: 'sure', say: ['(yes|yeah|sure) (i am|please)?', '(it is|that is) (fine|okay)'], retry: true, react: [{ text: 'Thirty dollars, darling. Do you have thirty? Think again.', ru: 'Тридцать долларов, дорогуша. У вас есть тридцать? Подумайте ещё.' }] },
+        { id: 'nocake', say: 'no (cake)? (thanks|thank you)?', retry: true, react: [{ text: 'No cake? Tell me why.', ru: 'Без торта? Скажите почему.' }] },
+      ],
+    },
+    {
+      // Возврат: фраза звучит второй раз перед прощанием. Мия называет только начало рамки — остальное ученик достаёт сам
+      id: 'recall', label: 'про фразу ещё раз', role: 'target', visual: { kind: 'halves', items: ['half and half'] },
+      ask: [{ text: 'One last thing. Half and half for your friends. What are you trying to do, again?', ru: 'И последнее. Пополам для друзей. Напомните, что вы пытаетесь сделать?' }],
+      rephrase: [{ text: 'Anna, Tom, two halves. You are trying to do what?', ru: 'Аня, Том, две половинки. Вы пытаетесь сделать что?' }],
+      reprompt: [{ text: 'Sorry? What are you trying to do?', ru: 'Простите? Что вы пытаетесь сделать?' }],
+      intents: [
+        { id: 'target', say: "i'm trying to please both", ideal: TARGET, target: true, react: [{ text: 'Good luck with that.', ru: 'Удачи вам с этим.' }], ...NEAR },
+        { id: 'friends', say: ['(it is)? for my friends', '(because of)? my friends'], retry: true, react: [{ text: 'Yes, your friends. And you are trying to do what?', ru: 'Да, ваши друзья. И что вы пытаетесь сделать?' }] },
+      ],
+      next: 'bill',
     },
     {
       id: 'bill', label: 'про счёт', role: 'close', visual: { kind: 'bill', items: ['20'] },
-      ask: [{ text: 'That is twenty dollars. Enjoy your pizza!', ru: 'С вас двадцать долларов. Приятного аппетита!' }],
-      intents: [{ id: 'thanks', say: '(thanks|thank you) (very much)?', react: [{ text: 'See you soon!', ru: 'До скорой встречи!' }] }],
+      ask: [{ text: 'That is twenty dollars. You are welcome.', ru: 'С вас двадцать долларов. Не благодарите.' }],
+      pick: [{ text: 'No thanks? Fine.', ru: 'Без спасибо? Ладно.' }],
+      intents: [{ id: 'thanks', say: '(thanks|thank you) (very much)?', react: [{ text: 'See you soon. Everybody comes back.', ru: 'До скорой встречи. Все возвращаются.' }] }],
       next: 'end',
     },
   ],
   // Второй визит (через два дня, revisit/dialogRevisit.js): та же сцена и та же фраза, новое содержание — напитки родителям. Короче первого: выбор → цель → перенос → счёт.
   revisit: {
-    brief: { ru: 'Сегодня берёшь напитки родителям: мама любит чай, папа кофе' },
+    brief: { ru: 'Сегодня берёшь напитки родителям: мама любит чай, папа кофе. Сладкое они не едят' },
     start: 'drinks',
     turns: [
       {
         id: 'drinks', label: 'про напитки', role: 'choice', visual: { kind: 'cups', items: ['tea', 'coffee'] }, pickIntent: 'both',
-        ask: [{ text: 'Hi again! Drinks for your parents? Tea or coffee?', ru: 'Снова привет! Напитки для родителей? Чай или кофе?' }],
-        rephrase: [{ text: 'Your mom likes tea, right? And your dad likes coffee?', ru: 'Мама любит чай, верно? А папа любит кофе?' }],
-        reprompt: [{ text: 'Sorry, tea or coffee?', ru: 'Извините, чай или кофе?' }],
-        pick: [{ text: 'Okay, let me guess. Tea and coffee?', ru: 'Ладно, угадаю. Чай и кофе?' }],
+        ask: [{ text: 'You again. I knew it. Drinks for your parents? Tea or coffee?', ru: 'Снова вы. Я так и знала. Напитки для родителей? Чай или кофе?' }],
+        rephrase: [{ text: 'Your mom likes tea, yes? And your dad likes coffee?', ru: 'Мама любит чай, да? А папа любит кофе?' }],
+        reprompt: [{ text: 'Sorry? Tea or coffee?', ru: 'Простите? Чай или кофе?' }],
+        pick: [{ text: 'Let me guess. Tea and coffee.', ru: 'Дайте угадаю. Чай и кофе.' }],
         intents: [
-          { id: 'both', say: ['both (please)?', '(tea and coffee|coffee and tea) (please)?'], react: [{ text: 'Tea and coffee?', ru: 'Чай и кофе?' }] },
-          { id: 'tea', say: '(a)? tea (please)?', retry: true, react: [{ text: 'Only tea? What about your dad? He likes coffee.', ru: 'Только чай? А папа? Он любит кофе.' }] },
-          { id: 'coffee', say: '(a)? coffee (please)?', retry: true, react: [{ text: 'Only coffee? What about your mom? She likes tea.', ru: 'Только кофе? А мама? Она любит чай.' }] },
+          { id: 'both', say: ['both (please)?', '(tea and coffee|coffee and tea) (please)?'], react: [{ text: 'Tea and coffee? Hmm.', ru: 'Чай и кофе? Хм.' }] },
+          { id: 'tea', say: '(a)? tea (please)?', retry: true, react: [{ text: 'Only tea? And your dad? He likes coffee.', ru: 'Только чай? А папа? Он любит кофе.' }] },
+          { id: 'coffee', say: '(a)? coffee (please)?', retry: true, react: [{ text: 'Only coffee? And your mom? She likes tea.', ru: 'Только кофе? А мама? Она любит чай.' }] },
         ],
         next: 'both2',
       },
       {
         id: 'both2', label: 'про твою фразу', role: 'target', visual: { kind: 'cups', items: ['tea', 'coffee'] },
-        ask: [{ text: 'Two different drinks? Why not just tea?', ru: 'Два разных напитка? Почему не просто чай?' }],
-        rephrase: [{ text: 'Why tea and coffee? Why not one drink?', ru: 'Зачем и чай, и кофе? Почему не один напиток?' }],
-        reprompt: [{ text: 'Sorry, why two drinks?', ru: 'Извините, почему два напитка?' }],
+        ask: [{ text: 'Darling, my tea is the best in town. Why not just tea?', ru: 'Дорогуша, мой чай лучший в городе. Почему не просто чай?' }],
+        rephrase: [{ text: 'Why tea and coffee? Why not one good drink?', ru: 'Зачем и чай, и кофе? Почему не один хороший напиток?' }],
+        reprompt: [{ text: 'Sorry? Why two drinks?', ru: 'Простите? Почему два напитка?' }],
         intents: [
-          { id: 'target', say: "i'm trying to please both", ideal: "I'm trying to please both", target: true,
-            react: [{ text: 'Aww, good for you. Tea and coffee, then!', ru: 'О, молодец. Тогда чай и кофе!' }],
-            nearPrompt: [{ text: 'Sorry, you are trying to what?', ru: 'Простите, вы пытаетесь что?' }],
-            nearRecast: [{ text: 'You are trying to please both, right?', ru: 'Вы пытаетесь угодить обоим, да?' }] },
+          { id: 'target', say: "(no)? i'm trying to please both", ideal: TARGET, target: true, react: [{ text: 'How sweet. Tea and coffee, then.', ru: 'Как мило. Тогда чай и кофе.' }], ...NEAR },
           { id: 'parents', say: ['(because)? my parents like (both|different drinks)', '(it is)? for my parents', '(because of)? my parents'], retry: true,
             react: [{ text: 'For your parents? So you are trying to do what?', ru: 'Для родителей? Так что вы пытаетесь сделать?' }] },
+          { id: 'justno', say: 'no (thanks|thank you)?', retry: true, react: [{ text: 'No? Tell me why.', ru: 'Нет? Скажите почему.' }] },
         ],
         next: 'bigcake',
       },
       {
         id: 'bigcake', label: 'про торт', role: 'transfer', visual: { kind: 'reasons', items: ['cake', 'eat healthy', 'save money'] },
-        ask: [{ text: 'And a big cake for the table?', ru: 'И большой торт на стол?' }],
+        ask: [{ text: 'And my famous cake for the table. Yes?', ru: 'И мой знаменитый торт на стол. Да?' }],
         rephrase: [{ text: 'A big chocolate cake? Yes or no?', ru: 'Большой шоколадный торт? Да или нет?' }],
-        reprompt: [{ text: 'Sorry, a cake for the table?', ru: 'Извините, торт на стол?' }],
+        reprompt: [{ text: 'Sorry? A cake for the table?', ru: 'Простите? Торт на стол?' }],
         intents: [
-          { id: 'reason2', say: "(no)? (thanks|thank you)? i'm trying to **", fillers: FILL, transfer: true, react: [{ text: 'Good for you!', ru: 'Молодец!' }], next: 'bye' },
-          { id: 'plainno', say: 'no (thanks|thank you)?', react: [{ text: 'Okay.', ru: 'Хорошо.' }], next: 'whycake' },
-          { id: 'cake', say: ['(yes|yeah|sure|okay) (please)?', '(a)? (big)? cake (please)?'], react: [{ text: 'One big cake, great!', ru: 'Один большой торт, отлично!' }], next: 'bye' },
-        ],
-      },
-      {
-        id: 'whycake', label: 'про торт', role: 'transfer', visual: { kind: 'reasons', items: ['eat healthy', 'save money'] },
-        ask: [{ text: 'No cake? Why not?', ru: 'Без торта? Почему?' }],
-        reprompt: [{ text: 'Why not? Is it too sweet?', ru: 'Почему нет? Слишком сладко?' }],
-        intents: [
-          { id: 'reason3', say: "(no)? (thanks|thank you)? i'm trying to **", fillers: FILL, transfer: true, react: [{ text: 'Good for you!', ru: 'Молодец!' }], next: 'bye' },
-          { id: 'dont', say: 'i do not (want|like) (it)?', react: [{ text: 'That is fine.', ru: 'Ничего страшного.' }], next: 'bye' },
+          { id: 'reason2', say: SAY_REASON, fillers: FILL, transfer: true, react: [{ text: 'I see. Your loss.', ru: 'Понятно. Вам же хуже.' }], next: 'bye' },
+          { id: 'plainno', say: 'no (thanks|thank you)?', retry: true, react: [{ text: 'Nobody says no to my cake. Tell me why.', ru: 'Моему торту никто не отказывает. Скажите почему.' }] },
+          { id: 'cake', say: ['(yes|yeah|sure|okay) (please)?', '(a)? (big)? cake (please)?'], retry: true, react: [{ text: 'A cake? But your parents do not eat sugar. Think again.', ru: 'Торт? Но ваши родители не едят сладкое. Подумайте ещё.' }] },
         ],
       },
       {
         id: 'bye', label: 'про счёт', role: 'close', visual: { kind: 'bill', items: ['12'] },
-        ask: [{ text: 'That is twelve dollars. Say hi to your parents!', ru: 'С вас двенадцать долларов. Привет родителям!' }],
-        intents: [{ id: 'thanks', say: '(thanks|thank you) (very much)?', react: [{ text: 'See you soon!', ru: 'До скорой встречи!' }] }],
+        ask: [{ text: 'That is twelve dollars. Say hello to your parents. From me.', ru: 'С вас двенадцать долларов. Передайте привет родителям. От меня.' }],
+        pick: [{ text: 'No thanks? Fine.', ru: 'Без спасибо? Ладно.' }],
+        intents: [{ id: 'thanks', say: '(thanks|thank you) (very much)?', react: [{ text: 'See you soon. Everybody comes back.', ru: 'До скорой встречи. Все возвращаются.' }] }],
         next: 'end',
       },
     ],

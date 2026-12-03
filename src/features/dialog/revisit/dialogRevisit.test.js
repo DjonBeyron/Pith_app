@@ -48,7 +48,7 @@ describe('диалог визита', () => {
     const d = visitDialog(MIKAFE, 2)
     expect(hasRevisit(MIKAFE)).toBe(true)
     expect(d).toMatchObject({ id: MIKAFE.id, visit: 2, start: 'drinks', target: MIKAFE.target })
-    expect(d.turns.map(t => t.id)).toEqual(['drinks', 'both2', 'bigcake', 'whycake', 'bye'])
+    expect(d.turns.map(t => t.id)).toEqual(['drinks', 'both2', 'bigcake', 'bye'])
     expect(d.scene.brief.ru).toMatch(/родител/)
     expect(d.revisit).toBeUndefined()
     expect(validateDialog({ ...d, target: { ...d.target, words: [] } })).toEqual([])
@@ -69,7 +69,7 @@ describe('диалог визита', () => {
     expect(visitDialog(null, 2)).toBeNull()
   })
   it('реплики второго визита попадают в озвучку диалога; ошибка во втором содержании видна линтеру', () => {
-    expect(collectVoiceLines(MIKAFE).map(l => l.text)).toContain('Two different drinks? Why not just tea?')
+    expect(collectVoiceLines(MIKAFE).map(l => l.text)).toContain('Darling, my tea is the best in town. Why not just tea?')
     const bad = JSON.parse(JSON.stringify(MIKAFE))
     bad.revisit.turns[1].intents[0].target = false
     expect(validateDialog(bad).some(p => p.path.startsWith('revisit.') && /второй визит/.test(p.text))).toBe(true)

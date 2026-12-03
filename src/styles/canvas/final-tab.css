@@ -11,3 +11,5 @@
 .ftTabs button.is-on { background: #23262e; color: #fff; }
 .ftReview { background: #f4f6fa; border-radius: 10px; padding: 12px; }
 .ftJson { width: 100%; min-height: 360px; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #2a2e37; background: #14171d; color: #dfe2ea; font: 12px/1.4 ui-monospace, Menlo, monospace; resize: vertical; }
+.ftProblems { margin: 0; padding: 8px 10px 8px 26px; border-radius: 8px; background: #1d1a10; border: 1px solid #3a3320; font-size: 12.5px; line-height: 1.45; color: #e7d9a8; }
+.ftProblems .is-err { color: #f0a3a3; }

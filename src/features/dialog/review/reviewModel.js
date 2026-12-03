@@ -57,7 +57,7 @@ export function buildReview(dialog, voice = dialog?.voice ?? {}) {
     }),
     outs: nextIds(t),
   }))
-  const defaults = defaultMiaLines().map(l => lineRow(l, 'mia', voice))
+  const defaults = [...Object.values(dialog?.side ?? {}).flatMap(v => rows(v, 'mia', voice)), ...defaultMiaLines().map(l => lineRow(l, 'mia', voice))] // боковые реплики диалога (side) + стандартные
   const pit = [{ level: 'hello', rows: [lineRow({ text: PIT_GREETING }, 'pit', voice)] }, ...Object.entries(defaultPitLines()).map(([k, list]) => ({ level: k, rows: list.map(l => lineRow(l, 'pit', voice)) }))]
   const chat = chatVoiceLines(dialog).map(t => lineRow({ text: t }, 'pit', voice)) // чат Пита до и после сцены: кружок, голосовые, голосовые заключения
   const gaps = { noRu: [], noVoice: [], noVisual: [], problems: [] }

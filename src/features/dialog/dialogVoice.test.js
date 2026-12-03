@@ -6,12 +6,12 @@ describe('collectVoiceLines', () => {
   const lines = collectVoiceLines(MIKAFE)
   it('собирает все реплики Мии: вопросы, возвраты, реакции, реакции по умолчанию', () => {
     const mia = lines.filter(l => l.who === 'mia').map(l => l.text)
-    expect(mia).toContain('Hi! Welcome to Mikafe. What would you like?')
-    expect(mia).toContain('Only cheese? What about Tom? He likes pepperoni.')   // echo-реплика интента
-    expect(mia).toContain('A pizza, sure!')                                      // recast
+    expect(mia).toContain('Welcome to Mikafe. The best cafe in town, obviously. What would you like?')
+    expect(mia).toContain('Only cheese? And Tom? He likes pepperoni.')   // echo-реплика интента
+    expect(mia).toContain('A pizza. Of course.')                                      // recast
     expect(mia).toContain('Sorry, I did not catch that.')                        // реплика по умолчанию
     expect(mia).toContain('Take your time.')                                     // реакция на боковой ответ
-    expect(mia).toContain('You are welcome!')
+    expect(mia).toContain('Of course.')
   })
   it('реплики Пита: подколки по ступеням и подсказки (начало / фраза без дырки / образец)', () => {
     const pit = lines.filter(l => l.who === 'pit').map(l => l.text)

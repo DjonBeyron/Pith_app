@@ -41,6 +41,24 @@ export function revealsTarget(tokens, target) {
 /** Вопрос-выбор («Cheese or pepperoni?», «Cheese? Pepperoni?»): на него естественно ответить одним словом */
 export const isChoiceQuestion = text => { const t = String(text ?? ''); return /\bor\b/i.test(t) || ((t.match(/\?/g) ?? []).length >= 2 && !/\b(why|what|how)\b/i.test(t)) } // два вопроса подряд — выбор, если среди них нет «почему / что / как»
 
+/** Можно ли дойти от старта до конца, ни разу не дав ответ с пометкой flag ('target' | 'transfer'): идём только по принимаемым ответам без этой пометки (возвраты retry хода не двигают) */
+export function canSkip(dialog, flag) {
+  const byId = new Map(dialog.turns.map(t => [t.id, t]))
+  const seen = new Set()
+  const stack = [dialog.start]
+  while (stack.length) {
+    const t = byId.get(stack.pop())
+    if (!t || seen.has(t.id)) continue
+    seen.add(t.id)
+    const moving = (t.intents ?? []).filter(it => !it.retry)
+    const outs = (moving.length ? moving.filter(it => !it[flag]).map(it => it.next ?? t.next) : [t.next])
+      .flatMap(n => asList(n).length ? asList(n).map(r => (typeof r === 'object' && r ? r.goto : r)) : [null])
+    if (outs.some(o => o == null || o === 'end')) return true
+    stack.push(...outs)
+  }
+  return false
+}
+
 /** Ходы, достижимые из start */
 export function reachable(dialog) {
   const byId = new Map(dialog.turns.map(t => [t.id, t]))
@@ -114,6 +132,10 @@ export function validateDialog(d) {
   if (!targetIntents) p.push(err('turns', 'ни один интент не помечен target — целевую фразу негде сказать'))
   if (!hasTransfer) p.push(warn('turns', 'нет хода-переноса (transfer): без него фраза остаётся заученной'))
   if (transferTurns && !transferShown) p.push(warn('turns', 'слова для переноса нигде не показаны картинками хода (visual.items): ученик может их не знать и уйдёт в подсказки на главном ходу'))
+  if (idSet.has(d.start) && targetIntents) {
+    if (canSkip(d, 'target')) p.push(warn('turns', 'до конца можно дойти, ни разу не сказав целевую фразу: на каком-то пути её можно обойти'))
+    if (hasTransfer && canSkip(d, 'transfer')) p.push(warn('turns', 'до конца можно дойти, минуя перенос: на каком-то пути рамку фразы можно не сказать'))
+  }
   if (idSet.has(d.start)) {
     const seen = reachable(d)
     for (const t of d.turns) if (!seen.has(t.id)) p.push(warn(`turns.${t.id}`, `ход «${t.id}» недостижим из старта`))

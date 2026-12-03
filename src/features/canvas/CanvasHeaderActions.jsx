@@ -4,6 +4,7 @@ import WordAudioButton from './word-audio/WordAudioButton.jsx'
 import AudioMetaBackfillBadge from './AudioMetaBackfillBadge.jsx'
 import BrokenNodesBadge from './health/BrokenNodesBadge.jsx'
 import { useLessonHealth } from './health/useLessonHealth.js'
+import { useFinalModule } from './finalTab/useFinalModule.js'
 import { computeMenuPos } from '../../shared/lib/menuPosition.js'
 import { unlockLessonAudio } from '../../shared/lib/lessonAudioUnlock.js'
 import { unlockSceneAudioForLesson } from '../scene/v2/sceneAudioUnlock.js'
@@ -27,6 +28,8 @@ export default function CanvasHeaderActions({
 }) {
   // Сломанные ноды (файл потерян / ссылка 404 / пустой файл) — проверка ссылок в фоне, значок ⚠ со списком и телепортом к ноде
   const health = useLessonHealth({ nodes, files, enabled: !loading })
+  const finalMod = useFinalModule(lessonId) // открытый урок — финал модуля: вкладка «Финал» открывается сама, сразу с его холстом (владелец 2026-12-03)
+  const [finalClosedFor, setFinalClosedFor] = useState(null)
   const [showFinal, setShowFinal] = useState(false) // вкладка «Финал» (finalTab/): окно поверх холста, не про этот урок — финал любого модуля
   return (
     <div className="canvasPageActions">
@@ -137,7 +140,7 @@ export default function CanvasHeaderActions({
       <button className="pageTabBtn" title="Финал модуля — диалог Пита: разбор, озвучка, JSON" onClick={() => setShowFinal(true)} disabled={loading} data-testid="canvas-final-tab">
         Финал
       </button>
-      {showFinal && <Suspense fallback={null}><FinalTabPanel onClose={() => setShowFinal(false)} /></Suspense>}
+      {(showFinal || (finalMod && finalClosedFor !== lessonId)) && <Suspense fallback={null}><FinalTabPanel moduleId={finalMod} onClose={() => { setShowFinal(false); setFinalClosedFor(lessonId) }} /></Suspense>}
       <button className="pageTabBtn" onClick={switchToProduction} disabled={isSaving || loading}>
         Продакшен
       </button>
