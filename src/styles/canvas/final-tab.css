@@ -28,7 +28,7 @@
 .ftRules h4 { margin: 18px 0 6px; color: #b6fe3b; font-size: 13px; }
 .ftRules ol { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 6px; }
 
-/* Точка «не записано» на «Записать в финал»: на экране не то, что лежит в финале модуля (как мигающая точка «Сохранить» у урока) */
-.ftBtn--go.is-dirty { position: relative; }
-.ftDot { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ff8040; box-shadow: 0 0 0 2px #0e1013; animation: ftDotBlink 1s ease-in-out infinite; }
-@keyframes ftDotBlink { 50% { opacity: 0.25; } }
+/* Шапка — классы шапки классического урока (canvasPageHeader / canvasPageActions, см. FinalHeader.jsx); здесь только своё: выбор модуля и ряд действий режима JSON */
+.ftPage .ftSel { flex: 0 1 260px; max-width: 260px; text-align: left; background: #14171d; border-color: #2a2d35; }
+.ftPage .canvasSyncStatus.ftNote--err { color: #f87171; }
+.ftIo { flex: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px; border-bottom: 1px solid #1a1d22; }
