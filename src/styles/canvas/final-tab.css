@@ -28,3 +28,7 @@
 .ftRules h4 { margin: 18px 0 6px; color: #b6fe3b; font-size: 13px; }
 .ftRules ol { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 6px; }
 
+/* Точка «не записано» на «Записать в финал»: на экране не то, что лежит в финале модуля (как мигающая точка «Сохранить» у урока) */
+.ftBtn--go.is-dirty { position: relative; }
+.ftDot { position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #ff8040; box-shadow: 0 0 0 2px #0e1013; animation: ftDotBlink 1s ease-in-out infinite; }
+@keyframes ftDotBlink { 50% { opacity: 0.25; } }

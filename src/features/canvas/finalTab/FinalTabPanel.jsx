@@ -14,6 +14,9 @@ import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
 import { loadScript } from '../../../shared/lib/lessonsApi.js'
 import '../../../styles/canvas/final-tab.css'
 
+const snap = (d, v) => (d ? stable({ ...d, voice: v }) : '') // отпечаток «диалог + озвучка»: так он и пишется в урок
+const stable = x => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(n => [n, v[n]])) : v))
+
 const TABS = [['canvas', 'Холст'], ['review', 'Разбор'], ['voice', 'Озвучка'], ['json', 'JSON'], ['rules', 'Правила']]
 
 // Вкладка «Финал» канваса — полноэкранная, как «Разбор урока» (владелец 2026-12-03: «не отдельным окном, а полноценной вкладкой»). Финал модуля = диалог Пита (lessons.script.pitDialog).
@@ -26,6 +29,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
   const [json, setJson] = useState('')
   const [voice, setVoice] = useState({})
   const [note, setNote] = useState('')
+  const [saved, setSaved] = useState('') // что сейчас лежит в финале на сервере (отпечаток): отличается от экрана — на «Записать в финал» мигает точка
   const [tab, setTab] = useState('canvas')
   const mod = mods.find(m => m.id === modId) ?? null
   const finalId = mod?.lesson_ids?.at(-1) ?? null
@@ -33,13 +37,13 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
   const dialog = parsed.dialog
 
   const loadFinal = useCallback(async (list, id) => {
-    setModId(id); setNote('')
+    setModId(id); setNote(''); setSaved('')
     const fin = list.find(m => m.id === id)?.lesson_ids?.at(-1)
     if (!fin) return
     try {
       const raw = await loadScript(fin)
       const d = raw?.script?.pitDialog ?? null
-      setJson(d ? JSON.stringify(d, null, 2) : '')
+      setJson(d ? JSON.stringify(d, null, 2) : ''); setSaved(snap(d, d?.voice ?? {}))
       setNote(d ? 'Загружен диалог из финала модуля' : 'В финале этого модуля диалога нет (там чат-урок) — загрузите JSON или образец')
     } catch (e) { setNote(`Не получилось загрузить финал: ${e?.message ?? e}`) }
   }, [])
@@ -61,9 +65,10 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
     if (!finalId) return
     const what = remove ? 'УБРАТЬ диалог из финала' : 'ЗАПИСАТЬ диалог в финал'
     if (!window.confirm(`${what} модуля «${mod.title}»? Игроки этого модуля увидят ${remove ? 'обычный чат-финал' : 'диалог вместо чат-финала'}.`)) return
-    try { await savePitDialog(finalId, remove ? null : { ...dialog, voice }); setNote(remove ? 'Убрано: финал снова чат-урок' : 'Записано: финал модуля теперь диалог') } catch (e) { setNote(`Не получилось: ${e?.message ?? e}`) }
+    try { await savePitDialog(finalId, remove ? null : { ...dialog, voice }); setSaved(remove ? '' : snap(dialog, voice)); setNote(remove ? 'Убрано: финал снова чат-урок' : 'Записано: финал модуля теперь диалог') } catch (e) { setNote(`Не получилось: ${e?.message ?? e}`) }
   }
   const onFile = async e => { const f = e.target.files?.[0]; if (f) { setJson(await f.text()); setNote(`Загружен файл «${f.name}»`); e.target.value = '' } }
+  const dirty = !!finalId && !!dialog && snap(dialog, voice) !== saved // как точка на «Сохранить» у обычного урока: есть что отправить на сервер
   const errors = parsed.problems.filter(p => p.level === 'error').length
   const warns = parsed.problems.length - errors
   const empty = <p className="ftEmpty">Диалога нет: выберите модуль, возьмите образец «Микафе» или импортируйте .json.</p>
@@ -86,7 +91,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
         <button type="button" className="ftBtn" onClick={() => { setJson(JSON.stringify(MIKAFE, null, 2)); setNote('Загружен образец «Микафе»') }}>Образец «Микафе»</button>
         <label className="ftBtn">Импорт .json…<input type="file" accept=".json,application/json" onChange={onFile} hidden /></label>
         <button type="button" className="ftBtn" disabled={!dialog} onClick={download}>Экспорт .json</button>
-        <button type="button" className="ftBtn ftBtn--go" disabled={!finalId || !dialog || errors > 0} onClick={() => save(false)} data-testid="final-save">Записать в финал</button>
+        <button type="button" className={`ftBtn ftBtn--go${dirty ? ' is-dirty' : ''}`} disabled={!finalId || !dialog || errors > 0} onClick={() => save(false)} title={dirty ? 'Есть изменения, которых нет в финале модуля' : 'В финале модуля лежит то же самое'} data-testid="final-save">Записать в финал{dirty && <i className="ftDot" aria-label="не записано" />}</button>
         <button type="button" className="ftBtn" disabled={!finalId} onClick={() => save(true)}>Убрать из финала</button>
       </div>
       {(note || parsed.error) && <p className={`ftNote${parsed.error ? ' ftNote--err' : ''}`} role="status">{parsed.error ?? note}</p>}

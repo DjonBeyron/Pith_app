@@ -52,7 +52,8 @@ export async function deleteLesson(id) {
 // них не знают: чтобы их «Сохранить» их не стёрло, недостающие ключи подтягиваем с
 // сервера перед записью. Не прочиталось — не сохраняем вовсе: лучше ошибка, чем молча
 // стёртая колода или справка
-const OWN_KEYS = { reviewCards: 'cards', wordCard: 'wc' } // ключ script → псевдоним в select
+// pitDialog (финал-диалог, вкладка «Финал») — тоже свой ключ: обычное «Сохранить» канваса шлёт сценарий без него и стирало записанный финал (v3.3.441)
+const OWN_KEYS = { reviewCards: 'cards', wordCard: 'wc', pitDialog: 'pd' } // ключ script → псевдоним в select
 async function keepOwnKeys(id, script) {
   if (!script) return script
   const missing = Object.keys(OWN_KEYS).filter(k => !(k in script))
