@@ -48,7 +48,8 @@
 .dlgToasts { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 12px); right: 64px; left: calc(env(safe-area-inset-left) + 142px); /* слева остаются «назад» и звёзды — пузыри их не закрывают */ display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
 .dlgToast {
   margin: 0; max-width: 100%; padding: 8px 12px; border-radius: 18px 4px 18px 18px; background: #1a1d22; color: #e0e0e0; font-size: 13.5px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  --pop-dy: -10px; transform-origin: top right; animation: popSpringIn 0.45s backwards; transition: opacity 0.45s ease, transform 0.45s ease;
+  --pop-dy: -10px; transform-origin: top right; animation: popSpringIn 0.45s backwards; transition: opacity 0.45s ease, transform 0.45s ease, margin-top 0.45s ease;
 }
+.dlgToast.is-up { opacity: 0; transform: translateY(-70px); } /* третье сообщение вытесняет самое старое: оно улетает вверх за край экрана */
 .dlgToast.is-out { opacity: 0; transform: translateY(-6px); }
 @media (prefers-reduced-motion: reduce) { .dlgToast { animation: popFadeIn 0.2s ease-out backwards; transition: opacity 0.2s; } }

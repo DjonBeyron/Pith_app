@@ -9,6 +9,8 @@ import PitToasts from './PitToasts.jsx'
 import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
 import AdminAnswers from './AdminAnswers.jsx'
+import DialogCounter from './DialogCounter.jsx'
+import DialogSettings, { readTrLine } from './DialogSettings.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDialogRun } from './useDialogRun.js'
@@ -28,7 +30,7 @@ import '../../../styles/dialog-panel.css'
 // Экран финала-диалога: сцена с Мией на весь экран (Мия за барной стойкой: над стойкой её голова и ошейник, глаза — на оси экрана, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
 // под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита (мини-чат с историей помощи). Снизу панель ПОВЕРХ сцены: микрофон,
 // «Ещё раз» (Мия повторит медленнее) и «Ответить текстом». Панель уезжает вниз, только когда сцена идёт ДАЛЬШЕ (новый ход): внутри хода она остаётся на месте.
-// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик над облачком) — перевод пишет Пит пузырём у аватара; подсказки Пита («скажи: …», «нажми на слово») всплывают пузырями слева от его аватара по очереди, через несколько
+// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой на облачке) — перевод пишет Пит пузырём у аватара; подсказки Пита («скажи: …», «нажми на слово») всплывают пузырями слева от его аватара по очереди, через несколько
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
@@ -70,7 +72,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }, [onClose])
 
   const listening = phase === 'listening'
-  const prev = useMemo(() => { const said = run.log.filter(l => l.who === 'npc').slice(0, Math.max(0, run.npcKey - 1)).map(l => l.text).filter((t, i, all) => t !== run.npc?.text && t !== all[i - 1]); return said.slice(-3) }, [run.log, run.npcKey, run.npc]) // до трёх прошлых реплик Мии — «история» над облачком
+  const prev = useMemo(() => { const said = run.log.filter(l => l.who === 'npc').slice(0, Math.max(0, run.npcKey - 1)).filter((l, i, all) => l.text !== run.npc?.text && l.text !== all[i - 1]?.text); return said.slice(-3).map(l => ({ text: l.text, ru: l.ru ?? '' })) }, [run.log, run.npcKey, run.npc]) // до трёх прошлых реплик Мии — «история» над облачком
+  const [hist, setHist] = useState(false) // история реплик Мии открыта кнопкой на облачке (переключатель)
+  const [trLine, setTrLine] = useState(readTrLine) // настройка: тап по слову даёт перевод всей фразы
   const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
   const micOff = useCallback(() => setMicKey(k => k + 1), [])
@@ -88,20 +92,25 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const first = run.turnId === dialog.start && !tipped
   useIdleHint({ listening: listening && !sheet, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: first ? [[IDLE_MS, wordTip], [IDLE_MS * 2 + 1500, run.hint]] : [[IDLE_MS, run.hint]] })
   const poke = id => { dlog('ui', `тап по картинке «${id}» — Пит: не тыкай пальцем`); note([pitPoke(dialog)], 'poke') }
-  // Тап по слову Мии (в облачке или в истории её реплик над ним) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
-  // Берётся БЛИЖАЙШЕЕ к пальцу слово; слова нет в словарике или тап по облачку мимо слов — перевод всей реплики. Бесплатно. Облачко лежит под слоем сцены — попадание считаем по рамкам слов.
+  // Тап по слову Мии (в облачке или в открытой истории её реплик) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
+  // Берётся БЛИЖАЙШЕЕ к пальцу слово; слова нет в словарике, тап по облачку мимо слов или включён режим «вся фраза» (настройки ⚙) — перевод реплики целиком. Бесплатно.
+  // Облачко лежит под слоем сцены — попадание (и в кнопку истории на облачке) считаем по рамкам.
   const translate = e => {
     const root = rootRef.current, box = root?.querySelector('.dlgBubble')?.getBoundingClientRect()
     if (!box) return
     const far = r => Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom))
+    const btn = root.querySelector('.dlgHistBtn')
+    if (btn && far(btn.getBoundingClientRect()) <= 8) { dlog('ui', `история реплик Мии: ${hist ? 'скрыта' : 'показана'}`); setHist(h => !h); return }
     const tok = [...root.querySelectorAll('.dlgScene .dlgTok')].map(el => ({ el, d: far(el.getBoundingClientRect()) })).sort((x, y) => x.d - y.d)[0]
     const inBubble = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
     if (!inBubble && !(tok && tok.d <= 14)) return
-    const word = tok?.el.textContent?.trim().replace(/[.,!?]+$/, '') ?? '', ru = word ? glossOf(dialog, word) : ''
-    const text = ru ? `${word} — ${ru}` : inBubble && run.npc?.ru ? `${run.npc.text} — ${run.npc.ru}` : ''
+    const old = inBubble ? null : tok.el.closest('.dlgBubOld'), said = old ? prev[Number(old.dataset.i)] : run.npc
+    const whole = said?.ru ? `${said.text} — ${said.ru}` : ''
+    const word = tok?.el.textContent?.trim().replace(/[.,!?]+$/, '') ?? '', ru = word && !trLine ? glossOf(dialog, word) : ''
+    const text = ru ? `${word} — ${ru}` : whole
     if (!text) return
     setTipped(true) // переводом уже пользуются — подсказка «нажми на слово» не нужна
-    dlog('ui', ru ? `тап по слову «${word}» — перевод от Пита` : 'тап по облачку Мии — перевод реплики от Пита')
+    dlog('ui', ru ? `тап по слову «${word}» — перевод от Пита` : 'тап по реплике Мии — перевод фразы от Пита')
     note([text], 'tr', true)
   }
   const coach = phase === 'speaking' && line?.who === 'coach' ? line : null
@@ -112,16 +121,17 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} ref={rootRef}>
+    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} ref={rootRef}>
       <div className="dlgScene" onClick={translate}>
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} />}
       </div>
-      <div className="dlgCounter" aria-hidden="true" />
+      <DialogCounter />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (
         <div className="dlgAdmin">
           <SendLogButton className="dlgLogBtn" label="📤" title="Лог сцены в GitHub" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />
+          <DialogSettings trLine={trLine} onTrLine={setTrLine} />
           <AdminAnswers turn={turn} />
         </div>
       )}

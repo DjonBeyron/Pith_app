@@ -1,11 +1,13 @@
 import { memo, useEffect, useMemo, useState } from 'react'
+import { History } from 'lucide-react'
 import { tokensOf, tokenStarts } from './dialogTyping.js'
 
 // Облачко Мии (над головой): слова проявляются СИНХРОННО с голосом — по таймингам озвучки от момента, когда звук реально пошёл (startedAt, performance.now()); нет таймингов —
 // сразу весь текст. Хвостик — короткий SVG-контур со скруглённым кончиком и плавным примыканием к облачку (владелец 2026-12-03). Появляется «пружинкой» (popSpringIn, pop-spring.css — стандарт приложения для окон; стили .dlgBubble в dialog-screen.css). Классы облачка сцены (.scn-bubble) те же,
-// prev — до трёх прошлых реплик Мии: лежат над облачком «уходящими вверх» (чем старше, тем мельче и тусклее, .dlgBubHist), не исчезают; слова в них тоже нажимаются (перевод даёт Пит).
+// prev — до трёх прошлых реплик Мии [{ text }]: показываются ТОЛЬКО когда история открыта кнопкой-переключателем на углу облачка (hist; тап ловит экран по рамке кнопки): лежат над облачком
+// «уходящими вверх» (чем старше, тем мельче и тусклее, .dlgBubHist); слова в них тоже нажимаются (перевод даёт Пит).
 // Поэтому положение и вид как у штатного; штатное облачко сцены отключено (display 'none'). Лежит внутри .scn (children SceneRenderer).
-function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null }) {
+function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false }) {
   const tokens = useMemo(() => tokensOf(text), [text])
   const starts = useMemo(() => tokenStarts(tokens, words, duration), [tokens, words, duration])
   const [shown, setShown] = useState(0)
@@ -18,9 +20,10 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
   const all = !starts || shown >= tokens.length
   return (
     <div className="scn-bubble scn-bubble--c dlgBubble" role="status" aria-live="polite" aria-label={text}>
-      {prev?.length > 0 && (
+      {prev?.length > 0 && <span className={`dlgHistBtn${hist ? ' is-on' : ''}`} aria-hidden="true" data-testid="dialog-hist-btn"><History strokeWidth={2.4} /></span>}
+      {hist && prev?.length > 0 && (
         <div className="dlgBubHist" aria-hidden="true">
-          {prev.map((p, i) => <p key={`${i}-${p}`} className="dlgBubOld" data-age={prev.length - i}>{tokensOf(p).map((t, j) => <span key={j} className="dlgTok is-on">{t}{' '}</span>)}</p>)}
+          {prev.map((p, i) => <p key={`${i}-${p.text}`} className="dlgBubOld" data-age={prev.length - i} data-i={i}>{tokensOf(p.text).map((t, j) => <span key={j} className="dlgTok is-on">{t}{' '}</span>)}</p>)}
         </div>
       )}
       {name && <div className="scn-bubble__name">{name}</div>}

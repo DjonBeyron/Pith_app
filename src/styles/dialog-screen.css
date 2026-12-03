@@ -30,8 +30,8 @@
 /* Финал модуля = диалог: экран на весь экран поверх всего (карточка запуска — z 500); чат вокруг сцены — dialog-chat.css */
 .dlgFinal { position: fixed; inset: 0; z-index: 600; background: #0e1016; }
 
-/* Облачко Мии — низко, хвостик между ушами (макушка — 74 % высоты сцены; 10 px — короткий хвостик и зазор); сцена сдвинута по горизонтали под глаза Мии (--dlg-dx) — облачко возвращено на ось экрана */
-.dlgScene .scn-bubble { bottom: calc(26% + 10px); margin-left: calc(var(--dlg-dx, 0px) * -1 / var(--dlg-k, 1.14)); max-width: calc(88% / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 1.1); } /* облачко внутри увеличенной сцены: размер и ширина пересчитаны, чтобы на экране оно было шире прежнего (≤ 88 %), а текст ≈ 17 px */
+/* Облачко Мии — над ушами и их не касается (кончики ушей — 72,7 % высоты сцены; 18 px — короткий хвостик и зазор); сцена сдвинута по горизонтали под глаза Мии (--dlg-dx) — облачко возвращено на ось экрана */
+.dlgScene .scn-bubble { bottom: calc(27.3% + 18px); margin-left: calc(var(--dlg-dx, 0px) * -1 / var(--dlg-k, 1.14)); max-width: calc(88% / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 1.1); } /* облачко внутри увеличенной сцены: размер и ширина пересчитаны, чтобы на экране оно было шире прежнего (≤ 88 %), а текст ≈ 17 px */
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: 50% 100%; --pop-dy: 14px; animation: popSpringIn 0.45s backwards; }
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; } /* текст облачка Мии — Montserrat 600 (грузится 400/600/700, latin; кириллица падает в Comfortaa) */
@@ -60,14 +60,28 @@
 /* Хвостик облачка Мии — со скруглённым кончиком и скруглёнными верхними углами (DialogBubble рисует его SVG-контуром; штатный треугольник из рамок выключен) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 22px; height: 8px; bottom: -7px; margin-left: -11px; }
 .dlgBubble .scn-bubble__tail svg { display: block; width: 100%; height: 100%; }
-/* История реплик Мии над облачком (DialogBubble, владелец 2026-12-03): до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; не исчезают; слова нажимаются (перевод даёт Пит) */
-.dlgBubHist { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.3em); display: flex; flex-direction: column; align-items: center; gap: 0.12em; }
+/* История реплик Мии (DialogBubble, владелец 2026-12-03): открывается кнопкой-переключателем на углу облачка; до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; слова нажимаются.
+   Пока история открыта, картинки вариантов гаснут (место одно) */
+.dlgHistBtn { position: absolute; top: -0.75em; right: -0.75em; width: 1.9em; height: 1.9em; border-radius: 50%; background: #fff; color: #7b8191; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.1em 0.4em rgba(0, 0, 0, 0.3); }
+.dlgHistBtn svg { width: 1.1em; height: 1.1em; }
+.dlgHistBtn.is-on { background: #b6fe3b; color: #101a08; }
+.dlgBubHist { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.3em); display: flex; flex-direction: column; align-items: center; gap: 0.12em; animation: popFadeIn 0.2s ease-out backwards; }
 .dlgBubOld { margin: 0; max-width: 100%; padding: 0.28em 0.75em; border-radius: 0.9em; background: #fff; color: #23262e; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dlgBubOld[data-age='1'] { font-size: 0.8em; opacity: 0.74; }
-.dlgBubOld[data-age='2'] { font-size: 0.66em; opacity: 0.5; }
-.dlgBubOld[data-age='3'] { font-size: 0.54em; opacity: 0.32; }
-/* Барная стойка перед Мией (владелец 2026-12-03): столешница над панелью микрофона и фасад до низа экрана (виден, когда панель уезжает). Лежит над сценой, под панелью и картинками; тапы проходят */
+.dlgBubOld[data-age='1'] { font-size: 0.8em; opacity: 0.8; }
+.dlgBubOld[data-age='2'] { font-size: 0.68em; opacity: 0.58; }
+.dlgBubOld[data-age='3'] { font-size: 0.58em; opacity: 0.4; }
+.dlg[data-hist] .dlgVisual { opacity: 0; pointer-events: none; }
+.dlg[data-hist] .dlgVisual .dlgCard { pointer-events: none; }
+/* Барная стойка перед Мией (DialogCounter, владелец 2026-12-03): столешница — широкая полоса «вид сверху» (38 px, как пол и стол фона: камера смотрит чуть сверху), кромка 8 px и фасад с филёнками до низа
+   экрана (виден, когда панель уезжает). Плоские цвета, светлее стола на фоне — стойка читается отдельно. Лежит над сценой, под панелью и картинками; тапы проходят. Предметы стоят на столешнице по краям */
 .dlgCounter {
-  position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--dlg-panel-h, 262px) + 30px); pointer-events: none; box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.28);
-  background: linear-gradient(#e2b384 0 3px, #c99663 3px 15px, #8a5d3c 15px 19px, rgba(0, 0, 0, 0.22) 19px 24px, transparent 24px), repeating-linear-gradient(90deg, transparent 0 62px, rgba(0, 0, 0, 0.17) 62px 64px), linear-gradient(#7c5438, #63412b);
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--dlg-panel-h, 262px) + 46px); pointer-events: none;
+  background: linear-gradient(#e6c39c 0 2px, #d0a67d 2px 38px, #7d5a3d 38px 46px, rgba(0, 0, 0, 0.2) 46px 50px, transparent 50px), repeating-linear-gradient(90deg, transparent 0 14px, #6c4f37 14px 16px, transparent 16px 108px, #6c4f37 108px 110px, transparent 110px 124px), #7a5a40;
 }
+.dlgCounterItems { position: absolute; top: -26px; display: block; }
+.dlgCounterItems--l { left: 6px; }
+.dlgCounterItems--r { right: 6px; }
+.dlgSetCard { z-index: 8; }
+.dlgSetRow { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 14px; }
+.dlgSetRow input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #b6fe3b; flex: none; }
+.dlgSetClose { margin-top: 10px; padding: 6px 14px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 13px; }

@@ -13,9 +13,7 @@ function DialogVisual({ visual, visible, onPoke = null }) {
       const root = ref.current?.closest('.dlg')
       const bubble = root?.querySelector('.scn-bubble')
       if (!root || !bubble || !ref.current) { setTop(-1); return }
-      // Над облачком лежит история реплик Мии (до трёх строк, не исчезает): картинки встают над её верхней строкой
-      const topEl = root.querySelector('.dlgBubOld') ?? bubble
-      setTop(Math.max(48, Math.round(topEl.getBoundingClientRect().top - root.getBoundingClientRect().top - ref.current.offsetHeight - (topEl === bubble ? 20 : 8)))) // зазор между «меню» и облачком — побольше (владелец 2026-12-03)
+      setTop(Math.max(48, Math.round(bubble.getBoundingClientRect().top - root.getBoundingClientRect().top - ref.current.offsetHeight - 20))) // зазор между «меню» и облачком — побольше (владелец 2026-12-03); открыта история реплик Мии — картинки на это время гаснут (dialog-screen.css)
     }, 520)
     return () => clearTimeout(t)
   }, [visible])
