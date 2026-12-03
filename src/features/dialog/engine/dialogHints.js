@@ -18,6 +18,9 @@ export const TEASE = {
   pick: ['Лёгкий вопрос, просто выбери', 'Без стресса, выбери одно', 'Давай, ты справишься'],
 }
 
+/** Подколки диалога: свои (dialog.pit.tease, по ступеням) поверх стандартных; пустой список ступени — стандартный */
+export const teaseOf = own => Object.fromEntries(Object.keys(TEASE).map(k => [k, Array.isArray(own?.[k]) && own[k].filter(Boolean).length ? own[k].filter(Boolean) : TEASE[k]]))
+
 const words = phrase => String(phrase ?? '').replace(/[.!?]+$/g, '').split(/\s+/).filter(Boolean)
 
 /** Автоподсказка из целевой фразы: ступень 1 — первые слова, 2 — без последнего слова + «___», 3 — вся фраза */
@@ -55,13 +58,14 @@ export function markLight(state, turnId) {
  * Запрос помощи. Углубляет ступень хода; первый запрос в ходе тратит огонёк. Мутирует state.
  * @returns {{ level: number, lead: object, chunk: string, costsLight: boolean, lights: object }}
  */
-export function requestHelp(state, turn, seed = 0) {
+export function requestHelp(state, turn, seed = 0, own = null) {
+  const tease = teaseOf(own)
   const level = Math.min(MAX_LEVEL, (state.helpLevel[turn.id] ?? 0) + 1)
   const costsLight = !state.lights.includes(turn.id)
   state.helpLevel[turn.id] = level
   markLight(state, turn.id)
   const chunk = hintChunk(turn, level)
-  const picked = pickLine(chunk ? TEASE[level] : TEASE.pick, chunk ? `tease${level}` : 'teasePick', state.memory, seed)
+  const picked = pickLine(chunk ? tease[level] : tease.pick, chunk ? `tease${level}` : 'teasePick', state.memory, seed)
   state.memory = picked.memory
   return { level, lead: picked.line, chunk, costsLight, lights: lightsInfo(state) }
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import DialogMia from './DialogMia.jsx'
 import DialogListener from './DialogListener.jsx'
+import { pitHello } from '../dialogDefaults.js'
 import PitSheet from './PitSheet.jsx'
 import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
@@ -78,7 +79,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       </div>
       {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} />}
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false) }} history={history} canAsk={listening} onHelp={run.help}
-        speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} />
+        speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={pitHello(dialog)} />
       <div className={`dlgPanel${listening ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!listening} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onCancel={() => setMicKey(k => k + 1)} />}
         <div className="dlgActions">

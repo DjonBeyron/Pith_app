@@ -3,12 +3,12 @@
 // { url, duration, words (тайминги слов для рта), text, who } по ключу — тексту реплики без регистра и лишних пробелов (voiceKey). Карта лежит в диалоге:
 // dialog.voice — едет вместе с уроком (script.pitDialog), экран берёт аудио по тексту реплики (audioOf), так что реплики режиссёра, которых нет в JSON
 // (автоподсказки, реплики по умолчанию), озвучиваются тем же путём. В озвучку идёт ТОЛЬКО то, что говорят вслух: «___» (дырка подсказки) убирается.
-import { TEASE, hintChunk, MAX_LEVEL } from './engine/dialogHints.js'
+import { TEASE, teaseOf, hintChunk, MAX_LEVEL } from './engine/dialogHints.js'
 import { linesOf } from './engine/dialogLines.js'
 import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
 import { timingsFromTts } from '../scene/v2/sceneVoice.js'
 import { miaVoice } from '../pitrace/mia/miaVoice.js'
-import { PIT_GREETING } from './dialogDefaults.js'
+import { PIT_GREETING, pitHello } from './dialogDefaults.js'
 import { chatVoiceLines } from './ui/dialogChatText.js'
 
 export const voiceKey = text => String(text ?? '').toLowerCase().replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
@@ -31,7 +31,10 @@ export function collectVoiceLines(dialog) {
   Object.values(SIDE_REACT).forEach(t => add(t, 'mia'))
   Object.values(FALLBACK_LINES).forEach(t => add(t, 'mia'))
   Object.values(TEASE).flat().forEach(t => add(t, 'pit'))
-  add(PIT_GREETING, 'pit') // приветствие в мини-чате сцены
+  Object.values(teaseOf(dialog?.pit?.tease)).flat().forEach(t => add(t, 'pit')) // свои подколки диалога
+  for (const m of dialog?.revisit?.intro ?? []) { if (m?.kind === 'circle') (m.lines ?? []).forEach(t => add(t, 'pit')); else if (m?.kind === 'voice') add(m.text, 'pit') } // чат перед вторым визитом
+  add(PIT_GREETING, 'pit')
+  add(pitHello(dialog), 'pit') // приветствие в мини-чате сцены
   chatVoiceLines(dialog).forEach(t => add(t, 'pit')) // чат до и после сцены: кружок Пита, голосовые, голосовое заключение
   return [...out.values()]
 }

@@ -5,7 +5,6 @@ import { clampScale, wheelZoomFactor, zoomAtPoint } from '../canvasZoom.js'
 const FAR = 0.42 // мельче этого текст нод не читается: ноды показывают только номер и короткую подпись (как дальний зум холста урока)
 
 const START = { x: 28, y: 70, k: 0.8 }
-const ROLE = { warmup: 'разогрев', choice: 'выбор', target: 'целевая фраза', transfer: 'перенос', close: 'прощание' }
 
 // Доска холста финала — ведёт себя как холст урока: тёмное поле в точку, тянется мышью или пальцем за свободное место, колесо меняет масштаб вокруг курсора.
 // Рисует рамки ходов с номерами, связи (под нодами) и ноды. Сама ничего не правит: выбор ноды уходит наверх (onSelect), клик по пустому месту снимает выбор.
@@ -47,29 +46,31 @@ export default function FinalBoard({ graph, sel, onSelect }) {
     setView(v => ({ ...v, x: v.x + dx, y: v.y + dy }))
   }
   const onUp = () => { if (drag.current && !drag.current.moved) onSelect(null); drag.current = null }
-  const selKey = sel ? (sel.intentId ? `int:${sel.turnId}:${sel.intentId}` : null) : null
   const far = view.k < FAR
-  const isOn = n => !!sel && n.turnId === sel.turnId && (n.kind === 'intent' ? n.intentId === sel.intentId : !sel.intentId)
 
   return (
     <div className={`fcBoard${far ? ' is-far' : ''}`} ref={ref} data-testid="final-canvas" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
       style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${24 * view.k}px ${24 * view.k}px` }}>
       <div className="fcWorld" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
         {graph.zones.map(z => (
-          <div key={z.key} className={`fcZone${z.lost ? ' is-lost' : ''}${sel?.turnId === z.turnId ? ' is-on' : ''}`} style={{ left: z.x, top: z.y, width: z.w, height: z.h }}>
-            <span className="fcZoneTitle">Ход {z.num}{z.label ? ` · ${z.label}` : ''}{ROLE[z.role] ? ` · ${ROLE[z.role]}` : ''}{!far && <i>{z.turnId}</i>}{z.lost && <em>сюда нет связей</em>}</span>
+          <div key={z.key} className={`fcZone${z.lost ? ' is-lost' : ''}${z.turnId ? '' : ' fcZone--chat'}${sel?.turnId && sel.turnId === z.turnId ? ' is-on' : ''}`} style={{ left: z.x, top: z.y, width: z.w, height: z.h }}>
+            <span className="fcZoneTitle">{z.title}{!far && z.note && <i>{z.note}</i>}{z.lost && <em>сюда нет связей</em>}</span>
           </div>
         ))}
         <svg className="fcEdges" width="1" height="1" aria-hidden="true">
-          {graph.links.map(l => <path key={l.key} className={`fcLink fcEdge--${l.tone}${l.retry ? ' is-retry' : ''}`} d={l.d} />)}
+          {graph.links.map(l => (
+            <g key={l.key} className={`fcLink fcEdge--${l.tone}${l.dashed ? ' is-dashed' : ''}`}>
+              <path d={l.d} />{l.arrow && <path className="fcArrow" d={`M ${l.arrow.x - 9} ${l.arrow.y + 13} L ${l.arrow.x - 1} ${l.arrow.y + 18} L ${l.arrow.x - 9} ${l.arrow.y + 23} Z`} />}
+            </g>
+          ))}
           {graph.edges.filter(e => e.d).map((e, i) => (
-            <g key={i} className={`fcEdge fcEdge--${e.tone}${e.from === selKey ? ' is-on' : ''}`}>
+            <g key={i} className={`fcEdge fcEdge--${e.tone}${e.from === sel?.key ? ' is-on' : ''}`}>
               <path d={e.d} /><circle cx={e.x1} cy={e.y1} r="4" />
               <path className="fcArrow" d={`M ${e.x2 - 11} ${e.y2 - 6} L ${e.x2 - 1} ${e.y2} L ${e.x2 - 11} ${e.y2 + 6} Z`} />
             </g>
           ))}
         </svg>
-        {graph.nodes.map(n => <FinalNode key={n.key} node={n} far={far} selected={isOn(n)} onSelect={onSelect} />)}
+        {graph.nodes.map(n => <FinalNode key={n.key} node={n} far={far} selected={n.key === sel?.key} onSelect={onSelect} />)}
       </div>
       <div className="fcBoardTools">
         <button type="button" onClick={() => zoomBy(1 / 1.2)} aria-label="Мельче">−</button>

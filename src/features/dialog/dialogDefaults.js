@@ -6,6 +6,9 @@ import { TEASE } from './engine/dialogHints.js'
 /** Первое сообщение Пита в мини-чате сцены (висит у аватара в начале и открывает историю): «если нужна помощь — пиши» */
 export const PIT_GREETING = 'Нужна помощь? Пиши мне'
 
+/** Приветствие мини-чата этого диалога: своё (dialog.pit.hello) или стандартное */
+export const pitHello = dialog => (typeof dialog?.pit?.hello === 'string' && dialog.pit.hello.trim()) || PIT_GREETING
+
 const RU = {
   'Great!': 'Отлично!',
   'No problem.': 'Без проблем.',

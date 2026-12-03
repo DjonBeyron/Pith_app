@@ -79,7 +79,7 @@ function exitIntent(turn) {
 function giveModel(s, out, dialog, turn) {
   if (turnTarget(turn)) {
     s.helpLevel[turn.id] = MAX_LEVEL - 1
-    const h = requestHelp(s, turn, s.seed)
+    const h = requestHelp(s, turn, s.seed, dialog.pit?.tease)
     out.push({ who: 'coach', kind: 'tease', ...h.lead }, { who: 'coach', kind: 'model', text: h.chunk, level: h.level })
   } else {
     speak(s, out, 'npc', 'giveup', turn.giveUp ?? FALLBACK_LINES.giveup, `${turn.id}:giveup`)
@@ -125,8 +125,8 @@ function onFail(s, out, dialog, turn, nearIntent) {
 }
 
 /** Ученик помощи просит словом («Pit help») или кнопкой — одно и то же */
-function help(s, out, turn) {
-  const h = requestHelp(s, turn, s.seed)
+function help(s, out, turn, dialog) {
+  const h = requestHelp(s, turn, s.seed, dialog?.pit?.tease)
   out.push({ who: 'coach', kind: 'tease', ...h.lead })
   if (h.chunk) out.push({ who: 'coach', kind: 'hint', text: h.chunk, level: h.level })
   else speak(s, out, 'npc', 'choices', turn.choices ?? turn.ask, `${turn.id}:choices`) // хода без целевой фразы: помощь — варианты ответа
@@ -148,7 +148,7 @@ export function hear(state, dialog, heard) {
   let h
   if (j.kind === 'intent') onIntent(s, out, dialog, turn, j)
   else if (j.kind === 'near') onFail(s, out, dialog, turn, j.intent)
-  else if (j.kind === 'side' && j.side === 'help') h = help(s, out, turn)
+  else if (j.kind === 'side' && j.side === 'help') h = help(s, out, turn, dialog)
   else if (j.kind === 'side') {
     if (j.side !== 'repeat') speak(s, out, 'npc', 'side', dialog.side?.[j.side] ?? SIDE_REACT[j.side], `side:${j.side}`)
     askTurn(s, out, turn, 'rephrase') // вернуть к вопросу хода другими словами — бесплатно
@@ -164,7 +164,7 @@ export function askHelp(state, dialog) {
   const s = clone(state)
   const out = []
   const turn = turnOf(dialog, s.turnId)
-  const h = help(s, out, turn)
+  const h = help(s, out, turn, dialog)
   s.log.push({ turn: turn.id, kind: 'help', intent: null })
   return { state: s, say: out, done: s.done, help: h }
 }

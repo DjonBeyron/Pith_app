@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { lineOf, asList } from '../../dialog/engine/dialogLines.js'
 
 // Поля бокового редактора холста финала: строка текста, имя (id) с записью по уходу из поля, список реплик «английский + перевод», выбор «куда дальше».
+// field — имя поля диалога: по нему правка прокручивается к нужному месту, когда на холсте нажали ноду события (FinalCanvas.jsx).
 export function TextField({ label, value, onChange, placeholder, area }) {
   const Tag = area ? 'textarea' : 'input'
   return (
@@ -25,11 +26,11 @@ export function IdField({ label, value, onCommit }) {
 }
 
 /** Список реплик Мии: английский текст и русский перевод; пустой список убирает поле из диалога */
-export function LinesField({ label, hint, lines, onChange }) {
+export function LinesField({ label, hint, lines, onChange, field }) {
   const list = asList(lines).map(lineOf).map(l => ({ text: l.text ?? '', ru: l.ru ?? '' }))
   const set = (i, patch) => onChange(list.map((l, k) => (k === i ? { ...l, ...patch } : l)))
   return (
-    <div className="fcLines">
+    <div className="fcLines" data-field={field}>
       <div className="fcLinesTop"><span>{label}</span><button type="button" onClick={() => onChange([...list, { text: '', ru: '' }])} aria-label={`Добавить реплику: ${label}`}>+</button></div>
       {hint && <p className="fcHint">{hint}</p>}
       {list.map((l, i) => (

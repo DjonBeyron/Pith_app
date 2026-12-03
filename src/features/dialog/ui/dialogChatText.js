@@ -18,15 +18,19 @@ export const OUTRO_VOICE = {
   assisted: 'в одном месте мне пришлось подсказать целиком, это нормально, повтори фразу вслух ещё раз',
 }
 
-/** Сообщения до сцены */
+const custom = list => list.map((m, i) => (typeof m === 'string' ? { id: `i${i}`, kind: 'text', text: m } : { id: `i${i}`, kind: 'text', ...m }))
+
+/** Сообщения до сцены. Свои сообщения автора: dialog.intro (первый визит) и dialog.visitIntro (второй визит — приходит из dialog.revisit.intro, см. revisit/dialogRevisit.js) */
 export function introMessages(dialog) {
-  if (dialog?.visit > 1) return [ // повторный визит: правила уже знакомы — одна строка о ситуации и напоминание про помощь
-    { id: 'again', kind: 'text', text: dialog.visit === 2 ? 'Мия снова ждёт в кафе, ситуация новая, фраза та же' : 'прошла неделя, заглянем в кафе ещё раз, проверим, что фраза на месте' },
-    { id: 'brief', kind: 'text', text: dialog?.scene?.brief?.ru || 'Говорить нужно по-английски' },
-    { id: 'help', kind: 'text', text: 'если что-то не выходит, нажми на мою иконку сверху, я подскажу' },
-  ]
-  const custom = dialog?.intro
-  if (Array.isArray(custom) && custom.length) return custom.map((m, i) => (typeof m === 'string' ? { id: `i${i}`, kind: 'text', text: m } : { id: `i${i}`, kind: 'text', ...m }))
+  if (dialog?.visit > 1) {
+    if (Array.isArray(dialog.visitIntro) && dialog.visitIntro.length) return custom(dialog.visitIntro)
+    return [ // повторный визит: правила уже знакомы — одна строка о ситуации и напоминание про помощь
+      { id: 'again', kind: 'text', text: dialog.visit === 2 ? 'Мия снова ждёт в кафе, ситуация новая, фраза та же' : 'прошла неделя, заглянем в кафе ещё раз, проверим, что фраза на месте' },
+      { id: 'brief', kind: 'text', text: dialog?.scene?.brief?.ru || 'Говорить нужно по-английски' },
+      { id: 'help', kind: 'text', text: 'если что-то не выходит, нажми на мою иконку сверху, я подскажу' },
+    ]
+  }
+  if (Array.isArray(dialog?.intro) && dialog.intro.length) return custom(dialog.intro)
   return [
     { id: 'hi', kind: 'circle', lines: ['привет, это Пит', 'модуль почти позади, осталось закрепить фразу на деле', 'сыграем сценку, а я всё объясню'] },
     { id: 'brief', kind: 'text', text: dialog?.scene?.brief?.ru || 'Сыграем сценку, говорить нужно по-английски' },
@@ -42,45 +46,67 @@ export function introMessages(dialog) {
 export function chatVoiceLines(dialog) {
   const out = []
   for (const m of introMessages(dialog)) { if (m.kind === 'circle') out.push(...m.lines); else if (m.kind === 'voice') out.push(m.text) }
-  return [...out, ...Object.values(OUTRO_VOICE)]
+  return [...out, ...Object.keys(OUTRO_VOICE).map(k => outroText(dialog, k))]
 }
 
 const plural = (n, [one, few, many]) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many }
 const quote = s => `«${s}»`
 const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} и ${a.at(-1)}`)
 
-/** Строки про цели: твоя фраза и перенос — сами / с подсказкой / не прозвучали */
-function goalLine(name, help) {
-  if (help === null) return `${name} так и не прозвучала, можно пройти финал ещё раз`
-  return help === 0 ? `${name} прозвучала сама, без подсказок` : `${name} прозвучала с моей подсказкой`
+/** Заготовки разбора Пита после сцены. В фигурных скобках — то, что подставит статистика. Автор может переписать любую: dialog.outro[ключ] (холст финала, зона «Чат после кафе») */
+export const OUTRO_TEXT = {
+  back: 'вернулись 🙂 расскажу, как всё прошло',
+  helpNone: 'за подсказкой ко мне не обращались ни разу',
+  helpSome: 'за подсказкой обращались {сколько}: {где}',
+  inexact: 'неточно вышло {услышано}{не хватило}',
+  unclear: 'Мия не расслышала {сколько}, говорить лучше чуть чётче',
+  exact: 'неточностей, из-за которых Мия переспрашивала, не было',
+  skippedSome: '{где}: эту часть я подсказал целиком',
+  skippedNone: 'пропущенных частей нет',
+  note: 'заметил: слово {слово} (артикль) иногда пропускалось, мелочь, но в живой речи звучит иначе',
+  phraseSelf: 'фраза {фраза} прозвучала сама, без подсказок',
+  phraseHelped: 'фраза {фраза} прозвучала с моей подсказкой',
+  phraseMissed: 'фраза {фраза} так и не прозвучала, можно пройти финал ещё раз',
+  transferSelf: 'та же рамка в новой ситуации прозвучала сама, без подсказок',
+  transferHelped: 'та же рамка в новой ситуации прозвучала с моей подсказкой',
+  transferMissed: 'та же рамка в новой ситуации так и не прозвучала, можно пройти финал ещё раз',
+  ...OUTRO_VOICE,
 }
+
+/** Текст заготовки: своя (dialog.outro) или стандартная; vars — что подставить вместо {…} */
+export function outroText(dialog, key, vars = {}) {
+  const own = dialog?.outro?.[key]
+  return String(typeof own === 'string' && own.trim() ? own : OUTRO_TEXT[key] ?? '').replace(/\{([^{}]+)\}/g, (m, name) => (name in vars ? vars[name] : m))
+}
+
+const goalKey = (base, help) => `${base}${help === null ? 'Missed' : help === 0 ? 'Self' : 'Helped'}`
 
 /**
  * Разбор Пита после сцены — естественный диалог по настоящей статистике (buildStats): сообщения по очереди, часть текстом, заключение голосовым.
  * @param {{ stats: object, summary: object, reward?: object, finalTicket?: object, dialog?: object }} a
  */
 export function outroMessages({ stats, summary, reward = null, finalTicket = null, dialog = null }) {
-  const out = [{ id: 'back', kind: 'text', text: 'вернулись 🙂 расскажу, как всё прошло' }]
+  const say = (id, key, vars) => ({ id, kind: 'text', text: outroText(dialog, key, vars) })
+  const times = n => `${n} ${plural(n, ['раз', 'раза', 'раз'])}`
+  const out = [say('back', 'back')]
   const used = stats.helps
-  out.push({ id: 'help', kind: 'text', text: used === 0
-    ? 'за подсказкой ко мне не обращались ни разу'
-    : `за подсказкой обращались ${used} ${plural(used, ['раз', 'раза', 'раз'])}: ${list(stats.helpTurns)}` })
+  out.push(used === 0 ? say('help', 'helpNone') : say('help', 'helpSome', { сколько: times(used), где: list(stats.helpTurns) }))
   if (stats.inexact.length) {
     const x = stats.inexact[0]
-    out.push({ id: 'inexact', kind: 'text', text: `неточно вышло ${quote(x.heard)}${x.missed.length ? `, не хватило: ${list(x.missed)}` : ''}` })
-  } else if (stats.unclear) out.push({ id: 'unclear', kind: 'text', text: `Мия не расслышала ${stats.unclear} ${plural(stats.unclear, ['раз', 'раза', 'раз'])}, говорить лучше чуть чётче` })
-  else out.push({ id: 'exact', kind: 'text', text: 'неточностей, из-за которых Мия переспрашивала, не было' })
-  out.push({ id: 'skipped', kind: 'text', text: stats.skipped.length ? `${list(stats.skipped)}: эту часть я подсказал целиком` : 'пропущенных частей нет' })
-  if (stats.omitted.length) out.push({ id: 'note', kind: 'text', text: `заметил: слово ${quote(stats.omitted[0])} (артикль) иногда пропускалось, мелочь, но в живой речи звучит иначе` })
+    out.push(say('inexact', 'inexact', { услышано: quote(x.heard), 'не хватило': x.missed.length ? `, не хватило: ${list(x.missed)}` : '' }))
+  } else if (stats.unclear) out.push(say('unclear', 'unclear', { сколько: times(stats.unclear) }))
+  else out.push(say('exact', 'exact'))
+  out.push(stats.skipped.length ? say('skipped', 'skippedSome', { где: list(stats.skipped) }) : say('skipped', 'skippedNone'))
+  if (stats.omitted.length) out.push(say('note', 'note', { слово: quote(stats.omitted[0]) }))
   const phrase = dialog?.target?.phrase
-  if (phrase) out.push({ id: 'goal', kind: 'text', text: goalLine(`фраза ${quote(phrase)}`, stats.goals.target) })
-  if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) out.push({ id: 'transfer', kind: 'text', text: goalLine('та же рамка в новой ситуации', stats.goals.transfer) })
+  if (phrase) out.push(say('goal', goalKey('phrase', stats.goals.target), { фраза: quote(phrase) }))
+  if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) out.push(say('transfer', goalKey('transfer', stats.goals.transfer)))
   if (reward?.awarded > 0) out.push({ id: 'xp', kind: 'text', text: `+${reward.awarded} XP`, tone: 'xp' })
   const t = ticketLine(reward?.ticket ?? null, summary.lights.used, finalTicket)
   if (t) out.push({ id: 'ticket', kind: 'text', text: t.text, tone: t.tone })
   if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и пройди финал ещё раз', tone: 'muted' })
   const closing = stats.skipped.length ? 'assisted' : used > 0 ? 'helped' : 'clean'
-  out.push({ id: 'closing', kind: 'voice', text: OUTRO_VOICE[closing] })
+  out.push({ id: 'closing', kind: 'voice', text: outroText(dialog, closing) })
   return out
 }
 

@@ -12,7 +12,7 @@ import { playPitUrl, stopPitAudio } from './pitAudio.js'
 // время озвучки: onEnded(at) один раз. history — helpHistory(log), speaking — реплика очереди или null, srcOf — прогретая озвучка (useVoiceWarm).
 const holdMs = line => (line?.duration ? Math.round(line.duration * 1000) + 250 : 900 + String(line?.text ?? '').length * 45)
 
-function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaking = null, voice = null, srcOf = null, at = 0, onEnded, greeting = false }) {
+function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaking = null, voice = null, srcOf = null, at = 0, onEnded, greeting = false, hello = PIT_GREETING }) {
   const endRef = useRef(onEnded)
   const heard = useRef(0)
   const pop = useHudPopupExit(open)
@@ -31,7 +31,7 @@ function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaki
     if (url) playPitUrl(url, srcOf)
   }, [pitCount, history, voice, srcOf])
   useEffect(() => () => stopPitAudio(), [])
-  const full = [{ side: 'pit', text: PIT_GREETING, kind: 'hello' }, ...history]
+  const full = [{ side: 'pit', text: hello, kind: 'hello' }, ...history]
   return (
     <>
       <div className="dlgPit">
@@ -39,7 +39,7 @@ function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaki
           <PitAvatar size={44} />
           {!open && pitCount > 0 && <span className="dlgPitDot" aria-hidden="true" />}
         </button>
-        {greeting && !open && <p className="dlgPitHello" role="status">{PIT_GREETING}</p>}
+        {greeting && !open && <p className="dlgPitHello" role="status">{hello}</p>}
       </div>
       {pop.shown && (
         <div className={`dlgSheet${pop.closing ? ' dlgSheet--out' : ''}`} role="dialog" aria-label="Чат с Питом" data-testid="dialog-pit-sheet">

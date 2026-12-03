@@ -25,8 +25,8 @@ export default function FinalIntentForm({ dialog, visit, turn, intent, turns, on
       ))}
       <LinesField label="Мия отвечает" lines={intent.react} onChange={v => set({ react: v })} />
       <LinesField label="Мия повторяет верно" hint="Ученик пропустил мелочь (артикль): Мия повторяет правильно, не поправляя" lines={intent.recast} onChange={v => set({ recast: v })} />
-      {goal && <LinesField label="Почти верно: переспрос" hint="Форма с ошибкой, 1-й раз. Целевую фразу здесь не называть" lines={intent.nearPrompt} onChange={v => set({ nearPrompt: v })} />}
-      {goal && <LinesField label="Почти верно: верная форма" hint="Форма с ошибкой, 2-й раз: Мия произносит правильно" lines={intent.nearRecast} onChange={v => set({ nearRecast: v })} />}
+      {goal && <LinesField field="nearPrompt" label="Почти верно: переспрос" hint="Форма с ошибкой, 1-й раз. Целевую фразу здесь не называть" lines={intent.nearPrompt} onChange={v => set({ nearPrompt: v })} />}
+      {goal && <LinesField field="nearRecast" label="Почти верно: верная форма" hint="Форма с ошибкой, 2-й раз: Мия произносит правильно" lines={intent.nearRecast} onChange={v => set({ nearRecast: v })} />}
       {!intent.retry && <NextField label="Куда дальше после этого ответа" value={intent.next} inherit={Array.isArray(turn.next) ? 'правило' : turn.next ?? ''} turns={turns.filter(t => t.id !== turn.id)} onChange={v => set({ next: v })} />}
       <div className="fcBtns">
         <button type="button" className="fcDanger" disabled={(turn.intents ?? []).length < 2} onClick={() => { onChange(removeIntent(dialog, visit, turn.id, intent.id)); onSelect({ turnId: turn.id }) }}>Удалить ответ</button>

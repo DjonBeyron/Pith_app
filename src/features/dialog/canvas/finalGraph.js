@@ -1,16 +1,17 @@
-// Холст финала-диалога (вкладка «Финал» канваса): из JSON pit-dialog собирает ноды, рамки ходов и связи с готовыми координатами. Сцена идёт слева направо.
-// Нод всего два вида (плюс «Старт» и «Конец»): синяя «Мия спрашивает» (#3) — вопрос, перевод, картинки и прямо в ней «Если ответ не по сценарию» (тишина, непонятный ответ,
-// почти верно, «Пит, помоги»); справа от неё ответы ученика (#3.1, #3.2…: зелёный — обычный, золотой — целевая фраза, фиолетовый — перенос, жёлтый — возврат: ход не двигается).
-// Текст в нодах не обрезается: высота ноды считается по длине текста (linesFor). Связи идут только по свободным коридорам между колонками и над сценой — под ноды не ныряют,
-// поэтому разрывов нет. Чистые функции, без React и без DOM.
+// Холст финала-диалога (вкладка «Финал» канваса): раскладывает ВЕСЬ финал по доске нодами с готовыми координатами — слева направо, как идёт ученик:
+// «Чат с Питом · до кафе» (сообщения по очереди, кнопка перехода, мини-чат Пита) → ходы сцены (рамка = ход: слева «Мия спрашивает» и под ней события хода отдельными нодами —
+// что скажет Мия при тишине / непонятном ответе и что ответит Пит в мини-чате, справа ответы ученика) → «Чат с Питом · после кафе» (шаги разбора и их варианты).
+// Содержание берётся из finalParts.js (те же функции, что работают у ученика), здесь только раскладка: высота ноды по длине текста, связи по свободным коридорам. Чистые функции.
 import { asList, linesOf } from '../engine/dialogLines.js'
-import { hintChunk, MAX_LEVEL } from '../engine/dialogHints.js'
-import { isGoalTurn, FALLBACK_LINES } from '../engine/dialogDirector.js'
 import { voiceKey, spokenText } from '../dialogVoice.js'
 import { roundedPath } from '../../canvas/canvasLinePath.js'
+import { visitPart, targetsOf, orderTurns, plainAnswer, toneOf, turnEvents, chatBefore, chatAfter } from './finalParts.js'
 
-export const SIZE = { askW: 300, intW: 290, gapX: 60, gapY: 14, pad: 16, head: 34, colGap: 190, rowGap: 50, startW: 240, endW: 170, endH: 50, lane: 11 }
-const TEXT = { en: [30, 19], ru: [36, 16], small: [42, 15] } // [знаков в строке, высота строки] для ширины ноды: с запасом, чтобы текст не упёрся в край
+export const SIZE = { w: 300, gapX: 60, gapY: 14, pad: 16, head: 34, colGap: 190, rowGap: 50, lane: 11, inset: 20 }
+const ROW = { top: [99, 16], en: [33, 19], ru: [40, 16], small: [46, 15], foot: [38, 16] } // [знаков в строке при ширине 300, высота строки] — с запасом, чтобы текст не упёрся в край
+const KIND_RU = { text: 'текст', voice: 'голосовое', circle: 'видео-кружок', rules: 'схема правил' }
+const FLAG = { gold: ' · целевая фраза', violet: ' · перенос', yellow: ' · возврат', green: '' }
+const LETTERS = 'абвгдежзик'
 
 /** Сколько строк займёт текст при переносе по словам, если в строку помещается perLine знаков */
 export function linesFor(text, perLine) {
@@ -21,156 +22,132 @@ export function linesFor(text, perLine) {
   }
   return lines
 }
-const hText = (text, kind, w = SIZE.askW) => { const [per, lh] = TEXT[kind]; return linesFor(text, Math.round(per * w / SIZE.askW)) * lh }
 
-const FIELDS_TURN = ['ask', 'rephrase', 'reprompt', 'choices', 'giveUp', 'pick']
-const FIELDS_INTENT = ['react', 'recast', 'nearPrompt', 'nearRecast']
-
-/** Часть диалога для визита: 1 — первый сценарий (dialog.turns), 2 — второй (dialog.revisit) */
-export function visitPart(dialog, visit = 1) {
-  if (visit === 2) return { start: dialog?.revisit?.start ?? dialog?.revisit?.turns?.[0]?.id ?? null, turns: dialog?.revisit?.turns ?? [], brief: dialog?.revisit?.brief?.ru ?? '' }
-  return { start: dialog?.start ?? null, turns: dialog?.turns ?? [], brief: dialog?.scene?.brief?.ru ?? '' }
+/** Высота ноды по её строкам (rows: [{ t: 'top'|'en'|'ru'|'small'|'foot', text }]) и ширине */
+export function nodeHeight(rows, w = SIZE.w) {
+  const body = rows.reduce((n, r) => { const [per, lh] = ROW[r.t]; return n + (r.t === 'top' ? lh : Math.max(1, linesFor(r.text, Math.round(per * w / SIZE.w))) * lh) + 4 }, 0)
+  return 24 + body + 6
 }
 
-/** Куда ведёт правило next: список id ходов и 'end' (правила со счётчиком раскрываются во все свои goto) */
-export function targetsOf(rule) {
-  const list = asList(rule).map(r => (typeof r === 'object' && r ? r.goto : r)).map(g => (g == null ? 'end' : g))
-  return list.length ? [...new Set(list)] : ['end']
-}
-
-/** Шаблон ответа простыми словами: необязательные слова убраны, из «a|b» взято первое — «(a)? (large|big) (one)?» → «large» */
-export const plainAnswer = say => String(say ?? '').replace(/\([^()]*\)\?/g, ' ').replace(/\(([^()|]*)\|[^()]*\)/g, '$1').replace(/[()]/g, '').replace(/\s+/g, ' ').trim()
-
-export const toneOf = intent => (intent.target ? 'gold' : intent.transfer ? 'violet' : intent.retry ? 'yellow' : 'green')
-
-/** Порядок ходов: глубина хода от старта (самый длинный путь — ход встаёт правее всех, кто в него ведёт) и логический номер. Недостижимые — в конце, с пометкой lost */
-export function orderTurns(part) {
-  const byId = new Map(part.turns.map(t => [t.id, t]))
-  const kids = t => ((t.intents ?? []).some(i => !i.retry) ? t.intents.filter(i => !i.retry).flatMap(i => targetsOf(i.next ?? t.next)) : targetsOf(t.next)).map(id => byId.get(id)).filter(Boolean)
-  const level = new Map()
-  const found = []
-  const walk = (t, depth, path) => {
-    if (path.includes(t)) return // петля: назад не углубляемся
-    if (!found.includes(t)) found.push(t)
-    if ((level.get(t) ?? -1) >= depth) return
-    level.set(t, depth)
-    for (const k of kids(t)) walk(k, depth + 1, [...path, t])
-  }
-  const start = byId.get(part.start)
-  if (start) walk(start, 0, [])
-  const reached = [...found].sort((a, b) => level.get(a) - level.get(b))
-  const last = reached.length ? level.get(reached.at(-1)) + 1 : 0
-  const lost = part.turns.filter(t => !found.includes(t))
-  return [...reached.map(t => ({ turn: t, lost: false, level: level.get(t) })), ...lost.map(t => ({ turn: t, lost: true, level: last }))].map((o, i) => ({ ...o, num: i + 1 }))
-}
-
-const first = (list, fallback = '') => linesOf(list)[0]?.text ?? fallback
-
-/** События хода простыми словами — что произойдёт, если ученик ответил не по сценарию (лестница режиссёра dialogDirector.js) */
-export function turnEvents(turn) {
-  const goal = isGoalTurn(turn)
-  const moving = (turn.intents ?? []).filter(i => !i.retry)
-  const picked = moving.find(i => i.id === turn.pickIntent) ?? moving[0]
-  const near = (turn.intents ?? []).find(i => i.nearPrompt || i.nearRecast)
-  const hints = Array.from({ length: MAX_LEVEL }, (_, i) => hintChunk(turn, i + 1)).filter(Boolean)
-  return [
-    { name: 'Молчит или «sorry?»', text: `Мия спрашивает иначе: «${first(turn.rephrase, first(turn.ask))}»` },
-    { name: 'Непонятно, 1-й раз', text: `Мия переспрашивает: «${first(turn.reprompt, FALLBACK_LINES.reprompt)}»` },
-    goal
-      ? { name: 'Непонятно, 2-й и 3-й раз', text: 'Мия называет варианты, потом Пит даёт образец (огонёк) и сцена идёт дальше' }
-      : { name: 'Непонятно, 2-й раз', text: `Мия выбирает сама: «${first(turn.pick, FALLBACK_LINES.softpick)}»${picked ? ` → ответ «${picked.id}»` : ''}` },
-    near && { name: 'Почти верно', text: `Сначала «${first(near.nearPrompt, FALLBACK_LINES.nearPrompt)}», потом верная форма от Мии, потом образец Пита` },
-    { name: '«Пит, помоги»', text: hints.length ? `Ступени: ${hints.map(h => `«${h}»`).join(' → ')}` : 'Правильной фразы у хода нет: Пит подбадривает, Мия называет варианты' },
-  ].filter(Boolean)
-}
-
-/** Сколько реплик из списка полей не озвучено (по карте озвучки) */
-function unvoiced(obj, fields, voice) {
-  let n = 0
-  for (const f of fields) for (const l of linesOf(obj[f])) if (!voice[voiceKey(spokenText(l.text))]?.url) n++
-  return n
-}
-
-const RETRY_TEXT = '↩ ход не двигается: Мия ждёт другой ответ'
-const eventLine = e => `${e.name} → ${e.text}`
-
-/** Высота ноды вопроса: шапка, вопрос, перевод, картинки, блок событий — всё целиком */
-function askHeight(turn, events) {
-  const ask = linesOf(turn.ask)[0] ?? { text: '— вопроса нет —', ru: '' }
-  return 34 + hText(ask.text, 'en') + 4 + hText(ask.ru, 'ru') + ((turn.visual?.items ?? []).length ? 30 : 0) + 34 + events.reduce((n, e) => n + hText(eventLine(e), 'small') + 5, 0) + 14
-}
-/** Высота ноды ответа: шапка, ответ, реплика Мии с переводом, строка «куда дальше» */
-function intentHeight(it, answer, foot) {
-  const react = linesOf(it.react)[0] ?? { text: '—', ru: '' }
-  return 34 + hText(answer, 'en', SIZE.intW) + 6 + hText(`Мия: ${react.text}`, 'ru', SIZE.intW) + hText(react.ru, 'ru', SIZE.intW) + ((it.fillers ?? []).length ? hText(`** = ${it.fillers.join(' / ')}`, 'small', SIZE.intW) + 4 : 0) + 22 + hText(foot, 'ru', SIZE.intW)
-}
+const row = (t, text) => ({ t, text: String(text ?? '') })
+const mk = (key, kind, tone, x, y, w, rows, extra = {}) => { const filled = rows.filter(r => r.text); return { key, kind, tone, x, y, w, h: nodeHeight(filled, w), rows: filled, ...extra } }
+const first = list => linesOf(list)[0] ?? { text: '', ru: '' }
+const unvoiced = (texts, voice) => texts.filter(t => t && !voice[voiceKey(spokenText(t))]?.url).length
+const midLeft = n => ({ x: n.x, y: n.y + 22 })
+const down = (a, b, tone) => ({ key: `${a.key}>${b.key}`, tone, d: `M ${a.x + 40} ${a.y + a.h} L ${b.x + 40} ${b.y}` })
 
 /**
  * @param dialog JSON pit-dialog; visit 1|2; voice — карта озвучки
- * @returns {{ nodes, zones, edges, links, bounds }} nodes: { key, kind: 'start'|'ask'|'intent'|'end', seq, turnId, intentId, x, y, w, h, tone, ... }; zones — рамки ходов с номером;
- *   edges — связи «ответ → следующий ход», links — короткие связи «вопрос → его ответы»; bounds — { x0, y0, x1, y1 } всей сцены вместе с коридорами связей
+ * @returns {{ nodes, zones, edges, links, bounds }} nodes: { key, kind: 'chat'|'go'|'hello'|'ask'|'event'|'intent'|'outro', tone, seq, far, sel, x, y, w, h, rows };
+ *   sel — что открыть в правке по нажатию; edges — связи между ходами и частями (со стрелкой), links — короткие связи внутри рамки; bounds — границы всей доски
  */
 export function buildFinalGraph(dialog, visit = 1, voice = {}) {
   const part = visitPart(dialog, visit)
   const order = orderTurns(part)
-  const nodes = []
-  const zones = []
-  const outs = []
-  const links = []
-  const askOf = new Map()
   const numOf = new Map(order.map(o => [o.turn.id, o.num]))
-  const toText = to => to.map(t => (t === 'end' ? 'конец сцены' : `#${numOf.get(t) ?? '?'} ${t}`)).join(', ')
-  const zoneW = SIZE.pad * 2 + SIZE.askW + SIZE.gapX + SIZE.intW
-  const colX = c => SIZE.startW + SIZE.colGap + c * (zoneW + SIZE.colGap)
+  const nodes = [], zones = [], links = [], outs = []
+  const W = SIZE.w
+  const zoneW = SIZE.pad * 2 + W * 2 + SIZE.gapX
+  const sideW = SIZE.pad * 2 + W
+  const colX = c => sideW + SIZE.colGap + c * (zoneW + SIZE.colGap)
+
+  // ── Чат с Питом до кафе ──
+  const before = chatBefore(dialog, visit)
+  let y = SIZE.head
+  let prev = null
+  const chain = n => { nodes.push(n); if (prev) links.push(down(prev, n, 'chat')); prev = n; y += n.h + SIZE.gapY + 8 }
+  before.messages.forEach((m, i) => chain(mk(`chat:${i}`, 'chat', 'chat', SIZE.pad, y, W,
+    [row('top', `Ч${i + 1} · Пит в чате · ${KIND_RU[m.kind] ?? m.kind}`), ...(m.kind === 'circle' ? (m.lines ?? []).map(t => row('ru', t)) : [row(m.kind === 'rules' ? 'small' : 'ru', m.kind === 'rules' ? 'картинка: как устроена сцена (микрофон, Пит, огоньки)' : m.text)])],
+    { seq: `Ч${i + 1}`, far: KIND_RU[m.kind], level: -1, sel: { chat: i }, unvoiced: unvoiced(m.kind === 'circle' ? m.lines ?? [] : m.kind === 'voice' ? [m.text] : [], voice) })))
+  const go = mk('go', 'go', 'grey', SIZE.pad, y, W, [row('top', 'Кнопка в чате'), row('en', before.go), row('foot', '→ чат сворачивается, открывается кафе')], { seq: '→', far: 'в кафе', level: -1, sel: { go: true } })
+  chain(go)
+  const hello = mk('hello', 'hello', 'teal', SIZE.pad, y, W, [row('top', 'Кафе · мини-чат Пита открыт'), row('ru', before.hello), row('small', 'мини-чат живёт рядом со сценой всё время: каждая просьба о помощи и ответ Пита остаются в его истории')], { seq: 'Пит', far: 'мини-чат', level: -1, sel: { hello: true }, unvoiced: unvoiced([before.hello], voice) })
+  nodes.push(hello)
+  links.push({ ...down(go, hello, 'teal'), dashed: true })
+  zones.push({ key: 'zone:before', title: 'Чат с Питом · до кафе', x: 0, y: 0, w: sideW, h: hello.y + hello.h + SIZE.pad })
+
+  // ── Ходы сцены ──
+  const askOf = new Map()
   const colY = new Map()
   for (const { turn, lost, level, num } of order) {
     const intents = turn.intents ?? []
-    const events = turnEvents(turn)
-    const x = colX(level)
-    const y = colY.get(level) ?? 0
-    const top = y + SIZE.head
-    const ask = { key: `ask:${turn.id}`, kind: 'ask', seq: `${num}`, turnId: turn.id, level, x: x + SIZE.pad, y: top, w: SIZE.askW, h: askHeight(turn, events), turn, events, lost, start: turn.id === part.start, unvoiced: unvoiced(turn, FIELDS_TURN, voice) }
+    const x = colX(level), zy = colY.get(level) ?? 0, top = zy + SIZE.head
+    const q = first(turn.ask)
+    const pics = (turn.visual?.items ?? []).length ? `на экране: ${turn.visual.items.join(' · ')}` : ''
+    const ask = mk(`ask:${turn.id}`, 'ask', 'ask', x + SIZE.pad, top, W, [row('top', `#${num} · Мия спрашивает`), row('en', q.text || '— вопроса нет —'), row('ru', q.ru), row('small', pics)],
+      { seq: `#${num}`, far: turn.label || turn.id, turnId: turn.id, level, lost, sel: { turnId: turn.id }, unvoiced: unvoiced([q.text], voice) })
     askOf.set(turn.id, ask)
     nodes.push(ask)
     let iy = top
+    const byIntent = new Map()
     intents.forEach((it, i) => {
       const answer = it.ideal ?? (plainAnswer(asList(it.say)[0]) || String(asList(it.say)[0] ?? ''))
       const to = it.retry ? [] : targetsOf(it.next ?? turn.next)
-      const n = { key: `int:${turn.id}:${it.id}`, kind: 'intent', seq: `${num}.${i + 1}`, turnId: turn.id, intentId: it.id, level, x: ask.x + SIZE.askW + SIZE.gapX, y: iy, w: SIZE.intW, h: intentHeight(it, answer, it.retry ? RETRY_TEXT : `→ ${toText(to)}`), intent: it, answer, tone: toneOf(it), to, toText: it.retry ? RETRY_TEXT : `→ ${toText(to)}`, unvoiced: unvoiced(it, FIELDS_INTENT, voice) }
+      const toText = it.retry ? '↩ ход не двигается: Мия ждёт другой ответ' : `→ ${to.map(t => (t === 'end' ? 'чат после кафе' : `#${numOf.get(t) ?? '?'} ${t}`)).join(', ')}`
+      const r = first(it.react)
+      const n = mk(`int:${turn.id}:${it.id}`, 'intent', toneOf(it), ask.x + W + SIZE.gapX, iy, W,
+        [row('top', `#${num}.${i + 1} · Ответ ученика${FLAG[toneOf(it)]}`), row('en', answer), row('small', (it.fillers ?? []).length ? `** = ${it.fillers.join(' / ')}` : ''), row('ru', `Мия: ${r.text || '—'}`), row('ru', r.ru), row('foot', toText)],
+        { seq: `#${num}.${i + 1}`, far: answer, turnId: turn.id, intentId: it.id, level, to, sel: { turnId: turn.id, intentId: it.id }, unvoiced: unvoiced([r.text], voice) })
       nodes.push(n)
-      const mx = ask.x + SIZE.askW + SIZE.gapX / 2
-      links.push({ key: n.key, tone: n.tone, retry: !!it.retry, d: roundedPath([{ x: ask.x + SIZE.askW, y: ask.y + 22 }, { x: mx, y: ask.y + 22 }, { x: mx, y: n.y + 22 }, { x: n.x, y: n.y + 22 }]) })
+      byIntent.set(it.id, n)
+      const mx = ask.x + W + SIZE.gapX / 2 - 8
+      links.push({ key: n.key, tone: n.tone, dashed: !!it.retry, d: roundedPath([{ x: ask.x + W, y: ask.y + 22 }, { x: mx, y: ask.y + 22 }, { x: mx, y: n.y + 22 }, midLeft(n)]) })
       for (const t of to) outs.push({ from: n, to: t })
       iy += n.h + SIZE.gapY
     })
-    const h = SIZE.head + Math.max(ask.h, iy - SIZE.gapY - top) + SIZE.pad
-    zones.push({ key: `zone:${turn.id}`, turnId: turn.id, num, label: turn.label ?? '', role: turn.role ?? '', lost, x, y, w: zoneW, h })
-    colY.set(level, y + h + SIZE.rowGap)
+    let ey = ask.y + ask.h + SIZE.gapY
+    turnEvents(turn, dialog).forEach((e, i) => {
+      const pit = e.who === 'pit'
+      const n = mk(`ev:${turn.id}:${e.ev}`, 'event', pit ? 'teal' : 'red', ask.x + SIZE.inset, ey, W - SIZE.inset,
+        [row('top', `#${num}${LETTERS[i] ?? ''} · ${e.when}`), ...(pit ? [row('ru', `Пит в мини-чате: ${e.ru}`), row('en', e.text)] : [row('en', e.text), row('ru', e.ru)]), row('foot', e.then)],
+        { seq: `#${num}${LETTERS[i] ?? ''}`, far: e.when, turnId: turn.id, level, sel: { turnId: turn.id, ...(e.intentId ? { intentId: e.intentId } : {}), field: e.field }, unvoiced: unvoiced(pit ? [e.ru, e.text] : [e.text], voice) })
+      nodes.push(n)
+      const rail = ask.x + 9
+      links.push({ key: n.key, tone: n.tone, dashed: true, d: roundedPath([{ x: rail, y: ask.y + ask.h }, { x: rail, y: n.y + 22 }, midLeft(n)]) })
+      const picked = e.pickId && byIntent.get(e.pickId)
+      if (picked) { const mx = ask.x + W + SIZE.gapX / 2 + 10; links.push({ key: `${n.key}>pick`, tone: 'red', dashed: true, arrow: midLeft(picked), d: roundedPath([{ x: n.x + n.w, y: n.y + 22 }, { x: mx, y: n.y + 22 }, { x: mx, y: picked.y + 40 }, { x: picked.x, y: picked.y + 40 }]) }) }
+      ey += n.h + SIZE.gapY
+    })
+    const h = SIZE.head + Math.max(ey, iy) - SIZE.gapY - top + SIZE.pad
+    zones.push({ key: `zone:${turn.id}`, turnId: turn.id, num, title: `Ход ${num}${turn.label ? ` · ${turn.label}` : ''}`, note: turn.id, lost, x, y: zy, w: zoneW, h })
+    colY.set(level, zy + h + SIZE.rowGap)
   }
+
+  // ── Чат с Питом после кафе ──
   const cols = order.length ? Math.max(...order.map(o => o.level)) + 1 : 0
-  const bottom = Math.max(0, ...zones.map(z => z.y + z.h))
-  const startNode = { key: 'start', kind: 'start', x: 0, y: SIZE.head, w: SIZE.startW, h: 56 + hText(part.brief, 'ru', SIZE.startW), brief: part.brief, level: -1 }
-  const end = { key: 'end', kind: 'end', x: colX(cols), y: SIZE.head, w: SIZE.endW, h: SIZE.endH, level: cols }
-  nodes.push(startNode, end)
-  // Связи: соседняя колонка — через коридор между колонками; дальше (или назад) — вверх в коридор над сценой и вниз перед нужной колонкой. У каждой связи своя дорожка.
-  const lanes = new Map()
-  const lane = c => { const n = lanes.get(c) ?? 0; lanes.set(c, n + 1); return colX(c) + zoneW + 26 + (n % 12) * SIZE.lane }
-  let over = 0
-  const route = (from, target, fromLevel) => {
-    const x1 = from.x + from.w, y1 = from.y + Math.min(from.h / 2, 60), x2 = target.x, y2 = target.y + 22
-    const before = target.level - 1
-    if (before === fromLevel) { const lx = fromLevel < 0 ? x1 + 60 : lane(fromLevel); return { x1, y1, x2, y2, pts: [{ x: x1, y: y1 }, { x: lx, y: y1 }, { x: lx, y: y2 }, { x: x2, y: y2 }] } }
-    const top = -(26 + over++ * SIZE.lane)
-    const lx1 = lane(fromLevel), lx2 = before < 0 ? x2 - 40 : lane(before)
-    return { x1, y1, x2, y2, pts: [{ x: x1, y: y1 }, { x: lx1, y: y1 }, { x: lx1, y: top }, { x: lx2, y: top }, { x: lx2, y: y2 }, { x: x2, y: y2 }] }
-  }
-  const edges = outs.map(o => {
-    const target = o.to === 'end' ? end : askOf.get(o.to)
-    if (!target) return { from: o.from.key, to: o.to, tone: o.from.tone, missing: true, d: '' } // ход, которого нет: связи нет, нода показывает ошибку
-    const r = route(o.from, target, o.from.level)
-    return { from: o.from.key, to: o.to, tone: o.from.tone, x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, pts: r.pts, d: roundedPath(r.pts) }
+  const ax = colX(cols)
+  let ay = SIZE.head, back = null, last = null, widest = 1
+  chatAfter(dialog).forEach((step, si) => {
+    widest = Math.max(widest, step.variants.length)
+    const row1 = step.variants.map((v, vi) => mk(`out:${step.id}:${vi}`, 'outro', 'chat', ax + SIZE.pad + vi * (W + SIZE.gapY), ay, W,
+      [row('top', `П${si + 1} · ${step.title}${step.voice ? ' · голосовое' : ''}`), row('small', `если: ${v.when}`), row('ru', v.text)],
+      { seq: `П${si + 1}`, far: step.title, level: cols, sel: v.key ? { outro: v.key } : null, unvoiced: step.voice ? unvoiced([v.text], voice) : 0 }))
+    nodes.push(...row1)
+    if (last) links.push(down(last, row1[0], 'chat'))
+    back ??= row1[0]
+    last = row1[0]
+    ay += Math.max(...row1.map(n => n.h)) + SIZE.gapY + 8
   })
-  const first = askOf.get(part.start)
-  if (first) { const r = route(startNode, first, -1); edges.unshift({ from: 'start', to: part.start, tone: 'grey', x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, pts: r.pts, d: roundedPath(r.pts) }) }
-  return { nodes, zones, edges, links, bounds: { x0: 0, y0: -(26 + over * SIZE.lane), x1: end.x + end.w, y1: Math.max(bottom, end.y + end.h, startNode.y + startNode.h) } }
+  const afterW = SIZE.pad * 2 + widest * W + (widest - 1) * SIZE.gapY
+  zones.push({ key: 'zone:after', title: 'Чат с Питом · после кафе', x: ax, y: 0, w: afterW, h: ay - SIZE.gapY - 8 + SIZE.pad })
+
+  // ── Связи между частями: соседняя колонка — через коридор между колонками; дальше — вверх в коридор над доской и вниз перед нужной колонкой. У каждой связи своя дорожка ──
+  const lanes = new Map()
+  const lane = c => { const n = lanes.get(c) ?? 0; lanes.set(c, n + 1); return (c < 0 ? sideW : colX(c) + zoneW) + 26 + (n % 12) * SIZE.lane }
+  let over = 0
+  const route = (from, target) => {
+    const p0 = { x: from.x + from.w, y: from.y + Math.min(from.h / 2, 60) }, p1 = midLeft(target)
+    if (target.level - 1 === from.level) { const lx = lane(from.level); return [p0, { x: lx, y: p0.y }, { x: lx, y: p1.y }, p1] }
+    const top = -(26 + over++ * SIZE.lane), lx1 = lane(from.level), lx2 = lane(target.level - 1)
+    return [p0, { x: lx1, y: p0.y }, { x: lx1, y: top }, { x: lx2, y: top }, { x: lx2, y: p1.y }, p1]
+  }
+  const edge = (from, target, to, tone) => { const pts = route(from, target); return { from: from.key, to, tone, x1: pts[0].x, y1: pts[0].y, x2: pts.at(-1).x, y2: pts.at(-1).y, pts, d: roundedPath(pts) } }
+  const edges = []
+  const firstAsk = askOf.get(part.start)
+  if (firstAsk) edges.push(edge(go, firstAsk, part.start, 'grey'))
+  for (const o of outs) {
+    const target = o.to === 'end' ? back : askOf.get(o.to)
+    edges.push(target ? edge(o.from, target, o.to, o.from.tone) : { from: o.from.key, to: o.to, tone: o.from.tone, missing: true, d: '', pts: [] }) // хода нет: связи нет, проверка покажет ошибку
+  }
+  return { nodes, zones, edges, links, bounds: { x0: 0, y0: -(26 + over * SIZE.lane), x1: ax + afterW, y1: Math.max(...zones.map(z => z.y + z.h)) } }
 }

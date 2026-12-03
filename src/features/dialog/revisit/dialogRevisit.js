@@ -52,7 +52,7 @@ export function visitDialog(dialog, visit) {
   if (visit === 2) {
     if (!hasRevisit(dialog)) return null
     const { revisit, ...base } = dialog
-    return { ...base, start: revisit.start ?? revisit.turns[0].id, turns: revisit.turns, scene: { ...(base.scene ?? {}), brief: revisit.brief ?? base.scene?.brief }, visit: 2 }
+    return { ...base, start: revisit.start ?? revisit.turns[0].id, turns: revisit.turns, scene: { ...(base.scene ?? {}), brief: revisit.brief ?? base.scene?.brief }, visit: 2, ...(revisit.intro?.length ? { visitIntro: revisit.intro } : {}) }
   }
   const { revisit: _unused, ...base } = dialog
   return { ...base, visit }

@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import FinalTurnForm from './FinalTurnForm.jsx'
 import FinalIntentForm from './FinalIntentForm.jsx'
 import DialogGaps from '../../dialog/review/DialogGaps.jsx'
-import { orderTurns, visitPart, toneOf, plainAnswer } from '../../dialog/canvas/finalGraph.js'
+import { orderTurns, visitPart, toneOf, plainAnswer } from '../../dialog/canvas/finalParts.js'
 import { linesOf, asList } from '../../dialog/engine/dialogLines.js'
 import '../../../styles/dialog-review.css'
 
