@@ -1,7 +1,16 @@
-/* «Разбор» финала-диалога (features/canvas/finalTab/FinalReview.jsx, dialog/review/DialogGaps.jsx): как «Разбор урока» — лента сцены · правка выбранной реплики · чего не хватает. */
-.drv { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(520px, 700px) minmax(340px, 480px) minmax(240px, 1fr); color: #dfe2ea; font-size: 14px; }
-.drvFeed, .drvMid, .drvRight { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; scrollbar-width: thin; scrollbar-color: #4a5064 #14161c; }
+/* «Разбор» финала-диалога (features/canvas/finalTab/FinalReview.jsx, dialog/review/DialogGaps.jsx): как «Разбор урока» — лента сцены и мини-чат Пита · настоящий холст на выбранной ноде · чего не хватает (сворачивается). */
+.drv { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(440px, 600px) minmax(380px, 1fr) minmax(220px, 300px); color: #dfe2ea; font-size: 14px; }
+.drv--gapsOff { grid-template-columns: minmax(440px, 600px) minmax(380px, 1fr) 34px; }
+.drvMid { min-height: 0; display: flex; }
+.drvSide { min-height: 0; display: flex; flex-direction: column; }
+.drvSideToggle { flex: none; align-self: flex-start; background: transparent; border: 0; color: #8a90a0; font-size: 12px; font-weight: 700; cursor: pointer; padding: 10px 10px 0; }
+.drvSideToggle:hover { color: #b6fe3b; }
+.drvPen { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 6px; border: 1px solid #2a2d35; background: #0e1013; color: #b6fe3b; font-size: 12px; line-height: 1; cursor: pointer; opacity: 0; }
+.drvMsg:hover > .drvPen, .drvPitMsg:hover > .drvPen, .is-on > .drvPen { opacity: 1; }
+.fnWin { width: min(380px, 100%); }
+.drvFeed, .drvRight { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; scrollbar-width: thin; scrollbar-color: #4a5064 #14161c; }
 .drvFeed, .drvMid { border-right: 1px solid #22252c; }
+.drvRight { flex: 1 1 0; }
 .drvFeed { background: #000; display: flex; flex-direction: column; gap: 18px; }
 .drvEmpty { color: #6a6f78; margin: 0; font-size: 13px; }
 .drvBad { color: #f87171; }
@@ -30,7 +39,8 @@
 .drvColTitle--pit { color: #35c2c9; }
 .drvPit { border: 1px dashed #1f5b5f; border-radius: 12px; background: #0c1718; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
 .drvPitTitle { margin: 0; font-size: 11px; font-weight: 700; color: #35c2c9; }
-.drvPitMsg { margin: 0; padding: 6px 9px; border-radius: 12px 12px 12px 4px; background: #12282a; font-size: 12.5px; line-height: 1.35; display: flex; flex-direction: column; gap: 1px; }
+.drvPitMsg { margin: 0; padding: 6px 9px; border-radius: 12px 12px 12px 4px; background: #12282a; font-size: 12.5px; line-height: 1.35; display: flex; flex-direction: column; gap: 1px; position: relative; cursor: pointer; outline: 2px solid transparent; }
+.drvPitMsg.is-on { outline-color: #35c2c9; }
 .drvPitMsg i { font-style: normal; font-size: 10.5px; color: #6fb9bd; }
 .drvPitMsg b { font-weight: 600; color: #fff; }
 .drvPitMsg small { font-size: 10.5px; color: #7f8696; }
@@ -47,5 +57,6 @@
 
 @media (max-width: 1000px) {
   .drv { display: flex; flex-direction: column; overflow-y: auto; }
-  .drvFeed, .drvMid, .drvRight { overflow: visible; border-right: 0; border-bottom: 1px solid #22252c; flex: none; }
+  .drvFeed, .drvRight { overflow: visible; border-right: 0; border-bottom: 1px solid #22252c; flex: none; }
+  .drvMid { flex: none; height: 80dvh; }
 }
