@@ -1,0 +1,52 @@
+Pithy — журнал финала-диалога, v3.3.443
+время: 2026-12-03T21:48:30.202Z
+диалог: {"id":"mikafe-pizza","seed":0,"turns":8,"voiceLines":113}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×812 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"id":"mikafe-pizza","seed":0,"turns":8,"voiceLines":113}
+      0 ms  say   {"who":"npc","kind":"ask","text":"Hi! Welcome to Mikafe."}
+      0 ms  phase {"phase":"speaking","turn":"hello","lights":0}
+     48 ms  mia   {"status":"playing","mode":"timer","ms":63,"audio":{"paused":false,"err":3,"ready":1}}
+   2486 ms  mia   {"status":"ended","mode":"timer","ms":2501,"audio":{"paused":false,"err":3,"ready":1}}
+   2486 ms  mia   {"end":"ended","ms":2501}
+   2489 ms  phase {"phase":"listening","turn":"hello","lights":0}
+ 166468 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 166478 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 172331 ms  mic   {"phase":"run→passed","engine":"vosk","ms":5863,"heard":"i"}
+ 172338 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":false,"err":3,"ready":1}}
+ 172338 ms  mia   {"audioSession":"auto→playback"}
+ 172338 ms  mia   {"say":"Hi! Say hello.","audio":"нет файла (голос системы)","duration":null}
+ 172338 ms  you   {"who":"you","kind":"none","text":"i"}
+ 172338 ms  say   {"who":"npc","kind":"reprompt","text":"Hi! Say hello."}
+ 172338 ms  phase {"phase":"speaking","turn":"hello","lights":0}
+ 172401 ms  mia   {"status":"playing","mode":"timer","ms":63,"audio":{"paused":false,"err":3,"ready":1}}
+ 174182 ms  mia   {"status":"ended","mode":"timer","ms":1844,"audio":{"paused":false,"err":3,"ready":1}}
+ 174182 ms  mia   {"end":"ended","ms":1844}
+ 174186 ms  phase {"phase":"listening","turn":"hello","lights":0}
+ 196077 ms  ui    чат с Питом: открыт
+ 198943 ms  ui    чат с Питом: свернут
+ 548971 ms  ui    тап по облачку Мии — перевод реплики
+ 678706 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 678715 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 681232 ms  mic   {"phase":"run→passed","engine":"vosk","ms":2526,"heard":"hi"}
+ 681238 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":false,"err":3,"ready":1}}
+ 681238 ms  mia   {"audioSession":"auto→playback"}
+ 681238 ms  mia   {"say":"Nice to see you.","audio":"нет файла (голос системы)","duration":null}
+ 681239 ms  you   {"who":"you","kind":"intent","text":"hi","intent":"hi"}
+ 681239 ms  say   {"who":"npc","kind":"react","text":"Nice to see you."}
+ 681239 ms  say   {"who":"npc","kind":"ask","text":"A pizza for you?"}
+ 681239 ms  phase {"phase":"speaking","turn":"order","lights":0}
+ 681300 ms  mia   {"status":"playing","mode":"timer","ms":62,"audio":{"paused":false,"err":3,"ready":1}}
+ 683245 ms  mia   {"status":"ended","mode":"timer","ms":2007,"audio":{"paused":false,"err":3,"ready":1}}
+ 683245 ms  mia   {"end":"ended","ms":2007}
+ 683250 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":false,"err":3,"ready":1}}
+ 683250 ms  mia   {"say":"A pizza for you?","audio":"нет файла (голос системы)","duration":null}
+ 683314 ms  mia   {"status":"playing","mode":"timer","ms":64,"audio":{"paused":false,"err":3,"ready":1}}
+ 685257 ms  mia   {"status":"ended","mode":"timer","ms":2007,"audio":{"paused":false,"err":3,"ready":1}}
+ 685257 ms  mia   {"end":"ended","ms":2007}
+ 685259 ms  phase {"phase":"listening","turn":"order","lights":0}
+ 702147 ms  ui    чат с Питом: открыт
+ 703547 ms  ui    чат с Питом: свернут
+ 798767 ms  ui    открыт попап отправки лога
