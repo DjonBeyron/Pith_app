@@ -23,7 +23,7 @@ export function targetsOf(rule) {
 }
 
 /** Шаблон ответа простыми словами: необязательные слова убраны, из «a|b» взято первое — «(a)? (large|big) (one)?» → «large» */
-export const plainAnswer = say => String(say ?? '').replace(/\([^()]*\)\?/g, ' ').replace(/\(([^()|]*)\|[^()]*\)/g, '$1').replace(/[()]/g, '').replace(/\s+/g, ' ').trim()
+export { plainAnswer } from '../engine/dialogNudge.js'
 
 export const toneOf = intent => (intent.target ? 'gold' : intent.transfer ? 'violet' : intent.retry ? 'yellow' : 'green')
 
@@ -95,12 +95,11 @@ export function chatAfter(dialog) {
   const v = (key, when) => ({ key, when, text: outroText(dialog, key), own: !!String(dialog?.outro?.[key] ?? '').trim() })
   return [
     { id: 'back', title: 'Возврат в чат', variants: [v('back', 'всегда')] },
-    { id: 'help', title: 'Про подсказки', variants: [v('helpNone', 'Пита не звали'), v('helpSome', 'Пита звали')] },
-    { id: 'quality', title: 'Про неточности', variants: [v('exact', 'всё понято с первого раза'), v('inexact', 'был неточный ответ'), v('unclear', 'Мия не расслышала')] },
-    { id: 'skipped', title: 'Про пропуски', variants: [v('skippedNone', 'образец целиком не понадобился'), v('skippedSome', 'Пит дал образец целиком')] },
-    { id: 'note', title: 'Замечание', variants: [v('note', 'только если пропускался артикль')] },
+    { id: 'said', title: 'Что ученик сказал сам', variants: [v('said', 'Мия поняла хотя бы один ответ')] },
     { id: 'goal', title: 'Про фразу', variants: [v('phraseSelf', 'сказана без помощи'), v('phraseHelped', 'сказана с подсказкой'), v('phraseMissed', 'не прозвучала')] },
     { id: 'transfer', title: 'Про перенос', variants: [v('transferSelf', 'сказан без помощи'), v('transferHelped', 'сказан с подсказкой'), v('transferMissed', 'не прозвучал')] },
+    { id: 'note', title: 'Одно замечание на следующий раз', variants: [v('skippedSome', 'Пит дал образец целиком'), v('inexact', 'был неточный ответ'), v('note', 'пропускался артикль'), v('unclear', 'Мия переспрашивала')] },
+    { id: 'stars', title: 'Звёзды', variants: [v('stars', 'всегда')] },
     { id: 'reward', title: 'Награда', variants: [{ key: null, when: 'всегда', text: '+XP и строка про золотой билет 🎟 (считает сервер)', own: false }] },
     { id: 'closing', title: 'Голосовое заключение', voice: true, variants: [v('clean', 'без подсказок'), v('helped', 'с подсказками'), v('assisted', 'был образец целиком')] },
   ]

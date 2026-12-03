@@ -14,10 +14,10 @@
   padding: calc(env(safe-area-inset-top) + 10px) 12px 0 calc(env(safe-area-inset-left) + 56px); pointer-events: none; /* слева место под «Закрыть» */
 }
 .dlgTop > * { pointer-events: auto; }
-.dlgLights { display: flex; gap: 8px; padding: 6px 10px; border-radius: 999px; background: rgba(14, 16, 22, 0.55); }
-.dlgLight { width: 12px; height: 12px; border-radius: 50%; background: #ffd257; box-shadow: 0 0 6px rgba(255, 210, 87, 0.7); transition: opacity 0.3s, transform 0.3s; }
-.dlgLight.is-used { background: #4a4f5c; box-shadow: none; opacity: 0.6; transform: scale(0.8); }
-.dlgLights.is-over .dlgLight { background: #ff6b6b; box-shadow: none; }
+.dlgStars { display: flex; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(14, 16, 22, 0.55); }
+.dlgStar { display: block; fill: none; stroke: #7b8191; opacity: 0.55; transform: scale(1); }
+.dlgStar.is-on { fill: #ffd257; stroke: #ffd257; opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 210, 87, 0.7)); animation: dlgStarPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes dlgStarPop { 0% { transform: scale(0.4); opacity: 0.3; } 60% { transform: scale(1.35); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 /* «Закрыть» — тот же `.wlClose`, что в «Встряхнём память» (word-lane.css: круг 36 px слева сверху, safe-area); здесь только слой: над всем (панель, попап микрофона, чат Пита), жест без задержки — не должна блокироваться никогда */
 .dlgClose { z-index: 1000; touch-action: manipulation; background: rgba(14, 16, 22, 0.55); } /* фон темнее, чем в игре (там сцена тёмная, а кафе светлое — круг пропадал) */
 .dlgLogBtn { margin-left: auto; margin-right: 56px; font-size: 13px; }
@@ -47,7 +47,7 @@
 .dlgType input { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
 .dlgType button { padding: 12px 16px; border-radius: 14px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 800; }
 .dlgType button:disabled { opacity: 0.45; }
-@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgSheet, .dlgLight { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgSheet, .dlgStar, .dlgStar.is-on { transition: none; animation: none; } }
 /* Админский тест: экран поверх всего */
 .dlgOverlay { position: fixed; inset: 0; z-index: 900; background: #0e1016; }
 /* Финал модуля = диалог: экран на весь экран поверх всего (карточка запуска — z 500); чат вокруг сцены — dialog-chat.css */

@@ -27,3 +27,10 @@
 .dlgRulesBtns { display: flex; gap: 8px; }
 .dlgRulesBtns .dlgBtn { font-size: 13px; padding: 7px 10px; }
 @media (prefers-reduced-motion: reduce) { .dlgRow, .dlgChatPanel, .dlgChatSpacer { transition: none; animation: none; } }
+/* Шпаргалка перед сценой (сообщение Пита): английская фраза и перевод под ней */
+.dlgCheat { display: flex; flex-direction: column; gap: 8px; }
+.dlgCheatRow { margin: 0; display: flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 10px; background: rgba(182, 254, 59, 0.08); }
+.dlgCheatRow b { color: #b6fe3b; font-weight: 700; }
+.dlgCheatRow span { font-size: 13px; color: rgba(224, 224, 224, 0.7); }
+/* Репетиция фразы перед сценой: круг-микрофон в нижней панели чата (DialogRehearse) */
+.dlgRehearse { width: 100%; }

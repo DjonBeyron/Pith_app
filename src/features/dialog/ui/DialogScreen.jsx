@@ -43,7 +43,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const helpCount = history.length
   useEffect(() => { if (helpCount > 0) setSheet(true) }, [helpCount]) // eslint-disable-line react-hooks/set-state-in-effect
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
-  useEffect(() => { setSheet(false); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
+  // Ответ ученика сворачивает чат Пита — кроме случая, когда Пит как раз ответил на этот ответ (тихая подсказка после заминки, образец): тогда окно открыто, чтобы подсказку увидели
+  useEffect(() => { const i = run.log.findLastIndex(l => l.who === 'you'); setSheet(i >= 0 && run.log.slice(i + 1).some(l => l.who === 'coach')); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
   useEffect(() => { const t = setTimeout(() => setHello(false), 8000); return () => clearTimeout(t) }, [])
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
   useEffect(() => {
@@ -66,7 +67,17 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const poke = id => {
     dlog('ui', `тап по картинке «${id}» — Пит: не тыкай пальцем`)
     const at = helpHistory(run.log).length
-    setPokes(list => (list.at(-1)?.at === at ? list : [...list, { at, text: pitPoke(dialog) }])) // подряд одно и то же не повторяем
+    setPokes(list => (list.at(-1)?.at === at && list.at(-1)?.text === pitPoke(dialog) ? list : [...list, { at, text: pitPoke(dialog) }])) // подряд одно и то же не повторяем
+    setSheet(true); setHello(false)
+  }
+  // Тап по облачку Мии — перевод её реплики. Переводит ПИТ в своём мини-чате (сцена остаётся английской, Мия не «учитель»); бесплатно, звезду не отнимает
+  const translate = e => {
+    const ru = run.npc?.ru
+    const box = rootRef.current?.querySelector('.dlgBubble')?.getBoundingClientRect() // облачко лежит под слоем сцены: попадание считаем по его рамке
+    if (!ru || !box || e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return
+    dlog('ui', 'тап по облачку Мии — Пит переводит')
+    const at = helpHistory(run.log).length, text = `Мия говорит: ${ru}`
+    setPokes(list => (list.some(p => p.text === text && p.at === at) ? list : [...list, { at, text }]))
     setSheet(true); setHello(false)
   }
   const coach = phase === 'speaking' && line?.who === 'coach' ? line : null
@@ -79,12 +90,12 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
     <div className="dlg" data-phase={phase} ref={rootRef}>
-      <div className="dlgScene">
+      <div className="dlgScene" onClick={translate}>
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} />}
       </div>
       {onClose && <button type="button" className="wlClose dlgClose" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} aria-label="Закрыть" data-testid="dialog-close"><X size={20} /></button>}
       <div className="dlgTop">
-        <DialogLights lights={run.lights} />
+        <DialogLights stars={run.stars} />
         {admin && <SendLogButton className="dlgLogBtn" label="📤 лог" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />}
         {admin && <AdminAnswers turn={turn} />}
       </div>

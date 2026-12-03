@@ -112,7 +112,8 @@ export function validateDialog(d) {
   d.turns.forEach((t, ti) => {
     const at = `turns[${ti}]`
     if (!linesOf(t.ask).length) p.push(err(`${at}.ask`, 'нет вопроса Мии'))
-    if (!t.visual) p.push(warn(`${at}.visual`, 'нет картинки хода — правило: каждый вопрос визуален'))
+    if (!t.visual && !(t.id === d.start && t.role === 'warmup')) p.push( // первый ход-приветствие (Hi! → Hi) картинки не требует
+      warn(`${at}.visual`, 'нет картинки хода — правило: каждый вопрос визуален'))
     if (!(t.intents ?? []).length) p.push(err(`${at}.intents`, 'нет допустимых ответов'))
     for (const f of LINE_FIELDS) for (const l of linesOf(t[f])) {
       corpus.push(...tokenize(l.text))

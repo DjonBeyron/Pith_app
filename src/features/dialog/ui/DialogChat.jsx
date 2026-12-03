@@ -11,7 +11,8 @@ import { playSound } from '../../../shared/lib/sounds.js'
 // Обычный чат с Питом вокруг сцены (до кафе и после) — КОПИЯ чата урока (владелец 2026-12-01): корень `.lessonPlayer`, шапка `PlayerTopBar`, лента `.playerFeed` (новое сообщение внизу), ряды `.playerMsgRow`,
 // пузыри `.playerMsgBubble--text`, «печатает» (`WaitingDots`), звук нового сообщения, въезд снизу. Сообщения идут ПО ОЧЕРЕДИ, не шквалом: видео-кружок Пита и голосовые «держат» очередь, пока играют
 // (следующее появляется после них); обычный текст — после паузы «печатает». Виды: text { text, tone? } | voice { text } (настоящее голосовое урока — AudioModule, DialogChatVoice) | circle { lines }
-// (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема).
+// (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема) | cheat { text, items: [{ text, ru }] } (шпаргалка: фразы для сцены с переводом).
+// panel — своя нижняя панель вместо кнопки (репетиция фразы перед сценой: DialogRehearse).
 // voice — карта озвучки (dialog.voice, по тексту), srcOf — прогретые файлы; button — { label, onClick, disabled? } панелью у нижнего края, когда всё показано; quick — без пауз (тесты).
 const typingMs = m => (m.kind === 'rules' ? 900 : m.kind === 'circle' ? 700 : m.kind === 'voice' ? 1100 : Math.min(1400, 700 + String(m.text ?? '').length * 10))
 const PANEL_H = 84 // место под нижнюю панель с кнопкой: лента держит его распоркой, как распорки панелей ответа в уроке
@@ -23,7 +24,7 @@ function CircleMsg({ msg, voice, onDone }) {
   return <SceneModule node={node} onDone={onDone} />
 }
 
-function DialogChat({ messages, voice = null, srcOf = null, button = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
+function DialogChat({ messages, voice = null, srcOf = null, button = null, panel = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
   const [shown, setShown] = useState(quick ? messages.length : 0)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
@@ -35,7 +36,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onClo
   useEffect(() => { if (shown > 0 && !quick && !BLOCKING.has(messages[shown - 1]?.kind)) playSound('message-in', 'финал-диалог: чат') }, [shown, quick, messages])
   const release = useCallback(() => setBusy(false), [])
   const typing = !busy && shown < messages.length
-  const ready = !typing && !busy && shown >= messages.length && !!button
+  const ready = !typing && !busy && shown >= messages.length && !!(button || panel)
   return (
     <div className="lessonPlayer dlgChatRoot" data-testid="dialog-chat">
       <PlayerTopBar title={title} onClose={onClose ?? (() => {})} teacherName={teacherName} progress={0} />
@@ -47,17 +48,19 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onClo
                 : (
                   <div key={m.id} className="playerMsgRow dlgRow">
                     <div className={`playerMsgBubble playerMsgBubble--text${m.kind === 'rules' ? ' dlgBubbleRules' : ''}`}>
-                      {m.kind === 'rules' ? <DialogRulesCard /> : <p className={`playerText${m.tone ? ` dlgText--${m.tone}` : ''}`}>{m.text}</p>}
+                      {m.kind === 'rules' ? <DialogRulesCard /> : m.kind === 'cheat' ? <div className="dlgCheat"><p className="playerText">{m.text}</p>{m.items.map(c => <p key={c.text} className="dlgCheatRow"><b>{c.text}</b><span>{c.ru}</span></p>)}</div>
+                        : <p className={`playerText${m.tone ? ` dlgText--${m.tone}` : ''}`}>{m.text}</p>}
                     </div>
                   </div>
                 )
           ))}
-          <div className="dlgChatSpacer" style={{ height: ready ? PANEL_H : 0 }} aria-hidden="true" />
+          <div className="dlgChatSpacer" style={{ height: ready ? (panel ? PANEL_H * 2.4 : PANEL_H) : 0 }} aria-hidden="true" />
         </div>
       </div>
       <WaitingDots visible={typing} />
       <div className={`dlgChatPanel${ready ? ' is-on' : ''}`}>
-        {button && <button type="button" className="dlgChatBtn" disabled={!ready || button.disabled} onClick={button.onClick} data-testid="dialog-chat-btn">{button.label}</button>}
+        {ready && panel /* микрофон репетиции появляется, только когда Пит всё сказал: раньше он не слушает и не спрашивает доступ */}
+        {!panel && button && <button type="button" className="dlgChatBtn" disabled={!ready || button.disabled} onClick={button.onClick} data-testid="dialog-chat-btn">{button.label}</button>}
       </div>
     </div>
   )

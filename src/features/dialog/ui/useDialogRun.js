@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { initialRun, runPhase, advance, onHeard, onHelp, onRepeat } from './dialogRun.js'
 import { lightsInfo } from '../engine/dialogHints.js'
 import { summarize, HEARD_MAX } from '../engine/dialogDirector.js'
+import { starsInfo } from '../engine/dialogStars.js'
 import { track } from '../../../shared/lib/analytics/track.js'
 import { PIT_DIALOG_START, PIT_DIALOG_TURN, PIT_DIALOG_DONE } from '../../../shared/lib/analytics/eventNames.js'
 
@@ -33,7 +34,7 @@ export function useDialogRun(dialog, { seed = 0 } = {}) {
   }, [r, phase, dialog])
   return {
     phase, line: r.queue[r.idx] ?? null, idx: r.idx, npc: r.npc, npcKey: r.npcKey, npcAt: r.npcAt, turnId: r.game.turnId, attempt,
-    lights: lightsInfo(r.game), log: r.log, summary: phase === 'done' ? summarize(r.game) : null,
+    lights: lightsInfo(r.game), stars: starsInfo(r.game, dialog), log: r.log, summary: phase === 'done' ? summarize(r.game, dialog) : null,
     lineDone, heard, help, repeat,
   }
 }

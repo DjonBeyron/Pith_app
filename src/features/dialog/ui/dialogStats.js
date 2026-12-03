@@ -5,10 +5,13 @@ const ROLE_LABEL = { warmup: 'про заказ', choice: 'про выбор', t
 
 export const turnLabel = (dialog, id) => { const t = dialog?.turns?.find(x => x.id === id); return t?.label || ROLE_LABEL[t?.role] || 'в диалоге' }
 
+/** До четырёх фраз ученика для разбора: самые длинные (в них больше сказано), в том порядке, как звучали */
+const pickSaid = list => { const keep = new Set([...list].sort((a, b) => b.split(/\s+/).length - a.split(/\s+/).length).slice(0, 4)); return list.filter(t => keep.has(t)) }
+
 const isHelp = l => l.kind === 'help' || (l.kind === 'side' && l.intent === 'help')
 
 /**
- * @returns {{ helps: number, helpTurns: string[], inexact: { turn: string, heard: string, missed: string[] }[], unclear: number, skipped: string[], omitted: string[],
+ * @returns {{ said: string[], helps: number, helpTurns: string[], inexact: { turn: string, heard: string, missed: string[] }[], unclear: number, skipped: string[], omitted: string[],
  *   goals: { target: null | number, transfer: null | number } }} goals — уровень помощи (0 — сам) или null (фраза не прозвучала)
  */
 export function buildStats(log = [], summary = {}, dialog = null) {
@@ -17,6 +20,7 @@ export function buildStats(log = [], summary = {}, dialog = null) {
   const lab = id => turnLabel(dialog, id)
   const hit = role => { const h = (summary.targetHits ?? []).find(x => x.role === role); return h ? h.help : null }
   return {
+    said: pickSaid([...new Set(you.filter(l => l.kind === 'intent').map(l => l.text))]), // что Мия поняла — словами ученика: с этого Пит начинает разбор
     helps: helps.length,
     helpTurns: [...new Set(helps.map(h => h.turn))].map(lab),
     inexact: you.filter(l => l.kind === 'near').map(l => ({ turn: lab(l.turn), heard: l.text, missed: l.missed ?? [] })),

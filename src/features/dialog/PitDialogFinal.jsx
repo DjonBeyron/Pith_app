@@ -1,8 +1,9 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import DialogScreen from './ui/DialogScreen.jsx'
 import DialogChat from './ui/DialogChat.jsx'
+import DialogRehearse from './ui/DialogRehearse.jsx'
 import { finishDialog } from './ui/dialogFinish.js'
-import { introMessages, outroMessages, goLabel } from './ui/dialogChatText.js'
+import { introMessages, outroMessages, goLabel, cheatMessage, rehearseAsk, rehearseReply } from './ui/dialogChatText.js'
 import { buildStats } from './ui/dialogStats.js'
 import { loadDialogVoice } from './dialogVoiceStore.js'
 import { useVoiceWarm } from './ui/useVoiceWarm.js'
@@ -31,7 +32,10 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const { srcOf } = useVoiceWarm(voice) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
   const [stage, setStage] = useState('intro') // intro → scene → outro
   const [result, setResult] = useState(null)  // { summary, log, reward } после сцены
-  const intro = useMemo(() => introMessages(dialog), [dialog])
+  // Репетиция целевой фразы перед первым визитом: одна попытка вслух в чате, без Мии (DialogRehearse); при любом исходе Пит отвечает и открывает кнопку «в кафе»
+  const phrase = (given.visit ?? 1) === 1 ? dialog.target?.phrase : null
+  const [rehearsed, setRehearsed] = useState(null)
+  const intro = useMemo(() => [...introMessages(dialog), ...(phrase && cheatMessage(dialog) ? [cheatMessage(dialog)] : []), ...(phrase ? [rehearseAsk(phrase)] : []), ...(phrase && rehearsed ? [rehearseReply(rehearsed)] : [])], [dialog, phrase, rehearsed])
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
     setStage('outro')
@@ -41,7 +45,8 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const outro = useMemo(() => (result ? outroMessages({ stats: buildStats(result.log, result.summary, dialog), summary: result.summary, reward: result.reward, finalTicket, dialog }) : []), [result, finalTicket, dialog])
   return (
     <div className="dlgFinal">
-      {stage === 'intro' && <DialogChat messages={intro} voice={voice} srcOf={srcOf} title={dialog.title} button={{ label: goLabel(dialog), onClick: () => setStage('scene'), disabled: !voiceReady }} onClose={onClose} />}
+      {stage === 'intro' && <DialogChat messages={intro} voice={voice} srcOf={srcOf} title={dialog.title} button={{ label: goLabel(dialog), onClick: () => setStage('scene'), disabled: !voiceReady }}
+        panel={phrase && !rehearsed ? <DialogRehearse phrase={phrase} onDone={setRehearsed} /> : null} onClose={onClose} />}
       {stage === 'scene' && <DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} />}
       {stage === 'outro' && (result
         ? <DialogChat key="outro" messages={outro} voice={voice} srcOf={srcOf} title={dialog.title} button={{ label: 'Готово', onClick: onSummaryClose }} onClose={onSummaryClose} />

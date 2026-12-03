@@ -9,6 +9,8 @@
 import { judgeTurn } from './dialogJudge.js'
 import { requestHelp, lightsInfo, turnTarget, MAX_LEVEL } from './dialogHints.js'
 import { pickLine } from './dialogLines.js'
+import { nudgeText } from './dialogNudge.js'
+import { starsInfo } from './dialogStars.js'
 
 export const MAX_ATTEMPTS = 3 // неудач подряд в ходе, после которых Пит даёт образец и диалог идёт дальше
 
@@ -24,7 +26,7 @@ const normNext = n => (n == null || n === 'end' ? null : n)
 export const turnOf = (dialog, id) => dialog.turns.find(t => t.id === id) ?? null
 
 export function createDialogState(dialog, { seed = 0 } = {}) {
-  return { turnId: dialog.start, seed, attempts: {}, rephrased: {}, helpLevel: {}, lights: [], counters: {}, memory: {}, assisted: [], soft: [], targetHits: [], omitted: [], log: [], done: false }
+  return { turnId: dialog.start, seed, attempts: {}, rephrased: {}, helpLevel: {}, nudged: {}, lights: [], counters: {}, memory: {}, assisted: [], soft: [], targetHits: [], omitted: [], log: [], done: false }
 }
 
 /** Куда идём: строка, «end»/пусто — конец, или список правил [{ if: { counter, gte }, goto }, { goto }] */
@@ -137,6 +139,18 @@ function help(s, out, turn, dialog) {
   return h
 }
 
+/** Первая заминка в ходе (и сцена осталась на нём): Пит сам тихо пишет в мини-чат, что можно сказать — бесплатно, огонёк не тратится (dialogNudge.js). На ходе с целевой фразой это первая
+ *  ступень подсказки: «Пит, помоги» после неё даёт сразу вторую */
+function nudge(s, out, turn) {
+  s.nudged ??= {}
+  if (s.done || s.turnId !== turn.id || s.nudged[turn.id]) return
+  const text = nudgeText(turn)
+  if (!text) return
+  s.nudged[turn.id] = true
+  if (turnTarget(turn) && isGoalTurn(turn)) s.helpLevel[turn.id] = Math.max(1, s.helpLevel[turn.id] ?? 0)
+  out.push({ who: 'coach', kind: 'nudge', text, silent: true })
+}
+
 /**
  * Реакция на сказанное. heard — текст распознавания («» — тишина).
  * @returns {{ state, say: object[], done: boolean, judge: object, help?: object }}
@@ -159,6 +173,7 @@ export function hear(state, dialog, heard) {
     s.rephrased[turn.id] = true
     askTurn(s, out, turn, 'rephrase') // пауза: Мия переформулирует вопрос проще — это не помощь, огонёк не тратится
   } else onFail(s, out, dialog, turn)
+  if (['silence', 'none', 'near'].includes(j.kind)) nudge(s, out, turn)
   return { state: s, say: out, done: s.done, judge: j, ...(h ? { help: h } : {}) }
 }
 
@@ -173,8 +188,8 @@ export function askHelp(state, dialog) {
 }
 
 /** Итог после сцены для разбора Пита в чате: огоньки, самостоятельность целевых ходов и ОДНО замечание (по замерам, не по ощущениям) */
-export function summarize(state) {
+export function summarize(state, dialog = null) {
   const words = state.omitted.flatMap(o => o.words)
   const note = words.length ? { kind: 'article', word: words[0], count: words.length } : state.assisted.length ? { kind: 'assisted', turn: state.assisted[0].turn } : null
-  return { lights: lightsInfo(state), targetHits: state.targetHits, assisted: state.assisted, soft: state.soft ?? [], omitted: state.omitted, note }
+  return { lights: lightsInfo(state), stars: starsInfo(state, dialog), targetHits: state.targetHits, assisted: state.assisted, soft: state.soft ?? [], omitted: state.omitted, note }
 }

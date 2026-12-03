@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { FINAL_RULES, finalRulesText } from './finalRules.js'
+import { FINAL_RULES, FINAL_RULES_VERSION, finalRulesText } from './finalRules.js'
 
 describe('свод правил финала', () => {
   it('у каждого правила есть название и текст, названия не повторяются', () => {
@@ -11,6 +11,7 @@ describe('свод правил финала', () => {
     const text = finalRulesText()
     const total = FINAL_RULES.reduce((n, g) => n + g.rules.length, 0)
     expect(text).toContain('1. Одна фраза модуля')
+    expect(text).toContain(`свод v${FINAL_RULES_VERSION}`)
     expect(text).toContain(`${total}. Пройдено новичком`)
   })
 })
