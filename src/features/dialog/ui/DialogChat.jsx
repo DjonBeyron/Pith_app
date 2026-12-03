@@ -11,7 +11,7 @@ import { playSound } from '../../../shared/lib/sounds.js'
 // Обычный чат с Питом вокруг сцены (до кафе и после) — КОПИЯ чата урока (владелец 2026-12-01): корень `.lessonPlayer`, шапка `PlayerTopBar`, лента `.playerFeed` (новое сообщение внизу), ряды `.playerMsgRow`,
 // пузыри `.playerMsgBubble--text`, «печатает» (`WaitingDots`), звук нового сообщения, въезд снизу. Сообщения идут ПО ОЧЕРЕДИ, не шквалом: видео-кружок Пита и голосовые «держат» очередь, пока играют
 // (следующее появляется после них); обычный текст — после паузы «печатает». Виды: text { text, tone? } | voice { text } (настоящее голосовое урока — AudioModule, DialogChatVoice) | circle { lines }
-// (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема) | cheat { text, items: [{ text, ru }] } (шпаргалка: фразы для сцены с переводом).
+// (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема).
 // panel — своя нижняя панель вместо кнопки (репетиция фразы перед сценой: DialogRehearse).
 // voice — карта озвучки (dialog.voice, по тексту), srcOf — прогретые файлы; button — { label, onClick, disabled? } панелью у нижнего края, когда всё показано; quick — без пауз (тесты).
 const typingMs = m => (m.kind === 'rules' ? 900 : m.kind === 'circle' ? 700 : m.kind === 'voice' ? 1100 : Math.min(1400, 700 + String(m.text ?? '').length * 10))
@@ -48,7 +48,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, panel
                 : (
                   <div key={m.id} className="playerMsgRow dlgRow">
                     <div className={`playerMsgBubble playerMsgBubble--text${m.kind === 'rules' ? ' dlgBubbleRules' : ''}`}>
-                      {m.kind === 'rules' ? <DialogRulesCard /> : m.kind === 'cheat' ? <div className="dlgCheat"><p className="playerText">{m.text}</p>{m.items.map(c => <p key={c.text} className="dlgCheatRow"><b>{c.text}</b><span>{c.ru}</span></p>)}</div>
+                      {m.kind === 'rules' ? <DialogRulesCard />
                         : <p className={`playerText${m.tone ? ` dlgText--${m.tone}` : ''}`}>{m.text}</p>}
                     </div>
                   </div>

@@ -4,6 +4,7 @@
 // Ход ещё: pick[] (что говорит Мия, когда сама выбирает после двух непонятных ответов), pickIntent (какой ответ она выбирает; по умолчанию первый обычный).
 // revisit: { brief: { ru }, start, turns } — второе содержание той же сцены для визита через два дня (revisit/dialogRevisit.js).
 // Реплики Мии и Пита — ТОЛЬКО английский. Чистые функции, без React.
+import { missingGloss } from './dialogGloss.js'
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { parsePattern } from '../../../shared/lib/speech/sayPattern.js'
 import { expandPattern } from './dialogPattern.js'
@@ -164,9 +165,10 @@ export function validateDialog(d) {
   for (const w of d.target?.words ?? []) {
     if (!tokenize(w).every(x => have.has(x))) p.push(warn('target.words', `слово модуля «${w}» не встречается в диалоге`))
   }
+  if (d.gloss) { const miss = missingGloss(d); if (miss.length) p.push(warn('gloss', `в словарике нет перевода слов Мии: ${miss.slice(0, 12).join(', ')}${miss.length > 12 ? '…' : ''}`)) } // словарик начат — должен покрывать все слова Мии (перевод по тапу)
   if (d.revisit) { // второе содержание сцены (визит через два дня): проверяется как самостоятельный диалог с той же целевой фразой; покрытие слов модуля с него не спрашиваем
     const { revisit, ...base } = d
-    const sub = { ...base, start: revisit.start ?? revisit.turns?.[0]?.id, turns: revisit.turns, target: { ...(d.target ?? {}), words: [] } }
+    const sub = { ...base, gloss: undefined, start: revisit.start ?? revisit.turns?.[0]?.id, turns: revisit.turns, target: { ...(d.target ?? {}), words: [] } }
     for (const x of validateDialog(sub)) p.push({ ...x, path: `revisit.${x.path}`, text: `второй визит: ${x.text}` })
   }
   return p

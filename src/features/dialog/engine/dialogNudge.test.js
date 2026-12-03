@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { nudgeText } from './dialogNudge.js'
+import { nudgeOptions } from './dialogNudge.js'
+import { glossOf, missingGloss, wordKey } from './dialogGloss.js'
 import { starsInfo } from './dialogStars.js'
-import { beginDialog, hear, askHelp, summarize } from './dialogDirector.js'
+import { beginDialog, hear, askHelp, repeatAsk, summarize } from './dialogDirector.js'
 import { MIKAFE_EASY as D } from './mikafeEasy.js'
 import { validateDialog } from './dialogModel.js'
 
@@ -20,24 +21,47 @@ describe('«Микафе» для новичка', () => {
   })
 })
 
-describe('тихая подсказка Пита после первой заминки', () => {
-  it('текст: варианты ответа, начало целевой фразы, рамка переноса', () => {
-    expect(nudgeText(turn('size'))).toBe('скажи: large или small')
-    expect(nudgeText(turn('both'))).toBe("начни так: I'm trying…")
-    expect(nudgeText(turn('why'))).toBe("начни так: i'm trying to …")
-    expect(nudgeText({ nudge: 'скажи hi', intents: [] })).toBe('скажи hi')
+describe('варианты ответа после первой заминки', () => {
+  it('обычный ход — до двух ВЕРНЫХ ответов с переводом; целевая фраза — только начало; перенос — рамка', () => {
+    expect(nudgeOptions(turn('size'))).toEqual({ lead: 'можно сказать', items: [{ text: 'large', ru: 'большую' }, { text: 'small', ru: 'маленькую' }] })
+    expect(nudgeOptions(turn('order')).items.map(i => i.text)).toEqual(['a pizza please', 'yes'])
+    expect(nudgeOptions(turn('both'))).toEqual({ lead: 'начни так', items: [{ text: "I'm trying…", ru: '' }] })
+    expect(nudgeOptions(turn('why'))).toEqual({ lead: 'начни так', items: [{ text: "i'm trying to …", ru: 'я пытаюсь …' }] })
+    expect(nudgeOptions({ nudge: 'скажи hi', intents: [] }).items).toEqual([{ text: 'скажи hi', ru: '' }])
+    expect(nudgeOptions({ intents: [{ id: 'x', say: 'no', retry: true }] })).toBe(null)
   })
-  it('приходит один раз на ход, после реплики Мии, бесплатно и без звука', () => {
+  it('ответы, которые Мия не принимает (retry), в варианты не попадают', () => {
+    for (const t of D.turns) for (const it of nudgeOptions(t)?.items ?? []) expect(t.intents.filter(i => i.retry).map(i => i.ideal)).not.toContain(it.text)
+  })
+  it('включаются один раз на ход после заминки, бесплатно; Пит при этом молчит', () => {
+    expect(play(['hi']).state.nudged.order).toBeUndefined()
     const r = play(['hi', ''])
-    expect(r.say.map(l => `${l.who}/${l.kind}`)).toEqual(['npc/rephrase', 'coach/nudge'])
-    expect(r.say[1]).toMatchObject({ silent: true, text: 'скажи: a pizza please или yes' })
+    expect(r.say.map(l => `${l.who}/${l.kind}`)).toEqual(['npc/rephrase'])
+    expect(r.state.nudged).toEqual({ order: true })
     expect(r.state.lights).toEqual([])
-    expect(hear(r.state, D, 'banana').say.some(l => l.kind === 'nudge')).toBe(false)
+    expect(play(['hi', '', 'yes']).state.nudged.size).toBeUndefined()
   })
-  it('на ходе с целевой фразой подсказка — первая ступень: «Пит, помоги» после неё даёт вторую', () => {
+  it('на ходе с целевой фразой начало фразы — первая ступень: «Пит, помоги» после неё даёт вторую', () => {
     const r = play(['hi', 'yes', 'large', 'both', ''])
-    expect(r.say.at(-1).text).toBe("начни так: I'm trying…")
+    expect(r.state.nudged.both).toBe(true)
     expect(askHelp(r.state, D).help.level).toBe(2)
+  })
+})
+
+describe('«Ещё раз» — Мия повторяет медленнее', () => {
+  it('реплика повтора помечена slow, обычные — нет', () => {
+    const b = beginDialog(D)
+    expect(b.say[0].slow).toBeUndefined()
+    expect(repeatAsk(b.state, D).say.every(l => l.slow === true)).toBe(true)
+  })
+})
+
+describe('словарик: перевод слова Мии по тапу', () => {
+  it('у образца переведено каждое слово реплик Мии', () => { expect(missingGloss(D)).toEqual([]) })
+  it('слово ищется без знаков и регистра; нет в словарике — пусто', () => {
+    expect(glossOf(D, 'Pizza?')).toBe('пицца')
+    expect(wordKey("I'm")).toBe("i'm")
+    expect(glossOf(D, 'banana')).toBe('')
   })
 })
 

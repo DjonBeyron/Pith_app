@@ -3,7 +3,7 @@ import DialogScreen from './ui/DialogScreen.jsx'
 import DialogChat from './ui/DialogChat.jsx'
 import DialogRehearse from './ui/DialogRehearse.jsx'
 import { finishDialog } from './ui/dialogFinish.js'
-import { introMessages, outroMessages, goLabel, cheatMessage, rehearseAsk, rehearseReply } from './ui/dialogChatText.js'
+import { introMessages, outroMessages, goLabel, rehearseAsk, rehearseReply } from './ui/dialogChatText.js'
 import { buildStats } from './ui/dialogStats.js'
 import { loadDialogVoice } from './dialogVoiceStore.js'
 import { useVoiceWarm } from './ui/useVoiceWarm.js'
@@ -35,7 +35,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   // Репетиция целевой фразы перед первым визитом: одна попытка вслух в чате, без Мии (DialogRehearse); при любом исходе Пит отвечает и открывает кнопку «в кафе»
   const phrase = (given.visit ?? 1) === 1 ? dialog.target?.phrase : null
   const [rehearsed, setRehearsed] = useState(null)
-  const intro = useMemo(() => [...introMessages(dialog), ...(phrase && cheatMessage(dialog) ? [cheatMessage(dialog)] : []), ...(phrase ? [rehearseAsk(phrase)] : []), ...(phrase && rehearsed ? [rehearseReply(rehearsed)] : [])], [dialog, phrase, rehearsed])
+  const intro = useMemo(() => [...introMessages(dialog), ...(phrase ? [rehearseAsk(phrase)] : []), ...(phrase && rehearsed ? [rehearseReply(rehearsed)] : [])], [dialog, phrase, rehearsed])
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
     setStage('outro')

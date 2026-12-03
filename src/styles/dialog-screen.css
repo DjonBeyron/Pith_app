@@ -80,3 +80,19 @@
 
 /* Низкий экран (iPhone mini в Safari, PWA с панелями): карточки-картинки компактнее, чтобы не наезжать на облачко */
 @media (max-height: 640px) { .dlgIcon { width: 40px; height: 40px; } .dlgCard { min-width: 70px; padding: 5px 8px 4px; } .dlgCardLabel { font-size: 13px; } }
+/* Перевод слова Мии по тапу: слой плашки из ленты (WordTranslateLine, feed-word-translate.css) поверх сцены; тапы сквозь слой проходят, кроме самой плашки */
+.dlgTip { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.dlgTip .wtPlate { pointer-events: auto; max-width: calc(100% - 32px); white-space: normal; text-align: center; }
+/* Варианты ответа после заминки (DialogOptions): по бокам от круга-микрофона, высота панели не меняется; в режиме «текстом» — строкой над полем ввода */
+.dlgOptsBox { position: absolute; left: 16px; right: 16px; top: 10px; height: 112px; z-index: 1; pointer-events: none; }
+.dlgOpts { position: absolute; inset: 0; animation: popFadeIn 0.3s ease-out backwards; }
+.dlgOpt { position: absolute; top: 60%; transform: translateY(-50%); width: calc(50% - 62px); margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.25; }
+.dlgOpt--l { left: 0; text-align: right; }
+.dlgOpt--r { right: 0; text-align: left; }
+.dlgOpt b { color: #b6fe3b; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 700; font-size: 15px; overflow-wrap: anywhere; }
+.dlgOptLead { font-size: 11px; color: #8a90a2; }
+.dlgOptRu { font-size: 12px; color: rgba(232, 234, 238, 0.7); }
+.dlgOptsBox.is-type .dlgOpts { display: flex; justify-content: center; gap: 14px; inset: 0 0 auto 0; }
+.dlgOptsBox.is-type .dlgOpt { position: static; transform: none; width: auto; flex-direction: row; align-items: baseline; gap: 5px; text-align: left; }
+.dlgOptsBox.is-type .dlgOptRu { display: none; }
+.dlgPanel:has(.dlgOptsBox.is-type .dlgOpts) .dlgTypeHint { visibility: hidden; }

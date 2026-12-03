@@ -5,7 +5,7 @@ import DialogBubble from './DialogBubble.jsx'
 import { dlog } from './dialogLog.js'
 import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 import { getLevel } from '../../../shared/lib/level/levelFeed.js'
-import { miaRate } from './miaRate.js'
+import { miaRate, REPEAT_RATE } from './miaRate.js'
 
 // Мия в сцене говорит одну реплику (облачко с английским текстом, озвучка, рот). Сцена пересоздаётся на каждую реплику (key снаружи) и после
 // конца остаётся с последней репликой на экране, пока говорит ученик. at — номер реплики в очереди экрана: onEnded(at) зовётся ОДИН раз —
@@ -14,7 +14,7 @@ import { miaRate } from './miaRate.js'
 function DialogMia({ line, at, onEnded, paused = false, srcOf = null }) {
   const scene = useMemo(() => miaScene(line), [line])
   const apiRef = useRef(null)
-  const [rate] = useState(() => miaRate(getLevel())) // темп Мии по уровню слуха ученика: при низком — чуть медленнее (miaRate.js)
+  const [rate] = useState(() => (line?.slow ? Math.min(REPEAT_RATE, miaRate(getLevel())) : miaRate(getLevel()))) // темп Мии по уровню слуха ученика: при низком — чуть медленнее (miaRate.js)
   const doneRef = useRef(false)
   const endRef = useRef(onEnded)
   useEffect(() => { endRef.current = onEnded })

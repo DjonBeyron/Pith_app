@@ -10,13 +10,13 @@ const text = m => m.map(x => x.text).join(' | ')
 
 describe('introMessages: диалог перед кафе', () => {
   const m = introMessages(MIKAFE)
-  it('начинается с видео-кружка Пита, дальше текст, голосовое, картинка-схема, текст — по очереди', () => {
-    expect(m.map(x => x.kind)).toEqual(['circle', 'text', 'text', 'voice', 'rules', 'text', 'text'])
+  it('коротко: видео-кружок Пита, ситуация и одна строка о помощи (без шпаргалки и схемы правил)', () => {
+    expect(m.map(x => x.kind)).toEqual(['circle', 'text', 'text'])
+    expect(m.at(-1).text).toMatch(/нажми на него.*появятся варианты/)
     expect(m[0].lines.length).toBeGreaterThanOrEqual(2)
   })
-  it('по правилам уроков: текст короткий (≈120 знаков), длинное — голосовым; без родовых форм', () => {
+  it('по правилам уроков: текст короткий (≈120 знаков); без родовых форм', () => {
     for (const x of m.filter(y => y.kind === 'text')) expect(x.text.length).toBeLessThanOrEqual(120)
-    expect(m.find(x => x.kind === 'voice').text.length).toBeGreaterThan(60)
     expect(text(m)).not.toMatch(/застрял|сказал|позвал/i)
   })
   it('озвучиваемое — без точек, многоточий, восклицательных знаков и тире', () => {

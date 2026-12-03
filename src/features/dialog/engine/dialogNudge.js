@@ -1,21 +1,29 @@
-// Тихая подсказка Пита после ПЕРВОЙ заминки в ходе (молчание, непонятный или почти верный ответ): Пит сам пишет в мини-чат, что можно сказать. Бесплатно — это опора, а не «помощь по просьбе»
-// (правила финала: «Помощь — только от Пита», «Автоподсказка после первой заминки»). Ход с целевой фразой — начало фразы (первая ступень подсказки), перенос — рамка с пропуском, обычный
-// ход — варианты ответа. Автор может задать свой текст: turn.nudge. Объяснение по-русски, говорить — по-английски. Чистые функции.
+// Варианты ответа после ПЕРВОЙ заминки в ходе (молчание, непонятный или почти верный ответ): над микрофоном появляются фразы, которые можно сказать, с переводом — как разговорник в руке.
+// Бесплатно, звезду не отнимают; до заминки их нет — у ученика есть шанс ответить самому (решение владельца 2026-12-03: «варианты только после молчания или ответа мимо», оба варианта — верные:
+// неверный вариант превратил бы сцену в тест). Обычный ход — до двух ВЕРНЫХ ответов (у каждого свой путь сцены); ход с целевой фразой — только её начало (первая ступень подсказки, фразу
+// целиком даёт Пит по просьбе); перенос — рамка с пропуском. Свой текст автора: turn.nudge. Перевод ответа — intent.ru. Чистые функции.
 import { hintChunk, turnTarget } from './dialogHints.js'
 import { asList, lineOf } from './dialogLines.js'
+
+export const OPTIONS_MAX = 2
 
 /** Шаблон ответа простыми словами: необязательные слова убраны, из «a|b» взято первое — «(a)? (large|big) (one)?» → «large» */
 export const plainAnswer = say => String(say ?? '').replace(/\([^()]*\)\?/g, ' ').replace(/\(([^()|]*)\|[^()]*\)/g, '$1').replace(/[()]/g, '').replace(/\s+/g, ' ').trim()
 
 const sample = it => it.ideal ?? plainAnswer(asList(it.say)[0]).replace(/\*\*/g, '…')
+const item = (text, ru = '') => ({ text, ru })
 
-/** Текст тихой подсказки хода или '' (подсказывать нечего) */
-export function nudgeText(turn) {
-  if (turn?.nudge) return lineOf(turn.nudge).text
+/** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru }] } или null (подсказывать нечего) */
+export function nudgeOptions(turn) {
+  if (turn?.nudge) { const l = lineOf(turn.nudge); return { lead: 'подсказка', items: [item(l.text, l.ru ?? '')] } }
   const intents = turn?.intents ?? []
-  if (intents.some(i => i.target) && turnTarget(turn)) return `начни так: ${hintChunk(turn, 1)}…`
+  if (intents.some(i => i.target) && turnTarget(turn)) return { lead: 'начни так', items: [item(`${hintChunk(turn, 1)}…`)] }
   const frame = intents.find(i => i.transfer)
-  if (frame) return `начни так: ${sample(frame)}`
-  const options = [...new Set(intents.filter(i => !i.retry).map(sample).filter(Boolean))].slice(0, 3)
-  return options.length ? `скажи: ${options.join(' или ')}` : ''
+  if (frame) return { lead: 'начни так', items: [item(sample(frame), frame.ru ?? '')] }
+  const seen = new Set(), items = []
+  for (const it of [...intents.filter(i => i.id === turn?.pickIntent), ...intents]) { // первым — ответ, который Мия выбрала бы сама
+    const text = it.retry ? '' : sample(it)
+    if (text && !seen.has(text)) { seen.add(text); items.push(item(text, it.ru ?? '')) }
+  }
+  return items.length ? { lead: 'можно сказать', items: items.slice(0, OPTIONS_MAX) } : null
 }

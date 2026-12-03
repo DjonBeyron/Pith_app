@@ -3,6 +3,7 @@
 import { LOW_BELOW } from '../../../shared/lib/level/levelRules.js'
 
 export const SLOW_RATE = 0.88
+export const REPEAT_RATE = 0.75 // «Ещё раз»: Мия повторяет заметно медленнее (line.slow, dialogDirector.repeatAsk)
 
 /** level — { ear: { level } } или null → 1 (обычный темп) либо SLOW_RATE (уровень слуха низкий) */
 export const miaRate = level => (Number.isFinite(level?.ear?.level) && level.ear.level < LOW_BELOW ? SLOW_RATE : 1)

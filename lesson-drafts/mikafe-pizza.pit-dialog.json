@@ -25,24 +25,79 @@
       "please"
     ]
   },
-  "cheat": [
-    {
-      "text": "a pizza, please",
-      "ru": "пиццу, пожалуйста"
-    },
-    {
-      "text": "half and half",
-      "ru": "пополам"
-    },
-    {
-      "text": "I'm trying to please both",
-      "ru": "я пытаюсь угодить обоим"
-    },
-    {
-      "text": "I'm trying to save money",
-      "ru": "я пытаюсь экономить"
-    }
-  ],
+  "gloss": {
+    "a": "один (артикль)",
+    "and": "и",
+    "anna": "Аня",
+    "are": "есть (ты, вы)",
+    "best": "лучшая",
+    "both": "оба, обоим",
+    "bye": "пока",
+    "cake": "торт",
+    "cheese": "сыр, сырная",
+    "chocolate": "шоколадный",
+    "choice": "выбор",
+    "course": "of course — конечно",
+    "do": "делать",
+    "dollars": "долларов",
+    "for": "для",
+    "friends": "друзья",
+    "good": "хороший",
+    "half": "половина",
+    "halves": "половинки",
+    "have": "иметь, у нас есть",
+    "hello": "здравствуйте",
+    "hi": "привет",
+    "hmm": "хм",
+    "how": "как",
+    "i": "я",
+    "is": "есть (он, она, это)",
+    "it": "это",
+    "large": "большая",
+    "likes": "любит",
+    "me": "мне",
+    "mikafe": "Микафе (название кафе)",
+    "money": "деньги",
+    "my": "мой",
+    "nice": "приятно",
+    "no": "нет",
+    "not": "не",
+    "of": "of course — конечно",
+    "okay": "хорошо, ладно",
+    "one": "одна",
+    "only": "только",
+    "or": "или",
+    "pepperoni": "пепперони",
+    "pizza": "пицца",
+    "please": "пожалуйста; угодить",
+    "say": "скажите",
+    "see": "видеть; I see — понятно",
+    "small": "маленькая",
+    "so": "так, значит",
+    "soon": "скоро",
+    "sorry": "простите",
+    "sugar": "сахар",
+    "sweet": "мило",
+    "tell": "скажите",
+    "thank": "thank you — спасибо",
+    "the": "этот (артикль)",
+    "then": "тогда",
+    "thirty": "тридцать",
+    "to": "к; частица перед глаголом",
+    "tom": "Том",
+    "trying": "пытаюсь, пытаетесь",
+    "twenty": "двадцать",
+    "two": "две",
+    "want": "хотеть",
+    "we": "мы",
+    "welcome": "добро пожаловать",
+    "what": "что",
+    "why": "почему, зачем",
+    "with": "с",
+    "yes": "да",
+    "you": "вы, ты",
+    "your": "ваш"
+  },
   "start": "hello",
   "side": {
     "thanks": [
@@ -90,6 +145,7 @@
             "good (morning|afternoon|evening)"
           ],
           "ideal": "hi",
+          "ru": "привет",
           "react": [
             {
               "text": "Nice to see you.",
@@ -140,6 +196,7 @@
           "id": "pizza",
           "say": "(yes)? (i would like|i want|can i have)? (a)? pizza (please)?",
           "ideal": "a pizza please",
+          "ru": "пиццу, пожалуйста",
           "react": [
             {
               "text": "A pizza. Good choice.",
@@ -150,6 +207,7 @@
         {
           "id": "yes",
           "say": "(yes|yeah|sure|okay) (please)?",
+          "ru": "да",
           "react": [
             {
               "text": "A pizza. Good choice.",
@@ -211,6 +269,7 @@
         {
           "id": "large",
           "say": "(a)? (large|big) (one)? (please)?",
+          "ru": "большую",
           "react": [
             {
               "text": "Large. Of course.",
@@ -221,6 +280,7 @@
         {
           "id": "small",
           "say": "(a)? small (one)? (please)?",
+          "ru": "маленькую",
           "react": [
             {
               "text": "Small. Okay.",
@@ -289,6 +349,7 @@
             "(cheese and pepperoni|pepperoni and cheese) (please)?"
           ],
           "ideal": "half and half",
+          "ru": "пополам",
           "react": [
             {
               "text": "Half and half? Hmm.",
@@ -441,6 +502,7 @@
             "eat healthy",
             "lose weight"
           ],
+          "ru": "я пытаюсь …",
           "transfer": true,
           "react": [
             {
@@ -516,6 +578,7 @@
             "eat healthy",
             "lose weight"
           ],
+          "ru": "я пытаюсь …",
           "transfer": true,
           "react": [
             {
@@ -570,6 +633,7 @@
             "(bye|goodbye)"
           ],
           "ideal": "thank you",
+          "ru": "спасибо",
           "react": [
             {
               "text": "Thank you. See you soon!",

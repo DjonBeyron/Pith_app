@@ -34,7 +34,7 @@ export function useDialogRun(dialog, { seed = 0 } = {}) {
   }, [r, phase, dialog])
   return {
     phase, line: r.queue[r.idx] ?? null, idx: r.idx, npc: r.npc, npcKey: r.npcKey, npcAt: r.npcAt, turnId: r.game.turnId, attempt,
-    lights: lightsInfo(r.game), stars: starsInfo(r.game, dialog), log: r.log, summary: phase === 'done' ? summarize(r.game, dialog) : null,
+    nudged: !!r.game.nudged?.[r.game.turnId], lights: lightsInfo(r.game), stars: starsInfo(r.game, dialog), log: r.log, summary: phase === 'done' ? summarize(r.game, dialog) : null,
     lineDone, heard, help, repeat,
   }
 }
