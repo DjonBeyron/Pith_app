@@ -1,7 +1,7 @@
 import {
   MessageSquare, Mic, PlayCircle, Video, Image, Smile,
   Info, Pin, SpellCheck, Layers, Images, UserPlus, Table2, SmilePlus, Link2, Smartphone,
-  PenLine, Keyboard, Speech, Cat,
+  PenLine, Keyboard, Speech, Cat, DoorOpen, MessageCircleQuestion, MessageCircleReply, MessageCircleWarning, LifeBuoy, ClipboardCheck,
 } from 'lucide-react'
 
 // Справочник типов нод канваса (вынесен из NodeTypeSelect.jsx: react-refresh
@@ -32,7 +32,20 @@ export const NODE_TYPES = [
   { value: 'registration',   label: 'Регистрация',          icon: UserPlus,      color: '#4a8ab4', group: 'interactive' },
 ]
 
-export const TYPE_COLOR = Object.fromEntries(NODE_TYPES.map(t => [t.value, t.color]))
+// Ноды сцены финала-диалога. В список типов обычного урока НЕ входят: доступны только на холсте вкладки «Финал» (FinalCanvas.jsx отдаёт FINAL_NODE_TYPES
+// через NodeTypeListContext.js), в уроке их нет ни в меню, ни в плеере. Сами ноды — те же CanvasNode (nano / mini / max, порты, связи), свой только редактор содержимого.
+export const DIALOG_NODE_TYPES = [
+  { value: 'dlg_go',    label: 'Кнопка: в сцену',          icon: DoorOpen,               color: '#8a90a0', group: 'dialog' },
+  { value: 'dlg_ask',   label: 'Мия спрашивает',           icon: MessageCircleQuestion,  color: '#5b8def', group: 'dialog' },
+  { value: 'dlg_say',   label: 'Ответ ученика',            icon: MessageCircleReply,     color: '#3fbf7f', group: 'dialog' },
+  { value: 'dlg_mia',   label: 'Мия: ответ не по сценарию', icon: MessageCircleWarning,  color: '#e2605c', group: 'dialog' },
+  { value: 'dlg_pit',   label: 'Пит в мини-чате',          icon: LifeBuoy,               color: '#35c2c9', group: 'dialog' },
+  { value: 'dlg_outro', label: 'Разбор Пита после сцены',  icon: ClipboardCheck,         color: '#b6fe3b', group: 'dialog' },
+]
+// Что можно поставить на холст финала: сообщения чата Пита (те же ноды, что в уроке) и ноды сцены
+export const FINAL_NODE_TYPES = [...NODE_TYPES.filter(t => ['text', 'audio', 'circle', 'system'].includes(t.value)), ...DIALOG_NODE_TYPES]
+
+export const TYPE_COLOR = Object.fromEntries([...NODE_TYPES, ...DIALOG_NODE_TYPES].map(t => [t.value, t.color]))
 
 // Короткие имена — для подписи на дальнем зуме. Полные («Текстовое сообщение»)
 // туда не влезают: нода там шириной в палец, а подпись должна читаться целиком
@@ -42,13 +55,14 @@ export const TYPE_SHORT = {
   word_choice: 'Слово', phrase_assembly: 'Фраза', fill_blanks: 'Пропуски', type_word: 'Печать', say_phrase: 'Речь', table: 'Таблица',
   photo_choice: 'Фото-выбор', registration: 'Регистрация',
   lesson_ref: 'Ссылка', rotate_phone: 'Поверни',
+  dlg_go: 'В сцену', dlg_ask: 'Мия', dlg_say: 'Ответ', dlg_mia: 'Если не так', dlg_pit: 'Пит', dlg_outro: 'Разбор',
 }
 
 // true для первого элемента новой группы (кроме самой первой) — используется
 // в NodeTypeSelect.jsx/InsertNodeButton.jsx, чтобы отделить группы отступом
 // в выпадающем меню выбора типа
-export function isGroupStart(index) {
-  return index > 0 && NODE_TYPES[index].group !== NODE_TYPES[index - 1].group
+export function isGroupStart(index, list = NODE_TYPES) {
+  return index > 0 && list[index].group !== list[index - 1].group
 }
 
 // Смешивает цвет типа с тёмной базой ноды (#12141a) вместо rgba-прозрачности,

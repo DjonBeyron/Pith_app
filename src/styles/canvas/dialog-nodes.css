@@ -1,0 +1,13 @@
+/* Ноды сцены финала на холсте (features/canvas/finalTab/nodes/): поля внутри обычной max-ноды. Сама нода, порты, связи и поля ввода — стили холста урока; здесь только подписи и строки «английский + перевод». */
+.dlgEditor { display: flex; flex-direction: column; gap: 8px; }
+.dlgField { display: flex; flex-direction: column; gap: 4px; }
+.dlgLbl { font-size: 11px; color: #8a90a0; }
+.dlgLblRow { display: flex; align-items: center; justify-content: space-between; }
+.dlgHint { margin: 0; font-size: 11px; line-height: 1.35; color: #6f7684; }
+.dlgAuto { margin: 0; padding: 6px 8px; border-radius: 6px; background: #1b1e26; font-size: 11px; line-height: 1.35; color: #b9bfcc; }
+.dlgLine { display: grid; grid-template-columns: 1fr 22px; gap: 4px; }
+.dlgLine .dlgRu { grid-column: 1; color: #9aa1b0; }
+.dlgLine .dlgMini { grid-column: 2; grid-row: 1; }
+.dlgMini { width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid #2a2d35; background: #1a1d22; color: #dfe2ea; font-size: 12px; cursor: pointer; }
+.dlgChk { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: #dfe2ea; }
+.dlgIf { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; }

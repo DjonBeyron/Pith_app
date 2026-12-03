@@ -1,11 +1,13 @@
 import { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { NODE_TYPES, isGroupStart } from './nodeTypes.js'
+import { isGroupStart } from './nodeTypes.js'
+import { useNodeTypeList } from './NodeTypeListContext.js'
 import { computeMenuPos } from '../../shared/lib/menuPosition.js'
 
 export default function NodeTypeSelect({ value, onChange, compact = false }) {
   const [pos, setPos] = useState(null)
   const triggerRef = useRef(null)
+  const NODE_TYPES = useNodeTypeList()
   const current = NODE_TYPES.find(t => t.value === value) ?? NODE_TYPES[0]
   const Icon = current.icon
 
@@ -70,7 +72,7 @@ export default function NodeTypeSelect({ value, onChange, compact = false }) {
               const active = t.value === value
               const cls = 'nodeTypeSelectItem'
                 + (active ? ' nodeTypeSelectItemActive' : '')
-                + (isGroupStart(i) ? ' nodeTypeSelectItemGroupStart' : '')
+                + (isGroupStart(i, NODE_TYPES) ? ' nodeTypeSelectItemGroupStart' : '')
               return (
                 <button
                   key={t.value}

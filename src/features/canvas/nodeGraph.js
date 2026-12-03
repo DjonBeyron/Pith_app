@@ -104,6 +104,12 @@ export function makeNode(seq, x, y, wantType) {
       // Новая таблица — ручной режим: диктант требует озвучки и монтажа, а
       // ставится он куда реже. Старые ноды без поля mode остаются диктантом
       table:           { mode: 'manual' },
+      dlg_go:          { label: '', hello: '' },
+      dlg_ask:         { id: '', label: '', role: '', ask: [{ text: '', ru: '' }], visualKind: '', visualItems: '' },
+      dlg_say:         { id: '', say: '', ideal: '', fillers: '', react: [{ text: '', ru: '' }], recast: [] },
+      dlg_mia:         { lines: [{ text: '', ru: '' }] },
+      dlg_pit:         { hints: ['', '', ''], choices: [] },
+      dlg_outro:       { step: '', texts: {} },
     },
   }
 }

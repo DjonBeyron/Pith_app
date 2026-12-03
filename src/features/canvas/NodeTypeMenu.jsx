@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom'
-import { NODE_TYPES, isGroupStart } from './nodeTypes.js'
+import { isGroupStart } from './nodeTypes.js'
+import { useNodeTypeList } from './NodeTypeListContext.js'
 
 // Выпадающий список типов ноды — тот же, что в шапке ноды. Открывается там,
 // где создаётся новая нода: по «+» в меню ноды и по клику на выходной кружок.
@@ -12,6 +13,7 @@ export default function NodeTypeMenu({
   pos, onPick, onClose, selected, multi = false, onReset,
   missingMedia = false, missingMediaCount = 0, onToggleMissingMedia,
 }) {
+  const NODE_TYPES = useNodeTypeList()
   if (!pos) return null
   return createPortal(
     <>
@@ -59,7 +61,7 @@ export default function NodeTypeMenu({
           return (
             <button
               key={t.value}
-              className={'nodeTypeSelectItem' + (isGroupStart(i) ? ' nodeTypeSelectItemGroupStart' : '')}
+              className={'nodeTypeSelectItem' + (isGroupStart(i, NODE_TYPES) ? ' nodeTypeSelectItemGroupStart' : '')}
               style={{ background: `${t.color}26` }}
               onMouseDown={e => e.stopPropagation()}
               onClick={e => {

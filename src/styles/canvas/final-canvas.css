@@ -1,67 +1,15 @@
-/* Холст финала-диалога (features/canvas/finalTab/FinalCanvas.jsx, FinalBoard.jsx, FinalNode.jsx): доска как у холста урока — тёмное поле в точку, рамки ходов с номерами, ноды с цветной полоской, связи под нодами; справа выезжает правка выбранной ноды. */
+/* Холст финала-диалога (features/canvas/finalTab/FinalCanvas.jsx): панель над доской (визиты, «Сцена») и боковая форма сцены. Сама доска, ноды и связи — стили холста урока (CanvasBoard.jsx), ноды сцены — canvas/dialog-nodes.css. */
 .fcWrap { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .fcBar { flex: none; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 14px; border-bottom: 1px solid #1a1d22; }
 .fcSeg { display: inline-flex; border: 1px solid #2a2d35; border-radius: 8px; overflow: hidden; }
 .fcSeg button { padding: 6px 12px; background: transparent; border: 0; color: #b8bdca; font-size: 12px; cursor: pointer; }
 .fcSeg button.is-on { background: #23262e; color: #fff; }
 .fcBarBtn { padding: 6px 12px; border-radius: 8px; border: 1px solid #2a2d35; background: #1a1d22; color: #ccc; font-size: 12px; cursor: pointer; }
-.fcLegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-left: auto; font-size: 11.5px; color: #8a90a0; }
-.fcDot::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; background: var(--fc-c, #5b8def); }
-.fcDot--green { --fc-c: #3fbf7f; } .fcDot--gold { --fc-c: #e6b422; } .fcDot--violet { --fc-c: #a071f0; } .fcDot--yellow { --fc-c: #d9d04a; }
-.fcDot--chat { --fc-c: #b6fe3b; } .fcDot--red { --fc-c: #e2605c; } .fcDot--teal { --fc-c: #35c2c9; }
 
+.fcNote { margin-left: auto; font-size: 11.5px; color: #6f7684; }
+.fcBody > .canvasBoard { flex: 1 1 0; min-width: 0; }
 .fcBody { flex: 1 1 0; min-height: 0; position: relative; display: flex; }
-.fcBoard { flex: 1 1 0; min-width: 0; min-height: 240px; position: relative; overflow: clip; background-color: #0b0d10; background-image: radial-gradient(#23272f 1px, transparent 1px); cursor: grab; touch-action: none; user-select: none; }
-.fcBoard:active { cursor: grabbing; }
-.fcWorld { position: absolute; left: 0; top: 0; transform-origin: 0 0; } /* без will-change: иначе браузер растягивает готовую картинку и при увеличении текст мылится */
-.fcZone { position: absolute; box-sizing: border-box; border: 1px dashed #2c313b; border-radius: 14px; background: rgba(255, 255, 255, 0.015); }
-.fcZone.is-on { border-color: #4b5a2c; background: rgba(182, 254, 59, 0.03); }
-.fcZone.is-lost { border-color: #6a2a2d; }
-.fcZone--chat { border-style: solid; border-color: #2f3a22; background: rgba(182, 254, 59, 0.025); }
-.fcZoneTitle { position: absolute; left: 16px; top: 8px; font-size: 13px; font-weight: 700; color: #b6fe3b; white-space: nowrap; }
-.fcZoneTitle i { margin-left: 8px; font-style: normal; font-weight: 400; color: #5f6672; }
-.fcZoneTitle em { margin-left: 8px; font-style: normal; font-weight: 400; color: #f87171; }
-.fcEdges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.fcLink path { fill: none; stroke: var(--fc-c, #5b8def); stroke-width: 1.5; opacity: 0.55; }
-.fcLink.is-dashed path { stroke-dasharray: 5 5; }
-.fcLink .fcArrow { fill: var(--fc-c); stroke-dasharray: none; opacity: 0.9; }
-.fcEdge path { fill: none; stroke: var(--fc-c, #3fbf7f); stroke-width: 2.5; opacity: 0.8; }
-.fcEdge circle { fill: #0b0d10; stroke: var(--fc-c, #3fbf7f); stroke-width: 2; }
-.fcEdge .fcArrow { fill: var(--fc-c, #3fbf7f); stroke-width: 1; opacity: 1; }
-.fcEdge.is-on path { stroke-width: 4.5; opacity: 1; }
-.fcEdge--green { --fc-c: #3fbf7f; } .fcEdge--gold { --fc-c: #e6b422; } .fcEdge--violet { --fc-c: #a071f0; } .fcEdge--yellow { --fc-c: #d9d04a; } .fcEdge--grey { --fc-c: #8a90a0; } .fcEdge--ask { --fc-c: #5b8def; } .fcEdge--chat { --fc-c: #b6fe3b; } .fcEdge--red { --fc-c: #e2605c; } .fcEdge--teal { --fc-c: #35c2c9; }
 
-.fcNode { position: absolute; box-sizing: border-box; padding: 14px 12px 10px; border-radius: 10px; background: var(--fc-bg); color: #e6e9f0; font-size: 12.5px; line-height: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07); overflow-wrap: anywhere; }
-.fcBarTop { position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 10px 10px 0 0; background: var(--fc-c); }
-.fcNode.is-on { box-shadow: 0 0 0 2px #b6fe3b; }
-.fcNode:focus-visible { outline: 2px solid #b6fe3b; }
-.fcNode--ask { --fc-c: #5b8def; --fc-bg: #131a28; }
-.fcTone--green { --fc-c: #3fbf7f; --fc-bg: #11201a; }
-.fcTone--gold { --fc-c: #e6b422; --fc-bg: #241e10; }
-.fcTone--violet { --fc-c: #a071f0; --fc-bg: #1a152b; }
-.fcTone--yellow { --fc-c: #d9d04a; --fc-bg: #1f1f10; }
-.fcTone--chat { --fc-c: #b6fe3b; --fc-bg: #161b12; }
-.fcTone--grey { --fc-c: #8a90a0; --fc-bg: #171a20; }
-.fcTone--red { --fc-c: #e2605c; --fc-bg: #221414; }
-.fcTone--teal { --fc-c: #35c2c9; --fc-bg: #10201f; }
-.fcNode.is-fixed { cursor: default; }
-.fcNodeTop { display: flex; align-items: center; gap: 6px; height: 16px; white-space: nowrap; }
-.fcNodeTop b { color: var(--fc-c); font-size: 11.5px; }
-.fcEn { font-size: 14px; line-height: 19px; font-weight: 600; }
-.fcEn, .fcRu, .fcSmall, .fcFoot { margin: 0; }
-.fcRu { color: #c3c8d3; font-size: 12.5px; line-height: 16px; }
-.fcSmall { color: #7f8696; font-size: 11.5px; line-height: 15px; }
-.fcFoot { margin-top: auto; color: var(--fc-c); font-size: 12px; line-height: 16px; font-weight: 600; }
-.fcMute { margin-left: auto; color: #f0b27a; font-size: 11px; }
-.fcFar { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden; }
-.fcFar b { font-size: 56px; line-height: 1; color: var(--fc-c); }
-.fcFar span { font-size: 32px; line-height: 1.15; color: #dfe2ea; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-.fcBoard.is-far .fcZoneTitle { font-size: 30px; top: -38px; left: 4px; }
-.fcBoard.is-far .fcLink, .fcBoard.is-far .fcNode--event { opacity: 0; }
-.fcBoard.is-far .fcEdge path { stroke-width: 5; }
-.fcBoardTools { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; background: #14171c; border: 1px solid #2a2d35; cursor: default; }
-.fcBoardTools button { min-width: 30px; height: 30px; padding: 0 9px; border-radius: 7px; border: 0; background: #1f232b; color: #dfe2ea; font-size: 12px; cursor: pointer; }
-.fcBoardTools span { min-width: 44px; text-align: center; font-size: 12px; color: #8a90a0; }
 
 .fcSide { flex: 0 0 360px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: #12151a; border-left: 1px solid #22252c; padding: 14px; box-sizing: border-box; position: relative; scrollbar-width: thin; scrollbar-color: #4a5064 #14161c; }
 .fcSideClose { position: absolute; right: 10px; top: 10px; width: 30px; height: 30px; border-radius: 8px; border: 1px solid #2a2d35; background: #1a1d22; color: #aaa; font-size: 16px; cursor: pointer; }
@@ -85,5 +33,4 @@
 
 @media (max-width: 800px) {
   .fcSide { position: absolute; left: 0; right: 0; bottom: 0; max-height: 58%; border-left: 0; border-top: 1px solid #22252c; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
-  .fcLegend { display: none; }
 }

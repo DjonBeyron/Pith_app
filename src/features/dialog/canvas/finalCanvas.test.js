@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
-import { buildFinalGraph, linesFor } from './finalGraph.js'
-import { orderTurns, visitPart, turnEvents, targetsOf, plainAnswer, chatBefore, chatAfter } from './finalParts.js'
-import { introList, setIntro, patchChat, addChat, removeChat, moveChat, resetIntro, patchGo, patchPit, patchOutro } from './finalChatEdit.js'
-import { goLabel, outroText } from '../ui/dialogChatText.js'
+import { dialogToNodes } from './finalNodes.js'
+import { nodesToDialog, chatChain } from './finalNodesCompile.js'
+import { FINAL_NODE_TYPES } from '../../canvas/nodeTypes.js'
+import { plainAnswer, chatBefore, chatAfter } from './finalParts.js'
+import { patchGo, patchPit, patchOutro } from './finalChatEdit.js'
+import { outroText } from '../ui/dialogChatText.js'
 import { pitHello } from '../dialogDefaults.js'
 import { patchTurn, patchIntent, addTurn, removeTurn, renameTurn, addIntent, removeIntent, renameIntent, addRevisit, removeRevisit, patchMeta, setStart } from './finalEdit.js'
 import { validateDialog } from '../engine/dialogModel.js'
@@ -10,135 +12,119 @@ import { MIKAFE } from '../engine/mikafeSample.js'
 
 const errors = d => validateDialog(d).filter(p => p.level === 'error')
 
-describe('холст финала: граф из диалога', () => {
-  const g = buildFinalGraph(MIKAFE, 1)
-  const count = (k, graph = g) => graph.nodes.filter(n => n.kind === k).length
-  const node = key => g.nodes.find(n => n.key === key)
-  const text = n => n.rows.map(r => r.text).join(' | ')
-  it('финал на холсте целиком: чат до кафе, кнопка перехода, мини-чат Пита, ходы с ответами и событиями, чат после кафе', () => {
-    expect(count('ask')).toBe(MIKAFE.turns.length)
-    expect(count('intent')).toBe(MIKAFE.turns.reduce((n, t) => n + t.intents.length, 0))
-    expect(count('chat')).toBe(chatBefore(MIKAFE, 1).messages.length)
-    expect([count('go'), count('hello')]).toEqual([1, 1])
-    expect(count('event')).toBe(MIKAFE.turns.reduce((n, t) => n + turnEvents(t, MIKAFE).length, 0))
-    expect(count('outro')).toBe(chatAfter(MIKAFE).reduce((n, st) => n + st.variants.length, 0))
-    expect(g.zones.map(z => z.title).filter(t => /Чат с Питом/.test(t))).toEqual(['Чат с Питом · до кафе', 'Чат с Питом · после кафе'])
+describe('холст финала: диалог раскладывается в настоящие ноды урока', () => {
+  const { nodes, zones } = dialogToNodes(MIKAFE, 1)
+  const by = key => nodes.find(n => n.key === key)
+  const count = t => nodes.filter(n => n.type === t).length
+  const thenOf = (n, kind) => n.triggers.filter(t => t.if === kind).map(t => t.then)
+  it('формат ноды — как у урока: id, seq, x, y, size, type, triggers[{ id, if, then }], typeData; номера идут по связям', () => {
+    for (const n of nodes) expect(Object.keys(n)).toEqual(expect.arrayContaining(['id', 'seq', 'x', 'y', 'size', 'type', 'triggers', 'typeData']))
+    expect(new Set(nodes.map(n => n.id)).size).toBe(nodes.length)
+    expect(new Set(nodes.map(n => n.seq)).size).toBe(nodes.length)
+    const ids = new Set(nodes.map(n => n.id))
+    for (const n of nodes) for (const t of n.triggers) if (t.then) expect(ids.has(t.then), `${n.key} → ${t.then}`).toBe(true)
+    expect(by('chat:0').seq).toBe(1)
   })
-  it('ноды чата показывают те же тексты, что увидит ученик, и открывают свою правку', () => {
-    const before = chatBefore(MIKAFE, 1)
-    expect(text(node('chat:0'))).toContain(before.messages[0].lines?.[0] ?? before.messages[0].text)
-    expect(node('chat:1').sel).toEqual({ chat: 1 })
-    expect(text(node('go'))).toContain(goLabel(MIKAFE))
-    expect(text(node('hello'))).toContain('Нужна помощь? Пиши мне')
-    const own = patchPit(patchGo(setIntro(MIKAFE, 1, [{ kind: 'text', text: 'Пошли есть' }]), 'В Микафе'), { hello: 'Я рядом' })
-    const g2 = buildFinalGraph(own, 1)
-    expect(count('chat', g2)).toBe(1)
-    expect(text(g2.nodes.find(n => n.key === 'chat:0'))).toContain('Пошли есть')
-    expect(text(g2.nodes.find(n => n.key === 'go'))).toContain('В Микафе')
-    expect(text(g2.nodes.find(n => n.key === 'hello'))).toContain('Я рядом')
-    const out = g.nodes.find(n => n.sel?.outro === 'phraseSelf')
-    expect(text(out)).toContain(outroText(MIKAFE, 'phraseSelf'))
-    expect(text(buildFinalGraph(patchOutro(MIKAFE, 'phraseSelf', 'Фраза {фраза} твоя'), 1).nodes.find(n => n.sel?.outro === 'phraseSelf'))).toContain('Фраза {фраза} твоя')
+  it('чат Пита до сцены — обычные ноды урока, связаны триггерами и приходят в кнопку; кнопка ведёт в первый ход', () => {
+    const msgs = chatBefore(MIKAFE, 1).messages
+    expect(msgs.map((m, i) => by(`chat:${i}`).type)).toEqual(msgs.map(m => ({ voice: 'audio', circle: 'circle', rules: 'system' }[m.kind] ?? 'text')))
+    expect(FINAL_NODE_TYPES.map(t => t.value)).toEqual(expect.arrayContaining(nodes.map(n => n.type)))
+    expect(by('chat:1').typeData.text.content).toBe(msgs[1].text)
+    expect(by('chat:0').triggers[0]).toMatchObject({ if: 'played', then: 'chat:1' })
+    expect(by(`chat:${msgs.length - 1}`).triggers[0].then).toBe('go')
+    expect(thenOf(by('go'), 'dlg_tap')).toEqual(['ask:order'])
+    expect(chatChain(nodes, by('go')).map(n => n.key)).toEqual(msgs.map((_, i) => `chat:${i}`))
   })
-  it('события хода — отдельные ноды: Мия красным, мини-чат Пита бирюзовым; нажатие открывает поле хода или ответа', () => {
-    expect(node('ev:both:nearPrompt')).toMatchObject({ tone: 'red', sel: { turnId: 'both', intentId: 'target', field: 'nearPrompt' } })
-    expect(node('ev:both:help1')).toMatchObject({ tone: 'teal', sel: { turnId: 'both', field: 'hints' } })
-    expect(text(node('ev:both:help2'))).toContain("I'm trying to please ___")
-    expect(text(node('ev:both:model'))).toContain("I'm trying to please both")
-    expect(node('ev:drink:pick')).toMatchObject({ tone: 'red', sel: { turnId: 'drink', field: 'pick' } })
-    expect(text(node('ev:drink:pick'))).toContain('I will choose for you. Juice.')
-    expect(g.links.find(l => l.key === 'ev:drink:pick>pick')).toBeTruthy() // стрелка от «Мия выбирает сама» к выбранному ответу
-    expect(node('ev:drink:helpPick').tone).toBe('teal')
-    expect(node('ev:both:pick')).toBeUndefined() // у хода с целью Мия сама не выбирает
+  it('ход: «Мия спрашивает» с выходом на каждый ответ и на каждое событие; события и мини-чат Пита — отдельные ноды', () => {
+    expect(count('dlg_ask')).toBe(MIKAFE.turns.length)
+    expect(count('dlg_say')).toBe(MIKAFE.turns.reduce((n, t) => n + t.intents.length, 0))
+    expect(count('dlg_pit')).toBe(MIKAFE.turns.length)
+    expect(thenOf(by('ask:size'), 'dlg_answer')).toEqual(['say:size:large', 'say:size:small', 'say:size:bothsizes'])
+    expect(by('ask:drink').triggers.map(t => t.if)).toEqual(['dlg_silent', 'dlg_miss1', 'dlg_miss2', 'dlg_help', 'dlg_answer', 'dlg_answer'])
+    expect(by('mia:drink:pick').typeData.dlg_mia).toMatchObject({ auto: false, lines: [{ text: 'I will choose for you. Juice.' }] })
+    expect(thenOf(by('mia:drink:pick'), 'dlg_pickto')).toEqual(['say:drink:juice'])
+    expect(thenOf(by('ask:both'), 'dlg_miss3')).toEqual(['pit:both']) // третий промах в ходе с целью: образец даёт Пит
+    expect(by('pit:both').typeData.dlg_pit.hintsAuto).toEqual(["I'm trying", "I'm trying to please ___", "I'm trying to please both"])
+    expect(by('say:both:target').triggers.map(t => t.if)).toEqual(['dlg_next', 'dlg_near1', 'dlg_near2'])
+    expect(by('say:taste:cheese').triggers).toEqual([]) // возврат: ход не двигается
+    expect(thenOf(by('say:bill:thanks'), 'dlg_next')).toEqual(['out:back']) // конец сцены → чат после
+    expect(count('dlg_outro')).toBe(chatAfter(MIKAFE).length)
   })
-  it('текст не обрезается: длинный текст делает ноду выше', () => {
-    expect(linesFor('one two three', 30)).toBe(1)
-    expect(linesFor('Welcome to Mikafe. The best cafe in town, obviously. What would you like?', 30)).toBe(3)
-    const h = d => buildFinalGraph(d, 1).nodes.find(n => n.key === 'int:size:large').h
-    const long = patchIntent(MIKAFE, 1, 'size', 'large', { react: [{ text: 'A large one. Naturally. '.repeat(6), ru: 'Большую. Естественно. '.repeat(6) }] })
-    expect(h(long)).toBeGreaterThan(h(MIKAFE) + 80)
+  it('авто-раскладка: ноды не стоят в одной точке, части обведены зонами; сохранённое положение берётся из диалога', () => {
+    expect(new Set(nodes.map(n => `${n.x}:${n.y}`)).size).toBe(nodes.length)
+    expect(zones.map(z => z.label)).toEqual(expect.arrayContaining(['Чат с Питом · до сцены', 'Ход 1 · про заказ', 'Чат с Питом · после сцены']))
+    expect(by('ask:size').x).toBeGreaterThan(by('ask:order').x)
+    const moved = nodes.map(n => (n.key === 'ask:size' ? { ...n, x: 5000, y: 77, size: 'mini' } : n))
+    const d = nodesToDialog(MIKAFE, 1, moved)
+    expect(d.canvas.v1.pos['ask:size']).toEqual([5000, 77, 'mini'])
+    expect(dialogToNodes(d, 1).nodes.find(n => n.key === 'ask:size')).toMatchObject({ x: 5000, y: 77, size: 'mini' })
+    expect(dialogToNodes(MIKAFE, 2).nodes.filter(n => n.type === 'dlg_ask').map(n => n.key)).toEqual(['ask:drinks', 'ask:both2', 'ask:bigcake', 'ask:bye'])
   })
-  it('связи между частями не проходят под нодами: идут по коридорам между колонками и над сценой', () => {
-    const inside = (p, q, n) => { // отрезок p–q (горизонталь или вертикаль) задевает тело ноды
-      const x0 = Math.min(p.x, q.x), x1 = Math.max(p.x, q.x), y0 = Math.min(p.y, q.y), y1 = Math.max(p.y, q.y)
-      return x0 < n.x + n.w - 1 && x1 > n.x + 1 && y0 < n.y + n.h - 1 && y1 > n.y + 1
-    }
-    for (const e of g.edges) for (let i = 0; i + 1 < e.pts.length; i++) for (const n of g.nodes) expect(inside(e.pts[i], e.pts[i + 1], n), `${e.from} → ${e.to} × ${n.key}`).toBe(false)
-    expect(g.edges[0]).toMatchObject({ from: 'go', to: 'order' }) // кнопка в чате ведёт в первый ход сцены
-    expect(g.bounds.y0).toBeLessThan(0) // дальние связи ушли в коридор над сценой
+})
+
+describe('холст финала: ноды собираются обратно в диалог', () => {
+  const flat = d => (d.turns ?? []).map(t => ({ ...t, next: undefined, intents: t.intents.map(i => ({ ...i, next: i.retry ? undefined : i.next ?? t.next })) }))
+  const back = (nodes, base = MIKAFE, visit = 1) => nodesToDialog(base, visit, nodes)
+  it('туда и обратно без правок: сцена та же (ходы, ответы, реплики, переходы), стандартный чат в JSON не пишется, ошибок нет', () => {
+    const d = back(dialogToNodes(MIKAFE, 1).nodes)
+    expect(flat(d)).toEqual(flat(MIKAFE))
+    expect(d.start).toBe(MIKAFE.start)
+    expect([d.intro, d.outro, d.pit, d.scene]).toEqual([MIKAFE.intro, MIKAFE.outro, MIKAFE.pit, MIKAFE.scene])
+    expect(validateDialog(d)).toEqual(validateDialog(MIKAFE))
+    const d2 = back(dialogToNodes(MIKAFE, 2).nodes, MIKAFE, 2)
+    expect(flat(d2.revisit)).toEqual(flat(MIKAFE.revisit))
+    expect(d2.turns).toEqual(MIKAFE.turns)
   })
-  it('ходы идут слева направо по сцене и пронумерованы; ответы — #ход.ответ, события — #ход+буква; ноды не налезают друг на друга', () => {
-    const order = orderTurns(visitPart(MIKAFE))
-    expect(order.map(o => `${o.num}:${o.turn.id}`).slice(0, 5)).toEqual(['1:order', '2:size', '3:taste', '4:both', '5:drink'])
-    expect(order.some(o => o.lost)).toBe(false)
-    const lv = id => order.find(o => o.turn.id === id).level
-    expect(lv('why')).toBe(lv('bigbill')) // ветки одного шага стоят в одной колонке
-    expect(lv('recall')).toBeGreaterThan(lv('why')) // ход встаёт правее всех, кто в него ведёт
-    expect(lv('bill')).toBe(lv('recall') + 1)
-    expect(node('int:size:small').seq).toBe('#2.2')
-    expect(node('ev:size:rephrase').seq).toBe('#2а')
-    expect([node('chat:0').seq, node('ask:order').seq]).toEqual(['Ч1', '#1'])
-    expect(g.zones.filter(z => z.turnId).map(z => z.num)).toEqual(order.map(o => o.num))
-    const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
-    for (const a of g.nodes) for (const b of g.nodes) if (a !== b) expect(hit(a, b), `${a.key} × ${b.key}`).toBe(false)
-    for (const a of g.zones) for (const b of g.zones) if (a !== b) expect(hit(a, b), `${a.key} × ${b.key}`).toBe(false)
-    for (const n of g.nodes) { const z = g.zones.find(zz => n.x >= zz.x && n.x + n.w <= zz.x + zz.w && n.y >= zz.y && n.y + n.h <= zz.y + zz.h); expect(z, `${n.key} вне рамки`).toBeTruthy() }
+  it('правка текста в ноде, своя реплика события, перетянутая связь и подсказка Пита попадают в диалог', () => {
+    const { nodes } = dialogToNodes(MIKAFE, 1)
+    const edit = (key, fn) => nodes.map(n => (n.key === key ? fn(structuredClone(n)) : n))
+    const turn = (d, id) => d.turns.find(t => t.id === id)
+    let d = back(edit('ask:order', n => { n.typeData.dlg_ask.ask[0].text = 'Hello. What will it be?'; return n }))
+    expect(turn(d, 'order').ask[0].text).toBe('Hello. What will it be?')
+    d = back(edit('mia:both:reprompt', n => { n.typeData.dlg_mia = { ...n.typeData.dlg_mia, auto: false, lines: [{ text: 'Why, darling?', ru: 'Почему?' }] }; return n }))
+    expect(turn(d, 'both').reprompt).toEqual([{ text: 'Why, darling?', ru: 'Почему?' }])
+    d = back(edit('say:size:small', n => { n.triggers[0].then = 'ask:drink'; return n }))
+    expect(turn(d, 'size').intents.find(i => i.id === 'small').next).toBe('drink')
+    expect(turn(d, 'size').next).toBe('taste')
+    d = back(edit('pit:both', n => { n.typeData.dlg_pit.hints = ['I am', '', '']; return n }))
+    expect(turn(d, 'both').hints).toEqual(['I am', '', ''])
+    d = back(edit('mia:drink:pick', n => { n.triggers[0].then = 'say:drink:cola'; return n }))
+    expect(turn(d, 'drink').pickIntent).toBeUndefined() // «cola» — первый ответ хода: Мия выберет его и без записи в JSON
+    expect(turn(back(edit('mia:order:pick', n => { n.triggers[0].then = 'say:size:large'; return n })), 'order').pickIntent).toBeUndefined() // чужой ответ не принимается
+    d = back(edit('go', n => { n.typeData.dlg_go.label = 'В Микафе'; n.typeData.dlg_go.hello = 'Я рядом'; n.triggers[0].then = 'ask:size'; return n }))
+    expect([d.scene.go, d.pit.hello, d.start]).toEqual(['В Микафе', 'Я рядом', 'size'])
+    d = back(edit('out:goal', n => { n.typeData.dlg_outro.texts.phraseSelf = 'Фраза {фраза} твоя'; return n }))
+    expect(d.outro).toEqual({ phraseSelf: 'Фраза {фраза} твоя' })
   })
-  it('цвета ответов: цель — золотая, перенос — фиолетовый, возврат — жёлтый и без стрелки, обычный — зелёный; последний ход ведёт в чат после кафе', () => {
-    expect(node('int:both:target').tone).toBe('gold')
-    expect(node('int:dessert:reason').tone).toBe('violet')
-    expect(node('int:taste:cheese').tone).toBe('yellow')
-    expect(node('int:size:large').tone).toBe('green')
-    expect(g.edges.some(e => e.from === 'int:taste:cheese')).toBe(false)
-    expect(g.edges.find(e => e.from === 'int:dessert:plainno').to).toBe('why')
-    expect(g.edges.find(e => e.from === 'int:bill:thanks')).toMatchObject({ to: 'end' })
-    expect(text(node('int:bill:thanks'))).toContain('→ чат после кафе')
-    expect(text(node('int:dessert:plainno'))).toMatch(/→ #\d+ why/)
-    expect(g.edges.every(e => /^M/.test(e.d))).toBe(true)
+  it('чат до сцены собирается по связям: правка текста, новая нода в цепочке, отвязанная нода в диалог не попадает', () => {
+    const { nodes } = dialogToNodes(MIKAFE, 1)
+    const n = chatBefore(MIKAFE, 1).messages.length
+    const edited = nodes.map(x => (x.key === 'chat:1' ? { ...x, typeData: { text: { content: 'Сегодня берём пиццу' } } } : x))
+    expect(back(edited).intro[1]).toEqual({ kind: 'text', text: 'Сегодня берём пиццу' })
+    expect(back(edited).intro).toHaveLength(n)
+    const extra = { id: 'new1', seq: 0, x: 0, y: 0, size: 'max', type: 'audio', typeData: { audio: { text: 'удачи' } }, triggers: [{ id: 't', if: 'played', then: 'go' }] }
+    const added = [...nodes.map(x => (x.key === `chat:${n - 1}` ? { ...x, triggers: [{ ...x.triggers[0], then: 'new1' }] } : x)), extra]
+    expect(back(added).intro.at(-1)).toEqual({ kind: 'voice', text: 'удачи' })
+    const cut = nodes.map(x => (x.key === 'chat:0' ? { ...x, triggers: [{ ...x.triggers[0], then: null }] } : x))
+    expect(back(cut).intro).toHaveLength(n - 1)
   })
-  it('события хода — настоящие реплики по лестнице режиссёра: у целевого образец Пита и три ступени, у обычного Мия выбирает сама', () => {
-    const ev = id => turnEvents(MIKAFE.turns.find(t => t.id === id), MIKAFE)
-    expect(ev('both').map(e => e.ev)).toEqual(['rephrase', 'reprompt', 'nearPrompt', 'nearRecast', 'choices', 'model', 'help1', 'help2', 'help3'])
-    expect(ev('both').filter(e => e.ev.startsWith('help')).map(e => e.text)).toEqual(["I'm trying", "I'm trying to please ___", "I'm trying to please both"])
-    expect(ev('drink').map(e => e.ev)).toEqual(['rephrase', 'reprompt', 'pick', 'helpPick'])
-    expect(ev('drink').find(e => e.ev === 'pick')).toMatchObject({ who: 'mia', text: 'I will choose for you. Juice.', pickId: 'juice', own: true })
-    const own = turnEvents(MIKAFE.turns.find(t => t.id === 'both'), patchPit(MIKAFE, { tease: { 1: ['Начни так'] } }))
-    expect(own.find(e => e.ev === 'help1').ru).toBe('Начни так')
-  })
-  it('второй визит — свой холст и свой чат до кафе; недостижимый ход помечен; несуществующий next не роняет граф; неозвученные реплики посчитаны', () => {
-    const g2 = buildFinalGraph(MIKAFE, 2)
-    expect(g2.nodes.filter(n => n.kind === 'ask').map(n => n.turnId)).toEqual(['drinks', 'both2', 'bigcake', 'bye'])
-    expect(g2.edges[0]).toMatchObject({ from: 'go', to: 'drinks' })
-    const with2 = setIntro(MIKAFE, 2, [{ kind: 'text', text: 'Снова в Микафе' }])
-    expect(with2.revisit.intro).toEqual([{ kind: 'text', text: 'Снова в Микафе' }])
-    expect(with2.intro).toEqual(MIKAFE.intro)
-    expect(buildFinalGraph(with2, 2).nodes.filter(n => n.kind === 'chat').map(text).join()).toContain('Снова в Микафе')
-    const d = patchTurn(MIKAFE, 1, 'drink', { next: 'nowhere' })
-    const bad = buildFinalGraph(d, 1)
-    expect(bad.edges.some(e => e.missing)).toBe(true)
-    expect(bad.nodes.filter(n => n.kind === 'ask' && n.lost).length).toBeGreaterThan(0)
-    expect(node('ask:order').unvoiced).toBe(1)
-    expect(node('ev:order:reprompt').unvoiced).toBe(1)
-    expect(text(node('int:size:small'))).toContain('small')
-    expect(targetsOf([{ if: { counter: 'x', gte: 2 }, goto: 'a' }, 'b'])).toEqual(['a', 'b'])
+  it('новые ноды с доски: ход и ответ получают имена, удалённый ответ исчезает из хода, диалог остаётся без ошибок', () => {
+    const { nodes } = dialogToNodes(MIKAFE, 1)
+    const ask = { id: 'u1', seq: 99, x: 0, y: 0, size: 'max', type: 'dlg_ask', typeData: { dlg_ask: { id: '', ask: [{ text: 'Anything else?', ru: 'Что-нибудь ещё?' }] } }, triggers: [{ id: 'a', if: 'dlg_answer', then: 'u2' }] }
+    const say = { id: 'u2', seq: 100, x: 0, y: 0, size: 'max', type: 'dlg_say', typeData: { dlg_say: { id: '', say: 'no (thanks)?', react: [{ text: 'Fine.', ru: 'Хорошо.' }] } }, triggers: [{ id: 'b', if: 'dlg_next', then: null }] }
+    const wired = [...nodes.map(n => (n.key === 'say:bill:thanks' ? { ...n, triggers: [{ ...n.triggers[0], then: 'u1' }] } : n)), ask, say]
+    const d = back(wired)
+    const added = d.turns.at(-1)
+    expect(added).toMatchObject({ id: `turn${d.turns.length}`, next: 'end', intents: [{ id: 'answer1', say: 'no (thanks)?' }] })
+    expect(d.turns.find(t => t.id === 'bill').next).toBe(added.id)
+    expect(errors(d)).toEqual([])
+    const less = back(nodes.filter(n => n.key !== 'say:size:bothsizes'))
+    expect(less.turns.find(t => t.id === 'size').intents.map(i => i.id)).toEqual(['large', 'small'])
+    expect(errors(less)).toEqual([])
   })
 })
 
 describe('холст финала: правка чата вокруг сцены', () => {
-  it('сообщения до кафе: правка, добавление, порядок, удаление, возврат к стандартным; исходный диалог не меняется', () => {
-    const frozen = JSON.stringify(MIKAFE)
-    const n = introList(MIKAFE, 1).length
-    const d = addChat(MIKAFE, 1, 0)
-    expect(d.intro).toHaveLength(n + 1)
-    expect(d.intro[1]).toEqual({ kind: 'text', text: 'новое сообщение' })
-    expect(patchChat(d, 1, 1, { kind: 'voice', text: 'Слушай' }).intro[1]).toEqual({ kind: 'voice', text: 'Слушай' })
-    expect(moveChat(d, 1, 1, -1).intro[0]).toEqual({ kind: 'text', text: 'новое сообщение' })
-    expect(removeChat(d, 1, 1).intro).toHaveLength(n)
-    expect(removeChat(setIntro(MIKAFE, 1, [{ kind: 'text', text: 'a' }]), 1, 0).intro).toHaveLength(1) // последнее не удаляется
-    expect(introList(resetIntro(setIntro(MIKAFE, 1, [{ kind: 'text', text: 'a' }]), 1), 1)).toEqual(introList({ ...MIKAFE, intro: undefined }, 1))
-    expect(JSON.stringify(MIKAFE)).toBe(frozen)
-    expect(errors(d)).toEqual([])
-  })
   it('кнопка, мини-чат и разбор: пустое значение возвращает стандартное и не оставляет мусора в JSON', () => {
     expect(patchGo(MIKAFE, 'В кафе').scene.go).toBe('В кафе')
     expect('go' in patchGo(patchGo(MIKAFE, 'В кафе'), '').scene).toBe(false)

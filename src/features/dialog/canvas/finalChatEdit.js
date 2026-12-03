@@ -16,14 +16,6 @@ export function setIntro(dialog, visit, list) {
   return d
 }
 
-const edit = (dialog, visit, fn) => { const list = introList(dialog, visit); fn(list); return setIntro(dialog, visit, list) }
-
-export const patchChat = (dialog, visit, i, patch) => edit(dialog, visit, l => { if (l[i]) l[i] = bare({ ...l[i], ...patch }) })
-export const addChat = (dialog, visit, after) => edit(dialog, visit, l => { l.splice(after + 1, 0, { kind: 'text', text: 'новое сообщение' }) })
-export const removeChat = (dialog, visit, i) => edit(dialog, visit, l => { if (l.length > 1) l.splice(i, 1) })
-export const moveChat = (dialog, visit, i, dir) => edit(dialog, visit, l => { const j = i + dir; if (l[i] && l[j]) [l[i], l[j]] = [l[j], l[i]] })
-export const resetIntro = (dialog, visit) => setIntro(dialog, visit, [])
-
 /** Подпись кнопки перехода из чата в сцену; пустая — стандартная */
 export function patchGo(dialog, label) { const d = clone(dialog); d.scene ??= {}; if (String(label ?? '').trim()) d.scene.go = label; else delete d.scene.go; return d }
 

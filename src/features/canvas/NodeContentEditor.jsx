@@ -22,6 +22,7 @@ import NodeRotatePhonePicker from './NodeRotatePhonePicker.jsx'
 import NodeScenePicker from './NodeScenePicker.jsx'
 import { NO_AUTOCORRECT } from '../../shared/lib/noAutoCorrectProps.js'
 import NodeSelect from './NodeSelect.jsx'
+import DialogNodeEditor from './finalTab/nodes/DialogNodeEditor.jsx'
 
 const DEFAULT_CROP = { x: 0, y: 0, scale: 1 }
 
@@ -119,6 +120,9 @@ export default function NodeContentEditor({ lessonXp = 0,
   const isFileType = node.type === 'audio' || node.type === 'photo' || node.type === 'video' ||
     node.type === 'circle' || node.type === 'sticker'
 
+  // Ноды сцены финала (вкладка «Финал»): свой редактор содержимого, оболочка ноды та же
+  if (node.type.startsWith('dlg_')) return <DialogNodeEditor node={node} onUpdate={onUpdate} updateTypeData={updateTypeData} changeType={changeType} allNodes={allNodes} onTriggerMeasure={onTriggerMeasure} />
+
   return (
     <div ref={wrapRef} className="nodeContentEditor">
       {showTypeSelect && <NodeTypeSelect value={node.type} onChange={changeType} />}
@@ -203,6 +207,9 @@ export default function NodeContentEditor({ lessonXp = 0,
           growTextarea={growTextareas}
           heightKey={`${node.id}:content`}
         />
+      )}
+      {node.type === 'circle' && Array.isArray(tData.lines) && ( /* холст финала: что Пит говорит в кружке, фраза на строку */
+        <textarea className="nodeTextInput" rows={4} placeholder="Что Пит говорит в кружке (фраза на строку)" value={tData.lines.join('\n')} onChange={e => updateTypeData({ lines: e.target.value.split('\n') })} />
       )}
       {node.type === 'reaction' && (
         <NodeReactionPicker tData={tData} onChange={updateTypeData} />

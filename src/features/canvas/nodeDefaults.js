@@ -55,7 +55,18 @@ const DEFAULT_TRIGGER = {
 
 // Триггеры для ноды типа type; keepThen — существующая связь, которую надо
 // сохранить (уходит в первый триггер).
+// Ноды сцены финала-диалога: выходы заданы типом ноды (что означает каждый — dialog/canvas/finalNodeModel.js)
+const DIALOG_TRIGGERS = {
+  dlg_go: ['dlg_tap'],
+  dlg_ask: ['dlg_answer', 'dlg_silent', 'dlg_miss1', 'dlg_miss2', 'dlg_miss3', 'dlg_help'],
+  dlg_say: ['dlg_next'],
+  dlg_mia: [],
+  dlg_pit: [],
+  dlg_outro: ['dlg_then'],
+}
+
 export function makeDefaultTriggers(type, keepThen = null) {
+  if (DIALOG_TRIGGERS[type]) return DIALOG_TRIGGERS[type].map((ifVal, i) => ({ id: crypto.randomUUID(), if: ifVal, then: i === 0 ? keepThen : null }))
   const pair = TYPED_PAIRS[type]
   if (pair) {
     return pair.map((ifVal, i) => ({
