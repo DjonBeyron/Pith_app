@@ -37,3 +37,21 @@ export const out = (kind, then = null, extra = {}) => ({ id: crypto.randomUUID()
 export const cleanLines = list => (list ?? []).map(l => ({ text: String(l?.text ?? '').trim(), ru: String(l?.ru ?? '').trim() })).filter(l => l.text).map(l => (l.ru ? l : { text: l.text }))
 
 export const RULES_NOTE = 'Картинка: как устроена сцена (микрофон, Пит, огоньки)'
+
+const cut = s => String(s ?? '').trim()
+const plain = say => cut(say).replace(/\([^()]*\)\?/g, ' ').replace(/\(([^()|]*)\|[^()]*\)/g, '$1').replace(/[()]/g, '').replace(/\s+/g, ' ').trim() // шаблон простыми словами: «(a)? (large|big) (one)?» → «large»
+
+/** Что делает нода сцены — одной-двумя строками для свёрнутой ноды: [{ who, text }]. Свёрнутая нода урока показывает только тип; у нод сцены без этого не видно, что случится */
+export function nodeSummary(n) {
+  const d = dataOf(n)
+  if (n.type === 'dlg_ask') return [{ who: 'Мия спрашивает', text: cut(d.ask?.[0]?.text) || '— вопроса нет —' }]
+  if (n.type === 'dlg_say') return [{ who: d.target ? 'Ученик · целевая фраза' : d.transfer ? 'Ученик · перенос' : 'Ученик', text: cut(d.ideal) || plain(String(d.say ?? '').split('\n')[0]) || '— ответа нет —' },
+    { who: d.retry ? 'Мия (ход не двигается)' : 'Мия', text: cut(d.react?.[0]?.text) || '—' }]
+  if (n.type === 'dlg_mia') return [{ who: `Если: ${cut(d.what) || 'ответ не по сценарию'}`, text: '' }, { who: d.auto ? 'Мия (стандартная реплика)' : 'Мия', text: cut(d.lines?.[0]?.text) || '—' },
+    { who: (n.triggers ?? []).some(t => t.if === 'dlg_pickto') ? '→ сама выбирает ответ, сцена идёт дальше' : '→ снова ждёт ответ ученика', text: '' }]
+  if (n.type === 'dlg_pit') return d.noTarget ? [{ who: 'Если: зовёт Пита', text: '' }, { who: 'Пит в мини-чате подбадривает, Мия называет варианты', text: cut(d.choices?.[0]?.text) }, { who: '→ Мия снова ждёт ответ', text: '' }]
+    : [{ who: 'Если: зовёт Пита (1-й, 2-й, 3-й раз)', text: '' }, { who: 'Пит в мини-чате подсказывает', text: [0, 1, 2].map(i => cut(d.hints?.[i]) || cut(d.hintsAuto?.[i])).filter(Boolean).join('  →  ') }, { who: '→ Мия снова ждёт ответ', text: '' }]
+  if (n.type === 'dlg_outro') return [{ who: `Пит в чате${d.voice ? ' · голосовое' : ''}`, text: cut(d.title) }]
+  if (n.type === 'dlg_go') return [{ who: 'Кнопка в чате', text: cut(d.label) || cut(d.labelAuto) }]
+  return []
+}

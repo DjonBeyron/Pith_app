@@ -11,3 +11,8 @@
 .dlgMini { width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid #2a2d35; background: #1a1d22; color: #dfe2ea; font-size: 12px; cursor: pointer; }
 .dlgChk { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: #dfe2ea; }
 .dlgIf { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; }
+.dlgMiniNote { padding: 0 10px 8px 12px; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+.dlgMiniNote p { margin: 0; }
+.dlgMiniNote i { font-style: normal; color: #8a90a0; font-size: 11px; }
+.dlgMiniNote b { font-weight: 600; color: #e6e9f0; }
+.canvasBoardWorldFar .dlgMiniNote { display: none; }

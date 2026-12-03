@@ -5,6 +5,7 @@ import NodeTypeSelect from './NodeTypeSelect.jsx'
 import NodeMediaBadge from './NodeMediaBadge.jsx'
 import { TYPE_COLOR, TYPE_SHORT, colorBg } from './nodeTypes.js'
 import { isTextZone } from './canvasDragGuard.js'
+import DlgMiniNote from './finalTab/nodes/DlgMiniNote.jsx'
 
 const NEXT_SIZE = { nano: 'mini', mini: 'max', max: 'nano' }
 // Тот же красный, что у неверного ответа/связи «неверно» в LINK_COLORS
@@ -118,6 +119,7 @@ function CanvasNode({
             </span>
           )}
         </div>
+        {node.type.startsWith('dlg_') && <DlgMiniNote node={node} />}
       </div>
     )
   }

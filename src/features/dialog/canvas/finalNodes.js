@@ -8,13 +8,15 @@ import { hintChunk, turnTarget } from '../engine/dialogHints.js'
 import { makeDefaultTriggers } from '../../canvas/nodeDefaults.js'
 import { renumber, NODE_SLOT } from '../../canvas/nodeGraph.js'
 import { visitPart, orderTurns, turnEvents, chatBefore, chatAfter, targetsOf } from './finalParts.js'
-import { out, RULES_NOTE } from './finalNodeModel.js'
+import { out, RULES_NOTE, nodeSummary } from './finalNodeModel.js'
 
 const lines = list => { const l = linesOf(list).map(x => ({ text: x.text ?? '', ru: x.ru ?? '' })); return l.length ? l : [{ text: '', ru: '' }] }
 const EVENT_OUT = { rephrase: 'dlg_silent', reprompt: 'dlg_miss1', pick: 'dlg_miss2', choices: 'dlg_miss2', giveUp: 'dlg_miss3', model: 'dlg_miss3' }
-const H = { text: 340, audio: 420, circle: 320, system: 340, go: 420, ask: 470, say: 700, outro: 200, row: 56 } // высоты max-нод (замер на доске) для авто-раскладки; row — строка выхода // оценка высоты ноды для авто-раскладки
-const STEP = 52 // шаг свёрнутых нод событий
-export const COL_W = NODE_SLOT * 2 + 150
+const H = { text: 340, audio: 420, circle: 320, system: 340, go: 340 } // высоты развёрнутых нод чата (замер на доске) для авто-раскладки // оценка высоты ноды для авто-раскладки
+const MINI_W = 255, SAY_DX = MINI_W + 70
+export const COL_W = SAY_DX + MINI_W + 130
+/** Высота свёрнутой ноды сцены: шапка + строки подписи (≈ 36 знаков в строке) */
+const miniH = n => 38 + nodeSummary(n).reduce((h, r) => h + Math.max(1, Math.ceil((r.who.length + r.text.length + 2) / 34)) * 16 + 2, 8)
 
 /** Сохранённое положение нод визита: { pos: { ключ: [x, y, size] }, zones } */
 export const savedLayout = (dialog, visit) => dialog?.canvas?.[`v${visit}`] ?? null
@@ -30,6 +32,7 @@ export function dialogToNodes(dialog, visit = 1) {
   const mk = (key, type, x, y, size, data, triggers) => {
     const p = saved?.pos?.[key]
     const n = { id: key, key, seq: 0, x: p?.[0] ?? x, y: p?.[1] ?? y, size: p?.[2] ?? size, type, triggers, typeData: { [type]: data } }
+    if (type.startsWith('dlg_')) n.boxH = miniH(n)
     nodes.push(n)
     return n
   }
@@ -58,33 +61,35 @@ export function dialogToNodes(dialog, visit = 1) {
     const events = turnEvents(turn, dialog)
     const answers = (turn.intents ?? []).map(it => out('dlg_answer', `say:${turn.id}:${it.id}`))
     const trig = [] // сначала события, потом ответы: номера нод идут по выходам, и события хода получают номера сразу за вопросом
-    const askH = H.ask + (answers.length + 5) * H.row
-    let ey = top + askH + 30
-    const mia = (key, e, extra = []) => { const n = mk(key, 'dlg_mia', x + 26, ey, 'mini', { lines: e.own ? lines(turn[e.field] ?? (turn.intents ?? []).find(i => i.id === e.intentId)?.[e.field]) : [{ text: e.text, ru: e.ru }], auto: !e.own, what: e.when }, extra); ey += STEP; return n }
+    let ey = top
+    const drop = (n, gap = 14) => { n.y = saved?.pos?.[n.key]?.[1] ?? ey; ey += miniH(n) + gap; return n } // свёрнутые ноды встают друг под другом по своей настоящей высоте
+    const mia = (key, e, extra = []) => { const n = mk(key, 'dlg_mia', x + 26, ey, 'mini', { lines: e.own ? lines(turn[e.field] ?? (turn.intents ?? []).find(i => i.id === e.intentId)?.[e.field]) : [{ text: e.text, ru: e.ru }], auto: !e.own, what: e.when }, extra); return n }
     let pit = null
-    const pitNode = () => (pit ??= (() => { const n = mk(`pit:${turn.id}`, 'dlg_pit', x + 26, ey, 'mini', { hints: [0, 1, 2].map(i => (turn.hints?.[i] == null ? '' : typeof turn.hints[i] === 'string' ? turn.hints[i] : turn.hints[i].text ?? '')), hintsAuto: [1, 2, 3].map(l => hintChunk({ ...turn, hints: null }, l)), noTarget: !turnTarget(turn), choices: turnTarget(turn) ? [] : lines(turn.choices) }, []); ey += STEP; return n })())
+    const pitNode = () => (pit ??= (() => { const n = mk(`pit:${turn.id}`, 'dlg_pit', x + 26, ey, 'mini', { hints: [0, 1, 2].map(i => (turn.hints?.[i] == null ? '' : typeof turn.hints[i] === 'string' ? turn.hints[i] : turn.hints[i].text ?? '')), hintsAuto: [1, 2, 3].map(l => hintChunk({ ...turn, hints: null }, l)), noTarget: !turnTarget(turn), choices: turnTarget(turn) ? [] : lines(turn.choices) }, []); return n })())
     const near = {}
     for (const e of events) {
       if (EVENT_OUT[e.ev]) {
         const kind = EVENT_OUT[e.ev]
         if (e.ev === 'model') trig.push(out(kind, pitNode().id))
         else trig.push(out(kind, mia(`mia:${turn.id}:${e.ev}`, e, e.ev === 'pick' ? [out('dlg_pickto', e.pickId ? `say:${turn.id}:${e.pickId}` : null)] : []).id))
-      } else if (e.ev === 'nearPrompt' || e.ev === 'nearRecast') near[e.ev] = { id: mia(`mia:${turn.id}:${e.ev}`, e).id, intentId: e.intentId }
+      } else if (e.ev === 'nearPrompt' || e.ev === 'nearRecast') near[e.ev] = { id: mia(`mia:${turn.id}:${e.ev}`, e, []).id, intentId: e.intentId }
     }
     trig.push(out('dlg_help', pitNode().id), ...answers)
     const { intents: _i, ...raw } = turn
-    mk(`ask:${turn.id}`, 'dlg_ask', x, top, 'max', { id: turn.id, label: turn.label ?? '', role: turn.role ?? '', ask: lines(turn.ask), visualKind: turn.visual?.kind ?? '', visualItems: (turn.visual?.items ?? []).join(', '), raw }, trig)
+    const ask = mk(`ask:${turn.id}`, 'dlg_ask', x, top, 'mini', { id: turn.id, label: turn.label ?? '', role: turn.role ?? '', ask: lines(turn.ask), visualKind: turn.visual?.kind ?? '', visualItems: (turn.visual?.items ?? []).join(', '), raw }, trig)
+    drop(ask, 26)
+    for (const n of nodes.filter(k => k.key.startsWith(`mia:${turn.id}:`) || k.key === `pit:${turn.id}`)) drop(n) // события хода — под вопросом, в порядке лестницы
     let sy = top
     for (const it of turn.intents ?? []) {
       const rule = it.next ?? turn.next
       const tr = it.retry ? [] : Array.isArray(rule) ? rule.map((r, idx) => out('dlg_next', askKey(targetsOf([r])[0]), { rule: idx })) : [out('dlg_next', askKey(targetsOf(rule)[0]))]
       if (it.target || it.transfer) tr.push(out('dlg_near1', near.nearPrompt?.intentId === it.id ? near.nearPrompt.id : null), out('dlg_near2', near.nearRecast?.intentId === it.id ? near.nearRecast.id : null))
-      mk(`say:${turn.id}:${it.id}`, 'dlg_say', x + NODE_SLOT, sy, 'max', { id: it.id, say: asList(it.say).join('\n'), ideal: it.ideal ?? '', fillers: (it.fillers ?? []).join(', '), target: !!it.target, transfer: !!it.transfer, retry: !!it.retry, react: lines(it.react), recast: linesOf(it.recast).length ? lines(it.recast) : [], raw: it, rule: Array.isArray(rule) ? rule : null }, tr)
-      sy += H.say + tr.length * H.row + 40
+      const sn = mk(`say:${turn.id}:${it.id}`, 'dlg_say', x + SAY_DX, sy, 'mini', { id: it.id, say: asList(it.say).join('\n'), ideal: it.ideal ?? '', fillers: (it.fillers ?? []).join(', '), target: !!it.target, transfer: !!it.transfer, retry: !!it.retry, react: lines(it.react), recast: linesOf(it.recast).length ? lines(it.recast) : [], raw: it, rule: Array.isArray(rule) ? rule : null }, tr)
+      sy += miniH(sn) + 22
     }
     const h = Math.max(ey, sy) - top
-    zone(`zone:${turn.id}`, `Ход ${num}${turn.label ? ` · ${turn.label}` : ''}`, '#5fb8ff', x, top, NODE_SLOT + 308, h)
-    colY.set(level, top + h + 150)
+    zone(`zone:${turn.id}`, `Ход ${num}${turn.label ? ` · ${turn.label}` : ''}`, '#5fb8ff', x, top, SAY_DX + MINI_W, h)
+    colY.set(level, top + h + 130)
   }
 
   // ── разбор Пита после сцены ──
@@ -92,12 +97,11 @@ export function dialogToNodes(dialog, visit = 1) {
   const steps = chatAfter(dialog)
   let ay = 0
   steps.forEach((s, i) => {
-    const h = H.outro + s.variants.length * 86
-    mk(`out:${s.id}`, 'dlg_outro', ax, ay, 'max', { step: s.id, title: s.title, voice: !!s.voice, variants: s.variants.map(v => ({ key: v.key, when: v.when, auto: v.key ? '' : v.text })), texts: Object.fromEntries(s.variants.filter(v => v.key).map(v => [v.key, dialog?.outro?.[v.key] ?? ''])) },
+    const on = mk(`out:${s.id}`, 'dlg_outro', ax, ay, 'mini', { step: s.id, title: s.title, voice: !!s.voice, variants: s.variants.map(v => ({ key: v.key, when: v.when, auto: v.key ? '' : v.text })), texts: Object.fromEntries(s.variants.filter(v => v.key).map(v => [v.key, dialog?.outro?.[v.key] ?? ''])) },
       [out('dlg_then', steps[i + 1] ? `out:${steps[i + 1].id}` : null)])
-    ay += h + 40
+    ay += miniH(on) + 22
   })
-  zone('zone:after', 'Чат с Питом · после сцены', '#b6fe3b', ax, 0, 308, ay)
+  zone('zone:after', 'Чат с Питом · после сцены', '#b6fe3b', ax, 0, MINI_W, ay)
   return { nodes: renumber(nodes), zones: saved?.zones?.length ? saved.zones : zones }
 }
 

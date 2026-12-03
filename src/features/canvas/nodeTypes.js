@@ -38,7 +38,7 @@ export const DIALOG_NODE_TYPES = [
   { value: 'dlg_go',    label: 'Кнопка: в сцену',          icon: DoorOpen,               color: '#8a90a0', group: 'dialog' },
   { value: 'dlg_ask',   label: 'Мия спрашивает',           icon: MessageCircleQuestion,  color: '#5b8def', group: 'dialog' },
   { value: 'dlg_say',   label: 'Ответ ученика',            icon: MessageCircleReply,     color: '#3fbf7f', group: 'dialog' },
-  { value: 'dlg_mia',   label: 'Мия: ответ не по сценарию', icon: MessageCircleWarning,  color: '#e2605c', group: 'dialog' },
+  { value: 'dlg_mia',   label: 'Мия: если ответа нет или он не понят', icon: MessageCircleWarning,  color: '#e2605c', group: 'dialog' },
   { value: 'dlg_pit',   label: 'Пит в мини-чате',          icon: LifeBuoy,               color: '#35c2c9', group: 'dialog' },
   { value: 'dlg_outro', label: 'Разбор Пита после сцены',  icon: ClipboardCheck,         color: '#b6fe3b', group: 'dialog' },
 ]

@@ -70,7 +70,8 @@ export function nodeEntry(node, triggerMeasures) {
 // плюс хвост, до первого замера — расчёт по тем же CSS-константам.
 export function nodeBox(node, triggerMeasures = {}) {
   const w = NODE_W[node.size] ?? 192
-  let h = NODE_H[node.size]
+  // boxH — высота свёрнутой ноды с подписью (ноды сцены финала, finalNodes.js): связи обходят её целиком, а не только шапку
+  let h = node.size === 'mini' && node.boxH ? node.boxH : NODE_H[node.size]
   if (h == null) {
     const m = triggerMeasures[node.id]
     const last = m?.length ? m[m.length - 1] : null

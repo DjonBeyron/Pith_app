@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { dialogToNodes } from './finalNodes.js'
+import { nodeSummary } from './finalNodeModel.js'
 import { nodesToDialog, chatChain } from './finalNodesCompile.js'
 import { FINAL_NODE_TYPES } from '../../canvas/nodeTypes.js'
 import { plainAnswer, chatBefore, chatAfter } from './finalParts.js'
@@ -49,6 +50,16 @@ describe('холст финала: диалог раскладывается в 
     expect(by('say:taste:cheese').triggers).toEqual([]) // возврат: ход не двигается
     expect(thenOf(by('say:bill:thanks'), 'dlg_next')).toEqual(['out:back']) // конец сцены → чат после
     expect(count('dlg_outro')).toBe(chatAfter(MIKAFE).length)
+  })
+  it('свёрнутая нода сцены говорит, что она делает: кто говорит, что именно и что будет потом', () => {
+    const text = key => nodeSummary(by(key)).map(r => `${r.who} ${r.text}`.trim()).join(' | ')
+    expect(text('mia:order:rephrase')).toBe('Если: Молчит или говорит «sorry?» | Мия A pizza, I suppose? What can I get you? | → снова ждёт ответ ученика')
+    expect(text('mia:drink:pick')).toMatch(/→ сама выбирает ответ, сцена идёт дальше$/)
+    expect(text('say:size:large')).toBe('Ученик large | Мия A large one. Naturally.')
+    expect(text('say:both:target')).toMatch(/^Ученик · целевая фраза I'm trying to please both/)
+    expect(text('pit:both')).toContain("I'm trying  →  I'm trying to please ___  →  I'm trying to please both")
+    expect(text('ask:size')).toBe('Мия спрашивает Small or large?')
+    expect(nodes.filter(n => n.type.startsWith('dlg_') && n.type !== 'dlg_go').every(n => n.size === 'mini')).toBe(true)
   })
   it('авто-раскладка: ноды не стоят в одной точке, части обведены зонами; сохранённое положение берётся из диалога', () => {
     expect(new Set(nodes.map(n => `${n.x}:${n.y}`)).size).toBe(nodes.length)
