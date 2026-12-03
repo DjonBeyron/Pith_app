@@ -32,7 +32,6 @@ export function dialogToNodes(dialog, visit = 1) {
   const mk = (key, type, x, y, size, data, triggers) => {
     const p = saved?.pos?.[key]
     const n = { id: key, key, seq: 0, x: p?.[0] ?? x, y: p?.[1] ?? y, size: p?.[2] ?? size, type, triggers, typeData: { [type]: data } }
-    if (type.startsWith('dlg_')) n.boxH = miniH(n)
     nodes.push(n)
     return n
   }
@@ -56,6 +55,7 @@ export function dialogToNodes(dialog, visit = 1) {
   // ── ходы сцены ──
   const X0 = NODE_SLOT + 220
   const colY = new Map()
+  const lanes = []
   for (const { turn, level, num } of order) {
     const x = X0 + level * COL_W, top = colY.get(level) ?? 0
     const events = turnEvents(turn, dialog)
@@ -65,12 +65,25 @@ export function dialogToNodes(dialog, visit = 1) {
     const drop = (n, gap = 14) => { n.y = saved?.pos?.[n.key]?.[1] ?? ey; ey += miniH(n) + gap; return n } // свёрнутые ноды встают друг под другом по своей настоящей высоте
     const mia = (key, e, extra = []) => { const n = mk(key, 'dlg_mia', x + 26, ey, 'mini', { lines: e.own ? lines(turn[e.field] ?? (turn.intents ?? []).find(i => i.id === e.intentId)?.[e.field]) : [{ text: e.text, ru: e.ru }], auto: !e.own, what: e.when }, extra); return n }
     let pit = null
-    const pitNode = () => (pit ??= (() => { const n = mk(`pit:${turn.id}`, 'dlg_pit', x + 26, ey, 'mini', { hints: [0, 1, 2].map(i => (turn.hints?.[i] == null ? '' : typeof turn.hints[i] === 'string' ? turn.hints[i] : turn.hints[i].text ?? '')), hintsAuto: [1, 2, 3].map(l => hintChunk({ ...turn, hints: null }, l)), noTarget: !turnTarget(turn), choices: turnTarget(turn) ? [] : lines(turn.choices) }, []); return n })())
+    const lane = [] // ветка мини-чата Пита этого хода: встаёт отдельной полосой под сценой
+    const autoHints = [1, 2, 3].map(l => hintChunk({ ...turn, hints: null }, l))
+    const pitNode = last => (pit ??= (() => {
+      if (!turnTarget(turn)) { const n = mk(`pit:${turn.id}`, 'dlg_pit', x, 0, 'mini', { hints: ['', '', ''], hintsAuto: autoHints, noTarget: true, choices: lines(turn.choices) }, []); lane.push(n); return [n, n, n] }
+      // три ступени подсказки — обычные ноды чата: голосовое или текст (тип ноды = как Пит ответит), связаны по порядку просьб
+      return [0, 1, 2].map(i => {
+        const own = turn.hints?.[i] == null ? '' : typeof turn.hints[i] === 'string' ? turn.hints[i] : turn.hints[i].text ?? ''
+        const type = turn.hintKinds?.[i] === 'text' ? 'text' : 'audio', text = own || autoHints[i]
+        const n = mk(`help:${turn.id}:${i + 1}`, type, x, 0, 'mini', type === 'text' ? { content: text, replyToSeq: null, hardWrap: false } : { file_id: null, text }, makeDefaultTriggers(type, i < 2 ? `help:${turn.id}:${i + 2}` : null))
+        n.help = { level: i + 1, auto: autoHints[i] }
+        lane.push(n)
+        return n
+      })
+    })())[last ? 2 : 0]
     const near = {}
     for (const e of events) {
       if (EVENT_OUT[e.ev]) {
         const kind = EVENT_OUT[e.ev]
-        if (e.ev === 'model') trig.push(out(kind, pitNode().id))
+        if (e.ev === 'model') trig.push(out(kind, pitNode(true).id))
         else trig.push(out(kind, mia(`mia:${turn.id}:${e.ev}`, e, e.ev === 'pick' ? [out('dlg_pickto', e.pickId ? `say:${turn.id}:${e.pickId}` : null)] : []).id))
       } else if (e.ev === 'nearPrompt' || e.ev === 'nearRecast') near[e.ev] = { id: mia(`mia:${turn.id}:${e.ev}`, e, []).id, intentId: e.intentId }
     }
@@ -78,7 +91,7 @@ export function dialogToNodes(dialog, visit = 1) {
     const { intents: _i, ...raw } = turn
     const ask = mk(`ask:${turn.id}`, 'dlg_ask', x, top, 'mini', { id: turn.id, label: turn.label ?? '', role: turn.role ?? '', ask: lines(turn.ask), visualKind: turn.visual?.kind ?? '', visualItems: (turn.visual?.items ?? []).join(', '), raw }, trig)
     drop(ask, 26)
-    for (const n of nodes.filter(k => k.key.startsWith(`mia:${turn.id}:`) || k.key === `pit:${turn.id}`)) drop(n) // события хода — под вопросом, в порядке лестницы
+    for (const n of nodes.filter(k => k.key.startsWith(`mia:${turn.id}:`))) drop(n) // события хода — под вопросом, в порядке лестницы
     let sy = top
     for (const it of turn.intents ?? []) {
       const rule = it.next ?? turn.next
@@ -90,6 +103,18 @@ export function dialogToNodes(dialog, visit = 1) {
     const h = Math.max(ey, sy) - top
     zone(`zone:${turn.id}`, `Ход ${num}${turn.label ? ` · ${turn.label}` : ''}`, '#5fb8ff', x, top, SAY_DX + MINI_W, h)
     colY.set(level, top + h + 130)
+    lanes.push({ level, x, num, turn, lane })
+  }
+
+  // ── мини-чат Пита: независимая ветка под сценой. Под каждым ходом — его помощь (зона показывает, на каком участке какая) ──
+  const laneTop = Math.max(0, ...zones.filter(z => z.id !== 'zone:before').map(z => z.y + z.height)) + 140 // сразу под ходами сцены (длинный чат слева не отодвигает ветку)
+  const laneY = new Map()
+  for (const { level, x, num, turn, lane } of lanes) {
+    const top = laneY.get(level) ?? laneTop
+    let ly = top
+    for (const n of lane) { const p = saved?.pos?.[n.key]; n.x = p?.[0] ?? x; n.y = p?.[1] ?? ly; ly += miniH(n) + 14 }
+    zone(`zone:pit:${turn.id}`, `Мини-чат Пита · помощь в ходе ${num}${turn.label ? ` (${turn.label})` : ''}`, '#35c2c9', x, top, SAY_DX + MINI_W, ly - top)
+    laneY.set(level, ly + 120)
   }
 
   // ── разбор Пита после сцены ──
@@ -102,6 +127,7 @@ export function dialogToNodes(dialog, visit = 1) {
     ay += miniH(on) + 22
   })
   zone('zone:after', 'Чат с Питом · после сцены', '#b6fe3b', ax, 0, MINI_W, ay)
+  for (const n of nodes) if (n.size === 'mini' && (n.type.startsWith('dlg_') || n.help)) n.boxH = miniH(n)
   return { nodes: renumber(nodes), zones: saved?.zones?.length ? saved.zones : zones }
 }
 

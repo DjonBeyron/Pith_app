@@ -60,7 +60,7 @@ export function onRepeat(r, dialog) {
 export function helpHistory(log) {
   const out = []
   for (const l of log) {
-    if (l.who === 'coach') out.push({ side: 'pit', text: l.text, kind: l.kind })
+    if (l.who === 'coach') out.push({ side: 'pit', text: l.text, kind: l.kind, ...(l.silent ? { silent: true } : {}) })
     else if (l.who === 'you' && (l.kind === 'help' || (l.kind === 'side' && l.intent === 'help'))) out.push({ side: 'me', text: 'Пит, помоги', kind: 'help' })
   }
   return out

@@ -30,6 +30,8 @@ export const EVENT_FIELD = { dlg_silent: 'rephrase', dlg_miss1: 'reprompt', dlg_
 export const CHAT_TYPES = ['text', 'audio', 'circle', 'system']
 export const isChatNode = n => CHAT_TYPES.includes(n?.type)
 export const dataOf = n => n?.typeData?.[n.type] ?? {}
+/** Текст подсказки Пита из обычной ноды чата: у голосового — text, у текстового — content */
+export const helpText = n => String((n?.type === 'audio' ? dataOf(n).text : dataOf(n).content) ?? '').trim()
 
 export const out = (kind, then = null, extra = {}) => ({ id: crypto.randomUUID(), if: kind, then, color: OUT_COLOR[kind], ...extra })
 
@@ -44,6 +46,7 @@ const plain = say => cut(say).replace(/\([^()]*\)\?/g, ' ').replace(/\(([^()|]*)
 /** Что делает нода сцены — одной-двумя строками для свёрнутой ноды: [{ who, text }]. Свёрнутая нода урока показывает только тип; у нод сцены без этого не видно, что случится */
 export function nodeSummary(n) {
   const d = dataOf(n)
+  if (n.help) return [{ who: `Если: зовёт Пита, ${n.help.level}-й раз`, text: '' }, { who: `Пит в мини-чате · ${n.type === 'text' ? 'текст' : 'голосовое'}`, text: helpText(n) || '—' }, { who: '→ Мия снова ждёт ответ', text: '' }]
   if (n.type === 'dlg_ask') return [{ who: 'Мия спрашивает', text: cut(d.ask?.[0]?.text) || '— вопроса нет —' }]
   if (n.type === 'dlg_say') return [{ who: d.target ? 'Ученик · целевая фраза' : d.transfer ? 'Ученик · перенос' : 'Ученик', text: cut(d.ideal) || plain(String(d.say ?? '').split('\n')[0]) || '— ответа нет —' },
     { who: d.retry ? 'Мия (ход не двигается)' : 'Мия', text: cut(d.react?.[0]?.text) || '—' }]

@@ -28,7 +28,7 @@ function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaki
     heard.current = pitCount
     const last = [...history].reverse().find(m => m.side === 'pit')
     const url = withVoice(last, voice)?.audio
-    if (url) playPitUrl(url, srcOf)
+    if (url && !last.silent) playPitUrl(url, srcOf) // подсказка, заданная текстом, не звучит
   }, [pitCount, history, voice, srcOf])
   useEffect(() => () => stopPitAudio(), [])
   const full = [{ side: 'pit', text: hello, kind: 'hello' }, ...history]

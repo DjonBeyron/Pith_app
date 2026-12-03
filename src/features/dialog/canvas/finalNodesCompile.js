@@ -5,7 +5,7 @@ import { applyPatch } from './finalEdit.js'
 import { isGoalTurn } from '../engine/dialogDirector.js'
 import { turnTarget } from '../engine/dialogHints.js'
 import { introList } from './finalChatEdit.js'
-import { dataOf, isChatNode, cleanLines, EVENT_FIELD, RULES_NOTE } from './finalNodeModel.js'
+import { dataOf, isChatNode, cleanLines, helpText, EVENT_FIELD, RULES_NOTE } from './finalNodeModel.js'
 
 const clone = x => JSON.parse(JSON.stringify(x))
 const safeId = s => String(s ?? '').replace(/[^a-z0-9_-]/gi, '')
@@ -95,7 +95,12 @@ export function nodesToDialog(base, visit, nodes, zones = null) {
     const pd = pitN ? dataOf(pitN) : {}
     if (pitN) place(`pit:${id}`, pitN)
     const pickTo = miss2?.type === 'dlg_mia' ? thenOf(miss2, 'dlg_pickto') : null
-    const hints = (pd.hints ?? []).map(h => String(h ?? '').trim())
+    // помощь Пита обычными нодами чата: цепочка от выхода «зовёт Пита», до трёх ступеней; тип ноды — как Пит отвечает (голосовое / текст)
+    const chain = []
+    for (let n = thenOf(a, 'dlg_help'); isChatNode(n) && chain.length < 3 && !chain.includes(n); n = byId.get(n.triggers?.[0]?.then)) chain.push(n)
+    chain.forEach((n, i) => place(`help:${id}:${i + 1}`, n))
+    const hints = chain.length ? [0, 1, 2].map(i => { const t = chain[i] ? helpText(chain[i]) : ''; return t === (chain[i]?.help?.auto ?? null) ? '' : t }) : (pd.hints ?? []).map(h => String(h ?? '').trim())
+    const kinds = [0, 1, 2].map(i => (chain[i]?.type === 'text' ? 'text' : 'voice'))
     const pickId = sayId.get(pickTo?.id) ?? null, moving = turn.intents.filter(i => !i.retry), autoPick = (moving.find(i => i.target) ?? moving[0])?.id // без pickIntent Мия и так выберет этот ответ
     const m2 = eventLines(miss2, `mia:${id}:${goal ? 'choices' : 'pick'}`) ?? []
     applyPatch(turn, {
@@ -104,7 +109,7 @@ export function nodesToDialog(base, visit, nodes, zones = null) {
       ...Object.fromEntries(['dlg_silent', 'dlg_miss1', 'dlg_miss3'].map(k => [EVENT_FIELD[k], eventLines(thenOf(a, k), `mia:${id}:${EVENT_FIELD[k]}`) ?? []])),
       pick: goal ? [] : m2, pickIntent: !goal && pickId && (pickId === ad.raw?.pickIntent || pickId !== autoPick) ? pickId : '',
       choices: goal ? m2 : turnTarget(turn) || !pitN ? [] : cleanLines(pd.choices),
-      hints: hints.some(Boolean) ? hints : [],
+      hints: hints.some(Boolean) ? hints : [], hintKinds: kinds.includes('text') ? kinds : [],
     })
     return turn
   })

@@ -75,12 +75,15 @@ function exitIntent(turn) {
   return (turn.intents ?? []).find(i => i.target) ?? (turn.intents ?? []).find(i => !i.retry)
 }
 
+/** Подсказка ступени задана автором как ТЕКСТ (turn.hintKinds[level-1] === 'text'): в мини-чате она только пишется, голосом не звучит */
+const silentHint = (turn, level) => (turn.hintKinds?.[level - 1] === 'text' ? { silent: true } : {})
+
 /** Образец от Пита после неудач и переход дальше. Есть целевая фраза — Пит произносит её (тратит огонёк); нет — Мия мягко идёт дальше */
 function giveModel(s, out, dialog, turn) {
   if (turnTarget(turn)) {
     s.helpLevel[turn.id] = MAX_LEVEL - 1
     const h = requestHelp(s, turn, s.seed, dialog.pit?.tease)
-    out.push({ who: 'coach', kind: 'tease', ...h.lead }, { who: 'coach', kind: 'model', text: h.chunk, level: h.level })
+    out.push({ who: 'coach', kind: 'tease', ...h.lead }, { who: 'coach', kind: 'model', text: h.chunk, level: h.level, ...silentHint(turn, h.level) })
   } else {
     speak(s, out, 'npc', 'giveup', turn.giveUp ?? FALLBACK_LINES.giveup, `${turn.id}:giveup`)
   }
@@ -128,7 +131,7 @@ function onFail(s, out, dialog, turn, nearIntent) {
 function help(s, out, turn, dialog) {
   const h = requestHelp(s, turn, s.seed, dialog?.pit?.tease)
   out.push({ who: 'coach', kind: 'tease', ...h.lead })
-  if (h.chunk) out.push({ who: 'coach', kind: 'hint', text: h.chunk, level: h.level })
+  if (h.chunk) out.push({ who: 'coach', kind: 'hint', text: h.chunk, level: h.level, ...silentHint(turn, h.level) })
   else speak(s, out, 'npc', 'choices', turn.choices ?? turn.ask, `${turn.id}:choices`) // хода без целевой фразы: помощь — варианты ответа
   if (h.level === MAX_LEVEL && !s.assisted.some(a => a.turn === turn.id)) s.assisted.push({ turn: turn.id, forced: false })
   return h
