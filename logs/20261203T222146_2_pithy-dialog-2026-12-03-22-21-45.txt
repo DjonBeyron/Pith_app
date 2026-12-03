@@ -1,0 +1,251 @@
+Pithy — журнал финала-диалога, v3.3.444
+время: 2026-12-03T22:21:45.550Z
+диалог: {"id":"mikafe-pizza","seed":0,"turns":8,"voiceLines":113}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×638 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"id":"mikafe-pizza","seed":0,"turns":8,"voiceLines":113}
+      0 ms  say   {"who":"npc","kind":"ask","text":"Hi! Welcome to Mikafe."}
+      0 ms  phase {"phase":"speaking","turn":"hello","lights":0}
+     49 ms  mia   {"status":"playing","mode":"timer","ms":62,"audio":{"paused":false,"err":3,"ready":1}}
+   2489 ms  mia   {"status":"ended","mode":"timer","ms":2502,"audio":{"paused":false,"err":3,"ready":1}}
+   2489 ms  mia   {"end":"ended","ms":2502}
+   2497 ms  phase {"phase":"listening","turn":"hello","lights":0}
+   7498 ms  ui    молчание: Пит подсказывает про перевод слова
+  12506 ms  ui    подсказка Пита: варианты ответа хода «hello»
+  17552 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":false,"introSeen":true,"checked":true}}
+  17562 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  27092 ms  mic   {"phase":"run→passed","engine":"vosk","ms":9540,"heard":"high"}
+  27097 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":false,"err":3,"ready":1}}
+  27097 ms  mia   {"audioSession":"auto→playback"}
+  27097 ms  mia   {"say":"Nice to see you.","audio":"нет файла (голос системы)","duration":null}
+  27098 ms  you   {"who":"you","kind":"intent","text":"high","intent":"hi"}
+  27098 ms  say   {"who":"npc","kind":"react","text":"Nice to see you."}
+  27098 ms  say   {"who":"npc","kind":"ask","text":"A pizza for you?"}
+  27098 ms  phase {"phase":"speaking","turn":"order","lights":0}
+  27159 ms  mia   {"status":"playing","mode":"timer","ms":62,"audio":{"paused":false,"err":3,"ready":1}}
+  29109 ms  mia   {"status":"ended","mode":"timer","ms":2012,"audio":{"paused":false,"err":3,"ready":1}}
+  29109 ms  mia   {"end":"ended","ms":2012}
+  29118 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":false,"err":3,"ready":1}}
+  29118 ms  mia   {"say":"A pizza for you?","audio":"нет файла (голос системы)","duration":null}
+  29181 ms  mia   {"status":"playing","mode":"timer","ms":63,"audio":{"paused":false,"err":3,"ready":1}}
+  31127 ms  mia   {"status":"ended","mode":"timer","ms":2009,"audio":{"paused":false,"err":3,"ready":1}}
+  31127 ms  mia   {"end":"ended","ms":2009}
+  31132 ms  phase {"phase":"listening","turn":"order","lights":0}
+  36135 ms  ui    подсказка Пита: варианты ответа хода «order»
+  46766 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+  46774 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  50069 ms  mic   {"phase":"run→passed","engine":"vosk","ms":3303,"heard":"yes"}
+  50073 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":false,"err":3,"ready":1}}
+  50073 ms  mia   {"audioSession":"auto→playback"}
+  50073 ms  mia   {"say":"A pizza. Good choice.","audio":"нет файла (голос системы)","duration":null}
+  50073 ms  you   {"who":"you","kind":"intent","text":"yes","intent":"yes"}
+  50073 ms  say   {"who":"npc","kind":"react","text":"A pizza. Good choice."}
+  50073 ms  say   {"who":"npc","kind":"ask","text":"Small or large?"}
+  50073 ms  phase {"phase":"speaking","turn":"size","lights":0}
+  50136 ms  mia   {"status":"playing","mode":"timer","ms":63,"audio":{"paused":false,"err":3,"ready":1}}
+  52491 ms  mia   {"status":"ended","mode":"timer","ms":2418,"audio":{"paused":false,"err":3,"ready":1}}
+  52491 ms  mia   {"end":"ended","ms":2418}
+  52496 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":false,"err":3,"ready":1}}
+  52497 ms  mia   {"say":"Small or large?","audio":"файл","duration":1.44}
+  52565 ms  mia   {"status":"playing","mode":"audio","ms":69,"audio":{"paused":false,"err":null,"ready":0}}
+  52642 ms  mia   {"status":"playing","mode":"audio","ms":146,"audio":{"paused":false,"err":null,"ready":4}}
+  54395 ms  mia   {"status":"ended","mode":"audio","ms":1899,"audio":{"paused":true,"err":null,"ready":4}}
+  54395 ms  mia   {"end":"ended","ms":1899}
+  54397 ms  phase {"phase":"listening","turn":"size","lights":0}
+  59404 ms  ui    подсказка Пита: варианты ответа хода «size»
+  68650 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+  68657 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  72986 ms  mic   {"phase":"run→passed","engine":"vosk","ms":4336,"heard":"a small"}
+  72991 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  72991 ms  mia   {"audioSession":"auto→playback"}
+  72991 ms  mia   {"say":"Small. Okay.","audio":"нет файла (голос системы)","duration":null}
+  72991 ms  you   {"who":"you","kind":"intent","text":"a small","intent":"small"}
+  72991 ms  say   {"who":"npc","kind":"react","text":"Small. Okay."}
+  72991 ms  say   {"who":"npc","kind":"ask","text":"Cheese or pepperoni?"}
+  72991 ms  phase {"phase":"speaking","turn":"taste","lights":0}
+  73053 ms  mia   {"status":"playing","mode":"timer","ms":62,"audio":{"paused":true,"err":null,"ready":4}}
+  74671 ms  mia   {"status":"ended","mode":"timer","ms":1680,"audio":{"paused":true,"err":null,"ready":4}}
+  74671 ms  mia   {"end":"ended","ms":1680}
+  74679 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  74679 ms  mia   {"say":"Cheese or pepperoni?","audio":"нет файла (голос системы)","duration":null}
+  74742 ms  mia   {"status":"playing","mode":"timer","ms":63,"audio":{"paused":true,"err":null,"ready":4}}
+  77021 ms  mia   {"status":"ended","mode":"timer","ms":2342,"audio":{"paused":true,"err":null,"ready":4}}
+  77021 ms  mia   {"end":"ended","ms":2342}
+  77026 ms  phase {"phase":"listening","turn":"taste","lights":0}
+  82030 ms  ui    подсказка Пита: варианты ответа хода «taste»
+  96410 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+  96417 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  98838 ms  ui    чат с Питом: открыт
+ 100696 ms  mic   {"phase":"run→passed","engine":"vosk","ms":4286,"heard":"much"}
+ 100702 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 100702 ms  mia   {"audioSession":"auto→playback"}
+ 100702 ms  mia   {"say":"Sorry? Cheese? Pepperoni? Half and half?","audio":"нет файла (голос системы)","duration":null}
+ 100702 ms  you   {"who":"you","kind":"none","text":"much"}
+ 100702 ms  say   {"who":"npc","kind":"reprompt","text":"Sorry? Cheese? Pepperoni? Half and half?"}
+ 100702 ms  phase {"phase":"speaking","turn":"taste","lights":0}
+ 100764 ms  mia   {"status":"playing","mode":"timer","ms":62,"audio":{"paused":true,"err":null,"ready":4}}
+ 104682 ms  mia   {"status":"ended","mode":"timer","ms":3980,"audio":{"paused":true,"err":null,"ready":4}}
+ 104682 ms  mia   {"end":"ended","ms":3980}
+ 104690 ms  phase {"phase":"listening","turn":"taste","lights":0}
+ 107092 ms  ui    открыт попап отправки лога
+ 147077 ms  ui    тап по картинке «cheese» — Пит: не тыкай пальцем
+ 161339 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 161345 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 163617 ms  mic   {"cancel":true,"ms":2278}
+ 172876 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 172882 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 176193 ms  mic   {"cancel":true,"ms":3317}
+ 183723 ms  ui    чат с Питом: открыт
+ 190261 ms  ui    чат с Питом: свернут
+ 190306 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 190309 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 193890 ms  mic   {"phase":"run→passed","engine":"vosk","ms":3584,"heard":"half and half"}
+ 193895 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 193895 ms  mia   {"audioSession":"auto→playback"}
+ 193895 ms  mia   {"say":"Half and half? Hmm.","audio":"файл","duration":1.58}
+ 193895 ms  you   {"who":"you","kind":"intent","text":"half and half","intent":"both"}
+ 193895 ms  say   {"who":"npc","kind":"react","text":"Half and half? Hmm."}
+ 193895 ms  say   {"who":"npc","kind":"ask","text":"Pepperoni is the best. Why half and half?"}
+ 193895 ms  phase {"phase":"speaking","turn":"both","lights":0}
+ 194398 ms  mia   {"status":"playing","mode":"audio","ms":503,"audio":{"paused":false,"err":null,"ready":0}}
+ 194533 ms  mia   {"status":"playing","mode":"audio","ms":638,"audio":{"paused":false,"err":null,"ready":4}}
+ 196502 ms  mia   {"status":"ended","mode":"audio","ms":2607,"audio":{"paused":true,"err":null,"ready":4}}
+ 196502 ms  mia   {"end":"ended","ms":2607}
+ 196506 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 196506 ms  mia   {"say":"Pepperoni is the best. Why half and half?","audio":"нет файла (голос системы)","duration":null}
+ 196570 ms  mia   {"status":"playing","mode":"timer","ms":64,"audio":{"paused":true,"err":null,"ready":4}}
+ 200567 ms  mia   {"status":"ended","mode":"timer","ms":4061,"audio":{"paused":true,"err":null,"ready":4}}
+ 200567 ms  mia   {"end":"ended","ms":4061}
+ 200576 ms  phase {"phase":"listening","turn":"both","lights":0}
+ 205581 ms  ui    подсказка Пита: варианты ответа хода «both»
+ 211854 ms  ui    тап по слову «Pepperoni» — перевод
+ 218316 ms  ui    тап по слову «the» — перевод
+ 221164 ms  ui    тап по слову «best.» — перевод
+ 224314 ms  ui    тап по слову «Pepperoni» — перевод
+ 229298 ms  ui    тап по слову «is» — перевод
+ 231129 ms  ui    тап по слову «the» — перевод
+ 232694 ms  ui    тап по слову «best.» — перевод
+ 236161 ms  ui    тап по слову «Why» — перевод
+ 237576 ms  ui    тап по слову «half» — перевод
+ 239579 ms  ui    тап по слову «and» — перевод
+ 240178 ms  ui    тап по слову «half?» — перевод
+ 242646 ms  ui    тап по слову «Why» — перевод
+ 244446 ms  ui    тап по слову «best.» — перевод
+ 260364 ms  ui    открыт попап отправки лога
+ 275716 ms  ui    тап по слову «best.» — перевод
+ 283532 ms  ui    тап по слову «Why» — перевод
+ 304066 ms  ui    тап по слову «Pepperoni» — перевод
+ 313247 ms  ui    открыт попап отправки лога
+ 397097 ms  ui    открыт попап отправки лога
+ 423359 ms  ui    открыт попап отправки лога
+ 473908 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 473908 ms  mia   {"say":"Half and half. Why?","audio":"нет файла (голос системы)","duration":null}
+ 473908 ms  you   {"who":"you","kind":"repeat","text":"(ещё раз)"}
+ 473908 ms  say   {"who":"npc","kind":"repeat","text":"Half and half. Why?"}
+ 473908 ms  phase {"phase":"speaking","turn":"both","lights":0}
+ 473972 ms  mia   {"status":"playing","mode":"timer","ms":64,"audio":{"paused":true,"err":null,"ready":4}}
+ 476544 ms  mia   {"status":"ended","mode":"timer","ms":2636,"audio":{"paused":true,"err":null,"ready":4}}
+ 476544 ms  mia   {"end":"ended","ms":2636}
+ 476555 ms  phase {"phase":"listening","turn":"both","lights":0}
+ 501905 ms  ui    открыт попап отправки лога
+ 521311 ms  ui    открыт попап отправки лога
+ 562714 ms  ui    чат с Питом: открыт
+ 565250 ms  ui    чат с Питом: свернут
+ 566419 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 566428 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 570660 ms  mic   {"phase":"run→passed","engine":"vosk","ms":4241,"heard":"trying to please both"}
+ 570665 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 570665 ms  mia   {"audioSession":"auto→playback"}
+ 570665 ms  mia   {"say":"Sorry, you are trying to what?","audio":"файл","duration":1.81}
+ 570666 ms  you   {"who":"you","kind":"near","text":"trying to please both","intent":"target"}
+ 570666 ms  say   {"who":"npc","kind":"prompt","text":"Sorry, you are trying to what?"}
+ 570666 ms  phase {"phase":"speaking","turn":"both","lights":0}
+ 571043 ms  mia   {"status":"playing","mode":"audio","ms":378,"audio":{"paused":false,"err":null,"ready":0}}
+ 571165 ms  mia   {"status":"playing","mode":"audio","ms":500,"audio":{"paused":false,"err":null,"ready":4}}
+ 573405 ms  mia   {"status":"ended","mode":"audio","ms":2740,"audio":{"paused":true,"err":null,"ready":4}}
+ 573405 ms  mia   {"end":"ended","ms":2740}
+ 573407 ms  phase {"phase":"listening","turn":"both","lights":0}
+ 576096 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 576100 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 580111 ms  mic   {"phase":"run→passed","engine":"vosk","ms":4015,"heard":"i'm trying to please both"}
+ 580116 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 580116 ms  mia   {"audioSession":"auto→playback"}
+ 580116 ms  mia   {"say":"How sweet. Half and half, then.","audio":"файл","duration":2.14}
+ 580116 ms  you   {"who":"you","kind":"intent","text":"i'm trying to please both","intent":"target"}
+ 580116 ms  say   {"who":"npc","kind":"react","text":"How sweet. Half and half, then."}
+ 580116 ms  say   {"who":"npc","kind":"ask","text":"And a chocolate cake? Yes or no?"}
+ 580116 ms  phase {"phase":"speaking","turn":"dessert","lights":0}
+ 580541 ms  mia   {"status":"playing","mode":"audio","ms":425,"audio":{"paused":false,"err":null,"ready":0}}
+ 580662 ms  mia   {"status":"playing","mode":"audio","ms":546,"audio":{"paused":false,"err":null,"ready":4}}
+ 583260 ms  mia   {"status":"ended","mode":"audio","ms":3144,"audio":{"paused":true,"err":null,"ready":4}}
+ 583260 ms  mia   {"end":"ended","ms":3144}
+ 583268 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 583268 ms  mia   {"say":"And a chocolate cake? Yes or no?","audio":"нет файла (голос системы)","duration":null}
+ 583331 ms  mia   {"status":"playing","mode":"timer","ms":63,"audio":{"paused":true,"err":null,"ready":4}}
+ 586591 ms  mia   {"status":"ended","mode":"timer","ms":3323,"audio":{"paused":true,"err":null,"ready":4}}
+ 586591 ms  mia   {"end":"ended","ms":3323}
+ 586599 ms  phase {"phase":"listening","turn":"dessert","lights":0}
+ 591601 ms  ui    подсказка Пита: варианты ответа хода «dessert»
+ 598243 ms  ui    открыт попап отправки лога
+ 659546 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 659554 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 663206 ms  mic   {"cancel":true,"ms":3660}
+ 665100 ms  ui    открыт попап отправки лога
+ 688628 ms  ui    открыт попап отправки лога
+ 706453 ms  ui    открыт попап отправки лога
+ 745341 ms  ui    чат с Питом: открыт
+ 750011 ms  ui    чат с Питом: свернут
+ 751531 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 751540 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 755709 ms  ui    тап по слову «chocolate» — перевод
+ 758866 ms  ui    тап по слову «cake?» — перевод
+ 760629 ms  mic   {"phase":"run→failed","engine":"vosk","error":"no-speech","ms":9098,"heard":""}
+ 760633 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 760633 ms  mia   {"audioSession":"auto→playback"}
+ 760633 ms  mia   {"say":"A cake? Yes or no?","audio":"нет файла (голос системы)","duration":null}
+ 760633 ms  you   {"who":"you","kind":"silence","text":"(тишина)"}
+ 760633 ms  say   {"who":"npc","kind":"rephrase","text":"A cake? Yes or no?"}
+ 760633 ms  phase {"phase":"speaking","turn":"dessert","lights":0}
+ 760695 ms  mia   {"status":"playing","mode":"timer","ms":62,"audio":{"paused":true,"err":null,"ready":4}}
+ 760976 ms  ui    тап по слову «no?» — перевод
+ 762806 ms  mia   {"status":"ended","mode":"timer","ms":2173,"audio":{"paused":true,"err":null,"ready":4}}
+ 762806 ms  mia   {"end":"ended","ms":2173}
+ 762814 ms  phase {"phase":"listening","turn":"dessert","lights":0}
+ 765882 ms  ui    тап по слову «cake?» — перевод
+ 770967 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 770973 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 775896 ms  mic   {"phase":"run→passed","engine":"vosk","ms":4929,"heard":"that not am trying to money"}
+ 775900 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 775900 ms  mia   {"audioSession":"auto→playback"}
+ 775900 ms  mia   {"say":"Sorry? Cake? Yes? No?","audio":"нет файла (голос системы)","duration":null}
+ 775900 ms  you   {"who":"you","kind":"none","text":"that not am trying to money"}
+ 775900 ms  say   {"who":"npc","kind":"reprompt","text":"Sorry? Cake? Yes? No?"}
+ 775900 ms  phase {"phase":"speaking","turn":"dessert","lights":0}
+ 775963 ms  mia   {"status":"playing","mode":"timer","ms":63,"audio":{"paused":true,"err":null,"ready":4}}
+ 778319 ms  mia   {"status":"ended","mode":"timer","ms":2419,"audio":{"paused":true,"err":null,"ready":4}}
+ 778319 ms  mia   {"end":"ended","ms":2419}
+ 778324 ms  phase {"phase":"listening","turn":"dessert","lights":0}
+ 779373 ms  mic   {"tap":true,"phase":"idle","state":"ready","access":{"permission":"granted","flag":true,"sessionOk":true,"introSeen":true,"checked":true}}
+ 779377 ms  mic   {"phase":"idle→run","engine":"vosk"}
+ 781663 ms  mic   {"phase":"run→passed","engine":"vosk","ms":2290,"heard":"no"}
+ 781667 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 781667 ms  mia   {"audioSession":"auto→playback"}
+ 781667 ms  mia   {"say":"No cake?","audio":"нет файла (голос системы)","duration":null}
+ 781667 ms  you   {"who":"you","kind":"intent","text":"no","intent":"plainno"}
+ 781667 ms  say   {"who":"npc","kind":"react","text":"No cake?"}
+ 781667 ms  say   {"who":"npc","kind":"ask","text":"My cake is good. Why not?"}
+ 781667 ms  phase {"phase":"speaking","turn":"why","lights":0}
+ 781728 ms  mia   {"status":"playing","mode":"timer","ms":61,"audio":{"paused":true,"err":null,"ready":4}}
+ 783245 ms  mia   {"status":"ended","mode":"timer","ms":1578,"audio":{"paused":true,"err":null,"ready":4}}
+ 783245 ms  mia   {"end":"ended","ms":1578}
+ 783250 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+ 783250 ms  mia   {"say":"My cake is good. Why not?","audio":"нет файла (голос системы)","duration":null}
+ 783313 ms  mia   {"status":"playing","mode":"timer","ms":63,"audio":{"paused":true,"err":null,"ready":4}}
+ 785998 ms  mia   {"status":"ended","mode":"timer","ms":2748,"audio":{"paused":true,"err":null,"ready":4}}
+ 785998 ms  mia   {"end":"ended","ms":2748}
+ 786001 ms  phase {"phase":"listening","turn":"why","lights":0}
+ 791004 ms  ui    подсказка Пита: варианты ответа хода «why»
+ 793078 ms  ui    открыт попап отправки лога
+ 811719 ms  ui    открыт попап отправки лога
