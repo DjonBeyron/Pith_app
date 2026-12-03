@@ -5,6 +5,7 @@
 //  • целевая фраза — ответ на её совет («Why not just pepperoni?»), а не на вопрос-выбор; Мия цель за ученика не произносит;
 //  • перенос обязателен на любом пути: и отказ от десерта, и согласие ведут к ходу, где рамка «I'm trying to…» — естественный ответ;
 //  • возврат в конце (recall): перед счётом Мия переспрашивает — фраза звучит второй раз;
+//  • слова целевой фразы звучат и отдельно, как обычные слова (both — про размер, trying — про новый сок, please — в заказе): линтер следит (looseWords);
 //  • второй визит (revisit) — та же сцена через два дня с новым содержанием: напитки родителям.
 const RU_BRIEF = 'Сегодня заказываешь пиццу друзьям: Аня любит сырную, Том пепперони. С собой 20 долларов'
 const FILL = ['save money', 'eat less sugar', 'eat healthy', 'lose weight']
@@ -38,11 +39,14 @@ export const MIKAFE = {
     {
       id: 'size', label: 'про размер', role: 'choice', visual: { kind: 'sizes', items: ['small', 'large'] },
       ask: [{ text: 'Small or large?', ru: 'Маленькую или большую?' }],
+      rephrase: [{ text: 'One pizza. Small or large? You cannot have both.', ru: 'Одна пицца. Маленькая или большая? Обе сразу нельзя.' }],
       reprompt: [{ text: 'Sorry? Small or large?', ru: 'Простите? Маленькую или большую?' }],
-      pick: [{ text: 'I will choose for you. Large.', ru: 'Я выберу за вас. Большую.' }],
+      pick: [{ text: 'I will choose for you. Large.', ru: 'Я выберу за вас. Большую.' }], pickIntent: 'large',
       intents: [
         { id: 'large', say: '(a)? (large|big) (one)? (please)?', react: [{ text: 'A large one. Naturally.', ru: 'Большую. Естественно.' }] },
         { id: 'small', say: '(a)? small (one)? (please)?', react: [{ text: 'A small one. How modest.', ru: 'Маленькую. Как скромно.' }] },
+        // необязательная ветка: слово «both» из целевой фразы звучит отдельно, как обычное слово, ещё до целевого хода
+        { id: 'bothsizes', say: ['both (please)?', 'small and large (please)?'], retry: true, react: [{ text: 'Both? Small and large? How funny. One pizza. Small or large?', ru: 'Обе? Маленькую и большую? Как смешно. Одна пицца. Маленькая или большая?' }] },
       ],
       next: 'taste',
     },
@@ -76,7 +80,7 @@ export const MIKAFE = {
     },
     {
       id: 'drink', label: 'про напиток', role: 'choice', visual: { kind: 'cups', items: ['cola', 'juice'] },
-      ask: [{ text: 'And to drink? Cola or juice?', ru: 'А пить? Колу или сок?' }],
+      ask: [{ text: 'And to drink? I am trying a new juice today. Cola or juice?', ru: 'А пить? Я сегодня пробую новый сок. Колу или сок?' }],
       reprompt: [{ text: 'Sorry? Cola or juice?', ru: 'Простите? Колу или сок?' }],
       pick: [{ text: 'I will choose for you. Juice.', ru: 'Я выберу за вас. Сок.' }], pickIntent: 'juice',
       intents: [
@@ -169,7 +173,7 @@ export const MIKAFE = {
       },
       {
         id: 'bigcake', label: 'про торт', role: 'transfer', visual: { kind: 'reasons', items: ['cake', 'eat healthy', 'save money'] },
-        ask: [{ text: 'And my famous cake for the table. Yes?', ru: 'И мой знаменитый торт на стол. Да?' }],
+        ask: [{ text: 'I am trying a new cake today. A cake for the table, yes?', ru: 'Я сегодня пробую новый торт. Торт на стол, да?' }],
         rephrase: [{ text: 'A big chocolate cake? Yes or no?', ru: 'Большой шоколадный торт? Да или нет?' }],
         reprompt: [{ text: 'Sorry? A cake for the table?', ru: 'Простите? Торт на стол?' }],
         intents: [

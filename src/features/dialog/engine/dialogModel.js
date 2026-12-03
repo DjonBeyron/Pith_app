@@ -41,6 +41,23 @@ export function revealsTarget(tokens, target) {
 /** Вопрос-выбор («Cheese or pepperoni?», «Cheese? Pepperoni?»): на него естественно ответить одним словом */
 export const isChoiceQuestion = text => { const t = String(text ?? ''); return /\bor\b/i.test(t) || ((t.match(/\?/g) ?? []).length >= 2 && !/\b(why|what|how)\b/i.test(t)) } // два вопроса подряд — выбор, если среди них нет «почему / что / как»
 
+const FUNCTION_WORDS = new Set(['i', 'am', 'to', 'a', 'an', 'the', 'you', 'are', 'is', 'it', 'do', 'not', 'of', 'in', 'on', 'my', 'me'])
+
+/** Слова целевой фразы, которые нигде не звучат ОТДЕЛЬНО от неё: ни в репликах Мии, ни в ответах ходов без целевой фразы (ответы-переносы не в счёт — там та же рамка).
+ *  Правило владельца 2026-12-03: слова фразы должны работать в сцене и сами по себе, а не только внутри фразы */
+export function looseWords(dialog, target) {
+  const heard = new Set()
+  for (const t of dialog.turns ?? []) {
+    if ((t.intents ?? []).some(it => it.target)) continue
+    for (const f of LINE_FIELDS) for (const l of linesOf(t[f])) tokenize(l.text).forEach(w => heard.add(w))
+    for (const it of t.intents ?? []) {
+      for (const f of INTENT_LINE_FIELDS) for (const l of linesOf(it[f])) tokenize(l.text).forEach(w => heard.add(w))
+      if (!it.transfer) for (const src of asList(it.say)) tokenize(String(src).replace(/[()|?*]/g, ' ')).forEach(w => heard.add(w))
+    }
+  }
+  return [...new Set(target)].filter(w => !FUNCTION_WORDS.has(w) && !heard.has(w))
+}
+
 /** Можно ли дойти от старта до конца, ни разу не дав ответ с пометкой flag ('target' | 'transfer'): идём только по принимаемым ответам без этой пометки (возвраты retry хода не двигают) */
 export function canSkip(dialog, flag) {
   const byId = new Map(dialog.turns.map(t => [t.id, t]))
@@ -132,6 +149,8 @@ export function validateDialog(d) {
   if (!targetIntents) p.push(err('turns', 'ни один интент не помечен target — целевую фразу негде сказать'))
   if (!hasTransfer) p.push(warn('turns', 'нет хода-переноса (transfer): без него фраза остаётся заученной'))
   if (transferTurns && !transferShown) p.push(warn('turns', 'слова для переноса нигде не показаны картинками хода (visual.items): ученик может их не знать и уйдёт в подсказки на главном ходу'))
+  const loose = target.length ? looseWords(d, target) : []
+  if (loose.length) p.push(warn('target.phrase', `слова целевой фразы нигде не звучат отдельно от неё: ${loose.join(', ')} — дайте их Мии или в ответ другого хода`))
   if (idSet.has(d.start) && targetIntents) {
     if (canSkip(d, 'target')) p.push(warn('turns', 'до конца можно дойти, ни разу не сказав целевую фразу: на каком-то пути её можно обойти'))
     if (hasTransfer && canSkip(d, 'transfer')) p.push(warn('turns', 'до конца можно дойти, минуя перенос: на каком-то пути рамку фразы можно не сказать'))

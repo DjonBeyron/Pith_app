@@ -112,6 +112,12 @@
           "ru": "Маленькую или большую?"
         }
       ],
+      "rephrase": [
+        {
+          "text": "One pizza. Small or large? You cannot have both.",
+          "ru": "Одна пицца. Маленькая или большая? Обе сразу нельзя."
+        }
+      ],
       "reprompt": [
         {
           "text": "Sorry? Small or large?",
@@ -124,6 +130,7 @@
           "ru": "Я выберу за вас. Большую."
         }
       ],
+      "pickIntent": "large",
       "intents": [
         {
           "id": "large",
@@ -142,6 +149,20 @@
             {
               "text": "A small one. How modest.",
               "ru": "Маленькую. Как скромно."
+            }
+          ]
+        },
+        {
+          "id": "bothsizes",
+          "say": [
+            "both (please)?",
+            "small and large (please)?"
+          ],
+          "retry": true,
+          "react": [
+            {
+              "text": "Both? Small and large? How funny. One pizza. Small or large?",
+              "ru": "Обе? Маленькую и большую? Как смешно. Одна пицца. Маленькая или большая?"
             }
           ]
         }
@@ -318,8 +339,8 @@
       },
       "ask": [
         {
-          "text": "And to drink? Cola or juice?",
-          "ru": "А пить? Колу или сок?"
+          "text": "And to drink? I am trying a new juice today. Cola or juice?",
+          "ru": "А пить? Я сегодня пробую новый сок. Колу или сок?"
         }
       ],
       "reprompt": [
@@ -842,8 +863,8 @@
         },
         "ask": [
           {
-            "text": "And my famous cake for the table. Yes?",
-            "ru": "И мой знаменитый торт на стол. Да?"
+            "text": "I am trying a new cake today. A cake for the table, yes?",
+            "ru": "Я сегодня пробую новый торт. Торт на стол, да?"
           }
         ],
         "rephrase": [

@@ -1,59 +1,30 @@
-/* «Разбор» финала-диалога (features/dialog/review/DialogReview.jsx, админ): тёмный, три колонки по образцу «Разбора урока» — лента сцены · выбранный ход · чего не хватает. */
-.drv { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(300px, 380px) minmax(380px, 1fr) minmax(280px, 380px); color: #dfe2ea; font-size: 14px; }
+/* «Разбор» финала-диалога (features/canvas/finalTab/FinalReview.jsx, dialog/review/DialogGaps.jsx): как «Разбор урока» — лента сцены · правка выбранной реплики · чего не хватает. */
+.drv { flex: 1 1 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(300px, 400px) minmax(360px, 520px) minmax(260px, 1fr); color: #dfe2ea; font-size: 14px; }
 .drvFeed, .drvMid, .drvRight { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; scrollbar-width: thin; scrollbar-color: #4a5064 #14161c; }
 .drvFeed, .drvMid { border-right: 1px solid #22252c; }
-.drvFeed { background: #000; display: flex; flex-direction: column; gap: 10px; }
-.drvEmpty { color: #6a6f78; padding: 16px; margin: 0; }
+.drvFeed { background: #000; display: flex; flex-direction: column; gap: 18px; }
+.drvEmpty { color: #6a6f78; margin: 0; font-size: 13px; }
 .drvBad { color: #f87171; }
 .drvWarn { color: #ffd75f; }
-.drvChip { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; background: #23262e; color: #b8bdca; font-size: 11px; font-style: normal; font-weight: 400; }
-.drvDivider { margin: 8px 0 10px; padding: 6px 10px; border-radius: 8px; background: #1a2210; color: #b6fe3b; font-size: 12px; font-weight: 700; text-align: center; }
+.drvDivider { margin: 0 0 12px; padding: 6px 10px; border-radius: 8px; background: #1a2210; color: #b6fe3b; font-size: 12px; font-weight: 700; text-align: center; }
 
-/* Лента: ход — слот, реплики Мии слева, ожидаемые ответы справа */
-.drvSlot { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; outline: 2px solid transparent; cursor: pointer; }
-.drvSlot:hover { outline-color: #2a2d35; }
-.drvSlot.is-on { outline-color: #b6fe3b; }
-.drvSlot header { font-size: 11px; color: #8a90a0; }
-.drvSlot header b { color: #b6fe3b; }
-.drvMsg { max-width: 86%; padding: 8px 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+.drvTurn, .drvAnswer { display: flex; flex-direction: column; gap: 6px; }
+.drvAnswer { padding: 4px; margin: 0 -4px; border-radius: 14px; outline: 2px solid transparent; cursor: pointer; }
+.drvAnswer:hover { outline-color: #2a2d35; }
+.drvAnswer.is-on, .drvMsg.is-on { outline: 2px solid #b6fe3b; }
+.drvMsg { position: relative; max-width: 84%; padding: 8px 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 2px; line-height: 1.35; cursor: pointer; outline: 2px solid transparent; }
+.drvMsg em { font-style: normal; font-size: 10px; font-weight: 700; color: #b6fe3b; letter-spacing: 0.04em; }
 .drvMsg small { font-size: 11.5px; color: #9aa1b0; }
 .drvMsg--mia { align-self: flex-start; background: #1f232b; border-bottom-left-radius: 4px; }
-.drvMsg--re { margin-left: 18px; background: #171a20; font-size: 13px; }
-.drvAnswer { display: flex; flex-direction: column; gap: 4px; }
+.drvMsg--re { background: #15181d; font-size: 13px; }
 .drvMsg--me { align-self: flex-end; border-bottom-right-radius: 4px; background: var(--drv-bg, #17301f); border: 1px solid var(--drv-c, #3fbf7f); }
-.drvMsg--me small { color: var(--drv-c, #3fbf7f); }
 .drvTone--green { --drv-c: #3fbf7f; --drv-bg: #12261b; }
 .drvTone--gold { --drv-c: #e6b422; --drv-bg: #2a2210; }
 .drvTone--violet { --drv-c: #a071f0; --drv-bg: #1e1733; }
 .drvTone--yellow { --drv-c: #d9d04a; --drv-bg: #24240f; }
 
-/* Середина: выбранный ход целиком */
-.drvCard { display: flex; flex-direction: column; gap: 12px; }
-.drvCard h4 { margin: 0; font-size: 16px; color: #fff; }
-.drvCard h4 b { color: #b6fe3b; }
-.drvMeta { margin: 0; font-size: 12px; color: #8a90a0; }
-.drvGroup h5, .drvIntent h5 { margin: 0 0 4px; font-size: 12px; font-weight: 700; color: #8a90a0; }
-.drvGroup ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.drvLine { display: flex; gap: 8px; align-items: flex-start; padding: 6px 10px; border-radius: 8px; background: #1a1d22; }
-.drvLine[data-voiced='0'] { box-shadow: inset 2px 0 0 #7a5a2a; }
-.drvVoice { flex: none; font-size: 12px; line-height: 1.5; }
-.drvText { display: flex; flex-direction: column; gap: 1px; }
-.drvText small { font-size: 12px; color: #9aa1b0; }
-.drvIntent { padding: 10px 12px; border-radius: 10px; background: #14171c; border: 1px solid #2a2d35; border-left: 3px solid var(--drv-c, #3fbf7f); display: flex; flex-direction: column; gap: 8px; }
-.drvIntent h5 { color: var(--drv-c, #3fbf7f); font-size: 13px; }
-.drvNext { float: right; color: #8a90a0; font-weight: 400; }
-.drvAnswers { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 12px; color: #8a90a0; }
-.drvAnswers code { padding: 2px 7px; border-radius: 6px; background: #0e1013; border: 1px solid #2a2d35; color: #dfe2ea; font: 12px/1.4 ui-monospace, Menlo, monospace; }
-.drvEvents { padding: 10px 12px; border-radius: 10px; background: #1d1316; border: 1px solid #47262b; }
-.drvEvents h5 { color: #e2605c; }
-.drvEvents p { margin: 2px 0 0; font-size: 13px; line-height: 1.4; }
-.drvEvents i { font-style: normal; color: #c9a3a6; }
-
-/* Справа: сводка и пробелы */
 .drvRight { display: flex; flex-direction: column; gap: 10px; }
-.drvSum { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #8a90a0; }
-.drvSum b { color: #dfe2ea; }
-.drvSum .drvBad b { color: #f87171; }
+.drvSum { margin: 0; font-size: 12px; color: #8a90a0; }
 .drvReady { margin: 0; padding: 8px 10px; border-radius: 8px; background: #1a2210; color: #b6fe3b; font-size: 13px; }
 .drvNeed { margin: 0; font-size: 13px; font-weight: 700; color: #ffd75f; }
 .drvGap { border: 1px solid #2a2d35; border-radius: 10px; background: #14171c; padding: 8px 10px; }
@@ -61,7 +32,6 @@
 .drvCount { color: #8a90a0; font-size: 12px; }
 .drvGap > ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; color: #c9cdd6; }
 .drvGap i { color: #8a90a0; font-style: normal; }
-.drvGap .drvGroup { margin-top: 8px; }
 
 @media (max-width: 1000px) {
   .drv { display: flex; flex-direction: column; overflow-y: auto; }

@@ -7,47 +7,62 @@
 .fcBarBtn { padding: 6px 12px; border-radius: 8px; border: 1px solid #2a2d35; background: #1a1d22; color: #ccc; font-size: 12px; cursor: pointer; }
 .fcLegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-left: auto; font-size: 11.5px; color: #8a90a0; }
 .fcDot::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; background: var(--fc-c, #5b8def); }
-.fcDot--green { --fc-c: #3fbf7f; } .fcDot--gold { --fc-c: #e6b422; } .fcDot--violet { --fc-c: #a071f0; } .fcDot--yellow { --fc-c: #d9d04a; } .fcDot--events { --fc-c: #e2605c; }
+.fcDot--green { --fc-c: #3fbf7f; } .fcDot--gold { --fc-c: #e6b422; } .fcDot--violet { --fc-c: #a071f0; } .fcDot--yellow { --fc-c: #d9d04a; }
 
 .fcBody { flex: 1 1 0; min-height: 0; position: relative; display: flex; }
 .fcBoard { flex: 1 1 0; min-width: 0; min-height: 240px; position: relative; overflow: clip; background-color: #0b0d10; background-image: radial-gradient(#23272f 1px, transparent 1px); cursor: grab; touch-action: none; user-select: none; }
 .fcBoard:active { cursor: grabbing; }
-.fcWorld { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.fcWorld { position: absolute; left: 0; top: 0; transform-origin: 0 0; } /* без will-change: иначе браузер растягивает готовую картинку и при увеличении текст мылится */
 .fcZone { position: absolute; box-sizing: border-box; border: 1px dashed #2c313b; border-radius: 14px; background: rgba(255, 255, 255, 0.015); }
 .fcZone.is-on { border-color: #4b5a2c; background: rgba(182, 254, 59, 0.03); }
 .fcZone.is-lost { border-color: #6a2a2d; }
-.fcZoneTitle { position: absolute; left: 14px; top: 7px; font-size: 12px; font-weight: 700; color: #b6fe3b; white-space: nowrap; }
+.fcZoneTitle { position: absolute; left: 16px; top: 8px; font-size: 13px; font-weight: 700; color: #b6fe3b; white-space: nowrap; }
 .fcZoneTitle i { margin-left: 8px; font-style: normal; font-weight: 400; color: #5f6672; }
 .fcZoneTitle em { margin-left: 8px; font-style: normal; font-weight: 400; color: #f87171; }
 .fcEdges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.fcEdge path { fill: none; stroke: var(--fc-c, #3fbf7f); stroke-width: 2; opacity: 0.6; }
+.fcLink { fill: none; stroke: var(--fc-c, #5b8def); stroke-width: 1.5; opacity: 0.45; }
+.fcLink.is-retry { stroke-dasharray: 5 5; }
+.fcEdge path { fill: none; stroke: var(--fc-c, #3fbf7f); stroke-width: 2.5; opacity: 0.8; }
 .fcEdge circle { fill: #0b0d10; stroke: var(--fc-c, #3fbf7f); stroke-width: 2; }
-.fcEdge.is-on path { stroke-width: 3.5; opacity: 1; }
-.fcEdge--green { --fc-c: #3fbf7f; } .fcEdge--gold { --fc-c: #e6b422; } .fcEdge--violet { --fc-c: #a071f0; }
+.fcEdge .fcArrow { fill: var(--fc-c, #3fbf7f); stroke-width: 1; opacity: 1; }
+.fcEdge.is-on path { stroke-width: 4.5; opacity: 1; }
+.fcEdge--green { --fc-c: #3fbf7f; } .fcEdge--gold { --fc-c: #e6b422; } .fcEdge--violet { --fc-c: #a071f0; } .fcEdge--yellow { --fc-c: #d9d04a; } .fcEdge--grey { --fc-c: #8a90a0; }
 
-.fcNode { position: absolute; box-sizing: border-box; padding: 12px 10px 8px; border-radius: 10px; background: var(--fc-bg); color: #e6e9f0; font-size: 12.5px; line-height: 1.35; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06); }
-.fcBarTop { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--fc-c); }
+.fcNode { position: absolute; box-sizing: border-box; padding: 14px 12px 10px; border-radius: 10px; background: var(--fc-bg); color: #e6e9f0; font-size: 12.5px; line-height: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07); overflow-wrap: anywhere; }
+.fcBarTop { position: absolute; left: 0; right: 0; top: 0; height: 4px; border-radius: 10px 10px 0 0; background: var(--fc-c); }
 .fcNode.is-on { box-shadow: 0 0 0 2px #b6fe3b; }
 .fcNode:focus-visible { outline: 2px solid #b6fe3b; }
 .fcNode--ask { --fc-c: #5b8def; --fc-bg: #131a28; }
-.fcNode--events { --fc-c: #e2605c; --fc-bg: #1f1417; justify-content: center; }
-.fcNode--end { --fc-c: #7a7f8c; --fc-bg: #171a20; align-items: center; justify-content: center; color: #9aa1b0; cursor: default; font-weight: 700; }
+.fcNode--start { --fc-c: #8a90a0; --fc-bg: #171a20; }
+.fcNode--end { --fc-c: #8a90a0; --fc-bg: #171a20; align-items: center; justify-content: center; color: #b8bdca; cursor: default; font-weight: 700; }
 .fcTone--green { --fc-c: #3fbf7f; --fc-bg: #11201a; }
 .fcTone--gold { --fc-c: #e6b422; --fc-bg: #241e10; }
 .fcTone--violet { --fc-c: #a071f0; --fc-bg: #1a152b; }
 .fcTone--yellow { --fc-c: #d9d04a; --fc-bg: #1f1f10; }
-.fcNodeTop { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; flex: none; overflow: hidden; white-space: nowrap; }
-.fcNodeTop b { color: var(--fc-c); font-size: 11px; }
-.fcSeq { font-size: 10px; font-weight: 700; color: #b6fe3b; letter-spacing: 0.04em; }
-.fcChip { font-style: normal; font-size: 10.5px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); color: #c9cdd6; }
-.fcEn, .fcRu { margin: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; flex: none; }
-.fcEn { font-size: 13.5px; font-weight: 600; -webkit-line-clamp: 2; line-clamp: 2; }
-.fcRu { color: #9aa1b0; font-size: 12px; -webkit-line-clamp: 1; line-clamp: 1; }
-.fcRu i { font-style: normal; color: #6f7684; }
-.fcNodeFoot { margin-top: auto; display: flex; gap: 6px; align-items: center; flex: none; font-size: 11.5px; color: #8a90a0; white-space: nowrap; overflow: hidden; }
+.fcNodeTop { display: flex; align-items: center; gap: 6px; height: 16px; white-space: nowrap; }
+.fcNodeTop b { color: var(--fc-c); font-size: 11.5px; }
+.fcSeq { font-size: 11px; font-weight: 700; color: #b6fe3b; letter-spacing: 0.04em; }
+.fcEn, .fcRu, .fcFill { margin: 0; }
+.fcEn { font-size: 14px; line-height: 19px; font-weight: 600; }
+.fcRu { color: #9aa1b0; font-size: 12px; line-height: 16px; }
+.fcReact { color: #d5d9e2; margin-top: 2px; }
+.fcRu i, .fcPics i { font-style: normal; color: #6f7684; }
+.fcFill { color: #b9a7e8; font-size: 11.5px; line-height: 15px; }
+.fcPics { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 11.5px; margin-top: 2px; }
 .fcPic { padding: 0 6px; border-radius: 6px; border: 1px solid #2f3a52; color: #a9bfe8; }
-.fcTo { color: var(--fc-c); overflow: hidden; text-overflow: ellipsis; }
-.fcMute { margin-left: auto; color: #f0b27a; }
+.fcOff { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(226, 96, 92, 0.35); font-size: 11.5px; line-height: 15px; color: #c9cdd6; display: flex; flex-direction: column; gap: 5px; }
+.fcOff b { color: #e2605c; font-size: 11px; }
+.fcOff p { margin: 0; }
+.fcOff i { font-style: normal; color: #e9a5a2; }
+.fcNodeFoot { margin-top: auto; font-size: 12px; line-height: 16px; font-weight: 600; }
+.fcTo { color: var(--fc-c); }
+.fcMute { margin-left: auto; color: #f0b27a; font-size: 11px; }
+.fcFar { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; overflow: hidden; }
+.fcFar b { font-size: 56px; line-height: 1; color: var(--fc-c); }
+.fcFar span { font-size: 32px; line-height: 1.15; color: #dfe2ea; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.fcBoard.is-far .fcZoneTitle { font-size: 30px; top: -38px; left: 4px; }
+.fcBoard.is-far .fcLink { opacity: 0; }
+.fcBoard.is-far .fcEdge path { stroke-width: 5; }
 .fcBoardTools { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; background: #14171c; border: 1px solid #2a2d35; cursor: default; }
 .fcBoardTools button { min-width: 30px; height: 30px; padding: 0 9px; border-radius: 7px; border: 0; background: #1f232b; color: #dfe2ea; font-size: 12px; cursor: pointer; }
 .fcBoardTools span { min-width: 44px; text-align: center; font-size: 12px; color: #8a90a0; }
@@ -67,10 +82,6 @@
 .fcLine { display: grid; grid-template-columns: 1fr 28px; gap: 4px; }
 .fcLine input:nth-child(2) { grid-column: 1; color: #9aa1b0; }
 .fcLine button { grid-column: 2; grid-row: 1; }
-.fcEvents { padding: 10px; border-radius: 10px; background: #1d1316; border: 1px solid #47262b; font-size: 12.5px; line-height: 1.4; }
-.fcEvents b { color: #e2605c; font-size: 12px; }
-.fcEvents p { margin: 4px 0 0; }
-.fcEvents i { font-style: normal; color: #c9a3a6; }
 .fcBtns { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid #1e2229; }
 .fcBtns button { padding: 7px 10px; border-radius: 8px; border: 1px solid #2a2d35; background: #1a1d22; color: #dfe2ea; font-size: 12.5px; cursor: pointer; }
 .fcBtns button:disabled { opacity: 0.4; cursor: default; }

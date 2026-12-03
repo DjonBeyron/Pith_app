@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import FinalCanvas from './FinalCanvas.jsx'
-import DialogReview from '../../dialog/review/DialogReview.jsx'
+import FinalReview from './FinalReview.jsx'
 import DialogVoiceBlock from '../../admin/speech/DialogVoiceBlock.jsx'
 import { MIKAFE } from '../../dialog/engine/mikafeSample.js'
 import { parseDialogJson } from '../../dialog/dialogImport.js'
@@ -86,7 +86,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
       {(note || parsed.error) && <p className={`ftNote${parsed.error ? ' ftNote--err' : ''}`} role="status">{parsed.error ?? note}</p>}
       <div className="ftMain">
         {tab === 'canvas' && (dialog ? <FinalCanvas dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
-        {tab === 'review' && <DialogReview dialog={dialog} voice={voice} />}
+        {tab === 'review' && (dialog ? <FinalReview dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'voice' && (dialog ? <div className="ftPad"><DialogVoiceBlock dialog={dialog} voice={voice} onVoice={setVoice} /></div> : empty)}
         {tab === 'json' && <textarea className="ftJson" value={json} onChange={e => setJson(e.target.value)} spellCheck={false} placeholder="Вставьте JSON диалога (format: «pit-dialog») или обёртку с полем pitDialog" aria-label="JSON диалога" />}
       </div>

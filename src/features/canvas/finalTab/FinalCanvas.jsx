@@ -3,11 +3,11 @@ import FinalBoard from './FinalBoard.jsx'
 import FinalTurnForm from './FinalTurnForm.jsx'
 import FinalIntentForm from './FinalIntentForm.jsx'
 import { TextField } from './FinalFields.jsx'
-import { buildFinalGraph, visitPart, turnEvents } from '../../dialog/canvas/finalGraph.js'
+import { buildFinalGraph, visitPart } from '../../dialog/canvas/finalGraph.js'
 import { addRevisit, removeRevisit, patchMeta, addTurn } from '../../dialog/canvas/finalEdit.js'
 import '../../../styles/canvas/final-canvas.css'
 
-const LEGEND = [['ask', 'Мия спрашивает'], ['green', 'ответ'], ['gold', 'целевая фраза'], ['violet', 'перенос'], ['yellow', 'возврат'], ['events', 'события']]
+const LEGEND = [['ask', 'Мия спрашивает'], ['green', 'ответ ученика'], ['gold', 'целевая фраза'], ['violet', 'перенос'], ['yellow', 'возврат: ход не двигается']]
 
 // Холст финала-диалога (вкладка «Финал» канваса → «Холст»): доска на всю вкладку (FinalBoard.jsx), сверху — переключатель сценариев «Первый визит / Второй визит» и легенда цветов,
 // справа выезжает правка выбранной ноды (или «Сцена» — общее: название, фраза, задание). Любая правка сразу уходит наверх новым диалогом (onChange) — JSON, разбор и озвучка видят её тут же.
@@ -40,7 +40,7 @@ export default function FinalCanvas({ dialog, voice, onChange }) {
           <aside className="fcSide" aria-label="Правка выбранной ноды">
             <button type="button" className="fcSideClose" onClick={() => setSel(null)} aria-label="Закрыть правку">×</button>
             {intent ? <FinalIntentForm dialog={dialog} visit={visit} turn={turn} intent={intent} turns={part.turns} onChange={onChange} onSelect={setSel} />
-              : turn ? <FinalTurnForm dialog={dialog} visit={visit} turn={turn} num={num} events={turnEvents(turn)} turns={part.turns} isStart={part.start === turn.id} onChange={onChange} onSelect={setSel} />
+              : turn ? <FinalTurnForm dialog={dialog} visit={visit} turn={turn} num={num} turns={part.turns} isStart={part.start === turn.id} onChange={onChange} onSelect={setSel} />
                 : (
                   <div className="fcForm">
                     <h4>Сцена</h4>

@@ -4,8 +4,8 @@ import { patchTurn, renameTurn, addTurn, removeTurn, addIntent, setStart } from 
 const ROLES = [['warmup', 'разогрев'], ['choice', 'выбор'], ['target', 'целевая фраза'], ['transfer', 'перенос'], ['close', 'прощание']]
 const items = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean)
 
-// Боковой редактор хода (синяя нода «Мия спрашивает» и красная «События»; события расписаны внизу — что произойдёт при тишине, непонятном ответе, просьбе о помощи): что говорит Мия, чем переспрашивает, что выбирает сама, картинки хода, куда сцена идёт дальше.
-export default function FinalTurnForm({ dialog, visit, turn, num, events = [], turns, isStart, onChange, onSelect }) {
+// Боковой редактор хода (синяя нода «Мия спрашивает»; блок «Если ответ не по сценарию» на ноде собирается из полей «Спросить иначе», «Переспрос», «Мия выбирает сама»): что говорит Мия, чем переспрашивает, что выбирает сама, картинки хода, куда сцена идёт дальше.
+export default function FinalTurnForm({ dialog, visit, turn, num, turns, isStart, onChange, onSelect }) {
   const set = patch => onChange(patchTurn(dialog, visit, turn.id, patch))
   const moving = (turn.intents ?? []).filter(i => !i.retry)
   return (
@@ -32,10 +32,6 @@ export default function FinalTurnForm({ dialog, visit, turn, num, events = [], t
       <TextField label="Картинка хода: вид" value={turn.visual?.kind} placeholder="menu, sizes, halves, cups, cake, reasons, bill" onChange={v => set({ visual: v ? { kind: v, items: turn.visual?.items ?? [] } : null })} />
       <TextField label="Картинка хода: что показано (через запятую)" value={(turn.visual?.items ?? []).join(', ')} onChange={v => set({ visual: { kind: turn.visual?.kind ?? 'menu', items: items(v) } })} />
       <NextField label="Дальше по умолчанию" value={turn.next} turns={turns.filter(t => t.id !== turn.id)} onChange={v => set({ next: v })} />
-      <div className="fcEvents">
-        <b>События: если ответ не по сценарию</b>
-        {events.map(e => <p key={e.name}><i>{e.name}.</i> {e.text}</p>)}
-      </div>
       <div className="fcBtns">
         <button type="button" onClick={() => { const r = addIntent(dialog, visit, turn.id); onChange(r.dialog); onSelect({ turnId: turn.id, intentId: r.id }) }}>+ ответ ученика</button>
         <button type="button" onClick={() => { const r = addTurn(dialog, visit, turn.id); onChange(r.dialog); onSelect({ turnId: r.id }) }}>+ ход после этого</button>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validateDialog, reachable, nextIds, canSkip, revealsTarget, isChoiceQuestion } from './dialogModel.js'
+import { validateDialog, reachable, nextIds, canSkip, looseWords, revealsTarget, isChoiceQuestion } from './dialogModel.js'
 import { MIKAFE } from './mikafeSample.js'
 
 const clone = () => JSON.parse(JSON.stringify(MIKAFE))
@@ -61,6 +61,13 @@ describe('validateDialog', () => {
     e.turns.find(t => t.id === 'both').intents.find(i => i.id === 'justno').retry = false // «нет» принято как ответ — цель можно не сказать
     e.turns.find(t => t.id === 'recall').intents.find(i => i.id === 'friends').retry = false
     expect(warns(e).some(p => /не сказав целевую фразу/.test(p.text))).toBe(true)
+  })
+  it('слова целевой фразы должны звучать и отдельно от неё: пропавшее слово — замечание', () => {
+    expect(looseWords(MIKAFE, ['i', 'am', 'trying', 'to', 'please', 'both'])).toEqual([])
+    expect(looseWords(MIKAFE, ['i', 'am', 'trying', 'to', 'please', 'everyone'])).toEqual(['everyone'])
+    const d = clone()
+    d.target.phrase = "I'm trying to please everyone"
+    expect(warns(d).some(p => /нигде не звучат отдельно от неё: everyone/.test(p.text))).toBe(true)
   })
   it('не диалог вовсе', () => {
     expect(errors(null)).toHaveLength(1)

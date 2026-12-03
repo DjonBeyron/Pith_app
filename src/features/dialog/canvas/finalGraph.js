@@ -1,14 +1,28 @@
-// Холст финала-диалога (вкладка «Финал» канваса): из JSON pit-dialog собирает ноды, рамки ходов и связи с готовыми координатами. Раскладка — как у классического холста урока:
-// сцена идёт слева направо, ход = рамка с номером (#1, #2…): слева синяя нода «Мия спрашивает», под ней узкая красная «События», справа ноды ответов ученика (#1.1, #1.2…:
-// зелёная — обычный, золотая — целевая фраза, фиолетовая — перенос, жёлтая — возврат: ход не двигается). Связи идут от ответа к вопросу следующего хода той же схемной
-// разводкой, что и на холсте урока (canvasLinePath.js). Чистые функции, без React и без DOM.
+// Холст финала-диалога (вкладка «Финал» канваса): из JSON pit-dialog собирает ноды, рамки ходов и связи с готовыми координатами. Сцена идёт слева направо.
+// Нод всего два вида (плюс «Старт» и «Конец»): синяя «Мия спрашивает» (#3) — вопрос, перевод, картинки и прямо в ней «Если ответ не по сценарию» (тишина, непонятный ответ,
+// почти верно, «Пит, помоги»); справа от неё ответы ученика (#3.1, #3.2…: зелёный — обычный, золотой — целевая фраза, фиолетовый — перенос, жёлтый — возврат: ход не двигается).
+// Текст в нодах не обрезается: высота ноды считается по длине текста (linesFor). Связи идут только по свободным коридорам между колонками и над сценой — под ноды не ныряют,
+// поэтому разрывов нет. Чистые функции, без React и без DOM.
 import { asList, linesOf } from '../engine/dialogLines.js'
 import { hintChunk, MAX_LEVEL } from '../engine/dialogHints.js'
 import { isGoalTurn, FALLBACK_LINES } from '../engine/dialogDirector.js'
 import { voiceKey, spokenText } from '../dialogVoice.js'
-import { connectionPath } from '../../canvas/canvasLinePath.js'
+import { roundedPath } from '../../canvas/canvasLinePath.js'
 
-export const SIZE = { askW: 270, askH: 124, evH: 46, intW: 270, intH: 96, gapX: 40, gapY: 12, pad: 14, head: 30, colGap: 150, rowGap: 44, endW: 170, endH: 46 }
+export const SIZE = { askW: 300, intW: 290, gapX: 60, gapY: 14, pad: 16, head: 34, colGap: 190, rowGap: 50, startW: 240, endW: 170, endH: 50, lane: 11 }
+const TEXT = { en: [30, 19], ru: [36, 16], small: [42, 15] } // [знаков в строке, высота строки] для ширины ноды: с запасом, чтобы текст не упёрся в край
+
+/** Сколько строк займёт текст при переносе по словам, если в строку помещается perLine знаков */
+export function linesFor(text, perLine) {
+  let lines = 0, left = 0
+  for (const w of String(text ?? '').split(/\s+/).filter(Boolean)) {
+    if (!lines || w.length > left) { lines += Math.ceil(w.length / perLine); left = perLine - (w.length % perLine || perLine) } else left -= w.length
+    left -= 1
+  }
+  return lines
+}
+const hText = (text, kind, w = SIZE.askW) => { const [per, lh] = TEXT[kind]; return linesFor(text, Math.round(per * w / SIZE.askW)) * lh }
+
 const FIELDS_TURN = ['ask', 'rephrase', 'reprompt', 'choices', 'giveUp', 'pick']
 const FIELDS_INTENT = ['react', 'recast', 'nearPrompt', 'nearRecast']
 
@@ -77,11 +91,24 @@ function unvoiced(obj, fields, voice) {
   return n
 }
 
-const box = n => ({ left: n.x, right: n.x + n.w, top: n.y, bottom: n.y + n.h })
+const RETRY_TEXT = '↩ ход не двигается: Мия ждёт другой ответ'
+const eventLine = e => `${e.name} → ${e.text}`
+
+/** Высота ноды вопроса: шапка, вопрос, перевод, картинки, блок событий — всё целиком */
+function askHeight(turn, events) {
+  const ask = linesOf(turn.ask)[0] ?? { text: '— вопроса нет —', ru: '' }
+  return 34 + hText(ask.text, 'en') + 4 + hText(ask.ru, 'ru') + ((turn.visual?.items ?? []).length ? 30 : 0) + 34 + events.reduce((n, e) => n + hText(eventLine(e), 'small') + 5, 0) + 14
+}
+/** Высота ноды ответа: шапка, ответ, реплика Мии с переводом, строка «куда дальше» */
+function intentHeight(it, answer, foot) {
+  const react = linesOf(it.react)[0] ?? { text: '—', ru: '' }
+  return 34 + hText(answer, 'en', SIZE.intW) + 6 + hText(`Мия: ${react.text}`, 'ru', SIZE.intW) + hText(react.ru, 'ru', SIZE.intW) + ((it.fillers ?? []).length ? hText(`** = ${it.fillers.join(' / ')}`, 'small', SIZE.intW) + 4 : 0) + 22 + hText(foot, 'ru', SIZE.intW)
+}
 
 /**
  * @param dialog JSON pit-dialog; visit 1|2; voice — карта озвучки
- * @returns {{ nodes, zones, edges, width, height }} nodes: { key, kind: 'ask'|'events'|'intent'|'end', seq, turnId, intentId, x, y, w, h, tone, ... }; zones — рамки ходов с номером
+ * @returns {{ nodes, zones, edges, links, bounds }} nodes: { key, kind: 'start'|'ask'|'intent'|'end', seq, turnId, intentId, x, y, w, h, tone, ... }; zones — рамки ходов с номером;
+ *   edges — связи «ответ → следующий ход», links — короткие связи «вопрос → его ответы»; bounds — { x0, y0, x1, y1 } всей сцены вместе с коридорами связей
  */
 export function buildFinalGraph(dialog, visit = 1, voice = {}) {
   const part = visitPart(dialog, visit)
@@ -89,39 +116,61 @@ export function buildFinalGraph(dialog, visit = 1, voice = {}) {
   const nodes = []
   const zones = []
   const outs = []
+  const links = []
   const askOf = new Map()
   const numOf = new Map(order.map(o => [o.turn.id, o.num]))
-  const toText = to => to.map(t => (t === 'end' ? 'конец' : `#${numOf.get(t) ?? '?'} ${t}`)).join(', ')
+  const toText = to => to.map(t => (t === 'end' ? 'конец сцены' : `#${numOf.get(t) ?? '?'} ${t}`)).join(', ')
   const zoneW = SIZE.pad * 2 + SIZE.askW + SIZE.gapX + SIZE.intW
+  const colX = c => SIZE.startW + SIZE.colGap + c * (zoneW + SIZE.colGap)
   const colY = new Map()
   for (const { turn, lost, level, num } of order) {
     const intents = turn.intents ?? []
-    const x = level * (zoneW + SIZE.colGap)
+    const events = turnEvents(turn)
+    const x = colX(level)
     const y = colY.get(level) ?? 0
-    const inner = Math.max(SIZE.askH + SIZE.gapY + SIZE.evH, intents.length * (SIZE.intH + SIZE.gapY) - SIZE.gapY)
-    const h = SIZE.head + inner + SIZE.pad
-    zones.push({ key: `zone:${turn.id}`, turnId: turn.id, num, label: turn.label ?? '', role: turn.role ?? '', lost, x, y, w: zoneW, h })
     const top = y + SIZE.head
-    const ask = { key: `ask:${turn.id}`, kind: 'ask', seq: `${num}`, turnId: turn.id, x: x + SIZE.pad, y: top, w: SIZE.askW, h: SIZE.askH, turn, lost, start: turn.id === part.start, unvoiced: unvoiced(turn, FIELDS_TURN, voice) }
+    const ask = { key: `ask:${turn.id}`, kind: 'ask', seq: `${num}`, turnId: turn.id, level, x: x + SIZE.pad, y: top, w: SIZE.askW, h: askHeight(turn, events), turn, events, lost, start: turn.id === part.start, unvoiced: unvoiced(turn, FIELDS_TURN, voice) }
     askOf.set(turn.id, ask)
-    nodes.push(ask, { key: `ev:${turn.id}`, kind: 'events', seq: `${num}`, turnId: turn.id, x: x + SIZE.pad, y: top + SIZE.askH + SIZE.gapY, w: SIZE.askW, h: SIZE.evH, events: turnEvents(turn) })
+    nodes.push(ask)
+    let iy = top
     intents.forEach((it, i) => {
+      const answer = it.ideal ?? (plainAnswer(asList(it.say)[0]) || String(asList(it.say)[0] ?? ''))
       const to = it.retry ? [] : targetsOf(it.next ?? turn.next)
-      const n = { key: `int:${turn.id}:${it.id}`, kind: 'intent', seq: `${num}.${i + 1}`, turnId: turn.id, intentId: it.id, x: x + SIZE.pad + SIZE.askW + SIZE.gapX, y: top + i * (SIZE.intH + SIZE.gapY), w: SIZE.intW, h: SIZE.intH, intent: it, tone: toneOf(it), to, toText: toText(to), unvoiced: unvoiced(it, FIELDS_INTENT, voice) }
+      const n = { key: `int:${turn.id}:${it.id}`, kind: 'intent', seq: `${num}.${i + 1}`, turnId: turn.id, intentId: it.id, level, x: ask.x + SIZE.askW + SIZE.gapX, y: iy, w: SIZE.intW, h: intentHeight(it, answer, it.retry ? RETRY_TEXT : `→ ${toText(to)}`), intent: it, answer, tone: toneOf(it), to, toText: it.retry ? RETRY_TEXT : `→ ${toText(to)}`, unvoiced: unvoiced(it, FIELDS_INTENT, voice) }
       nodes.push(n)
+      const mx = ask.x + SIZE.askW + SIZE.gapX / 2
+      links.push({ key: n.key, tone: n.tone, retry: !!it.retry, d: roundedPath([{ x: ask.x + SIZE.askW, y: ask.y + 22 }, { x: mx, y: ask.y + 22 }, { x: mx, y: n.y + 22 }, { x: n.x, y: n.y + 22 }]) })
       for (const t of to) outs.push({ from: n, to: t })
+      iy += n.h + SIZE.gapY
     })
+    const h = SIZE.head + Math.max(ask.h, iy - SIZE.gapY - top) + SIZE.pad
+    zones.push({ key: `zone:${turn.id}`, turnId: turn.id, num, label: turn.label ?? '', role: turn.role ?? '', lost, x, y, w: zoneW, h })
     colY.set(level, y + h + SIZE.rowGap)
   }
   const cols = order.length ? Math.max(...order.map(o => o.level)) + 1 : 0
-  const end = { key: 'end', kind: 'end', x: cols * (zoneW + SIZE.colGap), y: SIZE.head, w: SIZE.endW, h: SIZE.endH }
-  nodes.push(end)
-  const boxes = nodes.map(box)
-  const edges = outs.map((o, i) => {
+  const bottom = Math.max(0, ...zones.map(z => z.y + z.h))
+  const startNode = { key: 'start', kind: 'start', x: 0, y: SIZE.head, w: SIZE.startW, h: 56 + hText(part.brief, 'ru', SIZE.startW), brief: part.brief, level: -1 }
+  const end = { key: 'end', kind: 'end', x: colX(cols), y: SIZE.head, w: SIZE.endW, h: SIZE.endH, level: cols }
+  nodes.push(startNode, end)
+  // Связи: соседняя колонка — через коридор между колонками; дальше (или назад) — вверх в коридор над сценой и вниз перед нужной колонкой. У каждой связи своя дорожка.
+  const lanes = new Map()
+  const lane = c => { const n = lanes.get(c) ?? 0; lanes.set(c, n + 1); return colX(c) + zoneW + 26 + (n % 12) * SIZE.lane }
+  let over = 0
+  const route = (from, target, fromLevel) => {
+    const x1 = from.x + from.w, y1 = from.y + Math.min(from.h / 2, 60), x2 = target.x, y2 = target.y + 22
+    const before = target.level - 1
+    if (before === fromLevel) { const lx = fromLevel < 0 ? x1 + 60 : lane(fromLevel); return { x1, y1, x2, y2, pts: [{ x: x1, y: y1 }, { x: lx, y: y1 }, { x: lx, y: y2 }, { x: x2, y: y2 }] } }
+    const top = -(26 + over++ * SIZE.lane)
+    const lx1 = lane(fromLevel), lx2 = before < 0 ? x2 - 40 : lane(before)
+    return { x1, y1, x2, y2, pts: [{ x: x1, y: y1 }, { x: lx1, y: y1 }, { x: lx1, y: top }, { x: lx2, y: top }, { x: lx2, y: y2 }, { x: x2, y: y2 }] }
+  }
+  const edges = outs.map(o => {
     const target = o.to === 'end' ? end : askOf.get(o.to)
     if (!target) return { from: o.from.key, to: o.to, tone: o.from.tone, missing: true, d: '' } // ход, которого нет: связи нет, нода показывает ошибку
-    const x1 = o.from.x + o.from.w, y1 = o.from.y + o.from.h / 2, x2 = target.x, y2 = target.y + Math.min(target.h / 2, 28)
-    return { from: o.from.key, to: o.to, tone: o.from.tone, x1, y1, x2, y2, d: connectionPath(x1, y1, x2, y2, i, box(target), boxes, box(o.from)) }
+    const r = route(o.from, target, o.from.level)
+    return { from: o.from.key, to: o.to, tone: o.from.tone, x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, pts: r.pts, d: roundedPath(r.pts) }
   })
-  return { nodes, zones, edges, width: end.x + end.w, height: Math.max(end.y + end.h, ...zones.map(z => z.y + z.h), 0) }
+  const first = askOf.get(part.start)
+  if (first) { const r = route(startNode, first, -1); edges.unshift({ from: 'start', to: part.start, tone: 'grey', x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2, pts: r.pts, d: roundedPath(r.pts) }) }
+  return { nodes, zones, edges, links, bounds: { x0: 0, y0: -(26 + over * SIZE.lane), x1: end.x + end.w, y1: Math.max(bottom, end.y + end.h, startNode.y + startNode.h) } }
 }

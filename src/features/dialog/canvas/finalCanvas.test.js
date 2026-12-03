@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildFinalGraph, orderTurns, visitPart, turnEvents, targetsOf, plainAnswer } from './finalGraph.js'
+import { buildFinalGraph, orderTurns, visitPart, turnEvents, targetsOf, plainAnswer, linesFor } from './finalGraph.js'
 import { patchTurn, patchIntent, addTurn, removeTurn, renameTurn, addIntent, removeIntent, renameIntent, addRevisit, removeRevisit, patchMeta, setStart } from './finalEdit.js'
 import { validateDialog } from '../engine/dialogModel.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
@@ -8,12 +8,29 @@ const errors = d => validateDialog(d).filter(p => p.level === 'error')
 
 describe('холст финала: граф из диалога', () => {
   const g = buildFinalGraph(MIKAFE, 1)
-  it('на каждый ход — нода вопроса и нода событий, на каждый ответ — своя нода, в конце — «Конец»', () => {
+  it('на каждый ход — одна нода вопроса (события внутри неё), на каждый ответ — своя нода, плюс «Старт» и «Конец»', () => {
     const count = k => g.nodes.filter(n => n.kind === k).length
     expect(count('ask')).toBe(MIKAFE.turns.length)
-    expect(count('events')).toBe(MIKAFE.turns.length)
     expect(count('intent')).toBe(MIKAFE.turns.reduce((n, t) => n + t.intents.length, 0))
-    expect(count('end')).toBe(1)
+    expect([count('start'), count('end'), count('events')]).toEqual([1, 1, 0])
+    expect(g.nodes.find(n => n.key === 'ask:both').events.map(e => e.name)).toContain('Почти верно')
+    expect(g.links).toHaveLength(count('intent')) // короткая связь «вопрос → ответ» у каждого ответа
+  })
+  it('текст не обрезается: длинный текст делает ноду выше', () => {
+    expect(linesFor('one two three', 30)).toBe(1)
+    expect(linesFor('Welcome to Mikafe. The best cafe in town, obviously. What would you like?', 30)).toBe(3)
+    const h = d => buildFinalGraph(d, 1).nodes.find(n => n.key === 'int:size:large').h
+    const long = patchIntent(MIKAFE, 1, 'size', 'large', { react: [{ text: 'A large one. Naturally. '.repeat(6), ru: 'Большую. Естественно. '.repeat(6) }] })
+    expect(h(long)).toBeGreaterThan(h(MIKAFE) + 100)
+  })
+  it('связи не проходят под нодами: идут по коридорам между колонками и над сценой', () => {
+    const inside = (p, q, n) => { // отрезок p–q (горизонталь или вертикаль) задевает тело ноды
+      const x0 = Math.min(p.x, q.x), x1 = Math.max(p.x, q.x), y0 = Math.min(p.y, q.y), y1 = Math.max(p.y, q.y)
+      return x0 < n.x + n.w - 1 && x1 > n.x + 1 && y0 < n.y + n.h - 1 && y1 > n.y + 1
+    }
+    for (const e of g.edges) for (let i = 0; i + 1 < e.pts.length; i++) for (const n of g.nodes) expect(inside(e.pts[i], e.pts[i + 1], n), `${e.from} → ${e.to} × ${n.key}`).toBe(false)
+    expect(g.edges[0]).toMatchObject({ from: 'start', to: 'order' })
+    expect(g.bounds.y0).toBeLessThan(0) // дальние связи ушли в коридор над сценой
   })
   it('ходы идут слева направо по сцене и пронумерованы; ответы — #ход.ответ; ноды не налезают друг на друга', () => {
     const order = orderTurns(visitPart(MIKAFE))
@@ -38,6 +55,7 @@ describe('холст финала: граф из диалога', () => {
     expect(g.edges.some(e => e.from === 'int:taste:cheese')).toBe(false)
     expect(g.edges.find(e => e.from === 'int:dessert:plainno').to).toBe('why')
     expect(g.edges.find(e => e.from === 'int:bill:thanks').to).toBe('end')
+    expect(g.nodes.find(n => n.key === 'int:dessert:plainno').toText).toMatch(/^→ #\d+ why$/)
     expect(g.edges.every(e => /^M/.test(e.d))).toBe(true)
   })
   it('события хода: у целевого — образец Пита и ступени подсказки, у обычного — Мия выбирает сама', () => {
@@ -55,6 +73,7 @@ describe('холст финала: граф из диалога', () => {
     expect(bad.edges.some(e => e.missing)).toBe(true)
     expect(bad.nodes.filter(n => n.kind === 'ask' && n.lost).length).toBeGreaterThan(0)
     expect(g.nodes.find(n => n.key === 'ask:order').unvoiced).toBe(4)
+    expect(g.nodes.find(n => n.key === 'int:size:small').answer).toBe('small')
     expect(targetsOf([{ if: { counter: 'x', gte: 2 }, goto: 'a' }, 'b'])).toEqual(['a', 'b'])
   })
 })
