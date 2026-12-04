@@ -147,7 +147,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
           <AdminAnswers turn={turn} />
         </div>
       )}
-      {turn && <DialogVisual key={turn.id} visual={turn.visual} options={options} visible={side} onPoke={poke} />}
+      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} onPoke={poke} />
       <PitToasts notes={notes} hideKey={answers} />
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false) }} history={history} canAsk={listening} onHelp={run.help}
         speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={task ?? pitHello(dialog)} />

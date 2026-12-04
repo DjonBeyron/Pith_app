@@ -45,25 +45,29 @@
 .dlgScene .scn-bubble { translate: calc(-50% - var(--dlg-side, 0px) * 0.5 / var(--dlg-k, 1.14)) 0; /* −50 % — штатное центрирование облачка одиночной сцены */ transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { translate: calc(var(--dlg-side, 0px) * 0.5 / var(--dlg-k, 1.14)) 0; transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 .dlgSide {
-  position: absolute; z-index: 2; left: calc(env(safe-area-inset-left) + 8px); bottom: calc(var(--dlg-panel-h, 262px) + 46px + 34px); width: min(39vw, 152px);
-  display: flex; flex-direction: column-reverse; align-items: stretch; gap: 5px; pointer-events: none;
+  position: absolute; z-index: 2; left: calc(env(safe-area-inset-left) + 8px); bottom: calc(var(--dlg-panel-h, 262px) + 6px); width: min(42vw, 160px);
+  display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 5px; pointer-events: none;
 }
+/* Пузырёк-подсказка: всплывает из-под панели микрофона (панель лежит выше и закрывает старт), чуть перелетает и встаёт; уходя — «лопается» (раздувается и тает) */
 .dlgOpt {
-  display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 5px 8px 5px 6px; border-radius: 13px; background: rgba(20, 23, 29, 0.93); color: #f1f3f7; border: 1.5px solid rgba(255, 210, 87, 0.75);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); font: inherit; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  opacity: 0; transform: translateX(-14px); transition: opacity 0.3s ease, transform 0.3s ease, scale 0.12s ease-out;
+  display: flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 5px 12px 5px 7px; border-radius: 22px; background: rgba(20, 23, 29, 0.93); color: #f1f3f7; border: 1.5px solid rgba(255, 210, 87, 0.75);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); font: inherit; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; opacity: 0;
 }
-.dlgSide.is-on .dlgOpt { opacity: 1; transform: none; pointer-events: auto; transition-delay: calc(0.18s + var(--i, 0) * 0.09s), calc(0.18s + var(--i, 0) * 0.09s), 0s; }
+.dlgSide.is-on .dlgOpt { pointer-events: auto; animation: dlgOptRise 0.7s cubic-bezier(0.3, 1.25, 0.5, 1) calc(0.15s + var(--i, 0) * 0.26s) both; }
+.dlgSide.is-out .dlgOpt { animation: dlgOptPop 0.34s ease-out calc(var(--i, 0) * 0.07s) both; }
+@keyframes dlgOptRise { 0% { opacity: 0; transform: translateY(90px) scale(0.55); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes dlgOptPop { 0% { opacity: 1; transform: none; } 45% { opacity: 0.85; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.3); } }
 .dlgOpt:active { scale: 0.94; }
+.dlgOptRest { opacity: 0; }
 .dlgOptText { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .dlgOptText b { font-size: 13.5px; font-weight: 700; color: #ffd257; overflow-wrap: anywhere; }
 .dlgOptText i { font-style: normal; font-size: 11px; color: #aab0bf; margin-top: 1px; overflow-wrap: anywhere; }
 .dlgIcon { display: block; flex: none; width: 30px; height: 30px; }
 .dlgIcon svg { width: 100%; height: 100%; display: block; }
 .dlgPrice { font-size: 24px; font-weight: 800; padding: 4px 6px; }
-.dlgSidePrice { align-self: flex-start; padding: 4px 12px; border-radius: 12px; background: #fff; color: #23262e; font-size: 20px; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); opacity: 0; transition: opacity 0.3s ease 0.2s; }
+.dlgSidePrice { padding: 4px 12px; border-radius: 12px; background: #fff; color: #23262e; font-size: 20px; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); opacity: 0; transition: opacity 0.3s ease 0.2s; }
 .dlgSide.is-on .dlgSidePrice { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .dlgOpt, .dlgScene .scn, .dlgScene .scn-bubble, .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { transition: none; } .dlgScene .scn--live .scn-bubble.dlgBubble { animation: popFadeIn 0.2s ease-out backwards; } .dlgLayer { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgSide.is-on .dlgOpt { animation: none; opacity: 1; } .dlgSide.is-out .dlgOpt { animation: none; } .dlgScene .scn, .dlgScene .scn-bubble, .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { transition: none; } .dlgScene .scn--live .scn-bubble.dlgBubble { animation: popFadeIn 0.2s ease-out backwards; } .dlgLayer { transition: none; } }
 
 /* Низкий экран (iPhone mini в Safari, PWA с панелями): карточки-картинки компактнее, чтобы не наезжать на облачко */
 @media (max-height: 640px) { .dlgIcon { width: 28px; height: 28px; } .dlgOpt { min-height: 38px; padding: 4px 8px 4px 6px; } .dlgSide { gap: 5px; } }
@@ -75,7 +79,7 @@
 .dlgHistBtn svg { width: 1.1em; height: 1.1em; }
 .dlgHistBtn.is-on { background: #b6fe3b; color: #101a08; }
 .dlgBubHist { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.3em); display: flex; flex-direction: column; align-items: center; gap: 0.12em; animation: popFadeIn 0.2s ease-out backwards; }
-.dlgBubOld { margin: 0; max-width: 100%; padding: 0.28em 0.75em; border-radius: 0.9em; background: #fff; color: #23262e; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dlgBubOld { margin: 0; max-width: 100%; padding: 0.28em 0.75em; border-radius: 0.9em; background: #7a63e0; color: #fff; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dlgBubOld[data-age='1'] { font-size: 0.8em; opacity: 0.8; }
 .dlgBubOld[data-age='2'] { font-size: 0.68em; opacity: 0.58; }
 .dlgBubOld[data-age='3'] { font-size: 0.58em; opacity: 0.4; }
@@ -85,6 +89,11 @@
   position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--dlg-panel-h, 262px) + 46px); pointer-events: none;
   background: linear-gradient(#e6c39c 0 2px, #d0a67d 2px 38px, #7d5a3d 38px 46px, rgba(0, 0, 0, 0.2) 46px 50px, transparent 50px), repeating-linear-gradient(90deg, transparent 0 14px, #6c4f37 14px 16px, transparent 16px 108px, #6c4f37 108px 110px, transparent 110px 124px), #7a5a40;
 }
+/* Облачко Мии — фиолетовое (цвет её ошейника), белый текст: на светлой стене кафе белое облачко терялось (владелец 2026-12-04). Хвост Мии в финале скрыт: за стойкой он торчал сбоку */
+.dlgScene .scn-bubble.dlgBubble { background: #5b3fd6; color: #fff; box-shadow: 0 6px 18px rgba(40, 20, 110, 0.4); }
+.dlgScene .scn-bubble.dlgBubble .scn-bubble__name { color: #d9cffb; }
+.dlgBubble .scn-bubble__tail path { fill: #5b3fd6; }
+.dlgScene [data-part='tail'] { display: none; }
 /* Задняя стена кафе (DialogBackdrop): штатный фон сцены (зал, пол) в финале выключен — за Мией близкая стена бара; рисунок стоит на линии столешницы */
 .dlgScene .scn { background: none; }
 .dlgScene .scn [data-part='background'] { display: none; }

@@ -12,6 +12,9 @@ import { dialogSayData } from './dialogSayData.js'
 import { isIOSNavigator } from '../../../shared/lib/iosDetect.js'
 import { dlog } from './dialogLog.js'
 
+const TAP_SEEN = 'pithy_dlg_mic_tapped_v1' // микрофоном финала уже пользовались: надпись «Нажмите, чтобы говорить» больше не показываем НИКОГДА (владелец 2026-12-04)
+const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } catch { return false } }
+const markTap = () => { try { localStorage.setItem(TAP_SEEN, '1') } catch { /* приватный режим */ } }
 const AUTO_MS = 650 // пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
@@ -33,6 +36,8 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
   const visualPhase = micState === 'locked' && micTarget === 'active' ? 'idle' : sp.phase
   const mic = micLabel({ phase: visualPhase, fallbackReason: sp.fallbackReason, go: sp.go, locked: micState === 'locked' })
   useSayAutoPopup({ visible: listening, phase: sp.phase, open: sp.openExplain, wanted: autoPopupWanted({ visible: listening, phase: sp.phase, taps: sp.taps, micState: micTarget, decision: sp.perm.decide() }) })
+  const [quiet] = useState(tapSeen) // слушатель пересоздаётся на каждую попытку — после первого же тапа надписи уже нет
+  useEffect(() => { if (sp.phase === 'run') markTap() }, [sp.phase])
   const heardLive = sp.phase === 'run' ? String(sp.view?.interim ?? '').trim() : ''
   useEffect(() => { onBusy?.(!!heardLive) }, [heardLive, onBusy])
   const autoRun = useRef(false) // текущая запись включилась сама
@@ -77,7 +82,7 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
   const noMic = !!sp.fallbackReason
   const submit = e => { e.preventDefault(); if (typed.trim()) { dlog('you', { typed: true }); onHeard(typed.trim()); setTyped('') } }
   return (
-    <div className="dlgListener" data-no-unlock data-mode={typing ? 'type' : 'voice'} data-heard={heardLive ? '' : undefined}>
+    <div className="dlgListener" data-no-unlock data-mode={typing ? 'type' : 'voice'} data-heard={heardLive ? '' : undefined} data-quiet={quiet && visualPhase === 'idle' && micState !== 'locked' && !sp.fallbackReason ? '' : undefined}>
       <div className="dlgLayer dlgLayer--voice" inert={typing || undefined}>
         <div className="sayPanel dlgMicPanel">
           <div className="sayInner">
