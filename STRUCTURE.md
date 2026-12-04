@@ -3432,6 +3432,7 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `tableDictatorTiming.js` | Константы тайминга word-слоя в режиме диктора: `EXTRA_ANIM_S`(0.6)+`EXTRA_BUFFER_S`(0.3)=`EXTRA_LEAD_IN_S`(0.9) — с начала клипа сперва анимация (слайд+список), потом буфер, и только потом слово реально загорается зелёным. Общие для плеера (useTableDictatorRaf/dictatorPostAudio) и редактора таймлайна (TableTimelineTrack — превью куска на слое) |
 | `transcribeApi.js` | Клиентская обёртка для Edge Function `transcribe-audio`: отправляет файл или R2 URL, возвращает `wordTimings` |
 | `ttsApi.js` | Клиентская обёртка для Edge Functions `tts-elevenlabs`/`elevenlabs-quota` (JWT админа через `authHeaders`): `generateSpeech(text, voice?)` → `{ file, wordTimings, voiceId }` (готовый File из base64-ответа; `voice = { voiceId?, modelId?, voiceSettings? }` — сцены «два кота», без него голос секрета как у аудио-нод), `getElevenLabsQuota()` → остаток символов |
+| `localTtsApi.js` (+ тест) | Локальная озвучка: запрос к серверу на ПК админа (`tools/local-tts`) вместо ElevenLabs, выбор «чем озвучивать», проверка сервера. |
 | `sfxApi.js` (+ `sfxApi.test.js`) | Клиент звуковых эффектов: `generateSfx` (edge function `tts-elevenlabs`, `kind:"sfx"`), `parseSfxResponse` (текст ошибок: нет ключа, лимит, старая функция без режима sfx), `uploadSfxWav` (WAV → R2 `sfx-meow-<хэш>.wav` через `uploadToR2`) |
 | `sha256.js` (+ `sha256.test.js`) | Синхронный SHA-256 строки → hex (FIPS 180-4, UTF-8): hash озвучки сцен считается в линтере прямо в рендере и в `scripts/lint-scene.mjs`, где асинхронный `crypto.subtle` неудобен |
 | `imageGenApi.js` | Клиентская обёртка для Edge Function `generate-image`: `generateImage(prompt)` → готовый File (png/jpeg) из base64-ответа Gemini |
@@ -4084,3 +4085,15 @@ A2 из `PLAN_NEW_USER.md`. Чистая модель без React и сети: 
 | `_stand/race/perf-answer.mjs` | Окна верного ответа по замеру `perf-run.mjs`: худший кадр, кадры > 24/33/50 мс, слои |
 | `_stand/race/perf-layers.mjs` | Какие узлы держат слои в окне ответа (прогон с `LAYERS=1`) |
 | `_stand/race/perf-winpaint.mjs` | Работа главного потока, растеризация и композитор в окнах ответа по трассе (`TRACE_GPU=1`) |
+
+## `tools/local-tts/` — локальная озвучка вместо ElevenLabs (прототип, запускается на ПК владельца)
+| Файл | Зачем |
+|---|---|
+| `README.md` | Инструкция: установка под Windows, голос Пита (образец), голос Мии (придумать), проба, запуск сервера. |
+| `engine.py` | Движок: Qwen3-TTS, клонирование по образцу из `voices/`, язык по тексту, кодирование в mp3 / wav. |
+| `server.py` | Сервер на `127.0.0.1:8765`: `/health`, `/tts` (ответ той же формы, что у функции `tts-elevenlabs`). |
+| `make_voice.py` | Придумать голос по описанию (Мия) — несколько вариантов в `voices/`. |
+| `compare.py` | Проба: озвучить 10 фраз (русские и английские) в `out/` — послушать до подключения. |
+| `requirements.txt`, `start.bat` | Зависимости Python и запуск сервера двойным щелчком. |
+| `voices/.gitignore`, `.gitignore` | Образцы голосов, модели и пробы в репозиторий не попадают. |
+
