@@ -18,6 +18,7 @@ import { unlockSceneAudio } from '../../scene/v2/sceneAudioUnlock.js'
 import '../../../styles/canvas/final-tab.css'
 
 const snap = (d, v) => (d ? dialogPrint({ ...d, voice: v }) : '') // отпечаток «диалог + озвучка»: так он и пишется в урок
+const SAMPLE = snap(parseDialogJson(JSON.stringify(MIKAFE)).dialog, {}) // отпечаток действующего образца: диалог с тем же id, но другим текстом — устаревший образец
 const stamp = () => new Date().toTimeString().slice(0, 8)
 
 // Вкладка «Финал» канваса — полноэкранная, как «Разбор урока» (владелец 2026-12-03: «не отдельным окном, а полноценной вкладкой»). Финал модуля = диалог Пита (lessons.script.pitDialog).
@@ -82,6 +83,8 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
   const dirty = !!finalId && !!dialog && voiceOf === dialog.id && snap(dialog, voice) !== saved // как точка на «Сохранить» у обычного урока: есть что отправить на сервер
   const unvoiced = useMemo(() => { if (!dialog || voiceOf !== dialog.id) return 0; const v = voiceStats(dialog, voice); return v.mia.total - v.mia.done + v.pit.total - v.pit.done }, [dialog, voice, voiceOf]) // неозвученные реплики: Мия в сцене будет МОЛЧАТЬ (журнал владельца v3.3.443)
   const check = dialog ? { tone: errors ? 'err' : warns ? 'warn' : '', text: errors ? `Ошибок: ${errors}` : warns ? `Замечаний: ${warns}` : 'Проверка чиста' } : null
+  const takeSample = () => { setJson(JSON.stringify(MIKAFE, null, 2)); setNote('Загружен образец «Микафе» — в финал ещё не записан (💾)') }
+  const stale = !!dialog && dialog.id === MIKAFE.id && snap(dialog, {}) !== SAMPLE // на экране прежняя версия образца (или правленая): предлагаем свежую
   const empty = <p className="ftEmpty">Диалога нет: выберите модуль слева вверху, либо возьмите образец «Микафе» или импортируйте .json (кнопка ⇄).</p>
 
   return createPortal(
@@ -89,12 +92,13 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
       <FinalHeader mods={mods} modId={modId} onModule={id => loadFinal(mods, id)} tab={tab} setTab={setTab} dialog={dialog} canSave={!!finalId && !!dialog && errors === 0} dirty={dirty} saving={saving}
         onSave={() => save(false)} onRemove={() => save(true)} onPlay={() => { unlockSceneAudio(); setPlay(n => n + 1) }} onClose={onClose} check={check} unvoiced={unvoiced} sendNote={sendNote} onNote={setNote} />
       {(note || parsed.error) && <p className={`canvasSyncStatus${parsed.error || note.startsWith('⚠') ? ' ftNote--err' : ''}`} role="status">{parsed.error ?? note}</p>}
+      {stale && <p className="canvasSyncStatus">Образец «Микафе» обновился (новый сценарий). <button type="button" className="ftSampleBtn" onClick={takeSample} data-testid="final-take-sample">Загрузить новый образец</button></p>}
       <div className="ftMain">
         {tab === 'canvas' && (dialog ? <FinalCanvas dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'review' && (dialog ? <FinalReview dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'voice' && (dialog ? <div className="ftPad"><DialogVoiceBlock dialog={dialog} voice={voice} onVoice={setVoice} /></div> : empty)}
         {tab === 'rules' && <FinalRules />}
-        {tab === 'json' && <FinalJson json={json} onJson={setJson} canExport={!!dialog} onExport={download} onFile={onFile} onSample={() => { setJson(JSON.stringify(MIKAFE, null, 2)); setNote('Загружен образец «Микафе» — в финал ещё не записан (💾)') }} />}
+        {tab === 'json' && <FinalJson json={json} onJson={setJson} canExport={!!dialog} onExport={download} onFile={onFile} onSample={takeSample} />}
       </div>
       {play > 0 && dialog && <div className="dlgOverlay"><PitDialogFinal key={play} dialog={{ ...dialog, voice }} lessonId={null} finalTicket={null} onClose={() => setPlay(0)} onSummaryClose={() => setPlay(0)} /></div>}
     </div>,

@@ -11,7 +11,7 @@ import { miaRate, REPEAT_RATE } from './miaRate.js'
 // конца остаётся с последней репликой на экране, пока говорит ученик. at — номер реплики в очереди экрана: onEnded(at) зовётся ОДИН раз —
 // когда режиссёр сцены дошёл до 'ended', либо по страховочному таймеру (озвучки нет и голос системы молчит — иначе диалог встал бы).
 // Запуск — apiRef.play() сразу после монтирования (жест «Начать» экран уже дал: звук разблокирован в тапе).
-function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = null, hist = false }) { // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
+function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = null, hist = false, hold = false }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
   const scene = useMemo(() => miaScene(line), [line])
   const apiRef = useRef(null)
   const [rate] = useState(() => (line?.slow ? Math.min(REPEAT_RATE, miaRate(getLevel())) : miaRate(getLevel()))) // темп Мии по уровню слуха ученика: при низком — чуть медленнее (miaRate.js)
@@ -30,17 +30,19 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     if (s.status === 'playing') setStartedAt(prev => prev ?? (s.mode !== 'audio' || (a && !a.paused && a.readyState >= 3) ? performance.now() : null))
     if (s.status === 'ended') finish('ended')
   }, [finish])
+  const held = useRef(hold)
   useEffect(() => {
+    if (hold) return undefined
     if (!t0.current) t0.current = Date.now()
     // после записи iPhone мог оставить звук в «записи» (тихо / в разговорный динамик): на время речи Мии просим «воспроизведение»
     try { const as = globalThis.navigator?.audioSession; if (as && as.type !== 'playback') { dlog('mia', { audioSession: `${as.type}→playback` }); as.type = 'playback' } } catch { /* нет API */ }
     dlog('mia', { say: String(line?.text ?? '').slice(0, 60), audio: line?.audio ? 'файл' : 'нет файла (голос системы)', duration: line?.duration ?? null })
-    const t = setTimeout(() => apiRef.current?.play?.(), 60)
+    const t = setTimeout(() => apiRef.current?.play?.(), held.current ? 650 : 60) // после звонка — сначала выскочить из-под стойки
     // страховка только на случай, что звук так и не пошёл: файл грузится до секунды (журнал v3.3.411) — запас 3,5 с поверх длины; раньше было +0,9 с и реплику обрывали на полуслове
     const guard = setTimeout(() => finish('страховка'), line?.duration ? Math.round((line.duration * 1000) / rate) + 3500 : 5000 + String(line?.text ?? '').length * 110)
     const late = setTimeout(() => setStartedAt(prev => prev ?? performance.now()), 1500) // звук не подтвердил старт — слова всё равно проявятся
     return () => { clearTimeout(t); clearTimeout(guard); clearTimeout(late) }
-  }, [line, finish, rate])
+  }, [line, finish, rate, hold])
   return (
     <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf}>
       <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} />

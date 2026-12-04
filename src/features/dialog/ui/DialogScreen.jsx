@@ -10,6 +10,7 @@ import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
 import AdminAnswers from './AdminAnswers.jsx'
 import DialogCounter from './DialogCounter.jsx'
+import { ringBell } from './bellSound.js'
 import DialogSettings, { readTrLine } from './DialogSettings.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
@@ -58,7 +59,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   // Ответ ученика сворачивает чат Пита — кроме случая, когда Пит как раз ответил на этот ответ (образец после трёх неудач): тогда окно открыто, чтобы подсказку увидели
   useEffect(() => { const i = run.log.findLastIndex(l => l.who === 'you'); setSheet(i >= 0 && run.log.slice(i + 1).some(l => l.who === 'coach')); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? `Задание: ${dialog.scene.brief.ru}` : null // режим частей: Пит в начале сцены повторяет задание (оно же первое в его чате)
-  useEffect(() => { const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task])
+  const [rung, setRung] = useState(false) // звонок на стойке нажат: до него кафе пустое, Мия под стойкой (владелец 2026-12-04)
+  const ring = useCallback(() => { ringBell(); dlog('ui', 'звонок на стойке — Мия выходит'); setRung(true) }, [])
+  useEffect(() => { if (!rung) return undefined; const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task, rung])
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
   useEffect(() => {
     for (const l of run.log.slice(logged.current)) dlog(l.who === 'you' ? 'you' : 'say', { who: l.who, kind: l.kind, text: l.text, ...(l.intent ? { intent: l.intent } : {}) })
@@ -87,7 +90,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): в режиме частей видны с начала хода, иначе включаются после заминки или долгого молчания (run.nudged)
   const parts = isParts(dialog)
   const options = useMemo(() => (run.nudged && turn ? nudgeOptions(turn, parts)?.items ?? null : null), [run.nudged, turn, parts])
-  const side = panelUp && !!(options?.length || turn?.visual?.items?.length) // Мия отъезжает вправо, пока слева стоят опоры
+  const side = panelUp && !!(options?.length || turn?.visual?.items?.length)
+  const [sided, setSided] = useState(false) // Мия выходит по центру, на первых опорах отъезжает вправо и остаётся там до конца сцены (не дёргается туда-сюда)
+  if (side && !sided) setSided(true)
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты
   const busy = useRef(false)
@@ -126,11 +131,11 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-side={side ? '' : undefined} ref={rootRef}>
+    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-side={sided ? '' : undefined} data-mia={rung ? undefined : 'away'} ref={rootRef}>
       <div className="dlgScene" onClick={translate}>
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!rung} />}
       </div>
-      <DialogCounter />
+      <DialogCounter wait={!rung} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (
