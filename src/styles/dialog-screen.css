@@ -85,6 +85,12 @@
   position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--dlg-panel-h, 262px) + 46px); pointer-events: none;
   background: linear-gradient(#e6c39c 0 2px, #d0a67d 2px 38px, #7d5a3d 38px 46px, rgba(0, 0, 0, 0.2) 46px 50px, transparent 50px), repeating-linear-gradient(90deg, transparent 0 14px, #6c4f37 14px 16px, transparent 16px 108px, #6c4f37 108px 110px, transparent 110px 124px), #7a5a40;
 }
+/* Задняя стена кафе (DialogBackdrop): штатный фон сцены (зал, пол) в финале выключен — за Мией близкая стена бара; рисунок стоит на линии столешницы */
+.dlgScene .scn { background: none; }
+.dlgScene .scn [data-part='background'] { display: none; }
+.dlgBack { position: absolute; inset: 0; background: #f1dfc2 repeating-linear-gradient(to bottom, transparent 0 46px, rgba(205, 180, 140, 0.55) 46px 48px); }
+.dlgBackArt { position: absolute; left: 50%; translate: -50% 0; bottom: calc(var(--dlg-panel-h, 262px) + 44px); height: min(460px, calc(100% - var(--dlg-panel-h, 262px) - 44px - 28px)); aspect-ratio: 430 / 460; overflow: visible; display: block; }
+.dlgBell:disabled { opacity: 1; }
 .dlgCounterItems { position: absolute; top: -26px; display: block; }
 .dlgCounterItems--l { left: 6px; }
 .dlgCounterR { position: absolute; right: 8px; bottom: calc(100% - 24px); display: flex; align-items: flex-end; gap: 4px; }

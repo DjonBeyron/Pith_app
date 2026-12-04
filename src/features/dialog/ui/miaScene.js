@@ -6,9 +6,7 @@ import { normalizeSceneV2 } from '../../scene/v2/sceneSchemaV2.js'
 const MIA = {
   kind: 'cat', gender: 'female', name: 'Мия', skin: 'mia2', pupilReaction: true, extraFace: true, voice: { pitch: 1.3, rate: 0.9 },
 }
-const SLOTS = {
-  window: 'window', 'wall-menu': 'menu-board', ceiling: 'pendant-lamp', counter: 'coffee-machine', 'floor-left': 'plant', table: 'table',
-}
+const SLOTS = { window: null, 'wall-menu': null, ceiling: null, counter: null, 'floor-left': null, table: null } // предметов штатной сцены нет: стену кафе рисует DialogBackdrop
 
 /** line — { text, ru?, audio?, words? } из режиссёра диалога (audio / words — озвучка Мии из dialog.voice, dialogVoice.withVoice) */
 export function miaScene(line) {

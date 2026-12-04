@@ -9,6 +9,7 @@ import PitToasts from './PitToasts.jsx'
 import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
 import AdminAnswers from './AdminAnswers.jsx'
+import DialogBackdrop from './DialogBackdrop.jsx'
 import DialogCounter from './DialogCounter.jsx'
 import { ringBell } from './bellSound.js'
 import DialogSettings, { readTrLine } from './DialogSettings.jsx'
@@ -133,6 +134,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   return (
     <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-side={sided ? '' : undefined} data-mia={rung ? undefined : 'away'} ref={rootRef}>
       <div className="dlgScene" onClick={translate}>
+        <DialogBackdrop />
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!rung} />}
       </div>
       <DialogCounter wait={!rung} onRing={ring} />
