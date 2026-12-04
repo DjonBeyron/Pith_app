@@ -20,7 +20,8 @@ import { useIdleHint, IDLE_MS } from './useIdleHint.js'
 import { helpHistory } from './dialogRun.js'
 import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { turnOf } from '../engine/dialogDirector.js'
-import { nudgeNotes } from '../engine/dialogNudge.js'
+import { nudgeOptions } from '../engine/dialogNudge.js'
+import { isParts } from '../engine/dialogParts.js'
 import { glossOf } from '../engine/dialogGloss.js'
 import { withVoice } from '../dialogVoice.js'
 import '../../../styles/dialog-screen.css'
@@ -30,7 +31,7 @@ import '../../../styles/dialog-panel.css'
 // Экран финала-диалога: сцена с Мией на весь экран (Мия за барной стойкой: над стойкой её голова и ошейник, глаза — на оси экрана, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
 // под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита (мини-чат с историей помощи). Снизу панель ПОВЕРХ сцены: микрофон,
 // «Ещё раз» (Мия повторит медленнее) и «Ответить текстом». Панель уезжает вниз, только когда сцена идёт ДАЛЬШЕ (новый ход): внутри хода она остаётся на месте.
-// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой на облачке) — перевод пишет Пит пузырём у аватара; подсказки Пита («скажи: …», «нажми на слово») всплывают пузырями слева от его аватара по очереди, через несколько
+// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой на облачке) — перевод пишет Пит пузырём у аватара; варианты ответа стоят столбиком слева от Мии (она отъезжает вправо); сообщения Пита (перевод, «нажми на слово») всплывают пузырями слева от его аватара, через несколько
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
@@ -56,7 +57,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
   // Ответ ученика сворачивает чат Пита — кроме случая, когда Пит как раз ответил на этот ответ (образец после трёх неудач): тогда окно открыто, чтобы подсказку увидели
   useEffect(() => { const i = run.log.findLastIndex(l => l.who === 'you'); setSheet(i >= 0 && run.log.slice(i + 1).some(l => l.who === 'coach')); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
-  useEffect(() => { const t = setTimeout(() => setHello(false), 8000); return () => clearTimeout(t) }, [])
+  const task = isParts(dialog) && dialog.scene?.brief?.ru ? `Задание: ${dialog.scene.brief.ru}` : null // режим частей: Пит в начале сцены повторяет задание (оно же первое в его чате)
+  useEffect(() => { const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task])
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
   useEffect(() => {
     for (const l of run.log.slice(logged.current)) dlog(l.who === 'you' ? 'you' : 'say', { who: l.who, kind: l.kind, text: l.text, ...(l.intent ? { intent: l.intent } : {}) })
@@ -82,8 +84,11 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [held, setHeld] = useState(null) // ход, на котором панель уже выезжала: пока сцена не ушла с него, панель не прячем
   if (listening && held !== run.turnId) setHeld(run.turnId)
   const panelUp = listening || (phase === 'speaking' && held === run.turnId)
-  // Подсказка-варианты включилась (заминка или долгое молчание) — Пит пишет её пузырями у аватара; один раз на ход
-  useEffect(() => { if (run.nudged && turn) { dlog('ui', `подсказка Пита: варианты ответа хода «${turn.id}»`); note(nudgeNotes(turn), 'hint') } }, [run.nudged, run.turnId]) // eslint-disable-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
+  // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): в режиме частей видны с начала хода, иначе включаются после заминки или долгого молчания (run.nudged)
+  const parts = isParts(dialog)
+  const options = useMemo(() => (run.nudged && turn ? nudgeOptions(turn, parts)?.items ?? null : null), [run.nudged, turn, parts])
+  const side = panelUp && !!(options?.length || turn?.visual?.items?.length) // Мия отъезжает вправо, пока слева стоят опоры
+  useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты
   const busy = useRef(false)
   const onBusy = useCallback(b => { busy.current = b }, [])
@@ -121,7 +126,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} ref={rootRef}>
+    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-side={side ? '' : undefined} ref={rootRef}>
       <div className="dlgScene" onClick={translate}>
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} />}
       </div>
@@ -135,10 +140,10 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
           <AdminAnswers turn={turn} />
         </div>
       )}
-      {turn?.visual && <DialogVisual key={turn.id} visual={turn.visual} visible={listening} onPoke={poke} />}
+      {turn && <DialogVisual key={turn.id} visual={turn.visual} options={options} visible={side} onPoke={poke} />}
       <PitToasts notes={notes} hideKey={answers} />
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false) }} history={history} canAsk={listening} onHelp={run.help}
-        speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={pitHello(dialog)} />
+        speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={task ?? pitHello(dialog)} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onBusy={onBusy} onCancel={micOff} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
         <div className="dlgActions">

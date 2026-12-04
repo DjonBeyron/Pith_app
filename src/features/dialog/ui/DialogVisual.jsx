@@ -1,33 +1,24 @@
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo } from 'react'
 import { iconFor, isPrice, labelOf } from './dialogIcons.js'
 
-// Картинки вариантов хода (turn.visual = { kind, items: ['small', 'large'], labels?: false }): 2–3 крупные карточки в сцене над панелью микрофона — показ, не кнопки
-// (отвечают голосом): тап по карточке её «прожимает», а ответом не считается — onPoke зовёт Пита («не тыкай пальцем — скажи ей»). Подпись — английское слово под картинкой; labels: false убирает подписи (ход потруднее: опора только картинкой). Цена («38») — ценник.
-// Появляются, когда очередь ученика (visible), мягко проявляются. Только opacity/transform.
-function DialogVisual({ visual, visible, onPoke = null }) {
-  const ref = useRef(null)
-  const [top, setTop] = useState(null) // положение по ФАКТИЧЕСКОМУ облачку Мии (его высота зависит от числа строк): картинки прямо над ним
-  useEffect(() => {
-    if (!visible) return undefined
-    const t = setTimeout(() => { // после «пружинки» облачка (0,45 с), иначе замер поймает масштаб анимации
-      const root = ref.current?.closest('.dlg')
-      const bubble = root?.querySelector('.scn-bubble')
-      if (!root || !bubble || !ref.current) { setTop(-1); return }
-      setTop(Math.max(48, Math.round(bubble.getBoundingClientRect().top - root.getBoundingClientRect().top - ref.current.offsetHeight - 20))) // зазор между «меню» и облачком — побольше (владелец 2026-12-03); открыта история реплик Мии — картинки на это время гаснут (dialog-screen.css)
-    }, 520)
-    return () => clearTimeout(t)
-  }, [visible])
-  const items = (visual?.items ?? []).slice(0, 3)
-  if (!items.length) return null
-  const labels = visual.labels !== false
+// «Меню» хода — столбик СЛЕВА от Мии (владелец 2026-12-04): Мия отъезжает вправо (data-side на корне экрана, dialog-screen.css), а слева встают опоры — что можно сказать:
+// картинка, английская фраза и её перевод. options — варианты ответа хода (dialogNudge.nudgeOptions: в режиме частей видны с начала хода, иначе после заминки);
+// нет вариантов — показываются одни картинки хода (turn.visual = { kind, items, labels?: false }; цена «38» — ценник). Это показ, не кнопки (отвечают голосом): тап «прожимает»
+// карточку, а ответом не считается — onPoke зовёт Пита («не тыкай пальцем — скажи ей»). Появляются в очередь ученика (visible), по одной снизу вверх. Только opacity/transform.
+function DialogVisual({ visual = null, options = null, visible, onPoke = null }) {
+  const opts = options?.length ? options : null
+  const cards = opts ?? (visual?.items ?? []).slice(0, 3).map(id => ({ icon: id, text: visual.labels === false || isPrice(id) ? '' : labelOf(id), ru: '' }))
+  const price = (visual?.items ?? []).find(isPrice) // ценник хода (счёт) показываем и при вариантах-фразах
+  if (!cards.length) return null
   return (
-    <div ref={ref} className={`dlgVisual${visible && top !== null ? ' is-on' : ''}`} style={top !== null && top >= 0 ? { top } : undefined} aria-hidden={!visible} data-kind={visual.kind} data-count={items.length}>
-      {items.map(id => {
-        const icon = iconFor(id)
+    <div className={`dlgSide${visible ? ' is-on' : ''}`} aria-hidden={!visible} data-kind={visual?.kind} data-count={cards.length} data-testid="dialog-options">
+      {opts && price && <span className="dlgSidePrice">${price}</span>}
+      {cards.map((c, i) => {
+        const icon = c.icon && !isPrice(c.icon) ? iconFor(c.icon) : null
         return (
-          <button type="button" key={id} className="dlgCard" tabIndex={-1} data-popup-pass="" onClick={() => onPoke?.(id)}>
-            {isPrice(id) ? <span className="dlgPrice">${id}</span> : icon ? <span className="dlgIcon"><icon.C {...icon.props} /></span> : null}
-            {labels && !isPrice(id) && <span className="dlgCardLabel">{labelOf(id)}</span>}
+          <button type="button" key={`${c.icon ?? ''}-${c.text}`} className="dlgOpt" style={{ '--i': i }} tabIndex={-1} data-popup-pass="" onClick={() => onPoke?.(c.icon ?? c.text)}>
+            {isPrice(c.icon) ? <span className="dlgPrice">${c.icon}</span> : icon ? <span className="dlgIcon"><icon.C {...icon.props} /></span> : null}
+            {(c.text || c.ru) && <span className="dlgOptText">{c.text && <b>{c.text}</b>}{c.ru && <i>{c.ru}</i>}</span>}
           </button>
         )
       })}

@@ -9,7 +9,7 @@ export const wordKey = w => String(w ?? '').toLowerCase().replace(/[^a-z0-9']+/g
 export const glossOf = (dialog, word) => dialog?.gloss?.[wordKey(word)] ?? ''
 
 const MIA_LISTS = ['ask', 'rephrase', 'reprompt', 'pick', 'giveUp']
-const intentLists = it => [it.react, it.nearPrompt, it.nearRecast]
+const intentLists = it => [it.react, it.nearPrompt, it.nearRecast, it.confirm]
 
 /** Все слова реплик Мии (ключами), которых нет в словарике — для проверки диалога и теста образца */
 export function missingGloss(dialog) {

@@ -85,7 +85,8 @@ export function outroMessages({ stats, summary, reward = null, finalTicket = nul
   const out = [say('back', 'back')]
   const used = stats.helps
   if (stats.said?.length) out.push(say('said', 'said', { фразы: list(stats.said.map(quote)) })) // сначала — что получилось самому
-  const phrase = dialog?.target?.phrase
+  const parts = dialog?.target?.parts ?? []
+  const phrase = parts.length ? [...parts].sort((a, b) => a.length - b.length)[0] : dialog?.target?.phrase // режим частей: в разборе речь о слове из фразы («both»), о конструкции — строка про перенос
   if (phrase) out.push(say('goal', goalKey('phrase', stats.goals.target), { фраза: quote(phrase) }))
   if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) out.push(say('transfer', goalKey('transfer', stats.goals.transfer)))
   // ОДНО замечание на следующий раз (самое важное), а не список промахов

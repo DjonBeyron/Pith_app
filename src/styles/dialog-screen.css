@@ -38,30 +38,39 @@
 .dlgTok { opacity: 0; transition: opacity 0.14s ease-out; }
 .dlgTok.is-on { opacity: 1; }
 
-/* Карточки-картинки вариантов хода (DialogVisual): в сцене над панелью, проявляются в очередь ученика; не кнопки ответа */
-.dlgVisual {
-  position: absolute; z-index: 2; left: 16px; right: 16px; top: var(--dlg-cards-top, calc(env(safe-area-inset-top) + 64px)); display: flex; justify-content: center; gap: 12px; pointer-events: none;
-  opacity: 0; transform: translateY(8px); transition: opacity 0.28s ease, transform 0.28s ease;
+/* «Меню» хода — столбик слева от Мии (DialogVisual, владелец 2026-12-04): опоры — картинка, английская фраза, перевод; тёмные таблички с золотой рамкой (не путаются с белым облачком Мии).
+   Пока они видны, Мия отъезжает вправо (--dlg-side; отдельное свойство translate — посадка сцены в transform не трогается), облачко смещается наполовину, хвостик остаётся над её головой */
+.dlg[data-side] { --dlg-side: min(19vw, 92px); }
+.dlgScene .scn { translate: var(--dlg-side, 0px) 0; transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.dlgScene .scn-bubble { translate: calc(-50% - var(--dlg-side, 0px) * 0.5 / var(--dlg-k, 1.14)) 0; /* −50 % — штатное центрирование облачка одиночной сцены */ transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { translate: calc(var(--dlg-side, 0px) * 0.5 / var(--dlg-k, 1.14)) 0; transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.dlgSide {
+  position: absolute; z-index: 2; left: calc(env(safe-area-inset-left) + 8px); bottom: calc(var(--dlg-panel-h, 262px) + 46px + 34px); width: min(39vw, 152px);
+  display: flex; flex-direction: column-reverse; align-items: stretch; gap: 5px; pointer-events: none;
 }
-.dlgVisual.is-on { opacity: 1; transform: none; }
-.dlgCard { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 84px; padding: 7px 10px 6px; border-radius: 14px; background: rgba(20, 23, 29, 0.92); color: #f1f3f7; border: 1.5px solid rgba(255, 210, 87, 0.75); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); font: inherit; transition: transform 0.12s ease-out; touch-action: manipulation; -webkit-tap-highlight-color: transparent; } /* «меню»: тёмная табличка с золотой рамкой — отличается от белого облачка Мии (владелец 2026-12-03) */
-/* Карточка прожимается под пальцем, но ответом не считается: Пит в мини-чате просит сказать вслух */
-.dlgVisual.is-on .dlgCard { pointer-events: auto; }
-.dlgCard:active { transform: scale(0.92); }
-.dlgIcon { display: block; width: 52px; height: 52px; }
+.dlgOpt {
+  display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 5px 8px 5px 6px; border-radius: 13px; background: rgba(20, 23, 29, 0.93); color: #f1f3f7; border: 1.5px solid rgba(255, 210, 87, 0.75);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); font: inherit; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  opacity: 0; transform: translateX(-14px); transition: opacity 0.3s ease, transform 0.3s ease, scale 0.12s ease-out;
+}
+.dlgSide.is-on .dlgOpt { opacity: 1; transform: none; pointer-events: auto; transition-delay: calc(0.18s + var(--i, 0) * 0.09s), calc(0.18s + var(--i, 0) * 0.09s), 0s; }
+.dlgOpt:active { scale: 0.94; }
+.dlgOptText { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.dlgOptText b { font-size: 13.5px; font-weight: 700; color: #ffd257; overflow-wrap: anywhere; }
+.dlgOptText i { font-style: normal; font-size: 11px; color: #aab0bf; margin-top: 1px; overflow-wrap: anywhere; }
+.dlgIcon { display: block; flex: none; width: 30px; height: 30px; }
 .dlgIcon svg { width: 100%; height: 100%; display: block; }
-.dlgPrice { font-size: 30px; font-weight: 800; padding: 14px 8px; }
-.dlgCardLabel { font-size: 13px; font-weight: 700; letter-spacing: 0.02em; color: #ffd257; }
-.dlgVisual[data-count='3'] .dlgCard { min-width: 80px; }
-@media (prefers-reduced-motion: reduce) { .dlgVisual { transition: none; } .dlgScene .scn--live .scn-bubble.dlgBubble { animation: popFadeIn 0.2s ease-out backwards; } .dlgLayer { transition: none; } }
+.dlgPrice { font-size: 24px; font-weight: 800; padding: 4px 6px; }
+.dlgSidePrice { align-self: flex-start; padding: 4px 12px; border-radius: 12px; background: #fff; color: #23262e; font-size: 20px; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); opacity: 0; transition: opacity 0.3s ease 0.2s; }
+.dlgSide.is-on .dlgSidePrice { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dlgOpt, .dlgScene .scn, .dlgScene .scn-bubble, .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { transition: none; } .dlgScene .scn--live .scn-bubble.dlgBubble { animation: popFadeIn 0.2s ease-out backwards; } .dlgLayer { transition: none; } }
 
 /* Низкий экран (iPhone mini в Safari, PWA с панелями): карточки-картинки компактнее, чтобы не наезжать на облачко */
-@media (max-height: 640px) { .dlgIcon { width: 40px; height: 40px; } .dlgCard { min-width: 70px; padding: 5px 8px 4px; } .dlgCardLabel { font-size: 13px; } }
+@media (max-height: 640px) { .dlgIcon { width: 28px; height: 28px; } .dlgOpt { min-height: 38px; padding: 4px 8px 4px 6px; } .dlgSide { gap: 5px; } }
 /* Хвостик облачка Мии — со скруглённым кончиком и скруглёнными верхними углами (DialogBubble рисует его SVG-контуром; штатный треугольник из рамок выключен) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 22px; height: 8px; bottom: -7px; margin-left: -11px; }
 .dlgBubble .scn-bubble__tail svg { display: block; width: 100%; height: 100%; }
-/* История реплик Мии (DialogBubble, владелец 2026-12-03): открывается кнопкой-переключателем на углу облачка; до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; слова нажимаются.
-   Пока история открыта, картинки вариантов гаснут (место одно) */
+/* История реплик Мии (DialogBubble, владелец 2026-12-03): открывается кнопкой-переключателем на углу облачка; до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; слова нажимаются */
 .dlgHistBtn { position: absolute; top: -0.75em; right: -0.75em; width: 1.9em; height: 1.9em; border-radius: 50%; background: #fff; color: #7b8191; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.1em 0.4em rgba(0, 0, 0, 0.3); }
 .dlgHistBtn svg { width: 1.1em; height: 1.1em; }
 .dlgHistBtn.is-on { background: #b6fe3b; color: #101a08; }
@@ -70,8 +79,6 @@
 .dlgBubOld[data-age='1'] { font-size: 0.8em; opacity: 0.8; }
 .dlgBubOld[data-age='2'] { font-size: 0.68em; opacity: 0.58; }
 .dlgBubOld[data-age='3'] { font-size: 0.58em; opacity: 0.4; }
-.dlg[data-hist] .dlgVisual { opacity: 0; pointer-events: none; }
-.dlg[data-hist] .dlgVisual .dlgCard { pointer-events: none; }
 /* Барная стойка перед Мией (DialogCounter, владелец 2026-12-03): столешница — широкая полоса «вид сверху» (38 px, как пол и стол фона: камера смотрит чуть сверху), кромка 8 px и фасад с филёнками до низа
    экрана (виден, когда панель уезжает). Плоские цвета, светлее стола на фоне — стойка читается отдельно. Лежит над сценой, под панелью и картинками; тапы проходят. Предметы стоят на столешнице по краям */
 .dlgCounter {

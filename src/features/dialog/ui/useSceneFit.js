@@ -34,7 +34,7 @@ export function useSceneFit(rootRef, panelRef) {
       root.style.setProperty('--dlg-cards-top', `${cardsTop}px`)
       root.style.setProperty('--dlg-panel-h', `${panel.offsetHeight}px`)
       const eyes = root.querySelector('.cat-eyes')?.getBoundingClientRect(), box = root.getBoundingClientRect()
-      if (eyes?.width) root.style.setProperty('--dlg-dx', `${Math.round((parseFloat(root.style.getPropertyValue('--dlg-dx')) || 0) + box.left + box.width / 2 - eyes.left - eyes.width / 2)}px`)
+      if (eyes?.width && !root.hasAttribute('data-side')) root.style.setProperty('--dlg-dx', `${Math.round((parseFloat(root.style.getPropertyValue('--dlg-dx')) || 0) + box.left + box.width / 2 - eyes.left - eyes.width / 2)}px`)
     }
     apply()
     const ro = new ResizeObserver(apply)

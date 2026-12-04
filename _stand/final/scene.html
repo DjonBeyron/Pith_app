@@ -7,6 +7,6 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import DialogScreen from '/src/features/dialog/ui/DialogScreen.jsx'
-import { MIKAFE_EASY as MIKAFE } from '/src/features/dialog/engine/mikafeEasy.js'
+import { MIKAFE_PARTS as MIKAFE } from '/src/features/dialog/engine/mikafeParts.js'
 createRoot(document.getElementById('root')).render(React.createElement(DialogScreen, { dialog: MIKAFE, admin: true, onDone() {}, onClose() {} }))
 </script></body></html>

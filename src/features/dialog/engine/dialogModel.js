@@ -3,18 +3,20 @@
 // Интент: { id, say (шаблон sayPattern или список), ideal, target, transfer, retry, fillers[], counter, react[], recast[], nearPrompt[] (побуждение на «почти верно»), nearRecast[] (пересказ вторым), next }.
 // Ход ещё: pick[] (что говорит Мия, когда сама выбирает после двух непонятных ответов), pickIntent (какой ответ она выбирает; по умолчанию первый обычный).
 // revisit: { brief: { ru }, start, turns } — второе содержание той же сцены для визита через два дня (revisit/dialogRevisit.js).
-// Реплики Мии и Пита — ТОЛЬКО английский. Чистые функции, без React.
+// Режим частей (target.parts: ["I'm trying to", 'both'] — dialogParts.js): диалог использует слова и конструкции целевой фразы по отдельности; у ответа ещё confirm[] (уточнение Мии «Large, right?»),
+// icon (картинка варианта), hint: false (не показывать среди вариантов). Реплики Мии и Пита — ТОЛЬКО английский. Чистые функции, без React.
 import { missingGloss } from './dialogGloss.js'
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { parsePattern } from '../../../shared/lib/speech/sayPattern.js'
 import { expandPattern } from './dialogPattern.js'
 import { asList, linesOf } from './dialogLines.js'
+import { isParts } from './dialogParts.js'
 
 export const DIALOG_FORMAT = 'pit-dialog'
 export const DIALOG_VERSION = 1
 const CYRILLIC = /[Ѐ-ӿ]/
 const LINE_FIELDS = ['ask', 'reprompt', 'rephrase', 'choices', 'giveUp', 'pick']
-const INTENT_LINE_FIELDS = ['react', 'recast', 'nearRecast', 'nearPrompt']
+const INTENT_LINE_FIELDS = ['react', 'recast', 'nearRecast', 'nearPrompt', 'confirm']
 
 const err = (path, text) => ({ level: 'error', path, text })
 const warn = (path, text) => ({ level: 'warn', path, text })
@@ -104,6 +106,8 @@ export function validateDialog(d) {
   if (idSet.size !== ids.length) p.push(err('turns', 'id ходов повторяются'))
   if (!idSet.has(d.start)) p.push(err('start', `стартового хода «${d.start}» нет`))
   const phrase = d.target?.phrase
+  const parts = isParts(d) // режим частей: фраза целиком не обязательна, проверки «фраза не выдана заранее / её нельзя обойти» не нужны
+  const said = [] // слова ответов с пометкой target / transfer — по ним проверяется, что каждая часть фразы где-то звучит
   const target = tokenize(phrase)
   if (!target.length) p.push(err('target.phrase', 'не задана целевая фраза модуля'))
   let targetIntents = 0
@@ -122,7 +126,7 @@ export function validateDialog(d) {
       if (['ask', 'rephrase', 'reprompt', 'choices'].includes(f) && target.length && revealsTarget(tokenize(l.text), target)) p.push(warn(`${at}.${f}`, 'вопрос раскрывает целевую фразу заранее'))
     }
     const goal = (t.intents ?? []).some(it => it.target)
-    if (goal && linesOf(t.ask).some(l => isChoiceQuestion(l.text))) p.push(warn(`${at}.ask`, 'целевой ход задан вопросом-выбором: на него естественно ответить одним словом, фраза не понадобится — спроси «почему» или «что ты пытаешься сделать»'))
+    if (goal && !parts && linesOf(t.ask).some(l => isChoiceQuestion(l.text))) p.push(warn(`${at}.ask`, 'целевой ход задан вопросом-выбором: на него естественно ответить одним словом, фраза не понадобится — спроси «почему» или «что ты пытаешься сделать»'))
     if (t.pickIntent && !(t.intents ?? []).some(it => it.id === t.pickIntent)) p.push(err(`${at}.pickIntent`, `ответа «${t.pickIntent}» в ходе нет`))
     ;(t.hints ?? []).forEach((h, hi) => { if (CYRILLIC.test(String(h?.text ?? h))) p.push(err(`${at}.hints[${hi}]`, 'русский в подсказке')) })
     ;(t.intents ?? []).forEach((it, ii) => {
@@ -144,16 +148,19 @@ export function validateDialog(d) {
       if (it.transfer && (it.fillers ?? []).length) { transferTurns++; if ((it.fillers ?? []).some(x => (t.visual?.items ?? []).includes(x))) transferShown++ }
       if (it.target) { targetIntents++; if (!it.ideal) p.push(warn(ip, 'у целевого интента нет ideal — не будет «почти» и автоподсказок')) }
       if (it.transfer) hasTransfer = true
+      if (it.target || it.transfer) said.push(tokenize(`${it.ideal ?? ''} ${srcs.map(x => String(x).replace(/[()|?*]/g, ' ')).join(' ')}`))
+      if (parts && !it.retry && it.hint !== false && !it.ru) p.push(warn(ip, 'у ответа нет перевода (ru) — вариант слева от Мии будет без перевода'))
       for (const n of nextIds({ next: it.next })) if (!idSet.has(n)) p.push(err(`${ip}.next`, `хода «${n}» нет`))
     })
     for (const n of nextIds({ next: t.next })) if (!idSet.has(n)) p.push(err(`${at}.next`, `хода «${n}» нет`))
   })
-  if (!targetIntents) p.push(err('turns', 'ни один интент не помечен target — целевую фразу негде сказать'))
-  if (!hasTransfer) p.push(warn('turns', 'нет хода-переноса (transfer): без него фраза остаётся заученной'))
+  if (!targetIntents && !parts) p.push(err('turns', 'ни один интент не помечен target — целевую фразу негде сказать'))
+  for (const part of parts ? d.target.parts : []) { const w = tokenize(part); if (!said.some(tokens => containsSeq(tokens, w))) p.push(err('target.parts', `часть фразы «${part}» не звучит ни в одном ответе с пометкой target / transfer`)) }
+  if (!hasTransfer && !parts) p.push(warn('turns', 'нет хода-переноса (transfer): без него фраза остаётся заученной'))
   if (transferTurns && !transferShown) p.push(warn('turns', 'слова для переноса нигде не показаны картинками хода (visual.items): ученик может их не знать и уйдёт в подсказки на главном ходу'))
-  const loose = target.length ? looseWords(d, target) : []
+  const loose = target.length && !parts ? looseWords(d, target) : []
   if (loose.length) p.push(warn('target.phrase', `слова целевой фразы нигде не звучат отдельно от неё: ${loose.join(', ')} — дайте их Мии или в ответ другого хода`))
-  if (idSet.has(d.start) && targetIntents) {
+  if (idSet.has(d.start) && targetIntents && !parts) {
     if (canSkip(d, 'target')) p.push(warn('turns', 'до конца можно дойти, ни разу не сказав целевую фразу: на каком-то пути её можно обойти'))
     if (hasTransfer && canSkip(d, 'transfer')) p.push(warn('turns', 'до конца можно дойти, минуя перенос: на каком-то пути рамку фразы можно не сказать'))
   }

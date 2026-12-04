@@ -10,7 +10,7 @@ describe('свод правил финала', () => {
   it('текст свода нумерует правила подряд по всем группам', () => {
     const text = finalRulesText()
     const total = FINAL_RULES.reduce((n, g) => n + g.rules.length, 0)
-    expect(text).toContain('1. Одна фраза модуля')
+    expect(text).toContain('1. Части фразы, а не фраза целиком')
     expect(text).toContain(`свод v${FINAL_RULES_VERSION}`)
     expect(text).toContain(`${total}. Пройдено новичком`)
   })

@@ -4,6 +4,7 @@
 //  • ход с целью (целевая фраза или перенос): переспрос → варианты → образец от Пита (тратит огонёк) и ход дальше;
 //  • «почти верно» на целевой фразе: сначала ПОБУЖДЕНИЕ без готового ответа (nearPrompt: «Sorry, you are trying to…?»), пересказ с верной формой (nearRecast) — вторым;
 //  • обычный ход (заказ, размер, напиток): переспрос → Мия САМА выбирает и идёт дальше (softpick) — осмысленный, но непредусмотренный ответ не превращается в допрос, огонёк не тратится.
+// «Режим частей» (dialog.target.parts, dialogParts.js): опоры видны с начала хода; непонятный ответ — Мия угадывает и уточняет («Large, right?» → yes), на «no» называет варианты, дальше решает сама.
 // Состояние — обычный JSON (хранится в плеере/можно сохранить); каждая операция возвращает НОВОЕ состояние.
 // Чистые функции, без React.
 import { judgeTurn } from './dialogJudge.js'
@@ -11,6 +12,7 @@ import { requestHelp, lightsInfo, turnTarget, MAX_LEVEL } from './dialogHints.js
 import { pickLine } from './dialogLines.js'
 import { nudgeOptions } from './dialogNudge.js'
 import { starsInfo } from './dialogStars.js'
+import { isParts, guessIntent, confirmLines } from './dialogParts.js'
 
 export const MAX_ATTEMPTS = 3 // неудач подряд в ходе, после которых Пит даёт образец и диалог идёт дальше
 
@@ -26,7 +28,7 @@ const normNext = n => (n == null || n === 'end' ? null : n)
 export const turnOf = (dialog, id) => dialog.turns.find(t => t.id === id) ?? null
 
 export function createDialogState(dialog, { seed = 0 } = {}) {
-  return { turnId: dialog.start, seed, attempts: {}, rephrased: {}, helpLevel: {}, nudged: {}, lights: [], counters: {}, memory: {}, assisted: [], soft: [], targetHits: [], omitted: [], log: [], done: false }
+  return { turnId: dialog.start, seed, attempts: {}, rephrased: {}, helpLevel: {}, nudged: {}, confirm: null, lights: [], counters: {}, memory: {}, assisted: [], soft: [], targetHits: [], omitted: [], log: [], done: false }
 }
 
 /** Куда идём: строка, «end»/пусто — конец, или список правил [{ if: { counter, gte }, goto }, { goto }] */
@@ -54,6 +56,7 @@ function enter(s, out, dialog, nextId) {
   s.turnId = turn.id
   s.attempts[turn.id] = 0
   s.rephrased[turn.id] = false
+  if (isParts(dialog)) (s.nudged ??= {})[turn.id] = true // опоры (варианты ответа) видны с начала хода
   askTurn(s, out, turn)
 }
 
@@ -61,6 +64,7 @@ function enter(s, out, dialog, nextId) {
 export function beginDialog(dialog, opts) {
   const state = createDialogState(dialog, opts)
   const out = []
+  if (isParts(dialog)) state.nudged[state.turnId] = true
   askTurn(state, out, turnOf(dialog, state.turnId))
   return { state, say: out }
 }
@@ -107,15 +111,39 @@ function onIntent(s, out, dialog, turn, j) {
 }
 
 /** Обычный ход, второй непонятный ответ: Мия сама выбирает (turn.pickIntent или первый обычный ответ) и идёт дальше — без огонька и без образца */
-function softPick(s, out, dialog, turn) {
-  const it = (turn.intents ?? []).find(i => i.id === turn.pickIntent) ?? exitIntent(turn)
-  speak(s, out, 'npc', 'softpick', turn.pick ?? FALLBACK_LINES.softpick, `${turn.id}:softpick`)
+function softPick(s, out, dialog, turn, guess = null) {
+  const it = guess ?? (turn.intents ?? []).find(i => i.id === turn.pickIntent) ?? exitIntent(turn)
+  if (!guess || guess.id === turn.pickIntent || !guess.react) speak(s, out, 'npc', 'softpick', turn.pick ?? FALLBACK_LINES.softpick, `${turn.id}:softpick`) // «Okay. Large.» автора — про ответ по умолчанию; угадан другой — хватит его реакции
   if (it?.react) speak(s, out, 'npc', 'react', it.react, `${turn.id}:${it.id}:react`)
   ;(s.soft ??= []).push(turn.id)
   enter(s, out, dialog, resolveNext(it?.next ?? turn.next, s))
 }
 
-function onFail(s, out, dialog, turn, nearIntent) {
+/** Режим частей: первый непонятный ответ — Мия угадывает и уточняет; дальше — решает сама и идёт вперёд (тупиков и допроса нет) */
+function confirmStep(s, out, dialog, turn, heard) {
+  const n = (s.attempts[turn.id] = (s.attempts[turn.id] ?? 0) + 1)
+  const prev = s.confirm?.turn === turn.id ? (turn.intents ?? []).find(i => i.id === s.confirm.intent) : null
+  const it = prev ?? guessIntent(turn, heard)
+  if (n === 1 && it) { s.confirm = { turn: turn.id, intent: it.id }; return void speak(s, out, 'npc', 'confirm', confirmLines(it), `${turn.id}:${it.id}:confirm`) }
+  s.confirm = null
+  softPick(s, out, dialog, turn, it)
+}
+
+/** Режим частей: ответ на уточнение Мии. yes — угаданный ответ принят (сцена идёт дальше, но слово ученик не сказал — звезда за него не горит); no — Мия называет варианты */
+function onConfirmReply(s, out, dialog, turn, j) {
+  const it = (turn.intents ?? []).find(i => i.id === s.confirm.intent)
+  if (j.side === 'yes' && it) {
+    s.confirm = null
+    ;(s.soft ??= []).push(turn.id)
+    speak(s, out, 'npc', 'react', it.react, `${turn.id}:${it.id}:react`)
+    return enter(s, out, dialog, resolveNext(it.next ?? turn.next, s))
+  }
+  s.confirm = null // «no»: остаёмся в ходе, Мия называет варианты; следующий непонятный ответ — она решит сама
+  speak(s, out, 'npc', 'reprompt', turn.reprompt ?? turn.rephrase ?? turn.ask, `${turn.id}:reprompt`)
+}
+
+function onFail(s, out, dialog, turn, nearIntent, heard = '') {
+  if (isParts(dialog)) return confirmStep(s, out, dialog, turn, heard)
   const n = (s.attempts[turn.id] = (s.attempts[turn.id] ?? 0) + 1)
   if (!isGoalTurn(turn)) {
     if (n === 1) return void speak(s, out, 'npc', 'reprompt', turn.reprompt ?? FALLBACK_LINES.reprompt, `${turn.id}:reprompt`)
@@ -144,7 +172,7 @@ function help(s, out, turn, dialog) {
  *  На ходе с целевой фразой вариант — её начало, это первая ступень подсказки: «Пит, помоги» после неё даёт сразу вторую */
 function nudge(s, turn) {
   s.nudged ??= {}
-  if (s.done || s.turnId !== turn.id || s.nudged[turn.id] || !nudgeOptions(turn)) return
+  if (s.done || s.turnId !== turn.id || s.nudged[turn.id] || !nudgeOptions(turn)) return // в режиме частей опоры уже включены на входе в ход
   s.nudged[turn.id] = true
   if (turnTarget(turn) && isGoalTurn(turn)) s.helpLevel[turn.id] = Math.max(1, s.helpLevel[turn.id] ?? 0)
 }
@@ -161,8 +189,10 @@ export function hear(state, dialog, heard) {
   const j = judgeTurn(turn, heard)
   s.log.push({ turn: turn.id, kind: j.kind, intent: j.intent?.id ?? j.side ?? null, ...(j.kind === 'none' || j.kind === 'near' ? { heard: String(heard ?? '').slice(0, HEARD_MAX) } : {}) }) // непонятый ответ — текстом: по нему автор расширяет допустимые ответы
   let h
-  if (j.kind === 'intent') onIntent(s, out, dialog, turn, j)
-  else if (j.kind === 'near') onFail(s, out, dialog, turn, j.intent)
+  const asked = s.confirm?.turn === turn.id // Мия ждёт ответа на своё уточнение
+  if (j.kind === 'intent') { s.confirm = null; onIntent(s, out, dialog, turn, j) }
+  else if (asked && j.kind === 'side' && (j.side === 'yes' || j.side === 'no')) onConfirmReply(s, out, dialog, turn, j)
+  else if (j.kind === 'near') onFail(s, out, dialog, turn, j.intent, heard)
   else if (j.kind === 'side' && j.side === 'help') h = help(s, out, turn, dialog)
   else if (j.kind === 'side') {
     if (j.side !== 'repeat') speak(s, out, 'npc', 'side', dialog.side?.[j.side] ?? SIDE_REACT[j.side], `side:${j.side}`)
@@ -170,7 +200,7 @@ export function hear(state, dialog, heard) {
   } else if (j.kind === 'silence' && !s.rephrased[turn.id]) {
     s.rephrased[turn.id] = true
     askTurn(s, out, turn, 'rephrase') // пауза: Мия переформулирует вопрос проще — это не помощь, огонёк не тратится
-  } else onFail(s, out, dialog, turn)
+  } else onFail(s, out, dialog, turn, null, heard)
   if (['silence', 'none', 'near'].includes(j.kind)) nudge(s, turn)
   return { state: s, say: out, done: s.done, judge: j, ...(h ? { help: h } : {}) }
 }

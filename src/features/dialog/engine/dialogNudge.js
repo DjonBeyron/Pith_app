@@ -3,26 +3,30 @@
 // неверный вариант превратил бы сцену в тест). Обычный ход — до двух ВЕРНЫХ ответов (у каждого свой путь сцены); ход с целевой фразой — только её начало (первая ступень подсказки, фразу
 // целиком даёт Пит по просьбе); перенос — рамка с пропуском. Свой текст автора: turn.nudge. Перевод ответа — intent.ru. Чистые функции.
 import { hintChunk, turnTarget } from './dialogHints.js'
-import { asList, lineOf } from './dialogLines.js'
+import { lineOf } from './dialogLines.js'
+import { plainAnswer, sampleOf } from './dialogParts.js'
 
 export const OPTIONS_MAX = 2
+export const OPTIONS_MAX_PARTS = 3
 
-/** Шаблон ответа простыми словами: необязательные слова убраны, из «a|b» взято первое — «(a)? (large|big) (one)?» → «large» */
-export const plainAnswer = say => String(say ?? '').replace(/\([^()]*\)\?/g, ' ').replace(/\(([^()|]*)\|[^()]*\)/g, '$1').replace(/[()]/g, '').replace(/\s+/g, ' ').trim()
+export { plainAnswer }
+const item = (text, ru = '', icon = null) => ({ text, ru, ...(icon ? { icon } : {}) })
 
-const sample = it => it.ideal ?? plainAnswer(asList(it.say)[0]).replace(/\*\*/g, '…')
-const item = (text, ru = '') => ({ text, ru })
-
-/** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru }] } или null (подсказывать нечего) */
-export function nudgeOptions(turn) {
+/** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru, icon? }] } или null (подсказывать нечего).
+ *  parts — режим частей (dialogParts.js): опоры видны с начала, поэтому это ВСЕ ведущие дальше ответы хода целиком (до трёх, в порядке автора), с картинкой ответа (intent.icon) */
+export function nudgeOptions(turn, parts = false) {
   if (turn?.nudge) { const l = lineOf(turn.nudge); return { lead: 'подсказка', items: [item(l.text, l.ru ?? '')] } }
   const intents = turn?.intents ?? []
+  if (parts) {
+    const items = intents.filter(i => !i.retry && i.hint !== false).map(i => item(sampleOf(i), i.ru ?? '', i.icon ?? null))
+    return items.length ? { lead: 'можно сказать', items: items.slice(0, OPTIONS_MAX_PARTS) } : null
+  }
   if (intents.some(i => i.target) && turnTarget(turn)) return { lead: 'начни так', items: [item(`${hintChunk(turn, 1)}…`)] }
   const frame = intents.find(i => i.transfer)
-  if (frame) return { lead: 'начни так', items: [item(sample(frame), frame.ru ?? '')] }
+  if (frame) return { lead: 'начни так', items: [item(sampleOf(frame), frame.ru ?? '')] }
   const seen = new Set(), items = []
   for (const it of [...intents.filter(i => i.id === turn?.pickIntent), ...intents]) { // первым — ответ, который Мия выбрала бы сама
-    const text = it.retry ? '' : sample(it)
+    const text = it.retry ? '' : sampleOf(it)
     if (text && !seen.has(text)) { seen.add(text); items.push(item(text, it.ru ?? '')) }
   }
   return items.length ? { lead: 'можно сказать', items: items.slice(0, OPTIONS_MAX) } : null

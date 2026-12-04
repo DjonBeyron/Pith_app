@@ -15,7 +15,7 @@ export const voiceKey = text => String(text ?? '').toLowerCase().replace(/_+/g, 
 export const spokenText = text => String(text ?? '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
 
 const MIA_FIELDS = ['ask', 'rephrase', 'reprompt', 'choices', 'giveUp', 'pick']
-const INTENT_FIELDS = ['react', 'recast', 'nearRecast', 'nearPrompt']
+const INTENT_FIELDS = ['react', 'recast', 'nearRecast', 'nearPrompt', 'confirm']
 
 /** Все реплики, которые диалог может сказать вслух: [{ key, text, who: 'mia' | 'pit' }], без повторов */
 export function collectVoiceLines(dialog) {
