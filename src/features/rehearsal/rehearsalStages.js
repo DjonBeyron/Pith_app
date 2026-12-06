@@ -16,6 +16,7 @@ import { buildActs } from './rehearsalRecipe.js'
 import { rngFor } from './rehearsalSeed.js'
 import { hintAt } from './rehearsalHints.js'
 import { compareLane } from './mirror/mirrorCompare.js'
+import { buildDrillStages } from './drillStages.js'
 
 export const RH_ANNOUNCE_MS = 1700  // плашка акта
 export const RH_TURN_MS = 1500      // «Теперь твоя очередь»
@@ -28,6 +29,7 @@ const blank = () => Array.from({ length: 3 }, () => ({ text: '', on: false }))
 
 /** → { recipe, stages, chunkMs, chunkCurves, lanes, clipMode } — как buildStages (wordLaneStages.js) */
 export function buildRehearsalStages({ plan, rate = 1, lib = () => null }) {
+  if (plan.drill) return buildDrillStages({ plan, rate }) // «Репетиция заказа»: список слов и фраз вместо актов одной фразы
   const { chunks } = plan
   const n = chunks.length
   const r = rate > 0 ? rate : 1
@@ -107,6 +109,7 @@ export function buildRehearsalStages({ plan, rate = 1, lib = () => null }) {
 export function labelsForRehearsal(stage, chunks, hint = []) {
   const out = blank()
   if (!stage || ['discern', 'summary'].includes(stage.type) || ['sprint', 'catch', 'climb'].includes(stage.act)) return out // «Гонка с Питом»: слова в пилюлях / на лестнице, над дорожками пусто
+  if (stage.caps) return stage.caps.map(text => ({ text, on: !!text })) // «Репетиция заказа»: подписи дорожек — тексты пункта
   if (stage.type === 'mirror') { chunks.forEach((text, i) => { out[compareLane(i, chunks.length)] = { text, on: true } }); return out } // «Дубль и зеркало» на дорожках: куски фразы над теми дорожками, где они стоят
   if (stage.type === 'warmup') {
     const lane = stage.word.lane
@@ -117,7 +120,7 @@ export function labelsForRehearsal(stage, chunks, hint = []) {
   }
   const step = stage.step
   if (!step) return out
-  chunks.forEach((c, lane) => {
+  ;(step.chunks ?? chunks).forEach((c, lane) => { // step.chunks — у ступени свои тексты дорожек («Репетиция заказа»)
     const h = hintAt(hint, lane)
     if (step.labels.includes(lane)) out[lane] = { text: c, on: step.active.includes(lane) } // читка: все куски; сборка: куски ступени
     else if (h != null) out[lane] = { text: h.text ?? c, on: true } // подсказка: подпись куска или (перевод куска при «застрял») свой текст

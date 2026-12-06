@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
-import { DoorOpen } from 'lucide-react'
+import { DoorOpen, Lock, Mic } from 'lucide-react'
 import PlayerTopBar from '../../player/PlayerTopBar.jsx'
 import WaitingDots from '../../player/waiting/WaitingDots.jsx'
 import SceneModule from '../../player/modules/scene/SceneModule.jsx'
@@ -25,22 +25,25 @@ function CircleMsg({ msg, voice, onDone }) {
   return <SceneModule node={node} onDone={onDone} />
 }
 
-// Карточка перехода в сцену — в виде ссылки на урок в чате (классы lesson-ref.css), но в своём, золотом цвете (.dlgGo): заголовок «Отправиться в Микафе», подпись — задание
-function GoMsg({ msg, onGo, ready }) {
+// Карточка в чате в виде ссылки на урок (классы lesson-ref.css), в своём, золотом цвете (.dlgGo): переход в сцену («Отправиться в Микафе», подпись — задание) и «Репетиция заказа» (drill).
+// card — живое состояние карточки от экрана: { ready, locked, caption }; закрытая (locked) — с замком и не нажимается (кафе до репетиции).
+function GoMsg({ msg, onGo, card = null }) {
+  const drill = msg.kind === 'drill', locked = !!card?.locked
+  const Icon = locked ? Lock : drill ? Mic : DoorOpen
   return (
     <div className="playerMsgRow dlgRow">
-      <div className="playerMsgBubble playerMsgBubble--text playerMsgBubble--lessonRef dlgGo">
-        <button type="button" className="playerLessonRefPreview playerLessonRefPreview--last" onClick={onGo} disabled={!ready} data-testid="dialog-chat-btn">
+      <div className={`playerMsgBubble playerMsgBubble--text playerMsgBubble--lessonRef dlgGo${locked ? ' is-locked' : ''}`}>
+        <button type="button" className="playerLessonRefPreview playerLessonRefPreview--last" onClick={onGo} disabled={locked || card?.ready === false} data-testid={drill ? 'dialog-drill-btn' : 'dialog-chat-btn'}>
           <span className="playerLessonRefBar" />
-          <span className="playerLessonRefIconWrap"><DoorOpen size={16} /></span>
-          <span className="playerLessonRefBody"><span className="playerLessonRefTitle">{msg.title}</span>{msg.text && <span className="playerLessonRefCaption">{msg.text}</span>}</span>
+          <span className="playerLessonRefIconWrap"><Icon size={16} /></span>
+          <span className="playerLessonRefBody"><span className="playerLessonRefTitle">{msg.title}</span>{(card?.caption || msg.text) && <span className="playerLessonRefCaption">{card?.caption || msg.text}</span>}</span>
         </button>
       </div>
     </div>
   )
 }
 
-function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
+function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onDrill = null, cards = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
   const [shown, setShown] = useState(quick ? messages.length : 0)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
@@ -49,7 +52,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
     const t = setTimeout(() => { setShown(n => n + 1); if (BLOCKING.has(m.kind)) setBusy(true) }, typingMs(m))
     return () => clearTimeout(t)
   }, [shown, busy, messages, quick])
-  useEffect(() => { if (shown > 0 && !quick && !BLOCKING.has(messages[shown - 1]?.kind)) playSound('message-in', 'финал-диалог: чат') }, [shown, quick, messages])
+  useEffect(() => { if (shown > 0 && !quick && !BLOCKING.has(messages[shown - 1]?.kind)) playSound('message-in', 'финал-диалог: чат') }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
   const release = useCallback(() => setBusy(false), [])
   const typing = !busy && shown < messages.length
   const ready = !typing && !busy && shown >= messages.length && !!button
@@ -59,7 +62,8 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
       <div className="playerFeed">
         <div className="playerFeedInner">
           {messages.slice(0, shown).map(m => (
-            m.kind === 'go' ? <GoMsg key={m.id} msg={m} onGo={onGo} ready={goReady} />
+            m.kind === 'go' ? <GoMsg key={m.id} msg={m} onGo={onGo} card={{ ready: goReady, ...cards?.go }} />
+              : m.kind === 'drill' ? <GoMsg key={m.id} msg={m} onGo={onDrill} card={cards?.drill} />
               : m.kind === 'circle' ? <CircleMsg key={m.id} msg={m} voice={voice} onDone={release} />
               : m.kind === 'voice' ? <DialogChatVoice key={m.id} id={m.id} text={m.text} voiceLine={withVoice({ text: m.text }, voice)} srcOf={srcOf} onDone={release} />
                 : (

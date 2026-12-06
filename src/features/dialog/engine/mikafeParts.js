@@ -27,6 +27,15 @@ export const MIKAFE_PARTS = {
     yes: 'да', you: 'вы, ты',
   },
   // Разбор Пита после сцены — про части фразы, а не про фразу целиком
+  // «Репетиция заказа» перед кафе (drill/dialogDrill.js): слова → готовые ответы → фразы; последний пункт — по переводу, без диктора
+  drill: {
+    items: [
+      { en: 'large', ru: 'большая' }, { en: 'small', ru: 'маленькая' }, { en: 'cheese', ru: 'сырная' }, { en: 'pepperoni', ru: 'пепперони' }, { en: 'both', ru: 'обе' },
+      { en: 'Large, | please', ru: 'большую, пожалуйста' }, { en: 'Both, | please', ru: 'обе, пожалуйста' }, { en: 'No, | thanks', ru: 'нет, спасибо' },
+      { en: "I'm trying to | save money", ru: 'я стараюсь экономить' }, { en: "I'm trying to | eat healthy", ru: 'я стараюсь есть полезное' },
+      { en: "I'm trying to | save money", ru: 'я стараюсь экономить', blind: true },
+    ],
+  },
   outro: {
     phraseSelf: 'слово {фраза} ты сказал сам, по делу', phraseHelped: 'слово {фраза} прозвучало с моей подсказкой', phraseMissed: 'слово {фраза} пока не прозвучало, в следующий раз попробуй взять обе',
     transferSelf: 'и конструкция I\'m trying to прозвучала сама, в живом разговоре', transferHelped: 'конструкция I\'m trying to прозвучала с моей подсказкой', transferMissed: 'конструкция I\'m trying to пока не прозвучала, в следующий раз объясни Мие, почему без торта',

@@ -78,6 +78,55 @@
     "yes": "да",
     "you": "вы, ты"
   },
+  "drill": {
+    "items": [
+      {
+        "en": "large",
+        "ru": "большая"
+      },
+      {
+        "en": "small",
+        "ru": "маленькая"
+      },
+      {
+        "en": "cheese",
+        "ru": "сырная"
+      },
+      {
+        "en": "pepperoni",
+        "ru": "пепперони"
+      },
+      {
+        "en": "both",
+        "ru": "обе"
+      },
+      {
+        "en": "Large, | please",
+        "ru": "большую, пожалуйста"
+      },
+      {
+        "en": "Both, | please",
+        "ru": "обе, пожалуйста"
+      },
+      {
+        "en": "No, | thanks",
+        "ru": "нет, спасибо"
+      },
+      {
+        "en": "I'm trying to | save money",
+        "ru": "я стараюсь экономить"
+      },
+      {
+        "en": "I'm trying to | eat healthy",
+        "ru": "я стараюсь есть полезное"
+      },
+      {
+        "en": "I'm trying to | save money",
+        "ru": "я стараюсь экономить",
+        "blind": true
+      }
+    ]
+  },
   "outro": {
     "phraseSelf": "слово {фраза} ты сказал сам, по делу",
     "phraseHelped": "слово {фраза} прозвучало с моей подсказкой",

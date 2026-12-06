@@ -24,7 +24,7 @@ import { gameMicHold } from '../../../../shared/lib/gameMicHold.js'
 import { guardStream } from '../../../../shared/lib/gameMicGesture.js'
 import { useWordLaneControls } from './useWordLaneControls.js'; import { stageTurn, PAUSED_NEXT_LOG } from './wordLaneStageTurn.js'
 import { useGameAudioModes, endGameAudio } from './useGameAudioModes.js'
-import { scheduleDictor } from './wordLaneDictorRun.js'
+import { scheduleDictor } from './wordLaneDictorRun.js'; import { drillOutcome, saveDrillResult } from '../../../rehearsal/drillStages.js'
 import { useRaceActs as useRehearsalActs } from '../../../pitrace/useRaceActs.js' // директор актов: репетиция (useRehearsalActs) и «Гонка с Питом» (plan.game === 'race') — один хук
 import { engineKind, isStudentStage } from '../../../rehearsal/rehearsalKinds.js'; import { scenePush } from '../../../../shared/lib/sceneTrace.js'; import { scenePill, sceneClaim, sceneAnswer, sceneStageOut } from './wordLaneSceneTrace.js' // трасса сцены («Таймлайн игры»): только запись событий
 
@@ -80,10 +80,10 @@ export function useWordLaneFlow({ chunks, translation, lang, clips = null, audio
   const next = useCallback(() => { if (sRef.current.stage === 'paused') { pLog(PAUSED_NEXT_LOG); return } const i = nextIdx(sRef.current.idx + 1); if (i >= stages.length) go('reveal', i); else go('run', i) }, [go, stages.length, nextIdx])
 
   // Звук куска: слот библиотеки слов (подготовлен в тапе «Начать») → озвучка библиотеки обычным путём → без звука (голоса системы нет, строка в журнале)
-  const sayChunk = useCallback(i => {
-    const r = libRow(chunks[i]); dbg.note('dictor')
+  const sayChunk = useCallback((i, text = chunks[i]) => { // text — текст куска из плана диктора (у «Репетиции заказа» куски свои у каждой ступени)
+    const r = libRow(text); dbg.note('dictor')
     if (r && playWordSlot(r.key)) return
-    speakWord(chunks[i])
+    speakWord(text)
   }, [chunks, dbg])
   // Звук записи автора (клип фразы целиком): клип в памяти → перемотка файла
   const sayClip = useCallback(row => { dbg.note('dictor'); const span = playSpan(row); if (!playClip(span)) playTrack(audioSrc, span) }, [audioSrc, dbg])
@@ -149,8 +149,9 @@ export function useWordLaneFlow({ chunks, translation, lang, clips = null, audio
     finishedRef.current = true; dbg.event('finish'); scenePush('end', {})
     stopVoice(); releaseNotes(); releaseClips({ keepWarm: true }); clearTimers(); endGameAudio(); closeGameMic()
     listenerRef.current?.dispose()
+    if (plan?.drill) saveDrillResult({ items: drillOutcome(plan, rh.journal), done: sRef.current.stage === 'reveal' }) // «Репетиция заказа»: итог по пунктам — экрану, который запустил игру
     onFinished?.()
-  }, [onFinished, clearTimers, dbg])
+  }, [onFinished, clearTimers, dbg, plan, rh.journal])
 
   useGameAudioModes(() => setMicEpoch(e => e + 1)) // режимы проверки на iPhone: тип аудиосессии и глушение дорожки на время речи (useGameAudioModes)
   useEffect(() => () => { leaveGameMic(); stopVoice(); releaseNotes(); releaseClips({ keepWarm: true }); clearTimeout(noteTimerRef.current); clearTimeout(hintTimerRef.current); timersRef.current.forEach(clearTimeout); listenerRef.current?.dispose() }, [])

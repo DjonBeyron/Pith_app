@@ -14,6 +14,22 @@ function Typed({ text, delay = 0 }) {
   return <>{text.slice(0, n)}<span className="dlgOptRest">{text.slice(n)}</span></>
 }
 
+const REVEAL_MS = 7000 // сказанное в репетиции само: английский в подсказке открывается сам после такой паузы (или по тапу)
+
+// Один пузырёк. known — ответ уже говорили сами в «Репетиции заказа»: сначала виден только смысл (картинка и перевод), английский — «…» до тапа или паузы REVEAL_MS (тогда тап — не «тыканье», а просьба показать).
+function OptCard({ c, i, onPoke }) {
+  const icon = c.icon && !isPrice(c.icon) ? iconFor(c.icon) : null
+  const wait = 420 + i * 260
+  const [open, setOpen] = useState(!c.known)
+  useEffect(() => { if (open) return undefined; const t = setTimeout(() => setOpen(true), REVEAL_MS); return () => clearTimeout(t) }, [open])
+  return (
+    <button type="button" className="dlgOpt" style={{ '--i': i }} tabIndex={-1} data-popup-pass="" data-hid={open ? undefined : ''} onClick={() => (open ? onPoke?.(c.icon ?? c.text) : setOpen(true))}>
+      {isPrice(c.icon) ? <span className="dlgPrice">${c.icon}</span> : icon ? <span className="dlgIcon"><icon.C {...icon.props} /></span> : null}
+      {(c.text || c.ru) && <span className="dlgOptText">{c.text && (open ? <b><Typed text={c.text} delay={c.known ? 0 : wait} /></b> : <b className="dlgOptDots">• • •</b>)}{c.ru && <i><Typed text={c.ru} delay={c.known ? wait : wait + c.text.length * CHAR_MS} /></i>}</span>}
+    </button>
+  )
+}
+
 // Подсказки хода — пузырьки слева НАД панелью микрофона (владелец 2026-12-04): всплывают из-под панели по одному, текст печатается по буквам; ушли — плавно «лопаются».
 // Что в пузырьке: картинка, английская фраза и её перевод. options — варианты ответа хода (dialogNudge.nudgeOptions: в режиме частей видны с начала хода, иначе после заминки);
 // нет вариантов — одни картинки хода (turn.visual = { kind, items, labels?: false }; цена «38» — ценник). Это показ, не кнопки (отвечают голосом): тап «прожимает»
@@ -29,16 +45,7 @@ function DialogVisual({ visual = null, options = null, visible, onPoke = null })
   return (
     <div className={`dlgSide${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={keep.cards.length} data-testid="dialog-options" key={keep.id}>
       {keep.price && <span className="dlgSidePrice">${keep.price}</span>}
-      {keep.cards.map((c, i) => {
-        const icon = c.icon && !isPrice(c.icon) ? iconFor(c.icon) : null
-        const wait = 420 + i * 260
-        return (
-          <button type="button" key={`${c.icon ?? ''}-${c.text}`} className="dlgOpt" style={{ '--i': i }} tabIndex={-1} data-popup-pass="" onClick={() => onPoke?.(c.icon ?? c.text)}>
-            {isPrice(c.icon) ? <span className="dlgPrice">${c.icon}</span> : icon ? <span className="dlgIcon"><icon.C {...icon.props} /></span> : null}
-            {(c.text || c.ru) && <span className="dlgOptText">{c.text && <b><Typed text={c.text} delay={wait} /></b>}{c.ru && <i><Typed text={c.ru} delay={wait + c.text.length * CHAR_MS} /></i>}</span>}
-          </button>
-        )
-      })}
+      {keep.cards.map((c, i) => <OptCard key={`${c.icon ?? ''}-${c.text}`} c={c} i={i} onPoke={onPoke} />)}
     </div>
   )
 }

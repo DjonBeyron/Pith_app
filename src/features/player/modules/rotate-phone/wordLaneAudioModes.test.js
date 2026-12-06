@@ -142,7 +142,7 @@ describe('диктор: окно речи на ступень', () => {
     expect(m.hold.begin).toHaveBeenCalledTimes(1)
     expect(m.look.lineStart).toHaveBeenCalled()
     vi.advanceTimersByTime(1000 - AUDIO_LATENCY_MS)
-    expect(m.sayChunk).toHaveBeenCalledWith(0)
+    expect(m.sayChunk.mock.calls[0][0]).toBe(0) // вторым аргументом идёт текст куска (у «Репетиции заказа» куски свои у ступени)
     vi.advanceTimersByTime(3000 - AUDIO_LATENCY_MS - (1000 - AUDIO_LATENCY_MS))
     expect(m.sayClip).toHaveBeenCalledTimes(1)
     vi.advanceTimersByTime(3900 + MIC_BACK_AFTER_MS - (3000 - AUDIO_LATENCY_MS) - 1)

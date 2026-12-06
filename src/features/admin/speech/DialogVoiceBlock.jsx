@@ -5,6 +5,7 @@ import { uploadToR2 } from '../../../shared/lib/r2.js'
 import { probeAudioDuration } from '../../../shared/lib/audioUtils.js'
 import { loadMiaVoice, miaVoiceChosen } from '../../pitrace/mia/miaVoice.js'
 import { voiceDialog, voiceStats, collectVoiceLines } from '../../dialog/dialogVoice.js'
+import DrillVoiceRow from '../../dialog/drill/DrillVoiceRow.jsx'
 import { saveDialogVoice } from '../../dialog/dialogVoiceStore.js'
 
 // «Озвучить Микафе» (Админ → «Голос» → тест финала-диалога): реплики Мии — голосом Мии (второй аккаунт ElevenLabs, тот же голос и ключи, что в игре «Встряхни
@@ -74,6 +75,7 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
       {busy && step && <p className="aspHint" role="status">Озвучиваю: «{step}»</p>}
       {info && <p className="aspHint" role="status">{info}</p>}
       {errs.length > 0 && <ul className="aspHint" role="alert">{errs.map(([k, m]) => <li key={k} className="aspErr">«{k}»: {m}</li>)}</ul>}
+      <DrillVoiceRow dialog={dialog} />
     </div>
   )
 }

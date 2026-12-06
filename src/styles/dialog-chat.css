@@ -35,3 +35,8 @@
 .dlgGo .playerLessonRefIconWrap { background: rgba(255, 210, 87, 0.12); border-color: rgba(255, 210, 87, 0.35); color: #ffd257; }
 .dlgGo .playerLessonRefTitle { font-size: 15px; font-weight: 700; color: #ffd257; white-space: normal; }
 .dlgGo .playerLessonRefCaption { font-size: 13px; line-height: 1.35; color: #c9cdd8; }
+/* Карточка кафе закрыта замком до «Репетиции заказа»; модуль игры под чатом (уведомления слуха и прогрева звука) — узкой колонкой у низа */
+.dlgGo.is-locked { opacity: 0.55; filter: grayscale(0.6); }
+.dlgDrillHost { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; pointer-events: none; }
+.dlgDrillHost > * { pointer-events: auto; }
+.dlgDrillHost .voskNotice { margin: 0 10px calc(10px + env(safe-area-inset-bottom)); background: #1b1f27; box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.55); } /* окно «скачать слух» — плотная шторка снизу: карточки чата сквозь неё не просвечивают */

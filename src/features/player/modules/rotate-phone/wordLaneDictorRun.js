@@ -12,7 +12,7 @@ export function scheduleDictor({ plan, left, look, sayClip, sayChunk, next, ids,
   for (const r of plan.reps) {
     for (const pc of r.pieces ?? []) ids.push(setTimeout(() => look()?.word(), left(pc.at)))
     if (r.mode === 'clip' && r.row) ids.push(setTimeout(() => sayClip(r.row), left(r.at - AUDIO_LATENCY_MS))) // запись автора (финал: вся фраза)
-    else for (const pc of r.pieces) ids.push(setTimeout(() => sayChunk(pc.chunk), left(pc.at - AUDIO_LATENCY_MS - pc.lead))) // куски по отдельности из библиотеки (голос в файле начинается через lead после включения)
+    else for (const pc of r.pieces) ids.push(setTimeout(() => sayChunk(pc.chunk, pc.text), left(pc.at - AUDIO_LATENCY_MS - pc.lead))) // куски по отдельности из библиотеки (голос в файле начинается через lead после включения)
   }
   ids.push(setTimeout(next, left(plan.listenMs)))
   let held = true
