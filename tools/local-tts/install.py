@@ -27,11 +27,17 @@ def pythonw() -> str:
     return str(w if WIN and w.exists() else exe)
 
 
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # мимо системного прокси / VPN: иначе запрос к своему же компьютеру уходит наружу и не доходит
+last_error = ""
+
+
 def alive():
+    global last_error
     try:
-        with urllib.request.urlopen(URL, timeout=1.5) as r:
+        with DIRECT.open(URL, timeout=1.5) as r:
             return json.loads(r.read())
-    except Exception:
+    except Exception as e:
+        last_error = repr(e)
         return None
 
 
@@ -66,7 +72,7 @@ def autostart(on: bool):
 def install():
     say(f"Python {sys.version.split()[0]} ({sys.executable})")
     if sys.version_info >= (3, 13):
-        say("ВНИМАНИЕ: модель озвучки проверялась на Python 3.12. Если шаг «Установить» во вкладке упадёт - поставьте Python 3.12 и запустите install.bat снова.")
+        say("Заметка: модель озвучки рассчитана на Python 3.12. Если он тоже установлен, вкладка возьмёт его сама; если шаг «Установить» упадёт - поставьте Python 3.12 (ваш нынешний удалять не нужно).")
     say("1/3 Останавливаю прежний пускатель (если был)...")
     stop_old()
     say("2/3 Добавляю пускатель в автозапуск Windows...")
@@ -85,7 +91,7 @@ def install():
             say("Если Chrome спросит про доступ к устройствам в локальной сети - разрешите.")
             return 0
     say("")
-    say("НЕ ПОЛУЧИЛОСЬ: пускатель не отвечает. Последние строки его журнала:")
+    say(f"НЕ ПОЛУЧИЛОСЬ: пускатель не отвечает ({last_error}). Последние строки его журнала:")
     log = HERE / "launcher.log"
     say("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-15:]) if log.exists() else "(журнала нет - программа не стартовала; возможно, её блокирует антивирус)")
     say("Сфотографируйте это окно и пришлите.")

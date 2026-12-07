@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 3
+PORT, SERVER_PORT, VERSION = 8764, 8765, 4
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
@@ -56,9 +56,23 @@ def spawn(cmd, tag):
     return proc
 
 
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # мимо системного прокси / VPN
+
+
+def base_python() -> list:
+    """Каким Python собирать окружение: 3.12, если он установлен (через py), иначе тем, которым запущен пускатель."""
+    for ver in ("3.12", "3.11", "3.10"):
+        try:
+            if subprocess.run(["py", f"-{ver}", "-c", ""], capture_output=True, creationflags=NO_WINDOW, timeout=15).returncode == 0:
+                return ["py", f"-{ver}"]
+        except Exception:
+            pass
+    return [sys.executable.replace("pythonw", "python")]
+
+
 def health():
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{SERVER_PORT}/health", timeout=1.5) as r:
+        with DIRECT.open(f"http://127.0.0.1:{SERVER_PORT}/health", timeout=1.5) as r:
             return json.loads(r.read())
     except Exception:
         return None
@@ -100,7 +114,7 @@ def start(model):
 def install():
     """Шаги установки по порядку; job.step / job.total - честный счёт шагов, подробности - в журнале."""
     gpu = shutil.which("nvidia-smi") is not None
-    steps = [("создаю окружение Python", [sys.executable.replace("pythonw", "python"), "-m", "venv", "venv"]),
+    steps = [("создаю окружение Python", base_python() + ["-m", "venv", "--clear", "venv"]),
              ("обновляю pip", [VENV_PY, "-m", "pip", "install", "--upgrade", "pip"]),
              ("ставлю PyTorch" + (" для видеокарты NVIDIA" if gpu else " (видеокарты NVIDIA нет - для процессора)"),
               [VENV_PY, "-m", "pip", "install", "torch", "torchaudio"] + (["--index-url", "https://download.pytorch.org/whl/cu128"] if gpu else [])),
