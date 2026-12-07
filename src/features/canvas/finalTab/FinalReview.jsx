@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import FinalCanvas from './FinalCanvas.jsx'
+import FinalDrill from './FinalDrill.jsx'
 import DialogGaps from '../../dialog/review/DialogGaps.jsx'
 import { orderTurns, visitPart, toneOf, plainAnswer, turnEvents } from '../../dialog/canvas/finalParts.js'
 import { turnTarget } from '../../dialog/engine/dialogHints.js'
@@ -28,6 +29,7 @@ export default function FinalReview({ dialog, voice, onChange }) {
   return (
     <div className={`drv${gapsOff ? ' drv--gapsOff' : ''}`}>
       <div className="drvFeed" data-testid="dialog-review">
+        <FinalDrill dialog={dialog} onChange={onChange} />
         <div className="drvRow drvRow--head"><p className="drvColTitle">Сцена: Мия и ученик</p><p className="drvColTitle drvColTitle--pit">Мини-чат Пита (открыт всю сцену)</p></div>
         <div className="drvRow"><div /><div className="drvPit"><p className="drvPitMsg"><i>Пит, в начале сцены</i>{pitHello(dialog)}</p></div></div>
         {feed.map((o, i) => (

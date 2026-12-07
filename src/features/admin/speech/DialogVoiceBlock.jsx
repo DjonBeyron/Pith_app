@@ -6,6 +6,9 @@ import { uploadToR2 } from '../../../shared/lib/r2.js'
 import { probeAudioDuration } from '../../../shared/lib/audioUtils.js'
 import { loadMiaVoice, miaVoiceChosen } from '../../pitrace/mia/miaVoice.js'
 import { voiceDialog, voiceStats, collectVoiceLines } from '../../dialog/dialogVoice.js'
+import DialogVoiceLines from './DialogVoiceLines.jsx'
+import '../../../styles/admin-speech.css'
+import '../../../styles/dialog-voice-lines.css'
 import DrillVoiceRow from '../../dialog/drill/DrillVoiceRow.jsx'
 import { saveDialogVoice } from '../../dialog/dialogVoiceStore.js'
 
@@ -35,12 +38,13 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
   }, [])
   useEffect(() => { refreshQuota() }, [refreshQuota])
 
-  async function run(only) {
+  async function run(only, extra = {}) { // extra: { force } — заменить уже озвученное; { keys, voice } — одна реплика из таблицы (со свежим «как сказать»)
+    if (extra.force && !extra.keys && !window.confirm(`Переозвучить заново ${only === 'mia' ? 'все реплики Мии' : only === 'pit' ? 'все реплики Пита' : 'ВСЕ реплики'}? Прежняя озвучка заменится.`)) return
     setBusy(only ?? 'all'); setFailed({}); setInfo('')
     try {
       if (only !== 'pit') await loadMiaVoice() // голос Мии, выбранный в админке (иначе — из секрета аккаунта Мии)
       const r = await voiceDialog({
-        dialog, voice, only, speak: generateSpeech, upload: uploadToR2, probe: probeAudioDuration, onStep: (text, done, total) => setStep({ text, done, total }),
+        dialog, voice: extra.voice ?? voice, only, force: !!extra.force, keys: extra.keys ?? null, speak: generateSpeech, upload: uploadToR2, probe: probeAudioDuration, onStep: (text, done, total) => setStep({ text, done, total }),
         onSave: async map => { await saveDialogVoice(dialog, map); onVoice(map) },
       })
       onVoice(r.voice); setFailed(r.failed)
@@ -63,14 +67,15 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
       <p className="aspHint" data-testid="dialog-voice-provider">Чем озвучивать: <b>{provider === 'local' ? 'Мой ПК' : 'ElevenLabs'}</b> (меняется в Админка → «Озвучка ПК»){provider === 'local' && !local ? ' · проверяю сервер…' : ''}</p>
       {provider === 'local' && local && <p className={local.startsWith('⚠') ? 'aspHint aspBad' : 'aspHint'} role="status" data-testid="dialog-voice-local">{local}</p>}
       <div className="aspRow">
-        <button type="button" className="aspSay" disabled={!!busy || !stats.chars} onClick={() => run(null)} data-testid="dialog-voice-all">{busy ? 'Озвучиваю…' : `🎙 Озвучить всё (${total} реплик)`}</button>
-        <button type="button" className="aspChip" disabled={!!busy || !stats.mia.total || stats.mia.done === stats.mia.total} onClick={() => run('mia')}>Только Мия</button>
-        <button type="button" className="aspChip" disabled={!!busy || !stats.pit.total || stats.pit.done === stats.pit.total} onClick={() => run('pit')}>Только Пит</button>
+        <button type="button" className="aspSay" disabled={!!busy} onClick={() => run(null, { force: !stats.chars })} data-testid="dialog-voice-all">{busy ? 'Озвучиваю…' : stats.chars ? `🎙 Озвучить недостающее (${total - stats.mia.done - stats.pit.done})` : `🎙 Переозвучить всё заново (${total})`}</button>
+        <button type="button" className="aspChip" disabled={!!busy || !stats.mia.total} onClick={() => run('mia', { force: stats.mia.done === stats.mia.total })}>{stats.mia.done === stats.mia.total ? 'Переозвучить Мию' : 'Только Мия'}</button>
+        <button type="button" className="aspChip" disabled={!!busy || !stats.pit.total} onClick={() => run('pit', { force: stats.pit.done === stats.pit.total })}>{stats.pit.done === stats.pit.total ? 'Переозвучить Пита' : 'Только Пит'}</button>
         <button type="button" className="aspChip" disabled={!!busy} onClick={reset}>Сбросить озвучку</button>
       </div>
       {busy && step && <ProgressLine done={step.done} total={step.total} text={step.text} />}
       {info && <p className="aspHint" role="status">{info}</p>}
       {errs.length > 0 && <ul className="aspHint" role="alert">{errs.map(([k, m]) => <li key={k} className="aspErr">«{k}»: {m}</li>)}</ul>}
+      <DialogVoiceLines dialog={dialog} voice={voice} busy={!!busy} failed={failed} onRevoice={(line, map) => run(line.who, { force: true, keys: [line.key], voice: map })} />
       <DrillVoiceRow dialog={dialog} />
     </div>
   )

@@ -1,0 +1,13 @@
+/* Таблица реплик в озвучке финала (admin/speech/DialogVoiceLines.jsx) */
+.dvl { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
+.dvlRow { display: flex; flex-direction: column; gap: 6px; padding: 6px 0; border-top: 1px solid #23262d; }
+.dvlHead { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.dvlBtn { flex: none; width: 30px; height: 30px; padding: 0; border: 1px solid #2a2d35; border-radius: 8px; background: #14161b; color: #e0e0e0; font-size: 13px; cursor: pointer; }
+.dvlBtn:disabled { opacity: 0.35; cursor: default; }
+.dvlWho { flex: none; width: 34px; font-size: 11px; font-weight: 700; line-height: 30px; }
+.dvlWho--mia { color: #b39bff; }
+.dvlWho--pit { color: #5fd6c4; }
+.dvlText { flex: 1 1 0; min-width: 0; font-size: 13px; color: #e0e0e0; overflow-wrap: anywhere; padding-top: 6px; }
+.dvlText small { display: block; font-size: 11px; color: #8a90a0; }
+.dvlText small.aspBad { color: #f87171; }
+.dvlInput { flex: 1 1 200px; min-width: 0; }

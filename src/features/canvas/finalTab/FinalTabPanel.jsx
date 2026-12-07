@@ -92,7 +92,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
       <FinalHeader mods={mods} modId={modId} onModule={id => loadFinal(mods, id)} tab={tab} setTab={setTab} dialog={dialog} canSave={!!finalId && !!dialog && errors === 0} dirty={dirty} saving={saving}
         onSave={() => save(false)} onRemove={() => save(true)} onPlay={() => { unlockSceneAudio(); setPlay(n => n + 1) }} onClose={onClose} check={check} unvoiced={unvoiced} sendNote={sendNote} onNote={setNote} />
       {(note || parsed.error) && <p className={`canvasSyncStatus${parsed.error || note.startsWith('⚠') ? ' ftNote--err' : ''}`} role="status">{parsed.error ?? note}</p>}
-      {stale && <p className="canvasSyncStatus">Образец «Микафе» обновился (новый сценарий). <button type="button" className="ftSampleBtn" onClick={takeSample} data-testid="final-take-sample">Загрузить новый образец</button></p>}
+      {stale && <p className="canvasSyncStatus ftNote--err">Диалог отличается от действующего образца «Микафе»{dialog.drill ? '' : ' — в нём нет «Репетиции заказа»'}. Новый образец заменит текст диалога (озвучка совпавших реплик останется), потом запишите 💾. <button type="button" className="ftSampleBtn" onClick={takeSample} data-testid="final-take-sample">Загрузить новый образец</button></p>}
       <div className="ftMain">
         {tab === 'canvas' && (dialog ? <FinalCanvas dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'review' && (dialog ? <FinalReview dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}

@@ -61,22 +61,32 @@ export const miaVoiceSpec = () => miaVoice() // тот же голос и та �
  * speak(text, voice) → { file, wordTimings }; upload(file) → url; probe(blobUrl) → секунды; onStep(text) — какая озвучивается; onSave(map) — записать карту после каждой удачной
  * (чтобы сбой на середине не терял уже озвученное). → { voice: новая карта, done, failed: { key: сообщение } }
  */
-export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, onStep = () => {}, onSave = null, only = null }) {
+export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, onStep = () => {}, onSave = null, only = null, force = false, keys = null }) { // force — переозвучить и уже озвученное (заменить); keys — только эти реплики
   const map = { ...voice }
   const failed = {}
   let done = 0
-  const todo = collectVoiceLines(dialog).filter(l => !map[l.key]?.url && (!only || only === l.who))
+  const todo = collectVoiceLines(dialog).filter(l => (force || !map[l.key]?.url) && (!only || only === l.who) && (!keys || keys.includes(l.key)))
   let at = 0
   for (const { key, text, who } of todo) {
     onStep(text, at++, todo.length) // (текст, сколько реплик уже пройдено, сколько всего) — для честной полосы прогресса
     try {
-      const { file, wordTimings } = who === 'mia' ? await speak(text, miaVoiceSpec()) : await speak(text)
+      const say = sayOf(map, key) // «как сказать»: свой текст для диктора (ударение, произношение) — на экране реплика остаётся прежней
+      const { file, wordTimings } = who === 'mia' ? await speak(say || text, miaVoiceSpec()) : await speak(say || text)
       const blob = URL.createObjectURL(file)
       const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
-      map[key] = { url, duration: Math.round(duration * 100) / 100, words: timingsFromTts(wordTimings, duration), text, who }
+      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timingsFromTts(wordTimings, duration), text, who, ...(say ? { say } : {}) } // со своим текстом тайминги слов не совпадут с показанным — не берём
       done++
       await onSave?.(map)
     } catch (e) { failed[key] = e?.message || String(e) }
   }
   return { voice: map, done, failed }
+}
+
+/** «Как сказать» реплики (свой текст для диктора) или '' */
+export const sayOf = (voice, key) => (typeof voice?.[key]?.say === 'string' ? voice[key].say.trim() : '')
+/** Записать / убрать «как сказать» у реплики → новая карта (озвучка реплики остаётся, пока её не переозвучат) */
+export function withSay(voice, key, say) {
+  const { say: _old, ...rest } = voice?.[key] ?? {}
+  const text = String(say ?? '').trim()
+  return { ...voice, [key]: text ? { ...rest, say: text } : rest }
 }
