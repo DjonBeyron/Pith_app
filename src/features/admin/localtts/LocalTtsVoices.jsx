@@ -13,7 +13,10 @@ export default function LocalTtsVoices({ voices, refresh }) {
     const own = voices.filter(v => v.source === 'запись')
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (own.length === 1 && !voices.some(v => v.code === cfg.pit)) setCfg(setLocalTtsCfg({ pit: own[0].code }))
-  }, [voices, cfg.pit])
+    const made = voices.filter(v => v.source.startsWith('придуман')) // так же единственный придуманный голос становится голосом Мии
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (made.length === 1 && !voices.some(v => v.code === cfg.mia)) setCfg(setLocalTtsCfg({ mia: made[0].code }))
+  }, [voices, cfg.pit, cfg.mia])
   const drop = async v => { if (!window.confirm(`Удалить голос «${v.title}»?`)) return; try { await deleteLocalVoice(v.code); refresh() } catch (e) { setMsg(`Не получилось: ${e.message}`) } }
   const missing = ['pit', 'mia'].filter(w => !voices.some(v => v.code === cfg[w]))
   return (
