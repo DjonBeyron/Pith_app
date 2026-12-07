@@ -1,0 +1,54 @@
+Pithy — лог озвучки на ПК, v3.3.458, 2026-12-07T05:00:47.972Z
+Браузер: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 YaBrowser/26.11.0.0 Safari/537.36
+Страница: https://pith-app-git-claude-cool-euler-bb396v-djonbeyrons-projects.vercel.app
+Чем озвучивать: local; настройки: {"pit":"pit","mia":"mia","model":"1.7B","timings":true}
+Пускатель: {"launcher":5,"installed":true,"python":"3.14.4","gpu":true,"server":"off","model":"1.7B","seconds":0,"health":null,"job":{"kind":"install","state":"done","step":4,"total":4,"text":"установлено","error":""},"exit":null,"last":[]}
+
+== Запросы страницы ==
+04:54:33.618 POST /install: ок
+
+== Журнал на ПК: сервер и пускатель ==
+14:53:23 [пускатель] запущен, версия 5, Python 3.14.4
+14:54:31 [пускатель] сервер остановлен
+
+== Журнал на ПК: установка (хвост) ==
+14:55:52 [установка] Using cached pandas-3.1.2-cp314-cp314-win_amd64.whl (10.8 MB)
+14:55:52 [установка] Using cached pillow-12.3.0-cp314-cp314-win_amd64.whl (7.2 MB)
+14:55:52 [установка] Using cached pydub-0.25.1-py2.py3-none-any.whl (32 kB)
+14:55:52 [установка] Using cached python_multipart-0.0.34-py3-none-any.whl (32 kB)
+14:55:52 [установка] Using cached safehttpx-0.1.7-py3-none-any.whl (9.0 kB)
+14:55:52 [установка] Using cached semantic_version-2.10.0-py2.py3-none-any.whl (15 kB)
+14:55:52 [установка] Using cached tomlkit-0.14.0-py3-none-any.whl (39 kB)
+14:55:52 [установка] Using cached typer-0.29.3-py3-none-any.whl (121 kB)
+14:55:52 [установка] Using cached brotli-1.2.1-cp314-cp314-win_amd64.whl (376 kB)
+14:55:52 [установка] Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+14:55:52 [установка] Using cached pytz-2026.6-py2.py3-none-any.whl (506 kB)
+14:55:52 [установка] Using cached rich-15.0.0-py3-none-any.whl (310 kB)
+14:55:52 [установка] Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+14:55:52 [установка] Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+14:55:52 [установка] Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+14:55:52 [установка] Using cached shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+14:55:52 [установка] Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+14:55:52 [установка] Using cached librosa-1.0.1-py3-none-any.whl (301 kB)
+14:55:52 [установка] Using cached decorator-5.3.2-py3-none-any.whl (11 kB)
+14:55:52 [установка] Using cached joblib-1.6.0-py3-none-any.whl (306 kB)
+14:55:52 [установка] Using cached cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+14:55:52 [установка] Using cached lazy_loader-0.6-py3-none-any.whl (8.8 kB)
+14:55:52 [установка] Using cached msgpack-1.2.4-cp314-cp314-win_amd64.whl (78 kB)
+14:55:52 [установка] Using cached numba-0.68.1-cp314-cp314-win_amd64.whl (2.8 MB)
+14:55:52 [установка] Using cached llvmlite-0.50.0-cp314-cp314-win_amd64.whl (43.0 MB)
+14:55:52 [установка] Using cached pooch-1.9.0-py3-none-any.whl (67 kB)
+14:55:52 [установка] Using cached platformdirs-4.14.9-py3-none-any.whl (94 kB)
+14:55:52 [установка] Using cached requests-2.34.2-py3-none-any.whl (73 kB)
+14:55:52 [установка] Using cached charset_normalizer-3.5.3-cp314-cp314-win_amd64.whl (218 kB)
+14:55:52 [установка] Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+14:55:52 [установка] Using cached scikit_learn-1.9.1-cp314-cp314-win_amd64.whl (8.4 MB)
+14:55:52 [установка] Using cached narwhals-2.30.0-py3-none-any.whl (510 kB)
+14:55:52 [установка] Using cached scipy-1.18.1-cp314-cp314-win_amd64.whl (37.4 MB)
+14:55:52 [установка] Using cached soxr-1.2.0-cp312-abi3-win_amd64.whl (394 kB)
+14:55:52 [установка] Using cached threadpoolctl-3.8.0-py3-none-any.whl (32 kB)
+14:55:52 [установка] Using cached psutil-7.2.2-cp37-abi3-win_amd64.whl (137 kB)
+14:55:52 [установка] Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+14:55:52 [установка] Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+14:55:53 [установка] Installing collected packages: pytz, pydub, flatbuffers, brotli, urllib3, tzdata, typing-inspection, tomlkit, threadpoolctl, shellingham, semantic-version, safetensors, regex, pyyaml, python-multipart, pygments, pydantic-core, pycparser, psutil, protobuf, platformdirs, pillow, packaging, orjson, opentelemetry-api, numpy, narwhals, msgpack, mdurl, llvmlite, lameenc, idna, h11, groovy, einops, decorator, colorama, cloudpickle, click, charset_normalizer, certifi, av, audioop-lts, annotated-types, annotated-doc, uvicorn, tqdm, soxr, sox, scipy, requests, python-dateutil, pydantic, onnxruntime, numba, markdown-it-py, lazy_loader, joblib, httpcore, ctranslate2, cffi, anyio, starlette, soundfile, scikit-learn, rich, pooch, pandas, huggingface_hub, httpx, typer, tokenizers, safehttpx, librosa, gradio-client, fastapi, accelerate, transformers, hf-gradio, faster-whisper, gradio, qwen-tts
+14:56:31 [установка] Successfully installed accelerate-1.12.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 audioop-lts-0.2.2 av-19.0.2 brotli-1.2.1 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 colorama-0.4.6 ctranslate2-4.9.2 decorator-5.3.2 einops-0.8.2 fastapi-0.165.2 faster-whisper-1.2.1 flatbuffers-25.12.19 gradio-6.17.3 gradio-client-2.5.0 groovy-0.1.2 h11-0.16.0 hf-gradio-0.4.1 httpcore-1.0.9 httpx-0.29.0 huggingface_hub-0.36.2 idna-3.21 joblib-1.6.0 lameenc-1.9.0 lazy_loader-0.6 librosa-1.0.1 llvmlite-0.50.0 markdown-it-py-4.3.0 mdurl-0.1.2 msgpack-1.2.4 narwhals-2.30.0 numba-0.68.1 numpy-2.5.5 onnxruntime-1.32.0 opentelemetry-api-1.46.1 orjson-3.13.0 packaging-26.4 pandas-3.1.2 pillow-12.3.0 platformdirs-4.14.9 pooch-1.9.0 protobuf-7.36.2 psutil-7.2.2 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydub-0.25.1 pygments-2.21.0 python-dateutil-4.0.0 python-multipart-0.0.34 pytz-2026.6 pyyaml-6.0.4 qwen-tts-0.1.1 regex-2026.12.6 requests-2.34.2 rich-15.0.0 safehttpx-0.1.7 safetensors-0.8.0 scikit-learn-1.9.1 scipy-1.18.1 semantic-version-2.10.0 shellingham-1.5.4 soundfile-0.14.0 sox-1.5.0 soxr-1.2.0 starlette-1.10.0 threadpoolctl-3.8.0 tokenizers-0.22.2 tomlkit-0.14.0 tqdm-4.70.1 transformers-4.57.3 typer-0.29.3 typing-inspection-0.4.5 tzdata-2026.6 urllib3-2.8.0 uvicorn-0.55.0
