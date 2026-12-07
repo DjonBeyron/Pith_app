@@ -8,5 +8,16 @@ import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import PitDialogFinal from '/src/features/dialog/PitDialogFinal.jsx'
 import { MIKAFE_PARTS as MIKAFE_EASY } from '/src/features/dialog/engine/mikafeParts.js'
+// ?stub=1 — слух подставной (как у стенда гонки _stand/race): модели Vosk «готовы», фразы «говорит» драйвер (window.__phraseSay) — видно репетицию на актуальной игре без сети и микрофона
+if (new URLSearchParams(location.search).get('stub') === '1') {
+  const { voskRuntime } = await import('/src/shared/lib/vosk/voskRuntime.js')
+  const { voskRuntimeRu } = await import('/src/shared/lib/vosk/voskRuntimes.js')
+  const { setPhraseListener } = await import('/src/features/pitrace/racePhraseListener.js')
+  const stub = await import('/src/features/pitrace/racePhraseListenStub.js')
+  class Rec { constructor() { this.h = {} } setWords() {} on(ev, cb) { this.h[ev] = cb } remove() {} acceptWaveform() {} retrieveFinalResult() { this.h.result?.({ result: { text: '', result: [] } }) } }
+  for (const rt of [voskRuntime, voskRuntimeRu]) { rt.acquire = () => () => {}; rt.whenSettled = async () => ({ ok: true }); rt.warmNow = () => {}; rt.getModel = () => ({ KaldiRecognizer: Rec }); rt.evict = () => true; rt.expect = () => {} }
+  voskRuntimeRu.checkCached = async () => true
+  setPhraseListener(stub.createPhraseListener); window.__phraseSay = stub.stubSay
+}
 createRoot(document.getElementById('root')).render(React.createElement(PitDialogFinal, { dialog: MIKAFE_EASY, lessonId: null, onClose() {}, onSummaryClose() {} }))
 </script></body></html>

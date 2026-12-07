@@ -15,7 +15,7 @@ import LaunchDebugPanel from './LaunchDebugPanel.jsx'
 import LaunchSkeleton from './LaunchSkeleton.jsx'
 import LaunchProgress from './LaunchProgress.jsx'
 import LaunchEnergyRow from './LaunchEnergyRow.jsx'
-import { isWeakDevice } from './launchHelpers.js'
+import { isWeakDevice, shouldAutoStart } from './launchHelpers.js'
 import useSmoothPct from './useSmoothPct.js'
 
 // Прогрев урока внутри карточки запуска: сценарий уже загружен
@@ -29,7 +29,7 @@ const NO_IDS   = []
 
 export default function LaunchPreloader({
   lessonData, title, info, dissolving, onDissolve, examIntro = false,
-  resumeOffer = null, mayResume = false, visible = false, onRestartProgress, onStart,
+  resumeOffer = null, mayResume = false, visible = false, autoStart = false, onRestartProgress, onStart,
 }) {
   // title приходит из схемы модуля и уже нарисован скелетоном — берём его, а не
   // lessonData.title: тот может оказаться своей надписью для шапки чата, и
@@ -167,12 +167,15 @@ export default function LaunchPreloader({
   useLaunchTrace(traceState)
 
   // Выбор сделан и прогрев готов — стартуем сами, второй тап не нужен
+  // autoStart (▶ на плашке админа, звук открыт тем тапом — app/playLastLesson.js): то же без тапа «Начать урок». Чекпойнт и интро
+  // экзамена остаются решением человека; ждём показа карточки (visible) — к нему чекпойнт уже проверен
+  const autoGo = shouldAutoStart({ autoStart, visible, examIntro, hasResume: !!resumeEntryNode })
   const autoStartedRef = useRef(false)
   useEffect(() => {
-    if (!picked || choosing || !canStart || dissolving || autoStartedRef.current) return
+    if (!(picked || autoGo) || choosing || !canStart || dissolving || autoStartedRef.current) return
     autoStartedRef.current = true
     handleStart(choice === 'resume')
-  }, [picked, canStart, choosing, choice, dissolving]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [picked, autoGo, canStart, choosing, choice, dissolving]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Стиль обычной кнопки старта — общий для LaunchCtaSlot (mayResume) и для
   // простой <button> (когда «Продолжить» в принципе невозможно)
@@ -288,13 +291,13 @@ export default function LaunchPreloader({
           // ~17px ниже, чем у showSecondRow — та самая «растяжка» на глаз
           pctLabel="Загрузка..."
           primaryLabel={canStart ? '▶ Начать урок' : 'Загрузка...'}
-          primaryDisabled={!canStart || dissolving}
+          primaryDisabled={!canStart || dissolving || autoGo}
           primaryStyle={startBtnStyle}
           onPrimary={() => handleStart()}
         />
       ) : (
-        <button onClick={() => handleStart()} disabled={!canStart || dissolving || picked} style={startBtnStyle}>
-          {canStart && !picked ? '▶ Начать урок' : 'Загрузка...'}
+        <button onClick={() => handleStart()} disabled={!canStart || dissolving || picked || autoGo} style={startBtnStyle}>
+          {canStart && !picked && !autoGo ? '▶ Начать урок' : 'Загрузка...'}
         </button>
       )}
       </div>

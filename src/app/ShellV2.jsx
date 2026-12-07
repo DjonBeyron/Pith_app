@@ -24,6 +24,7 @@ import StreakGateOverlay from '../features/streak/StreakGateOverlay.jsx'
 import LessonEditorOverlays from './LessonEditorOverlays.jsx'
 import ResumeEditingToast from '../shared/ui/ResumeEditingToast.jsx'
 import { shouldShowResumeToast } from '../shared/lib/resumeToastVisible.js'
+import { playLastLesson } from './playLastLesson.js'
 import { prefetchPlayerDebugUi } from '../shared/lib/usePlayerDebugUi.js'
 import { bootWordLaneProbe } from '../features/player/modules/rotate-phone/wordLaneDebugBoot.js'
 import { prefetchAudioSettings } from '../shared/lib/audioSettings.js'
@@ -135,7 +136,7 @@ export default function ShellV2() {
   // скелетон — блик все 10 минут урока (датчик на iPhone: video=4/1,
   // feedSkelShine весь урок). Пул видео при этом не размонтируется — только
   // паркуется, разблокировка звука остаётся
-  const { overlay: lessonOverlay } = useLessonNav()
+  const { overlay: lessonOverlay, openRef } = useLessonNav()
   const feedPaused = (!!gate && splashGone) || !!lessonOverlay
 
   return (
@@ -218,10 +219,9 @@ export default function ShellV2() {
       {/* Админу во вкладке «Админ»: вернуться к уроку, который правил в прошлый раз (resumeToastVisible.js) */}
       {shouldShowResumeToast({ isAdmin, tab, resumeClosed, editorOpen: !!(canvasLesson || productionLesson || cardsLesson || wordCardLesson) }) && (
         <ResumeEditingToast
-          onOpen={lesson => {
-            setResumeClosed(true)
-            setCanvasLesson({ id: lesson.id, moduleLessons: [], module: lesson.module ?? null })
-          }}
+          onOpen={lesson => { setResumeClosed(true); setCanvasLesson({ id: lesson.id, moduleLessons: [], module: lesson.module ?? null }) }}
+          /* ▶ — сразу играть: схема модуля + карточка запуска (playLastLesson.js); урок без модуля — отдельным слоем */
+          onPlay={lesson => playLastLesson(lesson, { openModule: setModuleRequest, openLesson: l => openRef({ isModule: false, targetId: l.id, targetTitle: l.title }, null) })}
           onClose={() => setResumeClosed(true)}
         />
       )}

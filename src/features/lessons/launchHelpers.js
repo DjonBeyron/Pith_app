@@ -21,3 +21,9 @@ export function isWeakDevice() {
   if (conn && (conn === '2g' || conn === 'slow-3g')) return true
   return false
 }
+
+// Автозапуск урока без тапа «Начать урок» (▶ на плашке «Продолжить редактирование», app/playLastLesson.js): только когда карточка уже
+// показана (к этому моменту чекпойнт проверен) и человеку нечего решать — нет ни выбора «Продолжить / Сначала», ни интро экзамена
+export function shouldAutoStart({ autoStart, visible, examIntro, hasResume }) {
+  return !!autoStart && !!visible && !examIntro && !hasResume
+}

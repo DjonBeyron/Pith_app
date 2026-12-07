@@ -31,8 +31,9 @@ export default function AdminModulesTab({ onOpenCanvas, onOpenProduction, module
   useEffect(() => {
     if (!moduleToOpen?.id) return
     // Ответ на разовую просьбу извне, а не синхронизация состояния
+    // playLessonId — ещё и сразу играть урок (▶ на плашке «Продолжить редактирование»): новый объект = одна просьба
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOpenModule({ id: moduleToOpen.id, title: moduleToOpen.title, isPro: !!moduleToOpen.isPro })
+    setOpenModule({ id: moduleToOpen.id, title: moduleToOpen.title, isPro: !!moduleToOpen.isPro, play: moduleToOpen.playLessonId ? { lessonId: moduleToOpen.playLessonId } : null })
     onModuleOpened?.()
   }, [moduleToOpen, onModuleOpened])
 
@@ -106,6 +107,7 @@ export default function AdminModulesTab({ onOpenCanvas, onOpenProduction, module
           curriculumId={openModule.id}
           curriculumTitle={openModule.title}
           isPro={!!openModule.isPro}
+          autoPlay={openModule.play ?? null}
           onBack={() => { setOpenModule(null); refresh() }}
           onOpenCanvas={onOpenCanvas}
           onOpenProduction={onOpenProduction}

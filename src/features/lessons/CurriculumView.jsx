@@ -30,6 +30,7 @@ import { weekKey, MODULE_DONE_WEEK_KEY } from '../race/useRaceState.js'
 import { getLastEditorMode } from '../../shared/lib/lastEditorMode.js'
 import { isModuleUnlocked, unlockModule } from '../../shared/lib/moduleUnlock.js'
 import { useModuleAdminActions } from './useModuleAdminActions.js'
+import { useModuleAutoPlay } from './useModuleAutoPlay.js'
 import { LEGEND_SEEN_KEY } from './priorityLegendSeen.js'
 import PitDialogFinal from '../dialog/PitDialogFinalLazy.jsx'
 
@@ -38,7 +39,8 @@ import PitDialogFinal from '../dialog/PitDialogFinalLazy.jsx'
 // вкладке «Уроки» (старая оболочка), и из ленты по «Изучить фразу» (ui v2).
 // isPro — про-модуль (супер-урок гонки): вместо графа простой список уроков,
 // без Старта/Финала, без экзамена и без маркера «модуль пройден».
-export default function CurriculumView({ curriculumId, curriculumTitle, isPro = false, onBack, onOpenCanvas, onOpenProduction }) {
+// autoPlay — { lessonId }: просьба сразу играть этот урок (▶ на плашке «Продолжить редактирование», useModuleAutoPlay.js).
+export default function CurriculumView({ curriculumId, curriculumTitle, isPro = false, autoPlay = null, onBack, onOpenCanvas, onOpenProduction }) {
   const {
     lessons, loading, creating, error, isDirty,
     bulkCreate, addBeforeFinal, addLast, renameLesson, removeLesson, moveLesson, saveStructure, togglePublished,
@@ -67,6 +69,7 @@ export default function CurriculumView({ curriculumId, curriculumTitle, isPro = 
   const [launchId,        setLaunchId]        = useState(null)
   const [playerData,      setPlayerData]      = useState(null)
   usePayloadBlobsRelease(playerData) // blob логотипа — отзыв после закрытия плеера
+  const autoStartId = useModuleAutoPlay({ request: autoPlay, lessons, loading, busy: !!playerData, launchId, setLaunchId }) // урок, который карточка запуска начнёт сама
   const [playingLessonId, setPlayingLessonId] = useState(null)
   const [completedIds,    setCompletedIds]    = useState(() => getCompletedLessons())
   // Только что пройденный урок — для анимации прилёта XP в графе модуля.
@@ -309,7 +312,7 @@ export default function CurriculumView({ curriculumId, curriculumTitle, isPro = 
 
       {launchId && (
         <LessonLaunchCard
-          lessonId={launchId}
+          lessonId={launchId} autoStart={autoStartId === launchId}
           /* Название уже известно схеме — карточка покажет его сразу, не дожидаясь
              загрузки сценария по сети */
           lessonTitle={lessons.find(l => l.id === launchId)?.title ?? ''}

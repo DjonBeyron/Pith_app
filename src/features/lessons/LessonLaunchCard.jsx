@@ -23,7 +23,8 @@ import { prefetchLessonPlayer } from '../player/lessonPlayerPrefetch.js'
 // нужно только для честной надписи о стоимости, решает всё равно сервер.
 // allowResume=false — гонка (RaceRunner.jsx): там своя механика прохождения
 // уроков цепочкой, «Продолжить» посреди гонки не имеет смысла.
-export default function LessonLaunchCard({ lessonId, lessonTitle = '', retake = false, examIntro = false, energyFree = false, allowResume = true, onStart, onClose }) {
+// autoStart=true — урок начнётся сам, как прогреется (▶ на плашке админа, см. LaunchPreloader.jsx).
+export default function LessonLaunchCard({ lessonId, lessonTitle = '', retake = false, examIntro = false, energyFree = false, allowResume = true, autoStart = false, onStart, onClose }) {
   const [lessonData, setLessonData] = useState(null)
   const [error, setError]           = useState(null)
   // Момент открытия карточки: по нему считается энергия. Ленивый инициализатор —
@@ -162,6 +163,7 @@ export default function LessonLaunchCard({ lessonId, lessonTitle = '', retake = 
               resumeOffer={resumeOffer}
               visible={ready}
               mayResume={mayResume}
+              autoStart={autoStart}
               onRestartProgress={() => { clearLessonProgress(lessonId); setResumeOffer(null) }}
               title={lessonTitle}
               info={info}

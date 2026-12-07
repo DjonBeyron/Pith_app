@@ -80,6 +80,35 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ▶ «Играть урок»: квадратная мини-кнопка той же высоты, что «Перейти». Справа отрицательный отступ — съедает пустое поле
+   цели крестика (44px при кружке 28px): плашка не шире прежней на всю кнопку, а на 375 и 320 px название урока не сжимается в ноль */
+.resumeToastPlay {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 -8px 0 -2px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid #2f4a2f;
+  background: #0a0c10;
+  color: #b6fe3b;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.resumeToastPlay:active { background: #1b1e27; }
+
+/* Узкие экраны (375 и 320 px): с кнопкой ▶ тексту тесно — чуть сжимаем поля, чтобы подпись не переносилась раньше времени */
+@media (max-width: 380px) {
+  .resumeToast { gap: 6px; padding-left: 12px; }
+  .resumeToastGo { padding: 0 10px; }
+  .resumeToastPlay { margin-right: -6px; }
+  .resumeToastLabel { font-size: 9px; letter-spacing: 0.02em; }
+}
+
 /* Крестик: цель касания 44×44 (кнопка без рамки и фона), внутри кружок 28px с крестиком строго по центру.
    Глобальный button { padding: 8px 12px } (base.css) обнуляем — раньше он сжимал содержимое 26px-кнопки и
    сдвигал «✕» вниз-вправо */
@@ -114,6 +143,6 @@
 
 /* :hover — только там, где он есть (мышь): на iOS «залипший» hover после тапа съедал первое нажатие */
 @media (hover: hover) {
-  .resumeToastGo:hover { border-color: #b6fe3b; }
+  .resumeToastGo:hover, .resumeToastPlay:hover { border-color: #b6fe3b; }
   .resumeToastClose:hover { color: #ccc; }
 }

@@ -9,8 +9,8 @@ import { useVoiceWarm } from './ui/useVoiceWarm.js'
 import { targetHelp, phraseWords } from './revisit/dialogRevisit.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
 import DialogDrillHost from './drill/DialogDrillHost.jsx'
-import { drillOf, drillPlan, readDrill, saveDrill, DRILL_TITLE, DRILL_TEXT } from './drill/dialogDrill.js'
-import { takeDrillResult } from '../rehearsal/drillStages.js'
+import { drillOf, drillPlan, drillItems, readDrill, saveDrill, DRILL_TITLE, DRILL_TEXT } from './drill/dialogDrill.js'
+import { takeRaceResult } from '../pitrace/raceLastResult.js'
 import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
 
@@ -41,7 +41,8 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const [after, setAfter] = useState(null) // чем кончилась репетиция в этом заходе: 'done' | 'quit'
   const [game, setGame] = useState({ phase: 'wait', busy: false, ready: false, problem: '' })
   const startRef = useRef(null)
-  const drillDone = useCallback(() => { const r = takeDrillResult(); if (r?.done) { saveDrill(given.id, r.items); setAfter('done') } else setAfter(a => a ?? 'quit') }, [given.id])
+  // игра закрылась: дошла до итога (директор гонки оставил результат) — репетиция пройдена; бросили раньше — нет
+  const drillDone = useCallback(() => { const r = takeRaceResult(); if (r?.res) { saveDrill(given.id, drillItems(given, r.res)); setAfter('done') } else setAfter(a => a ?? 'quit') }, [given])
   const open = !drill || passed || after === 'done' || isRealAdmin || !!game.problem // сбой игры (нет микрофона, нет модели слуха) кафе не запирает
   const intro = useMemo(() => [
     ...introMessages(dialog),
@@ -59,7 +60,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const outro = useMemo(() => (result ? outroMessages({ stats: buildStats(result.log, result.summary, dialog), summary: result.summary, reward: result.reward, finalTicket, dialog }) : []), [result, finalTicket, dialog])
   return (
     <div className="dlgFinal">
-      {stage === 'intro' && <DialogChat messages={intro} voice={voice} srcOf={srcOf} title={dialog.title} onGo={() => setStage('scene')} goReady={voiceReady} onDrill={() => startRef.current?.()} cards={cards} onClose={onClose} />}
+      {stage === 'intro' && <DialogChat messages={intro} voice={voice} srcOf={srcOf} title={dialog.title} onGo={() => setStage('scene')} goReady={voiceReady} onDrill={() => { takeRaceResult(); startRef.current?.() }} cards={cards} onClose={onClose} />}
       {stage === 'intro' && plan && <DialogDrillHost plan={plan} startRef={startRef} onStatus={setGame} onDone={drillDone} admin={isRealAdmin} />}
       {stage === 'scene' && <DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} />}
       {stage === 'outro' && (result

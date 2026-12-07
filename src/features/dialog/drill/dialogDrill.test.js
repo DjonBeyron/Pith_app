@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { drillOf, drillPlan, readDrill, saveDrill, knownInDrill } from './dialogDrill.js'
+import { drillOf, drillPlan, drillItems, drillVoiceRows, readDrill, saveDrill, knownInDrill } from './dialogDrill.js'
 import { MIKAFE_PARTS } from '../engine/mikafeParts.js'
 import { normalizePlan } from '../../rehearsal/rehearsalPlan.js'
-import { buildRehearsalStages } from '../../rehearsal/rehearsalStages.js'
+import { buildRaceActs } from '../../pitrace/raceRecipe.js'
+import { sprintWords } from '../../pitrace/raceWords.js'
+import { phrasesOf } from '../../pitrace/racePhraseData.js'
+import { memoryOn } from '../../pitrace/raceMemory.js'
 import { nudgeOptions } from '../engine/dialogNudge.js'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -10,13 +13,29 @@ const store = () => { const mem = {}; vi.stubGlobal('localStorage', { getItem: k
 
 describe('«Репетиция заказа» финала', () => {
   it('у диалога без drill репетиции нет', () => { expect(drillOf({ id: 'x' })).toBe(null); expect(drillPlan({ id: 'x' })).toBe(null) })
-  it('«Микафе»: слова → готовые ответы → фразы, последний пункт — по переводу; из плана собираются стадии игры', () => {
+  it('«Микафе»: план актуальной игры «Встряхнём память» — конвейер слов (A и B) и «Скажи», без чужих слов, экзамена и записи в память', () => {
     const plan = normalizePlan(drillPlan(MIKAFE_PARTS))
-    expect(plan.drill.map(d => d.chunks.length)).toEqual([1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2])
-    expect(plan.drill.at(-1).blind).toBe(true)
-    expect(plan.drill.every(d => d.ru)).toBe(true)
-    const { stages } = buildRehearsalStages({ plan })
-    expect(stages.filter(s => s.type === 'student' && !s.cond)).toHaveLength(11)
+    expect(plan).toMatchObject({ game: 'race', round: 'stages', starter: true, memoryWrite: false, source: 'node' })
+    expect(plan.drill).toBeUndefined() // старого конвейера «Повтори за диктором» в плане нет
+    expect(sprintWords(plan).map(w => w.text).sort()).toEqual(['both', 'cheese', 'large', 'pepperoni', 'small'])
+    expect(sprintWords(plan).every(w => w.translation)).toBe(true)
+    expect(phrasesOf(plan).map(p => p.text)).toEqual(['Large, please', 'Both, please', 'No, thanks', "I'm trying to save money", "I'm trying to eat healthy"]) // повтор пункта (blind) — одна фраза
+    expect(memoryOn(plan)).toBe(false)
+    expect(buildRaceActs(plan, false, true).acts.map(a => a.id)).toEqual(['sprint', 'catch', 'phrases', 'summary'])
+  })
+  it('озвучка для игры: английские слова (и слова фраз), переводы и смыслы (ru:…), фразы целиком (phrase:…)', () => {
+    const rows = drillVoiceRows(normalizePlan(drillPlan(MIKAFE_PARTS)))
+    const keys = new Set(rows.map(r => r.key))
+    for (const k of ['large', 'money', 'thanks', 'ru:большая', 'ru:большую, пожалуйста', 'phrase:large please']) expect(keys.has(k), k).toBe(true)
+    expect(rows.filter(r => r.kind === 'whole')).toHaveLength(5)
+    expect(keys.size).toBe(rows.length)
+    expect(rows.some(r => /репетиция/i.test(r.text))).toBe(false)
+  })
+  it('итог игры → пункты репетиции: чисто — сам, с промахом — с помощью, не прозвучало — нет', () => {
+    const res = { phrases: [{ text: 'Large, please', weak: false }, { text: 'Both, please', weak: true }] }
+    const outcomes = () => ({ large: { outcome: 'good' }, small: { outcome: 'hard' }, cheese: { outcome: 'again' } })
+    const by = Object.fromEntries(drillItems(MIKAFE_PARTS, res, outcomes).map(x => [x.key, x.result]))
+    expect(by).toMatchObject({ large: 'self', small: 'helped', cheese: 'none', pepperoni: 'none', 'large please': 'self', 'both please': 'helped', 'no thanks': 'none' })
   })
   it('каждый готовый ответ репетиции есть среди подсказок кафе (иначе связь с подсказками не сработает)', () => {
     const shown = new Set(MIKAFE_PARTS.turns.flatMap(t => nudgeOptions(t, true)?.items ?? []).map(o => o.text))
