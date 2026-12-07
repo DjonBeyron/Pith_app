@@ -36,7 +36,13 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
       <h3 className="aspH">Сервер на этом компьютере</h3>
       {offline && (
         <div className="lttOff" role="alert">
-          <p><b>Нет связи с компьютером.</b> Один раз: скачайте установщик кнопкой ниже, распакуйте архив в любую папку и запустите в ней <code>install.bat</code> — он ставит маленький «пускатель» в автозапуск Windows. Нужен Python 3.12 (python.org, при установке отметьте «Add python.exe to PATH»). После этого всё делается здесь.</p>
+          <p><b>Нет связи с программой на компьютере.</b> Сделайте один раз:</p>
+          <ol>
+            <li>Скачайте установщик кнопкой ниже и распакуйте архив в любую папку.</li>
+            <li>Запустите в ней <code>install.bat</code>. Окно напишет шаги и в конце — «ГОТОВО: пускатель работает». Если написано другое — пришлите фото окна.</li>
+            <li>Вернитесь сюда: вместо этого сообщения <b>в этом же блоке</b> появятся кнопки «Установить» и «Запустить».</li>
+          </ol>
+          <p>Нужен Python 3.12 (python.org, при установке отметьте «Add python.exe to PATH»).</p>
           <LocalTtsDownload />
           {why.length > 0 && <ul>{why.map(w => <li key={w}>{w}</li>)}</ul>}
           <button type="button" className="aspChip" onClick={refresh}>Проверить связь</button>

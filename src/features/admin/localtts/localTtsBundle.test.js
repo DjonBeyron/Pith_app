@@ -4,9 +4,11 @@ import { crc32 } from '../../../shared/lib/zipStore.js'
 
 describe('установщик озвучки на ПК (архив из вкладки)', () => {
   it('в архиве всё, что нужно для установки, и файлы не пустые', () => {
-    expect(Object.keys(BUNDLE_FILES)).toEqual(['install.bat', 'uninstall.bat', 'launcher.py', 'server.py', 'engine.py', 'presets.py', 'requirements.txt', 'README.md'])
+    expect(Object.keys(BUNDLE_FILES)).toEqual(['install.bat', 'install.py', 'uninstall.bat', 'launcher.py', 'server.py', 'engine.py', 'presets.py', 'requirements.txt', 'README.md'])
     for (const [name, text] of Object.entries(BUNDLE_FILES)) expect(text.length, name).toBeGreaterThan(20)
-    expect(BUNDLE_FILES['install.bat']).toContain('launcher.py')
+    expect(BUNDLE_FILES['install.bat']).toContain('install.py')
+    expect(BUNDLE_FILES['install.bat']).toMatch(/^[\x00-\x7f]*$/) // батник только латиницей: кириллица в .bat на части Windows ломает разбор
+    expect(BUNDLE_FILES['install.py']).toContain('launcher.py')
     expect(BUNDLE_FILES['server.py']).toContain('import presets')
     expect(BUNDLE_LAUNCHER).toBeGreaterThan(0)
   })
@@ -14,7 +16,7 @@ describe('установщик озвучки на ПК (архив из вкл�
     const z = bundleZip(); const v = new DataView(z.buffer)
     expect(v.getUint32(0, true)).toBe(0x04034b50)
     expect(v.getUint32(z.length - 22, true)).toBe(0x06054b50)
-    expect(v.getUint16(z.length - 22 + 10, true)).toBe(8)
+    expect(v.getUint16(z.length - 22 + 10, true)).toBe(9)
     expect(new TextDecoder().decode(z.slice(30, 30 + 27))).toBe('pithy-local-tts/install.bat')
     expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926)
   })
