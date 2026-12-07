@@ -6,6 +6,7 @@ import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import LocalTtsDownload from './LocalTtsDownload.jsx'
 
+const CMD = { install: 'установить', start: 'запустить', restart: 'перезапустить', stop: 'остановить' }
 const STATE = { off: 'выключен', starting: 'запускается (загрузка модели)…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
 
 // Вкладка «Озвучка ПК» → блок «Сервер»: чем озвучивать (ElevenLabs / Мой ПК), состояние, кнопки «Установить / Запустить / Перезапустить / Остановить», модель,
@@ -71,6 +72,7 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
             {st.installed && <button type="button" className="aspChip" disabled={busy} onClick={() => cmd('install')}>Переустановить</button>}
           </div>
           {busy && <ProgressLine done={st.job.step} total={st.job.total} text={st.job.text} unit="шагов установки" />}
+          {st.server === 'crashed' && <div className="lttOff" role="alert" data-testid="ltt-crash"><p><b>Сервер не запустился</b>{st.exit != null ? ` (код ${st.exit})` : ''}. Последние строки:</p><pre className="lttLog">{st.last?.length ? st.last.join('\n') : 'нет строк — нажмите «Показать журнал с ПК»'}</pre><p>Нажмите «📤 Лог озвучки в GitHub» и напишите «читай».</p></div>}
           {st.job?.state === 'fail' && <p className="aspHint aspBad" role="alert">Установка не удалась: {st.job.error}</p>}
         </>
       )}

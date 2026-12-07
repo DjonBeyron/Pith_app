@@ -50,7 +50,16 @@ def stop_old():
             else:
                 subprocess.run(["kill", pid], capture_output=True)
         PID.unlink(missing_ok=True)
-        time.sleep(1)
+    if WIN:  # пускатель прежней версии файла launcher.pid не писал - ищем, кто держит порт 8764
+        try:
+            out = subprocess.run(["netstat", "-ano", "-p", "tcp"], capture_output=True, text=True, errors="replace").stdout
+            for line in out.splitlines():
+                cols = line.split()
+                if len(cols) >= 5 and cols[1].endswith(":8764") and cols[-1].isdigit() and cols[-1] != "0":
+                    subprocess.run(["taskkill", "/f", "/t", "/pid", cols[-1]], capture_output=True)
+        except Exception as e:
+            say(f"   (не смог проверить порт: {e})")
+    time.sleep(1)
 
 
 def autostart(on: bool):

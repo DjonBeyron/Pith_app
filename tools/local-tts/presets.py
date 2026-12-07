@@ -67,6 +67,8 @@ def list_voices() -> list:
 
 def new_code(title: str) -> str:
     base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:24] or "voice"
+    if not re.search("[a-z]", base):  # название русское - код «voice», «voice-1»
+        base = f"voice-{base}" if base != "voice" else base
     code, n = base, 1
     while (VOICES / f"{code}.wav").exists():
         n += 1

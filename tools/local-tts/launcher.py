@@ -21,12 +21,12 @@ HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 4
+PORT, SERVER_PORT, VERSION = 8764, 8765, 5
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
-state = {"proc": None, "model": "1.7B", "job": None, "started": 0.0}
+state = {"proc": None, "model": "1.7B", "job": None, "started": 0.0, "last": []}  # last - последние строки сервера (в /status: видно, почему упал)
 lock = threading.Lock()
 
 
@@ -46,6 +46,8 @@ def pump(proc, tag):
         for part in re.split(r"[\r\n]+", raw):  # прогресс скачивания модели пишется через \r
             if part.strip():
                 log(f"[{tag}] {part}")
+                if tag == "сервер":
+                    state["last"] = (state["last"] + [part.strip()[:300]])[-25:]
 
 
 def spawn(cmd, tag):
@@ -108,6 +110,7 @@ def start(model):
     stop()
     state["model"] = model if model in ("1.7B", "0.6B") else "1.7B"
     state["started"] = time.time()
+    state["last"] = []
     state["proc"] = spawn([VENV_PY, "server.py", "--model", state["model"], "--port", str(SERVER_PORT)], "сервер")
 
 
@@ -136,7 +139,8 @@ def install():
 def status():
     st, h = server_state()
     return {"launcher": VERSION, "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
-            "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": state["job"]}
+            "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": state["job"],
+            "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"]}
 
 
 class Handler(BaseHTTPRequestHandler):

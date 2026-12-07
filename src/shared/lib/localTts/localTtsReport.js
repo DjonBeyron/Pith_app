@@ -7,7 +7,10 @@ import { ttsLogLines } from './localTtsLog.js'
 
 export async function buildLocalTtsReport({ status = launcherStatus, log = launcherLog, diagnose = diagnoseLocal, at = new Date() } = {}) {
   const st = await status().catch(e => ({ error: e.message }))
-  const pc = st.error ? '' : await log(400).catch(() => '')
+  const all = st.error ? '' : await log(4000).catch(() => '')
+  const rows = all.split('\n') // журнал установки (pip) многословен и вытесняет главное — строки сервера и пускателя идут отдельно
+  const main = rows.filter(l => !l.includes('[установка]')).slice(-250).join('\n')
+  const setup = rows.filter(l => l.includes('[установка]')).slice(-40).join('\n')
   const why = st.error ? await diagnose().catch(() => []) : []
   const text = [
     `Pithy — лог озвучки на ПК, v${APP_VERSION}, ${at.toISOString()}`,
@@ -15,7 +18,7 @@ export async function buildLocalTtsReport({ status = launcherStatus, log = launc
     `Чем озвучивать: ${ttsProvider()}; настройки: ${JSON.stringify(localTtsCfg())}`,
     `Пускатель: ${st.error ? `НЕТ СВЯЗИ (${st.error})` : JSON.stringify(st)}`,
     ...(why.length ? ['Возможные причины:', ...why.map(w => `- ${w}`)] : []),
-    '', '== Запросы страницы ==', ...ttsLogLines(), '', '== Журнал на ПК (хвост) ==', pc || '(недоступен)',
+    '', '== Запросы страницы ==', ...ttsLogLines(), '', '== Журнал на ПК: сервер и пускатель ==', main || '(недоступен)', '', '== Журнал на ПК: установка (хвост) ==', setup || '(пусто)',
   ].join('\n')
   return { name: `pithy-localtts-${at.toISOString().slice(0, 19).replace(/[:T]/g, '-')}.txt`, text }
 }

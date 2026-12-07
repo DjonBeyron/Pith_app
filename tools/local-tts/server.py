@@ -25,7 +25,13 @@ args = ap.parse_args()
 
 ORIGIN = r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$"  # тот же список, что у пускателя
 app = FastAPI()
-app.add_middleware(CORSMiddleware, allow_origin_regex=ORIGIN, allow_methods=["*"], allow_headers=["*"])
+try:  # Chrome спрашивает разрешение «сайт из интернета -> программа на компьютере»: новая Starlette без allow_private_network отвечает на это отказом
+    app.add_middleware(CORSMiddleware, allow_origin_regex=ORIGIN, allow_methods=["*"], allow_headers=["*"], allow_private_network=True)
+    app.build_middleware_stack()
+except TypeError:  # старая Starlette такого параметра не знает и не мешает - заголовок ставит guard ниже
+    app.user_middleware.clear()
+    app.middleware_stack = None
+    app.add_middleware(CORSMiddleware, allow_origin_regex=ORIGIN, allow_methods=["*"], allow_headers=["*"])
 engine = None
 gpu = threading.Lock()  # видеокарта одна: реплики и «придумать голос» идут по очереди
 job = {"state": "idle"}  # «придумать голос»: { state: run|done|fail, done, total, text, error, codes }
