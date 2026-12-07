@@ -27,6 +27,8 @@ export const launcherLog = (n = 200) => call(LAUNCHER_URL, `/log?n=${n}`, { quie
 export const listLocalVoices = () => call(localTtsUrl(), '/voices', { quiet: true })
 export const voiceSampleUrl = code => `${localTtsUrl()}/voices/${encodeURIComponent(code)}/audio`
 export const deleteLocalVoice = code => call(localTtsUrl(), `/voices/${encodeURIComponent(code)}`, { method: 'DELETE' })
+/** Поправить название / текст образца пресета */
+export const editLocalVoice = (code, patch) => call(localTtsUrl(), `/voices/${encodeURIComponent(code)}`, { method: 'PUT', body: patch })
 export const designLocalVoice = ({ title, instruct, count = 3 }) => call(localTtsUrl(), '/design', { method: 'POST', body: { title, instruct, count } })
 /** Запись → пресет: кусок [start, start + seconds]; text пустой — сервер распознает сам */
 export function createLocalVoice(file, { title, text = '', start = 0, seconds = 18 }) {

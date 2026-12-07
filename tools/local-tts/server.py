@@ -89,6 +89,23 @@ async def create_voice(request: Request, title: str, text: str = "", start: floa
     return info
 
 
+class Edit(BaseModel):
+    title: str | None = None
+    text: str | None = None
+
+
+@app.put("/voices/{code}")
+def edit_voice(code: str, e: Edit):
+    """Поправить название и текст образца: точный текст - главное для похожести (распознавание могло ошибиться)."""
+    code = re.sub(r"[^a-z0-9_-]", "", code)
+    try:
+        info = voices.edit_voice(code, e.title, e.text)
+    except FileNotFoundError:
+        raise HTTPException(404, "нет такого голоса")
+    engine.forget(code)
+    return info
+
+
 @app.delete("/voices/{code}")
 def remove_voice(code: str):
     voices.delete_voice(re.sub(r"[^a-z0-9_-]", "", code))

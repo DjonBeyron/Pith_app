@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { generateSpeech, getElevenLabsQuota } from '../../../shared/lib/ttsApi.js'
-import { localTtsHealth, ttsProvider } from '../../../shared/lib/localTtsApi.js'
+import { localTtsHealth, ttsProvider, missingRoles, noVoiceText } from '../../../shared/lib/localTtsApi.js'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import { uploadToR2 } from '../../../shared/lib/r2.js'
 import { probeAudioDuration } from '../../../shared/lib/audioUtils.js'
@@ -24,7 +24,7 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
   useEffect(() => {
     if (provider !== 'local') return undefined
     let live = true
-    localTtsHealth().then(h => live && setLocal(`✓ сервер работает: ${h.engine}, ${h.device === 'cuda' ? 'видеокарта' : 'процессор (медленно)'}`)).catch(e => live && setLocal(`⚠ ${e.message}`))
+    localTtsHealth().then(h => { if (!live) return; const miss = missingRoles(h.voices ?? []); setLocal(miss.length ? `⚠ ${miss.map(noVoiceText).join('; ')}` : `✓ сервер работает: ${h.engine}, ${h.device === 'cuda' ? 'видеокарта' : 'процессор (медленно)'}`) }).catch(e => live && setLocal(`⚠ ${e.message}`))
     return () => { live = false }
   }, [provider])
   const stats = useMemo(() => voiceStats(dialog, voice), [dialog, voice])
@@ -60,7 +60,8 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
         <b>Озвучка.</b> Мия (её голос{miaVoiceChosen()?.name ? `: ${miaVoiceChosen().name}` : ''}): {stats.mia.done} из {stats.mia.total}; Пит: {stats.pit.done} из {stats.pit.total}. Осталось озвучить ≈ {stats.chars} символов.
         ElevenLabs Мии — {left(quota.mia)}; Пита — {left(quota.pit)}.
       </p>
-      <p className="aspHint" data-testid="dialog-voice-provider">Чем озвучивать: <b>{provider === 'local' ? 'Мой ПК' : 'ElevenLabs'}</b> (меняется в Админка → «Озвучка ПК»){provider === 'local' ? ` · ${local || 'проверяю сервер…'}` : ''}</p>
+      <p className="aspHint" data-testid="dialog-voice-provider">Чем озвучивать: <b>{provider === 'local' ? 'Мой ПК' : 'ElevenLabs'}</b> (меняется в Админка → «Озвучка ПК»){provider === 'local' && !local ? ' · проверяю сервер…' : ''}</p>
+      {provider === 'local' && local && <p className={local.startsWith('⚠') ? 'aspHint aspBad' : 'aspHint'} role="status" data-testid="dialog-voice-local">{local}</p>}
       <div className="aspRow">
         <button type="button" className="aspSay" disabled={!!busy || !stats.chars} onClick={() => run(null)} data-testid="dialog-voice-all">{busy ? 'Озвучиваю…' : `🎙 Озвучить всё (${total} реплик)`}</button>
         <button type="button" className="aspChip" disabled={!!busy || !stats.mia.total || stats.mia.done === stats.mia.total} onClick={() => run('mia')}>Только Мия</button>

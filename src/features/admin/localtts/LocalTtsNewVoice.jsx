@@ -24,7 +24,13 @@ export default function LocalTtsNewVoice({ job, refresh }) {
   return (
     <section className="aspBlock" data-testid="ltt-new">
       <h3 className="aspH">Новый голос из своей записи</h3>
-      <p className="aspHint">Модель перенимает голос по образцу 10–25 секунд — это занимает секунды, долгой тренировки не нужно. Возьмите чистый кусок: без музыки, шума и смеха, ровная обычная интонация. Из длинной записи выберите, с какой секунды взять.</p>
+      <p className="aspHint">Модель перенимает голос по образцу 10–25 секунд — это занимает секунды, долгой тренировки не нужно.</p>
+      <ul className="aspHint lttTips">
+        <li>Кусок без музыки, шума, смеха и эха; одна ровная фраза «как обычно говорит Пит», без долгих пауз.</li>
+        <li>Начало и конец — на тишине, а не посреди слова: подберите «с секунды» и «длину».</li>
+        <li>Текст куска — слово в слово (после создания его можно поправить у пресета).</li>
+        <li>Сделайте 3–4 пресета из разных кусков и сравните в «Пробе» — похожесть сильно зависит от куска.</li>
+      </ul>
       <label className="aspLabel">Файл записи (wav, mp3, flac, ogg)<input type="file" accept="audio/*,.wav,.mp3,.flac,.ogg" onChange={e => { const f = e.target.files?.[0] ?? null; setFile(f); if (f && !title) setTitle(f.name.replace(/\.[^.]+$/, '')) }} data-testid="ltt-file" /></label>
       <label className="aspLabel">Название пресета<input className="aspInput" value={title} onChange={e => setTitle(e.target.value)} placeholder="Пит — спокойный" /></label>
       <div className="aspRow">

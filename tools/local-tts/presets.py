@@ -103,6 +103,18 @@ def voice_from_file(data: bytes, title: str, text: str = "", start: float = 0, s
     return info
 
 
+def edit_voice(code: str, title=None, text=None) -> dict:
+    if not (VOICES / f"{code}.wav").exists():
+        raise FileNotFoundError(code)
+    if text is not None:
+        (VOICES / f"{code}.txt").write_text(text.strip(), encoding="utf-8")
+    if title:
+        js = VOICES / f"{code}.json"
+        info = json.loads(js.read_text(encoding="utf-8")) if js.exists() else {}
+        js.write_text(json.dumps({**info, "title": title.strip()}, ensure_ascii=False), encoding="utf-8")
+    return meta(code)
+
+
 def delete_voice(code: str):
     for ext in ("wav", "txt", "json"):
         (VOICES / f"{code}.{ext}").unlink(missing_ok=True)

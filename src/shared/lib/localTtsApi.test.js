@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { generateSpeechLocal, ttsProvider, setTtsProvider } from './localTtsApi.js'
+import { generateSpeechLocal, ttsProvider, setTtsProvider, missingRoles } from './localTtsApi.js'
 
 afterEach(() => { vi.unstubAllGlobals(); try { localStorage.clear() } catch { /* нет хранилища */ } })
 
@@ -24,5 +24,12 @@ describe('локальная озвучка', () => {
     expect(ttsProvider()).toBe('eleven')
     setTtsProvider('local')
     expect(ttsProvider()).toBe('local')
+  })
+  it('голосу не назначен пресет — видно заранее, а ответ «нет голоса» говорит, что нажать', async () => {
+    expect(missingRoles(['voice'], { pit: 'voice', mia: 'mia' })).toEqual(['mia'])
+    expect(missingRoles([], { pit: 'pit', mia: 'mia' })).toEqual(['pit', 'mia'])
+    vi.stubGlobal('fetch', async () => ({ ok: false, status: 404, json: async () => ({ detail: 'нет голоса «mia»' }) }))
+    await expect(generateSpeechLocal('Hi', { account: 'mia' })).rejects.toThrow(/не выбран голос Мии.*«Голос Мии»/)
+    await expect(generateSpeechLocal('Привет')).rejects.toThrow(/не выбран голос Пита/)
   })
 })

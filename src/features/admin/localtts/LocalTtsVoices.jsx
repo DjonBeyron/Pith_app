@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import LocalTtsVoiceText from './LocalTtsVoiceText.jsx'
 import { deleteLocalVoice, voiceSampleUrl } from '../../../shared/lib/localTts/localTtsControl.js'
 import { localTtsCfg, setLocalTtsCfg } from '../../../shared/lib/localTtsApi.js'
 
@@ -7,6 +8,12 @@ export default function LocalTtsVoices({ voices, refresh }) {
   const [cfg, setCfg] = useState(localTtsCfg)
   const [msg, setMsg] = useState('')
   const role = (who, code) => setCfg(setLocalTtsCfg({ [who]: code }))
+  // Единственный голос из своей записи, а Питу пресет не назначен — назначаем сами (владелец 2026-12-07: озвучил финал, все реплики упали «нет голоса pit»)
+  useEffect(() => {
+    const own = voices.filter(v => v.source === 'запись')
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (own.length === 1 && !voices.some(v => v.code === cfg.pit)) setCfg(setLocalTtsCfg({ pit: own[0].code }))
+  }, [voices, cfg.pit])
   const drop = async v => { if (!window.confirm(`Удалить голос «${v.title}»?`)) return; try { await deleteLocalVoice(v.code); refresh() } catch (e) { setMsg(`Не получилось: ${e.message}`) } }
   const missing = ['pit', 'mia'].filter(w => !voices.some(v => v.code === cfg[w]))
   return (
@@ -17,6 +24,7 @@ export default function LocalTtsVoices({ voices, refresh }) {
         <div key={v.code} className="lttVoice">
           <div className="lttVoiceHead"><b>{v.title}</b><span className="aspHint">{v.source}, образец {v.seconds} с{v.text ? '' : ' · без текста образца (только тембр)'}</span></div>
           <audio controls preload="none" src={voiceSampleUrl(v.code)} />
+          <LocalTtsVoiceText voice={v} refresh={refresh} />
           <div className="aspRow">
             <button type="button" className={cfg.pit === v.code ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => role('pit', v.code)}>Голос Пита</button>
             <button type="button" className={cfg.mia === v.code ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => role('mia', v.code)}>Голос Мии</button>
@@ -24,7 +32,7 @@ export default function LocalTtsVoices({ voices, refresh }) {
           </div>
         </div>
       ))}
-      {voices.length > 0 && missing.length > 0 && <p className="aspHint aspBad" role="alert">Не выбран голос: {missing.map(w => (w === 'pit' ? 'Пит' : 'Мия')).join(', ')} — отметьте кнопкой у нужного пресета.</p>}
+      {voices.length > 0 && missing.length > 0 && <p className="aspHint aspBad" role="alert">Не выбран голос: {missing.map(w => (w === 'pit' ? 'Пит' : 'Мия')).join(', ')} — отметьте кнопкой у нужного пресета. Пока не выбран, реплики этого персонажа не озвучатся.</p>}
       {msg && <p className="aspHint aspBad" role="alert">{msg}</p>}
     </section>
   )

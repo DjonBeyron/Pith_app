@@ -23,6 +23,10 @@ export function localTtsCfg() {
 }
 export function setLocalTtsCfg(patch) { const next = { ...localTtsCfg(), ...patch }; try { localStorage.setItem(CFG_KEY, JSON.stringify(next)) } catch { /* приватный режим */ } return next }
 
+/** Чего не хватает, чтобы озвучивать: голосам Пита / Мии не назначен существующий пресет → ['pit', 'mia'] (voices — коды пресетов с сервера) */
+export const missingRoles = (voices, cfg = localTtsCfg()) => ['pit', 'mia'].filter(w => !voices.includes(cfg[w]))
+export const noVoiceText = who => `не выбран голос ${who === 'mia' ? 'Мии' : 'Пита'}: Админка → «Озвучка ПК» → «Голоса» → кнопка «Голос ${who === 'mia' ? 'Мии' : 'Пита'}» у нужного пресета`
+
 /** Жив ли сервер: { ok, engine, device, voices: [] }; не отвечает — бросает Error с понятным текстом */
 export async function localTtsHealth() {
   let res
@@ -40,7 +44,11 @@ export async function generateSpeechLocal(text, voice = null) {
   try {
     res = await fetch(`${localTtsUrl()}/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice: code, timings: cfg.timings }) })
   } catch (e) { ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: нет связи с сервером (${e?.message ?? e})`); throw new Error(LOCAL_TTS_OFF) }
-  if (!res.ok) { const b = await res.json().catch(() => null); ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: ответ ${res.status} ${b?.detail ?? ''}`); throw new Error(`озвучка на ПК: ${b?.detail ?? res.status}`) }
+  if (!res.ok) {
+    const b = await res.json().catch(() => null); ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: ответ ${res.status} ${b?.detail ?? ''}`)
+    if (res.status === 404) throw new Error(noVoiceText(voice?.account === 'mia' ? 'mia' : 'pit'))
+    throw new Error(`озвучка на ПК: ${b?.detail ?? res.status}`)
+  }
   const { audioBase64, contentType, wordTimings, voiceId, seconds, took } = await res.json()
   ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: ${seconds ?? '?'} с звука за ${took ?? ((Date.now() - t0) / 1000).toFixed(1)} с, слов с таймингом ${wordTimings?.length ?? 0}`)
   const type = contentType || 'audio/mpeg'

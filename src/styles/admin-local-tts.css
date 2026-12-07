@@ -10,3 +10,4 @@
 .lttWrap audio { width: 100%; max-width: 420px; height: 36px; }
 .lttNum { width: 110px; }
 .lttWrap textarea.aspInput { resize: vertical; }
+.lttTips { margin: 0; padding-left: 18px; }
