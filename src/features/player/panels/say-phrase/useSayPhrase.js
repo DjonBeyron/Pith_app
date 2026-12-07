@@ -40,7 +40,7 @@ const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Da
 // флаг ставит markMicOk (запись реально пошла), сбрасывает markDenied (not-allowed) и query=denied; ответ query приходит асинхронно — bumpAccess перерисовывает панель.
 // После третьей засчитанной неудачи (exhausted, счёт — sayFlow.js) тап игнорируется: панель сама уходит по ветке «неверный».
 // lessonId — проходимый урок: только для say_attempt (засчитанная попытка: прошла/не прошла, каким движком); null — не пишем
-export function useSayPhrase({ data, onEvent, perm = sayPermission, lessonId = null }) {
+export function useSayPhrase({ data, onEvent, perm = sayPermission, lessonId = null, mic = null }) { // mic — готовый поток игры (финал-диалог, dialogSound.js); null — свой микрофон
   const [s, dispatch] = useReducer(sayReducer, perm, p => initialSayState(p.decide()))
   const [, bumpAccess] = useReducer(n => n + 1, 0) // перерисовка после ответа Permissions API (он асинхронный): вид круга считается из perm.access() при рендере
   const [voice] = useState(createVoiceLevel)
@@ -61,6 +61,7 @@ export function useSayPhrase({ data, onEvent, perm = sayPermission, lessonId = n
     }),
     onView: view => dispatch({ type: 'view', view }),
     getSession: () => sayAudioSessionType(), // тот же тип аудиосессии на время записи Vosk
+    mic,
   }))
   const { note: waitNote, wait: waitVosk } = useVoskWait(ctrl) // админский режим «Только Vosk»: ожидание прогрева вместо системного (плашка админа)
   // ИСТОЧНИК УРОВНЯ (заменяемый). Vosk: реальный RMS кусков звука его же потока (ctrl.level, с первого куска, второго getUserMedia нет). Системное распознавание: реальный RMS, если

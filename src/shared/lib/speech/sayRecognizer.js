@@ -16,10 +16,11 @@ import { needsVoskWait, startVoskWait } from './sayVoskWait.js'
 
 /**
  * createSystem(onView) → speechController с теми же настройками, что были у модуля (его создаёт хук); onView — общий приёмник видов.
+ * mic — { getStream, getGain, release } (финал-диалог, dialogSound.js): Vosk слушает готовый поток игры; без него — свой микрофон, как раньше.
  * getSession() — тип аудиосессии для Vosk (sayAudioSessionType: 'play-and-record' по умолчанию, null — админ выключил).
  */
 export function createSayRecognizer({
-  createSystem, onView, getSession = () => null, runtime = voskRuntime, getMode = readSayEngine, now = Date.now,
+  createSystem, onView, getSession = () => null, mic = null, runtime = voskRuntime, getMode = readSayEngine, now = Date.now,
   createVosk = createVoskRecognizer, level = createRmsLevel(), record = setLastEngine, attempts = sayAttemptLog, log = msg => pLog(`[say-vosk] ${msg}`),
 }) {
   let active = 'system'
@@ -32,7 +33,7 @@ export function createSayRecognizer({
   }
   const system = createSystem(forward('system'))
   const vosk = createVosk({
-    runtime, level, getSession, onView: forward('vosk'),
+    runtime, level, getSession, getStream: () => mic?.getStream?.() ?? null, getGain: () => mic?.getGain?.() ?? null, onView: forward('vosk'),
     onFail: (code, message) => runtime.markBroken(`${code}: ${message}`),
   })
   const engine = () => (active === 'vosk' ? vosk : system)
@@ -51,7 +52,7 @@ export function createSayRecognizer({
       attempts.begin(p, data)
       log(`попытка ${run}: ${pickLabel(p)}`)
       if (p.engine === 'vosk') vosk.start({ reference, lang, data, record: recordAudio })
-      else system.start({ reference, lang })
+      else { try { mic?.release?.('системное распознавание') } catch { /* свой поток не мешает старту */ } system.start({ reference, lang }) } // системному движку открытый поток игры мешает — закрываем
     },
     /** Панель смонтирована: прогреть Vosk (модель из кэша в память, фоном). Режим «Только системное» runtime читает сам (владелец считается, модель не грузится — смена режима потом сработает). Возвращает release() — звать при закрытии панели */
     warm: (why = 'panel') => { try { return runtime.acquire(why) } catch { return () => {} } }, // прогрев никогда не роняет урок

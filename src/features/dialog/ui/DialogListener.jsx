@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import SayStage from '../../player/panels/say-phrase/SayStage.jsx'
 import SayMicPopup from '../../player/panels/say-phrase/SayMicPopup.jsx'
 import { useSayPhrase } from '../../player/panels/say-phrase/useSayPhrase.js'
+import { dialogSound } from './dialogSound.js'
 import { useSayAutoPopup } from '../../player/panels/say-phrase/useSayAutoPopup.js'
 import { useDelayedMicState } from '../../player/panels/say-phrase/useDelayedMicState.js'
 import { useHudPopupExit } from '../../../app/hudPopupState.js'
@@ -29,7 +30,7 @@ const AUTO_MS = 650 // пауза перед автозапуском запис
 // дальше — по тапу. Запись гасится и тогда, когда очередь ушла от ученика (заговорила Мия или Пит). Пока идёт запись, на месте надписи печатается то, что слышит распознавание (interim).
 function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
   const data = useMemo(() => dialogSayData(turn), [turn])
-  const sp = useSayPhrase({ data })
+  const sp = useSayPhrase({ data, mic: dialogSound.mic }) // поток микрофона игры (без эхоподавления), открытый тапом по звонку
   const pop = useHudPopupExit(sp.phase === 'explain')
   const micTarget = micVisualState({ ...sp.access, phase: sp.phase })
   const micState = useDelayedMicState(micTarget, { settled: sp.perm.isChecked(), noAccess: !hasMicAccess(sp.access), opened: sp.view?.status === 'listening', popup: sp.phase === 'explain' })

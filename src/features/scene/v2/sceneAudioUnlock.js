@@ -31,6 +31,10 @@ const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfA
 let el = null
 let spare = null
 let unlocked = false
+let override = null // свой <audio> финала-диалога (dialogSound.js: звук через цепочку громкости игры); null — общий элемент
+
+/** Подменить общий <audio> сцен своим (уже открытым жестом) элементом; null — вернуть общий */
+export function setSceneAudioOverride(a) { override = a ?? null }
 
 function makeAudio() {
   const a = document.createElement('audio')
@@ -43,6 +47,7 @@ function makeAudio() {
 
 export function getSceneAudioElement() {
   if (typeof document === 'undefined') return null
+  if (override) return override
   if (!el) el = makeAudio()
   return el
 }
@@ -52,7 +57,7 @@ export const peekSceneSpareElement = () => spare
 
 // Все элементы звука сцены (для «без звука» посреди реплики)
 export function forEachSceneAudio(fn) {
-  for (const a of [el, spare]) if (a) fn(a)
+  for (const a of [el, spare, override]) if (a) fn(a)
 }
 
 const listeners = new Set()

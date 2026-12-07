@@ -36,7 +36,7 @@ const NO_MIC = new Set(['NotFoundError', 'NotReadableError', 'OverconstrainedErr
 export const voskErrorCode = e => (DENIED.has(e?.name) ? 'not-allowed' : NO_MIC.has(e?.name) ? 'audio-capture' : typeof e?.code === 'string' ? e.code : 'vosk-error')
 
 export function createVoskRecognizer({
-  runtime, level = null, onView = () => {}, onFail = () => {}, getSession = () => null, listen = startListening,
+  runtime, level = null, onView = () => {}, onFail = () => {}, getSession = () => null, getStream = () => null, getGain = () => null, listen = startListening, // getStream/getGain — готовый поток микрофона и усиление (финал-диалог: поток игры без эхоподавления)
   perfNow = () => performance.now(), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout, minConf = VOSK_MIN_CONF,
 }) {
   let cur = null
@@ -134,9 +134,10 @@ export function createVoskRecognizer({
         a.tailWord = g.phrases[0]?.split(' ').at(-1) ?? ''
         const isComplete = open ? (data.pattern ? text => matchPattern(data.pattern, text).passed : () => false) : sayCompleteCheck(data ?? { phrase: reference })
         // data.autoStopMs / data.completeMs — свои паузы остановки у шага (финал-диалог: короткие ответы, 2,5 с ждать незачем); без них — паузы «Сказать фразу»
+        const stream = getStream(), gain = stream ? getGain() : null
         p = listen(model, g.json, callbacks(a), {
           autoStopMs: data?.autoStopMs ?? SAY_AUTOSTOP_MS, completeMs: data?.completeMs ?? SAY_FULL_MS, maxMs: SAY_MAX_MS, session: getSession(), chunk: SAY_CHUNK,
-          gate: true, cleanPartial, isComplete, record: !!record,
+          gate: true, cleanPartial, isComplete, record: !!record, ...(stream ? { stream } : {}), ...(gain > 1 ? { gain } : {}),
         })
       } catch (e) { p = Promise.reject(e) }
       Promise.resolve(p).then(h => {

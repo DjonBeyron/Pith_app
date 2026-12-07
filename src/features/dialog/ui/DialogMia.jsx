@@ -6,6 +6,8 @@ import { dlog } from './dialogLog.js'
 import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 import { getLevel } from '../../../shared/lib/level/levelFeed.js'
 import { miaRate, REPEAT_RATE } from './miaRate.js'
+import { dialogSound } from './dialogSound.js'
+import { gameAudioSession } from '../../../shared/lib/gameMicSession.js'
 
 // Мия в сцене говорит одну реплику (облачко с английским текстом, озвучка, рот). Сцена пересоздаётся на каждую реплику (key снаружи) и после
 // конца остаётся с последней репликой на экране, пока говорит ученик. at — номер реплики в очереди экрана: onEnded(at) зовётся ОДИН раз —
@@ -35,7 +37,9 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     if (hold) return undefined
     if (!t0.current) t0.current = Date.now()
     // после записи iPhone мог оставить звук в «записи» (тихо / в разговорный динамик): на время речи Мии просим «воспроизведение»
-    try { const as = globalThis.navigator?.audioSession; if (as && as.type !== 'playback') { dlog('mia', { audioSession: `${as.type}→playback` }); as.type = 'playback' } } catch { /* нет API */ }
+    dialogSound.check() // контекст игры уснул — голос вернётся на общий <audio>
+    // сессию игры (dialogSound: тип поставлен один раз в тапе по звонку) на каждой реплике не дёргаем
+    try { const as = globalThis.navigator?.audioSession; if (as && as.type !== 'playback' && !gameAudioSession.active) { dlog('mia', { audioSession: `${as.type}→playback` }); as.type = 'playback' } } catch { /* нет API */ }
     dlog('mia', { say: String(line?.text ?? '').slice(0, 60), audio: line?.audio ? 'файл' : 'нет файла (голос системы)', duration: line?.duration ?? null })
     const t = setTimeout(() => apiRef.current?.play?.(), held.current ? 650 : 60) // после звонка — сначала выскочить из-под стойки
     // страховка только на случай, что звук так и не пошёл: файл грузится до секунды (журнал v3.3.411) — запас 3,5 с поверх длины; раньше было +0,9 с и реплику обрывали на полуслове

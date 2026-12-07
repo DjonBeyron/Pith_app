@@ -12,6 +12,7 @@ import AdminAnswers from './AdminAnswers.jsx'
 import DialogBackdrop from './DialogBackdrop.jsx'
 import DialogCounter from './DialogCounter.jsx'
 import { ringBell } from './bellSound.js'
+import { dialogSound } from './dialogSound.js'
 import DialogSettings, { readTrLine } from './DialogSettings.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
@@ -62,7 +63,13 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   useEffect(() => { const i = run.log.findLastIndex(l => l.who === 'you'); setSheet(i >= 0 && run.log.slice(i + 1).some(l => l.who === 'coach')); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? `Задание: ${dialog.scene.brief.ru}` : null // режим частей: Пит в начале сцены повторяет задание (оно же первое в его чате)
   const [rung, setRung] = useState(false) // звонок на стойке нажат: до него кафе пустое, Мия под стойкой (владелец 2026-12-04)
-  const ring = useCallback(() => { ringBell(); dlog('ui', 'звонок на стойке — Мия выходит'); setRung(true) }, [])
+  // Тап по звонку — жест: в нём открываются микрофон и звук «как в игре» (dialogSound.js), потом сам звонок (уже через контекст игры)
+  const ring = useCallback(() => {
+    const urls = Object.values(dialog.voice ?? {}).map(v => v?.url).filter(Boolean)
+    dialogSound.begin({ warmed: urls.every(u => srcOf?.(u)) })
+    ringBell(); dlog('ui', 'звонок на стойке — Мия выходит'); setRung(true)
+  }, [dialog.voice, srcOf])
+  useEffect(() => () => dialogSound.end(), [])
   useEffect(() => { if (!rung) return undefined; const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task, rung])
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
   useEffect(() => {

@@ -1,4 +1,5 @@
 import { memo, useState } from 'react'
+import { soundOn, setSoundOn } from './dialogSound.js'
 
 // Настройки сцены финала (владелец 2026-12-03): мелкая кнопка ⚙ рядом с логом, в столбике админа. Пока один режим: «перевод — вся фраза»: тап по любому слову Мии даёт перевод
 // реплики целиком, а не слова. Выбор хранится на устройстве (localStorage) и читается экраном при открытии сцены.
@@ -8,6 +9,8 @@ function writeTrLine(on) { try { globalThis.localStorage?.setItem(KEY, on ? '1' 
 
 function DialogSettings({ trLine, onTrLine }) {
   const [open, setOpen] = useState(false)
+  const [snd, setSnd] = useState(() => ({ mic: soundOn('mic'), loud: soundOn('loud') })) // звук «как в игре» (dialogSound.js): действует со следующего открытия сцены
+  const flip = name => e => { setSoundOn(name, e.target.checked); setSnd(v => ({ ...v, [name]: e.target.checked })) }
   return (
     <>
       <button type="button" className="dlgAdminBtn dlgSetBtn" onClick={() => setOpen(o => !o)} aria-label="Настройки сцены" aria-expanded={open} title="Настройки сцены" data-testid="dialog-settings">⚙</button>
@@ -17,6 +20,14 @@ function DialogSettings({ trLine, onTrLine }) {
           <label className="dlgSetRow">
             <input type="checkbox" checked={trLine} onChange={e => { writeTrLine(e.target.checked); onTrLine(e.target.checked) }} data-testid="dialog-set-trline" />
             <span>Тап по слову — перевод всей фразы (а не слова)</span>
+          </label>
+          <label className="dlgSetRow">
+            <input type="checkbox" checked={snd.mic} onChange={flip('mic')} data-testid="dialog-set-gamemic" />
+            <span>Микрофон как в игре (без эхоподавления, одна сессия)</span>
+          </label>
+          <label className="dlgSetRow">
+            <input type="checkbox" checked={snd.loud} onChange={flip('loud')} data-testid="dialog-set-gameloud" />
+            <span>Громкость голосов как в игре</span>
           </label>
           <button type="button" className="dlgSetClose" onClick={() => setOpen(false)}>Закрыть</button>
         </div>
