@@ -7,7 +7,7 @@ describe('установщик озвучки на ПК (архив из вкл�
     expect(Object.keys(BUNDLE_FILES)).toEqual(['install.bat', 'install.py', 'uninstall.bat', 'launcher.py', 'server.py', 'engine.py', 'presets.py', 'requirements.txt', 'README.md'])
     for (const [name, text] of Object.entries(BUNDLE_FILES)) expect(text.length, name).toBeGreaterThan(20)
     expect(BUNDLE_FILES['install.bat']).toContain('install.py')
-    expect(BUNDLE_FILES['install.bat']).toMatch(/^[\x00-\x7f]*$/) // батник только латиницей: кириллица в .bat на части Windows ломает разбор
+    expect([...BUNDLE_FILES['install.bat']].every(c => c.charCodeAt(0) < 128)).toBe(true) // батник только латиницей: кириллица в .bat на части Windows ломает разбор
     expect(BUNDLE_FILES['install.py']).toContain('launcher.py')
     expect(BUNDLE_FILES['server.py']).toContain('import presets')
     expect(BUNDLE_LAUNCHER).toBeGreaterThan(0)
