@@ -75,8 +75,9 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
       {busy && step && <ProgressLine done={step.done} total={step.total} text={step.text} />}
       {info && <p className="aspHint" role="status">{info}</p>}
       {errs.length > 0 && <ul className="aspHint" role="alert">{errs.map(([k, m]) => <li key={k} className="aspErr">«{k}»: {m}</li>)}</ul>}
-      <DialogVoiceLines dialog={dialog} voice={voice} busy={!!busy} failed={failed} onRevoice={(line, map) => run(line.who, { force: true, keys: [line.key], voice: map })} />
       <DrillVoiceRow dialog={dialog} />
+      <h4 className="aspH">Реплики сцены и чата</h4>
+      <DialogVoiceLines dialog={dialog} voice={voice} busy={!!busy} failed={failed} onRevoice={(line, map) => run(line.who, { force: true, keys: [line.key], voice: map })} />
     </div>
   )
 }

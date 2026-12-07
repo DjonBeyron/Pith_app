@@ -1,4 +1,4 @@
-/* Таблица реплик в озвучке финала (admin/speech/DialogVoiceLines.jsx) */
+/* Таблица реплик в озвучке финала (admin/speech/DialogVoiceLines.jsx) и рамка блока «Репетиция заказа» (dialog/drill/DrillVoiceRow.jsx) */
 .dvl { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
 .dvlRow { display: flex; flex-direction: column; gap: 6px; padding: 6px 0; border-top: 1px solid #23262d; }
 .dvlHead { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
@@ -11,3 +11,4 @@
 .dvlText small { display: block; font-size: 11px; color: #8a90a0; }
 .dvlText small.aspBad { color: #f87171; }
 .dvlInput { flex: 1 1 200px; min-width: 0; }
+.dvrBox { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; padding: 10px 12px; border: 1px solid #3a4a1a; border-radius: 10px; background: #12160c; }
