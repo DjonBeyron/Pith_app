@@ -1,3 +1,4 @@
+import LocalTtsStartOffer from '../shared/ui/LocalTtsStartOffer.jsx'
 import { lazy, Suspense, useEffect } from 'react'
 import { warmSoundFiles } from '../shared/lib/sounds.js'
 import { installAudioRestore } from '../shared/lib/audioRestore.js'
@@ -86,6 +87,7 @@ export default function App() {
       <ShellV2 />
       <LessonNavOverlay />
       <AppPerfProbe />
+      <LocalTtsStartOffer />
     </>
   )
 }

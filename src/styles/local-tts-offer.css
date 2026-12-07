@@ -1,0 +1,10 @@
+/* Окно «Озвучка на ПК не запущена. Запустить?» (shared/ui/LocalTtsStartOffer.jsx) — поверх любого редактора */
+.ltoBack { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 6, 9, 0.66); }
+.ltoBox { width: min(420px, 100%); padding: 18px; border-radius: 16px; border: 1px solid #2a2d35; background: #14161b; color: #e6e9f0; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); }
+.ltoTitle { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
+.ltoText { margin: 0 0 14px; font-size: 14px; line-height: 1.4; color: #b9bfcc; }
+.ltoBad { color: #ff9a8a; }
+.ltoRow { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.ltoRow button { min-height: 40px; padding: 0 16px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.ltoGo { border: 0; background: #b6ff3c; color: #10130a; }
+.ltoNo { border: 1px solid #2a2d35; background: transparent; color: #b9bfcc; }

@@ -2,6 +2,7 @@
 // Ответ сервера той же формы, что у функции tts-elevenlabs, поэтому generateSpeech (ttsApi.js) сам уходит сюда, когда выбрано «Мой ПК» — так озвучка с ПК работает в любом редакторе.
 // Работает в Chrome на том же компьютере, где запущен сервер (страница https → http://127.0.0.1 разрешено; Safari не пустит).
 import { ttsLog } from './localTts/localTtsLog.js'
+import { offerStart } from './localTts/localTtsOffer.js'
 
 const URL_KEY = 'pithy_local_tts_url_v1'
 const PROVIDER_KEY = 'pithy_tts_provider_v1'
@@ -40,10 +41,14 @@ export async function generateSpeechLocal(text, voice = null) {
   const cfg = localTtsCfg()
   const code = voice?.localVoice || (voice?.account === 'mia' ? cfg.mia : cfg.pit)
   const t0 = Date.now()
+  const post = () => fetch(`${localTtsUrl()}/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice: code, timings: cfg.timings }) })
   let res
-  try {
-    res = await fetch(`${localTtsUrl()}/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice: code, timings: cfg.timings }) })
-  } catch (e) { ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: нет связи с сервером (${e?.message ?? e})`); throw new Error(LOCAL_TTS_OFF) }
+  try { res = await post() } catch (e) {
+    ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: нет связи с сервером (${e?.message ?? e})`)
+    if (!(await offerStart())) throw new Error(LOCAL_TTS_OFF) // сервер не запущен: окно «Запустить?» (LocalTtsStartOffer.jsx); согласие и «работает» — повторяем запрос
+    ttsLog(`[tts] ${code}: сервер запущен из окна, повторяю запрос`)
+    try { res = await post() } catch { throw new Error(LOCAL_TTS_OFF) }
+  }
   if (!res.ok) {
     const b = await res.json().catch(() => null); ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: ответ ${res.status} ${b?.detail ?? ''}`)
     if (res.status === 404) throw new Error(noVoiceText(voice?.account === 'mia' ? 'mia' : 'pit'))

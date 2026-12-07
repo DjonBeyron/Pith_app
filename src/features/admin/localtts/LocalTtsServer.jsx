@@ -8,7 +8,7 @@ import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import LocalTtsDownload from './LocalTtsDownload.jsx'
 import LocalTtsDownloadBar from './LocalTtsDownloadBar.jsx'
 
-const STATE = { off: 'выключен', starting: 'запускается (загрузка модели)…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
+const STATE = { off: 'выключен', starting: 'запускается…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
 
 // Вкладка «Озвучка ПК» → блок «Сервер»: чем озвучивать (ElevenLabs / Мой ПК), состояние, кнопки «Установить / Запустить / Перезапустить / Остановить», модель,
 // честный ход установки (шаги), журнал с ПК и отправка лога в GitHub. Пускатель не отвечает — что сделать один раз и почему могло не выйти.
@@ -19,6 +19,7 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
   const [log, setLog] = useState('')
   const [showLog, setShowLog] = useState(false)
   const busy = st?.job?.state === 'run'
+  const downloading = !!st?.download && !(st.download.total && st.download.have >= st.download.total * 0.999) // модель ещё качается; скачана — просто «запускается»
   const noisy = busy || st?.server === 'starting' || st?.server === 'crashed' || showLog
   useEffect(() => {
     if (!noisy || offline) return undefined
@@ -53,12 +54,12 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
       {st && (
         <>
           <p className="aspHint" role="status" data-testid="ltt-state">
-            Состояние: <b className={st.server === 'on' ? 'aspOk' : st.server === 'crashed' ? 'aspBad' : ''}>{STATE[st.server]}</b>
-            {st.server === 'starting' ? ` · ${st.seconds} с (первый запуск скачивает модель — несколько ГБ; потом загрузка в видеокарту, до минуты)` : ''}
+            Состояние: <b className={st.server === 'on' ? 'aspOk' : st.server === 'crashed' ? 'aspBad' : ''}>{st.server === 'starting' && downloading ? 'скачивается модель…' : STATE[st.server]}</b>
+            {st.server === 'starting' ? ` · ${st.seconds} с${downloading ? ' (первый запуск: модель — несколько ГБ)' : ' (обычно до минуты)'}` : ''}
             {st.health ? ` · ${st.health.engine}, ${st.health.device === 'cuda' ? 'видеокарта' : 'процессор (медленно)'}` : ''}
             {st.installed ? '' : ' · не установлено'}{st.gpu || st.health ? '' : ' · видеокарта NVIDIA не найдена (будет работать на процессоре, медленно)'}
           </p>
-          {st.server === 'starting' && st.download && <LocalTtsDownloadBar d={st.download} />}
+          {st.server === 'starting' && downloading && <LocalTtsDownloadBar d={st.download} />}
           <div className="aspRow">
             <span className="aspHint">Модель:</span>
             {[['1.7B', 'большая (видеокарта от 8 ГБ)'], ['0.6B', 'малая (ноутбук)']].map(([m, label]) => (
