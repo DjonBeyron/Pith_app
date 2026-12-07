@@ -1,0 +1,21 @@
+import { describe, it, expect } from 'vitest'
+import { bundleZip, BUNDLE_FILES, BUNDLE_LAUNCHER } from './localTtsBundle.js'
+import { crc32 } from '../../../shared/lib/zipStore.js'
+
+describe('установщик озвучки на ПК (архив из вкладки)', () => {
+  it('в архиве всё, что нужно для установки, и файлы не пустые', () => {
+    expect(Object.keys(BUNDLE_FILES)).toEqual(['install.bat', 'uninstall.bat', 'launcher.py', 'server.py', 'engine.py', 'presets.py', 'requirements.txt', 'README.md'])
+    for (const [name, text] of Object.entries(BUNDLE_FILES)) expect(text.length, name).toBeGreaterThan(20)
+    expect(BUNDLE_FILES['install.bat']).toContain('launcher.py')
+    expect(BUNDLE_FILES['server.py']).toContain('import presets')
+    expect(BUNDLE_LAUNCHER).toBeGreaterThan(0)
+  })
+  it('zip корректный: подписи, число файлов, имена с папкой', () => {
+    const z = bundleZip(); const v = new DataView(z.buffer)
+    expect(v.getUint32(0, true)).toBe(0x04034b50)
+    expect(v.getUint32(z.length - 22, true)).toBe(0x06054b50)
+    expect(v.getUint16(z.length - 22 + 10, true)).toBe(8)
+    expect(new TextDecoder().decode(z.slice(30, 30 + 27))).toBe('pithy-local-tts/install.bat')
+    expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926)
+  })
+})

@@ -818,6 +818,8 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `localtts/AdminLocalTtsTab.jsx` | Админ-вкладка «Озвучка ПК»: всё про озвучку на своём компьютере — собирает блоки сервера, голосов, нового голоса и пробы. |
 | `localtts/useLocalTts.js` | Живое состояние для вкладки: опрос пускателя раз в 2 с, список пресетов, ход «придумать голос», причины «нет связи». |
 | `localtts/LocalTtsServer.jsx` | Блок «Сервер»: чем озвучивать, состояние, «Установить / Запустить / Перезапустить / Остановить», модель, ход установки, журнал с ПК, лог в GitHub. |
+| `localtts/LocalTtsDownload.jsx` | Кнопка «Скачать установщик (zip)» и подсказка «на ПК старая версия». |
+| `localtts/localTtsBundle.js` (+ тест) | Установщик одним архивом: файлы `tools/local-tts` вшиты как текст и собираются в zip в браузере; подгружается по кнопке. |
 | `localtts/LocalTtsVoices.jsx` | Блок «Голоса»: пресеты с названиями, образец, кто Пит и кто Мия, удалить. |
 | `localtts/LocalTtsNewVoice.jsx` | Блок «Новый голос»: из своей записи (файл, название, кусок, текст) и по описанию. |
 | `localtts/LocalTtsTry.jsx` | Блок «Проба»: сказать фразу выбранным голосом и послушать. |
@@ -3445,6 +3447,7 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `transcribeApi.js` | Клиентская обёртка для Edge Function `transcribe-audio`: отправляет файл или R2 URL, возвращает `wordTimings` |
 | `ttsApi.js` | Клиентская обёртка для Edge Functions `tts-elevenlabs`/`elevenlabs-quota` (JWT админа через `authHeaders`): `generateSpeech(text, voice?)` → `{ file, wordTimings, voiceId }` (готовый File из base64-ответа; `voice = { voiceId?, modelId?, voiceSettings? }` — сцены «два кота», без него голос секрета как у аудио-нод), `getElevenLabsQuota()` → остаток символов |
 | `localTtsApi.js` (+ тест) | Локальная озвучка: запрос к серверу на ПК админа (`tools/local-tts`) вместо ElevenLabs, выбор «чем озвучивать» (его читает `ttsApi.generateSpeech` — так с ПК озвучивает любой редактор), настройки вкладки (пресет Пита / Мии, модель, тайминги), проверка сервера. |
+| `zipStore.js` | Собрать zip в браузере без сжатия и без библиотек (небольшие наборы текстовых файлов). |
 | `localTts/localTtsControl.js` (+ тест) | Управление озвучкой на ПК: команды пускателю (установить / запустить / перезапустить / остановить / журнал), пресеты голосов на сервере, причины «нет связи». |
 | `localTts/localTtsLog.js` | Журнал запросов страницы к ПК (в памяти вкладки). |
 | `localTts/localTtsReport.js` | Отчёт «лог озвучки на ПК» и его отправка в GitHub (ветка `logs`). |

@@ -4,6 +4,7 @@ import { sendLocalTtsLog } from '../../../shared/lib/localTts/localTtsReport.js'
 import { localTtsCfg, setLocalTtsCfg, ttsProvider, setTtsProvider } from '../../../shared/lib/localTtsApi.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
+import LocalTtsDownload from './LocalTtsDownload.jsx'
 
 const STATE = { off: 'выключен', starting: 'запускается (загрузка модели)…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
 
@@ -35,7 +36,8 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
       <h3 className="aspH">Сервер на этом компьютере</h3>
       {offline && (
         <div className="lttOff" role="alert">
-          <p><b>Нет связи с компьютером.</b> Один раз запустите файл <code>tools/local-tts/install.bat</code> из папки проекта — он ставит маленький «пускатель» в автозапуск Windows. После этого папка больше не нужна: всё делается здесь.</p>
+          <p><b>Нет связи с компьютером.</b> Один раз: скачайте установщик кнопкой ниже, распакуйте архив в любую папку и запустите в ней <code>install.bat</code> — он ставит маленький «пускатель» в автозапуск Windows. Нужен Python 3.12 (python.org, при установке отметьте «Add python.exe to PATH»). После этого всё делается здесь.</p>
+          <LocalTtsDownload />
           {why.length > 0 && <ul>{why.map(w => <li key={w}>{w}</li>)}</ul>}
           <button type="button" className="aspChip" onClick={refresh}>Проверить связь</button>
         </div>
@@ -67,6 +69,7 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
         </>
       )}
       {msg && <p className="aspHint aspBad" role="alert">{msg}</p>}
+      {st && <LocalTtsDownload have={st.launcher} />}
       <div className="aspRow">
         {st && <button type="button" className="aspChip" onClick={() => setShowLog(v => !v)}>{showLog ? 'Скрыть журнал' : 'Показать журнал с ПК'}</button>}
         <SendLogButton label="📤 Лог озвучки в GitHub" send={sendLocalTtsLog} onResult={setMsg} />
