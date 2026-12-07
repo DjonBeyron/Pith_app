@@ -20,6 +20,7 @@ import AdminStartTab from './start/AdminStartTab.jsx'
 import AdminSignalsTab from './signals/AdminSignalsTab.jsx'
 import AdminToggles from './AdminToggles.jsx'
 import VersionStamp from './VersionStamp.jsx'
+import AdminUpdateCheck from './AdminUpdateCheck.jsx'
 
 // «Сцены» (конструктор сцен, этап 2: галерея спрайтов, сборщик, спецификация дизайнеру) — ленивый chunk:
 // тянет рендерер сцен и реестр спрайтов, обычному пользователю не нужен
@@ -76,6 +77,7 @@ export default function AdminV2({ onOpenCanvas, onOpenProduction, onOpenCards, o
       {/* Над субвкладками, а не внутри одной из них: в «режиме пользователя»
           «Режим пользователя» — единственная дверь обратно, искать её по
           вкладкам не нужно. Все тумблеры — в одном сворачиваемом блоке */}
+      <AdminUpdateCheck />
       <AdminToggles />
       <div className="avTabs">
         <button className={sub === 'modules' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('modules')}>

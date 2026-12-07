@@ -1,0 +1,5 @@
+/* Кнопка «Проверить обновление» слева сверху админки (admin/AdminUpdateCheck.jsx) */
+.auCheck { display: flex; align-items: center; gap: 8px; padding: 6px 16px 0; min-width: 0; }
+.auBtn { width: 26px; height: 26px; padding: 0; border: 1px solid #232932; border-radius: 50%; background: #14171c; color: #9aa3ad; font-size: 14px; line-height: 1; cursor: pointer; }
+.auBtn:disabled { opacity: 0.6; cursor: default; }
+.auMsg { font-size: 11px; color: #9aa3ad; min-width: 0; overflow-wrap: anywhere; }

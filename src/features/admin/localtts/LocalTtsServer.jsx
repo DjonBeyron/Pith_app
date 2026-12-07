@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
-import { launcherCmd, launcherLog } from '../../../shared/lib/localTts/localTtsControl.js'
+import { launcherLog } from '../../../shared/lib/localTts/localTtsControl.js'
+import { runCmd } from './localTtsCmd.js'
 import { sendLocalTtsLog } from '../../../shared/lib/localTts/localTtsReport.js'
 import { localTtsCfg, setLocalTtsCfg, ttsProvider, setTtsProvider } from '../../../shared/lib/localTtsApi.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import LocalTtsDownload from './LocalTtsDownload.jsx'
 
-const CMD = { install: 'установить', start: 'запустить', restart: 'перезапустить', stop: 'остановить' }
 const STATE = { off: 'выключен', starting: 'запускается (загрузка модели)…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
 
 // Вкладка «Озвучка ПК» → блок «Сервер»: чем озвучивать (ElevenLabs / Мой ПК), состояние, кнопки «Установить / Запустить / Перезапустить / Остановить», модель,
@@ -25,7 +25,7 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
     pull(); const t = setInterval(pull, 2000); return () => clearInterval(t)
   }, [noisy, offline])
   const pick = p => { setTtsProvider(p); setProvider(p) }
-  const cmd = async name => { setMsg(''); if (name === 'install') try { await launcherCmd(name, cfg.model); refresh() } catch (e) { setMsg(`Не получилось: ${e.message}`) } }
+  const cmd = name => runCmd(name, cfg.model, { onMsg: setMsg, refresh })
   return (
     <section className="aspBlock" data-testid="ltt-server">
       <h3 className="aspH">Чем озвучивать во всех редакторах</h3>
@@ -76,7 +76,7 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
           {st.job?.state === 'fail' && <p className="aspHint aspBad" role="alert">Установка не удалась: {st.job.error}</p>}
         </>
       )}
-      {msg && <p className="aspHint aspBad" role="alert">{msg}</p>}
+      {msg && <p className="aspHint" role="status" data-testid="ltt-msg">{msg}</p>}
       {st && <LocalTtsDownload have={st.launcher} />}
       <div className="aspRow">
         {st && <button type="button" className="aspChip" onClick={() => setShowLog(v => !v)}>{showLog ? 'Скрыть журнал' : 'Показать журнал с ПК'}</button>}
