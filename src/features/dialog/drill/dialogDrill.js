@@ -32,7 +32,7 @@ const uniqBy = (list, keyOf) => { const seen = new Set(); return list.filter(x =
 
 /**
  * План игры — АКТУАЛЬНАЯ «Встряхнём память» («Гонка с Питом», features/pitrace; владелец 2026-12-07: «дорожки выглядят иначе, внизу нет кнопки микрофона» — раньше репетиция шла на
- * старом конвейере «Повтори за диктором»). Сырой план гонки (его нормализует rehearsalPlan.normalizePlan): слова пунктов — «Конвейер слов» (проход A: перевод → слово, проход B: слово → перевод),
+ * старом конвейере «Повтори за диктором»). Сырой план гонки (его нормализует rehearsalPlan.normalizePlan): слова пунктов — «Конвейер слов» (только проход A: перевод → слово; режим drill — без прохода B и без Мии, noMia),
  * фразы пунктов — этап «Скажи» (нужно ≥ 3 разных фраз, racePhraseData.hasPhrases). Опорная фраза плана — последняя фраза списка (целевая конструкция). starter + exam: [] — чужих слов
  * и экзамена Мии нет; память слов и XP игра не пишет (memoryWrite: false). Пункт blind отдельного смысла не имеет: «Скажи» и так идёт от перевода.
  */
@@ -46,7 +46,7 @@ export const drillPlan = dialog => {
   const base = phraseItems.at(-1) ?? d.items[0]
   return {
     phrase: String(base.en).trim(), translation: String(base.ru ?? '').trim(), lang: 'en-US', source: 'node', seed: `drill-${dialog.id ?? ''}`,
-    game: 'race', round: 'stages', starter: true, exam: [], memoryWrite: false, words: words.slice(0, 8), extraWords: words.slice(8), phrases,
+    game: 'race', round: 'drill', noMia: true, starter: true, exam: [], memoryWrite: false, words: words.slice(0, 8), extraWords: words.slice(8), phrases,
   }
 }
 

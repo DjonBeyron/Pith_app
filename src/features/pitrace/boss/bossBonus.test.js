@@ -212,7 +212,7 @@ describe('пауза и таймеры: бонус-круг своих очер�
   it('модуль бонуса — чистые функции: ни таймеров, ни своего цикла кадров; переход стадий — только общий next директора (на паузе он не идёт)', () => {
     const src = read('./bossBonus.js'); for (const bad of ['setTimeout', 'setInterval', 'requestAnimationFrame', 'performance.now', 'Date.now']) expect(src).not.toContain(bad)
     const acts = read('../useRaceActs.js')
-    expect(acts).toContain('if (!miaOn() || pausedRef.current) return'); expect(acts).toContain('const bonus = bonusRoute(stages, miaSkip(stages, r, mb.m, baseNext), mb.m, seed)') // машина Мии на паузе событий не принимает; маршрут бонуса — внутри nextIdx
+    expect(acts).toContain('if (!miaFor(plan) || pausedRef.current) return'); expect(acts).toContain('const bonus = bonusRoute(stages, miaSkip(stages, r, mb.m, baseNext), mb.m, seed)') // машина Мии на паузе событий не принимает; маршрут бонуса — внутри nextIdx
     expect(read('../../player/modules/rotate-phone/useWordLaneFlow.js')).toContain("if (sRef.current.stage === 'paused') { pLog(PAUSED_NEXT_LOG); return } const i = nextIdx(sRef.current.idx + 1)")
   })
   it('пока ступень не шагает (пауза), пилюля бонуса не едет и «не успел» не наступает', () => {

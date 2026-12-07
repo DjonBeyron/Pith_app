@@ -15,13 +15,13 @@ describe('«Репетиция заказа» финала', () => {
   it('у диалога без drill репетиции нет', () => { expect(drillOf({ id: 'x' })).toBe(null); expect(drillPlan({ id: 'x' })).toBe(null) })
   it('«Микафе»: план актуальной игры «Встряхнём память» — конвейер слов (A и B) и «Скажи», без чужих слов, экзамена и записи в память', () => {
     const plan = normalizePlan(drillPlan(MIKAFE_PARTS))
-    expect(plan).toMatchObject({ game: 'race', round: 'stages', starter: true, memoryWrite: false, source: 'node' })
+    expect(plan).toMatchObject({ game: 'race', round: 'drill', noMia: true, starter: true, memoryWrite: false, source: 'node' })
     expect(plan.drill).toBeUndefined() // старого конвейера «Повтори за диктором» в плане нет
     expect(sprintWords(plan).map(w => w.text).sort()).toEqual(['both', 'cheese', 'large', 'pepperoni', 'small'])
     expect(sprintWords(plan).every(w => w.translation)).toBe(true)
     expect(phrasesOf(plan).map(p => p.text)).toEqual(['Large, please', 'Both, please', 'No, thanks', "I'm trying to save money", "I'm trying to eat healthy"]) // повтор пункта (blind) — одна фраза
     expect(memoryOn(plan)).toBe(false)
-    expect(buildRaceActs(plan, false, true).acts.map(a => a.id)).toEqual(['sprint', 'catch', 'phrases', 'summary'])
+    expect(buildRaceActs(plan, false, true).acts.map(a => a.id)).toEqual(['sprint', 'phrases', 'summary'])
   })
   it('озвучка для игры: английские слова (и слова фраз), переводы и смыслы (ru:…), фразы целиком (phrase:…)', () => {
     const rows = drillVoiceRows(normalizePlan(drillPlan(MIKAFE_PARTS)))

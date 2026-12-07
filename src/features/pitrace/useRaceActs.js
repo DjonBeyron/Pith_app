@@ -29,7 +29,7 @@ import { plateText } from '../player/modules/rotate-phone/wordLanePlateText.js'
 import { useMiaBoxFree } from './mia/useMiaBoxFree.js'
 import { endHoldMs } from './boss/raceEndHold.js'
 import { reduceMia, makeMiaBox, applyMia, miaStays, clearEndTimer, MIA } from './mia/raceMia.js'
-import { miaOn } from './mia/miaConfig.js'
+import { miaFor } from './mia/miaConfig.js'
 import { BOSS_EXIT_MS, BOSS_SAY_TAIL_MS } from './boss/raceStagesBoss.js'
 import { useMiaEnter } from './mia/useMiaEnter.js'; import { conveyorLaunchMs } from './raceConveyorLaunch.js'; import { useSwitchWait } from './boss/useSwitchWait.js'
 import { miaAfterPass, miaSkip } from './mia/miaRound.js'; import { isCircleEnd, circleHoldMs, revLineAfterMia, syncJump } from './mia/miaCircleEnd.js'
@@ -99,7 +99,7 @@ export function useRaceActs(args) {
   const pausedRef = useRef(false) // игра на паузе: машина Мии событий не принимает, отложенный конец круга / экзамена снят — иначе её очереди на своих таймерах (сторож коробки, «договорила — ставлю реплики исхода») говорили и двигали сцену под открытым попапом комментария (журнал 2026-11-25)
   useEffect(() => { pausedRef.current = stage === 'paused'; if (stage === 'paused') clearEndTimer(mb) }, [stage, mb])
   const miaEvent = useCallback(ev => {
-    if (!miaOn() || pausedRef.current) return
+    if (!miaFor(plan) || pausedRef.current) return
     const r = reduceMia(mb.m, { ...ev, now: performance.now() })
     if (r.mia === mb.m && !r.say.length && r.boost == null) return
     if (r.mia.phase !== mb.m.phase) pLog(`[mia] ${r.mia.phase === 'in' ? `Мия пришла (${r.mia.act}, второй круг), дорожка быстрее на ${Math.round((r.boost - 1) * 100)} %` : r.mia.phase === 'out' ? `Мия уходит: ${r.mia.why === 'win' ? 'три верных подряд' : 'круг кончился'}` : 'Мии нет'}`)
@@ -166,12 +166,12 @@ export function useRaceActs(args) {
     return () => clearTimeout(t)
   }, [on, running, plan, box, mb, mem])
 
-  const miaComesNext = st => miaOn() && /^(sprint|catch)$/.test(st?.act ?? '') && st?.type === 'student' && /^(sprint|catch)3-(intro-)?ann$/.test(stages[(st.idx ?? -9) + 1]?.sid ?? '') && !Object.values(mb.m.used).some(Boolean) // за кругом 1 прохода идёт плашка круга 2, и Мия в этой игре ещё не была — вместо неё придёт она
+  const miaComesNext = st => miaFor(plan) && /^(sprint|catch)$/.test(st?.act ?? '') && st?.type === 'student' && /^(sprint|catch)3-(intro-)?ann$/.test(stages[(st.idx ?? -9) + 1]?.sid ?? '') && !Object.values(mb.m.used).some(Boolean) // за кругом 1 прохода идёт плашка круга 2, и Мия в этой игре ещё не была — вместо неё придёт она
   const baseNext = rh.nextIdx // стабильна (useCallback в useRehearsalActs): на ней держится next директора
   const seed = plan?.seed
   const nextIdx = useCallback(i => { // после круга 1 со слабыми словами вместо круга 2 — церемония Мии (miaRoute), стадии Мии вне эпизода обходит miaSkip
     if (!on) return baseNext(i)
-    const mt = miaOn() ? miaAfterPass(stages, stages[i - 1], box.s[stages[i - 1]?.act], seed, mb.m) : -1 // после прохода со слабыми словами — Мия (один раз за игру), иначе разворот в реверс / следующий этап
+    const mt = miaFor(plan) ? miaAfterPass(stages, stages[i - 1], box.s[stages[i - 1]?.act], seed, mb.m) : -1 // после прохода со слабыми словами — Мия (один раз за игру), иначе разворот в реверс / следующий этап
     if (mt >= 0) return mt
     const r = climbTarget(stages, stages[i - 1], box.s) ?? baseNext(i); if (revLineAfterMia(stages, stages[i - 1], mb.m)) pLog('[mia] «Допрос» после прохода A пройден без ошибок: на развороте конвейера Пит говорит pit_back_2 вместо race_reverse')
     if (['boss-intro-ann', 'boss-ann'].includes(stages[r]?.sid)) bossFill(stages, box.s, seed) // финал: слабые слова этой игры вписаны перед входом (мало слов — финал пропускается, stage.empty)

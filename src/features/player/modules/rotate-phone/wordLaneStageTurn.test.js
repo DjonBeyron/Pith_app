@@ -73,7 +73,7 @@ describe('проводка: пауза держит сцену', () => {
   })
   it('машина Мии на паузе событий не принимает (сторож коробки, касания, bye), отложенный конец круга / экзамена снят', () => {
     expect(acts).toContain("pausedRef.current = stage === 'paused'; if (stage === 'paused') clearEndTimer(mb)")
-    expect(acts).toContain('if (!miaOn() || pausedRef.current) return')
+    expect(acts).toContain('if (!miaFor(plan) || pausedRef.current) return')
   })
   it('попап комментария ставит паузу, окно «Продолжить» возвращается после закрытия попапа', () => {
     const game = read('./WordLaneGame.jsx')
