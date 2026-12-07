@@ -1,0 +1,5 @@
+/* shared/ui/ProgressLine.jsx — полоса прогресса по счёту шагов (озвучка, установка) */
+.prgLine { display: flex; flex-direction: column; gap: 4px; }
+.prgBar { height: 8px; border-radius: 4px; background: #23262d; overflow: hidden; }
+.prgBar > span { display: block; height: 100%; background: #b6fe3b; transition: width 0.3s; }
+.prgText { margin: 0; font-size: 12px; color: #aaa; overflow-wrap: anywhere; }

@@ -9,14 +9,14 @@ describe('локальная озвучка', () => {
     vi.stubGlobal('fetch', async (url, opts) => { calls.push([url, JSON.parse(opts.body)]); return { ok: true, json: async () => ({ audioBase64: btoa('abc'), contentType: 'audio/mpeg', wordTimings: [] }) } })
     const r = await generateSpeechLocal('Hi!', { account: 'mia' })
     await generateSpeechLocal('Привет')
-    expect(calls[0]).toEqual(['http://127.0.0.1:8765/tts', { text: 'Hi!', voice: 'mia' }])
+    expect(calls[0]).toEqual(['http://127.0.0.1:8765/tts', { text: 'Hi!', voice: 'mia', timings: true }])
     expect(calls[1][1].voice).toBe('pit')
     expect(r.file.type).toBe('audio/mpeg')
     expect(r.wordTimings).toEqual([])
   })
   it('сервер выключен — понятная ошибка', async () => {
     vi.stubGlobal('fetch', async () => { throw new TypeError('Failed to fetch') })
-    await expect(generateSpeechLocal('Hi')).rejects.toThrow(/start\.bat/)
+    await expect(generateSpeechLocal('Hi')).rejects.toThrow(/Озвучка ПК/)
   })
   it('выбор «чем озвучивать» запоминается', () => {
     const mem = {}

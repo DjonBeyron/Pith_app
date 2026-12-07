@@ -14,6 +14,7 @@ import AdminReviewTab from './AdminReviewTab.jsx'
 import AdminCatchTab from './AdminCatchTab.jsx'
 import AdminAchievementsTab from './AdminAchievementsTab.jsx'
 import AdminSpeechTab from './speech/AdminSpeechTab.jsx'
+import AdminLocalTtsTab from './localtts/AdminLocalTtsTab.jsx'
 import useVoiceNeed from './speech/useVoiceNeed.js'
 import AdminStartTab from './start/AdminStartTab.jsx'
 import AdminSignalsTab from './signals/AdminSignalsTab.jsx'
@@ -33,6 +34,7 @@ const AdminLaunchTab = lazy(() => lazyRetry(() => import('./launch/AdminLaunchTa
 // «Колоды» (слова без колоды карточек повтора, AdminDecksTab), «Повторение»
 // (временный вход в плеер повторения + своя память слов, AdminReviewTab), «Ловля» (песочница «Ловли слов», AdminCatchTab) и «Достижения» (выдать/снять себе достижение,
 // AdminAchievementsTab) и «Голос» (проба Web Speech API на телефонах, speech/AdminSpeechTab) и «Старт» (журнал запуска приложения на этом устройстве, start/AdminStartTab)
+// и «Озвучка ПК» (озвучка на своём компьютере вместо ElevenLabs: сервер, голоса-пресеты, проба — localtts/AdminLocalTtsTab)
 // и «Сигналы» (движок порядка ленты: карточка состояния + полноэкранное окно, signals/AdminSignalsTab; learnView — память админа из ShellV2 для предпросмотра)
 // и «Запуск» (хватает ли наполнения для новых пользователей: фразы, сложность, колоды, игры, озвучка, пуши — launch/AdminLaunchTab)
 // и «Сцены» (конструктор сцен «два кота говорят»: спрайты, сборщик, для дизайнера — scenes/ScenesTab). Открытая субвкладка запоминается
@@ -43,7 +45,7 @@ const AdminLaunchTab = lazy(() => lazyRetry(() => import('./launch/AdminLaunchTa
 // через onModuleOpened, чтобы повторный заход в админку не открывал её снова
 // Какая субвкладка открыта — запоминается на этом устройстве: админка открывается там же, где её оставили
 const SUB_KEY = 'pithy_admin_sub_v1'
-const SUBS = ['modules', 'files', 'push', 'race', 'streak', 'teacher', 'errors', 'analytics', 'decks', 'review', 'catch', 'achievements', 'speech', 'start', 'signals', 'launch', 'scenes']
+const SUBS = ['modules', 'files', 'push', 'race', 'streak', 'teacher', 'errors', 'analytics', 'decks', 'review', 'catch', 'achievements', 'speech', 'localtts', 'start', 'signals', 'launch', 'scenes']
 function storedSub() {
   try { const v = localStorage.getItem(SUB_KEY); return SUBS.includes(v) ? v : 'modules' } catch { return 'modules' }
 }
@@ -115,6 +117,9 @@ export default function AdminV2({ onOpenCanvas, onOpenProduction, onOpenCards, o
         <button className={sub === 'speech' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('speech')}>
           Голос{voiceNeed?.total > 0 && <span className="avTabAlert" title={`Нужно озвучить: ${voiceNeed.text}`} data-testid="av-voice-need">{voiceNeed.total}</span>}
         </button>
+        <button className={sub === 'localtts' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('localtts')}>
+          Озвучка ПК
+        </button>
         <button className={sub === 'start' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('start')}>
           Старт
         </button>
@@ -149,6 +154,7 @@ export default function AdminV2({ onOpenCanvas, onOpenProduction, onOpenCards, o
       {sub === 'catch' && <div className="shellV2Panel"><AdminCatchTab /></div>}
       {sub === 'achievements' && <div className="shellV2Panel"><AdminAchievementsTab /></div>}
       {sub === 'speech' && <div className="shellV2Panel"><AdminSpeechTab /></div>}
+      {sub === 'localtts' && <div className="shellV2Panel"><AdminLocalTtsTab /></div>}
       {sub === 'start' && <div className="shellV2Panel"><AdminStartTab /></div>}
       {sub === 'signals' && <div className="shellV2Panel"><AdminSignalsTab learnView={learnView} /></div>}
       {sub === 'launch' && (

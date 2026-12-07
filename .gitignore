@@ -19,6 +19,7 @@ tools/*
 !tools/viteDebugSink.js
 !tools/viteShellCache.js
 !tools/viteVoskFallback.js
+!tools/local-tts/
 
 # Дебаг-записи от тулбара (rrweb + отчёты) — приходят сюда через debugSink,
 # нужны только локально, в git им делать нечего

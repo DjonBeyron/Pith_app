@@ -1,0 +1,106 @@
+"""Пресеты голосов локальной озвучки: папка voices/, у голоса три файла - <код>.wav (образец), <код>.txt (текст образца), <код>.json (название).
+
+Создать голос из записи: берём кусок файла (по умолчанию первые 18 секунд), текст - тот, что прислали, иначе распознаём сами (faster-whisper).
+"""
+import io
+import json
+import re
+import time
+
+import numpy as np
+import soundfile as sf
+
+from engine import VOICES
+
+_whisper = None
+
+
+def whisper():
+    """Распознавание речи на процессоре (маленькая модель, ~0.5 ГБ, скачивается при первом вызове). Нет библиотеки - None."""
+    global _whisper
+    if _whisper is None:
+        try:
+            from faster_whisper import WhisperModel
+            _whisper = WhisperModel("small", device="cpu", compute_type="int8")
+        except Exception as e:
+            print(f"[whisper] недоступен: {e}")
+            _whisper = False
+    return _whisper or None
+
+
+def words_of(samples: np.ndarray, sr: int, language: str) -> list:
+    """Тайминги слов готовой реплики - той же формы, что у ElevenLabs: [{ w, t, e }] в секундах. Не вышло - пустой список."""
+    model = whisper()
+    if not model:
+        return []
+    try:
+        buf = io.BytesIO()
+        sf.write(buf, samples, sr, format="WAV")
+        buf.seek(0)
+        segments, _ = model.transcribe(buf, word_timestamps=True, language="ru" if language == "Russian" else "en")
+        return [{"w": w.word.strip(), "t": round(w.start, 3), "e": round(w.end, 3)} for s in segments for w in s.words if w.word.strip()]
+    except Exception as e:
+        print(f"[whisper] тайминги не получились: {e}")
+        return []
+
+
+def transcribe(path) -> str:
+    model = whisper()
+    if not model:
+        return ""
+    segments, _ = model.transcribe(str(path))
+    return " ".join(s.text.strip() for s in segments).strip()
+
+
+def meta(code: str) -> dict:
+    wav, js = VOICES / f"{code}.wav", VOICES / f"{code}.json"
+    info = json.loads(js.read_text(encoding="utf-8")) if js.exists() else {}
+    txt = VOICES / f"{code}.txt"
+    text = txt.read_text(encoding="utf-8").strip() if txt.exists() else ""
+    return {"code": code, "title": info.get("title") or code, "seconds": round(sf.info(str(wav)).duration, 1), "text": text,
+            "source": info.get("source", "файл"), "created": info.get("created", "")}
+
+
+def list_voices() -> list:
+    return [meta(p.stem) for p in sorted(VOICES.glob("*.wav"))]
+
+
+def new_code(title: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:24] or "voice"
+    code, n = base, 1
+    while (VOICES / f"{code}.wav").exists():
+        n += 1
+        code = f"{base}-{n}"
+    return code
+
+
+def save_voice(samples: np.ndarray, sr: int, title: str, text: str, source: str, code: str = "") -> dict:
+    VOICES.mkdir(exist_ok=True)
+    code = code or new_code(title)
+    sf.write(VOICES / f"{code}.wav", samples, sr)
+    (VOICES / f"{code}.txt").write_text(text, encoding="utf-8")
+    (VOICES / f"{code}.json").write_text(json.dumps({"title": title, "source": source, "created": time.strftime("%Y-%m-%d %H:%M")}, ensure_ascii=False), encoding="utf-8")
+    return meta(code)
+
+
+def voice_from_file(data: bytes, title: str, text: str = "", start: float = 0, seconds: float = 18) -> dict:
+    """Запись (wav / mp3 / flac / ogg) -> пресет. Берём кусок [start, start + seconds], моно."""
+    try:
+        samples, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
+    except Exception:
+        raise ValueError("файл не читается: нужен wav, mp3, flac или ogg")
+    mono = samples.mean(axis=1)
+    cut = mono[int(start * sr):int((start + min(max(seconds, 3), 30)) * sr)]
+    if len(cut) < 3 * sr:
+        raise ValueError("в выбранном куске меньше 3 секунд звука")
+    info = save_voice(cut, sr, title, text.strip(), "запись")
+    if not info["text"]:  # текст не дали - распознаём сами
+        heard = transcribe(VOICES / f"{info['code']}.wav")
+        (VOICES / f"{info['code']}.txt").write_text(heard, encoding="utf-8")
+        info = meta(info["code"])
+    return info
+
+
+def delete_voice(code: str):
+    for ext in ("wav", "txt", "json"):
+        (VOICES / f"{code}.{ext}").unlink(missing_ok=True)

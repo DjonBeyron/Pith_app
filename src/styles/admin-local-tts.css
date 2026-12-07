@@ -1,0 +1,12 @@
+/* Админ → «Озвучка ПК» (features/admin/localtts/): каркас блоков — из admin-speech.css (asp*), здесь только своё (ltt*) */
+.lttWrap { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+.lttOff { padding: 10px 12px; border: 1px solid #5a3a1a; border-radius: 10px; background: #2a1d10; font-size: 13px; color: #f0d9b8; }
+.lttOff p { margin: 0 0 8px; }
+.lttOff ul { margin: 0 0 8px; padding-left: 18px; }
+.lttOff code { overflow-wrap: anywhere; }
+.lttLog { margin: 0; max-height: 260px; overflow: auto; padding: 8px; border-radius: 8px; background: #0b0d11; color: #9aa3b2; font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.lttVoice { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid #23262d; }
+.lttVoiceHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 14px; color: #e0e0e0; }
+.lttWrap audio { width: 100%; max-width: 420px; height: 36px; }
+.lttNum { width: 110px; }
+.lttWrap textarea.aspInput { resize: vertical; }

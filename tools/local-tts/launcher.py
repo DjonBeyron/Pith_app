@@ -1,0 +1,190 @@
+"""Пускатель локальной озвучки Pithy: маленькая программа без зависимостей (только Python), живёт в автозапуске Windows.
+
+Страница в браузере не может сама запустить программу на компьютере - это делает пускатель: вкладка «Озвучка ПК» в админке
+шлёт ему команды на http://127.0.0.1:8764 (установить, запустить, перезапустить, остановить, показать журнал).
+Сам сервер озвучки (server.py, модель на видеокарте) - отдельный процесс на порту 8765; пускатель его стартует и следит за ним.
+Ставится один раз: install.bat.
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+HERE = Path(__file__).parent
+VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+DONE = HERE / "venv" / ".pithy-installed"
+LOG = HERE / "launcher.log"
+PORT, SERVER_PORT, VERSION = 8764, 8765, 2
+# Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
+ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
+NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
+
+state = {"proc": None, "model": "1.7B", "job": None, "started": 0.0}
+lock = threading.Lock()
+
+
+def log(line: str):
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(f"{time.strftime('%H:%M:%S')} {line.rstrip()}\n")
+
+
+def tail(n: int) -> str:
+    if not LOG.exists():
+        return ""
+    return "\n".join(LOG.read_text(encoding="utf-8", errors="replace").splitlines()[-n:])
+
+
+def pump(proc, tag):
+    for raw in proc.stdout:
+        for part in re.split(r"[\r\n]+", raw):  # прогресс скачивания модели пишется через \r
+            if part.strip():
+                log(f"[{tag}] {part}")
+
+
+def spawn(cmd, tag):
+    log(f"[{tag}] $ {' '.join(map(str, cmd))}")
+    proc = subprocess.Popen(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+                            creationflags=NO_WINDOW, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
+    threading.Thread(target=pump, args=(proc, tag), daemon=True).start()
+    return proc
+
+
+def health():
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{SERVER_PORT}/health", timeout=1.5) as r:
+            return json.loads(r.read())
+    except Exception:
+        return None
+
+
+def server_state():
+    proc = state["proc"]
+    h = health()
+    if h:
+        return "on", h
+    if proc is None:
+        return "off", None
+    if proc.poll() is None:
+        return "starting", None
+    return "crashed", None
+
+
+def stop():
+    proc = state["proc"]
+    if proc and proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(10)
+        except Exception:
+            proc.kill()
+    state["proc"] = None
+    log("[пускатель] сервер остановлен")
+
+
+def start(model):
+    if not DONE.exists():
+        raise RuntimeError("сначала установите: кнопка «Установить»")
+    stop()
+    state["model"] = model if model in ("1.7B", "0.6B") else "1.7B"
+    state["started"] = time.time()
+    state["proc"] = spawn([VENV_PY, "server.py", "--model", state["model"], "--port", str(SERVER_PORT)], "сервер")
+
+
+def install():
+    """Шаги установки по порядку; job.step / job.total - честный счёт шагов, подробности - в журнале."""
+    gpu = shutil.which("nvidia-smi") is not None
+    steps = [("создаю окружение Python", [sys.executable.replace("pythonw", "python"), "-m", "venv", "venv"]),
+             ("обновляю pip", [VENV_PY, "-m", "pip", "install", "--upgrade", "pip"]),
+             ("ставлю PyTorch" + (" для видеокарты NVIDIA" if gpu else " (видеокарты NVIDIA нет - для процессора)"),
+              [VENV_PY, "-m", "pip", "install", "torch", "torchaudio"] + (["--index-url", "https://download.pytorch.org/whl/cu128"] if gpu else [])),
+             ("ставлю модель озвучки и сервер", [VENV_PY, "-m", "pip", "install", "-r", "requirements.txt"])]
+    job = state["job"] = {"kind": "install", "state": "run", "step": 0, "total": len(steps), "text": "", "error": ""}
+    try:
+        stop()
+        for i, (text, cmd) in enumerate(steps):
+            job.update(step=i, text=text)
+            if spawn(cmd, "установка").wait() != 0:
+                raise RuntimeError(f"шаг «{text}» завершился с ошибкой - смотрите журнал")
+        DONE.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
+        job.update(step=len(steps), state="done", text="установлено")
+    except Exception as e:
+        job.update(state="fail", error=str(e))
+        log(f"[установка] ОШИБКА: {e}")
+
+
+def status():
+    st, h = server_state()
+    return {"launcher": VERSION, "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
+            "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": state["job"]}
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def reply(self, code, body):
+        data = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        origin = self.headers.get("Origin", "")
+        if ORIGIN.match(origin):
+            self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
+        self.send_header("Vary", "Origin")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_OPTIONS(self):
+        self.reply(200, {})
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        if url.path == "/status":
+            return self.reply(200, status())
+        if url.path == "/log":
+            return self.reply(200, {"text": tail(int(parse_qs(url.query).get("n", ["200"])[0]))})
+        self.reply(404, {"error": "нет такого адреса"})
+
+    def do_POST(self):
+        origin = self.headers.get("Origin", "")
+        if origin and not ORIGIN.match(origin):
+            return self.reply(403, {"error": "этому сайту командовать нельзя"})
+        size = int(self.headers.get("Content-Length") or 0)
+        body = json.loads(self.rfile.read(size) or b"{}") if size else {}
+        path = urlparse(self.path).path
+        try:
+            with lock:
+                if path == "/install":
+                    if state["job"] and state["job"]["state"] == "run":
+                        raise RuntimeError("установка уже идёт")
+                    threading.Thread(target=install, daemon=True).start()
+                    time.sleep(0.2)
+                elif path in ("/start", "/restart"):
+                    start(body.get("model") or state["model"])
+                elif path == "/stop":
+                    stop()
+                else:
+                    return self.reply(404, {"error": "нет такой команды"})
+            self.reply(200, status())
+        except Exception as e:
+            self.reply(400, {"error": str(e), **status()})
+
+
+if __name__ == "__main__":
+    if LOG.exists() and LOG.stat().st_size > 2_000_000:
+        LOG.write_text(tail(2000) + "\n", encoding="utf-8")
+    log(f"[пускатель] запущен, версия {VERSION}, Python {sys.version.split()[0]}")
+    try:
+        ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    except OSError as e:
+        log(f"[пускатель] порт {PORT} занят (пускатель уже запущен?): {e}")

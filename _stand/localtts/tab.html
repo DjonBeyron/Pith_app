@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>local tts tab</title>
+<style>html,body,#root{margin:0;min-height:100%;background:#0e1013;color:#fff;font-family:system-ui}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд вкладки «Озвучка ПК» (dev, в сборку не входит): сама вкладка без админки и Supabase. Ходит на настоящий пускатель (python tools/local-tts/launcher.py) — без него показывает «нет связи».
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import AdminLocalTtsTab from '/src/features/admin/localtts/AdminLocalTtsTab.jsx'
+createRoot(document.getElementById('root')).render(React.createElement(AdminLocalTtsTab))
+</script></body></html>

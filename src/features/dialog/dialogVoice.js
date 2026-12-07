@@ -66,8 +66,9 @@ export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, on
   const failed = {}
   let done = 0
   const todo = collectVoiceLines(dialog).filter(l => !map[l.key]?.url && (!only || only === l.who))
+  let at = 0
   for (const { key, text, who } of todo) {
-    onStep(text)
+    onStep(text, at++, todo.length) // (текст, сколько реплик уже пройдено, сколько всего) — для честной полосы прогресса
     try {
       const { file, wordTimings } = who === 'mia' ? await speak(text, miaVoiceSpec()) : await speak(text)
       const blob = URL.createObjectURL(file)

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { generateSpeech, getElevenLabsQuota } from '../../../shared/lib/ttsApi.js'
-import { generateSpeechLocal, localTtsHealth, ttsProvider, setTtsProvider } from '../../../shared/lib/localTtsApi.js'
+import { localTtsHealth, ttsProvider } from '../../../shared/lib/localTtsApi.js'
+import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import { uploadToR2 } from '../../../shared/lib/r2.js'
 import { probeAudioDuration } from '../../../shared/lib/audioUtils.js'
 import { loadMiaVoice, miaVoiceChosen } from '../../pitrace/mia/miaVoice.js'
@@ -14,19 +15,18 @@ import { saveDialogVoice } from '../../dialog/dialogVoiceStore.js'
 // не мешает остальным. Лимиты ElevenLabs (остаток символов) видны до запуска.
 export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
   const [busy, setBusy] = useState('')     // '' | 'mia' | 'pit' | 'all'
-  const [step, setStep] = useState('')
+  const [step, setStep] = useState(null)   // { text, done, total } — ход озвучки для полосы прогресса
   const [failed, setFailed] = useState({})
   const [quota, setQuota] = useState({})
   const [info, setInfo] = useState('')
-  const [provider, setProvider] = useState(ttsProvider) // чем озвучивать: ElevenLabs или сервер на этом компьютере (tools/local-tts)
+  const provider = ttsProvider() // чем озвучивать — выбирается в Админка → «Озвучка ПК»; generateSpeech сам уходит на ПК
   const [local, setLocal] = useState('')
   useEffect(() => {
     if (provider !== 'local') return undefined
     let live = true
-    localTtsHealth().then(h => live && setLocal(`✓ ${h.engine}, ${h.device === 'cuda' ? 'видеокарта' : 'процессор (медленно)'}; голоса: ${h.voices.join(', ') || 'нет — положите voices/pit.wav и pit.txt'}`)).catch(e => live && setLocal(`⚠ ${e.message}`))
+    localTtsHealth().then(h => live && setLocal(`✓ сервер работает: ${h.engine}, ${h.device === 'cuda' ? 'видеокарта' : 'процессор (медленно)'}`)).catch(e => live && setLocal(`⚠ ${e.message}`))
     return () => { live = false }
   }, [provider])
-  const pick = p => { setTtsProvider(p); setProvider(p); setLocal('') }
   const stats = useMemo(() => voiceStats(dialog, voice), [dialog, voice])
   const total = useMemo(() => collectVoiceLines(dialog).length, [dialog])
   const refreshQuota = useCallback(() => {
@@ -40,13 +40,13 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
     try {
       if (only !== 'pit') await loadMiaVoice() // голос Мии, выбранный в админке (иначе — из секрета аккаунта Мии)
       const r = await voiceDialog({
-        dialog, voice, only, speak: provider === 'local' ? generateSpeechLocal : generateSpeech, upload: uploadToR2, probe: probeAudioDuration, onStep: setStep,
+        dialog, voice, only, speak: generateSpeech, upload: uploadToR2, probe: probeAudioDuration, onStep: (text, done, total) => setStep({ text, done, total }),
         onSave: async map => { await saveDialogVoice(dialog, map); onVoice(map) },
       })
       onVoice(r.voice); setFailed(r.failed)
       setInfo(r.done ? `Озвучено реплик: ${r.done}` : Object.keys(r.failed).length ? '' : 'Всё уже озвучено')
     } catch (e) { setInfo(`Не получилось: ${e?.message ?? e}`) }
-    setBusy(''); setStep(''); refreshQuota()
+    setBusy(''); setStep(null); refreshQuota()
   }
   async function reset() {
     if (!window.confirm('Сбросить всю озвучку «Микафе»? Файлы останутся в хранилище, но диалог перестанет на них ссылаться.')) return
@@ -60,19 +60,14 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
         <b>Озвучка.</b> Мия (её голос{miaVoiceChosen()?.name ? `: ${miaVoiceChosen().name}` : ''}): {stats.mia.done} из {stats.mia.total}; Пит: {stats.pit.done} из {stats.pit.total}. Осталось озвучить ≈ {stats.chars} символов.
         ElevenLabs Мии — {left(quota.mia)}; Пита — {left(quota.pit)}.
       </p>
-      <div className="aspRow" data-testid="dialog-voice-provider">
-        <span className="aspHint">Чем озвучивать:</span>
-        <button type="button" className="aspChip" aria-pressed={provider === 'eleven'} onClick={() => pick('eleven')}>{provider === 'eleven' ? '● ' : ''}ElevenLabs</button>
-        <button type="button" className="aspChip" aria-pressed={provider === 'local'} onClick={() => pick('local')}>{provider === 'local' ? '● ' : ''}Мой ПК</button>
-        {provider === 'local' && <span className="aspHint" role="status">{local || 'проверяю сервер…'}</span>}
-      </div>
+      <p className="aspHint" data-testid="dialog-voice-provider">Чем озвучивать: <b>{provider === 'local' ? 'Мой ПК' : 'ElevenLabs'}</b> (меняется в Админка → «Озвучка ПК»){provider === 'local' ? ` · ${local || 'проверяю сервер…'}` : ''}</p>
       <div className="aspRow">
         <button type="button" className="aspSay" disabled={!!busy || !stats.chars} onClick={() => run(null)} data-testid="dialog-voice-all">{busy ? 'Озвучиваю…' : `🎙 Озвучить всё (${total} реплик)`}</button>
         <button type="button" className="aspChip" disabled={!!busy || !stats.mia.total || stats.mia.done === stats.mia.total} onClick={() => run('mia')}>Только Мия</button>
         <button type="button" className="aspChip" disabled={!!busy || !stats.pit.total || stats.pit.done === stats.pit.total} onClick={() => run('pit')}>Только Пит</button>
         <button type="button" className="aspChip" disabled={!!busy} onClick={reset}>Сбросить озвучку</button>
       </div>
-      {busy && step && <p className="aspHint" role="status">Озвучиваю: «{step}»</p>}
+      {busy && step && <ProgressLine done={step.done} total={step.total} text={step.text} />}
       {info && <p className="aspHint" role="status">{info}</p>}
       {errs.length > 0 && <ul className="aspHint" role="alert">{errs.map(([k, m]) => <li key={k} className="aspErr">«{k}»: {m}</li>)}</ul>}
       <DrillVoiceRow dialog={dialog} />

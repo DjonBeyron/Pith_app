@@ -1,0 +1,153 @@
+"""Сервер локальной озвучки Pithy (замена ElevenLabs на своей видеокарте). Запускается пускателем (launcher.py) по кнопке во вкладке «Озвучка ПК».
+
+/tts отвечает той же формой, что функция tts-elevenlabs: { audioBase64, contentType, wordTimings }.
+Голоса - пресеты в папке voices/ (presets.py): создать из записи, придумать по описанию, удалить, послушать образец.
+"""
+import argparse
+import base64
+import re
+import threading
+import time
+
+import uvicorn
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel
+
+import presets as voices
+from engine import DESIGN_MODEL, VOICES, Engine, encode, lang_of, load_kwargs
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--model", default="1.7B", choices=["1.7B", "0.6B"])
+ap.add_argument("--port", type=int, default=8765)
+args = ap.parse_args()
+
+ORIGIN = r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$"  # тот же список, что у пускателя
+app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origin_regex=ORIGIN, allow_methods=["*"], allow_headers=["*"])
+engine = None
+gpu = threading.Lock()  # видеокарта одна: реплики и «придумать голос» идут по очереди
+job = {"state": "idle"}  # «придумать голос»: { state: run|done|fail, done, total, text, error, codes }
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    origin = request.headers.get("origin", "")
+    if origin and not re.match(ORIGIN, origin):
+        return JSONResponse({"detail": "этому сайту нельзя"}, status_code=403)
+    resp = await call_next(request)
+    resp.headers["Access-Control-Allow-Private-Network"] = "true"  # Chrome: страница из интернета идёт на локальный адрес
+    return resp
+
+
+class Say(BaseModel):
+    text: str
+    voice: str = "pit"
+    timings: bool = True
+
+
+class Design(BaseModel):
+    title: str
+    instruct: str
+    sample: str = "Hi! Welcome to Mikafe. A pizza for you? We have cheese and pepperoni. Small or large? Anything else, or is that all for today?"
+    count: int = 3
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "engine": f"Qwen3-TTS {engine.size}", "device": engine.device, "voices": [v["code"] for v in voices.list_voices()], "busy": gpu.locked()}
+
+
+@app.get("/voices")
+def get_voices():
+    return {"voices": voices.list_voices(), "job": job}
+
+
+@app.get("/voices/{code}/audio")
+def voice_audio(code: str):
+    path = VOICES / f"{re.sub(r'[^a-z0-9_-]', '', code)}.wav"
+    if not path.exists():
+        raise HTTPException(404, "нет такого голоса")
+    return FileResponse(path, media_type="audio/wav")
+
+
+@app.post("/voices")
+async def create_voice(request: Request, title: str, text: str = "", start: float = 0, seconds: float = 18):
+    """Тело запроса - сам файл записи. Текст образца не прислали - распознаётся автоматически."""
+    try:
+        info = voices.voice_from_file(await request.body(), title.strip() or "Голос", text, start, seconds)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    print(f"[голос] создан «{info['title']}» ({info['code']}), {info['seconds']} c, текст: {info['text'][:80]}")
+    return info
+
+
+@app.delete("/voices/{code}")
+def remove_voice(code: str):
+    voices.delete_voice(re.sub(r"[^a-z0-9_-]", "", code))
+    engine.forget(code)
+    return {"ok": True}
+
+
+def design_run(d: Design):
+    try:
+        with gpu:
+            from qwen_tts import Qwen3TTSModel
+            job.update(text="загружаю модель «придумать голос» (первый раз скачивается, несколько ГБ)")
+            model = Qwen3TTSModel.from_pretrained(DESIGN_MODEL, **load_kwargs())
+            for i in range(d.count):
+                job.update(done=i, text=f"вариант {i + 1} из {d.count}")
+                wavs, sr = model.generate_voice_design(text=d.sample, language=lang_of(d.sample), instruct=d.instruct)
+                info = voices.save_voice(wavs[0], sr, f"{d.title} {i + 1}", d.sample, "придуман: " + d.instruct)
+                job["codes"].append(info["code"])
+            del model
+            try:
+                import torch
+                torch.cuda.empty_cache()
+            except Exception:
+                pass
+        job.update(state="done", done=d.count, text="готово")
+    except Exception as e:
+        print(f"[придумать голос] ОШИБКА: {e!r}")
+        job.update(state="fail", error=str(e))
+
+
+@app.post("/design")
+def design(d: Design):
+    if job.get("state") == "run":
+        raise HTTPException(409, "уже придумываю голос - дождитесь")
+    d.count = min(max(d.count, 1), 6)
+    job.clear()
+    job.update(state="run", done=0, total=d.count, text="", error="", codes=[])
+    threading.Thread(target=design_run, args=(d,), daemon=True).start()
+    return job
+
+
+@app.post("/tts")
+def tts(say: Say):
+    text = say.text.strip()
+    if not text:
+        raise HTTPException(400, "пустой текст")
+    t0 = time.time()
+    try:
+        with gpu:
+            samples, sr = engine.speak(text, say.voice)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        print(f"[tts] ОШИБКА {say.voice}: {e!r}")
+        raise HTTPException(500, f"модель не справилась: {e}")
+    data, ctype = encode(samples, sr)
+    words = voices.words_of(samples, sr, lang_of(text)) if say.timings else []
+    took = time.time() - t0
+    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c, слов с таймингом {len(words)}: {text[:60]}")
+    return {"audioBase64": base64.b64encode(data).decode(), "contentType": ctype, "wordTimings": words, "voiceId": f"local:{say.voice}",
+            "seconds": round(len(samples) / sr, 2), "took": round(took, 2)}
+
+
+if __name__ == "__main__":
+    print(f"Загружаю Qwen3-TTS {args.model} (первый запуск скачивает модель, несколько ГБ)...")
+    engine = Engine(args.model)
+    print(f"Готово: {engine.device}; голоса: {', '.join(v['title'] for v in voices.list_voices()) or 'пока нет - создайте во вкладке «Озвучка ПК»'}")
+    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")

@@ -1,4 +1,5 @@
 import { authHeaders } from './r2.js'
+import { ttsProvider, generateSpeechLocal } from './localTtsApi.js'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const TTS_URL   = `${SUPABASE_URL}/functions/v1/tts-elevenlabs`
@@ -24,6 +25,7 @@ const QUOTA_URL = `${SUPABASE_URL}/functions/v1/elevenlabs-quota`
  * @returns {Promise<{ file: File, wordTimings: Array<{ w: string, t: number, e?: number }>, voiceId?: string }>}
  */
 export async function generateSpeech(text, voice = null, context = null) {
+  if (ttsProvider() === 'local') return generateSpeechLocal(text, voice) // Админка → «Озвучка ПК» → «Мой ПК»: любой редактор озвучивает сервером на компьютере
   const body = { text }
   if (voice?.voiceId) body.voiceId = voice.voiceId
   if (voice?.modelId) body.modelId = voice.modelId

@@ -1,0 +1,27 @@
+// Отчёт «лог озвучки на ПК» для GitHub (ветка logs, по слову «читай»): состояние пускателя и сервера, причины «нет связи», журнал запросов страницы и хвост журнала с ПК (установка, запуск, ошибки модели).
+import { uploadLogs, commentFile } from '../logUpload.js'
+import { APP_VERSION } from '../version.js'
+import { localTtsCfg, ttsProvider } from '../localTtsApi.js'
+import { launcherStatus, launcherLog, diagnoseLocal } from './localTtsControl.js'
+import { ttsLogLines } from './localTtsLog.js'
+
+export async function buildLocalTtsReport({ status = launcherStatus, log = launcherLog, diagnose = diagnoseLocal, at = new Date() } = {}) {
+  const st = await status().catch(e => ({ error: e.message }))
+  const pc = st.error ? '' : await log(400).catch(() => '')
+  const why = st.error ? await diagnose().catch(() => []) : []
+  const text = [
+    `Pithy — лог озвучки на ПК, v${APP_VERSION}, ${at.toISOString()}`,
+    `Браузер: ${globalThis.navigator?.userAgent ?? '—'}`, `Страница: ${globalThis.location?.origin ?? '—'}`,
+    `Чем озвучивать: ${ttsProvider()}; настройки: ${JSON.stringify(localTtsCfg())}`,
+    `Пускатель: ${st.error ? `НЕТ СВЯЗИ (${st.error})` : JSON.stringify(st)}`,
+    ...(why.length ? ['Возможные причины:', ...why.map(w => `- ${w}`)] : []),
+    '', '== Запросы страницы ==', ...ttsLogLines(), '', '== Журнал на ПК (хвост) ==', pc || '(недоступен)',
+  ].join('\n')
+  return { name: `pithy-localtts-${at.toISOString().slice(0, 19).replace(/[:T]/g, '-')}.txt`, text }
+}
+
+/** Для SendLogButton: комментарий владельца + отчёт → строка-результат */
+export async function sendLocalTtsLog(comment = '', opts = {}) {
+  const files = [commentFile(comment), await buildLocalTtsReport()].filter(Boolean)
+  return uploadLogs(files, opts)
+}

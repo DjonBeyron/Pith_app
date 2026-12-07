@@ -1,0 +1,6 @@
+qwen-tts
+fastapi
+uvicorn
+soundfile
+lameenc
+faster-whisper
