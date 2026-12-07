@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 5
+PORT, SERVER_PORT, VERSION = 8764, 8765, 6
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
@@ -70,6 +70,47 @@ def base_python() -> list:
         except Exception:
             pass
     return [sys.executable.replace("pythonw", "python")]
+
+
+HF_REPOS = {"1.7B": ["Qwen/Qwen3-TTS-12Hz-1.7B-Base", "Qwen/Qwen3-TTS-Tokenizer-12Hz"], "0.6B": ["Qwen/Qwen3-TTS-12Hz-0.6B-Base", "Qwen/Qwen3-TTS-Tokenizer-12Hz"]}
+totals = {}  # размер репозитория модели на Hugging Face, байт (узнаётся один раз; не узнали - None)
+
+
+def hf_cache() -> Path:
+    env = __import__("os").environ
+    return Path(env.get("HF_HUB_CACHE") or (Path(env.get("HF_HOME") or Path.home() / ".cache" / "huggingface") / "hub"))
+
+
+def fetch_total(repo: str):
+    try:
+        with urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}?blobs=true", timeout=8) as r:
+            totals[repo] = sum(f.get("size") or 0 for f in json.loads(r.read()).get("siblings", [])) or None
+    except Exception as e:
+        log(f"[пускатель] размер модели {repo} узнать не удалось: {e}")
+
+
+def repo_total(repo: str):
+    if repo not in totals:  # спрашиваем в фоне, чтобы ответ вкладке не ждал интернет
+        totals[repo] = None
+        threading.Thread(target=fetch_total, args=(repo,), daemon=True).start()
+    return totals[repo]
+
+
+def download_progress(model: str):
+    """Сколько файлов модели уже лежит на диске (честный ход скачивания при первом запуске): { have, total } в байтах; total None - размер неизвестен."""
+    have, total, known = 0, 0, True
+    for repo in HF_REPOS.get(model, []):
+        folder = hf_cache() / ("models--" + repo.replace("/", "--")) / "blobs"
+        if folder.exists():
+            have += sum(f.stat().st_size for f in folder.iterdir() if f.is_file())
+        t = repo_total(repo)
+        known = known and bool(t)
+        total += t or 0
+    prev, now = state.get("dl"), time.time()
+    speed = max(0, (have - prev[0]) / (now - prev[1])) if prev and now - prev[1] > 0.5 else (state.get("dl_speed") or 0)
+    if not prev or now - prev[1] > 3:  # скорость - по разнице за последние секунды
+        state["dl"], state["dl_speed"] = (have, now), speed
+    return {"have": have, "total": total if known else None, "speed": round(speed)}
 
 
 def health():
@@ -140,7 +181,8 @@ def status():
     st, h = server_state()
     return {"launcher": VERSION, "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
             "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": state["job"],
-            "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"]}
+            "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"],
+            "download": download_progress(state["model"]) if st == "starting" else None}
 
 
 class Handler(BaseHTTPRequestHandler):

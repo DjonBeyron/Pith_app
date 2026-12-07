@@ -6,6 +6,7 @@ import { localTtsCfg, setLocalTtsCfg, ttsProvider, setTtsProvider } from '../../
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import LocalTtsDownload from './LocalTtsDownload.jsx'
+import LocalTtsDownloadBar from './LocalTtsDownloadBar.jsx'
 
 const STATE = { off: 'выключен', starting: 'запускается (загрузка модели)…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
 
@@ -53,10 +54,11 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
         <>
           <p className="aspHint" role="status" data-testid="ltt-state">
             Состояние: <b className={st.server === 'on' ? 'aspOk' : st.server === 'crashed' ? 'aspBad' : ''}>{STATE[st.server]}</b>
-            {st.server === 'starting' ? ` · ${st.seconds} с (первый запуск скачивает модель — несколько ГБ, ход виден в журнале)` : ''}
+            {st.server === 'starting' ? ` · ${st.seconds} с (первый запуск скачивает модель — несколько ГБ; потом загрузка в видеокарту, до минуты)` : ''}
             {st.health ? ` · ${st.health.engine}, ${st.health.device === 'cuda' ? 'видеокарта' : 'процессор (медленно)'}` : ''}
             {st.installed ? '' : ' · не установлено'}{st.gpu || st.health ? '' : ' · видеокарта NVIDIA не найдена (будет работать на процессоре, медленно)'}
           </p>
+          {st.server === 'starting' && st.download && <LocalTtsDownloadBar d={st.download} />}
           <div className="aspRow">
             <span className="aspHint">Модель:</span>
             {[['1.7B', 'большая (видеокарта от 8 ГБ)'], ['0.6B', 'малая (ноутбук)']].map(([m, label]) => (

@@ -4,3 +4,4 @@ uvicorn
 soundfile
 lameenc
 faster-whisper
+hf_xet
