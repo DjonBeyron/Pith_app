@@ -2,71 +2,97 @@ import { describe, it, expect, vi } from 'vitest'
 import { createDialogSound, soundOn, setSoundOn } from './dialogSound.js'
 
 const store = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) } }
+const flush = async () => { for (let i = 0; i < 6; i++) await Promise.resolve() }
 
 function setup({ on = { mic: true, loud: true }, ctxState = 'running', mediaSource = true } = {}) {
   const calls = []
-  const ctx = { state: ctxState, resume: vi.fn(() => Promise.resolve()), ...(mediaSource ? { createMediaElementSource: vi.fn(() => ({ connect: vi.fn(), disconnect: vi.fn() })) } : {}) }
+  const ctx = { state: ctxState, ...(mediaSource ? { createMediaElementSource: vi.fn(() => ({ connect: vi.fn(), disconnect: vi.fn() })) } : {}) }
   const el = { setAttribute: vi.fn(), style: {}, play: vi.fn(() => Promise.resolve()), pause: vi.fn(), remove: vi.fn() }
+  const fake = { pause: vi.fn(), isBufferAudio: true }
+  const buffers = new Map()
+  const vis = { fn: null }
   const deps = {
-    gameAudioSession: { begin: () => calls.push('session.begin'), end: () => calls.push('session.end') },
-    openGameMic: () => { calls.push('mic.open'); return Promise.resolve('granted') },
-    getGameMic: () => 'STREAM', closeGameMic: () => calls.push('mic.close'), shutGameMic: () => calls.push('mic.shut'),
-    readMicGain: () => 2, getGameCtx: () => ctx, unlockGameCtx: () => { calls.push('ctx.unlock'); return Promise.resolve('running') },
-    outputOf: () => ({ node: 'out' }), setSceneAudioOverride: vi.fn(),
+    start: () => { calls.push('start'); return Promise.resolve({ mic: 'granted', needsTap: false }) },
+    restart: why => { calls.push(`restart:${why}`); return Promise.resolve({ ok: true }) },
+    end: () => calls.push('end'), shut: why => calls.push(`shut:${why}`),
+    getGameMic: () => 'STREAM', readMicGain: () => 2, getGameCtx: () => ctx, unlockGameCtx: () => { calls.push('ctx.unlock') },
+    outputOf: () => ({ node: 'out' }), setSceneAudioOverride: vi.fn(), setGameMounted: v => calls.push(`mounted:${v}`), stopGameBuffers: () => calls.push('stop-buffers'), holdReset: () => calls.push('hold.reset'),
+    loadBuffer: s => { buffers.set(s, { duration: 1 }); return Promise.resolve(buffers.get(s)) }, bufferOf: s => buffers.get(s) ?? null, dropBuffers: () => { buffers.clear(); calls.push('drop-buffers') }, bufferAudio: () => fake,
   }
-  const doc = { createElement: () => el, body: { appendChild: vi.fn() } }
-  const sound = createDialogSound({ deps, doc, isOn: name => on[name], log: () => {} })
-  return { sound, calls, ctx, el, deps }
+  const doc = { createElement: () => el, body: { appendChild: vi.fn() }, visibilityState: 'visible', addEventListener: (_n, fn) => { vis.fn = fn }, removeEventListener: () => { vis.fn = null } }
+  const sound = createDialogSound({ deps, doc, isOn: name => on[name], log: () => {}, setTimer: () => 0 })
+  const hide = () => { doc.visibilityState = 'hidden'; vis.fn?.(); doc.visibilityState = 'visible' }
+  return { sound, calls, ctx, el, fake, deps, buffers, hide, lastOverride: () => deps.setSceneAudioOverride.mock.calls.at(-1)?.[0] }
 }
 
-describe('dialogSound — звук сцены финала как в игре', () => {
-  it('тап по звонку: сессия → микрофон игры → контекст; голос подключён к цепочке громкости', () => {
-    const { sound, calls, deps, el } = setup()
-    sound.begin()
-    expect(calls).toEqual(['session.begin', 'mic.open', 'ctx.unlock'])
-    expect(deps.setSceneAudioOverride).toHaveBeenCalledWith(el)
-    expect(sound.loud()).toBe(true)
-    expect(sound.mic.getStream()).toBe('STREAM')
-    expect(sound.mic.getGain()).toBe(2)
+describe('dialogSound — звук сцены финала от актуальной игры «Встряхни память»', () => {
+  it('тап по звонку: запуск звука игры (startGameAudio), игра «смонтирована», озвучка декодируется в буферы', async () => {
+    const t = setup()
+    const ready = t.sound.begin({ srcs: ['blob:a', 'blob:b'] })
+    expect(t.calls).toEqual(['mounted:true', 'start'])
+    expect([...t.buffers.keys()]).toEqual(['blob:a', 'blob:b'])
+    expect((await ready).mic).toBe('granted')
+    expect(t.sound.mic.getStream()).toBe('STREAM'); expect(t.sound.mic.getGain()).toBe(2)
   })
 
-  it('до тапа и после ухода потока игры распознавателю не даём — он откроет свой', () => {
-    const { sound, calls, deps } = setup()
-    expect(sound.mic.getStream()).toBeNull()
-    sound.begin(); sound.end()
-    expect(calls.slice(-2)).toEqual(['mic.close', 'session.end'])
-    expect(deps.setSceneAudioOverride).toHaveBeenLastCalledWith(null)
-    expect(sound.mic.getStream()).toBeNull()
+  it('реплика 1× с готовым буфером идёт буфером игры; замедленная — свой <audio> в цепочке; чужой адрес — общий <audio>', () => {
+    const t = setup()
+    t.sound.begin({ srcs: ['blob:a'] })
+    expect(t.sound.prepare('blob:a', 1)).toBe('buffer'); expect(t.lastOverride()).toBe(t.fake)
+    expect(t.sound.prepare('blob:a', 0.88)).toBe('slow'); expect(t.lastOverride()).toBe(t.el); expect(t.fake.pause).toHaveBeenCalled()
+    expect(t.sound.prepare('https://r2/x.mp3', 0.88)).toBe('audio'); expect(t.lastOverride()).toBeNull()
   })
 
-  it('выключатели: без «микрофона» сессию и поток не трогаем, без «громкости» голос по-старому', () => {
-    const { sound, calls, deps } = setup({ on: { mic: false, loud: false } })
-    sound.begin()
-    expect(calls).toEqual(['ctx.unlock'])
-    expect(deps.setSceneAudioOverride).not.toHaveBeenCalled()
+  it('контекст игры не работает — реплика идёт общим <audio>, диалог не встаёт', () => {
+    const t = setup()
+    t.sound.begin({ srcs: ['blob:a'] })
+    t.ctx.state = 'interrupted'
+    expect(t.sound.prepare('blob:a', 1)).toBe('audio'); expect(t.lastOverride()).toBeNull()
   })
 
-  it('озвучка не прогрета или нет Web Audio — громкость не подключаем', () => {
-    const a = setup(); a.sound.begin({ warmed: false }); expect(a.sound.loud()).toBe(false)
-    const b = setup({ mediaSource: false }); b.sound.begin(); expect(b.sound.loud()).toBe(false)
+  it('пока идёт запуск, распознаватель ждёт поток игры, а не открывает свой', async () => {
+    const t = setup()
+    t.sound.begin()
+    const s = t.sound.mic.getStream()
+    expect(typeof s.then).toBe('function'); expect(await s).toBe('STREAM')
+    await flush()
+    expect(t.sound.mic.getStream()).toBe('STREAM')
+    expect(t.calls).toContain('hold.reset') // окно речи снято: дорожка включена к ответу ученика
   })
 
-  it('контекст игры уснул — перед репликой голос возвращается на общий <audio>', () => {
-    const { sound, ctx, deps } = setup()
-    sound.begin()
-    sound.check(); expect(sound.loud()).toBe(true)
-    ctx.state = 'interrupted'
-    sound.check()
-    expect(sound.loud()).toBe(false)
-    expect(deps.setSceneAudioOverride).toHaveBeenLastCalledWith(null)
+  it('возврат из фона: первое касание перезапускает звук игры (restartGameAudio); без ухода в фон касания ничего не делают', async () => {
+    const t = setup()
+    t.sound.begin(); await flush()
+    t.sound.gesture(); expect(t.calls.filter(c => c.startsWith('restart'))).toEqual([])
+    t.hide(); expect(t.fake.pause).toHaveBeenCalled()
+    t.sound.gesture(); t.sound.gesture()
+    expect(t.calls.filter(c => c.startsWith('restart'))).toEqual(['restart:возврат в сцену финала'])
   })
 
-  it('системное распознавание: поток игры закрывается по-настоящему и больше не отдаётся', () => {
-    const { sound, calls } = setup()
-    sound.begin()
-    sound.mic.release('системное распознавание')
-    expect(calls.slice(-2)).toEqual(['mic.shut', 'session.end'])
-    expect(sound.mic.getStream()).toBeNull()
+  it('уход со сцены: голоса остановлены, буферы сброшены, звук игры закрыт, общий <audio> возвращён', () => {
+    const t = setup()
+    t.sound.begin({ srcs: ['blob:a'] }); t.sound.prepare('blob:a', 1)
+    t.sound.end()
+    expect(t.calls.slice(-4)).toEqual(['stop-buffers', 'drop-buffers', 'end', 'mounted:false'])
+    expect(t.lastOverride()).toBeNull()
+    expect(t.sound.mic.getStream()).toBeNull()
+    expect(t.sound.prepare('blob:a', 1)).toBe('audio')
+  })
+
+  it('выключатели: без «микрофона» игру не запускаем, без «громкости» голоса по-старому', () => {
+    const t = setup({ on: { mic: false, loud: false } })
+    t.sound.begin({ srcs: ['blob:a'] })
+    expect(t.calls).toEqual(['ctx.unlock'])
+    expect(t.sound.prepare('blob:a', 1)).toBe('audio')
+    expect(t.sound.mic.getStream()).toBeNull()
+  })
+
+  it('системное распознавание: звук игры и поток закрываются совсем', () => {
+    const t = setup()
+    t.sound.begin()
+    t.sound.mic.release('системное распознавание')
+    expect(t.calls.slice(-2)).toEqual(['shut:системное распознавание', 'mounted:false'])
+    expect(t.sound.mic.getStream()).toBeNull()
   })
 
   it('настройки включены по умолчанию и запоминаются', () => {

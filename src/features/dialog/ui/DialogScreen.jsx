@@ -63,12 +63,14 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   useEffect(() => { const i = run.log.findLastIndex(l => l.who === 'you'); setSheet(i >= 0 && run.log.slice(i + 1).some(l => l.who === 'coach')); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? `Задание: ${dialog.scene.brief.ru}` : null // режим частей: Пит в начале сцены повторяет задание (оно же первое в его чате)
   const [rung, setRung] = useState(false) // звонок на стойке нажат: до него кафе пустое, Мия под стойкой (владелец 2026-12-04)
-  // Тап по звонку — жест: в нём открываются микрофон и звук «как в игре» (dialogSound.js), потом сам звонок (уже через контекст игры)
+  // Тап по звонку — жест: в нём запускается звук игры «Встряхни память» (dialogSound.js), звонок звучит сразу, Мия выходит, когда звук готов
+  const voiceSrcs = useCallback(() => [...new Set(Object.values(dialog.voice ?? {}).map(v => v?.url).filter(Boolean))].map(u => srcOf?.(u)).filter(Boolean), [dialog.voice, srcOf])
   const ring = useCallback(() => {
-    const urls = Object.values(dialog.voice ?? {}).map(v => v?.url).filter(Boolean)
-    dialogSound.begin({ warmed: urls.every(u => srcOf?.(u)) })
-    ringBell(); dlog('ui', 'звонок на стойке — Мия выходит'); setRung(true)
-  }, [dialog.voice, srcOf])
+    const ready = dialogSound.begin({ srcs: voiceSrcs() })
+    ringBell(); dlog('ui', 'звонок на стойке — Мия выходит')
+    ready.then(() => setRung(true))
+  }, [voiceSrcs])
+  useEffect(() => { dialogSound.warm(voiceSrcs()) }, [voiceSrcs])
   useEffect(() => () => dialogSound.end(), [])
   useEffect(() => { if (!rung) return undefined; const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task, rung])
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
@@ -141,7 +143,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-side={sided ? '' : undefined} data-mia={rung ? undefined : 'away'} ref={rootRef}>
+    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-side={sided ? '' : undefined} data-mia={rung ? undefined : 'away'} ref={rootRef} onPointerDownCapture={dialogSound.gesture}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!rung} />}

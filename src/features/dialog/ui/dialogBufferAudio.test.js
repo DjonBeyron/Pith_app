@@ -1,0 +1,77 @@
+import { describe, it, expect, vi } from 'vitest'
+import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers } from './dialogBufferAudio.js'
+
+function setup({ started = true } = {}) {
+  const ctl = { opts: null, time: 0, stops: 0, holds: [], released: 0 }
+  const play = vi.fn((buf, opts) => { ctl.opts = opts; if (started) { opts.onStart(); opts.onResult({ play: 'started' }) } return true })
+  const a = createBufferAudio({
+    bufferOf: s => (s === 'blob:a' ? { duration: 2 } : null), play, stop: () => { ctl.stops += 1 }, ctxTime: () => ctl.time,
+    hold: { holdFor: ms => { ctl.holds.push(ms); return () => { ctl.released += 1 } } }, setTick: () => 1, clearTick: () => {},
+  })
+  const seen = []
+  for (const ev of ['playing', 'ended', 'error']) a.addEventListener(ev, () => seen.push(ev))
+  return { a, ctl, play, seen }
+}
+
+describe('dialogBufferAudio — «<audio>» поверх буферов игры', () => {
+  it('play: окно речи на длину файла, буфер игре на 1×, событие playing, часы идут по времени контекста', async () => {
+    const { a, ctl, play, seen } = setup()
+    a.src = 'blob:a'
+    await a.play()
+    expect(ctl.holds).toEqual([2000])
+    expect(play.mock.calls[0][1]).toMatchObject({ rate: 1, gain: 1 })
+    expect(seen).toEqual(['playing']); expect(a.paused).toBe(false); expect(a.duration).toBe(2)
+    ctl.time = 0.5; expect(a.currentTime).toBe(0.5)
+  })
+
+  it('конец буфера: ended, окно речи закрыто, позиция — конец файла', async () => {
+    const { a, ctl, seen } = setup()
+    a.src = 'blob:a'; await a.play()
+    ctl.opts.onEnd()
+    expect(seen).toEqual(['playing', 'ended']); expect(a.paused).toBe(true); expect(a.currentTime).toBe(2); expect(ctl.released).toBe(1)
+  })
+
+  it('pause посреди реплики: буферы остановлены, ended не приходит (конец оборванного буфера не считается)', async () => {
+    const { a, ctl, seen } = setup()
+    a.src = 'blob:a'; await a.play()
+    const old = ctl.opts
+    a.pause(); old.onEnd()
+    expect(ctl.stops).toBe(1); expect(seen).toEqual(['playing']); expect(ctl.released).toBe(1)
+  })
+
+  it('нет буфера: error и отказ NotSupportedError — движок сцены уйдёт на запасной путь', async () => {
+    const { a, seen } = setup()
+    a.src = 'blob:zzz'
+    await expect(a.play()).rejects.toMatchObject({ name: 'NotSupportedError' })
+    expect(seen).toEqual(['error']); expect(a.error).toEqual({ code: 4 })
+  })
+
+  it('звук игры не запустился (контекст завис): отказ, окно речи закрыто', async () => {
+    const { a, ctl } = setup({ started: false })
+    a.src = 'blob:a'
+    const p = a.play()
+    ctl.opts.onResult({ play: 'ctx-stuck', error: 'AudioContext не запущен' })
+    await expect(p).rejects.toMatchObject({ name: 'NotAllowedError' })
+    expect(ctl.released).toBe(1)
+  })
+
+  it('«без звука»: громкость буфера 0', async () => {
+    const { a, play } = setup()
+    a.src = 'blob:a'; a.muted = true; await a.play()
+    expect(play.mock.calls[0][1].gain).toBe(0)
+  })
+})
+
+describe('буферы озвучки сцены', () => {
+  it('файл декодируется один раз на адрес; сброс очищает', async () => {
+    const decode = vi.fn(async () => ({ duration: 1, numberOfChannels: 1, sampleRate: 44100, getChannelData: () => new Float32Array(8) }))
+    const o = { bytes: async () => new ArrayBuffer(8), decode, on: () => true }
+    const [x, y] = await Promise.all([loadVoiceBuffer('blob:q', o), loadVoiceBuffer('blob:q', o)])
+    expect(x).toBe(y); expect(decode).toHaveBeenCalledTimes(1); expect(voiceBuffer('blob:q')).toBe(x)
+    dropVoiceBuffers(); expect(voiceBuffer('blob:q')).toBeNull()
+  })
+  it('нет Web Audio или файл не декодируется — null (голос пойдёт через <audio>)', async () => {
+    expect(await loadVoiceBuffer('blob:w', { on: () => false })).toBeNull()
+    expect(await loadVoiceBuffer('blob:e', { bytes: async () => { throw new Error('сеть') }, on: () => true })).toBeNull()
+  })
+})

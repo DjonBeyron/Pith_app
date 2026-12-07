@@ -1,92 +1,130 @@
-// Звук сцены финала «как в игре „Встряхни память“» (владелец 2026-12-07: «в оригинальном стенде идеальные настройки звука — перенести»).
-// Что берём у игры (shared/lib/game*):
-//  • МИКРОФОН — один поток на всю сцену, БЕЗ эхо- и шумоподавления (gameMic.js): с ними iPhone включает «режим звонка» для всего звука страницы
-//    (тихо, хрипит), а раньше распознаватель открывал такой поток на каждую попытку. Плюс усиление микрофона игры (gameMicGain.js);
-//  • АУДИОСЕССИЯ — тип ставится один раз в тапе по звонку и держится до конца сцены (gameMicSession.js), без переключений на каждой реплике;
-//  • ГРОМКОСТЬ — голос Мии и Пита идёт через цепочку игры (audioLoudness.outputOf: срез низов, сжатие, усиление, ограничитель). Для этого у сцены
-//    свой <audio>, подключённый к AudioContext игры; общий <audio> сцен уроков не трогаем. Темп и рот Мии работают как раньше (элемент тот же по сути).
-// Всё включается в тапе по звонку (жест) и снимается при уходе со сцены. Любой сбой — тихий откат на прежний путь (общий <audio>, свой микрофон).
-// Выключатели для сравнения на телефоне — ⚙ в столбике админа (DialogSettings).
-import { gameAudioSession } from '../../../shared/lib/gameMicSession.js'
-import { openGameMic, getGameMic, closeGameMic, shutGameMic } from '../../../shared/lib/gameMic.js'
+// Звук сцены финала — тот же, что у актуальной игры «Встряхни память» (стенд _stand/race; владелец 2026-12-07: «возьми самую актуальную версию из стенда, там есть всё необходимое»).
+// Берём у игры целиком, а не по частям:
+//  • ЗАПУСК — её startGameAudio (wordLaneStart.js) в тапе по звонку: обновление аудиосессии после фона (renew), тип сессии, микрофон (один поток, без эхо- и шумоподавления),
+//    AudioContext игры, ожидание «сессия улеглась» (settle), проверка, что контекст работает и вывод жив, слежение за фоном и прерываниями. Своих слов и реплик игры тут нет —
+//    ей передаётся пустой набор озвучки. Мия выходит, когда запуск ответил (как попап игры «Готовлю звук…»), но не дольше READY_MAX_MS;
+//  • ГОЛОСА — буферами Web Audio через цепочку громкости игры с нормализацией каждого файла и «окном речи» для микрофона (dialogBufferAudio.js). Замедленная речь
+//    (темп Мии не 1×) — через свой <audio>, подключённый к той же цепочке (у буфера со скоростью меняется тон; в игре так же);
+//  • ВОЗВРАТ ИЗ ФОНА — её restartGameAudio на первом касании после возврата; КОНЕЦ — endGameAudio + закрытие микрофона.
+// Любой сбой — откат на прежний путь (общий <audio> сцен, свой микрофон распознавателя). Выключатели для сравнения на телефоне — ⚙ в столбике админа (DialogSettings).
+import { startGameAudio } from '../../player/modules/rotate-phone/wordLaneStart.js'
+import { endGameAudio } from '../../player/modules/rotate-phone/useGameAudioModes.js'
+import { restartGameAudio } from '../../../shared/lib/gameAudioRestart.js'
+import { getGameMic, closeGameMic, shutGameMic } from '../../../shared/lib/gameMic.js'
 import { readMicGain } from '../../../shared/lib/gameMicGain.js'
+import { gameMicHold } from '../../../shared/lib/gameMicHold.js'
+import { setGameMounted } from '../../../shared/lib/gameAudioLife.js'
 import { getGameCtx, unlockGameCtx } from '../../../shared/lib/gameAudioCtx.js'
+import { stopGameBuffers } from '../../../shared/lib/gameBufferPlay.js'
 import { outputOf } from '../../../shared/lib/audioLoudness.js'
 import { setSceneAudioOverride } from '../../scene/v2/sceneAudioUnlock.js'
+import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers } from './dialogBufferAudio.js'
 import { dlog } from './dialogLog.js'
 
 export const SOUND_KEYS = { mic: 'pithy_dlg_game_mic_v1', loud: 'pithy_dlg_game_loud_v1' }
 /** Включено по умолчанию; '0' — выключено админом */
 export const soundOn = (name, store = globalThis.localStorage) => { try { return store?.getItem(SOUND_KEYS[name]) !== '0' } catch { return true } }
 export const setSoundOn = (name, on, store = globalThis.localStorage) => { try { store?.setItem(SOUND_KEYS[name], on ? '1' : '0') } catch { /* нет хранилища */ } }
+export const READY_MAX_MS = 6000 // Мия ждёт запуск звука не дольше (диалог доступа к микрофону может висеть сколько угодно)
 
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+const NO_WORDS = { cfg: { chunks: [], confusers: [], plan: {} }, audioSrc: null, lines: null } // своей озвучки игры у сцены нет
+const quiet = { wake: () => { unlockGameCtx(); return Promise.resolve() }, rewake: () => { unlockGameCtx() }, prefetch: () => {}, gate: async () => ({ by: 'all', ok: 0, total: 0, firstN: 0, ms: 0 }) }
+const gameStart = (opts = {}, deps = {}) => startGameAudio({ ...NO_WORDS, mic: true, ...opts }, { ...quiet, ...deps })
+const GAME = {
+  start: gameStart, restart: why => restartGameAudio({ voice: true, why, start: d => gameStart({}, d) }),
+  end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) },
+  getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
+  loadBuffer: loadVoiceBuffer, bufferOf: voiceBuffer, dropBuffers: dropVoiceBuffers, bufferAudio: createBufferAudio,
+}
 
-export function createDialogSound({ deps = { gameAudioSession, openGameMic, getGameMic, closeGameMic, shutGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, setSceneAudioOverride }, doc = globalThis.document, isOn = soundOn, log = dlog } = {}) {
-  let mic = false   // сессия и поток игры открыты этой сценой
-  let voice = null  // { el, src, ctx } — свой <audio> сцены, подключённый к цепочке громкости
+export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn = soundOn, log = dlog, setTimer = setTimeout } = {}) {
+  let mic = false     // звук игры запущен этой сценой (сессия, поток микрофона)
+  let loud = false    // голоса идут через цепочку громкости игры
+  let routed = null   // { el, src, ctx } — свой <audio> для замедленной речи
+  let fake = null     // «<audio>» поверх буферов игры
+  let stale = false   // страница уходила в фон: первое касание перезапустит звук
+  let busy = null     // идущий запуск / перезапуск (распознаватель ждёт его поток)
+  let offVis = null
 
-  function dropVoice(why) {
-    if (!voice) return
-    const v = voice
-    voice = null
-    deps.setSceneAudioOverride(null)
+  function dropRouted(why) {
+    if (!routed) return
+    const v = routed
+    routed = null
     try { v.el.pause() } catch { /* уже стоит */ }
     try { v.src.disconnect() } catch { /* уже отключён */ }
     try { v.el.remove() } catch { /* уже убран */ }
-    log('sound', { loud: `выключено: ${why}` })
+    log('sound', { slow: `свой <audio> выключен: ${why}` })
   }
-
-  function routeVoice() {
+  function route() { // свой <audio> → цепочка громкости (в жесте: элемент открывается тишиной)
     const ctx = deps.getGameCtx()
     const out = ctx ? deps.outputOf(ctx, { kind: 'финал' }) : null
-    if (!ctx || !out || !doc || typeof ctx.createMediaElementSource !== 'function') { log('sound', { loud: 'нет Web Audio — голос по-старому' }); return }
+    if (!ctx || !out || !doc || typeof ctx.createMediaElementSource !== 'function') return
     const el = doc.createElement('audio')
     el.setAttribute('playsinline', ''); el.preload = 'auto'; el.style.display = 'none'
     doc.body.appendChild(el)
     try {
       el.src = SILENCE
-      el.play()?.then?.(() => el.pause(), () => dropVoice('элемент не открылся жестом')) // разблокировка в тапе, как у общего <audio> сцен
+      el.play()?.then?.(() => el.pause(), () => dropRouted('элемент не открылся жестом'))
       const src = ctx.createMediaElementSource(el)
       src.connect(out)
-      voice = { el, src, ctx }
-      deps.setSceneAudioOverride(el)
-      log('sound', { loud: 'голос через цепочку громкости игры', ctx: ctx.state })
-    } catch (e) { try { el.remove() } catch { /* не добавлен */ } log('sound', { loud: `не подключилось: ${e?.message ?? e}` }) }
+      routed = { el, src, ctx }
+    } catch (e) { try { el.remove() } catch { /* не добавлен */ } log('sound', { slow: `не подключился: ${e?.message ?? e}` }) }
   }
+  const settle = (p, what) => { const run = Promise.resolve(p).then(r => { log('sound', { [what]: r?.mic ?? r?.ok ?? 'готово', needsTap: !!r?.needsTap }); return r }, e => { log('sound', { [what]: `ошибка: ${e?.message ?? e}` }); return null }).finally(() => { if (busy === run) busy = null }); busy = run; return run }
 
   return {
-    /** СИНХРОННО в тапе (звонок на стойке). warmed — вся озвучка уже лежит в blob: чужой адрес без CORS через Web Audio молчит, поэтому без прогрева громкость не трогаем */
-    begin({ warmed = true } = {}) {
-      if (isOn('mic') && !mic) {
-        mic = true
-        deps.gameAudioSession.begin() // тип сессии — до getUserMedia, в этом же тапе
-        Promise.resolve(deps.openGameMic()).then(r => log('sound', { mic: r ?? 'unavailable', gain: deps.readMicGain() }), e => log('sound', { mic: `ошибка: ${e?.message ?? e}` }))
+    /** Сцена открылась (жест не нужен): прогретая озвучка декодируется в буферы игры по одному файлу, чтобы не занимать кадры */
+    warm(srcs = []) { if (isOn('loud')) srcs.reduce((p, s) => p.then(() => deps.loadBuffer(s)), Promise.resolve()).then(() => log('sound', { buffers: srcs.filter(s => deps.bufferOf(s)).length, of: srcs.length })) },
+    /** СИНХРОННО в тапе (звонок на стойке). srcs — адреса прогретой озвучки (blob): декодируются в буферы игры. → промис «звук готов» (не дольше READY_MAX_MS) */
+    begin({ srcs = [] } = {}) {
+      let run = null
+      if (isOn('mic') && !mic) { mic = true; deps.setGameMounted(true); run = settle(deps.start(), 'start') } else deps.unlockGameCtx()
+      if (isOn('loud') && !loud) { loud = true; fake = deps.bufferAudio(); srcs.forEach(s => deps.loadBuffer(s)); route(); // loadBuffer — один раз на адрес: что уже декодировано при открытии сцены, не повторяется
+        log('sound', { loud: 'голоса буферами игры', files: srcs.length, slow: routed ? 'свой <audio> в цепочке' : 'общий <audio>' }) }
+      if ((mic || loud) && !offVis && doc?.addEventListener) {
+        const onVis = () => { if (doc.visibilityState === 'hidden') { stale = true; try { fake?.pause() } catch { /* уже стоит */ } } }
+        doc.addEventListener('visibilitychange', onVis)
+        offVis = () => doc.removeEventListener('visibilitychange', onVis)
       }
-      const unlocked = deps.unlockGameCtx()
-      Promise.resolve(unlocked).then(st => log('sound', { ctx: st ?? 'нет' }))
-      if (isOn('loud') && !voice) { if (warmed) routeVoice(); else log('sound', { loud: 'озвучка не прогрета — голос по-старому' }) }
+      return run ? Promise.race([run, new Promise(r => setTimer(r, READY_MAX_MS))]) : Promise.resolve(null)
     },
-    /** Перед репликой: контекст игры не работает (фон, звонок, закрыт уборкой) — голос вернётся на общий <audio>, реплика не пропадёт */
-    check() {
-      if (!voice) return
-      if (voice.ctx !== deps.getGameCtx() || voice.ctx.state === 'closed') { dropVoice('контекст игры заменён'); return }
-      if (voice.ctx.state !== 'running') { const st = voice.ctx.state; try { voice.ctx.resume()?.catch?.(() => {}) } catch { /* не вышло */ } dropVoice(`контекст ${st}`) }
+    /** Касание в сцене (жест): страница возвращалась из фона — звук игры перезапускается, как её «Продолжить» */
+    gesture() {
+      if (!stale) return
+      stale = false
+      if (mic) settle(deps.restart('возврат в сцену финала'), 'restart'); else deps.unlockGameCtx()
     },
-    /** Уход со сцены: свой <audio> убран, дорожка микрофона выключена (поток один на сеанс страницы), тип сессии возвращён */
+    /** Перед репликой: чем она прозвучит. src — адрес файла (blob прогрева), rate — темп. Буфер игры → свой <audio> в цепочке → общий <audio> сцен */
+    prepare(src, rate = 1) {
+      if (!loud) return 'audio'
+      const ctx = deps.getGameCtx(), on = ctx?.state === 'running'
+      if (routed && (routed.ctx !== ctx || !on)) dropRouted(on ? 'контекст игры заменён' : `контекст ${ctx?.state ?? 'нет'}`)
+      if (src && !deps.bufferOf(src)) deps.loadBuffer(src) // к следующему разу
+      const way = on && rate === 1 && src && deps.bufferOf(src) ? 'buffer' : routed && String(src ?? '').startsWith('blob:') ? 'slow' : 'audio' // чужой адрес без CORS через Web Audio молчит
+      if (way !== 'buffer') { try { fake?.pause() } catch { /* уже стоит */ } } // прежний голос (подсказка Пита буфером) не звучит поверх
+      deps.setSceneAudioOverride(way === 'buffer' ? fake : way === 'slow' ? routed.el : null)
+      if (way !== 'buffer') log('sound', { voice: way === 'slow' ? 'свой <audio> в цепочке' : 'общий <audio>', ctx: ctx?.state ?? 'нет', rate })
+      return way
+    },
+    /** Уход со сцены: голоса замолкают, звук игры закрыт её же порядком (окна речи, тип сессии, прогрев), дорожка микрофона выключена */
     end() {
-      dropVoice('сцена закрыта')
+      offVis?.(); offVis = null; stale = false
+      deps.setSceneAudioOverride(null)
+      try { fake?.pause() } catch { /* уже стоит */ }
+      fake = null; dropRouted('сцена закрыта')
+      if (loud) { loud = false; try { deps.stopGameBuffers() } catch { /* нечего */ } deps.dropBuffers() }
       if (!mic) return
       mic = false
-      try { deps.closeGameMic() } catch { /* уже закрыт */ }
-      try { deps.gameAudioSession.end() } catch { /* сессии нет */ }
+      try { deps.end() } catch { /* уже закрыт */ }
+      deps.setGameMounted(false)
     },
-    loud: () => !!voice,
-    /** Для распознавателя (useSayPhrase → Vosk): готовый поток игры и усиление; нет потока — распознаватель откроет свой, как раньше */
+    way: () => (loud ? 'game' : 'audio'),
+    /** Для распознавателя (useSayPhrase → Vosk): поток игры и усиление; идёт запуск — ждём его; нет потока — распознаватель откроет свой, как раньше */
     mic: {
-      getStream: () => (mic ? deps.getGameMic() : null),
+      getStream: () => { if (!mic) return null; try { deps.holdReset() } catch { /* окон нет */ } return busy ? busy.then(() => (mic ? deps.getGameMic() : null)) : deps.getGameMic() },
       getGain: () => deps.readMicGain(),
-      release: why => { if (!mic) return; mic = false; log('sound', { mic: `закрыт: ${why}` }); try { deps.shutGameMic(why) } catch { /* уже закрыт */ } try { deps.gameAudioSession.end() } catch { /* сессии нет */ } },
+      release: why => { if (!mic) return; mic = false; log('sound', { mic: `закрыт: ${why}` }); try { deps.shut(why) } catch { /* уже закрыт */ } deps.setGameMounted(false) },
     },
   }
 }

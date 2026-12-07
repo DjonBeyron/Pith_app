@@ -1,0 +1,66 @@
+// «Элемент <audio>» поверх буферов игры «Встряхни память»: движок сцен (audioLine.js) и подсказки Пита (pitAudio.js) умеют играть только через <audio>, а игра играет
+// голоса буферами Web Audio (gameBufferPlay.playGameBuffer → цепочка громкости audioLoudness.outputOf, нормализация normalizeBuffer) и на время речи открывает «окно речи»
+// (gameMicHold: дорожка микрофона выключена, динамик в неё не попадает). Этот объект повторяет ту часть HTMLAudioElement, которой пользуются сцена и Пит
+// (src, play, pause, currentTime, duration, paused, события playing / ended / timeupdate / error), а звук отдаёт игре. Скорость только 1× (у буфера тон меняется
+// вместе со скоростью — как и в игре, замедленная речь идёт через настоящий <audio>): кто берёт этот объект, решает dialogSound.prepare.
+// Буферы: loadVoiceBuffer(src) — файл (blob прогрева) → AudioBuffer с нормализацией громкости, один раз на адрес; dropVoiceBuffers() — сцена закрыта.
+import { playGameBuffer, stopGameBuffers } from '../../../shared/lib/gameBufferPlay.js'
+import { peekGameCtx, webAudioOn } from '../../../shared/lib/gameAudioCtx.js'
+import { gameMicHold } from '../../../shared/lib/gameMicHold.js'
+import { normalizeBuffer } from '../../../shared/lib/audioLoudness.js'
+import { decodeBytes, MAX_BUFFER_S } from '../../player/modules/rotate-phone/wordLaneFetch.js'
+
+const ready = new Map()   // адрес → AudioBuffer
+const loading = new Map() // адрес → промис
+
+export function loadVoiceBuffer(src, { bytes = s => fetch(s).then(r => r.arrayBuffer()), decode = decodeBytes, on = webAudioOn } = {}) {
+  if (!src || !on()) return Promise.resolve(null)
+  if (ready.has(src)) return Promise.resolve(ready.get(src))
+  if (!loading.has(src)) {
+    loading.set(src, Promise.resolve(src).then(bytes).then(decode).then(a => (a && a.duration <= MAX_BUFFER_S ? (normalizeBuffer(a, 'финал'), a) : null)).catch(() => null)
+      .then(a => { loading.delete(src); if (a) ready.set(src, a); return a }))
+  }
+  return loading.get(src)
+}
+export const voiceBuffer = src => ready.get(src) ?? null
+export function dropVoiceBuffers() { ready.clear(); loading.clear() }
+
+const fail = (name, msg) => Object.assign(new Error(msg), { name })
+
+export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, hold = gameMicHold, setTick = setInterval, clearTick = clearInterval } = {}) {
+  const et = new EventTarget()
+  let src = '', buf = null, token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null
+  const fire = name => et.dispatchEvent(new Event(name))
+  const at = () => Math.min(buf?.duration ?? 0, Math.max(0, ctxTime() - t0))
+  const halt = () => { clearTick(tick); tick = 0; try { release?.() } catch { /* окно уже закрыто */ } release = null; if (playing) { pos = at(); playing = false } }
+  const a = {
+    addEventListener: (...x) => et.addEventListener(...x), removeEventListener: (...x) => et.removeEventListener(...x),
+    setAttribute() {}, hasAttribute: () => false, load() {}, remove() {}, style: {},
+    preservesPitch: true, webkitPreservesPitch: true, defaultPlaybackRate: 1, seeking: false, readyState: 4, isBufferAudio: true,
+    get src() { return src }, set src(v) { const s = String(v ?? ''); if (s !== src) { a.pause(); src = s; buf = null; pos = 0; error = null } },
+    get muted() { return muted }, set muted(v) { muted = !!v },
+    get playbackRate() { return 1 }, set playbackRate(_v) { /* только 1× */ },
+    get paused() { return !playing }, get error() { return error },
+    get duration() { const b = buf ?? bufferOf(src); return b ? b.duration : NaN },
+    get currentTime() { return playing ? at() : pos }, set currentTime(v) { if (!playing) pos = Number(v) || 0 },
+    pause() { token += 1; const was = playing; halt(); if (was) { try { stop() } catch { /* уже стоит */ } } },
+    play() {
+      a.pause()
+      const my = token
+      buf = bufferOf(src)
+      if (!buf) { error = { code: 4 }; fire('error'); return Promise.reject(fail('NotSupportedError', 'нет буфера озвучки')) }
+      const ms = Math.round(buf.duration * 1000)
+      try { release = hold?.holdFor?.(ms) ?? null } catch { release = null } // окно речи — ДО старта звука, как в игре
+      return new Promise((res, rej) => {
+        const ok = play(buf, {
+          rate: 1, gain: muted ? 0 : 1,
+          onStart: () => { if (my !== token) return; t0 = ctxTime(); playing = true; tick = setTick(() => fire('timeupdate'), 250); fire('playing'); res() },
+          onEnd: () => { if (my !== token || !playing) return; halt(); pos = buf.duration; fire('ended') },
+          onResult: r => { if (my === token && r?.play !== 'started') { halt(); rej(fail('NotAllowedError', r?.error ?? 'звук игры не запустился')) } },
+        })
+        if (!ok) { halt(); rej(fail('NotSupportedError', 'нет Web Audio')) }
+      })
+    },
+  }
+  return a
+}

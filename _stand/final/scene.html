@@ -8,5 +8,18 @@ import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import DialogScreen from '/src/features/dialog/ui/DialogScreen.jsx'
 import { MIKAFE_PARTS as MIKAFE } from '/src/features/dialog/engine/mikafeParts.js'
-createRoot(document.getElementById('root')).render(React.createElement(DialogScreen, { dialog: MIKAFE, admin: true, onDone() {}, onClose() {} }))
+// ?voice=1 — все реплики Мии и Пита «озвучены» гудком 1,2 с (blob, как прогретая озвучка): проверка звука игры в сцене (dialogSound.js) — буферы, цепочка громкости, окно речи
+let dialog = MIKAFE, srcOf = null
+if (new URLSearchParams(location.search).get('voice') === '1') {
+  const { collectVoiceLines: voiceTexts, voiceKey } = await import('/src/features/dialog/dialogVoice.js')
+  const n = 9600, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true)
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(i * 2 * Math.PI * 440 / 8000) * 6000, true)
+  const blob = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }))
+  const voice = {}
+  voiceTexts(MIKAFE).forEach((t, i) => { voice[voiceKey(t.text)] = { url: `https://stand.invalid/v${i}.wav`, duration: 1.2, who: t.who } })
+  dialog = { ...MIKAFE, voice }
+  srcOf = () => blob
+}
+createRoot(document.getElementById('root')).render(React.createElement(DialogScreen, { dialog, admin: true, srcOf, onDone() {}, onClose() {} }))
 </script></body></html>

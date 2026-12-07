@@ -37,7 +37,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     if (hold) return undefined
     if (!t0.current) t0.current = Date.now()
     // после записи iPhone мог оставить звук в «записи» (тихо / в разговорный динамик): на время речи Мии просим «воспроизведение»
-    dialogSound.check() // контекст игры уснул — голос вернётся на общий <audio>
+    dialogSound.prepare(line?.audio ? (srcOf?.(line.audio) ?? line.audio) : null, rate) // чем прозвучит реплика: буфер игры / свой <audio> в цепочке / общий <audio>
     // сессию игры (dialogSound: тип поставлен один раз в тапе по звонку) на каждой реплике не дёргаем
     try { const as = globalThis.navigator?.audioSession; if (as && as.type !== 'playback' && !gameAudioSession.active) { dlog('mia', { audioSession: `${as.type}→playback` }); as.type = 'playback' } } catch { /* нет API */ }
     dlog('mia', { say: String(line?.text ?? '').slice(0, 60), audio: line?.audio ? 'файл' : 'нет файла (голос системы)', duration: line?.duration ?? null })
@@ -46,7 +46,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     const guard = setTimeout(() => finish('страховка'), line?.duration ? Math.round((line.duration * 1000) / rate) + 3500 : 5000 + String(line?.text ?? '').length * 110)
     const late = setTimeout(() => setStartedAt(prev => prev ?? performance.now()), 1500) // звук не подтвердил старт — слова всё равно проявятся
     return () => { clearTimeout(t); clearTimeout(guard); clearTimeout(late) }
-  }, [line, finish, rate, hold])
+  }, [line, finish, rate, hold, srcOf])
   return (
     <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf}>
       <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} />
