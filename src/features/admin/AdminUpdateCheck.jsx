@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { APP_VERSION } from '../../shared/lib/version.js'
 import { checkForUpdate, purgeShellAndReload } from '../../shared/lib/shellClient.js'
 import { checkNetVersion } from './updateCheck.js'
+import '../../styles/admin-update-check.css'
 
 const HIDE_MS = 5000
 
