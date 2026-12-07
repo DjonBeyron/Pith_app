@@ -45,7 +45,7 @@ export function sprintWords(plan) {
   const fill = Math.max(0, SPRINT_MIN - base.length)
   const dueMore = plan.starter ? rest.slice(fill).filter(w => w.due).slice(0, Math.max(0, SPRINT_MAX - base.length - fill)) : [] // прод-план: игра закрывает до SPRINT_MAX слов «пора повторить» (решение 6), а не только добор до шести
   const more = [...rest.slice(0, fill), ...dueMore]
-  return [...base, ...more].map((w, idx) => ({ text: w.text, translation: w.translation, due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) }))
+  return [...base, ...more].map((w, idx) => ({ text: w.text, translation: w.translation, ...(w.say ? { say: w.say } : {}), due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) }))
 }
 
 /**

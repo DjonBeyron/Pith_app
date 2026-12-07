@@ -9,7 +9,7 @@
 // quiet — промах без полос, «не успел» без реплики директора игры (её говорит директор гонки, racePhraseVoice.js).
 import { stepOf } from './raceStageKit.js'
 import { SPEED } from '../player/modules/rotate-phone/wordLaneTimeline.js' // 26 % высоты в секунду — базовая скорость конвейера
-import { round2SayTurns } from './racePhraseTurns.js'
+import { round2SayTurns, askTurns } from './racePhraseTurns.js'
 import { demoPhrase } from './racePhraseDemo.js'
 import { voicedPhraseTest } from './racePhraseWordVoice.js'
 
@@ -42,9 +42,9 @@ export function phraseStep(id, turns, { round, mode, voice, speed, gap = gapMs(s
 /** Стадии акта phrases (act.phrases — фразы плана, racePhraseData.phrasesOf): плашка этапа с репликой круга → круг «Скажи». В режиме «Пальцами» (kit.tap) и без своих фраз стадий нет: плашки без круга не бывает */
 export function phraseStages(kit, act) {
   const { push, announce } = kit
-  const turns = kit.tap ? [] : round2SayTurns(act.phrases)
+  const say = kit.tap ? [] : round2SayTurns(act.phrases), turns = act.asks && say.length ? [...say, ...askTurns(act.phrases, say.length)] : say // act.asks — «Репетиция заказа»: после «Скажи» ходы-вопросы
   if (!turns.length) return
-  const demo = demoPhrase(act.phrases, turns, voicedPhraseTest()) // демо на живой пилюле первым ходом «Скажи» (racePhraseDemoTurn.js; ворота — useRacePhraseDemo.js): только с озвучкой каждого слова
+  const demo = act.noDemo ? null : demoPhrase(act.phrases, turns, voicedPhraseTest()) // демо на живой пилюле первым ходом «Скажи» (racePhraseDemoTurn.js; ворота — useRacePhraseDemo.js): только с озвучкой каждого слова
   announce(act, { line: demo ? 'race_phrases_show' : ROUND_PLATES.say.line })
   Object.assign(kit.stages.at(-1), { plateWithLine: true, lineTail: PHRASE_LINE_TAIL_MS, ...(demo ? { count: false } : {}) }) // count false: ноты отсчёта играют после демо (сцена, step.phrases.countAfter) — countBeforeRounds такую плашку пропускает
   push({ type: 'student', act: act.id, sid: 'phrases2', round: 2, turns, step: phraseStep('phrases2', turns, { round: 2, mode: 'say', voice: true, speed: SAY_SPEED, demo }) })

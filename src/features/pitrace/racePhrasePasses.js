@@ -45,7 +45,7 @@ export function passOutcome(p1, p2) {
 export function phraseUnits(list) {
   const out = [], say = new Map()
   for (const e of list ?? []) {
-    if (e.round === 2 && e.mode === 'say') { const row = say.get(e.phraseKey) ?? { words: e.words ?? [] }; row[e.pass === 2 ? 'p2' : 'p1'] = e; say.set(e.phraseKey, row); continue }
+    if (e.round === 2 && e.mode === 'say') { const row = say.get(e.phraseKey) ?? { words: e.words ?? [] }; if (e.pass !== 3) row[e.pass === 2 ? 'p2' : 'p1'] = e; say.set(e.phraseKey, row); continue }
     out.push({ words: e.words ?? [], ok: !!e.ok, unclean: false })
   }
   for (const r of say.values()) { const o = passOutcome(r.p1, r.p2); out.push({ words: r.words, ok: o !== 'again', unclean: o === 'hard' }) }

@@ -3,6 +3,7 @@ import { drillOf, drillPlan, drillItems, drillVoiceRows, readDrill, saveDrill, k
 import { MIKAFE_PARTS } from '../engine/mikafeParts.js'
 import { normalizePlan } from '../../rehearsal/rehearsalPlan.js'
 import { buildRaceActs } from '../../pitrace/raceRecipe.js'
+import { phraseStages } from '../../pitrace/raceStagesPhrases.js'
 import { sprintWords } from '../../pitrace/raceWords.js'
 import { phrasesOf } from '../../pitrace/racePhraseData.js'
 import { memoryOn } from '../../pitrace/raceMemory.js'
@@ -26,10 +27,22 @@ describe('«Репетиция заказа» финала', () => {
   it('озвучка для игры: английские слова (и слова фраз), переводы и смыслы (ru:…), фразы целиком (phrase:…)', () => {
     const rows = drillVoiceRows(normalizePlan(drillPlan(MIKAFE_PARTS)))
     const keys = new Set(rows.map(r => r.key))
-    for (const k of ['large', 'money', 'thanks', 'ru:большая', 'ru:большую, пожалуйста', 'phrase:large please']) expect(keys.has(k), k).toBe(true)
+    for (const k of ['large', 'money', 'thanks', 'ru:как сказать большая', 'ru:а что значит маленькая', 'ru:тебе нужна большая', 'phrase:large please']) expect(keys.has(k), k).toBe(true)
     expect(rows.filter(r => r.kind === 'whole')).toHaveLength(5)
     expect(keys.size).toBe(rows.length)
     expect(rows.some(r => /репетиция/i.test(r.text))).toBe(false)
+  })
+  it('этапы: слова с вводной Пита, фразы без демо, потом ходы-вопросы (вопрос над лентой, Пит его не читает)', () => {
+    const plan = normalizePlan(drillPlan(MIKAFE_PARTS))
+    expect(plan.words.find(w => w.text === 'large').say).toBe('как сказать большая')
+    const act = buildRaceActs(plan, false, true).acts.find(a => a.id === 'phrases')
+    expect(act).toMatchObject({ noDemo: true, asks: true })
+    const kit = { tap: false, stages: [], push: s => kit.stages.push(s), announce: (a, o) => kit.stages.push({ type: 'announce', ...o }) }
+    phraseStages(kit, act)
+    const turns = kit.stages.at(-1).turns
+    expect(kit.stages[0].line).toBe('race_phrases_say'); expect(kit.stages.at(-1).step.phrases.demo).toBeUndefined()
+    expect(turns.filter(t => t.pass === 3).map(t => t.ask.text)).toEqual(['Small or large?', 'Cheese or pepperoni?', 'And a chocolate cake?', 'My cake is very good. No?'])
+    expect(turns.map(t => t.idx)).toEqual(turns.map((_, i) => i)); expect(turns.findIndex(t => t.pass === 3)).toBe(10)
   })
   it('итог игры → пункты репетиции: чисто — сам, с промахом — с помощью, не прозвучало — нет', () => {
     const res = { phrases: [{ text: 'Large, please', weak: false }, { text: 'Both, please', weak: true }] }

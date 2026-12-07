@@ -9,7 +9,7 @@
 //  4½ boss      — финал «Шкала памяти» (boss/): слабые слова этой игры по одному на широкой ленте, справа шкала времени реакции; проводит Мия; только голосом, нужно ≥ BOSS_MIN слов;
 //  5 summary    — итог: разгон N/M, слух N/M, вершина — медаль, спуск, XP, метрики и слабые слова.
 // Правила пропуска: нет слов с переводом (и у других планов) — нет обоих проходов; у плана без слов фразы (пустые куски невозможны) «Вершина» есть всегда. plan.round — один раунд (raceOnly.js, итога нет).
-import { pickRound } from './raceOnly.js'
+import { pickRound, DRILL_ROUND } from './raceOnly.js'
 import { sprintWords, catchWords, climbWords } from './raceWords.js'
 import { readTapMode } from '../player/modules/rotate-phone/wordLaneHudSettings.js'
 import { passBByVoice } from './raceStagesCatch.js'
@@ -35,7 +35,7 @@ export function buildRaceActs(plan, tap = readTapMode(), ru = ruReady()) {
   if (words.length) acts.push({ id: 'sprint', title: 'Конвейер слов', brief: 'переводи всё, что услышишь', task: 'перевод едет вниз, скажи слово по-английски, пока не убежало', line: null, ...(tapA ? { brief: 'тапни слово, которое услышал', task: 'я говорю перевод, тапни нужное слово, пока не убежало' } : {}), words }) // line: null (v3.3.131) — объявления этапа A нет: его заменяет стартовая фраза race_start / race_start_tap (raceTexts.raceStartId)
   if (caught.length) acts.push({ id: 'catch', title: 'Конвейер слов', brief: 'теперь переводи на русский', task: 'теперь наоборот, я говорю по-английски, а ты называешь перевод', line: null, ...(tapB ? { brief: 'теперь тапай перевод', task: 'теперь наоборот, я говорю по-английски, а ты тапни перевод' } : {}), words: caught }) // line: null — реплику про реверс говорит стадия-разворот catch-rev (raceReverseTurn.js), плашка этапа — после неё
   const phrases = phrasesOf(plan)
-  if (!tapA && hasPhrases(phrases)) acts.push({ id: 'phrases', title: 'Конвейер ситуаций', brief: 'скажи фразу по-английски', task: 'я подскажу смысл, а ты скажи фразу', line: null, phrases }) // только голосом: тап-круги фраз («Пойми», «Узнай») вырезаны (владелец 2026-11-24) — в режиме «Пальцами» этапа нет; line: null — реплику плашки ставит raceStagesPhrases.js
+  if (!tapA && hasPhrases(phrases)) acts.push({ id: 'phrases', title: 'Конвейер ситуаций', brief: 'скажи фразу по-английски', task: 'я подскажу смысл, а ты скажи фразу', line: null, phrases, ...(plan.round === DRILL_ROUND ? { noDemo: true, asks: true } : {}) }) // только голосом: тап-круги фраз («Пойми», «Узнай») вырезаны (владелец 2026-11-24) — в режиме «Пальцами» этапа нет; line: null — реплику плашки ставит raceStagesPhrases.js
   if (climb.length) acts.push({ id: 'climb', title: 'Конвейер фраз', brief: 'фраза по слову, потом целиком', task: 'собираем фразу по слову, с каждым шагом длиннее', line: 'race_climb', words: climb, topLine: 'race_climb_top', timeLine: 'race_climb_time' })
   acts.push({ id: 'descent', title: 'Конвейер фраз', brief: 'теперь целиком и быстро', task: 'повтори всю фразу за мной на скорости', line: 'race_descent', parts: all, rate: DESCENT_RATE })
   const examList = plan.starter ? (plan.exam ?? []).map((w, idx) => ({ ...w, confusers: w.confusers ?? [], idx, lane: 1, speed: 1 })) : words // прод-план: экзамен Мии — «Усвоенные» слова, которым пора, до финала в игре их не было (boss/examWords.js); нет таких — экзамена нет. Стенд — прежние слова проходов

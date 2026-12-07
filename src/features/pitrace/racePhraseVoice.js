@@ -26,6 +26,7 @@ import { slipItems } from './racePhraseSlip.js'
 
 export const AGAIN_LINE = 'race_phrase_again'
 export const PAUSES_LINE = 'race_phrase_pauses'
+export const ASKS_LINE = 'race_drill_asks' // «Репетиция заказа»: вводная Пита перед первым ходом-вопросом
 const AGAIN_TEXT = RACE_LINES.find(l => l.id === AGAIN_LINE)?.text ?? ''
 
 export const STEP_GAP_MS = 140 // между высказываниями цепочки
@@ -35,7 +36,7 @@ export const LINE_WORD_OVERLAP_MS = 100 // реплика → слово в це
 export const JOIN_OVERLAP_MS = 100 // по словам: следующее слово стартует раньше конца голоса прежнего не больше чем на столько (на тишину в начале своего файла)
 
 export function createPhraseVoice({ ctx = null, hasRu = text => !!transRow(text), audioOf = p => phraseAudioOf(p), play = (p, a) => playPhraseAudio(p, a), lead = word => wordLeadMs(word), hasWord = word => wordVoiced(word), mouth = (p, a) => phraseMouth({ text: p?.text, buffer: bufferOfUrl(a?.url), durationS: a?.duration, rate: getVoiceRate() }), log = pLog, hold = gameMicHold, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
-  let queue = [], timer = 0, active = false, cur = null
+  let queue = [], timer = 0, active = false, cur = null, asked = false
   const get = () => (ctx ? ctx() : cur)
   const busy = () => get()?.cat?.busyLeft?.() ?? 0
   const run = it => {
@@ -85,6 +86,11 @@ export function createPhraseVoice({ ctx = null, hasRu = text => !!transRow(text)
       const t = rep?.target
       if (!t) return
       if (rep.pass === 2) { try { log(`[phrase-voice] перед ходом «${t.text ?? ''}» (say, проход 2): ${AGAIN_LINE}`) } catch { /* журнал */ } chain([{ line: AGAIN_LINE }]); const cap = lineCaption(get()?.lines, AGAIN_LINE, AGAIN_TEXT); if (cap) e?.show?.(cap); return }
+      if (rep.ask) { // ход-вопрос («Репетиция заказа»): вопрос написан над лентой, Пит его не читает; перед первым — вводная
+        try { log(`[phrase-voice] перед ходом «${t.text ?? ''}» (вопрос): «${rep.ask.text}»${asked ? '' : `, вводная ${ASKS_LINE}`}`) } catch { /* журнал */ }
+        if (!asked) { asked = true; chain([{ line: ASKS_LINE }]) }
+        e?.show?.(rep.ask.text, rep.ask.ru); return
+      }
       const text = t.ru // «Скажи»: прямой смысл фразы (ситуацию scene говорил только вырезанный круг «Пойми»)
       const voiced = !!text && hasRu(text)
       try { log(`[phrase-voice] перед ходом «${t.text ?? ''}» (${rep.mode}): смысл «${text ?? ''}»${voiced ? '' : ' (подпись, без голоса)'}`) } catch { /* журнал не мешает голосу */ }

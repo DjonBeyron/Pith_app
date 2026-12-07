@@ -4,5 +4,5 @@ export function caption(root) {
   const doc = root?.ownerDocument
   const el = doc?.createElement?.('div')
   if (el) { el.className = 'racePhraseRu'; el.setAttribute('data-testid', 'race-phrase-ru'); root.appendChild(el) }
-  return { show: text => { if (!el) return; el.textContent = text ?? ''; if (text) el.setAttribute('data-on', ''); else el.removeAttribute('data-on') }, remove: () => el?.remove() }
+  return { show: (text, sub = '') => { if (!el) return; el.textContent = text ?? ''; if (sub) el.setAttribute('data-sub', sub); else el.removeAttribute('data-sub'); if (text) el.setAttribute('data-on', ''); else el.removeAttribute('data-on') }, remove: () => el?.remove() }
 }

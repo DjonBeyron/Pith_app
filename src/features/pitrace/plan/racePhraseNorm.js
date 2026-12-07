@@ -38,6 +38,7 @@ export function normalizePhrase(raw) {
     ru: clean(raw?.ru, 160), scene: clean(raw?.scene, 160), own: !!raw?.own,
     level: lvl(raw?.level, words.length ? Math.min(...words.map(w => w.level)) : 0),
     audio: normalizeAudio(raw?.audio),
+    ...(clean(raw?.ask, 160) ? { ask: clean(raw.ask, 160), askRu: clean(raw?.askRu, 160) } : {}), // вопрос, на который фраза отвечает («Репетиция заказа», этап «Спрашивают в кафе»)
   }
 }
 

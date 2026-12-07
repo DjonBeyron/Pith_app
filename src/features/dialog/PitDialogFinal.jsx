@@ -46,7 +46,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const open = !drill || passed || after === 'done' || isRealAdmin || !!game.problem // сбой игры (нет микрофона, нет модели слуха) кафе не запирает
   const intro = useMemo(() => [
     ...introMessages(dialog),
-    ...(drill ? [{ id: 'drill-why', kind: 'text', text: passed ? DRILL_TEXT.again : drill.intro }, { id: 'drill', kind: 'drill', title: DRILL_TITLE, text: DRILL_TEXT.card }] : []),
+    ...(drill ? [...(passed || drill.intro ? [{ id: 'drill-why', kind: 'text', text: passed ? DRILL_TEXT.again : drill.intro }] : []), { id: 'drill', kind: 'drill', title: DRILL_TITLE, text: DRILL_TEXT.card }] : []),
     goMessage(dialog), // карточка «Отправиться в Микафе» с заданием: тап по ней ведёт в сцену
     ...(after ? [{ id: `drill-${after}`, kind: 'text', text: DRILL_TEXT[after] }] : []),
   ], [dialog, drill, passed, after])

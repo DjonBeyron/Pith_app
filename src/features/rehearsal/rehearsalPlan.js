@@ -37,7 +37,7 @@ function normalizeWord(raw) {
     seen.add(key); confusers.push(w)
     if (confusers.length >= MAX_CONFUSERS) break
   }
-  return { text, translation: clean(raw?.translation), due: !!raw?.due, lapses: Math.max(0, Math.floor(Number(raw?.lapses) || 0)), confusers, level: levelOf(raw?.level) }
+  return { text, translation: clean(raw?.translation), due: !!raw?.due, lapses: Math.max(0, Math.floor(Number(raw?.lapses) || 0)), confusers, level: levelOf(raw?.level), ...(clean(raw?.say) ? { say: clean(raw.say) } : {}) } // say — что Пит произносит вместо перевода («Репетиция заказа»: «как сказать большая»)
 }
 
 /** Что угодно (JSON из админки, фикстура) → план или null, если нет ни одного куска. Куски: chunks или phrase через «|» (до трёх) */

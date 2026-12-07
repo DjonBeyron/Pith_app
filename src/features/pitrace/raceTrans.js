@@ -20,10 +20,10 @@ const uniqTexts = list => {
 }
 
 /** Все переводы плана: слова плана и extraWords (то, что может поехать в «Разгоне») и смыслы фраз этапа 2 (Пит говорит их по-русски, racePhraseData.js; ситуации scene говорил только вырезанный круг «Пойми» — их больше не озвучиваем и не греем); для озвучки в админке */
-export const transTexts = plan => uniqTexts([...[...(plan.words ?? []), ...extrasOf(plan), ...(plan.exam ?? [])].map(w => w.translation).filter(Boolean), ...phraseMeanings(plan)])
+export const transTexts = plan => uniqTexts([...[...(plan.words ?? []), ...extrasOf(plan), ...(plan.exam ?? [])].map(w => w.say || w.translation).filter(Boolean), ...phraseMeanings(plan)])
 
 /** Переводы слов «Разгона» по порядку выезда и смыслы фраз этапа 2 — их готовит прогрев игры к старту */
-export const sprintTransTexts = plan => uniqTexts([...[...sprintWords(plan), ...(plan.exam ?? [])].map(w => w.translation).filter(Boolean), ...phraseMeanings(plan)])
+export const sprintTransTexts = plan => uniqTexts([...[...sprintWords(plan), ...(plan.exam ?? [])].map(w => w.say || w.translation).filter(Boolean), ...phraseMeanings(plan)])
 
 /** Строка библиотеки с озвучкой перевода: { key, row } или null (нет озвучки / библиотека не загружена) */
 export function transRow(text, cache = cachedWordAudio()) {

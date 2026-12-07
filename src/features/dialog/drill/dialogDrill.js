@@ -16,14 +16,16 @@ export const DRILL_TEXT = {
   again: 'Репетицию можно повторить, а можно сразу идти в кафе',
   done: 'Готово, слова при тебе. Мия уже ждёт, идём в кафе?',
   quit: 'Репетиция не закончена. Пройди её до конца, и кафе откроется',
-  card: 'Слова и фразы для кафе, около минуты',
+  card: 'Слова и фразы для кафе, пара минут',
   locked: 'Откроется после репетиции',
 }
+
+export const LEADS = ['как сказать', 'а что значит', 'а как перевести'] // вводные Пита перед словом, по кругу (владелец 2026-12-07: «для живости разные»); звучат одной записью со словом: «как сказать большая»
 
 /** Материал репетиции диалога или null */
 export function drillOf(dialog) {
   const items = (Array.isArray(dialog?.drill?.items) ? dialog.drill.items : []).filter(it => String(it?.en ?? '').trim())
-  return items.length ? { intro: String(dialog.drill.intro ?? '').trim() || DRILL_TEXT.intro, items } : null
+  return items.length ? { intro: String(dialog.drill.intro ?? '').trim(), items } : null // intro пуст — отдельной реплики перед карточкой нет: о разминке говорит кружок Пита (dialog.intro)
 }
 
 const textOf = it => String(it?.en ?? '').split('|').map(x => x.trim()).filter(Boolean).join(' ')
@@ -39,10 +41,10 @@ const uniqBy = (list, keyOf) => { const seen = new Set(); return list.filter(x =
 export const drillPlan = dialog => {
   const d = drillOf(dialog)
   if (!d) return null
-  const words = uniqBy(d.items.filter(isWord), it => normText(textOf(it))).map(it => ({ text: textOf(it), translation: String(it.ru ?? '').trim(), level: 1 }))
+  const words = uniqBy(d.items.filter(isWord), it => normText(textOf(it))).map((it, i) => ({ text: textOf(it), translation: String(it.ru ?? '').trim(), level: 1, say: `${LEADS[i % LEADS.length]} ${String(it.ru ?? '').trim()}` }))
   const phraseItems = uniqBy(d.items.filter(it => !isWord(it)), it => normText(textOf(it)))
   const cardOf = w => words.find(x => normText(x.text) === normText(w))
-  const phrases = phraseItems.map(it => ({ id: `drill-${normText(textOf(it))}`, text: textOf(it), key: normText(textOf(it)), ru: String(it.ru ?? '').trim(), own: true, level: 1, audio: null, words: textOf(it).split(/\s+/).map(cardOf).filter(Boolean) }))
+  const phrases = phraseItems.map(it => ({ id: `drill-${normText(textOf(it))}`, text: textOf(it), key: normText(textOf(it)), ru: String(it.cue ?? '').trim() || String(it.ru ?? '').trim(), ...(String(it.ask ?? '').trim() ? { ask: String(it.ask).trim(), askRu: String(it.askRu ?? '').trim() } : {}), own: true, level: 1, audio: null, words: textOf(it).split(/\s+/).map(cardOf).filter(Boolean) }))
   const base = phraseItems.at(-1) ?? d.items[0]
   return {
     phrase: String(base.en).trim(), translation: String(base.ru ?? '').trim(), lang: 'en-US', source: 'node', seed: `drill-${dialog.id ?? ''}`,

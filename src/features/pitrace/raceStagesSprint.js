@@ -7,4 +7,4 @@ import { OK_IDS } from './raceGood.js'
 
 // rep.say — что Пит ПРОИЗНОСИТ (всегда русский перевод, независимо от надписи: в тапе надпись английская, а говорит он всё равно перевод, v3.3.127); rep.cap — надпись пилюли.
 // В «Тапаю» похвала — одна реплика race_good_ok «Отлично»: за тап по пилюле хвалить звучание нелогично.
-export const sprintStages = (kit, act) => queueStages(kit, act, w => ({ cap: w.translation, say: w.translation }), { goodIds: kit.tap ? OK_IDS : undefined })
+export const sprintStages = (kit, act) => queueStages(kit, act, w => ({ cap: w.translation, say: w.say || w.translation }), { goodIds: kit.tap ? OK_IDS : undefined })
