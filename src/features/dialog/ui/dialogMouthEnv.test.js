@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { levelsOf, mouthEnvOf } from './dialogMouthEnv.js'
-import { createMouthSync, envShape } from '../../scene/v2/mouthSync.js'
+import { createMouthSync, envShape, envNext } from '../../scene/v2/mouthSync.js'
 
 const tone = (sec, amp, rate = 8000) => Float32Array.from({ length: sec * rate }, (_, i) => Math.sin(i / 3) * amp)
 const join = (...parts) => { const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length } return out }
@@ -38,6 +38,20 @@ describe('рот Мии по громкости файла (v3.3.476)', () => {
     const sync = createMouthSync(audio, [{ word: 'hello', start: 0, end: 1 }], s => seen.push(s), { raf: f => { tick = f; return 1 }, caf: () => {}, now: () => wall, lv: () => cur, isHidden: () => false })
     sync.start(); expect(seen.at(-1)).toBe('open') // огибающей ещё нет — по таймингам слова
     cur = lv; audio.currentTime = 0.3; wall = 20; tick(); expect(seen.at(-1)).toBe('open')
-    audio.currentTime = 0.8; wall = 60; tick(); expect(seen.at(-1)).toBe('closed') // тишина в файле: закрыт сразу (40 мс после смены), хотя «слово» ещё идёт
+    audio.currentTime = 0.8; wall = 60; tick(); expect(seen.at(-1)).toBe('open') // форма держится: рот не дёргается
+    wall = 100; tick(); expect(seen.at(-1)).toBe('closed') // тишина в файле дольше 70 мс: закрыт, хотя «слово» по таймингам ещё идёт
+  })
+  it('v3.3.479: рот не дёргается — пороги с запасом, провал громкости внутри слова рот не закрывает', () => {
+    expect(envNext('closed', 0.2)).toBe('half'); expect(envNext('half', 0.09)).toBe('half'); expect(envNext('half', 0.05)).toBe('closed')
+    expect(envNext('open', 0.4)).toBe('open'); expect(envNext('open', 0.3)).toBe('half'); expect(envNext('half', 0.4)).toBe('half'); expect(envNext('half', 0.5)).toBe('open')
+    // речь с быстрыми провалами (каждые 25 мс 0.6 ↔ 0.09): раньше рот хлопал на каждом, теперь остаётся открытым / приоткрытым и ни разу не закрывается
+    const lv = { hz: 40, levels: Float32Array.from({ length: 40 }, (_, i) => (i % 2 ? 0.09 : 0.6)) }
+    const audio = { currentTime: 0, paused: false, seeking: false, readyState: 4 }
+    const seen = []; let wall = 0, tick = null
+    const sync = createMouthSync(audio, [], s => seen.push(s), { raf: f => { tick = f; return 1 }, caf: () => {}, now: () => wall, lv, isHidden: () => false })
+    sync.start()
+    for (let ms = 16; ms < 950; ms += 16) { wall = ms; audio.currentTime = ms / 1000; tick() }
+    expect(seen).not.toContain('closed')
+    expect(seen.filter((x, i) => i && x !== seen[i - 1]).length).toBeLessThan(10) // смен формы за секунду — как слогов, а не как окон громкости
   })
 })

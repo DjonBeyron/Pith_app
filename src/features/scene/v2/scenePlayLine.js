@@ -94,8 +94,9 @@ export function makeScenePlayLine({
     // v2: рот кодами и зрачки — только у маскота; env берётся у самого комплекта озвучки (оригинал / перевод — у каждого свой)
     const v2On = !!o.animV2 && !!scene.characters?.[line.who]?.skin
     // огибающая громкости файла реплики (voiceEnv.js: кладёт финал-диалог; audioEnvOf — своя у сцены Мии): рот по звуку; нет — null (рот по таймингам, как раньше)
-    const envOf = (src, url) => o.audioEnvOf?.(src) ?? voiceEnvOf(src) ?? voiceEnvOf(url)
-    const v2Of = (part, src = null) => { if (!v2On) return null; const own = envelopeLevels(part.audioMeta?.env), lv = own ?? envOf(src, part.audioUrl); return { lv, ...(lv && !own ? { edgeHold: 0.03 } : {}), onWord: () => getLook()?.word(line.who) } }
+    // audioEnvOf вернула false — у реплики точные тайминги слов: рот идёт по ним, как у ElevenLabs, громкость не нужна
+    const envOf = (src, url) => { const own = o.audioEnvOf?.(src); return own === false ? null : own ?? voiceEnvOf(src) ?? voiceEnvOf(url) }
+    const v2Of = (part, src = null) => { if (!v2On) return null; const own = envelopeLevels(part.audioMeta?.env), lv = own ?? envOf(src, part.audioUrl); return { lv, onWord: () => getLook()?.word(line.who) } }
     if (v2On) getLook()?.lineStart(line.who)
 
     // Один комплект (оригинал или перевод) файлом с подкачкой, иначе — запасной вариант

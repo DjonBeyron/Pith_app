@@ -16,14 +16,22 @@ import { levelAt } from '../../../shared/lib/audioEnvelope.js'
 // onWord(i) — граница слова (зрачки: pupilLook.js). Без v2 — прежнее поведение.
 // Рот по громкости самого файла (опция lv = { hz, levels } | null, без v2; владелец 2026-12-08, Мия в кафе: «рот неверно подстраивается под звуки»): форма берётся
 // из огибающей звука в момент currentTime (тихо — закрыт, средне — приоткрыт, громко — открыт), а не из таймингов слов: они бывают сдвинуты или приблизительны.
-// Форма держится не меньше ENV_HOLD_MS, чтобы рот не дрожал на пороге.
+// Чтобы рот не дёргался на каждом провале громкости внутри слова (v3.3.479): пороги с запасом (гистерезис, envNext), между «открыт» и «приоткрыт» форма держится
+// ENV_HOLD_MS, закрывается рот только после ENV_CLOSE_MS; открывается из тишины сразу — начало звука не опаздывает.
 // Таймеры/rAF/часы инъектируются для тестов.
 
 export const STALL_MS = 260
 export const HIDDEN_POLL_MS = 250
 export const WEAK_POLL_MS = 35
-export const ENV_HALF_AT = 0.1, ENV_OPEN_AT = 0.38, ENV_HOLD_MS = 60, ENV_EDGE_MS = 25 // EDGE — граница «закрыт ↔ говорит»: без задержки, иначе рот отстаёт от звука
+export const ENV_HALF_AT = 0.12, ENV_OPEN_AT = 0.45, ENV_CLOSE_AT = 0.07, ENV_UNOPEN_AT = 0.33, ENV_HOLD_MS = 110, ENV_CLOSE_MS = 70
 export const envShape = level => (level >= ENV_OPEN_AT ? 'open' : level >= ENV_HALF_AT ? 'half' : 'closed')
+/** Следующая форма от текущей: закрыться — только ниже ENV_CLOSE_AT, из «открыт» в «приоткрыт» — ниже ENV_UNOPEN_AT (у порога форма не мечется) */
+export function envNext(held, level) {
+  if (held === 'closed') return envShape(level)
+  if (level < ENV_CLOSE_AT) return 'closed'
+  if (held === 'half') return level >= ENV_OPEN_AT ? 'open' : 'half'
+  return level < ENV_UNOPEN_AT ? 'half' : 'open'
+}
 
 export function createMouthSync(audio, timings, apply, {
   raf = globalThis.requestAnimationFrame, caf = globalThis.cancelAnimationFrame, timers = globalThis,
@@ -59,8 +67,8 @@ export function createMouthSync(audio, timings, apply, {
       apply(r.code)
       if (r.word >= 0 && r.word !== lastWord) { lastWord = r.word; v2.onWord?.(r.word) }
     } else if (lvNow()) {
-      const s = envShape(levelAt(lvNow(), t)), wall = now()
-      if (s !== held && wall - heldAt >= (s === 'closed' || held === 'closed' ? ENV_EDGE_MS : ENV_HOLD_MS)) { held = s; heldAt = wall }
+      const s = envNext(held, levelAt(lvNow(), t)), wall = now()
+      if (s !== held && wall - heldAt >= (held === 'closed' ? 0 : s === 'closed' ? ENV_CLOSE_MS : ENV_HOLD_MS)) { held = s; heldAt = wall }
       apply(held)
     } else {
       // Подсказка индекса слова — только вперёд; seek назад сбрасывает её
