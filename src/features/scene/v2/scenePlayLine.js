@@ -92,7 +92,7 @@ export function makeScenePlayLine({
     const finish = () => { if (finished) return; finished = true; driver.stop(); getLook()?.lineEnd(); setPhase(null); onEnd() }
     // v2: рот кодами и зрачки — только у маскота; env берётся у самого комплекта озвучки (оригинал / перевод — у каждого свой)
     const v2On = !!o.animV2 && !!scene.characters?.[line.who]?.skin
-    const v2Of = part => (v2On ? { lv: envelopeLevels(part.audioMeta?.env), onWord: () => getLook()?.word(line.who) } : null)
+    const v2Of = (part, src = null) => (v2On ? { lv: envelopeLevels(part.audioMeta?.env) ?? o.audioEnvOf?.(src) ?? null, onWord: () => getLook()?.word(line.who) } : null)
     if (v2On) getLook()?.lineStart(line.who)
 
     // Один комплект (оригинал или перевод) файлом с подкачкой, иначе — запасной вариант
@@ -105,7 +105,7 @@ export function makeScenePlayLine({
       cache.pin(part.audioUrl)
       const slot = cancels.push(null) - 1 // место файла — перед запасным вариантом, даже если onFail пришёл синхронно
       cancels[slot] = playAudio(part, audio, {
-        src, muted: !sound, rate: k, lowPower: !!o.lowPower, applyMouth, timers, v2: kind === 'original' ? v2Of(part) : null, lv: o.audioEnvOf?.(src) ?? null, // audioEnvOf(src) — огибающая громкости файла: рот по звуку (сцена финала)
+        src, muted: !sound, rate: k, lowPower: !!o.lowPower, applyMouth, timers, v2: kind === 'original' ? v2Of(part, src) : null, lv: o.audioEnvOf?.(src) ?? null, // audioEnvOf(src) — огибающая громкости файла: рот по звуку (сцена финала)
         onEnd: onDone, onMode: setMode, onStarted: kind === 'original' && onStarted ? ms => onStarted(index, ms) : undefined,
         onClock: kind === 'original' && onClock ? ms => onClock(index, ms) : undefined,
         onFail: reason => {

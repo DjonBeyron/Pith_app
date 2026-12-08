@@ -13,6 +13,8 @@ import { gameAudioSession } from '../../../shared/lib/gameMicSession.js'
 // Мия в сцене говорит одну реплику (облачко с английским текстом, озвучка, рот). Сцена пересоздаётся на каждую реплику (key снаружи) и после
 // конца остаётся с последней репликой на экране, пока говорит ученик. at — номер реплики в очереди экрана: onEnded(at) зовётся ОДИН раз —
 // когда режиссёр сцены дошёл до 'ended', либо по страховочному таймеру (озвучки нет и голос системы молчит — иначе диалог встал бы).
+// Рот: по громкости самого файла (dialogMouthEnv.js); у реплики с точными таймингами слов (line.exact — ElevenLabs или выравнивание на ПК) — девять форм по буквам
+// с гейтом по громкости («живой Пит v2», animV2).
 // Запуск — apiRef.play() сразу после монтирования (жест «Начать» экран уже дал: звук разблокирован в тапе).
 function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = null, hist = false, hold = false }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
   const scene = useMemo(() => miaScene(line), [line])
@@ -55,7 +57,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     return () => { live = false; clearTimeout(t); clearTimeout(guard); clearTimeout(late) }
   }, [line, finish, rate, hold, srcOf])
   return (
-    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf}>
+    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf} animV2={line?.exact ? true : undefined}>
       <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} />
     </SceneRenderer>
   )

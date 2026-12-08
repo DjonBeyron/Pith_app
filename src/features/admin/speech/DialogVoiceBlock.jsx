@@ -35,6 +35,7 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice, drill: drillF
   }, [provider])
   const stats = useMemo(() => voiceStats(dialog, voice), [dialog, voice])
   const total = useMemo(() => collectVoiceLines(dialog).length, [dialog])
+  const exactN = useMemo(() => collectVoiceLines(dialog).filter(l => l.who === 'mia' && voice?.[l.key]?.url && voice[l.key].exact).length, [dialog, voice])
   const refreshQuota = useCallback(() => {
     getElevenLabsQuota('mia').then(q => setQuota(o => ({ ...o, mia: q }))).catch(() => {})
     getElevenLabsQuota().then(q => setQuota(o => ({ ...o, pit: q }))).catch(() => {})
@@ -66,7 +67,7 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice, drill: drillF
     <div data-testid="dialog-voice">
       <p className="aspHint">
         <b>Озвучка.</b> Мия (её голос{miaVoiceChosen()?.name ? `: ${miaVoiceChosen().name}` : ''}): {stats.mia.done} из {stats.mia.total}; Пит: {stats.pit.done} из {stats.pit.total}. Осталось озвучить ≈ {stats.chars} символов.
-        ElevenLabs Мии — {left(quota.mia)}; Пита — {left(quota.pit)}.
+        Точные тайминги рта: {exactN} из {stats.mia.done} озвученных реплик Мии (остальные — рот по громкости; переозвучьте, чтобы стали точными). ElevenLabs Мии — {left(quota.mia)}; Пита — {left(quota.pit)}.
       </p>
       <p className="aspHint" data-testid="dialog-voice-provider">Чем озвучивать: <b>{provider === 'local' ? 'Мой ПК' : 'ElevenLabs'}</b> (меняется в Админка → «Озвучка ПК»){provider === 'local' && !local ? ' · проверяю сервер…' : ''}</p>
       {provider === 'local' && local && <p className={local.startsWith('⚠') ? 'aspHint aspBad' : 'aspHint'} role="status" data-testid="dialog-voice-local">{local}</p>}

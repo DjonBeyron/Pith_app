@@ -50,7 +50,7 @@ export function voiceStats(dialog, voice = {}) {
 /** Реплика с озвучкой из карты: { ...line, audio, words, duration } (нет озвучки — как была) */
 export function withVoice(line, voice) {
   const hit = line ? voice?.[voiceKey(line.text)] : null
-  return hit?.url ? { ...line, audio: hit.url, ...(hit.words?.length ? { words: hit.words } : {}), ...(hit.mouth?.length ? { mouth: hit.mouth } : {}), ...(hit.duration ? { duration: hit.duration } : {}) } : line
+  return hit?.url ? { ...line, audio: hit.url, ...(hit.words?.length ? { words: hit.words } : {}), ...(hit.mouth?.length ? { mouth: hit.mouth } : {}), ...(hit.exact ? { exact: true } : {}), ...(hit.duration ? { duration: hit.duration } : {}) } : line
 }
 
 /** Голос Мии: настройки игры + выбранный в админке голос (если выбран); иначе голос из секрета аккаунта Мии */
@@ -71,11 +71,11 @@ export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, on
     onStep(text, at++, todo.length) // (текст, сколько реплик уже пройдено, сколько всего) — для честной полосы прогресса
     try {
       const say = sayOf(map, key) // «как сказать»: свой текст для диктора (ударение, произношение) — на экране реплика остаётся прежней
-      const { file, wordTimings } = who === 'mia' ? await speak(say || text, miaVoiceSpec()) : await speak(say || text)
+      const { file, wordTimings, exact } = who === 'mia' ? await speak(say || text, miaVoiceSpec()) : await speak(say || text)
       const blob = URL.createObjectURL(file)
       const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
       const timed = timingsFromTts(wordTimings, duration)
-      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(say ? { say, mouth: timed } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
+      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(say ? { say, mouth: timed } : {}), ...(exact && timed.length ? { exact: true } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
       done++
       await onSave?.(map)
     } catch (e) { failed[key] = e?.message || String(e) }

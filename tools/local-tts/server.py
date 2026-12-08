@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
+import align
 import presets as voices
 from engine import DESIGN_MODEL, VOICES, Engine, encode, lang_of, load_kwargs
 
@@ -162,10 +163,11 @@ def tts(say: Say):
         print(f"[tts] ОШИБКА {say.voice}: {e!r}")
         raise HTTPException(500, f"модель не справилась: {e}")
     data, ctype = encode(samples, sr)
-    words = voices.words_of(samples, sr, lang_of(text)) if say.timings else []
+    exact = align.words_of(samples, sr, text) if say.timings else None  # точные тайминги (выравнивание по тексту); нет - распознаватель, как раньше
+    words = exact or (voices.words_of(samples, sr, lang_of(text)) if say.timings else [])
     took = time.time() - t0
-    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c, слов с таймингом {len(words)}: {text[:60]}")
-    return {"audioBase64": base64.b64encode(data).decode(), "contentType": ctype, "wordTimings": words, "voiceId": f"local:{say.voice}",
+    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c, слов с таймингом {len(words)} ({'точно' if exact else 'распознаватель'}): {text[:60]}")
+    return {"audioBase64": base64.b64encode(data).decode(), "contentType": ctype, "wordTimings": words, "timingsBy": "align" if exact else "whisper", "voiceId": f"local:{say.voice}",
             "seconds": round(len(samples) / sr, 2), "took": round(took, 2)}
 
 

@@ -53,7 +53,7 @@ export async function generateSpeech(text, voice = null, context = null) {
   const blob  = new Blob([bytes], { type: contentType || 'audio/mpeg' })
   const file  = new File([blob], `tts-${Date.now()}.mp3`, { type: blob.type })
 
-  return { file, wordTimings: wordTimings ?? [], voiceId }
+  return { file, wordTimings: wordTimings ?? [], voiceId, exact: true } // тайминги ElevenLabs — из самого синтезатора (точные)
 }
 
 /** Остаток бесплатного лимита символов ElevenLabs за текущий период; account 'mia' — второй аккаунт (голос Мии). */

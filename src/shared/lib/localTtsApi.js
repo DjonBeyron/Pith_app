@@ -54,10 +54,10 @@ export async function generateSpeechLocal(text, voice = null) {
     if (res.status === 404) throw new Error(noVoiceText(voice?.account === 'mia' ? 'mia' : 'pit'))
     throw new Error(`озвучка на ПК: ${b?.detail ?? res.status}`)
   }
-  const { audioBase64, contentType, wordTimings, voiceId, seconds, took } = await res.json()
-  ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: ${seconds ?? '?'} с звука за ${took ?? ((Date.now() - t0) / 1000).toFixed(1)} с, слов с таймингом ${wordTimings?.length ?? 0}`)
+  const { audioBase64, contentType, wordTimings, voiceId, seconds, took, timingsBy } = await res.json()
+  ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: ${seconds ?? '?'} с звука за ${took ?? ((Date.now() - t0) / 1000).toFixed(1)} с, слов с таймингом ${wordTimings?.length ?? 0}${timingsBy === 'align' ? ' (точные, по тексту)' : ''}`)
   const type = contentType || 'audio/mpeg'
   const bytes = Uint8Array.from(atob(audioBase64), c => c.charCodeAt(0))
   const file = new File([bytes], `tts-local-${Date.now()}.${type === 'audio/wav' ? 'wav' : 'mp3'}`, { type })
-  return { file, wordTimings: wordTimings ?? [], voiceId }
+  return { file, wordTimings: wordTimings ?? [], voiceId, exact: timingsBy === 'align' } // exact — тайминги точные (выравнивание по тексту, tools/local-tts/align.py): рот по буквам
 }
