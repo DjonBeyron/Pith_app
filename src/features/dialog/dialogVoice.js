@@ -50,7 +50,7 @@ export function voiceStats(dialog, voice = {}) {
 /** Реплика с озвучкой из карты: { ...line, audio, words, duration } (нет озвучки — как была) */
 export function withVoice(line, voice) {
   const hit = line ? voice?.[voiceKey(line.text)] : null
-  return hit?.url ? { ...line, audio: hit.url, ...(hit.words?.length ? { words: hit.words } : {}), ...(hit.duration ? { duration: hit.duration } : {}) } : line
+  return hit?.url ? { ...line, audio: hit.url, ...(hit.words?.length ? { words: hit.words } : {}), ...(hit.mouth?.length ? { mouth: hit.mouth } : {}), ...(hit.duration ? { duration: hit.duration } : {}) } : line
 }
 
 /** Голос Мии: настройки игры + выбранный в админке голос (если выбран); иначе голос из секрета аккаунта Мии */
@@ -74,7 +74,8 @@ export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, on
       const { file, wordTimings } = who === 'mia' ? await speak(say || text, miaVoiceSpec()) : await speak(say || text)
       const blob = URL.createObjectURL(file)
       const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
-      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timingsFromTts(wordTimings, duration), text, who, ...(say ? { say } : {}) } // со своим текстом тайминги слов не совпадут с показанным — не берём
+      const timed = timingsFromTts(wordTimings, duration)
+      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(say ? { say, mouth: timed } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
       done++
       await onSave?.(map)
     } catch (e) { failed[key] = e?.message || String(e) }

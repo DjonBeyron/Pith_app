@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tokensOf, tokenStarts } from './dialogTyping.js'
+import { tokensOf, tokenStarts, alignStarts, shownAt } from './dialogTyping.js'
 
 describe('печать синхронно с голосом', () => {
   it('слова по пробелам, знаки при слове', () => {
@@ -19,5 +19,16 @@ describe('печать синхронно с голосом', () => {
   it('нет таймингов и длительности — null (показать сразу)', () => {
     expect(tokenStarts(['a', 'b'], null, null)).toBeNull()
     expect(tokenStarts([], null, 1)).toEqual([])
+  })
+  it('v3.3.475: слов у озвучки другое число (распознаватель разбил «Mikafe») — слова экрана идут по буквам вдоль настоящих таймингов, пауза сохраняется', () => {
+    const words = [{ word: 'Hi', start: 0.1, end: 0.4 }, { word: 'welcome', start: 1.5, end: 2 }, { word: 'to', start: 2, end: 2.2 }, { word: 'Mi', start: 2.3, end: 2.5 }, { word: 'kafe', start: 2.5, end: 3 }]
+    const st = tokenStarts(['Hi!', 'Welcome', 'to', 'Mikafe.'], words, 3.2)
+    expect(st).toEqual([100, 1500, 2000, 2300]) // «Welcome» ждёт паузу после «Hi», а не идёт равномерно
+    expect(alignStarts(['Hi!'], [])).toBe(null)
+    expect(alignStarts(['a', 'b'], [{ word: 'ab', start: 1, end: 2 }])).toEqual([1000, 1500])
+  })
+
+  it('v3.3.475: сколько слов прозвучало к моменту звука', () => {
+    expect(shownAt([100, 1500, 2000], 0)).toBe(0); expect(shownAt([100, 1500, 2000], 70)).toBe(1); expect(shownAt([100, 1500, 2000], 1990)).toBe(3)
   })
 })

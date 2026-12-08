@@ -14,7 +14,7 @@ export function miaScene(line) {
     version: 2, id: 'dlg-mia', title: 'Мия', location: 'cafe', characters: { a: MIA }, slots: SLOTS,
     timeline: [{
       who: 'a', text: line?.text ?? '', emotion: 'happy', face: 'base',
-      ...(line?.ru ? { translation: line.ru } : {}), ...(line?.audio ? { audioUrl: line.audio } : {}), ...(line?.audio && line?.words?.length ? { wordTimings: line.words } : {}),
+      ...(line?.ru ? { translation: line.ru } : {}), ...(line?.audio ? { audioUrl: line.audio } : {}), ...(line?.audio && (line?.words?.length || line?.mouth?.length) ? { wordTimings: line.words?.length ? line.words : line.mouth } : {}), // mouth — тайминги реплики со своим текстом диктора: рот идёт по звуку
     }],
     options: { bubbles: true, autoplay: false, loop: false, display: 'text' },
   })

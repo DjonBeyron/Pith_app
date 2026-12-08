@@ -20,6 +20,9 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
   const doneRef = useRef(false)
   const endRef = useRef(onEnded)
   useEffect(() => { endRef.current = onEnded })
+  const [over, setOver] = useState(false) // реплика доиграла: облачко показывает весь текст, опрос часов снят
+  const srcRef = useRef('') // адрес файла, которым эта реплика пошла в звук: часы читаются, только пока общий элемент играет его
+  const clock = useCallback(() => { const a = getSceneAudioElement(); return a && srcRef.current && a.src === srcRef.current && Number.isFinite(a.currentTime) ? a.currentTime : null }, [])
   const [startedAt, setStartedAt] = useState(null) // когда звук реально пошёл (performance.now()): от него проявляются слова облачка
   const t0 = useRef(0) // время появления реплики (ставится при первом событии сцены: Date.now() в рендере не чистый)
   const finish = useCallback(why => { if (!doneRef.current) { doneRef.current = true; dlog('mia', { end: why, ms: Date.now() - t0.current }); endRef.current?.(at) } }, [at])
@@ -30,7 +33,8 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     dlog('mia', { status: s.status, mode: s.mode, ms: Date.now() - t0.current, audio: a ? { paused: a.paused, err: a.error?.code ?? null, ready: a.readyState } : null })
     // звук «пошёл»: файл — когда элемент играет и данные есть (раньше — ещё грузится); голос системы / таймер — сразу
     if (s.status === 'playing') setStartedAt(prev => prev ?? (s.mode !== 'audio' || (a && !a.paused && a.readyState >= 3) ? performance.now() : null))
-    if (s.status === 'ended') finish('ended')
+    if (s.status === 'playing' && a?.src) srcRef.current = a.src
+    if (s.status === 'ended') { setOver(true); finish('ended') }
   }, [finish])
   const held = useRef(hold)
   useEffect(() => {
@@ -51,7 +55,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
   }, [line, finish, rate, hold, srcOf])
   return (
     <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf}>
-      <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} />
+      <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} />
     </SceneRenderer>
   )
 }
