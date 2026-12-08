@@ -1,3 +1,4 @@
+import useDrillVoice from '../../dialog/drill/useDrillVoice.js'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import FinalHeader from './FinalHeader.jsx'
@@ -81,6 +82,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
   const errors = parsed.problems.filter(p => p.level === 'error').length
   const warns = parsed.problems.length - errors
   const dirty = !!finalId && !!dialog && voiceOf === dialog.id && snap(dialog, voice) !== saved // как точка на «Сохранить» у обычного урока: есть что отправить на сервер
+  const drill = useDrillVoice(dialog) // озвучка «Репетиции заказа»: её недостающие записи тоже считаются в «не озвучено» шапки
   const unvoiced = useMemo(() => { if (!dialog || voiceOf !== dialog.id) return 0; const v = voiceStats(dialog, voice); return v.mia.total - v.mia.done + v.pit.total - v.pit.done }, [dialog, voice, voiceOf]) // неозвученные реплики: Мия в сцене будет МОЛЧАТЬ (журнал владельца v3.3.443)
   const check = dialog ? { tone: errors ? 'err' : warns ? 'warn' : '', text: errors ? `Ошибок: ${errors}` : warns ? `Замечаний: ${warns}` : 'Проверка чиста' } : null
   const takeSample = () => { setJson(JSON.stringify(MIKAFE, null, 2)); setNote('Загружен образец «Микафе» — в финал ещё не записан (💾)') }
@@ -90,13 +92,13 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
   return createPortal(
     <div className="ftPage" role="region" aria-label="Финал модуля — диалог Пита">
       <FinalHeader mods={mods} modId={modId} onModule={id => loadFinal(mods, id)} tab={tab} setTab={setTab} dialog={dialog} canSave={!!finalId && !!dialog && errors === 0} dirty={dirty} saving={saving}
-        onSave={() => save(false)} onRemove={() => save(true)} onPlay={() => { unlockSceneAudio(); setPlay(n => n + 1) }} onClose={onClose} check={check} unvoiced={unvoiced} sendNote={sendNote} onNote={setNote} />
+        onSave={() => save(false)} onRemove={() => save(true)} onPlay={() => { unlockSceneAudio(); setPlay(n => n + 1) }} onClose={onClose} check={check} unvoiced={unvoiced + drill.missing.length} sendNote={sendNote} onNote={setNote} />
       {(note || parsed.error) && <p className={`canvasSyncStatus${parsed.error || note.startsWith('⚠') ? ' ftNote--err' : ''}`} role="status">{parsed.error ?? note}</p>}
       {stale && <p className="canvasSyncStatus ftNote--err">Диалог отличается от действующего образца «Микафе»{dialog.drill ? '' : ' — в нём нет «Репетиции заказа»'}. Новый образец заменит текст диалога (озвучка совпавших реплик останется), потом запишите 💾. <button type="button" className="ftSampleBtn" onClick={takeSample} data-testid="final-take-sample">Загрузить новый образец</button></p>}
       <div className="ftMain">
         {tab === 'canvas' && (dialog ? <FinalCanvas dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'review' && (dialog ? <FinalReview dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
-        {tab === 'voice' && (dialog ? <div className="ftPad"><DialogVoiceBlock dialog={dialog} voice={voice} onVoice={setVoice} /></div> : empty)}
+        {tab === 'voice' && (dialog ? <div className="ftPad"><DialogVoiceBlock dialog={dialog} voice={voice} onVoice={setVoice} drill={drill} /></div> : empty)}
         {tab === 'rules' && <FinalRules />}
         {tab === 'json' && <FinalJson json={json} onJson={setJson} canExport={!!dialog} onExport={download} onFile={onFile} onSample={takeSample} />}
       </div>

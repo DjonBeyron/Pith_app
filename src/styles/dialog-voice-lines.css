@@ -12,10 +12,6 @@
 .dvlText small.aspBad { color: #f87171; }
 .dvlInput { flex: 1 1 200px; min-width: 0; }
 .dvrBox { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; padding: 10px 12px; border: 1px solid #3a4a1a; border-radius: 10px; background: #12160c; }
-/* «Репетиция заказа — реплики Пита» (dialog/drill/DrillLinesRow.jsx) */
-.dlrRow { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; border-top: 1px solid #232a14; }
-.dlrWhen { font-size: 12px; color: #9aa37f; }
-.dlrRow textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 7px; border: 1px solid #2a2d35; background: #0c0e12; color: #e6e9f0; font: inherit; font-size: 13px; resize: vertical; }
-.dvrList { margin: 4px 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; font-size: 13px; color: #b9bfcc; }
-.dvrList li { display: flex; align-items: center; gap: 6px; }
-.dvrList li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* «Репетиция заказа» (dialog/drill/DrillVoice.jsx): блоки записей в том же виде, что реплики сцены (.dvl) */
+.dvrBlock { border-top: 1px solid #232a14; padding: 6px 0; }
+.dvrBlock > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #d7dcc6; padding: 4px 0; }
