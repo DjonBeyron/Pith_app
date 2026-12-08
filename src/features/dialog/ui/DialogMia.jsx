@@ -7,6 +7,7 @@ import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 import { getLevel } from '../../../shared/lib/level/levelFeed.js'
 import { miaRate, REPEAT_RATE } from './miaRate.js'
 import { dialogSound } from './dialogSound.js'
+import { mouthEnvOf } from './dialogMouthEnv.js'
 import { gameAudioSession } from '../../../shared/lib/gameMicSession.js'
 
 // Мия в сцене говорит одну реплику (облачко с английским текстом, озвучка, рот). Сцена пересоздаётся на каждую реплику (key снаружи) и после
@@ -54,7 +55,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     return () => { live = false; clearTimeout(t); clearTimeout(guard); clearTimeout(late) }
   }, [line, finish, rate, hold, srcOf])
   return (
-    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf}>
+    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf}>
       <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} />
     </SceneRenderer>
   )

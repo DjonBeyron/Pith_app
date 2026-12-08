@@ -1,5 +1,6 @@
 import { visemeAt } from './mouthRhythm.js'
 import { buildCodeTrack, createCodePicker } from './mouthVisemes.js'
+import { levelAt } from '../../../shared/lib/audioEnvelope.js'
 
 // Рот в такт файлу озвучки: опрос audio.currentTime → визема (mouthRhythm.js)
 // → apply(shape) (в useSceneDirectorV2 это setMouth на DOM-группе кота — без
@@ -13,15 +14,20 @@ import { buildCodeTrack, createCodePicker } from './mouthVisemes.js'
 // «Живой Пит v2» (опция v2 = { lv, onWord } | null; флаг animV2, animFlags.js): вместо closed/half/open в apply приходит КОД Rhubarb
 // (X A–H) по буквам слов (дорожка, mouthVisemes.js) с гейтом по огибающей громкости lv (envelopeLevels; нет — только буквы);
 // onWord(i) — граница слова (зрачки: pupilLook.js). Без v2 — прежнее поведение.
+// Рот по громкости самого файла (опция lv = { hz, levels } | null, без v2; владелец 2026-12-08, Мия в кафе: «рот неверно подстраивается под звуки»): форма берётся
+// из огибающей звука в момент currentTime (тихо — закрыт, средне — приоткрыт, громко — открыт), а не из таймингов слов: они бывают сдвинуты или приблизительны.
+// Форма держится не меньше ENV_HOLD_MS, чтобы рот не дрожал на пороге.
 // Таймеры/rAF/часы инъектируются для тестов.
 
 export const STALL_MS = 260
 export const HIDDEN_POLL_MS = 250
 export const WEAK_POLL_MS = 35
+export const ENV_HALF_AT = 0.1, ENV_OPEN_AT = 0.38, ENV_HOLD_MS = 60
+export const envShape = level => (level >= ENV_OPEN_AT ? 'open' : level >= ENV_HALF_AT ? 'half' : 'closed')
 
 export function createMouthSync(audio, timings, apply, {
   raf = globalThis.requestAnimationFrame, caf = globalThis.cancelAnimationFrame, timers = globalThis,
-  now = () => (globalThis.performance?.now?.() ?? Date.now()), pollMs = 0, v2 = null,
+  now = () => (globalThis.performance?.now?.() ?? Date.now()), pollMs = 0, v2 = null, lv = null,
   isHidden = () => (typeof document !== 'undefined' && document.hidden),
 } = {}) {
   let active = false
@@ -33,6 +39,7 @@ export function createMouthSync(audio, timings, apply, {
   let current = timings
   let picker = v2 ? createCodePicker(buildCodeTrack(timings), v2.lv ?? null) : null
   let lastWord = -1
+  let held = 'closed', heldAt = -Infinity // рот по громкости: текущая форма и когда сменилась
 
   // Стоит ли звук (пауза / перемотка / нет данных / время не идёт)
   function stalled(t, wall) {
@@ -49,6 +56,10 @@ export function createMouthSync(audio, timings, apply, {
       const r = picker.pick(t)
       apply(r.code)
       if (r.word >= 0 && r.word !== lastWord) { lastWord = r.word; v2.onWord?.(r.word) }
+    } else if (lv) {
+      const s = envShape(levelAt(lv, t)), wall = now()
+      if (s !== held && wall - heldAt >= ENV_HOLD_MS) { held = s; heldAt = wall }
+      apply(held)
     } else {
       // Подсказка индекса слова — только вперёд; seek назад сбрасывает её
       const shape = visemeAt(current, t, hint)
@@ -73,7 +84,7 @@ export function createMouthSync(audio, timings, apply, {
     start() {
       if (active) return
       active = true
-      hint = 0; lastT = -1; lastMove = now(); lastWord = -1
+      hint = 0; lastT = -1; lastMove = now(); lastWord = -1; held = 'closed'; heldAt = -Infinity
       picker?.reset()
       tick()
     },

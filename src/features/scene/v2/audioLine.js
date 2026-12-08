@@ -62,7 +62,7 @@ export function knownDurationSec(line, timings) {
 // Скорость ставится ПОСЛЕ src и повторяется на loadedmetadata/playing: алгоритм загрузки медиа сбрасывает playbackRate в
 // defaultPlaybackRate при смене источника (на Android файл при 1,5× играл 1× — трасса 2026-10-20), как и lessonVolume.listenMediaReapply
 export function playLineAudio(line, audio, {
-  src = null, muted = false, rate = 1, applyMouth = () => {}, lowPower = false, v2 = null,
+  src = null, muted = false, rate = 1, applyMouth = () => {}, lowPower = false, v2 = null, lv = null,
   onEnd, onFail, onMode, onStarted, onClock, timers = globalThis, raf, caf, now, isHidden,
 } = {}) {
   if (!audio || !line?.audioUrl) { onFail?.(audio ? 'no-url' : 'no-element'); return () => {} }
@@ -73,7 +73,7 @@ export function playLineAudio(line, audio, {
   const timings = validTimings(line.wordTimings) ? line.wordTimings : null
   let durationSec = knownDurationSec(line, timings)
   const synth = d => syntheticTimings(text, d ?? fallbackMs(text) / 1000)
-  const sync = createMouthSync(audio, timings ?? synth(durationSec), applyMouth, { raf, caf, timers, now, isHidden, pollMs: lowPower ? 35 : 0, v2 })
+  const sync = createMouthSync(audio, timings ?? synth(durationSec), applyMouth, { raf, caf, timers, now, isHidden, pollMs: lowPower ? 35 : 0, v2, lv: v2 ? null : lv })
 
   let done = false
   let started = false

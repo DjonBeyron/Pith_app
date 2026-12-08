@@ -31,7 +31,7 @@ export const ANCHOR_DRIFT_MS = 120
 // rate — множитель скорости речи поверх voice.rate персонажа (скорость голоса
 // урока, lessonVolume.js); читается на старте каждой реплики, сцену не пересоздаёт
 export function useSceneDirectorV2(scene, {
-  enabled = true, sound = true, active = true, paused = false, rate = 1, mouthEls, audioSrcOf = null, voice = null, animV2 = false, lite,
+  enabled = true, sound = true, active = true, paused = false, rate = 1, mouthEls, audioSrcOf = null, audioEnvOf = null, voice = null, animV2 = false, lite,
 } = {}) {
   const [state, setState] = useState({ ...IDLE, total: scene?.timeline?.length ?? 0 })
   const [mode, setMode] = useState('timer')
@@ -51,7 +51,7 @@ export function useSceneDirectorV2(scene, {
   const dirRef = useRef(null)
   const autoPausedRef = useRef(false)
   const optsRef = useRef({ sound, rate, mouthEls, audioSrcOf, voice, lowPower: false, animV2 })
-  useEffect(() => { optsRef.current = { sound, rate, mouthEls, audioSrcOf, voice, lowPower: lite ?? isWeakDevice(), animV2 } }, [sound, rate, mouthEls, audioSrcOf, voice, lite, animV2])
+  useEffect(() => { optsRef.current = { sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lowPower: lite ?? isWeakDevice(), animV2 } }, [sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lite, animV2])
   const lookRef = useRef(null) // зрачки Пита v2 (pupilLook.js) | null
 
   // Смена сцены — состояние сбрасывается прямо в рендере (паттерн «подстроить

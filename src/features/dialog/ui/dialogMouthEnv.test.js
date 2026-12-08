@@ -1,0 +1,31 @@
+import { describe, it, expect } from 'vitest'
+import { levelsOf, mouthEnvOf } from './dialogMouthEnv.js'
+import { createMouthSync, envShape } from '../../scene/v2/mouthSync.js'
+
+const tone = (sec, amp, rate = 8000) => Float32Array.from({ length: sec * rate }, (_, i) => Math.sin(i / 3) * amp)
+const join = (...parts) => { const out = new Float32Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length } return out }
+
+describe('рот Мии по громкости файла (v3.3.476)', () => {
+  it('огибающая: тишина — 0, громкий слог — 1, тихий — доля', () => {
+    const lv = levelsOf(join(tone(0.5, 0), tone(0.5, 0.8), tone(0.5, 0.2)), 8000)
+    expect(lv.hz).toBe(40); expect(lv.levels.length).toBe(60)
+    expect(lv.levels[5]).toBe(0); expect(lv.levels[30]).toBeGreaterThan(0.9); expect(lv.levels[50]).toBeGreaterThan(0.15); expect(lv.levels[50]).toBeLessThan(0.4)
+    expect(levelsOf(tone(0.5, 0), 8000)).toBe(null)
+  })
+  it('огибающая файла считается один раз; нет буфера — null (рот по таймингам)', () => {
+    let reads = 0
+    const buf = { sampleRate: 8000, getChannelData: () => { reads++; return tone(0.5, 0.5) } }
+    const a = mouthEnvOf('blob:a', () => buf)
+    expect(mouthEnvOf('blob:a', () => buf)).toBe(a); expect(reads).toBe(1)
+    expect(mouthEnvOf('blob:x', () => null)).toBe(null); expect(mouthEnvOf(null)).toBe(null)
+  })
+  it('рот сцены идёт по громкости, а не по таймингам слов: в тишине закрыт, хотя «слово» по таймингам идёт', () => {
+    expect([envShape(0), envShape(0.2), envShape(0.9)]).toEqual(['closed', 'half', 'open'])
+    const lv = levelsOf(join(tone(0.5, 0), tone(0.5, 0.8)), 8000)
+    const audio = { currentTime: 0.2, paused: false, seeking: false, readyState: 4 }
+    const seen = []; let wall = 0
+    const sync = createMouthSync(audio, [{ word: 'hello', start: 0, end: 1 }], s => seen.push(s), { raf: () => 1, caf: () => {}, now: () => wall, lv, isHidden: () => false })
+    sync.start(); expect(seen.at(-1)).toBe('closed')
+    sync.stop(); audio.currentTime = 0.75; wall = 500; sync.start(); expect(seen.at(-1)).toBe('open')
+  })
+})

@@ -27,11 +27,11 @@ export function dropVoiceBuffers() { ready.clear(); loading.clear() }
 
 const fail = (name, msg) => Object.assign(new Error(msg), { name })
 
-export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, hold = gameMicHold, setTick = setInterval, clearTick = clearInterval } = {}) {
+export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => { const c = peekGameCtx(), l = (c?.outputLatency || 0) + (c?.baseLatency || 0); return Number.isFinite(l) ? Math.min(0.5, l) : 0 }, hold = gameMicHold, setTick = setInterval, clearTick = clearInterval } = {}) {
   const et = new EventTarget()
   let src = '', buf = null, token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null
   const fire = name => et.dispatchEvent(new Event(name))
-  const at = () => Math.min(buf?.duration ?? 0, Math.max(0, ctxTime() - t0))
+  const at = () => Math.min(buf?.duration ?? 0, Math.max(0, ctxTime() - t0 - latency())) // минус задержка вывода (колонка, наушники по Bluetooth): рот и печать идут по тому, что уже СЛЫШНО
   const halt = () => { clearTick(tick); tick = 0; try { release?.() } catch { /* окно уже закрыто */ } release = null; if (playing) { pos = at(); playing = false } }
   const a = {
     addEventListener: (...x) => et.addEventListener(...x), removeEventListener: (...x) => et.removeEventListener(...x),
