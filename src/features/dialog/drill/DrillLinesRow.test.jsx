@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import DrillLinesRow from './DrillLinesRow.jsx'
+import DrillVoice from './DrillVoice.jsx'
 import { MIKAFE_PARTS } from '../engine/mikafeParts.js'
 import { DRILL_LINES } from '../../pitrace/drill/raceDrillLines.js'
 
@@ -15,4 +16,10 @@ describe('редактор финала: реплики Пита в «Репет
     expect(out).toContain(`Озвучить все недостающие (${DRILL_LINES.length - 1})`)
   })
   it('диалог без репетиции — блока нет', () => { expect(renderToStaticMarkup(createElement(DrillLinesRow, { dialog: { ...MIKAFE_PARTS, drill: null }, deps: { lines: {} } }))).toBe('') })
+  it('вся репетиция: общая кнопка, у каждой записи слов и фраз — «слушать» и своя кнопка озвучки', () => {
+    const out = renderToStaticMarkup(createElement(DrillVoice, { dialog: MIKAFE_PARTS }))
+    expect(out).toContain('Озвучить всю репетицию'); expect(out).toContain('Озвучить недостающие'); expect(out).toContain('Переозвучить всё')
+    for (const k of ['large', 'ru:как сказать большая', 'phrase:large please']) expect(out, k).toContain(`data-testid="drill-voice-row-${k}"`)
+    expect(out).toContain('aria-label="Слушать: large"')
+  })
 })
