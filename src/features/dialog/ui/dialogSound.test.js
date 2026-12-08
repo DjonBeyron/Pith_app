@@ -100,4 +100,27 @@ describe('dialogSound — звук сцены финала от актуальн
     expect(soundOn('mic', s)).toBe(true)
     setSoundOn('mic', false, s); expect(soundOn('mic', s)).toBe(false); expect(soundOn('loud', s)).toBe(true)
   })
+  it('v3.3.474 «Мия молчит»: поздний ответ открытия тишиной не ставит на паузу и не убирает элемент, уже отданный реплике', async () => {
+    for (const ok of [true, false]) {
+      const t = setup()
+      let done; t.el.play = vi.fn(() => new Promise((res, rej) => { done = ok ? res : rej }))
+      t.sound.begin({ srcs: [] })
+      expect(t.sound.prepare('blob:mia', 0.88)).toBe('slow') // реплика взяла элемент раньше, чем ответил play() тишины
+      done(); await flush()
+      expect(t.el.pause).not.toHaveBeenCalled(); expect(t.el.remove).not.toHaveBeenCalled()
+      expect(t.sound.prepare('blob:mia', 0.88)).toBe('slow')
+    }
+  })
+
+  it('v3.3.474: реплика 1× ждёт свой буфер (wait) и идёт буфером игры; замедленная и готовая не ждут', async () => {
+    const t = setup()
+    let load; t.deps.loadBuffer = s => new Promise(r => { load = () => { t.buffers.set(s, { duration: 1 }); r() } })
+    t.sound.begin({ srcs: [] })
+    let waited = false
+    const w = t.sound.wait('blob:mia', 1).then(() => { waited = true })
+    await flush(); expect(waited).toBe(false)
+    load(); await w
+    expect(t.sound.prepare('blob:mia', 1)).toBe('buffer')
+    let fast = false; t.sound.wait('blob:mia', 1).then(() => { fast = true }); t.sound.wait('blob:x', 0.88).then(() => {}); await flush(); expect(fast).toBe(true)
+  })
 })

@@ -25,6 +25,7 @@ export const SOUND_KEYS = { mic: 'pithy_dlg_game_mic_v1', loud: 'pithy_dlg_game_
 /** Включено по умолчанию; '0' — выключено админом */
 export const soundOn = (name, store = globalThis.localStorage) => { try { return store?.getItem(SOUND_KEYS[name]) !== '0' } catch { return true } }
 export const setSoundOn = (name, on, store = globalThis.localStorage) => { try { store?.setItem(SOUND_KEYS[name], on ? '1' : '0') } catch { /* нет хранилища */ } }
+export const BUFFER_WAIT_MS = 1500 // реплика ждёт декодирование своего файла не дольше
 export const READY_MAX_MS = 6000 // Мия ждёт запуск звука не дольше (диалог доступа к микрофону может висеть сколько угодно)
 
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
@@ -64,11 +65,13 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
     el.setAttribute('playsinline', ''); el.preload = 'auto'; el.style.display = 'none'
     doc.body.appendChild(el)
     try {
-      el.src = SILENCE
-      el.play()?.then?.(() => el.pause(), () => dropRouted('элемент не открылся жестом'))
       const src = ctx.createMediaElementSource(el)
       src.connect(out)
-      routed = { el, src, ctx }
+      const v = { el, src, ctx, used: false }
+      routed = v
+      el.src = SILENCE
+      // открытие тишиной не трогает элемент, который уже отдан реплике: на медленном телефоне ответ play() приходил ПОСЛЕ старта Мии и ставил её на паузу / убирал элемент — «Мия молчит» (v3.3.474)
+      el.play()?.then?.(() => { if (!v.used) el.pause() }, () => { if (!v.used && routed === v) dropRouted('элемент не открылся жестом') })
     } catch (e) { try { el.remove() } catch { /* не добавлен */ } log('sound', { slow: `не подключился: ${e?.message ?? e}` }) }
   }
   const settle = (p, what) => { const run = Promise.resolve(p).then(r => { log('sound', { [what]: r?.mic ?? r?.ok ?? 'готово', needsTap: !!r?.needsTap }); return r }, e => { log('sound', { [what]: `ошибка: ${e?.message ?? e}` }); return null }).finally(() => { if (busy === run) busy = null }); busy = run; return run }
@@ -103,9 +106,15 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
       if (src && !deps.bufferOf(src)) deps.loadBuffer(src) // к следующему разу
       const way = on && rate === 1 && src && deps.bufferOf(src) ? 'buffer' : routed && String(src ?? '').startsWith('blob:') ? 'slow' : 'audio' // чужой адрес без CORS через Web Audio молчит
       if (way !== 'buffer') { try { fake?.pause() } catch { /* уже стоит */ } } // прежний голос (подсказка Пита буфером) не звучит поверх
+      if (way === 'slow') routed.used = true
       deps.setSceneAudioOverride(way === 'buffer' ? fake : way === 'slow' ? routed.el : null)
       if (way !== 'buffer') log('sound', { voice: way === 'slow' ? 'свой <audio> в цепочке' : 'общий <audio>', ctx: ctx?.state ?? 'нет', rate })
       return way
+    },
+    /** Перед репликой на обычном темпе: её буфер мог ещё не декодироваться (файлов десятки, телефон слабый) — ждём его не дольше ms, чтобы голос шёл буфером игры, а не запасным путём */
+    wait(src, rate = 1, ms = BUFFER_WAIT_MS) {
+      if (!loud || rate !== 1 || !src || deps.bufferOf(src)) return Promise.resolve()
+      return Promise.race([Promise.resolve(deps.loadBuffer(src)).catch(() => null), new Promise(r => setTimer(r, ms))])
     },
     /** Уход со сцены: голоса замолкают, звук игры закрыт её же порядком (окна речи, тип сессии, прогрев), дорожка микрофона выключена */
     end() {
