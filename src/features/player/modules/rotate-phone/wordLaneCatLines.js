@@ -1,6 +1,7 @@
 // Реплики кота-диктора («Пит») в играх «Повтори за диктором». Универсальные: одни и те же для всех нод этого типа, хранятся в настройках приложения (shared/api/catLinesApi.js), в редакторе ноды
 // видны списком, там же их озвучивают (ElevenLabs) и смотрят анимацию рта (wordLaneVisemes.js). Нет озвучки — реплика показывается подписью без звука; нет настроек — действуют тексты по умолчанию отсюда.
 // Реплика = { text, url (озвучка в R2 или null), duration (с), words (тайминги слов или null) }. Чистые функции — проверяются тестами.
+import { DRILL_LINES } from '../../../pitrace/drill/raceDrillLines.js' // реплики «Репетиции заказа» перед финалом (drill_*)
 import { REHEARSAL_LINES, isStaleLine } from '../../../rehearsal/rehearsalLines.js'
 import { RACE_LINES } from '../../../pitrace/raceLines.js'
 import { MIA_LINES } from '../../../pitrace/mia/miaLines.js'
@@ -16,7 +17,7 @@ const GAME_LINES = [
   { id: 'round_blind', text: 'Теперь вслепую, по памяти', when: 'начало раунда «Вслепую»' },
   { id: 'well_done', text: 'Отлично!', when: 'конец игры, когда показан перевод' },
 ]
-export const CAT_LINES = [...GAME_LINES, ...REHEARSAL_LINES, ...RACE_LINES, ...MIA_LINES] // реплики «Гонки с Питом» (race/raceLines.js, ключи race_*) — там же; реплики Пита-тренера «Репетиции» (rehearsalLines.js) — тем же механизмом: каталог, редактор, озвучка, слоты
+export const CAT_LINES = [...GAME_LINES, ...DRILL_LINES, ...REHEARSAL_LINES, ...RACE_LINES, ...MIA_LINES] // реплики «Гонки с Питом» (race/raceLines.js, ключи race_*) — там же; реплики Пита-тренера «Репетиции» (rehearsalLines.js) — тем же механизмом: каталог, редактор, озвучка, слоты
 export const LINE_IDS = CAT_LINES.map(l => l.id)
 export const MAX_LINE_CHARS = 120
 export const lineKey = id => `line:${id}`

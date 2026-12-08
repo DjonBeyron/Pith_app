@@ -16,6 +16,7 @@ import { phraseWords } from './racePhraseData.js'
 import { phraseAudioOf, playPhraseAudio, wordLeadMs } from './racePhraseAudio.js'
 import { pLog } from '../../shared/lib/debug.js'
 import { RACE_LINES } from './raceLines.js'
+import { DRILL_LINES, DRILL_ASKS_LINE } from './drill/raceDrillLines.js'
 import { lineCaption } from './raceSilentLine.js'
 import { wordVoiced } from './racePhraseWordVoice.js'
 import { phraseMouth } from './racePhraseMouth.js'
@@ -26,9 +27,9 @@ import { slipItems } from './racePhraseSlip.js'
 
 export const AGAIN_LINE = 'race_phrase_again'
 export const PAUSES_LINE = 'race_phrase_pauses'
-export const ASKS_LINE = 'race_drill_asks' // «Репетиция заказа»: вводная Пита перед первым ходом-вопросом
+export const ASKS_LINE = DRILL_ASKS_LINE // «Репетиция заказа»: вводная Пита перед первым ходом-вопросом
 const AGAIN_TEXT = RACE_LINES.find(l => l.id === AGAIN_LINE)?.text ?? ''
-const ASKS_TEXT = RACE_LINES.find(l => l.id === 'race_drill_asks')?.text ?? ''
+const ASKS_TEXT = DRILL_LINES.find(l => l.id === DRILL_ASKS_LINE)?.text ?? ''
 export const ASKS_READ_MS = 3200 // вводная этапа вопросов не озвучена — столько висит её подпись над лентой, потом первый вопрос
 
 export const STEP_GAP_MS = 140 // между высказываниями цепочки

@@ -10,6 +10,7 @@ import DialogVoiceLines from './DialogVoiceLines.jsx'
 import '../../../styles/admin-speech.css'
 import '../../../styles/dialog-voice-lines.css'
 import DrillVoiceRow from '../../dialog/drill/DrillVoiceRow.jsx'
+import DrillLinesRow from '../../dialog/drill/DrillLinesRow.jsx'
 import { saveDialogVoice } from '../../dialog/dialogVoiceStore.js'
 
 // «Озвучить Микафе» (Админ → «Голос» → тест финала-диалога): реплики Мии — голосом Мии (второй аккаунт ElevenLabs, тот же голос и ключи, что в игре «Встряхни
@@ -76,6 +77,7 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
       {info && <p className="aspHint" role="status">{info}</p>}
       {errs.length > 0 && <ul className="aspHint" role="alert">{errs.map(([k, m]) => <li key={k} className="aspErr">«{k}»: {m}</li>)}</ul>}
       <DrillVoiceRow dialog={dialog} />
+      <DrillLinesRow dialog={dialog} />
       <h4 className="aspH">Реплики сцены и чата</h4>
       <DialogVoiceLines dialog={dialog} voice={voice} busy={!!busy} failed={failed} onRevoice={(line, map) => run(line.who, { force: true, keys: [line.key], voice: map })} />
     </div>

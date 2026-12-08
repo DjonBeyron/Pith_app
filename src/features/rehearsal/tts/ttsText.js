@@ -9,8 +9,9 @@
 // Теги eleven_v3 («[смеётся]») сюда НЕ пишутся: модель по умолчанию (multilingual_v2) прочитала бы их вслух, а проверка слов их и не пропустит. Чистые функции без React.
 import { RACE_LINES } from '../../pitrace/raceLines.js'
 import { MIA_LINES } from '../../pitrace/mia/miaLines.js'
+import { DRILL_LINES } from '../../pitrace/drill/raceDrillLines.js'
 
-const CATALOG = [...RACE_LINES, ...MIA_LINES]
+const CATALOG = [...RACE_LINES, ...MIA_LINES, ...DRILL_LINES]
 export const TTS_OF = Object.fromEntries(CATALOG.filter(l => l.tts).map(l => [l.id, l.tts]))
 /** Реплики, после которых фраза продолжается словом (точки в конце нет): каталог (open: true) и «Начни с» репетиции */
 export const OPEN_IDS = new Set([...CATALOG.filter(l => l.open).map(l => l.id), 'rh_blind_hint_pre'])

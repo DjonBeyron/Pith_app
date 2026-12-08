@@ -1,3 +1,4 @@
+import { drillLinesOf } from '../../../pitrace/drill/raceDrillLines.js'
 import { useState, useRef, useMemo, useCallback, useEffect } from 'react'
 import { flushSync } from 'react-dom'
 import { Check, Mic } from 'lucide-react'
@@ -110,8 +111,9 @@ function RotateLive({ node, file, onDone, forceDebug, bare, startRef, onStatus, 
   const [problem, setProblem] = useState('')
   const [gameKey, setGameKey] = useState(0) // «Игра заново» из HUD: новый ключ — игра монтируется с нуля
   const playedRef = useRef(false)
-  const [lines, setLines] = useState(() => normalizeLines(null)) // реплики кота (общие настройки приложения): тексты по умолчанию, пока не догрузились
+  const [allLines, setLines] = useState(() => normalizeLines(null)) // реплики кота (общие настройки приложения): тексты по умолчанию, пока не догрузились
   useEffect(() => { getCatLines().then(raw => setLines(playableLines(normalizeLines(raw)))) }, [linesRev]) // linesRev растёт после озвучки реплик в админке: перечитать, не пересоздавая модуль (иначе Vosk греется заново и кнопка запуска серая до 25 с)
+  const lines = useMemo(() => drillLinesOf(allLines, cfg.plan), [allLines, cfg.plan]) // «Репетиция заказа» говорит свои реплики (pitrace/drill/raceDrillLines.js); остальные игры — те же, что были
   // Озвучку кусков и реплик Пита качаем и декодируем ЗАРАНЕЕ и ВСЮ сразу, пока карточка на экране (wordLaneWarm.js). Ворота (wordLaneGate.js): пока не готовы первые N файлов, кнопка «Готовлю звук… 7/15»; тап разрешён —
   // игра ждёт ворота в startGameAudio (не дольше 8 с с тапа). Остальные файлы докачиваются фоном.
   const sig = useMemo(() => warmSig(cfg, lines), [cfg, lines])
