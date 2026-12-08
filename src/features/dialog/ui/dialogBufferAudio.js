@@ -25,9 +25,20 @@ export function loadVoiceBuffer(src, { bytes = s => fetch(s).then(r => r.arrayBu
 export const voiceBuffer = src => ready.get(src) ?? null
 export function dropVoiceBuffers() { ready.clear(); loading.clear() }
 
+// На сколько часы «элемента» отстают от времени буфера, чтобы рот и печать шли по тому, что уже СЛЫШНО: цепочка громкости игры (замер на стенде: ≈ 20 мс) +
+// задержка вывода устройства (outputLatency; Safari её не сообщает — берём типичные 40 мс динамика телефона) + ручной сдвиг админа (⚙ сцены, мс; «+» — рот позже).
+export const CHAIN_S = 0.02, OUT_DEFAULT_S = 0.04, SHIFT_KEY = 'pithy_dlg_mouth_shift_v1'
+let shiftMs = null
+export const mouthShift = () => { if (shiftMs == null) { try { shiftMs = Number(globalThis.localStorage?.getItem(SHIFT_KEY)) || 0 } catch { shiftMs = 0 } } return shiftMs }
+export function setMouthShift(ms) { shiftMs = Math.max(-300, Math.min(300, Math.round(ms) || 0)); try { globalThis.localStorage?.setItem(SHIFT_KEY, String(shiftMs)) } catch { /* нет хранилища */ } return shiftMs }
+export function voiceLag(ctx, shift = mouthShift()) {
+  const out = Number.isFinite(ctx?.outputLatency) && ctx.outputLatency > 0 ? ctx.outputLatency : OUT_DEFAULT_S
+  return Math.max(0, Math.min(0.6, CHAIN_S + out + (Number.isFinite(ctx?.baseLatency) ? ctx.baseLatency : 0) + shift / 1000))
+}
+
 const fail = (name, msg) => Object.assign(new Error(msg), { name })
 
-export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => { const c = peekGameCtx(), l = (c?.outputLatency || 0) + (c?.baseLatency || 0); return Number.isFinite(l) ? Math.min(0.5, l) : 0 }, hold = gameMicHold, setTick = setInterval, clearTick = clearInterval } = {}) {
+export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => voiceLag(peekGameCtx()), hold = gameMicHold, setTick = setInterval, clearTick = clearInterval } = {}) {
   const et = new EventTarget()
   let src = '', buf = null, token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null
   const fire = name => et.dispatchEvent(new Event(name))

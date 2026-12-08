@@ -10,6 +10,7 @@ import { resolveVoiceFlags } from './sceneOptions.js'
 import { describeAudioFail } from './sceneAudioFail.js'
 import { sceneTrace, srcKind, shortText } from './sceneTrace.js'
 import { envelopeLevels } from '../../../shared/lib/audioEnvelope.js'
+import { voiceEnvOf } from '../../../shared/lib/voiceEnv.js'
 
 // Один путь воспроизведения реплики для режиссёра (directorCore.playLine) —
 // им идут и обычная игра, и playOnce («Ещё раз» в задании ленты), и нода урока.
@@ -92,7 +93,9 @@ export function makeScenePlayLine({
     const finish = () => { if (finished) return; finished = true; driver.stop(); getLook()?.lineEnd(); setPhase(null); onEnd() }
     // v2: рот кодами и зрачки — только у маскота; env берётся у самого комплекта озвучки (оригинал / перевод — у каждого свой)
     const v2On = !!o.animV2 && !!scene.characters?.[line.who]?.skin
-    const v2Of = (part, src = null) => (v2On ? { lv: envelopeLevels(part.audioMeta?.env) ?? o.audioEnvOf?.(src) ?? null, onWord: () => getLook()?.word(line.who) } : null)
+    // огибающая громкости файла реплики (voiceEnv.js: кладёт финал-диалог; audioEnvOf — своя у сцены Мии): рот по звуку; нет — null (рот по таймингам, как раньше)
+    const envOf = (src, url) => o.audioEnvOf?.(src) ?? voiceEnvOf(src) ?? voiceEnvOf(url)
+    const v2Of = (part, src = null) => { if (!v2On) return null; const own = envelopeLevels(part.audioMeta?.env), lv = own ?? envOf(src, part.audioUrl); return { lv, ...(lv && !own ? { edgeHold: 0.03 } : {}), onWord: () => getLook()?.word(line.who) } }
     if (v2On) getLook()?.lineStart(line.who)
 
     // Один комплект (оригинал или перевод) файлом с подкачкой, иначе — запасной вариант
@@ -105,7 +108,7 @@ export function makeScenePlayLine({
       cache.pin(part.audioUrl)
       const slot = cancels.push(null) - 1 // место файла — перед запасным вариантом, даже если onFail пришёл синхронно
       cancels[slot] = playAudio(part, audio, {
-        src, muted: !sound, rate: k, lowPower: !!o.lowPower, applyMouth, timers, v2: kind === 'original' ? v2Of(part, src) : null, lv: o.audioEnvOf?.(src) ?? null, // audioEnvOf(src) — огибающая громкости файла: рот по звуку (сцена финала)
+        src, muted: !sound, rate: k, lowPower: !!o.lowPower, applyMouth, timers, v2: kind === 'original' ? v2Of(part, src) : null, lv: () => envOf(src, part.audioUrl), // функция: огибающая может досчитаться уже во время реплики
         onEnd: onDone, onMode: setMode, onStarted: kind === 'original' && onStarted ? ms => onStarted(index, ms) : undefined,
         onClock: kind === 'original' && onClock ? ms => onClock(index, ms) : undefined,
         onFail: reason => {

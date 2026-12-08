@@ -1,5 +1,6 @@
 import { memo, useState } from 'react'
 import { soundOn, setSoundOn } from './dialogSound.js'
+import { mouthShift, setMouthShift } from './dialogBufferAudio.js'
 
 // Настройки сцены финала (владелец 2026-12-03): мелкая кнопка ⚙ рядом с логом, в столбике админа. Пока один режим: «перевод — вся фраза»: тап по любому слову Мии даёт перевод
 // реплики целиком, а не слова. Выбор хранится на устройстве (localStorage) и читается экраном при открытии сцены.
@@ -10,6 +11,7 @@ function writeTrLine(on) { try { globalThis.localStorage?.setItem(KEY, on ? '1' 
 function DialogSettings({ trLine, onTrLine }) {
   const [open, setOpen] = useState(false)
   const [snd, setSnd] = useState(() => ({ mic: soundOn('mic'), loud: soundOn('loud') })) // звук «как в игре» (dialogSound.js): действует со следующего открытия сцены
+  const [shift, setShift] = useState(mouthShift) // ручной сдвиг рта и печати относительно звука на этом устройстве, мс (действует сразу)
   const flip = name => e => { setSoundOn(name, e.target.checked); setSnd(v => ({ ...v, [name]: e.target.checked })) }
   return (
     <>
@@ -29,6 +31,11 @@ function DialogSettings({ trLine, onTrLine }) {
             <input type="checkbox" checked={snd.loud} onChange={flip('loud')} data-testid="dialog-set-gameloud" />
             <span>Громкость голосов как в игре</span>
           </label>
+          <div className="dlgSetRow" data-testid="dialog-set-shift">
+            <button type="button" className="dlgSetClose" onClick={() => setShift(setMouthShift(shift - 20))} aria-label="Рот раньше">−20</button>
+            <span>Сдвиг рта: {shift > 0 ? '+' : ''}{shift} мс («+» — рот позже звука)</span>
+            <button type="button" className="dlgSetClose" onClick={() => setShift(setMouthShift(shift + 20))} aria-label="Рот позже">+20</button>
+          </div>
           <button type="button" className="dlgSetClose" onClick={() => setOpen(false)}>Закрыть</button>
         </div>
       )}

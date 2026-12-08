@@ -21,13 +21,14 @@ if (new URLSearchParams(location.search).get('stub') === '1') {
 }
 // ?voice=1 — реплики Мии и Пита «озвучены» гудком 1,2 с (как у стенда сцены): проверка звука кафе после репетиции
 let dialog = MIKAFE_EASY
-if (new URLSearchParams(location.search).get('voice') === '1') {
+const voiceMode = new URLSearchParams(location.search).get('voice') // 2 — адреса https://pub-stand.r2.dev/… (их отдаёт скрипт проверки: кружок Пита принимает только настоящие ссылки)
+if (voiceMode === '1' || voiceMode === '2') {
   const { collectVoiceLines, voiceKey } = await import('/src/features/dialog/dialogVoice.js')
   const n = 9600, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
   w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true)
-  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(i * 2 * Math.PI * 440 / 8000) * 6000, true)
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(i * 2 * Math.PI * 440 / 8000) * (Math.floor(i / 2400) % 2 ? 0 : 6000), true) // прерывистый гудок: рот идёт по звуку
   const voice = {}
-  collectVoiceLines(MIKAFE_EASY).forEach(t => { voice[voiceKey(t.text)] = { url: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), duration: 1.2, who: t.who } })
+  collectVoiceLines(MIKAFE_EASY).forEach(t => { voice[voiceKey(t.text)] = { url: voiceMode === '2' ? `https://pub-stand.r2.dev/v${Object.keys(voice).length}.wav` : URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), duration: 1.2, who: t.who } })
   dialog = { ...MIKAFE_EASY, voice }
 }
 createRoot(document.getElementById('root')).render(React.createElement(PitDialogFinal, { dialog, lessonId: null, onClose() {}, onSummaryClose() {} }))

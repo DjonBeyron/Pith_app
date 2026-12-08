@@ -103,7 +103,7 @@ export function codeAtTrack(track, t) {
 
 // Выбор формы по времени воспроизведения: pick(t) → { code, word } (word — индекс слова в timings, -1 в паузе).
 // lv — огибающая (envelopeLevels) или null. Состояние: подсказка индекса и последняя смена формы — для удержания ≥ minHold
-export function createCodePicker(track, lv = null, minHold = MIN_HOLD) {
+export function createCodePicker(track, lv = null, minHold = MIN_HOLD, edgeHold = minHold) { // edgeHold — удержание на границе «закрыт ↔ говорит»: короче — рот открывается и закрывается вместе со звуком
   let hint = 0
   let cur = 'X'
   let since = -Infinity
@@ -115,7 +115,7 @@ export function createCodePicker(track, lv = null, minHold = MIN_HOLD) {
       let code = i >= 0 ? track[i].code : 'X'
       if (lv && code !== 'X') code = gateCode(code, levelAt(lv, t))
       if (code !== cur) {
-        if (t - since < minHold) code = cur
+        if (t - since < (code === 'X' || cur === 'X' ? edgeHold : minHold)) code = cur
         else { cur = code; since = t }
       }
       return { code, word: i >= 0 ? track[i].w : -1 }

@@ -22,7 +22,7 @@ import { levelAt } from '../../../shared/lib/audioEnvelope.js'
 export const STALL_MS = 260
 export const HIDDEN_POLL_MS = 250
 export const WEAK_POLL_MS = 35
-export const ENV_HALF_AT = 0.1, ENV_OPEN_AT = 0.38, ENV_HOLD_MS = 60
+export const ENV_HALF_AT = 0.1, ENV_OPEN_AT = 0.38, ENV_HOLD_MS = 60, ENV_EDGE_MS = 25 // EDGE — граница «закрыт ↔ говорит»: без задержки, иначе рот отстаёт от звука
 export const envShape = level => (level >= ENV_OPEN_AT ? 'open' : level >= ENV_HALF_AT ? 'half' : 'closed')
 
 export function createMouthSync(audio, timings, apply, {
@@ -37,8 +37,10 @@ export function createMouthSync(audio, timings, apply, {
   let lastT = -1
   let lastMove = 0
   let current = timings
-  let picker = v2 ? createCodePicker(buildCodeTrack(timings), v2.lv ?? null) : null
+  const mkPicker = t => createCodePicker(buildCodeTrack(t), v2.lv ?? null, undefined, v2.edgeHold)
+  let picker = v2 ? mkPicker(timings) : null
   let lastWord = -1
+  const lvNow = () => (typeof lv === 'function' ? lv() : lv) // огибающая может появиться уже во время реплики (считается при прогреве)
   let held = 'closed', heldAt = -Infinity // рот по громкости: текущая форма и когда сменилась
 
   // Стоит ли звук (пауза / перемотка / нет данных / время не идёт)
@@ -56,9 +58,9 @@ export function createMouthSync(audio, timings, apply, {
       const r = picker.pick(t)
       apply(r.code)
       if (r.word >= 0 && r.word !== lastWord) { lastWord = r.word; v2.onWord?.(r.word) }
-    } else if (lv) {
-      const s = envShape(levelAt(lv, t)), wall = now()
-      if (s !== held && wall - heldAt >= ENV_HOLD_MS) { held = s; heldAt = wall }
+    } else if (lvNow()) {
+      const s = envShape(levelAt(lvNow(), t)), wall = now()
+      if (s !== held && wall - heldAt >= (s === 'closed' || held === 'closed' ? ENV_EDGE_MS : ENV_HOLD_MS)) { held = s; heldAt = wall }
       apply(held)
     } else {
       // Подсказка индекса слова — только вперёд; seek назад сбрасывает её
@@ -91,7 +93,7 @@ export function createMouthSync(audio, timings, apply, {
     // Тайминги могут уточниться после старта (loadedmetadata → длительность файла)
     setTimings(t) {
       current = t; hint = 0
-      if (v2) picker = createCodePicker(buildCodeTrack(t), v2.lv ?? null)
+      if (v2) picker = mkPicker(t)
     },
     stop() {
       if (!active) return

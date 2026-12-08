@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { dlog } from './dialogLog.js'
+import { computeVoiceEnv, setVoiceEnv, dropVoiceEnv } from '../../../shared/lib/voiceEnv.js'
 
 // Прогрев озвучки диалога (журнал с iPhone, v3.3.411: файл Мии грузился ~1 с после старта реплики, а страховка конца реплики срабатывала раньше конца звука и обрывала её):
 // пока идёт чат перед сценой, все файлы озвучки скачиваются в blob (по 4 параллельно) — сцена получает локальные ссылки (audioSrcOf у SceneRenderer), реплики играют сразу.
@@ -10,7 +11,7 @@ export function useVoiceWarm(voice) {
   const map = useRef(new Map())
   const [done, setDone] = useState(0)
   useEffect(() => {
-    const urls = [...new Set(Object.values(voice ?? {}).map(v => v?.url).filter(Boolean))].filter(u => !map.current.has(u))
+    const urls = [...new Set(Object.values(voice ?? {}).filter(v => v?.url).sort((a, b) => (b.who === 'pit') - (a.who === 'pit')).map(v => v.url))].filter(u => !map.current.has(u)) // сначала Пит: его кружок звучит первым
     if (!urls.length) return undefined
     let live = true
     const t0 = Date.now()
@@ -22,14 +23,17 @@ export function useVoiceWarm(voice) {
           const res = await fetch(url)
           if (!res.ok) continue
           const blob = await res.blob()
-          if (live) { map.current.set(url, URL.createObjectURL(blob)); setDone(n => n + 1) }
+          if (!live) continue
+          const src = URL.createObjectURL(blob)
+          map.current.set(url, src); setDone(n => n + 1)
+          blob.arrayBuffer().then(computeVoiceEnv).then(lv => { if (map.current.get(url) === src) setVoiceEnv([url, src], lv) }).catch(() => {}) // огибающая громкости: рот по звуку (voiceEnv.js)
         } catch { /* CORS / сеть: этот файл поиграет по прямой ссылке */ }
       }
     }
     Promise.all(Array.from({ length: Math.min(PARALLEL, urls.length) }, worker)).then(() => { if (live) dlog('warm', { files: map.current.size, of: urls.length, ms: Date.now() - t0 }) })
     return () => { live = false }
   }, [voice])
-  useEffect(() => () => { map.current.forEach(u => URL.revokeObjectURL(u)); map.current.clear() }, [])
+  useEffect(() => () => { map.current.forEach((u, url) => { URL.revokeObjectURL(u); dropVoiceEnv([url, u]) }); map.current.clear() }, [])
   const srcOf = useCallback(url => map.current.get(url) ?? null, [])
   return { srcOf, warmed: done }
 }

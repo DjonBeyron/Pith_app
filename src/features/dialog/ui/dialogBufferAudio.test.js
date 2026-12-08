@@ -1,10 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
+import { voiceLag } from './dialogBufferAudio.js'
 import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers } from './dialogBufferAudio.js'
 
 function setup({ started = true } = {}) {
   const ctl = { opts: null, time: 0, stops: 0, holds: [], released: 0 }
   const play = vi.fn((buf, opts) => { ctl.opts = opts; if (started) { opts.onStart(); opts.onResult({ play: 'started' }) } return true })
   const a = createBufferAudio({
+    latency: () => 0,
     bufferOf: s => (s === 'blob:a' ? { duration: 2 } : null), play, stop: () => { ctl.stops += 1 }, ctxTime: () => ctl.time,
     hold: { holdFor: ms => { ctl.holds.push(ms); return () => { ctl.released += 1 } } }, setTick: () => 1, clearTick: () => {},
   })
@@ -73,5 +75,9 @@ describe('буферы озвучки сцены', () => {
   it('нет Web Audio или файл не декодируется — null (голос пойдёт через <audio>)', async () => {
     expect(await loadVoiceBuffer('blob:w', { on: () => false })).toBeNull()
     expect(await loadVoiceBuffer('blob:e', { bytes: async () => { throw new Error('сеть') }, on: () => true })).toBeNull()
+  })
+  it('v3.3.478: часы отстают на цепочку громкости + задержку вывода (нет данных — 40 мс) + ручной сдвиг', () => {
+    expect(voiceLag({ outputLatency: 0.1, baseLatency: 0.01 }, 0)).toBeCloseTo(0.13)
+    expect(voiceLag({}, 0)).toBeCloseTo(0.06); expect(voiceLag(null, 40)).toBeCloseTo(0.1); expect(voiceLag({}, -300)).toBe(0)
   })
 })
