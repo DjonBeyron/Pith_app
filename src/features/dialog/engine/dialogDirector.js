@@ -4,7 +4,7 @@
 //  • ход с целью (целевая фраза или перенос): переспрос → варианты → образец от Пита (тратит огонёк) и ход дальше;
 //  • «почти верно» на целевой фразе: сначала ПОБУЖДЕНИЕ без готового ответа (nearPrompt: «Sorry, you are trying to…?»), пересказ с верной формой (nearRecast) — вторым;
 //  • обычный ход (заказ, размер, напиток): переспрос → Мия САМА выбирает и идёт дальше (softpick) — осмысленный, но непредусмотренный ответ не превращается в допрос, огонёк не тратится.
-// «Режим частей» (dialog.target.parts, dialogParts.js): опоры видны с начала хода; непонятный ответ — Мия угадывает и уточняет («Large, right?» → yes), на «no» называет варианты, дальше решает сама.
+// «Режим частей» (dialog.target.parts, dialogParts.js): опоры (варианты ответа) появляются после заминки, молчания или тапа по Питу (владелец 2026-12-09: сначала ученик пробует сам); непонятный ответ — Мия угадывает и уточняет («Large, right?» → yes), на «no» называет варианты, дальше решает сама.
 // Состояние — обычный JSON (хранится в плеере/можно сохранить); каждая операция возвращает НОВОЕ состояние.
 // Чистые функции, без React.
 import { judgeTurn } from './dialogJudge.js'
@@ -56,7 +56,6 @@ function enter(s, out, dialog, nextId) {
   s.turnId = turn.id
   s.attempts[turn.id] = 0
   s.rephrased[turn.id] = false
-  if (isParts(dialog)) (s.nudged ??= {})[turn.id] = true // опоры (варианты ответа) видны с начала хода
   askTurn(s, out, turn)
 }
 
@@ -64,7 +63,6 @@ function enter(s, out, dialog, nextId) {
 export function beginDialog(dialog, opts) {
   const state = createDialogState(dialog, opts)
   const out = []
-  if (isParts(dialog)) state.nudged[state.turnId] = true
   askTurn(state, out, turnOf(dialog, state.turnId))
   return { state, say: out }
 }
@@ -172,7 +170,7 @@ function help(s, out, turn, dialog) {
  *  На ходе с целевой фразой вариант — её начало, это первая ступень подсказки: «Пит, помоги» после неё даёт сразу вторую */
 function nudge(s, turn) {
   s.nudged ??= {}
-  if (s.done || s.turnId !== turn.id || s.nudged[turn.id] || !nudgeOptions(turn)) return // в режиме частей опоры уже включены на входе в ход
+  if (s.done || s.turnId !== turn.id || s.nudged[turn.id] || !nudgeOptions(turn)) return 
   s.nudged[turn.id] = true
   if (turnTarget(turn) && isGoalTurn(turn)) s.helpLevel[turn.id] = Math.max(1, s.helpLevel[turn.id] ?? 0)
 }

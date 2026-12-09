@@ -29,15 +29,16 @@ describe('«Микафе» в режиме частей: образец', () => 
   })
 })
 
-describe('опоры видны с начала хода', () => {
-  it('варианты включены уже на первом ходу и на каждом следующем', () => {
-    expect(beginDialog(D).state.nudged).toEqual({ hello: true })
-    expect(play(['hi']).state.nudged.order).toBe(true)
+describe('опоры появляются не сразу', () => {
+  it('в начале хода вариантов нет — ученик пробует сам; заминка включает их', () => {
+    expect(beginDialog(D).state.nudged).toEqual({})
+    expect(play(['hi']).state.nudged.order).toBeUndefined()
+    expect(play(['hi', '']).state.nudged.order).toBe(true)
   })
-  it('варианты — ведущие дальше ответы целиком, с переводом и картинкой; возвраты и скрытые (hint: false) не показываются', () => {
-    expect(nudgeOptions(turn('size'), true).items).toEqual([{ text: 'Large, please', ru: 'большую, пожалуйста', icon: 'large' }, { text: 'Small, please', ru: 'маленькую, пожалуйста', icon: 'small' }])
+  it('варианты — два первых ведущих дальше ответа целиком, с картинкой и без перевода; возвраты и скрытые (hint: false) не показываются', () => {
+    expect(nudgeOptions(turn('size'), true).items).toEqual([{ text: 'Large, please', ru: '', icon: 'large' }, { text: 'Small, please', ru: '', icon: 'small' }])
     expect(nudgeOptions(turn('order'), true).items.map(i => i.text)).toEqual(['A pizza, please'])
-    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["No thanks, I'm trying to save money", 'No, thanks', 'Yes, please'])
+    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["No thanks, I'm trying to save money", 'No, thanks'])
   })
 })
 

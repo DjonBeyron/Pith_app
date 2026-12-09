@@ -7,18 +7,18 @@ import { lineOf } from './dialogLines.js'
 import { plainAnswer, sampleOf } from './dialogParts.js'
 
 export const OPTIONS_MAX = 2
-export const OPTIONS_MAX_PARTS = 3
+export const OPTIONS_MAX_PARTS = 2
 
 export { plainAnswer }
 const item = (text, ru = '', icon = null) => ({ text, ru, ...(icon ? { icon } : {}) })
 
 /** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru, icon? }] } или null (подсказывать нечего).
- *  parts — режим частей (dialogParts.js): опоры видны с начала, поэтому это ВСЕ ведущие дальше ответы хода целиком (до трёх, в порядке автора), с картинкой ответа (intent.icon) */
+ *  parts — режим частей (dialogParts.js): два первых ведущих дальше ответа хода целиком (в порядке автора), с картинкой ответа (intent.icon) и БЕЗ перевода (владелец 2026-12-09: после репетиции перевод — уже лишняя подпорка) */
 export function nudgeOptions(turn, parts = false) {
   if (turn?.nudge) { const l = lineOf(turn.nudge); return { lead: 'подсказка', items: [item(l.text, l.ru ?? '')] } }
   const intents = turn?.intents ?? []
   if (parts) {
-    const items = intents.filter(i => !i.retry && i.hint !== false).map(i => item(sampleOf(i), i.ru ?? '', i.icon ?? null))
+    const items = intents.filter(i => !i.retry && i.hint !== false).map(i => item(sampleOf(i), '', i.icon ?? null))
     return items.length ? { lead: 'можно сказать', items: items.slice(0, OPTIONS_MAX_PARTS) } : null
   }
   if (intents.some(i => i.target) && turnTarget(turn)) return { lead: 'начни так', items: [item(`${hintChunk(turn, 1)}…`)] }
