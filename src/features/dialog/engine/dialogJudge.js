@@ -14,7 +14,7 @@ export const ARTICLES = new Set(['a', 'an', 'the'])
 
 /** Общий банк боковых реплик: ключ → шаблоны. Нужен и словарю Vosk (иначе движок «втиснет» такую реплику в целевую фразу) */
 export const SIDE_BANK = {
-  repeat: ['sorry (what)?', 'what', 'pardon', '(can you)? (say|repeat) (that|it) again (please)?', 'again (please)?', 'one more time (please)?'],
+  repeat: ['sorry (what)?', 'what', 'pardon', '(can you)? (say|repeat) (that|it) again (please)?', 'again (please)?', 'one more time (please)?', '(slowly|slower) (please)?'],
   help: ['pit help', 'pit (please)? help (me)?', 'help (me)?', 'i need help'],
   unsure: ['i do not know', 'i am not sure', 'hmm', 'let me think', 'one moment'],
   yes: ['yes', 'yeah', 'yep', 'sure', 'okay'],

@@ -117,7 +117,7 @@ export function validateDialog(d) {
   d.turns.forEach((t, ti) => {
     const at = `turns[${ti}]`
     if (!linesOf(t.ask).length) p.push(err(`${at}.ask`, 'нет вопроса Мии'))
-    if (!t.visual && !(t.id === d.start && t.role === 'warmup')) p.push( // первый ход-приветствие (Hi! → Hi) картинки не требует
+    if (!t.visual && !(t.id === d.start && t.role === 'warmup') && t.role !== 'close') p.push( // первый ход-приветствие (Hi! → Hi) и прощание (role close) картинки не требуют: выбора в них нет
       warn(`${at}.visual`, 'нет картинки хода — правило: каждый вопрос визуален'))
     if (!(t.intents ?? []).length) p.push(err(`${at}.intents`, 'нет допустимых ответов'))
     for (const f of LINE_FIELDS) for (const l of linesOf(t[f])) {

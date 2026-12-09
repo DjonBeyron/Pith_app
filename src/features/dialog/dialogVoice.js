@@ -10,9 +10,10 @@ import { timingsFromTts } from '../scene/v2/sceneVoice.js'
 import { miaVoice } from '../pitrace/mia/miaVoice.js'
 import { PIT_GREETING, pitHello, pitPoke } from './dialogDefaults.js'
 import { chatVoiceLines } from './ui/dialogChatText.js'
+import { voiceKey, spokenText } from './dialogVoiceKey.js'
+import { lessonVoiceLines } from './lesson/lessonScript.js'
 
-export const voiceKey = text => String(text ?? '').toLowerCase().replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
-export const spokenText = text => String(text ?? '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim()
+export { voiceKey, spokenText }
 
 const MIA_FIELDS = ['ask', 'rephrase', 'reprompt', 'choices', 'giveUp', 'pick']
 const INTENT_FIELDS = ['react', 'recast', 'nearRecast', 'nearPrompt', 'confirm']
@@ -37,6 +38,7 @@ export function collectVoiceLines(dialog) {
   add(pitHello(dialog), 'pit') // приветствие в мини-чате сцены
   add(pitPoke(dialog), 'pit') // «не тыкай пальцем»: тап по картинке варианта
   chatVoiceLines(dialog).forEach(t => add(t, 'pit')) // чат до и после сцены: кружок Пита, голосовые, голосовое заключение
+  lessonVoiceLines(dialog).forEach(l => { if (!out.has(l.key)) out.set(l.key, l) }) // «урок с Питом» перед кафе: свои ключи (lessonKey) — английские фразы кафе там говорит Пит
   return [...out.values()]
 }
 

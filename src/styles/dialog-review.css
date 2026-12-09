@@ -60,13 +60,3 @@
   .drvFeed, .drvRight { overflow: visible; border-right: 0; border-bottom: 1px solid #22252c; flex: none; }
   .drvMid { flex: none; height: 80dvh; }
 }
-/* «Репетиция заказа» в разборе (canvas/finalTab/FinalDrill.jsx) */
-.drvDrill { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #2a2d35; border-radius: 10px; background: #0e1013; }
-.drvDrill > summary { cursor: pointer; }
-.drvDrill[open] > summary { margin-bottom: 8px; }
-.drvDrillHint { margin: 0 0 8px; font-size: 12px; color: #8a90a0; }
-.drvDrillRow { display: grid; grid-template-columns: 18px minmax(0, 1.2fr) minmax(0, 1fr) 26px; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: #8a90a0; }
-.drvDrillRow input:not([type='checkbox']) { min-width: 0; padding: 6px 7px; border-radius: 7px; border: 1px solid #2a2d35; background: #0c0e12; color: #e6e9f0; font-size: 13px; font-family: inherit; }
-.drvDrillMore { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.drvDrillRow button { height: 26px; border: 1px solid #2a2d35; border-radius: 6px; background: transparent; color: #8a90a0; cursor: pointer; }
-.drvDrill .ftSampleBtn { align-self: flex-start; margin-top: 8px; }

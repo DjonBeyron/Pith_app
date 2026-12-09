@@ -195,8 +195,8 @@ export function hear(state, dialog, heard) {
   else if (j.kind === 'near') onFail(s, out, dialog, turn, j.intent, heard)
   else if (j.kind === 'side' && j.side === 'help') h = help(s, out, turn, dialog)
   else if (j.kind === 'side') {
-    if (j.side !== 'repeat') speak(s, out, 'npc', 'side', dialog.side?.[j.side] ?? SIDE_REACT[j.side], `side:${j.side}`)
-    askTurn(s, out, turn, 'rephrase') // вернуть к вопросу хода другими словами — бесплатно
+    if (j.side === 'repeat') { const from = out.length; speak(s, out, 'npc', 'repeat', turn.ask, `${turn.id}:repeat`); for (const l of out.slice(from)) if (l.who === 'npc') l.slow = true } // «Sorry? / Again, please / Slowly, please» — тот же вопрос медленнее, как живой человек (бесплатно)
+    else { speak(s, out, 'npc', 'side', dialog.side?.[j.side] ?? SIDE_REACT[j.side], `side:${j.side}`); askTurn(s, out, turn, 'rephrase') } // вернуть к вопросу хода другими словами — бесплатно
   } else if (j.kind === 'silence' && !s.rephrased[turn.id]) {
     s.rephrased[turn.id] = true
     askTurn(s, out, turn, 'rephrase') // пауза: Мия переформулирует вопрос проще — это не помощь, огонёк не тратится

@@ -1,0 +1,59 @@
+// Голос Пита в уроке: одна реплика за раз через общий <audio> сцен (в сцене финала — буфер игры, dialogSound.prepare). say(text, { rate, onTime }) → промис: true — договорил, false — оборвали (stop).
+// onTime(мс звука, длительность мс) — часы печати фразы и заливки пилюли; onMouth(уровень 0…1 | null — конец) — рот Пита по огибающей громкости файла (voiceEnv.js), нет огибающей — ровное «бормотание».
+// Нет озвучки реплики — тишина на время чтения (часы идут так же: текст печатается, урок не встаёт). Зависания нет: реплика кончается не позже своей длительности + запас.
+import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
+import { voiceEnvOf } from '../../../shared/lib/voiceEnv.js'
+import { dialogSound } from '../ui/dialogSound.js'
+import { lessonKey } from './lessonScript.js'
+
+export const TICK_MS = 40
+export const TAIL_MS = 1500 // запас к длительности файла: «ended» не пришёл — идём дальше
+export const readMs = text => Math.min(6000, Math.max(900, String(text ?? '').length * 65))
+
+export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}, getEl = getSceneAudioElement, sound = dialogSound, envOf = voiceEnvOf, now = () => performance.now(), setTick = setInterval, clearTick = clearInterval } = {}) {
+  let cur = null // { finish }
+  const hitOf = text => { const h = voice?.[lessonKey(text)]; return h?.url ? h : null }
+  function stop() { cur?.finish(false) }
+  async function say(text, { rate = 1, onTime = null } = {}) {
+    stop()
+    const hit = hitOf(text)
+    const src = hit ? srcOf?.(hit.url) ?? hit.url : null
+    let done = null, el = null, timer = 0, onEnd = null
+    const me = {}
+    const promise = new Promise(r => { done = r })
+    me.finish = ok => {
+      if (cur !== me) return
+      cur = null
+      clearTick(timer)
+      if (el) { try { el.removeEventListener('ended', onEnd); el.removeEventListener('error', onEnd); if (!ok) el.pause(); el.playbackRate = 1 } catch { /* элемент уже убран */ } }
+      onMouth(null)
+      done(ok)
+    }
+    cur = me
+    if (src) { try { await sound.wait(src, rate) } catch { /* без буфера — запасной путь */ } }
+    if (cur !== me) return promise
+    const total = hit?.duration > 0 ? hit.duration * 1000 : readMs(text)
+    const t0 = now()
+    let clock = () => (now() - t0) * rate // нет файла: часы чтения
+    if (src) {
+      try {
+        sound.prepare(src, rate)
+        el = getEl()
+        el.pause(); el.src = src; el.currentTime = 0; el.playbackRate = rate
+        onEnd = () => me.finish(true)
+        el.addEventListener('ended', onEnd); el.addEventListener('error', onEnd)
+        el.play()?.catch?.(() => me.finish(true))
+        clock = () => (el.currentTime || 0) * 1000
+      } catch { el = null }
+    }
+    const env = src ? envOf(src) ?? envOf(hit.url) : null
+    timer = setTick(() => {
+      const ms = clock()
+      onTime?.(ms, total)
+      onMouth(env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : 0.35 + 0.35 * Math.abs(Math.sin(ms / 90)))
+      if ((now() - t0) * rate > total + (src ? TAIL_MS : 0)) me.finish(true)
+    }, TICK_MS)
+    return promise
+  }
+  return { say, stop, hitOf, speaking: () => !!cur }
+}

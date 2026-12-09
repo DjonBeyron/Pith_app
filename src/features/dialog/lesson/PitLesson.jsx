@@ -1,0 +1,69 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronLeft, Mic, Hand } from 'lucide-react'
+import WordLaneCat from '../../player/modules/rotate-phone/WordLaneCat.jsx'
+import { voskRuntime } from '../../../shared/lib/vosk/voskRuntime.js'
+import { lessonBeats } from './lessonScript.js'
+import { createLessonRun } from './lessonRun.js'
+import { createLessonVoice } from './lessonVoice.js'
+import { createLessonHear } from './lessonHear.js'
+import '../../../styles/dialog-lesson.css'
+
+// «Урок с Питом» — репетиция перед кафе (владелец 2026-12-09): экран в стиле игры «Встряхни память» (тёмный фон, одна лента с нитями, пилюли-капсулы, Пит внизу), но это не игра на скорость,
+// а личный урок: Пит проходит разговор по шагам (lessonRun.js). Сверху — фраза кафе, печатается в такт его голосу, под ней перевод; пилюли-ответы съезжают по ленте и ВСТАЮТ в центре
+// (вниз не уезжают, пока шаг не кончен); Пит говорит свою — она заливается по словам, фиолетовая, дрожит; «теперь ты» — касание пилюли, Пит повторяет, ученик говорит — слова заливают её.
+// ready — промис «звук запущен» (dialogSound.begin в касании по карточке). onDone({ done, picks }) — урок пройден; onClose — вышли стрелкой. Слуха нет (микрофон, модель) — урок идёт касаниями.
+const VOSK_WAIT_MS = 2500
+export default function PitLesson({ lesson, voice, srcOf = null, ready = null, onDone, onClose }) {
+  const [st, setSt] = useState(null)
+  const cat = useRef(null), runRef = useRef(null)
+  const beats = useMemo(() => lessonBeats(lesson), [lesson])
+  const live = useRef({ voice, srcOf, onDone })
+  useEffect(() => { live.current = { voice, srcOf, onDone } })
+  useEffect(() => {
+    let dead = false
+    const release = voskRuntime.acquire('lesson')
+    const speech = createLessonVoice({
+      voice: live.current.voice, srcOf: u => live.current.srcOf?.(u),
+      onMouth: lv => { const c = cat.current; if (!c) return; if (lv == null) { c.mouth(0); c.talking(false); c.look.lineEnd() } else { c.talking(true); c.mouth(lv) } },
+    })
+    let run = null
+    const hear = createLessonHear({ onWord: (i, d) => run?.heard.word(i, d), onPhrase: i => run?.heard.phrase(i), onStray: (i, whole) => run?.heard.stray(i, whole), onOff: () => run?.heard.off() })
+    run = createLessonRun({ beats, noTap: lesson.noTap, voice: speech, hear, show: s => { if (!dead) setSt(s) } })
+    runRef.current = run
+    Promise.all([Promise.resolve(ready).catch(() => null), voskRuntime.whenSettled(VOSK_WAIT_MS).catch(() => null)]).then(([, vosk]) => {
+      if (dead) return null
+      if (vosk && vosk.ok === false) run.heard.off() // модели слуха нет: касания
+      return run.start()
+    }).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
+    return () => { dead = true; run.stop(); release(); runRef.current = null }
+  }, [beats, lesson.noTap, ready])
+  const you = st?.phase === 'you', ear = you && st.pills.some(p => p.s === 'lit ear')
+  return (
+    <div className="wl plsn" data-lane={st?.lane ?? 'none'} data-quick={st?.quick ? '' : undefined} data-testid="pit-lesson">
+      <div className="wlStage">
+        <div className="plsnThreads" aria-hidden="true" />
+        <button type="button" className="plsnBack" onClick={onClose} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
+        {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-on={i < st.at ? '' : undefined} />)}</div>}
+        <div className="plsnTop" data-testid="lesson-top">
+          {st?.top && (st.top.hidden
+            ? <p className="plsnEn plsnEn--blur">· · ·</p>
+            : <p className="plsnEn">{st.top.tokens.map((w, i) => <span key={i} data-on={i < st.top.shown ? '' : undefined}>{w} </span>)}</p>)}
+          {st?.top?.ru && <p className="plsnRu">{st.top.ru}</p>}
+        </div>
+        <div className="plsnPills">
+          {st?.pills.map((p, i) => (
+            <button type="button" key={`${st.at}-${st.quick ? 'q' : 's'}-${p.en}`} className="plsnPill" data-s={p.s || undefined} data-mine={p.mine ? '' : undefined} disabled={!you} onClick={() => runRef.current?.tap(i)} data-testid={`lesson-pill-${i}`}>
+              <span className="plsnFill" style={{ transform: `scaleX(${p.fill})` }} />
+              <b>{p.en}</b>
+              {p.ru && <small>{p.ru}</small>}
+            </button>
+          ))}
+          {you && <p className="plsnHint" data-testid="lesson-hint">{ear ? <><Mic size={14} /> говори</> : <><Hand size={14} /> {st.quick ? 'ответь: нажми или скажи' : st.tapOnly ? 'нажми на пилюлю' : 'выбери пилюлю'}</>}</p>}
+        </div>
+        {st?.sub && !you && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}
+        <button type="button" className="plsnSkip" onClick={() => runRef.current?.skip()} aria-label="Пропустить реплику Пита" data-testid="lesson-skip" />
+        <WordLaneCat apiRef={cat} />
+      </div>
+    </div>
+  )
+}

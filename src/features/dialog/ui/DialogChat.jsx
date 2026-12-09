@@ -25,15 +25,15 @@ function CircleMsg({ msg, voice, onDone }) {
   return <SceneModule node={node} onDone={onDone} />
 }
 
-// Карточка в чате в виде ссылки на урок (классы lesson-ref.css), в своём, золотом цвете (.dlgGo): переход в сцену («Отправиться в Микафе», подпись — задание) и «Репетиция заказа» (drill).
-// card — живое состояние карточки от экрана: { ready, locked, caption }; закрытая (locked) — с замком и не нажимается (кафе до репетиции).
+// Карточка в чате в виде ссылки на урок (классы lesson-ref.css), в своём, золотом цвете (.dlgGo): переход в сцену («Отправиться в Микафе», подпись — задание) и «Урок с Питом» (lesson).
+// card — живое состояние карточки от экрана: { ready, locked, caption }; закрытая (locked) — с замком и не нажимается (кафе до урока).
 function GoMsg({ msg, onGo, card = null }) {
-  const drill = msg.kind === 'drill', locked = !!card?.locked
-  const Icon = locked ? Lock : drill ? Mic : DoorOpen
+  const lesson = msg.kind === 'lesson', locked = !!card?.locked
+  const Icon = locked ? Lock : lesson ? Mic : DoorOpen
   return (
     <div className="playerMsgRow dlgRow">
       <div className={`playerMsgBubble playerMsgBubble--text playerMsgBubble--lessonRef dlgGo${locked ? ' is-locked' : ''}`}>
-        <button type="button" className="playerLessonRefPreview playerLessonRefPreview--last" onClick={onGo} disabled={locked || card?.ready === false} data-testid={drill ? 'dialog-drill-btn' : 'dialog-chat-btn'}>
+        <button type="button" className="playerLessonRefPreview playerLessonRefPreview--last" onClick={onGo} disabled={locked || card?.ready === false} data-testid={lesson ? 'dialog-lesson-btn' : 'dialog-chat-btn'}>
           <span className="playerLessonRefBar" />
           <span className="playerLessonRefIconWrap"><Icon size={16} /></span>
           <span className="playerLessonRefBody"><span className="playerLessonRefTitle">{msg.title}</span>{(card?.caption || msg.text) && <span className="playerLessonRefCaption">{card?.caption || msg.text}</span>}</span>
@@ -43,7 +43,7 @@ function GoMsg({ msg, onGo, card = null }) {
   )
 }
 
-function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onDrill = null, cards = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
+function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onLesson = null, cards = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
   const [shown, setShown] = useState(quick ? messages.length : 0)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
@@ -63,7 +63,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
         <div className="playerFeedInner">
           {messages.slice(0, shown).map(m => (
             m.kind === 'go' ? <GoMsg key={m.id} msg={m} onGo={onGo} card={{ ready: goReady, ...cards?.go }} />
-              : m.kind === 'drill' ? <GoMsg key={m.id} msg={m} onGo={onDrill} card={cards?.drill} />
+              : m.kind === 'lesson' ? <GoMsg key={m.id} msg={m} onGo={onLesson} card={cards?.lesson} />
               : m.kind === 'circle' ? <CircleMsg key={m.id} msg={m} voice={voice} onDone={release} />
               : m.kind === 'voice' ? <DialogChatVoice key={m.id} id={m.id} text={m.text} voiceLine={withVoice({ text: m.text }, voice)} srcOf={srcOf} onDone={release} />
                 : (

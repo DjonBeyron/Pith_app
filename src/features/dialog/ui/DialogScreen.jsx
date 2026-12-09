@@ -25,7 +25,6 @@ import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { turnOf } from '../engine/dialogDirector.js'
 import { nudgeOptions } from '../engine/dialogNudge.js'
 import { isParts } from '../engine/dialogParts.js'
-import { readDrill, knownInDrill } from '../drill/dialogDrill.js'
 import { glossOf } from '../engine/dialogGloss.js'
 import { withVoice } from '../dialogVoice.js'
 import '../../../styles/dialog-screen.css'
@@ -100,8 +99,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const panelUp = listening || (phase === 'speaking' && held === run.turnId)
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): в режиме частей видны с начала хода, иначе включаются после заминки или долгого молчания (run.nudged)
   const parts = isParts(dialog)
-  const [drilled] = useState(() => readDrill(dialog.id)) // итог «Репетиции заказа»: что сказано там САМ — в подсказке сначала только смысл (картинка и перевод), английский — по тапу или после паузы
-  const options = useMemo(() => (run.nudged && turn ? nudgeOptions(turn, parts)?.items?.map(o => (knownInDrill(drilled, o.text) ? { ...o, known: true } : o)) ?? null : null), [run.nudged, turn, parts, drilled])
+  const options = useMemo(() => (run.nudged && turn ? nudgeOptions(turn, parts)?.items ?? null : null), [run.nudged, turn, parts])
   const side = panelUp && !!(options?.length || turn?.visual?.items?.length)
   const [sided, setSided] = useState(false) // Мия выходит по центру, на первых опорах отъезжает вправо и остаётся там до конца сцены (не дёргается туда-сюда)
   if (side && !sided) setSided(true)

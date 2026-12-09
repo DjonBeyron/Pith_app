@@ -115,9 +115,10 @@ describe('тишина и боковые реплики', () => {
     r = say(r.state, '')
     expect(r.say[0].kind).toBe('reprompt')
   })
-  it('«sorry?» — переспросить вопрос, бесплатно', () => {
+  it('«sorry?» — переспросить вопрос, бесплатно: тот же вопрос медленнее', () => {
     const r = run('sorry')
-    expect(r.say[0].kind).toBe('rephrase')
+    expect(r.say[0].kind).toBe('repeat')
+    expect(r.say[0].slow).toBe(true)
     expect(r.state.turnId).toBe('order')
     expect(summarize(r.state).lights.used).toBe(0)
   })

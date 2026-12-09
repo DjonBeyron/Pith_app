@@ -2,13 +2,13 @@
 <style>html,body,#root{margin:0;height:100%;background:#0e1013;color:#fff;font-family:system-ui}</style></head>
 <body><div id="root"></div>
 <script type="module">
-// Стенд финала целиком (dev, в сборку не входит): чат Пита до сцены (короткое вступление, репетиция) → сцена → разбор, на образце «Микафе» для новичка, без Supabase. ?quick — сразу разбор не делает, это полный путь.
+// Стенд финала целиком (dev, в сборку не входит): чат Пита до сцены (короткое вступление, «урок с Питом») → сцена → разбор, на образце «Микафе» для новичка, без Supabase. ?quick — сразу разбор не делает, это полный путь.
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import PitDialogFinal from '/src/features/dialog/PitDialogFinal.jsx'
 import { MIKAFE_PARTS as MIKAFE_EASY } from '/src/features/dialog/engine/mikafeParts.js'
-// ?stub=1 — слух подставной (как у стенда гонки _stand/race): модели Vosk «готовы», фразы «говорит» драйвер (window.__phraseSay) — видно репетицию на актуальной игре без сети и микрофона
+// ?stub=1 — слух подставной (как у стенда гонки _stand/race): модели Vosk «готовы», фразы «говорит» драйвер (window.__phraseSay) — урок с Питом и сцена без сети и микрофона
 if (new URLSearchParams(location.search).get('stub') === '1') {
   const { voskRuntime } = await import('/src/shared/lib/vosk/voskRuntime.js')
   const { voskRuntimeRu } = await import('/src/shared/lib/vosk/voskRuntimes.js')

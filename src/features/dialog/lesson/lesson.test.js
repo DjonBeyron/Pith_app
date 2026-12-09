@@ -1,0 +1,116 @@
+import { describe, it, expect } from 'vitest'
+import { MIKAFE_LESSON } from './mikafeLesson.js'
+import { lessonOf, lessonBeats, lessonVoiceLines, lessonKey, pillMean } from './lessonScript.js'
+import { createLessonRun } from './lessonRun.js'
+import { createLessonHear, wordsOf } from './lessonHear.js'
+import { createLessonVoice } from './lessonVoice.js'
+import { collectVoiceLines, voiceKey } from '../dialogVoice.js'
+
+const dialog = { lesson: MIKAFE_LESSON, turns: [] }
+const tick = () => new Promise(r => setTimeout(r, 0))
+
+function rig({ off = false, onShow = () => {} } = {}) {
+  const said = [], states = []
+  const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
+  const hearLog = []
+  const hear = { arm: (p, i) => hearLog.push(['arm', i]), mute: on => hearLog.push(['mute', on]), stop() {}, isOff: () => off }
+  const lesson = lessonOf(dialog)
+  const run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, voice, hear, sleep: tick, show: s => { states.push(s); onShow(s, run) } })
+  return { run, said, states, hearLog, lesson }
+}
+
+describe('сценарий урока', () => {
+  it('восемь шагов, шесть — в быстром прогоне, порядок долей шага', () => {
+    const l = lessonOf(dialog)
+    expect(l.steps.map(s => s.id)).toEqual(['hello', 'order', 'size', 'sorry', 'taste', 'cake', 'reason', 'bye'])
+    const b = lessonBeats(l)
+    expect(b.filter(x => x.t === 'quick').map(x => x.text)).toEqual(['Hi! Welcome to Mikafe.', 'What can I get you?', 'Small or large?', 'Cheese or pepperoni?', 'Would you like a chocolate cake?', 'Thank you. See you soon!'])
+    const first = b.slice(1, 10).map(x => x.t)
+    expect(first).toEqual(['say', 'ask', 'mean', 'pills', 'say', 'demo', 'say', 'you', 'leave'])
+    expect(b.at(-1).t).toBe('end')
+    expect(pillMean({ ru: 'привет' }, 1)).toBe('это переводится как, привет')
+  })
+  it('нет шагов — урока нет', () => { expect(lessonOf({})).toBeNull(); expect(lessonOf({ lesson: { steps: [{ pills: [] }] } })).toBeNull() })
+  it('озвучка: фразы кафе в уроке — под своим ключом, голосом Пита, и попадают в общий список', () => {
+    const lines = lessonVoiceLines(dialog)
+    expect(lines.every(l => l.who === 'pit')).toBe(true)
+    const hi = lines.find(l => l.text === 'Hi! Welcome to Mikafe.')
+    expect(hi.key).toBe(lessonKey('Hi! Welcome to Mikafe.'))
+    expect(hi.key).not.toBe(voiceKey('Hi! Welcome to Mikafe.'))
+    expect(lines.some(l => l.text === 'Slowly, please')).toBe(true)
+    expect(lines.some(l => l.text === 'сначала выбери пилюлю, потом произнеси её')).toBe(true)
+    expect(lines.filter(l => l.text === 'Cheese or pepperoni?')).toHaveLength(1)
+    expect(collectVoiceLines(dialog).filter(l => l.key.startsWith('урок:')).length).toBe(lines.length)
+  })
+})
+
+describe('ход урока', () => {
+  it('слуха нет: касание пилюли — Пит повторяет и ответ принят; урок доходит до конца с выбором ученика', async () => {
+    const r = rig({ off: true, onShow: (s, run) => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
+    const res = await r.run.start()
+    expect(res.done).toBe(true)
+    expect(res.picks).toMatchObject({ hello: 'Hello', cake: 'Yes, please', reason: "I'm trying to save money" })
+    expect(r.said).toContain('а если бы отказывался, сказал бы так') // выбрал «Yes, please»; в быстром прогоне свой прошлый ответ стоит в середине — касание первой пилюли берёт соседнюю
+    expect(r.said.at(-1)).toBe('всё, ты готов. пошли за пиццей')
+    expect(r.states.at(-1).of).toBe(8)
+  })
+  it('со слухом: касание → Пит говорит фразу → слушаем только её; слова заливают, фраза — принята', async () => {
+    let step = 0
+    const r = rig({ onShow: (s, run) => {
+      if (s.phase !== 'you' || !s.pills.length) return
+      if (s.picked < 0 && step === 0) { step = 1; queueMicrotask(() => run.tap(1)) }
+      else if (step === 1 && s.pills[1]?.s === 'lit ear') { step = 2; queueMicrotask(() => { run.heard.word(0, false); expect(run.state().pills[1].fill).toBe(1); run.heard.phrase(1) }) }
+      else if (step === 2 && s.picked < 0) { step = 3; queueMicrotask(() => run.stop()) }
+    } })
+    const res = await r.run.start()
+    expect(res.done).toBe(false)
+    expect(res.picks.hello).toBe('Hello')
+    expect(r.hearLog).toContainEqual(['arm', 1])
+    expect(r.said.filter(t => t === 'Hello')).toHaveLength(2) // пример Пита и повтор по касанию
+  })
+  it('говорит, не выбрав пилюлю, — Пит просит сначала выбрать', async () => {
+    let did = false
+    const r = rig({ onShow: (s, run) => { if (s.phase === 'you' && s.picked < 0 && !did) { did = true; queueMicrotask(async () => { run.heard.stray(0); await tick(); await tick(); run.stop() }) } } })
+    await r.run.start()
+    expect(r.said).toContain('сначала выбери пилюлю, потом произнеси её')
+  })
+  it('пример Пита: пилюля фиолетовая, на «теперь ты» возвращается в обычный вид', async () => {
+    const r = rig({ onShow: (s, run) => { if (s.phase === 'you') queueMicrotask(() => run.stop()) } })
+    await r.run.start()
+    expect(r.states.some(s => s.pills[1]?.s === 'demo done' && s.pills[1].fill === 1)).toBe(true)
+    const you = r.states.find(s => s.phase === 'you')
+    expect(you.pills.every(p => p.s === '' && p.fill === 0)).toBe(true)
+  })
+})
+
+describe('слух и голос урока', () => {
+  it('слушает выбранную пилюлю; без выбора — сообщает «говорит, не выбрав»; при Пите молчит', () => {
+    let h = null
+    const got = []
+    const hear = createLessonHear({ listen: o => { h = o; return { setPhrases: p => { h.phrases = p }, reset() {}, stop() {} } }, onWord: i => got.push(['w', i]), onPhrase: i => got.push(['p', i]), onStray: i => got.push(['s', i]) })
+    hear.arm([{ en: 'Hi' }, { en: 'Large, please' }], -1)
+    expect(h.phrases.map(p => p.words)).toEqual([['hi'], ['large', 'please']])
+    h.onWord({ phraseKey: 'p0', index: 0, draft: false })
+    expect(got).toEqual([]) // Пит ещё говорит
+    hear.mute(false)
+    h.onWord({ phraseKey: 'p0', index: 0, draft: false })
+    hear.arm([{ en: 'Hi' }, { en: 'Large, please' }], 1)
+    expect(h.phrases).toHaveLength(1)
+    h.onWord({ phraseKey: 'p1', index: 0, draft: false }); h.onPhrase({ phraseKey: 'p1' })
+    expect(got).toEqual([['s', 0], ['w', 0], ['p', 1]])
+    expect(wordsOf("I'm trying to save money")).toEqual(["i'm", 'trying', 'to', 'save', 'money'])
+  })
+  it('нет озвучки — реплика «звучит» время чтения и кончается сама; stop обрывает', async () => {
+    let t = 0, tickFn = null
+    const mouth = []
+    const v = createLessonVoice({ voice: {}, onMouth: m => mouth.push(m), now: () => t, setTick: fn => { tickFn = fn; return 1 }, clearTick: () => { tickFn = null } })
+    const p = v.say('привет')
+    await tick()
+    expect(v.speaking()).toBe(true)
+    t = 5000; tickFn()
+    expect(await p).toBe(true)
+    expect(mouth.at(-1)).toBeNull()
+    const q = v.say('ещё'); await tick(); v.stop()
+    expect(await q).toBe(false)
+  })
+})

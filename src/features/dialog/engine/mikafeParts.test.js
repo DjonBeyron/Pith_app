@@ -37,28 +37,40 @@ describe('опоры видны с начала хода', () => {
   it('варианты — ведущие дальше ответы целиком, с переводом и картинкой; возвраты и скрытые (hint: false) не показываются', () => {
     expect(nudgeOptions(turn('size'), true).items).toEqual([{ text: 'Large, please', ru: 'большую, пожалуйста', icon: 'large' }, { text: 'Small, please', ru: 'маленькую, пожалуйста', icon: 'small' }])
     expect(nudgeOptions(turn('order'), true).items.map(i => i.text)).toEqual(['A pizza, please'])
-    expect(nudgeOptions(turn('more'), true).items.map(i => i.text)).toEqual(['Yes, both', 'No, thanks'])
-    expect(nudgeOptions(turn('dessert'), true).items[0].text).toBe("No thanks, I'm trying to save money")
+    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["No thanks, I'm trying to save money", 'No, thanks', 'Yes, please'])
   })
 })
 
 describe('смысл двигает вперёд: выбор настоящий', () => {
-  it('маленькая пицца и один вкус принимаются; после одного вкуса Мия предлагает пополам — второй шанс на «both»', () => {
+  it('маленькая пицца и один вкус принимаются и ведут дальше: Мия отвечает коротко, как в уроке с Питом', () => {
     const r = play(['hi', 'a pizza please', 'small please', 'cheese'])
     expect(kinds(r)).toEqual(['npc/react', 'npc/ask'])
-    expect(r.state.turnId).toBe('more')
-    expect(play(['hi', 'yes', 'small', 'cheese', 'no thanks']).state.turnId).toBe('dessert')
+    expect(r.say[0].text).toBe('Good choice!')
+    expect(r.state.turnId).toBe('dessert')
+    expect(play(['hi', 'one pizza please']).say[0].text).toBe('Sure!')
   })
   it('части фразы засчитываются там, где прозвучали: both — звезда 2, I\'m trying to — звезда 3', () => {
-    const r = play(['hi', 'yes', 'large', 'both please', "no thanks i'm trying to save money", 'thank you'])
+    const r = play(['hi', 'yes', 'large', 'both please', "no thanks i'm trying to eat less sugar", 'thanks'])
     expect(r.done).toBe(true)
     expect(summarize(r.state, D).stars.list).toEqual([true, true, true])
-    const plain = play(['hi', 'yes', 'large', 'cheese', 'no', 'no thanks', 'no', 'thank you'])
+    const plain = play(['hi', 'yes', 'large', 'cheese', 'no thanks', 'bye'])
     expect(plain.done).toBe(true)
     expect(summarize(plain.state, D).stars.list).toEqual([true, false, false])
   })
-  it('торт можно взять: счёт тридцать долларов', () => {
-    expect(play(['hi', 'yes', 'large', 'both', 'yes please']).state.turnId).toBe('bill30')
+  it('торт можно взять; после десерта — прощание, счёта с числами нет', () => {
+    const r = play(['hi', 'yes', 'large', 'both', 'yes please'])
+    expect(r.state.turnId).toBe('bye')
+    expect(r.say.map(l => l.text)).toEqual(['Sure!', 'Thank you. See you soon!'])
+    expect(D.turns.map(t => t.id)).toEqual(['hello', 'order', 'size', 'taste', 'dessert', 'bye'])
+    expect(D.scene.brief.ru).toBe('Закажи пиццу')
+  })
+  it('«Sorry?», «Again, please», «Slowly, please» на любом ходу: Мия повторяет вопрос медленнее', () => {
+    for (const t of ['sorry', 'again please', 'slowly please']) {
+      const r = play(['hi', 'yes', t])
+      expect(r.state.turnId).toBe('size')
+      expect(r.say.filter(l => l.who === 'npc').every(l => l.slow)).toBe(true)
+      expect(r.say.at(-1).text).toBe('Small or large?')
+    }
   })
 })
 
