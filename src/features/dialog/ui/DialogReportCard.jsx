@@ -1,0 +1,43 @@
+import { memo } from 'react'
+import { Check, LifeBuoy, Minus, Star } from 'lucide-react'
+import '../../../styles/dialog-report.css'
+
+// «Картинка» Пита в чате после кафе (владелец 2026-12-09): итог сцены одной инфографикой — будто Пит сам составил табличку и прислал снимком. По сути вёрстка, по виду — картинка
+// (скруглённая карточка без пузыря текста, «подпись» Пита внизу). Данные — dialogChatText.reportData: звёзды, что сказано, части фразы, счётчики, награда.
+const STATE = { self: { text: 'сам', Icon: Check }, helped: { text: 'с подсказкой', Icon: LifeBuoy }, missed: { text: 'пока нет', Icon: Minus } }
+
+function DialogReportCard({ data }) {
+  return (
+    <div className="playerMsgRow dlgRow">
+      <figure className="dlgRep" data-testid="dialog-report">
+        <header className="dlgRepHead">
+          <span className="dlgRepTitle">{data.title}<small>разбор Пита</small></span>
+          {data.stars && <span className="dlgRepStars" aria-label={`звёзд: ${data.stars.count} из ${data.stars.total}`}>{Array.from({ length: data.stars.total }, (_, i) => <Star key={i} size={20} data-on={i < data.stars.count ? '' : undefined} />)}</span>}
+        </header>
+        {data.said.length > 0 && (
+          <section className="dlgRepBlock">
+            <h5>Ты сказал в кафе</h5>
+            <ul className="dlgRepSaid">{data.said.map(t => <li key={t}><Check size={13} />{t}</li>)}</ul>
+          </section>
+        )}
+        {data.goals.length > 0 && (
+          <section className="dlgRepBlock">
+            <h5>Главное из модуля</h5>
+            <table className="dlgRepTable"><tbody>
+              {data.goals.map(g => { const s = STATE[g.state]; return <tr key={g.label} data-s={g.state}><th>{g.label}</th><td><s.Icon size={13} />{s.text}</td></tr> })}
+            </tbody></table>
+          </section>
+        )}
+        <div className="dlgRepNums">
+          <span><b>{data.helps}</b>подсказок</span>
+          <span><b>{data.unclear}</b>переспросов</span>
+          {data.xp > 0 && <span className="dlgRepXp"><b>+{data.xp}</b>XP</span>}
+        </div>
+        {data.ticket && <p className={`dlgRepTicket dlgRepTicket--${data.ticket.tone}`}>🎟 {data.ticket.text}</p>}
+        <figcaption className="dlgRepSign">составил Пит</figcaption>
+      </figure>
+    </div>
+  )
+}
+
+export default memo(DialogReportCard)

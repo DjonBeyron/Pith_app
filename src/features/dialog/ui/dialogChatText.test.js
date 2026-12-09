@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { introMessages, outroMessages, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE } from './dialogChatText.js'
+import { introMessages, outroMessages, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE } from './dialogChatText.js'
 import { buildStats } from './dialogStats.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
 
@@ -39,26 +39,27 @@ describe('introMessages: диалог перед кафе', () => {
 })
 
 describe('outroMessages: разбор по настоящей статистике', () => {
-  it('идеальный проход: помощи не было, неточностей нет, обе фразы сами, голосовое «clean»', () => {
+  it('продолжение истории: кружок «вернулись» → «картинка»-итог → одна строка текстом → голосовое; не шквал текста', () => {
     const m = outro({ reward: { awarded: 12, ticket: { ok: true, clean: true } }, finalTicket: { moduleId: 'M' } })
-    const t = text(m)
-    expect(t).not.toMatch(/обращались|неточн|пропущен/) // счёта промахов в разборе нет
-    expect(t).toMatch(/прозвучала сама, без подсказок/)
-    expect(t).toMatch(/\+12 XP/)
-    expect(t).toMatch(/Чистый финал/)
+    expect(m.map(x => x.kind)).toEqual(['circle', 'report', 'text', 'voice'])
+    expect(m[0].lines).toEqual(['ну вот мы и вернулись, я всё записал, смотри, как прошло'])
+    expect(m[2].text).toMatch(/прозвучала сама, без подсказок/)
     expect(m.at(-1)).toEqual({ id: 'closing', kind: 'voice', text: OUTRO_VOICE.clean })
+    expect(text(m)).not.toMatch(/обращались|неточн|пропущен/) // счёта промахов в разборе нет
   })
-  it('разбор начинается с того, что ученик сказал сам, потом фраза; звёзды — отдельной строкой', () => {
-    const log = [{ who: 'you', kind: 'intent', text: 'a pizza please', turn: 'order' }, { who: 'you', kind: 'none', text: 'banana', turn: 'size' }, { who: 'you', kind: 'intent', text: 'large', turn: 'size' }]
-    const m = outro({ stats: stats(log), summary: summary({ stars: { count: 2, total: 3 } }) })
-    expect(m.map(x => x.id).slice(0, 3)).toEqual(['back', 'said', 'goal'])
-    expect(m[1].text).toBe('вот что прозвучало от тебя в кафе: «a pizza please» и «large»')
-    expect(m.find(x => x.id === 'stars').text).toBe('звёзд за сцену: 2 из 3 ⭐⭐')
+  it('«картинка»-итог: звёзды, что сказано, части фразы, счётчики, XP и билет — всё в одной карточке', () => {
+    const log = [{ who: 'you', kind: 'intent', text: 'a pizza please', turn: 'order' }, { who: 'you', kind: 'none', text: 'banana', turn: 'size' }, { who: 'you', kind: 'intent', text: 'large', turn: 'size' }, { who: 'you', kind: 'help', turn: 'size' }]
+    const sum = summary({ stars: { count: 2, total: 3 }, targetHits: [{ role: 'target', help: 2 }] })
+    const d = reportData({ stats: stats(log, sum), summary: sum, reward: { awarded: 12, ticket: { ok: true, clean: true } }, finalTicket: { moduleId: 'M' }, dialog: MIKAFE })
+    expect(d).toMatchObject({ title: MIKAFE.title, stars: { count: 2, total: 3 }, said: ['a pizza please', 'large'], helps: 1, unclear: 1, xp: 12 })
+    expect(d.goals.map(g => g.state)).toEqual(['helped', 'missed'])
+    expect(d.ticket.text).toMatch(/Чистый финал/)
+    expect(reportData({ stats: stats(), summary: summary(), dialog: MIKAFE }).ticket).toBeNull()
   })
-  it('замечание на следующий раз — ОДНО, самое важное', () => {
+  it('замечание на следующий раз — ОДНО, самое важное; есть замечание — строки про фразу нет', () => {
     const log = [{ who: 'you', kind: 'near', text: 'x', missed: [], turn: 'both' }, { who: 'you', kind: 'none', turn: 'size' }]
     const m = outro({ stats: stats(log, summary({ assisted: [{ turn: 'both', forced: true }], omitted: [{ turn: 'order', words: ['a'] }] })) })
-    expect(m.filter(x => x.id === 'note')).toHaveLength(1)
+    expect(m.filter(x => x.kind === 'text')).toHaveLength(1)
     expect(m.find(x => x.id === 'note').text).toMatch(/про твою фразу: тут фразу целиком дал я/)
   })
   it('неточно: что сказали и чего не хватило; не расслышала; пропущено; артикль', () => {
@@ -68,7 +69,7 @@ describe('outroMessages: разбор по настоящей статистик
     expect(text(outro({ stats: stats([], summary({ omitted: [{ turn: 'order', words: ['a'] }] })) }))).toMatch(/слово «a» \(артикль\)/)
     const sk = outro({ stats: stats([], summary({ assisted: [{ turn: 'both', forced: true }], targetHits: [{ role: 'transfer', help: 0 }], omitted: [{ turn: 'order', words: ['a'] }] })) })
     expect(text(sk)).toMatch(/про твою фразу: тут фразу целиком дал я/)
-    expect(text(sk)).toMatch(/пока не прозвучала/)
+    expect(sk.find(x => x.kind === 'report').data.goals[0].state).toBe('missed')
     expect(text(sk)).not.toMatch(/плохо|ошиб/)
     expect(sk.at(-1).text).toBe(OUTRO_VOICE.assisted)
   })

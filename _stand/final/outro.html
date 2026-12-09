@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>final outro</title>
+<style>html,body,#root{margin:0;height:100%;background:#0e1013;color:#fff;font-family:system-ui}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд чата Пита ПОСЛЕ кафе (dev, в сборку не входит): кружок «вернулись» → «картинка»-итог → строка → голосовое, на придуманной статистике. ?clean=1 — проход без подсказок.
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import '/src/styles/dialog-chat.css'
+import DialogChat from '/src/features/dialog/ui/DialogChat.jsx'
+import { outroMessages } from '/src/features/dialog/ui/dialogChatText.js'
+import { buildStats } from '/src/features/dialog/ui/dialogStats.js'
+import { MIKAFE_PARTS as D } from '/src/features/dialog/engine/mikafeParts.js'
+const clean = new URLSearchParams(location.search).get('clean') === '1'
+const log = [{ who: 'you', kind: 'intent', text: 'Hello', turn: 'hello' }, { who: 'you', kind: 'intent', text: 'A pizza, please', turn: 'order' }, { who: 'you', kind: 'intent', text: 'Large, please', turn: 'size' }, { who: 'you', kind: 'intent', text: 'Both, please', turn: 'taste' },
+  ...(clean ? [] : [{ who: 'you', kind: 'none', text: 'mm', turn: 'dessert' }, { who: 'you', kind: 'help', turn: 'dessert' }]), { who: 'you', kind: 'intent', text: "No thanks, I'm trying to save money", turn: 'dessert' }]
+const summary = { lights: { used: clean ? 0 : 1, left: 2 }, stars: { count: clean ? 3 : 2, total: 3 }, targetHits: [{ role: 'target', help: 0 }, { role: 'transfer', help: clean ? 0 : 2 }], assisted: [], omitted: [] }
+const messages = outroMessages({ stats: buildStats(log, summary, D), summary, reward: { awarded: 15, ticket: { ok: true, clean } }, finalTicket: { moduleId: 'm' }, dialog: D })
+createRoot(document.getElementById('root')).render(React.createElement('div', { className: 'dlgFinal', style: { position: 'absolute', inset: 0 } }, React.createElement(DialogChat, { messages, title: D.title, button: { label: 'Готово', onClick() {} } })))
+</script></body></html>

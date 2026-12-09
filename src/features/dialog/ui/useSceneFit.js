@@ -8,6 +8,7 @@ import { useEffect } from 'react'
 export const KMAX = 1.42 // владелец 2026-12-04: «Мию делаем меньше на 20 %» (было 1,78)
 export const COLLAR = 0.895 // линия под кулоном Мии (ошейник и кулон целиком над стойкой), в долях высоты сцены до масштаба
 export const HEAD = 0.168   // от этой линии до кончиков ушей, в долях высоты сцены × k
+export const LOWER = 0.1    // Мия сидит ниже на 10 % своей видимой высоты (владелец 2026-12-09): ошейник уходит под край столешницы
 export const COUNTER = 46   // столешница стойки (вид сверху) и её кромка над панелью, px
 export const TAIL = 18      // хвостик облачка и зазор до ушей, px сцены (× k на экране): облачко ушей не касается
 export const BUB_PX = 116   // облачко в две строки + зазор до картинок, px экрана (шрифт облачка от масштаба не зависит)
@@ -17,8 +18,9 @@ const CARDS_H = 88          // ряд картинок вариантов
 export function fitOf(H, P) {
   const line = H - P - COUNTER
   const k = Math.min(KMAX, Math.max(0.92, (line - TOP_BAND - CARDS_H - BUB_PX) / (HEAD * H + TAIL)))
-  const shift = Math.round(line - H / 2 - (COLLAR - 0.5) * H * k)
-  const bubbleTop = line - (HEAD * H + TAIL) * k - BUB_PX
+  const drop = LOWER * HEAD * H * k
+  const shift = Math.round(line - H / 2 - (COLLAR - 0.5) * H * k + drop)
+  const bubbleTop = line + drop - (HEAD * H + TAIL) * k - BUB_PX
   return { k, shift, cardsTop: Math.max(TOP_BAND - 8, Math.round(bubbleTop - CARDS_H)) }
 }
 

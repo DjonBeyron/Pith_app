@@ -30,7 +30,6 @@ export const MIKAFE_PARTS = {
   lesson: MIKAFE_LESSON, // «урок с Питом» перед кафе (lesson/): весь разговор по шагам
   outro: {
     phraseSelf: 'слово {фраза} ты сказал сам, по делу', phraseHelped: 'слово {фраза} прозвучало с моей подсказкой', phraseMissed: 'слово {фраза} пока не прозвучало, в следующий раз попробуй взять обе',
-    transferSelf: 'и конструкция I\'m trying to прозвучала сама, в живом разговоре', transferHelped: 'конструкция I\'m trying to прозвучала с моей подсказкой', transferMissed: 'конструкция I\'m trying to пока не прозвучала, в следующий раз объясни Мие, почему без торта',
   },
   start: 'hello',
   side: { thanks: [{ text: 'Of course.', ru: 'Разумеется.' }] },

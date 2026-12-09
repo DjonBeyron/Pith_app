@@ -6,6 +6,8 @@ import { lessonBeats } from './lessonScript.js'
 import { createLessonRun } from './lessonRun.js'
 import { createLessonVoice } from './lessonVoice.js'
 import { createLessonHear } from './lessonHear.js'
+import { playSound } from '../../../shared/lib/sounds.js'
+import { haptic } from '../../../shared/lib/haptics.js'
 import '../../../styles/dialog-lesson.css'
 
 // «Урок с Питом» — репетиция перед кафе (владелец 2026-12-09): экран в стиле игры «Встряхни память» (тёмный фон, одна лента с нитями, пилюли-капсулы, Пит внизу), но это не игра на скорость,
@@ -37,10 +39,13 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, o
     }).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
     return () => { dead = true; run.stop(); release(); runRef.current = null }
   }, [beats, lesson.noTap, ready])
+  const won = st?.pills.some(p => p.s === 'done') ? `${st.at}-${st.quick ? 'q' : 's'}` : ''
+  useEffect(() => { if (!won) return; cat.current?.react('love', 1300, true); playSound('answer-correct', 'урок с Питом'); haptic(25) }, [won]) // фраза засчитана: Пит рад, звук и отдача
   const you = st?.phase === 'you', ear = you && st.pills.some(p => p.s === 'lit ear')
   return (
     <div className="wl plsn" data-lane={st?.lane ?? 'none'} data-quick={st?.quick ? '' : undefined} data-testid="pit-lesson">
       <div className="wlStage">
+        <div className="plsnEdges" aria-hidden="true" />
         <div className="plsnThreads" aria-hidden="true" />
         <button type="button" className="plsnBack" onClick={onClose} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-on={i < st.at ? '' : undefined} />)}</div>}
@@ -52,13 +57,13 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, o
         </div>
         <div className="plsnPills">
           {st?.pills.map((p, i) => (
-            <button type="button" key={`${st.at}-${st.quick ? 'q' : 's'}-${p.en}`} className="plsnPill" data-s={p.s || undefined} data-mine={p.mine ? '' : undefined} disabled={!you} onClick={() => runRef.current?.tap(i)} data-testid={`lesson-pill-${i}`}>
+            <button type="button" key={`${st.at}-${st.quick ? 'q' : 's'}-${p.en}`} className="plsnPill" data-s={p.s || undefined} data-mine={p.mine ? '' : undefined} disabled={!you} onClick={() => { haptic(12); runRef.current?.tap(i) }} data-testid={`lesson-pill-${i}`}>
               <span className="plsnFill" style={{ transform: `scaleX(${p.fill})` }} />
               <b>{p.en}</b>
               {p.ru && <small>{p.ru}</small>}
             </button>
           ))}
-          {you && <p className="plsnHint" data-testid="lesson-hint">{ear ? <><Mic size={14} /> говори</> : <><Hand size={14} /> {st.quick ? 'ответь: нажми или скажи' : st.tapOnly ? 'нажми на пилюлю' : 'выбери пилюлю'}</>}</p>}
+          {!!st?.pills.length && <p className="plsnHint" data-on={you ? '' : undefined} data-testid={you ? 'lesson-hint' : undefined}>{ear ? <><Mic size={14} /> говори</> : you && st.picked >= 0 && !st.quick ? <>слушай Пита</> : <><Hand size={14} /> {st.quick ? 'ответь: нажми или скажи' : st.tapOnly ? 'нажми на пилюлю' : 'выбери пилюлю'}</>}</p>}
         </div>
         {st?.sub && !you && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}
         <button type="button" className="plsnSkip" onClick={() => runRef.current?.skip()} aria-label="Пропустить реплику Пита" data-testid="lesson-skip" />

@@ -1,0 +1,28 @@
+/* «Картинка» Пита в чате после кафе (features/dialog/ui/DialogReportCard.jsx): итог-инфографика. Выглядит как присланный снимок таблички: своя тёмно-фиолетовая «бумага», сетка в клетку,
+   скруглённые углы, без пузыря текста; внизу подпись. Только статика — анимаций и фильтров нет (въезд — общий у рядов чата). */
+.dlgRep { margin: 0; width: min(88%, 330px); padding: 14px 14px 10px; border-radius: 18px; color: #fff; border: 1px solid rgba(188, 130, 250, 0.35);
+  background: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 18px 100%, linear-gradient(160deg, #2a1d4d, #17142b 70%);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 10px; }
+.dlgRepHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dlgRepTitle { font-size: 18px; font-weight: 800; line-height: 1.1; }
+.dlgRepTitle small { display: block; margin-top: 2px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+.dlgRepStars { display: flex; gap: 2px; color: rgba(255, 255, 255, 0.2); }
+.dlgRepStars svg[data-on] { color: #ffd257; fill: #ffd257; }
+.dlgRepBlock h5 { margin: 0 0 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #bc82fa; }
+.dlgRepSaid { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 5px; }
+.dlgRepSaid li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(182, 254, 59, 0.12); border: 1px solid rgba(182, 254, 59, 0.35); font-size: 13px; font-weight: 600; color: #d9ff9a; }
+.dlgRepTable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.dlgRepTable th, .dlgRepTable td { padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; }
+.dlgRepTable th { font-weight: 800; background: rgba(255, 255, 255, 0.04); }
+.dlgRepTable td { white-space: nowrap; font-weight: 700; }
+.dlgRepTable td svg { vertical-align: -2px; margin-right: 4px; }
+.dlgRepTable tr[data-s='self'] td { color: #b6fe3b; }
+.dlgRepTable tr[data-s='helped'] td { color: #ffd257; }
+.dlgRepTable tr[data-s='missed'] td { color: rgba(255, 255, 255, 0.5); }
+.dlgRepNums { display: flex; gap: 6px; }
+.dlgRepNums span { flex: 1; padding: 7px 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); text-align: center; font-size: 11px; color: rgba(255, 255, 255, 0.65); }
+.dlgRepNums b { display: block; font-size: 19px; font-weight: 800; color: #fff; }
+.dlgRepNums .dlgRepXp b { color: #ffd257; }
+.dlgRepTicket { margin: 0; padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; background: rgba(255, 210, 87, 0.12); color: #ffd257; }
+.dlgRepTicket--muted { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.6); font-weight: 600; }
+.dlgRepSign { text-align: right; font-size: 11px; font-style: italic; color: rgba(255, 255, 255, 0.45); }

@@ -94,13 +94,10 @@ export function chatBefore(dialog, visit = 1) {
 export function chatAfter(dialog) {
   const v = (key, when) => ({ key, when, text: outroText(dialog, key), own: !!String(dialog?.outro?.[key] ?? '').trim() })
   return [
-    { id: 'back', title: 'Возврат в чат', variants: [v('back', 'всегда')] },
-    { id: 'said', title: 'Что ученик сказал сам', variants: [v('said', 'Мия поняла хотя бы один ответ')] },
+    { id: 'back', title: 'Возврат в чат (кружок Пита)', variants: [v('back', 'всегда')] },
     { id: 'goal', title: 'Про фразу', variants: [v('phraseSelf', 'сказана без помощи'), v('phraseHelped', 'сказана с подсказкой'), v('phraseMissed', 'не прозвучала')] },
-    { id: 'transfer', title: 'Про перенос', variants: [v('transferSelf', 'сказан без помощи'), v('transferHelped', 'сказан с подсказкой'), v('transferMissed', 'не прозвучал')] },
     { id: 'note', title: 'Одно замечание на следующий раз', variants: [v('skippedSome', 'Пит дал образец целиком'), v('inexact', 'был неточный ответ'), v('note', 'пропускался артикль'), v('unclear', 'Мия переспрашивала')] },
-    { id: 'stars', title: 'Звёзды', variants: [v('stars', 'всегда')] },
-    { id: 'reward', title: 'Награда', variants: [{ key: null, when: 'всегда', text: '+XP и строка про золотой билет 🎟 (считает сервер)', own: false }] },
+    { id: 'reward', title: 'Награда', variants: [{ key: null, when: 'всегда', text: '«Картинка»-итог от Пита: звёзды, что сказано, части фразы, подсказки, +XP и золотой билет 🎟 (собирается из статистики)', own: false }] },
     { id: 'closing', title: 'Голосовое заключение', voice: true, variants: [v('clean', 'без подсказок'), v('helped', 'с подсказками'), v('assisted', 'был образец целиком')] },
   ]
 }

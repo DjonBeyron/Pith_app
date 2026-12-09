@@ -92,7 +92,7 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
             </div>
           </div>
         </div>
-        <p className="dlgHeard" aria-live="off" data-testid="dialog-heard">{heardLive}</p>
+        <p className="dlgHeard" aria-live="off" data-testid="dialog-heard">{heardLive.split(/\s+/).filter(Boolean).map((w, i) => <span key={i}>{w} </span>)}</p>
       </div>
       <form className="dlgLayer dlgLayer--type" onSubmit={submit} inert={!typing || undefined} aria-label="Ответ текстом">
         <p className="dlgTypeHint">{noMic ? 'Микрофона нет — напиши ответ' : 'Напиши ответ по-английски'}</p>

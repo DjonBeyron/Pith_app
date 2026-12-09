@@ -111,7 +111,7 @@
 .dlgBell.is-wait:active { scale: 1.35; }
 @keyframes dlgBellCall { 0%, 60%, 100% { rotate: 0deg; } 68% { rotate: -9deg; } 76% { rotate: 8deg; } 84% { rotate: -5deg; } 92% { rotate: 3deg; } }
 /* Мия выскакивает из-под стойки (как Пит из-за карточки: пружина с перелётом). translate у <g> кота — в единицах сцены; ниже стойки её закрывают столешница и фасад */
-.dlgScene .scn-cat { transition: --talk 0.3s ease-in-out, translate 0.55s cubic-bezier(0.34, 1.45, 0.5, 1); }
+.dlgScene .scn-cat { transition: --talk 0.3s ease-in-out, translate 0.8s cubic-bezier(0.25, 1.14, 0.4, 1) 0.35s; } /* небольшая пауза после звонка, перелёт малый и плавный (владелец 2026-12-09) */
 .dlg[data-mia='away'] .scn-cat { translate: 0 230px; transition: none; }
 .dlg[data-mia='away'] .scn-bubble { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .dlgBell.is-wait { animation: none; } .dlgScene .scn-cat { transition: none; } }

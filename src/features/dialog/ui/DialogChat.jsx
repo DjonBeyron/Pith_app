@@ -5,17 +5,18 @@ import WaitingDots from '../../player/waiting/WaitingDots.jsx'
 import SceneModule from '../../player/modules/scene/SceneModule.jsx'
 import DialogRulesCard from './DialogRulesCard.jsx'
 import DialogChatVoice from './DialogChatVoice.jsx'
+import DialogReportCard from './DialogReportCard.jsx'
 import { pitCircleData } from './pitScene.js'
 import { withVoice } from '../dialogVoice.js'
+import { REST_MS, typingMs } from './dialogChatPace.js'
 import { playSound } from '../../../shared/lib/sounds.js'
 
 // Обычный чат с Питом вокруг сцены (до кафе и после) — КОПИЯ чата урока (владелец 2026-12-01): корень `.lessonPlayer`, шапка `PlayerTopBar`, лента `.playerFeed` (новое сообщение внизу), ряды `.playerMsgRow`,
 // пузыри `.playerMsgBubble--text`, «печатает» (`WaitingDots`), звук нового сообщения, въезд снизу. Сообщения идут ПО ОЧЕРЕДИ, не шквалом: видео-кружок Пита и голосовые «держат» очередь, пока играют
 // (следующее появляется после них); обычный текст — после паузы «печатает». Виды: text { text, tone? } | voice { text } (настоящее голосовое урока — AudioModule, DialogChatVoice) | circle { lines }
-// (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема).
+// (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема) | report { data } («картинка»-итог после кафе, DialogReportCard).
 // go { title, text } — карточка перехода в сцену прямо в чате (вид ссылки на урок, свой цвет): onGo — тап по ней, goReady — озвучка загружена.
 // voice — карта озвучки (dialog.voice, по тексту), srcOf — прогретые файлы; button — { label, onClick, disabled? } панелью у нижнего края, когда всё показано; quick — без пауз (тесты).
-const typingMs = m => (m.kind === 'rules' ? 900 : m.kind === 'circle' ? 700 : m.kind === 'voice' ? 1100 : Math.min(1400, 700 + String(m.text ?? '').length * 10))
 const PANEL_H = 84 // место под нижнюю панель с кнопкой: лента держит его распоркой, как распорки панелей ответа в уроке
 const BLOCKING = new Set(['circle', 'voice'])
 
@@ -46,11 +47,14 @@ function GoMsg({ msg, onGo, card = null }) {
 function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onLesson = null, cards = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
   const [shown, setShown] = useState(quick ? messages.length : 0)
   const [busy, setBusy] = useState(false)
+  const [dotsFor, setDotsFor] = useState(-1) // для какого по счёту сообщения уже идут точки «печатает» — после короткой тишины, не сразу за прошлым сообщением
   useEffect(() => {
     if (quick || busy || shown >= messages.length) return undefined
     const m = messages[shown]
-    const t = setTimeout(() => { setShown(n => n + 1); if (BLOCKING.has(m.kind)) setBusy(true) }, typingMs(m))
-    return () => clearTimeout(t)
+    const rest = shown === 0 ? 0 : REST_MS
+    const d = setTimeout(() => setDotsFor(shown), rest)
+    const t = setTimeout(() => { setShown(n => n + 1); if (BLOCKING.has(m.kind)) setBusy(true) }, rest + typingMs(m))
+    return () => { clearTimeout(d); clearTimeout(t) }
   }, [shown, busy, messages, quick])
   useEffect(() => { if (shown > 0 && !quick && !BLOCKING.has(messages[shown - 1]?.kind)) playSound('message-in', 'финал-диалог: чат') }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
   const release = useCallback(() => setBusy(false), [])
@@ -65,6 +69,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
             m.kind === 'go' ? <GoMsg key={m.id} msg={m} onGo={onGo} card={{ ready: goReady, ...cards?.go }} />
               : m.kind === 'lesson' ? <GoMsg key={m.id} msg={m} onGo={onLesson} card={cards?.lesson} />
               : m.kind === 'circle' ? <CircleMsg key={m.id} msg={m} voice={voice} onDone={release} />
+              : m.kind === 'report' ? <DialogReportCard key={m.id} data={m.data} />
               : m.kind === 'voice' ? <DialogChatVoice key={m.id} id={m.id} text={m.text} voiceLine={withVoice({ text: m.text }, voice)} srcOf={srcOf} onDone={release} />
                 : (
                   <div key={m.id} className="playerMsgRow dlgRow">
@@ -78,7 +83,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
           <div className="dlgChatSpacer" style={{ height: ready ? PANEL_H : 0 }} aria-hidden="true" />
         </div>
       </div>
-      <WaitingDots visible={typing} />
+      <WaitingDots visible={typing && dotsFor === shown} />
       <div className={`dlgChatPanel${ready ? ' is-on' : ''}`}>
         {button && <button type="button" className="dlgChatBtn" disabled={!ready || button.disabled} onClick={button.onClick} data-testid="dialog-chat-btn">{button.label}</button>}
       </div>

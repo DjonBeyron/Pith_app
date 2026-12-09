@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { fitOf, KMAX, COLLAR, HEAD, COUNTER, TAIL, BUB_PX } from './useSceneFit.js'
+import { fitOf, KMAX, COLLAR, HEAD, COUNTER, TAIL, BUB_PX, LOWER } from './useSceneFit.js'
 
 const at = (H, f, frac) => H / 2 + (frac - 0.5) * H * f.k + f.shift
 
 describe('fitOf: посадка сцены', () => {
-  it('ошейник Мии — у края столешницы стойки над панелью: над стойкой голова и ошейник', () => {
+  it('ошейник Мии — чуть под краем столешницы стойки (ниже на 10 % видимой высоты)', () => {
     for (const [H, P] of [[812, 265], [874, 270], [700, 260], [560, 265]]) {
       const f = fitOf(H, P)
-      expect(Math.abs(at(H, f, COLLAR) - (H - P - COUNTER))).toBeLessThan(2)
+      expect(Math.abs(at(H, f, COLLAR) - (H - P - COUNTER) - LOWER * HEAD * H * f.k)).toBeLessThan(2)
       expect(f.k).toBeLessThanOrEqual(KMAX)
     }
   })
