@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, Mic, Hand, Check, Ear } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import WordLaneCat from '../../player/modules/rotate-phone/WordLaneCat.jsx'
 import { voskRuntime } from '../../../shared/lib/vosk/voskRuntime.js'
+import LessonPills from './LessonPills.jsx'
+import { pillTap } from '../ui/bellSound.js'
 import { lessonBeats } from './lessonScript.js'
 import { createLessonRun } from './lessonRun.js'
 import { createLessonVoice } from './lessonVoice.js'
@@ -12,9 +14,9 @@ import { pLog } from '../../../shared/lib/debug.js'
 import '../../../styles/dialog-lesson.css'
 
 // Репетиция с Питом перед кафе (владелец 2026-12-09): экран в стиле игры «Встряхни память» (тёмный фон, лента с нитями, пилюли-капсулы, Пит внизу), но это не игра на скорость,
-// а личный урок: Пит проходит разговор по шагам (lessonRun.js). Сверху — фраза кафе, печатается в такт его голосу, под ней перевод; пилюли-ответы всегда приезжают по ленте СНИЗУ и встают в центре,
-// уезжают вверх. Ход ученика: касание пилюли — она белая и «заряжается», пока Пит говорит «попробуй сказать» + фразу; потом включается микрофон (значок в пилюле, пульс, подпись «говори») —
-// слова заливают пилюлю; засчитано — цветная галочка и кольца наружу. Субтитров над Питом нет (текст — только у неозвученной реплики). Точки шагов: половина — первый проход, целая — второй.
+// а личный урок: Пит проходит разговор по шагам (lessonRun.js). Сверху — фраза кафе, печатается в такт его голосу, под ней перевод; пилюли-ответы (LessonPills.jsx) приезжают по ленте СНИЗУ и встают в центре; прошлые
+// стоят до следующего шага и уезжают вверх ОДНОВРЕМЕННО с приездом новых — одна лента (st.belt растёт на каждый ход ленты: по нему перезапускаются анимации). Ход ученика: касание пилюли — она белая и «заряжается», пока Пит говорит «попробуй сказать» + фразу; потом включается микрофон (значок в пилюле, пульс, подпись «говори») —
+// сказанные слова закрашиваются; засчитано — цветная галочка и кольца наружу. Субтитров над Питом нет (текст — только у неозвученной реплики). Точки шагов: половина — первый проход, целая — второй.
 // ready — промис «звук запущен» (dialogSound.begin в касании по карточке). onDone({ done, picks }) — пройдено; onClose({ part }) — вышли стрелкой (part — доля пройденных шагов).
 // Слух: модель Vosk грузится дольше нескольких секунд — это НЕ «слуха нет» (так ответ засчитывался сразу по касанию); касаниями урок идёт, только если модели нет совсем или микрофон отказал.
 const VOSK_WAIT_MS = 2500
@@ -52,7 +54,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, o
     <div className="wl plsn" data-lane={st?.lane ?? 'none'} data-quick={st?.quick ? '' : undefined} data-testid="pit-lesson">
       <div className="wlStage">
         <div className="plsnEdges" aria-hidden="true" />
-        <div className="plsnThreads" aria-hidden="true" />
+        <div className="plsnThreads" key={st?.belt ?? 0} data-move={st?.belt ? '' : undefined} aria-hidden="true" />
         <button type="button" className="plsnBack" onClick={close} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-v={st.dots[i] || undefined} data-at={i === st.at - 1 ? '' : undefined} />)}</div>}
         <div className="plsnTop" data-testid="lesson-top">
@@ -61,18 +63,8 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, o
             : <p className="plsnEn">{st.top.tokens.map((w, i) => <span key={i} data-on={i < st.top.shown ? '' : undefined}>{w} </span>)}</p>)}
           {st?.top?.ru && <p className="plsnRu">{st.top.ru}</p>}
         </div>
-        <div className="plsnPills">
-          {st?.pills.map((p, i) => (
-            <button type="button" key={`${st.at}-${st.quick ? 'q' : 's'}-${p.en}`} className="plsnPill" data-s={p.s || undefined} data-mine={p.mine ? '' : undefined} disabled={!you} onClick={() => { haptic(12); runRef.current?.tap(i) }} data-testid={`lesson-pill-${i}`}>
-              <span className="plsnClip"><span className="plsnFill" style={{ transform: `scaleX(${p.fill})` }} /></span>
-              {p.s === 'lit ear' && <i className="plsnMic"><Mic size={16} /></i>}
-              <b>{p.en}</b>
-              {p.ru && <small>{p.ru}</small>}
-              {p.s === 'done' && <i className="plsnOk"><Check size={15} strokeWidth={3.5} /></i>}
-            </button>
-          ))}
-          {!!st?.pills.length && <p className="plsnHint" data-on={you ? '' : undefined} data-ear={ear ? '' : undefined} data-testid={you ? 'lesson-hint' : undefined}>{ear ? <><Mic size={15} /> говори</> : you && st.picked >= 0 ? <><Ear size={14} /> слушай Пита</> : <><Hand size={14} /> {st.tapOnly ? 'нажми на пилюлю' : 'нажми на пилюлю, потом скажи её вслух'}</>}</p>}
-        </div>
+        {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" />}
+        {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly} stepKey={`${st.at}-${st.quick ? 'q' : 's'}`} onTap={i => { haptic(12); pillTap(); runRef.current?.tap(i) }} />}
         {st?.sub && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}
         <button type="button" className="plsnSkip" onClick={() => runRef.current?.skip()} aria-label="Пропустить реплику Пита" data-testid="lesson-skip" />
         <WordLaneCat apiRef={cat} />

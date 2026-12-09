@@ -7,13 +7,13 @@ import { lineOf } from './dialogLines.js'
 import { plainAnswer, sampleOf } from './dialogParts.js'
 
 export const OPTIONS_MAX = 2
-export const OPTIONS_MAX_PARTS = 2
+export const OPTIONS_MAX_PARTS = 3
 
 export { plainAnswer }
 const item = (text, ru = '', icon = null) => ({ text, ru, ...(icon ? { icon } : {}) })
 
 /** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru, icon? }] } или null (подсказывать нечего).
- *  parts — режим частей (dialogParts.js): два первых ведущих дальше ответа хода целиком (в порядке автора), с картинкой ответа (intent.icon) и БЕЗ перевода (владелец 2026-12-09: после репетиции перевод — уже лишняя подпорка) */
+ *  parts — режим частей (dialogParts.js): ВСЕ ведущие дальше ответы хода целиком (до трёх, в порядке автора), с картинкой ответа (intent.icon) и БЕЗ перевода (владелец 2026-12-09: после репетиции перевод — уже лишняя подпорка) */
 export function nudgeOptions(turn, parts = false) {
   if (turn?.nudge) { const l = lineOf(turn.nudge); return { lead: 'подсказка', items: [item(l.text, l.ru ?? '')] } }
   const intents = turn?.intents ?? []

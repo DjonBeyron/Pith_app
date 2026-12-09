@@ -1,7 +1,7 @@
 // Ход репетиции с Питом: идёт по долям сценария (lessonScript.lessonBeats) и ведёт состояние экрана. Не React: экран даёт show(состояние), голос (lessonVoice), слух (lessonHear) и паузу sleep.
 // Состояние: { top: { text, ru, tokens, shown, hidden } | null — фраза кафе сверху (печатается в такт голосу), sub — реплика Пита текстом (только если у неё нет озвучки),
 //   pills: [{ en, ru, fill 0…1, s: '' | 'demo' | 'demo done' | 'lit' (выбрана: белая, «заряжается», Пит говорит) | 'lit ear' (микрофон включён: говори) | 'done' }],
-//   lane: 'none' | 'in' | 'hold' | 'out', phase: 'talk' | 'you', picked, tapOnly (слуха нет: касание = ответ), quick, at / of — номер шага, dots: [0 | 1 | 2] — точки шагов (половина — первый проход, целая — второй) }.
+//   old — прошлые пилюли, пока уезжают вверх; belt — номер хода ленты (растёт на каждый: прошлые уезжают, новые приезжают — одним движением), lane: 'none' | 'in' | 'hold' | 'out', phase: 'talk' | 'you', picked, tapOnly (слуха нет: касание = ответ), quick, at / of — номер шага, dots: [0 | 1 | 2] — точки шагов (половина — первый проход, целая — второй) }.
 // Ход ученика (и в первом проходе, и во втором): касание пилюли → Пит: «попробуй сказать» + фраза (во втором проходе — только фраза, как пример произношения) → короткая пауза ARM_MS →
 // слух ждёт фразу (слова заливают пилюлю) → засчитано. Говорит, не выбрав, — Пит просит сначала выбрать. Микрофон не запирает: не расслышали LISTEN_MS — Пит повторяет фразу, ещё раз — ответ принят.
 // Во втором проходе Пит сам ничего не говорит (вопрос кафе — текстом сверху). tap(i) / skip() зовёт экран. Итог start(): { done, picks: { шаг: ответ } }.
@@ -12,7 +12,7 @@ const STOP = Symbol('stop')
 
 export function createLessonRun({ beats, noTap = '', tries = [], show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
-  let st = { top: null, sub: '', pills: [], lane: 'none', phase: 'talk', picked: -1, tapOnly: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
+  let st = { top: null, sub: '', pills: [], old: [], belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, strayAt = -Infinity, listenTimer = 0, tryN = 0
   const picks = {}
   const set = patch => { st = { ...st, ...patch }; if (!dead) show(st) }
@@ -83,12 +83,18 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
     })
   }
   const dot = (step, v) => { const k = steps.indexOf(step); set({ dots: st.dots.map((d, n) => (v === 2 ? (n <= k ? 2 : d) : n === k ? Math.max(d, v) : d)) }) }
+  // Ход ленты: прошлые пилюли уезжают вверх, новые (если есть) приезжают снизу — одновременно
+  async function belt(pills, patch = {}) {
+    set({ ...patch, old: st.pills, pills, belt: st.belt + 1, lane: pills.length ? 'in' : 'out' })
+    await live(sleep(pills.length ? IN_MS : OUT_MS))
+    set({ old: [], lane: pills.length ? 'hold' : 'none' })
+  }
   async function run() {
     for (const b of beats) {
       if (b.t === 'say') { if (b.reset) set({ pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) }); await say(b.text) }
       else if (b.t === 'ask' || b.t === 'reply') await typed(b)
       else if (b.t === 'mean') { set({ top: st.top ? { ...st.top, ru: b.ru } : st.top }); await say(b.text) }
-      else if (b.t === 'pills') { set({ pills: b.pills.map(p => ({ ...p, fill: 0, s: '' })), lane: 'in', at: steps.indexOf(b.step) + 1 }); await live(sleep(IN_MS)); set({ lane: 'hold' }) }
+      else if (b.t === 'pills') await belt(b.pills.map(p => ({ ...p, fill: 0, s: '' })), { at: steps.indexOf(b.step) + 1, picked: -1 })
       else if (b.t === 'demo') await demo(b)
       else if (b.t === 'you') {
         const i = await live(you())
@@ -96,18 +102,17 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
         dot(b.step, 1)
         await live(sleep(DONE_MS))
         await say(b.afterPick?.[st.pills[i].en])
-      } else if (b.t === 'leave') { set({ lane: 'out', sub: '' }); await live(sleep(OUT_MS)); set({ lane: 'none', pills: [], picked: -1, ...(b.keep ? {} : { top: null }) }) }
+      } else if (b.t === 'leave') { if (b.hold) set({ sub: '', ...(b.keep ? {} : { top: null }) }); else { await belt([]); set({ picked: -1, ...(b.keep ? {} : { top: null }) }) } } // hold: пилюли стоят до следующего шага — уедут вместе с приездом новых
       else if (b.t === 'quick') { // второй проход: вопрос кафе текстом, Пит молчит; касание — он показывает произношение, ученик говорит
         const mine = b.pills.findIndex(p => p.en === picks[b.step]), order = b.pills.map((p, k) => ({ ...p, mine: k === mine }))
         if (mine >= 0) { const [m] = order.splice(mine, 1); order.splice(order.length > 1 ? Math.floor(order.length / 2) : 0, 0, m) } // свой прошлый ответ — в середине
         const tokens = tokensOf(b.text)
-        set({ quick: true, top: { text: b.text, ru: b.ru ?? '', tokens, shown: tokens.length, hidden: false }, sub: '', pills: order.map(p => ({ ...p, fill: 0, s: '' })), lane: 'in', at: steps.indexOf(b.step) + 1 })
-        await live(sleep(IN_MS)); set({ lane: 'hold' })
+        await belt(order.map(p => ({ ...p, fill: 0, s: '' })), { quick: true, top: { text: b.text, ru: b.ru ?? '', tokens, shown: tokens.length, hidden: false }, sub: '', picked: -1, at: steps.indexOf(b.step) + 1 })
         const i = await live(you())
         picks[b.step] = st.pills[i].en
         dot(b.step, 2)
         await live(sleep(DONE_MS))
-        set({ lane: 'out' }); await live(sleep(OUT_MS)); set({ lane: 'none', pills: [], picked: -1, top: null })
+        if (b.last) { await belt([]); set({ picked: -1, top: null }) }
       }
     }
     if (st.quick) set({ dots: st.dots.map(() => 2) })

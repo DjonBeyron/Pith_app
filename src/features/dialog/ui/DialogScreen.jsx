@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Keyboard, Mic } from 'lucide-react'
 import BackButton from '../../../shared/ui/BackButton.jsx'
 import DialogMia from './DialogMia.jsx'
 import DialogListener from './DialogListener.jsx'
@@ -33,7 +34,7 @@ import '../../../styles/dialog-panel.css'
 
 // Экран финала-диалога: сцена с Мией на весь экран (Мия за барной стойкой: над стойкой её голова и ошейник, глаза — на оси экрана, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
 // под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита (мини-чат с историей помощи). Снизу панель ПОВЕРХ сцены: микрофон,
-// и «Ответить текстом» (кнопки «Ещё раз» нет с v3.3.484: повтор просят голосом — «Sorry?», Пит напоминает об этом после долгого молчания). Панель низкая: круг-микрофон наполовину за нижним краем экрана, кнопки мелкие по бокам внизу; выезжает один раз и остаётся навсегда.
+// и круглая кнопка-иконка «Ответить текстом» (клавиатура; в режиме ввода — микрофон «назад к голосу») (кнопки «Ещё раз» нет с v3.3.484: повтор просят голосом — «Sorry?», Пит напоминает об этом после долгого молчания). Панель низкая: круг-микрофон наполовину за нижним краем экрана, кнопки мелкие по бокам внизу; выезжает один раз и остаётся навсегда.
 // ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой на облачке) — перевод пишет Пит пузырём у аватара; варианты ответа встают столбиком слева от Мии после молчания IDLE_MS, заминки или тапа по Питу — два, без перевода (она выходит из-под стойки сразу правее оси экрана); сообщения Пита (перевод, «нажми на слово») всплывают пузырями слева от его аватара, через несколько
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
@@ -163,8 +164,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onBusy={onBusy} onCancel={micOff} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
         <div className="dlgActions">
-          <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} data-testid="dialog-type-toggle">
-            {typing ? 'Микрофон' : 'Ответить текстом'}
+          <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">
+            {typing ? <Mic size={20} aria-hidden="true" /> : <Keyboard size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>

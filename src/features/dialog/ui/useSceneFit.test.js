@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { fitOf, sideOf, KMAX, COLLAR, HEAD, COUNTER, TAIL, BUB_PX, LOWER, SIDE_MAX } from './useSceneFit.js'
+import { fitOf, sideOf, KMAX, COLLAR, HEAD, COUNTER, TAIL, BUB_PX, LOWER, SIDE_MAX, SCENE_PANEL, SCENE_PANEL_NARROW, PANEL_PX, scenePanelOf } from './useSceneFit.js'
 
 const at = (H, f, frac) => H / 2 + (frac - 0.5) * H * f.k + f.shift
 
@@ -11,9 +11,9 @@ describe('fitOf: посадка сцены', () => {
       expect(f.k).toBeLessThanOrEqual(KMAX)
     }
   })
-  it('обычный телефон (375×812 и выше, низкая панель ≈ 88 px): потолок масштаба (Мия на 20 % и ещё на 10 % меньше прежних 1,78)', () => {
-    expect(fitOf(812, 88).k).toBe(KMAX)
-    expect(fitOf(874, 122).k).toBe(KMAX)
+  it('обычный телефон (375×812 и выше): потолок масштаба (Мия на 20 % и ещё на 10 % меньше прежних 1,78)', () => {
+    expect(fitOf(812, SCENE_PANEL).k).toBe(KMAX)
+    expect(fitOf(874, SCENE_PANEL + 34).k).toBe(KMAX)
     expect(KMAX).toBeCloseTo(1.78 * 0.8 * 0.9, 1)
   })
   it('над головой Мии остаётся место облачку и картинкам под верхней строкой', () => {
@@ -25,6 +25,12 @@ describe('fitOf: посадка сцены', () => {
   })
   it('низкий экран: масштаб не ниже 0,92', () => {
     expect(fitOf(420, 220).k).toBe(0.92)
+  })
+  it('сцена сидит на «высокой» подставке, а не на низкой панели: столешница на 375×812 — на y = 505 (как в v3.3.482)', () => {
+    expect(PANEL_PX).toBeLessThan(SCENE_PANEL)
+    expect(812 - scenePanelOf(375) - COUNTER).toBe(505)
+    expect(scenePanelOf(320)).toBe(SCENE_PANEL_NARROW)
+    expect(568 - scenePanelOf(320) - COUNTER).toBe(247)
   })
   it('Мия стоит правее оси: 23 % ширины, но не больше SIDE_MAX', () => {
     expect(sideOf(375)).toBe(86)

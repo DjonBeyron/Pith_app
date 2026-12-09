@@ -1,7 +1,7 @@
 // Сценарий «урока с Питом» (репетиция перед кафе; владелец 2026-12-09). Чистые функции: приведение dialog.lesson к виду, раскладка шагов в «доли» (beats), список реплик для озвучки.
 // Шаг: { id, bridge: [рус. реплики Пита перед шагом], ask: { text, ru, rate?, hidden? (быстро и невнятно: сверху не печатается), silent? (уже прозвучала: только показать) }, mean (смысл фразы голосом),
 //   pills: [{ en, ru }], lead (перед своим примером), pick (номер пилюли Пита), turn («теперь ты»), afterPick: { 'ответ ученика': реплика }, after: [рус. реплики после ответа],
-//   reply: { text, ru, mean?, rate? } (ответ бариста голосом Пита), keep (фраза сверху остаётся следующему шагу), quick (входит в быстрый прогон) }.
+//   reply: { text, ru, mean?, rate? } (ответ бариста голосом Пита), keep (фраза сверху остаётся следующему шагу), quick (входит во второй проход), solo (без примера Пита: ученик сразу говорит сам) }.
 // tries — зачины Пита после касания пилюли («попробуй сказать», по кругу); quick: { intro, outro } — второй проход: вопрос кафе текстом, Пит сам не говорит.
 // Смысл своей пилюли Пит говорит сам: «это значит, …» — метки по кругу (MARKS). Ключ озвучки — lessonKey(text): отдельно от реплик Мии с тем же текстом (их говорит Пит своим голосом).
 import { voiceKey, spokenText } from '../dialogVoiceKey.js'
@@ -20,7 +20,7 @@ export function lessonOf(dialog) {
     if (!pills.length) return null
     return {
       id: str(s.id) || `s${i}`, bridge: list(s.bridge), ask: line(s.ask), mean: str(s.mean), pills, lead: str(s.lead), pick: Math.min(pills.length - 1, Math.max(0, Number(s.pick) || 0)),
-      turn: str(s.turn), afterPick: s.afterPick && typeof s.afterPick === 'object' ? s.afterPick : {}, after: list(s.after), reply: line(s.reply), keep: !!s.keep, quick: !!s.quick,
+      turn: str(s.turn), afterPick: s.afterPick && typeof s.afterPick === 'object' ? s.afterPick : {}, after: list(s.after), reply: line(s.reply), keep: !!s.keep, quick: !!s.quick, solo: !!s.solo,
     }
   }).filter(Boolean)
   if (!steps.length) return null
@@ -44,17 +44,16 @@ export function lessonBeats(lesson) {
     if (s.ask) out.push({ t: 'ask', step: s.id, ...s.ask })
     if (s.mean) out.push({ t: 'mean', step: s.id, text: s.mean, ru: s.ask?.ru ?? '' })
     out.push({ t: 'pills', step: s.id, pills: s.pills })
-    say(s.lead)
-    out.push({ t: 'demo', step: s.id, index: s.pick, text: s.pills[s.pick].en, mean: pillMean(s.pills[s.pick], n) })
+    if (!s.solo) { say(s.lead); out.push({ t: 'demo', step: s.id, index: s.pick, text: s.pills[s.pick].en, mean: pillMean(s.pills[s.pick], n) }) } // solo — без примера Пита: ученик сразу сам
     say(s.turn, { reset: true })
     out.push({ t: 'you', step: s.id, afterPick: s.afterPick })
     s.after.forEach(t => say(t))
     if (s.reply) { out.push({ t: 'reply', step: s.id, ...s.reply }); if (s.reply.mean) out.push({ t: 'mean', step: s.id, text: s.reply.mean, ru: s.reply.ru }) }
-    out.push({ t: 'leave', step: s.id, keep: s.keep })
+    out.push({ t: 'leave', step: s.id, keep: s.keep, hold: n < lesson.steps.length - 1 || !!lesson.quick })
   })
   if (lesson.quick) {
     lesson.quick.intro.forEach(t => say(t))
-    lesson.steps.filter(s => s.quick && s.ask).forEach(s => out.push({ t: 'quick', step: s.id, text: s.ask.text, ru: s.ask.ru, pills: s.pills }))
+    lesson.steps.filter(s => s.quick && s.ask).forEach((s, k, all) => out.push({ t: 'quick', step: s.id, text: s.ask.text, ru: s.ask.ru, pills: s.pills, last: k === all.length - 1 }))
     say(lesson.quick.outro)
   }
   out.push({ t: 'end' })

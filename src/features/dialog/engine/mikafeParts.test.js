@@ -35,10 +35,10 @@ describe('опоры появляются не сразу', () => {
     expect(play(['hi']).state.nudged.order).toBeUndefined()
     expect(play(['hi', '']).state.nudged.order).toBe(true)
   })
-  it('варианты — два первых ведущих дальше ответа целиком, с картинкой и без перевода; возвраты и скрытые (hint: false) не показываются', () => {
+  it('варианты — все ведущие дальше ответы целиком, с картинкой и без перевода; возвраты и скрытые (hint: false) не показываются', () => {
     expect(nudgeOptions(turn('size'), true).items).toEqual([{ text: 'Large, please', ru: '', icon: 'large' }, { text: 'Small, please', ru: '', icon: 'small' }])
     expect(nudgeOptions(turn('order'), true).items.map(i => i.text)).toEqual(['A pizza, please'])
-    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["No thanks, I'm trying to save money", 'No, thanks'])
+    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["No thanks, I'm trying to save money", 'No, thanks', 'Yes, please'])
   })
 })
 

@@ -20,14 +20,19 @@ function rig({ off = false, onShow = () => {} } = {}) {
 }
 
 describe('сценарий урока', () => {
-  it('восемь шагов, шесть — в быстром прогоне, порядок долей шага', () => {
+  it('двенадцать шагов (пять — про «I am trying to»), восемь — во втором проходе, порядок долей шага', () => {
     const l = lessonOf(dialog)
-    expect(l.steps.map(s => s.id)).toEqual(['hello', 'order', 'size', 'sorry', 'taste', 'cake', 'reason', 'bye'])
+    expect(l.steps.map(s => s.id)).toEqual(['hello', 'order', 'size', 'sorry', 'taste', 'cake', 'frame', 'reason', 'refuse', 'cola', 'icecream', 'bye'])
     const b = lessonBeats(l)
-    expect(b.filter(x => x.t === 'quick').map(x => x.text)).toEqual(['Hi! Welcome to Mikafe.', 'What can I get you?', 'Small or large?', 'Cheese or pepperoni?', 'Would you like a chocolate cake?', 'Thank you. See you soon!'])
+    expect(b.filter(x => x.t === 'quick').map(x => x.text)).toEqual(['Hi! Welcome to Mikafe.', 'What can I get you?', 'Small or large?', 'Cheese or pepperoni?', 'Would you like a chocolate cake?', 'Would you like a large cola?', 'How about some ice cream?', 'Thank you. See you soon!'])
     const first = b.slice(1, 10).map(x => x.t)
     expect(first).toEqual(['say', 'ask', 'mean', 'pills', 'say', 'demo', 'say', 'you', 'leave'])
     expect(b.at(-1).t).toBe('end')
+    const cola = b.filter(x => x.step === 'cola').map(x => x.t)
+    expect(cola).not.toContain('demo') // solo: без примера Пита
+    expect(b.filter(x => x.t === 'pills').flatMap(x => x.pills).filter(p => p.en.includes("I'm trying to")).length).toBeGreaterThanOrEqual(9)
+    expect(b.filter(x => x.t === 'leave').every(x => x.hold)).toBe(true) // пилюли стоят до следующего шага: уезжают вместе с приездом новых
+    expect(b.filter(x => x.t === 'quick').at(-1).last).toBe(true)
     expect(pillMean({ ru: 'привет' }, 1)).toBe('это переводится как, привет')
   })
   it('нет шагов — урока нет', () => { expect(lessonOf({})).toBeNull(); expect(lessonOf({ lesson: { steps: [{ pills: [] }] } })).toBeNull() })
@@ -53,9 +58,9 @@ describe('ход урока', () => {
     expect(res.picks).toMatchObject({ hello: 'Hello', cake: 'Yes, please', reason: "I'm trying to save money" })
     expect(r.said).toContain('а если бы отказывался, сказал бы так') // выбрал «Yes, please»; в быстром прогоне свой прошлый ответ стоит в середине — касание первой пилюли берёт соседнюю
     expect(r.said.at(-1)).toBe('всё, ты готов. пошли за пиццей')
-    expect(r.states.at(-1).of).toBe(8)
-    expect(r.states.at(-1).dots).toEqual([2, 2, 2, 2, 2, 2, 2, 2]) // точки шагов: после второго прохода — целые
-    expect(r.states.some(s => !s.quick && s.dots.join('') === '11100000')).toBe(true) // в первом проходе — половинки
+    expect(r.states.at(-1).of).toBe(12)
+    expect(r.states.at(-1).dots).toEqual(Array(12).fill(2)) // точки шагов: после второго прохода — целые
+    expect(r.states.some(s => !s.quick && s.dots.join('') === '111000000000')).toBe(true) // в первом проходе — половинки
     const q = r.states.find(s => s.quick && s.phase === 'you')
     expect(q.top.text).toBe('Hi! Welcome to Mikafe.') // второй проход: вопрос кафе текстом сверху…
     expect(r.said.filter(t => t === 'Hi! Welcome to Mikafe.')).toHaveLength(1) // …а голосом Пит его больше не говорит
