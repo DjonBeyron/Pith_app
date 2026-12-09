@@ -10,8 +10,3 @@ const targetsOf = phrases => phrases.filter(p => p.own)
 export function round2SayTurns(phrases) {
   return targetsOf(phrases).flatMap(target => [1, 2].map(pass => ({ target, pass, cands: [{ key: target.key, cap: target.text, right: true, text: target.text }] }))).map((t, idx) => ({ idx, ...t }))
 }
-
-/** «Репетиция заказа», этап «Спрашивают в кафе»: по одному ходу на фразу с вопросом (p.ask) — pass 3: вопрос написан над лентой (с переводом), пилюля — ответ под маской; Пит вопрос не читает */
-export function askTurns(phrases, from = 0) {
-  return targetsOf(phrases).filter(p => p.ask).map((target, i) => ({ idx: from + i, target, pass: 3, ask: { text: target.ask, ru: target.askRu ?? '' }, cands: [{ key: target.key, cap: target.text, right: true, text: target.text }] }))
-}

@@ -57,7 +57,7 @@ export function runPhraseScene({ pool, root, scene, fxRef, listen = phraseListen
   const riding = () => [...rolling, ...pills].filter(p => !p.gone)
   const yOf = p => pool.y(p.k) ?? ENTER_Y
   const target = () => pills.find(p => p.cand.right)
-  const rep = () => { const t = turn(); return { idx: t.idx, parts: [], round: cfg.round, mode: cfg.mode, phraseKey: t.target.key, text: t.target.text, ru: t.target.ru, words: phraseWordKeys(t.target), target: t.target, cands: t.cands, res, pass: t.pass, ...(t.ask ? { ask: t.ask } : {}) } }
+  const rep = () => { const t = turn(); return { idx: t.idx, parts: [], round: cfg.round, mode: cfg.mode, phraseKey: t.target.key, text: t.target.text, ru: t.target.ru, words: phraseWordKeys(t.target), target: t.target, cands: t.cands, res, pass: t.pass } }
 
   let listener = null
   if (cfg.voice && cfg.mode === 'say' && listen) { // слушатель фраз круга «Скажи»
@@ -116,7 +116,7 @@ export function runPhraseScene({ pool, root, scene, fxRef, listen = phraseListen
   }
 
   const lineOf = r => passNote(r, turn().pass) + (r.late ? ', в последний момент' : '')
-  const passTag = () => (turn()?.pass === 3 ? ', вопрос' : turn()?.pass ? `, проход ${turn().pass}/2` : '')
+  const passTag = () => (turn()?.pass ? `, проход ${turn().pass}/2` : '')
 
   /** Пилюля отыграна: едет вниз до края, на тап и голос больше не отвечает */
   const spend = p => { p.spent = true; pool.attr(p.k, 'data-spent') }

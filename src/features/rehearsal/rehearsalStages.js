@@ -16,7 +16,6 @@ import { buildActs } from './rehearsalRecipe.js'
 import { rngFor } from './rehearsalSeed.js'
 import { hintAt } from './rehearsalHints.js'
 import { compareLane } from './mirror/mirrorCompare.js'
-import { buildDrillStages } from './drillStages.js'
 
 export const RH_ANNOUNCE_MS = 1700  // плашка акта
 export const RH_TURN_MS = 1500      // «Теперь твоя очередь»
@@ -29,7 +28,6 @@ const blank = () => Array.from({ length: 3 }, () => ({ text: '', on: false }))
 
 /** → { recipe, stages, chunkMs, chunkCurves, lanes, clipMode } — как buildStages (wordLaneStages.js) */
 export function buildRehearsalStages({ plan, rate = 1, lib = () => null }) {
-  if (plan.drill) return buildDrillStages({ plan, rate }) // «Репетиция заказа»: список слов и фраз вместо актов одной фразы
   const { chunks } = plan
   const n = chunks.length
   const r = rate > 0 ? rate : 1

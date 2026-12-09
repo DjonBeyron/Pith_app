@@ -5,7 +5,6 @@
 // Правило — для text (подпись, аудит, рот). Знаки для интонации живут отдельно, в «тексте для диктора» (tts/ttsText.js): он уходит в ElevenLabs, а без него диктору идёт text + конечная точка.
 // В тексте может быть {word} — слово подставляется в момент реплики; такая реплика не озвучивается целиком (озвучка сказала бы «слово в скобках»). Для «Начни с {word}» есть отдельный озвучиваемый ключ
 // rh_blind_hint_pre («Начни с»): Пит говорит его, затем само слово из библиотеки слов (useRehearsalActs). Подпись на экране остаётся целой.
-import { DRILL_LINES } from '../pitrace/drill/raceDrillLines.js'
 import { rngFor, rngInt } from './rehearsalSeed.js'
 import { RACE_LINES } from '../pitrace/raceLines.js'
 import { MIA_LINES } from '../pitrace/mia/miaLines.js'
@@ -56,7 +55,7 @@ const SUFFIX = ['', '_b', '_c']
 
 export const REHEARSAL_LINES = SPEC.flatMap(d => d.texts.map((text, i) => ({ id: `${d.id}${SUFFIX[i]}`, text, when: d.runWhen ? `${d.when} (${d.runWhen[i]})` : i ? `${d.when} — вариант ${SUFFIX[i].slice(1)}` : d.when })))
 export const REHEARSAL_LINE_IDS = REHEARSAL_LINES.map(l => l.id)
-export const CODE_TEXT_OF = Object.fromEntries([...REHEARSAL_LINES, ...RACE_LINES, ...MIA_LINES, ...DRILL_LINES].map(l => [l.id, l.text])) // реплики «Гонки с Питом» (race/raceLines.js) и эпизода «Мия» (mia/miaLines.js) устаревают по тому же правилу. v3.3.300: Мия и Пит эпизода раньше в списке не было — правка их текста в коде не замечалась, кнопка «Озвучить недостающие» их не видела
+export const CODE_TEXT_OF = Object.fromEntries([...REHEARSAL_LINES, ...RACE_LINES, ...MIA_LINES].map(l => [l.id, l.text])) // реплики «Гонки с Питом» (race/raceLines.js) и эпизода «Мия» (mia/miaLines.js) устаревают по тому же правилу. v3.3.300: Мия и Пит эпизода раньше в списке не было — правка их текста в коде не замечалась, кнопка «Озвучить недостающие» их не видела
 const TEXT_OF = CODE_TEXT_OF
 
 /** Тексты реплик репетиции — в коде (источник правды): у сохранённой в настройках реплики другой текст → её озвучка говорит старое, реплика устарела. Не реплика репетиции или текста нет — false */

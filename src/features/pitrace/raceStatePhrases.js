@@ -54,12 +54,11 @@ export function phraseSummary(list) {
   for (const e of list ?? []) {
     const row = by.get(e.phraseKey) ?? { key: e.phraseKey, text: e.text, ru: e.ru, r2: null, p2: null }
     if (e.pass === 2) row.p2 = { ok: e.ok, clean: e.clean, smooth: !!e.smooth, maxPause: e.maxPause ?? null }
-    else if (e.pass === 3) row.q = { ok: e.ok, clean: e.clean, ratio: e.ratio } // ход-вопрос «Репетиции заказа»
     else row.r2 = { ok: e.ok, clean: e.clean, ratio: e.ratio }
     by.set(e.phraseKey, row)
   }
   const bad = r => !!r && (!r.ok || !r.clean)
-  return [...by.values()].map(r => ({ ...r, weak: bad(r.r2) || bad(r.p2) || bad(r.q) }))
+  return [...by.values()].map(r => ({ ...r, weak: bad(r.r2) || bad(r.p2) }))
 }
 
 /** Сколько ходов фраз верно / всего (строка «Фразы» итога) */

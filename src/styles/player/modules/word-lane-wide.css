@@ -84,6 +84,3 @@
   pointer-events: none;
 }
 .racePhraseRu[data-on] { opacity: 1; }
-/* «Репетиция заказа», ход-вопрос: вопрос по-английски крупно, под ним мелко перевод (data-sub) */
-.racePhraseRu[data-sub] { top: 9%; padding: 8px 10px; background: rgba(12, 14, 18, 0.94); box-shadow: 0 0 10px 8px rgba(12, 14, 18, 0.94); font-size: clamp(18px, 5.6vw, 24px); } /* плашка: пилюля выезжает из-под вопроса, текст не накладывается */
-.racePhraseRu[data-sub]::after { content: attr(data-sub); display: block; margin-top: 4px; font-size: clamp(12px, 3.4vw, 14px); font-weight: 600; opacity: 0.7; }

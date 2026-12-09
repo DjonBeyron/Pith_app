@@ -36,7 +36,7 @@ export default function RaceSummary({ plan, result, onAgain = null, onShown = nu
   const twoStages = isMode(plan.round)
   return (
     <div ref={ref} className={`wlTurn rhScreen raceFinal raceSum${r?.gold ? ' raceSum--gold' : ''}${lite ? ' wlTurn--lite' : ''}${leaving && lite ? ' wlTurn--leave' : ''}`} data-testid="race-summary" data-leaving={leaving || undefined} data-hold={hold || undefined} aria-hidden={hold || undefined}>
-      <div className="raceFinalHead"><div className="wlRevealLabel" data-testid="race-summary-title">{plan?.round === 'drill' ? 'Репетиция заказа' : 'Встряхнём память'}: итог{r?.gold ? ' · золото' : ''}</div>
+      <div className="raceFinalHead"><div className="wlRevealLabel" data-testid="race-summary-title">Встряхнём память: итог{r?.gold ? ' · золото' : ''}</div>
       <div className="raceFinalPhrase" data-testid="race-summary-phrase">{plan.chunks.join(' ')}</div></div>
       <dl className="rhStats">
         <div className="raceFinalDup"><dt>Скажи слово</dt><dd data-testid="race-summary-sprint">{r ? `${r.sprint.hit}/${r.sprint.total}` : '…'}</dd></div>

@@ -23,7 +23,7 @@ export function normalizePhrase(p) {
     .map(x => ({ text: clean(x.text), translation: clean(x.translation), level: Number.isFinite(x.level) ? x.level : 1 }))
   return {
     id: clean(p.id) || normText(text), text, key: clean(p.key) || normText(text), words, ru: clean(p.ru), scene: clean(p.scene), own: p.own !== false,
-    level: Number.isFinite(p.level) ? p.level : 1, audio: p.audio?.url ? { url: p.audio.url, duration: Number(p.audio.duration) || 0 } : null, ...(clean(p.ask) ? { ask: clean(p.ask), askRu: clean(p.askRu) } : {}),
+    level: Number.isFinite(p.level) ? p.level : 1, audio: p.audio?.url ? { url: p.audio.url, duration: Number(p.audio.duration) || 0 } : null,
   }
 }
 

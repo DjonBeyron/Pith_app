@@ -13,7 +13,6 @@ import { cleanSeed, seedFor } from './rehearsalSeed.js'
 import { isStopWord } from './rehearsalStopWords.js'
 import { normalizePhrases } from '../pitrace/plan/racePhraseNorm.js'
 import { buildMemoryPlan } from '../pitrace/plan/racePlanMemory.js'
-import { normalizeDrill } from './drillStages.js'
 
 export const SOURCES = ['sim', 'memory', 'node']
 export const MAX_PLAN_WORDS = 8
@@ -60,9 +59,8 @@ export function normalizePlan(raw) {
     audio: { phrase: phrase && typeof phrase.url === 'string' && phrase.url ? { url: phrase.url, timings: Array.isArray(phrase.timings) ? phrase.timings : [] } : null, words: 'lib' },
     source: SOURCES.includes(raw.source) ? raw.source : 'node',
     ...(Math.floor(Number(raw.run)) > 0 ? { run: Math.floor(Number(raw.run)) } : {}), // «Ещё минутку?»: не первый запуск в тапе (rehearsalCfg.nextPlan)
-    ...(Array.isArray(raw.drill) && normalizeDrill(raw.drill).length ? { drill: normalizeDrill(raw.drill) } : {}), // «Репетиция заказа» перед финалом-диалогом: список слов и фраз (drillStages.js)
     ...(ONLY_IDS.includes(raw.only) ? { only: raw.only } : {}), // «Шлифовка репетиции»: играть только этот этап (rehearsalOnly.js)
-    ...(raw.game === 'race' ? { game: 'race', ...(raw.noMia ? { noMia: true } : {}), ...(isRound(raw.round) ? { round: raw.round } : {}), extraWords: (Array.isArray(raw.extraWords) ? raw.extraWords : []).map(normalizeWord).filter(Boolean).slice(0, 12), phrases: normalizePhrases(raw.phrases), ...(raw.starter ? { starter: true, exam: (Array.isArray(raw.exam) ? raw.exam : []).map(normalizeWord).filter(Boolean).slice(0, 6), examLeft: Math.max(0, Math.floor(Number(raw.examLeft) || 0)) } : {}), ...(raw.memoryWrite === false ? { memoryWrite: false } : {}), ...(raw.moduleId != null ? { moduleId: String(raw.moduleId) } : {}) } : {}), // «Встряхнём память» (features/pitrace): game, round — один раунд (raceOnly.js), extraWords — слова с переводом, которыми добирают «Разгон», phrases — фразы этапа 2 (pitrace/plan/racePhraseNorm.js); starter — прод-план (добор только стартовым набором; exam — слова экзамена Мии, boss/examWords.js), memoryWrite: false — режим теста админа (память не пишется), moduleId — модуль опорной фразы (plan/racePlanGame.js)
+    ...(raw.game === 'race' ? { game: 'race', ...(isRound(raw.round) ? { round: raw.round } : {}), extraWords: (Array.isArray(raw.extraWords) ? raw.extraWords : []).map(normalizeWord).filter(Boolean).slice(0, 12), phrases: normalizePhrases(raw.phrases), ...(raw.starter ? { starter: true, exam: (Array.isArray(raw.exam) ? raw.exam : []).map(normalizeWord).filter(Boolean).slice(0, 6), examLeft: Math.max(0, Math.floor(Number(raw.examLeft) || 0)) } : {}), ...(raw.memoryWrite === false ? { memoryWrite: false } : {}), ...(raw.moduleId != null ? { moduleId: String(raw.moduleId) } : {}) } : {}), // «Встряхнём память» (features/pitrace): game, round — один раунд (raceOnly.js), extraWords — слова с переводом, которыми добирают «Разгон», phrases — фразы этапа 2 (pitrace/plan/racePhraseNorm.js); starter — прод-план (добор только стартовым набором; exam — слова экзамена Мии, boss/examWords.js), memoryWrite: false — режим теста админа (память не пишется), moduleId — модуль опорной фразы (plan/racePlanGame.js)
   }
 }
 

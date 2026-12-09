@@ -16,7 +16,6 @@ import { phraseWords } from './racePhraseData.js'
 import { phraseAudioOf, playPhraseAudio, wordLeadMs } from './racePhraseAudio.js'
 import { pLog } from '../../shared/lib/debug.js'
 import { RACE_LINES } from './raceLines.js'
-import { DRILL_LINES, DRILL_ASKS_LINE } from './drill/raceDrillLines.js'
 import { lineCaption } from './raceSilentLine.js'
 import { wordVoiced } from './racePhraseWordVoice.js'
 import { phraseMouth } from './racePhraseMouth.js'
@@ -27,10 +26,7 @@ import { slipItems } from './racePhraseSlip.js'
 
 export const AGAIN_LINE = 'race_phrase_again'
 export const PAUSES_LINE = 'race_phrase_pauses'
-export const ASKS_LINE = DRILL_ASKS_LINE // «Репетиция заказа»: вводная Пита перед первым ходом-вопросом
 const AGAIN_TEXT = RACE_LINES.find(l => l.id === AGAIN_LINE)?.text ?? ''
-const ASKS_TEXT = DRILL_LINES.find(l => l.id === DRILL_ASKS_LINE)?.text ?? ''
-export const ASKS_READ_MS = 3200 // вводная этапа вопросов не озвучена — столько висит её подпись над лентой, потом первый вопрос
 
 export const STEP_GAP_MS = 140 // между высказываниями цепочки
 export const POLL_MS = 60      // Пит ещё занят — проверить снова через столько
@@ -39,7 +35,7 @@ export const LINE_WORD_OVERLAP_MS = 100 // реплика → слово в це
 export const JOIN_OVERLAP_MS = 100 // по словам: следующее слово стартует раньше конца голоса прежнего не больше чем на столько (на тишину в начале своего файла)
 
 export function createPhraseVoice({ ctx = null, hasRu = text => !!transRow(text), audioOf = p => phraseAudioOf(p), play = (p, a) => playPhraseAudio(p, a), lead = word => wordLeadMs(word), hasWord = word => wordVoiced(word), mouth = (p, a) => phraseMouth({ text: p?.text, buffer: bufferOfUrl(a?.url), durationS: a?.duration, rate: getVoiceRate() }), log = pLog, hold = gameMicHold, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
-  let queue = [], timer = 0, active = false, cur = null, asked = false, readTimer = 0
+  let queue = [], timer = 0, active = false, cur = null
   const get = () => (ctx ? ctx() : cur)
   const busy = () => get()?.cat?.busyLeft?.() ?? 0
   const run = it => {
@@ -83,21 +79,12 @@ export function createPhraseVoice({ ctx = null, hasRu = text => !!transRow(text)
     /** Подписаться на «Пит замолчи» (пауза): цепочка обрывается; → отписка */
     bindStop() { return get()?.cat?.onStop?.(() => { queue = []; if (timer) clearTimer(timer); timer = 0; active = false }) },
     /** Сколько мс цепочка ещё держит Пита (0 — договорил) */
-    left: () => (active || readTimer ? CHAIN_BUSY_MS : 0),
+    left: () => (active ? CHAIN_BUSY_MS : 0),
     /** Перед ходом (событие 'pre' сцены): e.show(text) — подпись смысла над лентой */
     pre(rep, e) {
       const t = rep?.target
       if (!t) return
       if (rep.pass === 2) { try { log(`[phrase-voice] перед ходом «${t.text ?? ''}» (say, проход 2): ${AGAIN_LINE}`) } catch { /* журнал */ } chain([{ line: AGAIN_LINE }]); const cap = lineCaption(get()?.lines, AGAIN_LINE, AGAIN_TEXT); if (cap) e?.show?.(cap); return }
-      if (rep.ask) { // ход-вопрос («Репетиция заказа»): вопрос написан над лентой, Пит его не читает; перед первым — вводная
-        try { log(`[phrase-voice] перед ходом «${t.text ?? ''}» (вопрос): «${rep.ask.text}»${asked ? '' : `, вводная ${ASKS_LINE}`}`) } catch { /* журнал */ }
-        if (!asked) { // задание этапа: голосом; не озвучено — подписью над лентой (владелец 2026-12-07: «нет фразы с заданием»), вопрос — после неё
-          asked = true; chain([{ line: ASKS_LINE }])
-          const cap = lineCaption(get()?.lines, ASKS_LINE, ASKS_TEXT)
-          if (cap) { e?.show?.(cap); readTimer = setTimer(() => { readTimer = 0; e?.show?.(rep.ask.text, rep.ask.ru) }, ASKS_READ_MS); return }
-        }
-        e?.show?.(rep.ask.text, rep.ask.ru); return
-      }
       const text = t.ru // «Скажи»: прямой смысл фразы (ситуацию scene говорил только вырезанный круг «Пойми»)
       const voiced = !!text && hasRu(text)
       try { log(`[phrase-voice] перед ходом «${t.text ?? ''}» (${rep.mode}): смысл «${text ?? ''}»${voiced ? '' : ' (подпись, без голоса)'}`) } catch { /* журнал не мешает голосу */ }
@@ -112,6 +99,6 @@ export function createPhraseVoice({ ctx = null, hasRu = text => !!transRow(text)
       if (kind === 'win') chain([{ line: rep.pass === 2 && rep.res?.smooth === false ? PAUSES_LINE : 'race_phrase_yes' }])
       else if (kind === 'fail') chain(phrase(t))
     },
-    stop() { queue = []; if (timer) clearTimer(timer); timer = 0; active = false; if (readTimer) clearTimer(readTimer); readTimer = 0 },
+    stop() { queue = []; if (timer) clearTimer(timer); timer = 0; active = false },
   }
 }

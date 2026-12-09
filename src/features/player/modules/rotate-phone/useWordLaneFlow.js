@@ -24,7 +24,7 @@ import { gameMicHold } from '../../../../shared/lib/gameMicHold.js'
 import { guardStream } from '../../../../shared/lib/gameMicGesture.js'
 import { useWordLaneControls } from './useWordLaneControls.js'; import { stageTurn, PAUSED_NEXT_LOG } from './wordLaneStageTurn.js'
 import { useGameAudioModes, endGameAudio } from './useGameAudioModes.js'
-import { scheduleDictor } from './wordLaneDictorRun.js'; import { drillOutcome, saveDrillResult } from '../../../rehearsal/drillStages.js'
+import { scheduleDictor } from './wordLaneDictorRun.js'
 import { useRaceActs as useRehearsalActs } from '../../../pitrace/useRaceActs.js' // директор актов: репетиция (useRehearsalActs) и «Гонка с Питом» (plan.game === 'race') — один хук
 import { engineKind, isStudentStage } from '../../../rehearsal/rehearsalKinds.js'; import { scenePush } from '../../../../shared/lib/sceneTrace.js'; import { scenePill, sceneClaim, sceneAnswer, sceneStageOut } from './wordLaneSceneTrace.js' // трасса сцены («Таймлайн игры»): только запись событий
 
@@ -149,9 +149,8 @@ export function useWordLaneFlow({ chunks, translation, lang, clips = null, audio
     finishedRef.current = true; dbg.event('finish'); scenePush('end', {})
     stopVoice(); releaseNotes(); releaseClips({ keepWarm: true }); clearTimers(); endGameAudio(); closeGameMic()
     listenerRef.current?.dispose()
-    if (plan?.drill) saveDrillResult({ items: drillOutcome(plan, rh.journal), done: sRef.current.stage === 'reveal' }) // «Репетиция заказа»: итог по пунктам — экрану, который запустил игру
     onFinished?.()
-  }, [onFinished, clearTimers, dbg, plan, rh.journal])
+  }, [onFinished, clearTimers, dbg])
 
   useGameAudioModes(() => setMicEpoch(e => e + 1)) // режимы проверки на iPhone: тип аудиосессии и глушение дорожки на время речи (useGameAudioModes)
   useEffect(() => () => { leaveGameMic(); stopVoice(); releaseNotes(); releaseClips({ keepWarm: true }); clearTimeout(noteTimerRef.current); clearTimeout(hintTimerRef.current); timersRef.current.forEach(clearTimeout); listenerRef.current?.dispose() }, [])
