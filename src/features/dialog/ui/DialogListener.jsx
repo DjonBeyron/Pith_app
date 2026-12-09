@@ -97,7 +97,7 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
       <form className="dlgLayer dlgLayer--type" onSubmit={submit} inert={!typing || undefined} aria-label="Ответ текстом">
         <p className="dlgTypeHint">{noMic ? 'Микрофона нет — напиши ответ' : 'Напиши ответ по-английски'}</p>
         <div className="dlgType">
-          <input ref={inputRef} value={typed} onChange={e => setTyped(e.target.value)} placeholder="Your answer…" aria-label="Ответ текстом" autoCapitalize="sentences" autoComplete="off" enterKeyHint="send" />
+          <input ref={inputRef} value={typed} onChange={e => setTyped(e.target.value)} placeholder={noMic ? 'Микрофона нет — напиши ответ…' : 'Your answer…'} aria-label="Ответ текстом" autoCapitalize="sentences" autoComplete="off" enterKeyHint="send" />
           <button type="submit" disabled={!typed.trim()}>Ответить</button>
         </div>
       </form>

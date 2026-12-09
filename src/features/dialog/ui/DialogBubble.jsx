@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { History } from 'lucide-react'
 import { tokensOf, tokenStarts, shownAt } from './dialogTyping.js'
 
@@ -23,8 +23,31 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     return () => timers.forEach(clearTimeout)
   }, [starts, startedAt, tokens.length, rate, clock, over])
   const all = !starts || shown >= tokens.length
+  // Облачко — по ширине самой длинной строки (владелец 2026-12-09: «справа пустота»): блок с переносом слов всегда растягивается до max-width, а строки короче него, и справа остаётся пусто.
+  // Невидимые слова место занимают (opacity), поэтому ширину можно снять сразу по полному тексту: замеряем рамки строк текста и имени (Range, у переноса — по одной на строку), ставим width; текст внутри — по центру (CSS)
+  const ref = useRef(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const fit = () => {
+      el.style.width = ''
+      const ow = el.offsetWidth, sc = ow ? el.getBoundingClientRect().width / ow : 0 // масштаб экрана к единицам сцены (сцена увеличена, облачко «пружинит»)
+      if (!sc) return
+      const range = document.createRange(); let l = Infinity, r = -Infinity
+      for (const n of el.querySelectorAll('.scn-bubble__text, .scn-bubble__name')) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width) { l = Math.min(l, q.left); r = Math.max(r, q.right) } }
+      if (!(r > l)) return
+      const cs = getComputedStyle(el), pad = cs.boxSizing === 'border-box' ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0
+      el.style.width = `${Math.ceil((r - l) / sc + pad) + 1}px`
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    document.fonts?.ready?.then(fit)
+    const root = el.closest('.dlg'), mo = root && typeof MutationObserver !== 'undefined' ? new MutationObserver(fit) : null // шрифт облачка в единицах сцены зависит от --dlg-k (useSceneFit пишет его в style корня после монтажа и при смене размеров)
+    mo?.observe(root, { attributes: true, attributeFilter: ['style'] })
+    return () => { window.removeEventListener('resize', fit); mo?.disconnect() }
+  }, [text, name])
   return (
-    <div className="scn-bubble scn-bubble--c dlgBubble" role="status" aria-live="polite" aria-label={text}>
+    <div ref={ref} className="scn-bubble scn-bubble--c dlgBubble" role="status" aria-live="polite" aria-label={text}>
       {prev?.length > 0 && <span className={`dlgHistBtn${hist ? ' is-on' : ''}`} aria-hidden="true" data-testid="dialog-hist-btn"><History strokeWidth={2.4} /></span>}
       {hist && prev?.length > 0 && (
         <div className="dlgBubHist" aria-hidden="true">

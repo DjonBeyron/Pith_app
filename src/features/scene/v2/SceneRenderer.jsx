@@ -43,9 +43,9 @@ function Cat({ who, character, emotion, face, talking, onEl, solo = false, whisk
   const tree = useMemo(
     () => sprite.build({
       palette: character.palette, stripes: character.stripes !== false, emotion, flip: who === 'b',
-      face, pupilReaction: character.pupilReaction !== false, extraFace: character.extraFace !== false, // лицо маскота (обычный кот их не читает)
+      face, pupilReaction: character.pupilReaction !== false, extraFace: character.extraFace !== false, apron: character.apron === true, // лицо маскота (обычный кот их не читает)
     }),
-    [sprite, character.palette, character.stripes, character.pupilReaction, character.extraFace, emotion, face, who],
+    [sprite, character.palette, character.stripes, character.pupilReaction, character.extraFace, character.apron, emotion, face, who],
   )
   const p = catPlacement(who, solo)
   return (

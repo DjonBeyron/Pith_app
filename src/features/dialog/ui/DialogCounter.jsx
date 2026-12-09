@@ -1,10 +1,12 @@
 import { memo } from 'react'
+import DialogPizzaBox from './DialogPizzaBox.jsx'
+import '../../../styles/dialog-pizza.css'
 
 // Барная стойка перед Мией (владелец 2026-12-03): столешница видна сверху (широкая полоса, как пол и стол на фоне — камера смотрит чуть сверху), под ней кромка и фасад до низа экрана
 // (фасад виден, когда панель микрофона уезжает). На столешнице по краям — предметы кафе: слева баночка для чаевых и чашка кофе, справа табличка «RING TO ORDER» и звонок (центр свободен — там Мия).
 // Сцена начинается пустой (владелец 2026-12-04): wait — Мии ещё нет, звонок крупный и пульсирует; тап по нему (onRing) — звон, Мия выскакивает из-под стойки. Потом звонок — обычный предмет.
 // Плоская векторная графика без контуров, как фон сцены. Кроме звонка тапы проходят сквозь.
-function DialogCounter({ wait = false, onRing }) {
+function DialogCounter({ wait = false, pizza = false, onRing }) { // pizza — заказ готов: на столешнице коробка с пиццей (pizzaReady.js)
   return (
     <div className="dlgCounter">
       <svg className="dlgCounterItems dlgCounterItems--l" viewBox="0 0 82 56" width="82" height="56">
@@ -21,6 +23,7 @@ function DialogCounter({ wait = false, onRing }) {
         <path d="M44 26 q-3 -4 0 -8 M51 26 q3 -4 0 -8" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.7" />
         </g>
       </svg>
+      {pizza && <DialogPizzaBox />}
       <div className="dlgCounterR">
         <svg className="dlgTent" viewBox="0 0 44 40" width="44" height="40">
           <ellipse cx="22" cy="37" rx="20" ry="3" fill="#000" opacity="0.18" />

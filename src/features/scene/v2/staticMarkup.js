@@ -36,7 +36,7 @@ function catMarkup(scene, who, line, solo) {
   const face = line ? (line.who === who ? line.face : line.react) : undefined // лицо маскота (обычный кот не читает)
   const tree = characterSprite(ch).build({
     palette: ch.palette, stripes: ch.stripes !== false, emotion, flip: who === 'b',
-    face, pupilReaction: ch.pupilReaction !== false, extraFace: ch.extraFace !== false,
+    face, pupilReaction: ch.pupilReaction !== false, extraFace: ch.extraFace !== false, apron: ch.apron === true,
   })
   return `<g data-who="${who}" class="scn-cat" transform="${placement(who, solo)}">${treeToString(tree)}</g>`
 }

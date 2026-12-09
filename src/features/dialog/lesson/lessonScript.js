@@ -2,6 +2,7 @@
 // Шаг: { id, bridge: [рус. реплики Пита перед шагом], ask: { text, ru, rate?, hidden? (быстро и невнятно: сверху не печатается), silent? (уже прозвучала: только показать) }, mean (смысл фразы голосом),
 //   pills: [{ en, ru }], lead (перед своим примером), pick (номер пилюли Пита), turn («теперь ты»), afterPick: { 'ответ ученика': реплика }, after: [рус. реплики после ответа],
 //   reply: { text, ru, mean?, rate? } (ответ бариста голосом Пита), keep (фраза сверху остаётся следующему шагу), quick (входит в быстрый прогон) }.
+// tries — зачины Пита после касания пилюли («попробуй сказать», по кругу); quick: { intro, outro } — второй проход: вопрос кафе текстом, Пит сам не говорит.
 // Смысл своей пилюли Пит говорит сам: «это значит, …» — метки по кругу (MARKS). Ключ озвучки — lessonKey(text): отдельно от реплик Мии с тем же текстом (их говорит Пит своим голосом).
 import { voiceKey, spokenText } from '../dialogVoiceKey.js'
 
@@ -24,7 +25,7 @@ export function lessonOf(dialog) {
   }).filter(Boolean)
   if (!steps.length) return null
   const q = raw.quick && steps.some(s => s.quick) ? { intro: list(raw.quick.intro), rate: raw.quick.rate > 0 ? raw.quick.rate : 1.15, outro: str(raw.quick.outro) } : null
-  return { intro: list(raw.intro), noTap: str(raw.noTap), steps, quick: q }
+  return { intro: list(raw.intro), noTap: str(raw.noTap), tries: list(raw.tries), steps, quick: q }
 }
 
 /** Смысл пилюли голосом: «это значит, привет» (метка по номеру шага — не одна и та же подряд) */
@@ -53,7 +54,7 @@ export function lessonBeats(lesson) {
   })
   if (lesson.quick) {
     lesson.quick.intro.forEach(t => say(t))
-    lesson.steps.filter(s => s.quick && s.ask).forEach(s => out.push({ t: 'quick', step: s.id, text: s.ask.text, rate: lesson.quick.rate, pills: s.pills }))
+    lesson.steps.filter(s => s.quick && s.ask).forEach(s => out.push({ t: 'quick', step: s.id, text: s.ask.text, ru: s.ask.ru, pills: s.pills }))
     say(lesson.quick.outro)
   }
   out.push({ t: 'end' })
@@ -67,8 +68,9 @@ export function lessonVoiceLines(dialog) {
   const seen = new Map()
   const add = text => { const t = spokenText(text); if (t && !seen.has(lessonKey(t))) seen.set(lessonKey(t), { key: lessonKey(t), text: t, who: 'pit' }) }
   add(lesson.noTap)
+  lesson.tries.forEach(add) // «попробуй сказать» перед фразой выбранной пилюли
   for (const b of lessonBeats(lesson)) {
-    if (b.t === 'say' || b.t === 'mean' || b.t === 'reply' || b.t === 'quick') add(b.text)
+    if (b.t === 'say' || b.t === 'mean' || b.t === 'reply') add(b.text)
     if (b.t === 'ask' && !b.silent) add(b.text)
     if (b.t === 'demo') add(b.mean)
     if (b.t === 'pills') b.pills.forEach(p => add(p.en))

@@ -63,7 +63,7 @@ function normalizeCharacter(c, key) {
     voice: { ...DEFAULT_VOICE, ...(isObj(src.voice) ? src.voice : {}) },
   }
   // Маскот: skin и два переключателя (по умолчанию включены); у обычного кота этих полей нет — старые сцены не меняются
-  if (skin) Object.assign(out, { skin, pupilReaction: src.pupilReaction !== false, extraFace: src.extraFace !== false })
+  if (skin) Object.assign(out, { skin, pupilReaction: src.pupilReaction !== false, extraFace: src.extraFace !== false, ...(src.apron === true ? { apron: true } : {}) }) // apron — фартук бариста у Мии (только сцена кафе финала)
   return out
 }
 

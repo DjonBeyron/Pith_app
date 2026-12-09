@@ -13,7 +13,7 @@ export function createLessonHear({ listen = phraseListen, onWord = () => {}, onP
     if (l) { l.setPhrases(phrases); return }
     try {
       l = listen({
-        phrases,
+        phrases, isHeld: () => muted, // говорит Пит: слушатель сам не копит услышанное (его голос из динамика — не ученик)
         onWord: e => { if (muted) return; const i = idx(e.phraseKey); if (picked < 0) { if (!e.draft) onStray(i) } else if (i === picked) onWord(e.index, !!e.draft) },
         onPhrase: e => { if (muted) return; const i = idx(e.phraseKey); if (picked < 0) onStray(i, true); else if (i === picked) onPhrase(i) },
         onError: why => { off = true; try { l?.stop() } catch { /* уже стоит */ } l = null; onOff(why) },

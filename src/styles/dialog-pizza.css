@@ -1,0 +1,4 @@
+/* Пицца в коробке на стойке (DialogPizzaBox): стоит на столешнице правее центра (центр — Мия, слева опоры хода и баночка, справа табличка и звонок), крышка не выше задней кромки столешницы — Мию не закрывает.
+   Появление — стандартная «пружинка» приложения (popSpringIn, pop-spring.css), один раз. translate (не transform) центрирует: transform занят анимацией */
+.dlgPizza { position: absolute; top: -1px; left: 56%; translate: -50% 0; display: block; transform-origin: 50% 100%; animation: popSpringIn 0.45s backwards; --pop-dy: 14px; }
+@media (prefers-reduced-motion: reduce) { .dlgPizza { animation: none; } }

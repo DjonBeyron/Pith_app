@@ -15,7 +15,7 @@ function rig({ off = false, onShow = () => {} } = {}) {
   const hearLog = []
   const hear = { arm: (p, i) => hearLog.push(['arm', i]), mute: on => hearLog.push(['mute', on]), stop() {}, isOff: () => off }
   const lesson = lessonOf(dialog)
-  const run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, voice, hear, sleep: tick, show: s => { states.push(s); onShow(s, run) } })
+  const run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, voice, hear, sleep: tick, show: s => { states.push(s); onShow(s, run) } })
   return { run, said, states, hearLog, lesson }
 }
 
@@ -38,8 +38,9 @@ describe('сценарий урока', () => {
     expect(hi.key).toBe(lessonKey('Hi! Welcome to Mikafe.'))
     expect(hi.key).not.toBe(voiceKey('Hi! Welcome to Mikafe.'))
     expect(lines.some(l => l.text === 'Slowly, please')).toBe(true)
-    expect(lines.some(l => l.text === 'сначала выбери пилюлю, потом произнеси её')).toBe(true)
+    expect(lines.some(l => l.text === 'сначала нажми на пилюлю, потом произнеси её')).toBe(true)
     expect(lines.filter(l => l.text === 'Cheese or pepperoni?')).toHaveLength(1)
+    expect(lines.some(l => l.text === 'попробуй сказать')).toBe(true) // зачин Пита после касания пилюли
     expect(collectVoiceLines(dialog).filter(l => l.key.startsWith('урок:')).length).toBe(lines.length)
   })
 })
@@ -53,6 +54,11 @@ describe('ход урока', () => {
     expect(r.said).toContain('а если бы отказывался, сказал бы так') // выбрал «Yes, please»; в быстром прогоне свой прошлый ответ стоит в середине — касание первой пилюли берёт соседнюю
     expect(r.said.at(-1)).toBe('всё, ты готов. пошли за пиццей')
     expect(r.states.at(-1).of).toBe(8)
+    expect(r.states.at(-1).dots).toEqual([2, 2, 2, 2, 2, 2, 2, 2]) // точки шагов: после второго прохода — целые
+    expect(r.states.some(s => !s.quick && s.dots.join('') === '11100000')).toBe(true) // в первом проходе — половинки
+    const q = r.states.find(s => s.quick && s.phase === 'you')
+    expect(q.top.text).toBe('Hi! Welcome to Mikafe.') // второй проход: вопрос кафе текстом сверху…
+    expect(r.said.filter(t => t === 'Hi! Welcome to Mikafe.')).toHaveLength(1) // …а голосом Пит его больше не говорит
   })
   it('со слухом: касание → Пит говорит фразу → слушаем только её; слова заливают, фраза — принята', async () => {
     let step = 0
@@ -67,12 +73,15 @@ describe('ход урока', () => {
     expect(res.picks.hello).toBe('Hello')
     expect(r.hearLog).toContainEqual(['arm', 1])
     expect(r.said.filter(t => t === 'Hello')).toHaveLength(2) // пример Пита и повтор по касанию
+    expect(r.said[r.said.lastIndexOf('Hello') - 1]).toBe('попробуй сказать') // после касания: «попробуй сказать» + фраза
+    const lit = r.states.findIndex(s => s.pills[1]?.s === 'lit'), ear = r.states.findIndex(s => s.pills[1]?.s === 'lit ear')
+    expect(lit).toBeGreaterThan(-1); expect(ear).toBeGreaterThan(lit) // сначала пилюля «заряжается» (говорит Пит), потом включается слух
   })
   it('говорит, не выбрав пилюлю, — Пит просит сначала выбрать', async () => {
     let did = false
     const r = rig({ onShow: (s, run) => { if (s.phase === 'you' && s.picked < 0 && !did) { did = true; queueMicrotask(async () => { run.heard.stray(0); await tick(); await tick(); run.stop() }) } } })
     await r.run.start()
-    expect(r.said).toContain('сначала выбери пилюлю, потом произнеси её')
+    expect(r.said).toContain('сначала нажми на пилюлю, потом произнеси её')
   })
   it('пример Пита: пилюля фиолетовая, на «теперь ты» возвращается в обычный вид', async () => {
     const r = rig({ onShow: (s, run) => { if (s.phase === 'you') queueMicrotask(() => run.stop()) } })

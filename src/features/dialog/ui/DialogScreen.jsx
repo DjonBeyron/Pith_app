@@ -11,6 +11,7 @@ import DialogLights from './DialogLights.jsx'
 import AdminAnswers from './AdminAnswers.jsx'
 import DialogBackdrop from './DialogBackdrop.jsx'
 import DialogCounter from './DialogCounter.jsx'
+import { pizzaReady } from './pizzaReady.js'
 import { ringBell } from './bellSound.js'
 import { dialogSound } from './dialogSound.js'
 import DialogSettings, { readTrLine } from './DialogSettings.jsx'
@@ -33,8 +34,8 @@ import '../../../styles/dialog-panel.css'
 
 // Экран финала-диалога: сцена с Мией на весь экран (Мия за барной стойкой: над стойкой её голова и ошейник, глаза — на оси экрана, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
 // под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита (мини-чат с историей помощи). Снизу панель ПОВЕРХ сцены: микрофон,
-// «Ещё раз» (Мия повторит медленнее) и «Ответить текстом». Панель уезжает вниз, только когда сцена идёт ДАЛЬШЕ (новый ход): внутри хода она остаётся на месте.
-// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой на облачке) — перевод пишет Пит пузырём у аватара; варианты ответа стоят столбиком слева от Мии (она отъезжает вправо); сообщения Пита (перевод, «нажми на слово») всплывают пузырями слева от его аватара, через несколько
+// «Ещё раз» (Мия повторит медленнее) и «Ответить текстом». Панель низкая: круг-микрофон наполовину за нижним краем экрана, кнопки мелкие по бокам внизу; выезжает один раз и остаётся навсегда.
+// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой на облачке) — перевод пишет Пит пузырём у аватара; варианты ответа стоят столбиком слева от Мии (она выходит из-под стойки сразу правее оси экрана); сообщения Пита (перевод, «нажми на слово») всплывают пузырями слева от его аватара, через несколько
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
@@ -94,15 +95,12 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
   const micOff = useCallback(() => setMicKey(k => k + 1), [])
   const turn = turnOf(dialog, run.turnId)
-  const [held, setHeld] = useState(null) // ход, на котором панель уже выезжала: пока сцена не ушла с него, панель не прячем
-  if (listening && held !== run.turnId) setHeld(run.turnId)
-  const panelUp = listening || (phase === 'speaking' && held === run.turnId)
+  const [panelUp, setPanelUp] = useState(false) // панель выезжает ОДИН раз — на первом ходу ученика — и остаётся до конца сцены (пока говорит Мия, круг в ней просто заблокирован: listening)
+  if (listening && !panelUp) setPanelUp(true)
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): в режиме частей видны с начала хода, иначе включаются после заминки или долгого молчания (run.nudged)
   const parts = isParts(dialog)
   const options = useMemo(() => (run.nudged && turn ? nudgeOptions(turn, parts)?.items ?? null : null), [run.nudged, turn, parts])
   const side = panelUp && !!(options?.length || turn?.visual?.items?.length)
-  const [sided, setSided] = useState(false) // Мия выходит по центру, на первых опорах отъезжает вправо и остаётся там до конца сцены (не дёргается туда-сюда)
-  if (side && !sided) setSided(true)
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты
   const busy = useRef(false)
@@ -141,12 +139,12 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-side={sided ? '' : undefined} data-mia={rung ? undefined : 'away'} ref={rootRef} onPointerDownCapture={dialogSound.gesture}>
+    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={rung ? undefined : 'away'} ref={rootRef} onPointerDownCapture={dialogSound.gesture}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!rung} />}
       </div>
-      <DialogCounter wait={!rung} onRing={ring} />
+      <DialogCounter wait={!rung} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (
@@ -163,7 +161,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onBusy={onBusy} onCancel={micOff} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
         <div className="dlgActions">
-          <button type="button" className="dlgBtn dlgBtn--slow" onClick={run.repeat} disabled={!listening} title="Мия повторит медленнее" data-testid="dialog-repeat"><Turtle size={18} aria-hidden="true" />Ещё раз</button>
+          <button type="button" className="dlgBtn dlgBtn--slow" onClick={run.repeat} disabled={!listening} title="Мия повторит медленнее" data-testid="dialog-repeat"><Turtle size={14} aria-hidden="true" />Ещё раз</button>
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} data-testid="dialog-type-toggle">
             {typing ? 'Микрофон' : 'Ответить текстом'}
           </button>

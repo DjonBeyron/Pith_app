@@ -27,7 +27,7 @@ if (q.get('voice') === '1') {
 const App = () => {
   const [res, setRes] = React.useState(null)
   return res ? React.createElement('pre', { 'data-testid': 'lesson-result', style: { padding: 20 } }, JSON.stringify(res, null, 1))
-    : React.createElement(PitLesson, { lesson: lessonOf(MIKAFE_PARTS), voice, onDone: setRes, onClose: () => setRes({ closed: true }) })
+    : React.createElement(PitLesson, { lesson: lessonOf(MIKAFE_PARTS), voice, onDone: setRes, onClose: r => setRes({ closed: true, ...r }) })
 }
 createRoot(document.getElementById('root')).render(React.createElement(App))
 </script></body></html>

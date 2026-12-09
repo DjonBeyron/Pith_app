@@ -11,6 +11,7 @@
 }
 .dlgChatPanel.is-on { opacity: 1; transform: none; pointer-events: auto; }
 .dlgChatBtn { width: 100%; padding: 14px; border: 0; border-radius: 16px; background: #b6fe3b; color: #101a08; font-size: 17px; font-weight: 800; touch-action: manipulation; }
+.dlgChoice { position: absolute; } /* панель «выбери слово» чата урока — внутри экрана финала, не fixed */
 .dlgText--xp { color: #ffd257; font-weight: 800; }
 .dlgText--ok { color: #b6fe3b; font-weight: 700; }
 .dlgText--muted { color: rgba(224, 224, 224, 0.65); }
@@ -34,6 +35,11 @@
 .dlgGo .playerLessonRefBar { background: linear-gradient(180deg, #ffe28a 0%, #ffd257 100%); }
 .dlgGo .playerLessonRefIconWrap { background: rgba(255, 210, 87, 0.12); border-color: rgba(255, 210, 87, 0.35); color: #ffd257; }
 .dlgGo .playerLessonRefTitle { font-size: 15px; font-weight: 700; color: #ffd257; white-space: normal; }
+/* Карточка «Репетиция» — тот же вид, цвет сиреневый (как пилюли репетиции): не путается с золотой «Микафе» */
+.dlgGo--lesson .playerLessonRefPreview { border-color: rgba(188, 130, 250, 0.5); background: #17121f; }
+.dlgGo--lesson .playerLessonRefBar { background: linear-gradient(180deg, #d9b8ff 0%, #bc82fa 100%); }
+.dlgGo--lesson .playerLessonRefIconWrap { background: rgba(188, 130, 250, 0.14); border-color: rgba(188, 130, 250, 0.4); color: #cfa4ff; }
+.dlgGo--lesson .playerLessonRefTitle { color: #cfa4ff; }
 .dlgGo .playerLessonRefCaption { font-size: 13px; line-height: 1.35; color: #c9cdd8; }
 /* Карточка кафе закрыта замком до «Урока с Питом» */
 .dlgGo.is-locked { opacity: 0.55; filter: grayscale(0.6); }

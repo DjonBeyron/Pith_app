@@ -83,7 +83,18 @@ function wrapMouth(head) {
 }
 
 // Полное дерево маскота. flip — персонаж справа (взгляд влево): у маскотов это «родная» сторона
-export function buildMascot(skin, { face = BASE_FACE, flip = false, pupilReaction = true, extraFace = true, mouth = 'closed' } = {}) {
+// Фартук бариста (apron, сцена кафе финала): три узла — лямки у шеи, нагрудник и строчка; лежат в теле ПОД ошейником (он поверх), над стойкой видны лямки и верх нагрудника. Координаты пакета Мии
+const APRON = [
+  { tag: 'path', attrs: { d: 'M214 418C208 436 207 452 211 470L226 466C224 452 227 436 234 424ZM386 418C392 436 393 452 389 470L374 466C376 452 373 436 366 424Z', fill: '#c9885a', stroke: '#7a4a2b', strokeWidth: '3', strokeLinejoin: 'round' }, children: [] },
+  { tag: 'path', attrs: { d: 'M211 440H389C394 490 404 530 410 575H190C196 530 206 490 211 440Z', fill: '#fff1d6', stroke: '#7a4a2b', strokeWidth: '4', strokeLinejoin: 'round' }, children: [] },
+  { tag: 'path', attrs: { d: 'M204 512H396', stroke: '#c9885a', strokeWidth: '3', strokeDasharray: '7 5', strokeLinecap: 'round', fill: 'none' }, children: [] }, // строчка
+]
+function withApron(body) {
+  const i = body.findIndex(t => t.attrs.fill === '#bc82fa') // ошейник
+  return i < 0 ? body : [...body.slice(0, i), ...APRON.map(t => ({ ...t, attrs: { ...t.attrs } })), ...body.slice(i)]
+}
+
+export function buildMascot(skin, { face = BASE_FACE, flip = false, pupilReaction = true, extraFace = true, mouth = 'closed', apron = false } = {}) {
   if (!isSkin(skin)) throw new Error(`Неизвестный маскот '${skin}'`)
   const pack = MASCOT_PACKS[skin]
   const name = extraFace && isFaceOf(skin, face) ? face : BASE_FACE
@@ -109,7 +120,7 @@ export function buildMascot(skin, { face = BASE_FACE, flip = false, pupilReactio
     transform: `${flip ? '' : 'translate(200 0) scale(-1 1) '}translate(${tx} ${ty}) scale(${k})`,
   }, [
     part('tail', { transform: `translate(${bx} ${by})` }, [el('g', { class: 'cat-tail' }, cloneTrees(p.tail))]),
-    part('body', { class: 'cat-body' }, cloneTrees(p.body)),
+    part('body', { class: 'cat-body' }, apron && skin === 'mia2' ? withApron(cloneTrees(p.body)) : cloneTrees(p.body)),
     part('head', { class: 'cat-head' }, headKids),
   ])
 }

@@ -15,8 +15,10 @@ import { playSound } from '../../../shared/lib/sounds.js'
 // пузыри `.playerMsgBubble--text`, «печатает» (`WaitingDots`), звук нового сообщения, въезд снизу. Сообщения идут ПО ОЧЕРЕДИ, не шквалом: видео-кружок Пита и голосовые «держат» очередь, пока играют
 // (следующее появляется после них); обычный текст — после паузы «печатает». Виды: text { text, tone? } | voice { text } (настоящее голосовое урока — AudioModule, DialogChatVoice) | circle { lines }
 // (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема) | report { data } («картинка»-итог после кафе, DialogReportCard).
+// me { text } — ответ ученика пузырём справа. choice — { options: [{ id, text }], onPick(id) }: панель «выбери слово» у нижнего края, когда всё показано (вид панели урока, choose-word.css).
 // go { title, text } — карточка перехода в сцену прямо в чате (вид ссылки на урок, свой цвет): onGo — тап по ней, goReady — озвучка загружена.
 // voice — карта озвучки (dialog.voice, по тексту), srcOf — прогретые файлы; button — { label, onClick, disabled? } панелью у нижнего края, когда всё показано; quick — без пауз (тесты).
+const CHOICE_ROW_H = 47, CHOICE_PAD = 30 // панель выбора: строка варианта (с зазором) и поля
 const PANEL_H = 84 // место под нижнюю панель с кнопкой: лента держит его распоркой, как распорки панелей ответа в уроке
 const BLOCKING = new Set(['circle', 'voice'])
 
@@ -33,7 +35,7 @@ function GoMsg({ msg, onGo, card = null }) {
   const Icon = locked ? Lock : lesson ? Mic : DoorOpen
   return (
     <div className="playerMsgRow dlgRow">
-      <div className={`playerMsgBubble playerMsgBubble--text playerMsgBubble--lessonRef dlgGo${locked ? ' is-locked' : ''}`}>
+      <div className={`playerMsgBubble playerMsgBubble--text playerMsgBubble--lessonRef dlgGo${lesson ? ' dlgGo--lesson' : ''}${locked ? ' is-locked' : ''}`}>
         <button type="button" className="playerLessonRefPreview playerLessonRefPreview--last" onClick={onGo} disabled={locked || card?.ready === false} data-testid={lesson ? 'dialog-lesson-btn' : 'dialog-chat-btn'}>
           <span className="playerLessonRefBar" />
           <span className="playerLessonRefIconWrap"><Icon size={16} /></span>
@@ -44,22 +46,23 @@ function GoMsg({ msg, onGo, card = null }) {
   )
 }
 
-function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onLesson = null, cards = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
+function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onLesson = null, cards = null, choice = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
   const [shown, setShown] = useState(quick ? messages.length : 0)
   const [busy, setBusy] = useState(false)
   const [dotsFor, setDotsFor] = useState(-1) // для какого по счёту сообщения уже идут точки «печатает» — после короткой тишины, не сразу за прошлым сообщением
   useEffect(() => {
     if (quick || busy || shown >= messages.length) return undefined
     const m = messages[shown]
-    const rest = shown === 0 ? 0 : REST_MS
+    const rest = shown === 0 || m.kind === 'me' ? 0 : REST_MS
     const d = setTimeout(() => setDotsFor(shown), rest)
     const t = setTimeout(() => { setShown(n => n + 1); if (BLOCKING.has(m.kind)) setBusy(true) }, rest + typingMs(m))
     return () => { clearTimeout(d); clearTimeout(t) }
   }, [shown, busy, messages, quick])
-  useEffect(() => { if (shown > 0 && !quick && !BLOCKING.has(messages[shown - 1]?.kind)) playSound('message-in', 'финал-диалог: чат') }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
+  useEffect(() => { if (shown > 0 && !quick && !BLOCKING.has(messages[shown - 1]?.kind) && messages[shown - 1]?.kind !== 'me') playSound('message-in', 'финал-диалог: чат') }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
   const release = useCallback(() => setBusy(false), [])
   const typing = !busy && shown < messages.length
-  const ready = !typing && !busy && shown >= messages.length && !!button
+  const idle = !typing && !busy && shown >= messages.length
+  const ready = idle && !!button, pick = idle && !!choice
   return (
     <div className="lessonPlayer dlgChatRoot" data-testid="dialog-chat">
       <PlayerTopBar title={title} onClose={onClose ?? (() => {})} teacherName={teacherName} progress={0} />
@@ -71,6 +74,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
               : m.kind === 'circle' ? <CircleMsg key={m.id} msg={m} voice={voice} onDone={release} />
               : m.kind === 'report' ? <DialogReportCard key={m.id} data={m.data} />
               : m.kind === 'voice' ? <DialogChatVoice key={m.id} id={m.id} text={m.text} voiceLine={withVoice({ text: m.text }, voice)} srcOf={srcOf} onDone={release} />
+              : m.kind === 'me' ? <div key={m.id} className="playerMsgRow playerMsgRowRight dlgRow"><div className="playerMsgBubble playerMsgBubble--response">{m.text}</div></div>
                 : (
                   <div key={m.id} className="playerMsgRow dlgRow">
                     <div className={`playerMsgBubble playerMsgBubble--text${m.kind === 'rules' ? ' dlgBubbleRules' : ''}`}>
@@ -80,10 +84,15 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
                   </div>
                 )
           ))}
-          <div className="dlgChatSpacer" style={{ height: ready ? PANEL_H : 0 }} aria-hidden="true" />
+          <div className="dlgChatSpacer" style={{ height: ready ? PANEL_H : pick ? CHOICE_PAD + CHOICE_ROW_H * choice.options.length : 0 }} aria-hidden="true" />
         </div>
       </div>
       <WaitingDots visible={typing && dotsFor === shown} />
+      {choice && (
+        <div className={`chooseWordPanel dlgChoice${pick ? ' chooseWordPanelVisible' : ''}`} data-testid="dialog-choice">
+          <div className="chooseWordInner">{choice.options.map(o => <button type="button" key={o.id} className="chooseWordBtn" disabled={!pick} onClick={() => choice.onPick(o.id)} data-testid={`dialog-choice-${o.id}`}>{o.text}</button>)}</div>
+        </div>
+      )}
       <div className={`dlgChatPanel${ready ? ' is-on' : ''}`}>
         {button && <button type="button" className="dlgChatBtn" disabled={!ready || button.disabled} onClick={button.onClick} data-testid="dialog-chat-btn">{button.label}</button>}
       </div>
