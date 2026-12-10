@@ -94,10 +94,10 @@ export function chatBefore(dialog, visit = 1) {
 export function chatAfter(dialog) {
   const v = (key, when) => ({ key, when, text: outroText(dialog, key), own: !!String(dialog?.outro?.[key] ?? '').trim() })
   return [
-    { id: 'back', title: 'Возврат в чат (кружок Пита)', variants: [v('back', 'всегда')] },
+    { id: 'back', title: 'Возврат в чат (голосовое Пита)', variants: [v('back', 'всегда')] },
     { id: 'goal', title: 'Про фразу', variants: [v('phraseSelf', 'сказана без помощи'), v('phraseHelped', 'сказана с подсказкой'), v('phraseMissed', 'не прозвучала')] },
     { id: 'note', title: 'Одно замечание на следующий раз', variants: [v('skippedSome', 'Пит дал образец целиком'), v('inexact', 'был неточный ответ'), v('note', 'пропускался артикль'), v('unclear', 'Мия переспрашивала')] },
     { id: 'reward', title: 'Награда', variants: [{ key: null, when: 'всегда', text: '«Картинка»-итог от Пита: звёзды, что сказано, части фразы, подсказки, +XP и золотой билет 🎟 (собирается из статистики)', own: false }] },
-    { id: 'closing', title: 'Голосовое заключение', voice: true, variants: [v('clean', 'без подсказок'), v('helped', 'с подсказками'), v('assisted', 'был образец целиком')] },
+    { id: 'closing', title: 'Кружок в конце: заключение и прощание', voice: true, variants: [v('clean', 'без подсказок'), v('helped', 'с подсказками'), v('assisted', 'был образец целиком'), v('bye', 'всегда, второй репликой')] },
   ]
 }

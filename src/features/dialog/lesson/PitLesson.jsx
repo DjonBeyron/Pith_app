@@ -3,7 +3,7 @@ import { ChevronLeft } from 'lucide-react'
 import WordLaneCat from '../../player/modules/rotate-phone/WordLaneCat.jsx'
 import { voskRuntime } from '../../../shared/lib/vosk/voskRuntime.js'
 import LessonPills from './LessonPills.jsx'
-import { pillTap } from '../ui/bellSound.js'
+import { pillTap, pillGo } from '../ui/bellSound.js'
 import { lessonBeats } from './lessonScript.js'
 import { createLessonRun } from './lessonRun.js'
 import { createLessonVoice } from './lessonVoice.js'
@@ -48,7 +48,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, o
   const won = st?.pills.some(p => p.s === 'done') ? `${st.at}-${st.quick ? 'q' : 's'}` : ''
   useEffect(() => { if (!won) return; cat.current?.react('love', 1300, true); playSound('answer-correct', 'урок с Питом'); haptic(25) }, [won]) // фраза засчитана: Пит рад, звук и отдача
   const you = st?.phase === 'you', ear = you && st.pills.some(p => p.s === 'lit ear')
-  useEffect(() => { if (ear) haptic(18) }, [ear]) // микрофон включился: пора говорить
+  useEffect(() => { if (ear) { haptic(18); pillGo() } }, [ear]) // микрофон включился: пора говорить
   const close = () => onClose?.({ part: st ? st.dots.filter(Boolean).length / Math.max(1, st.of) : 0 })
   return (
     <div className="wl plsn" data-lane={st?.lane ?? 'none'} data-quick={st?.quick ? '' : undefined} data-testid="pit-lesson">

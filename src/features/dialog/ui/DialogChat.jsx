@@ -16,6 +16,7 @@ import { playSound } from '../../../shared/lib/sounds.js'
 // (следующее появляется после них); обычный текст — после паузы «печатает». Виды: text { text, tone? } | voice { text } (настоящее голосовое урока — AudioModule, DialogChatVoice) | circle { lines }
 // (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема) | report { data } («картинка»-итог после кафе, DialogReportCard).
 // me { text } — ответ ученика пузырём справа. choice — { options: [{ id, text }], onPick(id) }: панель «выбери слово» у нижнего края, когда всё показано (вид панели урока, choose-word.css).
+// waiting — Пит «печатает», хотя новых сообщений пока нет (после кафе, пока считается итог). Чат один на весь финал: после кафе в него дописываются сообщения разбора.
 // go { title, text } — карточка перехода в сцену прямо в чате (вид ссылки на урок, свой цвет): onGo — тап по ней, goReady — озвучка загружена.
 // voice — карта озвучки (dialog.voice, по тексту), srcOf — прогретые файлы; button — { label, onClick, disabled? } панелью у нижнего края, когда всё показано; quick — без пауз (тесты).
 const CHOICE_ROW_H = 47, CHOICE_PAD = 30 // панель выбора: строка варианта (с зазором) и поля
@@ -46,7 +47,7 @@ function GoMsg({ msg, onGo, card = null }) {
   )
 }
 
-function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onLesson = null, cards = null, choice = null, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
+function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, onLesson = null, cards = null, choice = null, waiting = false, onClose = null, quick = false, title = '', teacherName = 'Пит' }) {
   const [shown, setShown] = useState(quick ? messages.length : 0)
   const [busy, setBusy] = useState(false)
   const [dotsFor, setDotsFor] = useState(-1) // для какого по счёту сообщения уже идут точки «печатает» — после короткой тишины, не сразу за прошлым сообщением
@@ -87,7 +88,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
           <div className="dlgChatSpacer" style={{ height: ready ? PANEL_H : pick ? CHOICE_PAD + CHOICE_ROW_H * choice.options.length : 0 }} aria-hidden="true" />
         </div>
       </div>
-      <WaitingDots visible={typing && dotsFor === shown} />
+      <WaitingDots visible={(typing && dotsFor === shown) || (waiting && idle)} />
       {choice && (
         <div className={`chooseWordPanel dlgChoice${pick ? ' chooseWordPanelVisible' : ''}`} data-testid="dialog-choice">
           <div className="chooseWordInner">{choice.options.map(o => <button type="button" key={o.id} className="chooseWordBtn" disabled={!pick} onClick={() => choice.onPick(o.id)} data-testid={`dialog-choice-${o.id}`}>{o.text}</button>)}</div>

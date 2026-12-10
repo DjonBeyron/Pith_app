@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import DialogPizzaBox from './DialogPizzaBox.jsx'
 import '../../../styles/dialog-pizza.css'
 
@@ -7,6 +7,12 @@ import '../../../styles/dialog-pizza.css'
 // Сцена начинается пустой (владелец 2026-12-04): wait — Мии ещё нет, звонок крупный и пульсирует; тап по нему (onRing) — звон, Мия выскакивает из-под стойки. Потом звонок — обычный предмет.
 // Плоская векторная графика без контуров, как фон сцены. Кроме звонка тапы проходят сквозь.
 function DialogCounter({ wait = false, pizza = false, onRing }) { // pizza — заказ готов: на столешнице коробка с пиццей (pizzaReady.js)
+  // «Прожатие» звонка (владелец 2026-12-10): класс is-press держится с касания и ещё 150 мс после — быстрый тап успевает показать вжатие (:active на тач-экране гаснет раньше, а после звонка кнопка уже не is-wait)
+  const [press, setPress] = useState(false)
+  const timer = useRef(0)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const down = () => { clearTimeout(timer.current); setPress(true) }
+  const up = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setPress(false), 150) }
   return (
     <div className="dlgCounter">
       <svg className="dlgCounterItems dlgCounterItems--l" viewBox="0 0 82 56" width="82" height="56">
@@ -31,7 +37,7 @@ function DialogCounter({ wait = false, pizza = false, onRing }) { // pizza — �
           <text x="22" y="22" fontSize="8" fontWeight="800" textAnchor="middle" fill="#3a2a1c" fontFamily="Montserrat, sans-serif">RING</text>
           <text x="22" y="31" fontSize="6" fontWeight="700" textAnchor="middle" fill="#7d5a3d" fontFamily="Montserrat, sans-serif">TO ORDER</text>
         </svg>
-        <button type="button" className={`dlgBell${wait ? ' is-wait' : ''}`} onClick={onRing} disabled={!wait} tabIndex={wait ? 0 : -1} aria-label="Ring to order — позвонить" data-testid="dialog-bell">
+        <button type="button" className={`dlgBell${wait ? ' is-wait' : ''}${press ? ' is-press' : ''}`} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onClick={onRing} disabled={!wait} tabIndex={wait ? 0 : -1} aria-label="Ring to order — позвонить" data-testid="dialog-bell">
           <svg viewBox="0 0 34 30" width="100%" height="100%">
             <ellipse cx="17" cy="24.5" rx="16.5" ry="4.6" fill="#000" opacity="0.2" />
             <ellipse cx="17" cy="23" rx="15" ry="4.6" fill="#7b808d" /><ellipse cx="17" cy="21" rx="15" ry="4.6" fill="#a9aebb" />

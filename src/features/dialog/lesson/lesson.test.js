@@ -63,7 +63,7 @@ describe('ход урока', () => {
     expect(r.states.some(s => !s.quick && s.dots.join('') === '111000000000')).toBe(true) // в первом проходе — половинки
     const q = r.states.find(s => s.quick && s.phase === 'you')
     expect(q.top.text).toBe('Hi! Welcome to Mikafe.') // второй проход: вопрос кафе текстом сверху…
-    expect(r.said.filter(t => t === 'Hi! Welcome to Mikafe.')).toHaveLength(1) // …а голосом Пит его больше не говорит
+    expect(r.said.filter(t => t === 'Hi! Welcome to Mikafe.')).toHaveLength(2) // …и звучит голосом Пита: в первом проходе и во втором
   })
   it('со слухом: касание → Пит говорит фразу → слушаем только её; слова заливают, фраза — принята', async () => {
     let step = 0

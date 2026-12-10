@@ -17,7 +17,7 @@ import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
 
 // Финал модуля = диалог (lessons.script.pitDialog) вместо чат-урока. Цепочка (владелец 2026-12-01): обычный чат — Пит встречает (видео-кружок), спрашивает выбором, пройти репетицию (lesson/, без Мии) или сразу в кафе, и присылает карточку
-// репетиции либо «Отправиться в Микафе» с заданием → сцена (DialogScreen) → снова чат: Пит разбирает пройденное (огоньки, самостоятельность, замечание, XP, билет) → «Готово» (onSummaryClose: отметки
+// репетиции либо «Отправиться в Микафе» с заданием → сцена (DialogScreen) → ТОТ ЖЕ чат: Пит разбирает пройденное (голосовое, «картинка»-итог, замечание, кружок); выход стрелкой в шапке (onSummaryClose: отметки
 // прохождения и закрытие, как у чат-плеера). Закрытие крестиком до конца (onClose) ничего не начисляет. Начисления (XP, билет — dialogFinish.js) считаются при выходе из сцены.
 // Админу — кнопки лога и «что сказать»; onDone(summary, log) — наружу (админский тест). finalTicket — { moduleId } у финала модуля залогиненного не-Pro, иначе null.
 export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = null, moduleId = null, onClose, onSummaryClose, onDone = null }) { // moduleId — модуль финала: по нему пишутся визиты (первый — сам финал, повторные — dialog.visit 2 / 3 из «Моей памяти», revisit/)
@@ -68,14 +68,19 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     setResult({ summary, log, reward })
   }, [lessonId, finalTicket, onDone, moduleId, given.visit])
   const outro = useMemo(() => (result ? outroMessages({ stats: buildStats(result.log, result.summary, dialog), summary: result.summary, reward: result.reward, finalTicket, dialog }) : []), [result, finalTicket, dialog])
+  // Чат ОДИН на весь финал (владелец 2026-12-10: «вернуться в тот же чат, та же история»): на время сцены он спрятан, после кафе в ту же ленту дописывается разбор
+  // (голосовое → «картинка»-итог → замечание → кружок). Кнопки «Готово» нет: выход — стрелкой в шапке (после кафе она же ставит отметки прохождения, onSummaryClose).
+  const before = stage === 'intro'
+  const messages = useMemo(() => [...intro, ...outro], [intro, outro])
+  const off = { ready: false }
   return (
     <div className="dlgFinal">
-      {stage === 'intro' && <DialogChat messages={intro} voice={voice} srcOf={srcOf} title={dialog.title} onGo={() => setStage('scene')} goReady={voiceReady} onLesson={startLesson} cards={cards} choice={choice} onClose={onClose} />}
-      {stage === 'intro' && lessonOn && <PitLesson lesson={lesson} voice={voice} srcOf={srcOf} ready={lessonOn.ready} onDone={endLesson} onClose={endLesson} />}
+      <div style={{ display: stage === 'scene' ? 'none' : 'contents' }}>
+        <DialogChat messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={() => setStage('scene')} goReady={voiceReady} onLesson={startLesson} cards={before ? cards : { lesson: off, go: off }}
+          choice={before ? choice : null} waiting={stage === 'outro' && !result} onClose={before ? onClose : onSummaryClose} />
+      </div>
+      {before && lessonOn && <PitLesson lesson={lesson} voice={voice} srcOf={srcOf} ready={lessonOn.ready} onDone={endLesson} onClose={endLesson} />}
       {stage === 'scene' && <DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} />}
-      {stage === 'outro' && (result
-        ? <DialogChat key="outro" messages={outro} voice={voice} srcOf={srcOf} title={dialog.title} button={{ label: 'Готово', onClick: onSummaryClose }} onClose={onSummaryClose} />
-        : <DialogChat key="wait" messages={[{ id: 'w', text: 'Сейчас всё посчитаю…' }]} title={dialog.title} quick />)}
     </div>
   )
 }

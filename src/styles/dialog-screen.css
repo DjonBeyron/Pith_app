@@ -109,9 +109,10 @@
 .dlgCounterR { position: absolute; right: 8px; bottom: calc(100% - 24px); display: flex; align-items: flex-end; gap: 4px; }
 .dlgTent { display: block; }
 /* Звонок: пока Мии нет (is-wait) — крупный, пульсирует и нажимается; после звонка — обычный предмет */
-.dlgBell { width: 40px; height: 33px; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transition: scale 0.3s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.dlgBell { width: 40px; height: 33px; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transition: scale 0.15s ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .dlgBell.is-wait { margin: 0 14px 0 12px; pointer-events: auto; cursor: pointer; scale: 1.5; animation: dlgBellCall 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 210, 87, 0.9)); }
-.dlgBell.is-wait:active { scale: 1.35; }
+.dlgBell.is-press { scale: 0.88; transition-duration: 0.12s; } /* прожатие при тапе: ×0,88 от текущего размера (только scale), возврат за 0,15 с */
+.dlgBell.is-wait.is-press, .dlgBell.is-wait:active { scale: 1.32; } /* 1,5 × 0,88 */
 @keyframes dlgBellCall { 0%, 60%, 100% { rotate: 0deg; } 68% { rotate: -9deg; } 76% { rotate: 8deg; } 84% { rotate: -5deg; } 92% { rotate: 3deg; } }
 /* Мия выскакивает из-под стойки (как Пит из-за карточки: пружина с перелётом). translate у <g> кота — в единицах сцены; ниже стойки её закрывают столешница и фасад */
 .dlgScene .scn-cat { transition: --talk 0.3s ease-in-out, translate 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s; } /* одно плавное движение вверх: мягкий старт (без рывка с места), перелёт ≈ 3 % и возврат; Мия сразу в правом положении — сбоку ничего не едет (владелец 2026-12-09) */

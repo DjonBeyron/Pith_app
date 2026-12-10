@@ -39,12 +39,12 @@ describe('introMessages: диалог перед кафе', () => {
 })
 
 describe('outroMessages: разбор по настоящей статистике', () => {
-  it('продолжение истории: кружок «вернулись» → «картинка»-итог → одна строка текстом → голосовое; не шквал текста', () => {
+  it('продолжение истории: голосовое «вернулись» → «картинка»-итог → одна строка текстом → кружок; не шквал текста', () => {
     const m = outro({ reward: { awarded: 12, ticket: { ok: true, clean: true } }, finalTicket: { moduleId: 'M' } })
-    expect(m.map(x => x.kind)).toEqual(['circle', 'report', 'text', 'voice'])
-    expect(m[0].lines).toEqual(['ну вот мы и вернулись, я всё записал, смотри, как прошло'])
+    expect(m.map(x => x.kind)).toEqual(['voice', 'report', 'text', 'circle'])
+    expect(m[0].text).toBe('ну вот мы и вернулись, я всё записал, смотри, как прошло')
     expect(m[2].text).toMatch(/прозвучала сама, без подсказок/)
-    expect(m.at(-1)).toEqual({ id: 'closing', kind: 'voice', text: OUTRO_VOICE.clean })
+    expect(m.at(-1)).toEqual({ id: 'closing', kind: 'circle', lines: [OUTRO_VOICE.clean, 'ты молодец, до встречи'] })
     expect(text(m)).not.toMatch(/обращались|неточн|пропущен/) // счёта промахов в разборе нет
   })
   it('«картинка»-итог: звёзды, что сказано, части фразы, счётчики, XP и билет — всё в одной карточке', () => {
@@ -71,11 +71,11 @@ describe('outroMessages: разбор по настоящей статистик
     expect(text(sk)).toMatch(/про твою фразу: тут фразу целиком дал я/)
     expect(sk.find(x => x.kind === 'report').data.goals[0].state).toBe('missed')
     expect(text(sk)).not.toMatch(/плохо|ошиб/)
-    expect(sk.at(-1).text).toBe(OUTRO_VOICE.assisted)
+    expect(sk.at(-1).lines[0]).toBe(OUTRO_VOICE.assisted)
   })
-  it('с подсказкой — голосовое «helped»; не финал модуля — билета нет; сбой сети — честная строка', () => {
+  it('с подсказкой — кружок «helped»; не финал модуля — билета нет; сбой сети — честная строка', () => {
     const m = outro({ stats: stats([{ who: 'you', kind: 'help', turn: 'both' }]), reward: { awarded: 0, ticket: null, failed: true }, finalTicket: null })
-    expect(m.at(-1).text).toBe(OUTRO_VOICE.helped)
+    expect(m.at(-1).lines[0]).toBe(OUTRO_VOICE.helped)
     expect(m.find(x => x.id === 'ticket')).toBeUndefined()
     expect(m.find(x => x.id === 'fail').text).toMatch(/не дошли/)
   })

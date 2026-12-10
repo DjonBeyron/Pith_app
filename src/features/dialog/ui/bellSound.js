@@ -8,6 +8,8 @@ const TAP = [[1046, 0.16, 0.09], [1568, 0.08, 0.07]] // касание пилю�
 
 export const ringBell = o => tones(TONES, o)
 export const pillTap = o => tones(TAP, o)
+const GO = [[784, 0.14, 0.1], [1175, 0.16, 0.16, 0.08]] // «старт»: Пит договорил, микрофон включён — две ноты вверх
+export const pillGo = o => tones(GO, o)
 
 function tones(list, { gameCtx = getGameCtx, output = outputOf } = {}) {
   try {
@@ -18,11 +20,11 @@ function tones(list, { gameCtx = getGameCtx, output = outputOf } = {}) {
     const out = shared ? (output(shared, { kind: 'финал' }) ?? shared.destination) : ctx.destination
     const k = shared && out !== shared.destination ? 0.5 : 1 // цепочка игры усиливает — тоны вдвое тише
     const t = ctx.currentTime
-    for (const [freq, vol, len] of list) {
+    for (const [freq, vol, len, wait = 0] of list) {
       const osc = ctx.createOscillator(), gain = ctx.createGain()
       osc.type = 'sine'; osc.frequency.value = freq
-      gain.gain.setValueAtTime(vol * k, t); gain.gain.exponentialRampToValueAtTime(0.0001, t + len)
-      osc.connect(gain).connect(out); osc.start(t); osc.stop(t + len)
+      gain.gain.setValueAtTime(vol * k, t + wait); gain.gain.exponentialRampToValueAtTime(0.0001, t + wait + len)
+      osc.connect(gain).connect(out); osc.start(t + wait); osc.stop(t + wait + len)
     }
     if (!shared) setTimeout(() => ctx.close().catch(() => {}), 1200)
   } catch { /* звука нет — Мия всё равно выйдет */ }

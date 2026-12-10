@@ -4,7 +4,7 @@
 //   old — прошлые пилюли, пока уезжают вверх; belt — номер хода ленты (растёт на каждый: прошлые уезжают, новые приезжают — одним движением), lane: 'none' | 'in' | 'hold' | 'out', phase: 'talk' | 'you', picked, tapOnly (слуха нет: касание = ответ), quick, at / of — номер шага, dots: [0 | 1 | 2] — точки шагов (половина — первый проход, целая — второй) }.
 // Ход ученика (и в первом проходе, и во втором): касание пилюли → Пит: «попробуй сказать» + фраза (во втором проходе — только фраза, как пример произношения) → короткая пауза ARM_MS →
 // слух ждёт фразу (слова заливают пилюлю) → засчитано. Говорит, не выбрав, — Пит просит сначала выбрать. Микрофон не запирает: не расслышали LISTEN_MS — Пит повторяет фразу, ещё раз — ответ принят.
-// Во втором проходе Пит сам ничего не говорит (вопрос кафе — текстом сверху). tap(i) / skip() зовёт экран. Итог start(): { done, picks: { шаг: ответ } }.
+// Во втором проходе Пит говорит только вопрос кафе (он же текстом сверху), ответ сам не показывает. tap(i) / skip() зовёт экран. Итог start(): { done, picks: { шаг: ответ } }.
 import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
 
 export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, ARM_MS = 320
@@ -104,10 +104,11 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
         await say(b.afterPick?.[st.pills[i].en])
       } else if (b.t === 'leave') { if (b.hold) set({ sub: '', ...(b.keep ? {} : { top: null }) }); else { await belt([]); set({ picked: -1, ...(b.keep ? {} : { top: null }) }) } } // hold: пилюли стоят до следующего шага — уедут вместе с приездом новых
       else if (b.t === 'quick') { // второй проход: вопрос кафе текстом, Пит молчит; касание — он показывает произношение, ученик говорит
-        const mine = b.pills.findIndex(p => p.en === picks[b.step]), order = b.pills.map((p, k) => ({ ...p, mine: k === mine }))
+        const mine = b.pills.findIndex(p => p.en === picks[b.step]), order = b.pills.map(p => ({ ...p }))
         if (mine >= 0) { const [m] = order.splice(mine, 1); order.splice(order.length > 1 ? Math.floor(order.length / 2) : 0, 0, m) } // свой прошлый ответ — в середине
         const tokens = tokensOf(b.text)
         await belt(order.map(p => ({ ...p, fill: 0, s: '' })), { quick: true, top: { text: b.text, ru: b.ru ?? '', tokens, shown: tokens.length, hidden: false }, sub: '', picked: -1, at: steps.indexOf(b.step) + 1 })
+        await say(b.text) // вопрос кафе звучит голосом Пита (владелец 2026-12-10), ответ он сам не говорит
         const i = await live(you())
         picks[b.step] = st.pills[i].en
         dot(b.step, 2)

@@ -27,6 +27,7 @@ describe('fitOf: посадка сцены', () => {
     expect(fitOf(420, 220).k).toBe(0.92)
   })
   it('сцена сидит на «высокой» подставке, а не на низкой панели: столешница на 375×812 — на y = 505 (как в v3.3.482)', () => {
+    expect(PANEL_PX).toBe(192) // панель в 2 раза выше прежних 96 (владелец 2026-12-10), а сцена по-прежнему на SCENE_PANEL
     expect(PANEL_PX).toBeLessThan(SCENE_PANEL)
     expect(812 - scenePanelOf(375) - COUNTER).toBe(505)
     expect(scenePanelOf(320)).toBe(SCENE_PANEL_NARROW)

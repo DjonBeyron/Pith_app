@@ -42,7 +42,7 @@ export function introMessages(dialog) {
 export function chatVoiceLines(dialog) {
   const out = []
   for (const m of introMessages(dialog)) { if (m.kind === 'circle') out.push(...m.lines); else if (m.kind === 'voice') out.push(m.text) }
-  return [...out, outroText(dialog, 'back'), ...Object.keys(OUTRO_VOICE).map(k => outroText(dialog, k))] // кружок «вернулись» и три заключения
+  return [...out, outroText(dialog, 'back'), ...Object.keys(OUTRO_VOICE).map(k => outroText(dialog, k)), outroText(dialog, 'bye')] // голосовое «вернулись», три заключения и прощание кружка
 }
 
 const plural = (n, [one, few, many]) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many }
@@ -51,7 +51,7 @@ const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} и
 
 /** Заготовки разбора Пита после сцены. В фигурных скобках — то, что подставит статистика. Автор может переписать любую: dialog.outro[ключ] (холст финала, зона «Чат после кафе») */
 export const OUTRO_TEXT = {
-  back: 'ну вот мы и вернулись, я всё записал, смотри, как прошло', // кружок Пита: история продолжается с того же, с чего началась
+  back: 'ну вот мы и вернулись, я всё записал, смотри, как прошло', // голосовое Пита в том же чате: объясняет «картинку»-итог, которая придёт следом
   inexact: 'в одном месте вышло {услышано}{не хватило}, в следующий раз попробуй целиком',
   unclear: 'Мия переспрашивала {сколько}, так бывает и в жизни, это нормально',
   skippedSome: '{где}: тут фразу целиком дал я, в следующий раз попробуй без меня',
@@ -60,6 +60,7 @@ export const OUTRO_TEXT = {
   phraseHelped: 'фраза {фраза} прозвучала с моей подсказкой',
   phraseMissed: 'фраза {фраза} пока не прозвучала, загляни в кафе ещё раз, она уже близко',
   ...OUTRO_VOICE,
+  bye: 'ты молодец, до встречи', // вторая реплика кружка в конце (кружку нужно минимум две реплики)
 }
 
 /** Текст заготовки: своя (dialog.outro) или стандартная; vars — что подставить вместо {…} */
@@ -93,7 +94,8 @@ export function reportData({ stats, summary, reward = null, finalTicket = null, 
 export function outroMessages({ stats, summary, reward = null, finalTicket = null, dialog = null }) {
   const say = (id, key, vars) => ({ id, kind: 'text', text: outroText(dialog, key, vars) })
   const times = n => `${n} ${plural(n, ['раз', 'раза', 'раз'])}`
-  const out = [{ id: 'back', kind: 'circle', lines: [outroText(dialog, 'back')] }, { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, finalTicket, dialog }) }]
+  const out = [{ id: 'back', kind: 'voice', text: outroText(dialog, 'back') }, { // голосовое объясняет «картинку», которая придёт следом (владелец 2026-12-10)
+    id: 'report', kind: 'report', data: reportData({ stats, summary, reward, finalTicket, dialog }) }]
   const parts = dialog?.target?.parts ?? []
   const phrase = parts.length ? [...parts].sort((a, b) => a.length - b.length)[0] : dialog?.target?.phrase
   // ОДНА строка текстом: замечание на следующий раз (самое важное), а если замечаний нет — слово о главной фразе
@@ -104,7 +106,7 @@ export function outroMessages({ stats, summary, reward = null, finalTicket = nul
   else if (phrase) out.push(say('goal', goalKey('phrase', stats.goals.target), { фраза: quote(phrase) }))
   if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и пройди финал ещё раз', tone: 'muted' })
   const closing = stats.skipped.length ? 'assisted' : stats.helps > 0 ? 'helped' : 'clean'
-  out.push({ id: 'closing', kind: 'voice', text: outroText(dialog, closing) })
+  out.push({ id: 'closing', kind: 'circle', lines: [outroText(dialog, closing), outroText(dialog, 'bye')] }) // в конце — мотивирующий кружок Пита
   return out
 }
 
