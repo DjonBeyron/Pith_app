@@ -23,6 +23,7 @@ import { useSceneFit } from './useSceneFit.js'
 import { useIdleHint, IDLE_MS } from './useIdleHint.js'
 import { helpHistory } from './dialogRun.js'
 import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
+import { startLagWatch, sceneWhat } from './dialogLag.js'
 import { turnOf } from '../engine/dialogDirector.js'
 import { nudgeOptions } from '../engine/dialogNudge.js'
 import { isParts } from '../engine/dialogParts.js'
@@ -77,6 +78,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [sound, setSound] = useState(false) // звук игры ответил на запуск: до этого Мия стоит молча
   const [outAt, setOutAt] = useState(0)
   useEffect(() => { dialogSound.warm(voiceSrcs()) }, [voiceSrcs])
+  useEffect(() => startLagWatch({ what: () => sceneWhat(rootRef.current) }), []) // журнал лагов: медленные кадры и замирания с тем, что было на экране (dialogLag.js)
   useEffect(() => () => dialogSound.end(), [])
   useEffect(() => { if (!rung) return undefined; const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task, rung])
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
@@ -157,7 +159,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={mia} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} paused={!rung} />}
       </div>
       <DialogCounter wait={!rung} call={mia === 'gone'} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}

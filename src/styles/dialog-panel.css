@@ -88,3 +88,4 @@
 /* Сказанное остаётся на панели, пока Мия «думает», и плавно гаснет (владелец 2026-12-10: «мгновенно исчезает текст») */
 .dlgHeard--kept { opacity: 1; animation: dlgHeardKeep 1.9s ease both; }
 @keyframes dlgHeardKeep { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+.dlgPanel:not(.is-up) .sayRingSpin { animation-play-state: paused; } /* панель ещё за краем экрана: бегущая дуга «нет доступа» не крутится впустую (60 пересчётов стилей и раскладки в секунду, замер v3.3.498) */

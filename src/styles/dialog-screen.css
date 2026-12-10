@@ -112,7 +112,8 @@
 .dlgTent { display: block; }
 /* Звонок: всегда одного размера (владелец 2026-12-10: «уменьшается странно»); пока Мии нет (is-wait) — светится, покачивается и нажимается; после звонка — обычный предмет */
 .dlgBell { width: 40px; height: 33px; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transition: scale 0.15s ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.dlgBell.is-wait { pointer-events: auto; cursor: pointer; animation: dlgBellCall 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 210, 87, 0.9)); }
+.dlgBell.is-wait { pointer-events: auto; cursor: pointer; position: relative; animation: dlgBellCall 1.6s ease-in-out infinite; }
+.dlgBell.is-wait::before { content: ''; position: absolute; inset: -9px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 210, 87, 0.75), rgba(255, 210, 87, 0)); pointer-events: none; } /* свечение — готовым градиентом, а не filter: drop-shadow: фильтр на качающемся звонке перерисовывался каждый кадр (v3.3.498) */
 .dlgBell.is-press { scale: 0.88; transition-duration: 0.12s; } /* прожатие при тапе: ×0,88 от текущего размера (только scale), возврат за 0,15 с */
 .dlgBell.is-wait:active { scale: 0.88; }
 @keyframes dlgBellCall { 0%, 60%, 100% { rotate: 0deg; } 68% { rotate: -4deg; } 76% { rotate: 3.5deg; } 84% { rotate: -2deg; } 92% { rotate: 1deg; } } /* покачивание вдвое спокойнее (владелец 2026-12-10) */
