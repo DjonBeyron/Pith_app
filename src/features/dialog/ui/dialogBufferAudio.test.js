@@ -26,6 +26,21 @@ describe('dialogBufferAudio — «<audio>» поверх буферов игры
     ctl.time = 0.5; expect(a.currentTime).toBe(0.5)
   })
 
+  it('замедленная реплика: играет растянутый буфер на 1×, окно речи — на его длину, часы идут в секундах исходного файла; смена адреса сбрасывает темп', async () => {
+    const ctl = { time: 0, holds: [] }
+    const slowBuf = { duration: 2.5 }
+    const play = vi.fn((buf, opts) => { opts.onStart(); opts.onResult({ play: 'started' }); return true })
+    const a = createBufferAudio({ preMs: 0, leadMs: 0, latency: () => 0, bufferOf: () => ({ duration: 2 }), slowOf: (s, r) => (r === 0.8 ? slowBuf : null), play, stop: () => {}, ctxTime: () => ctl.time,
+      hold: { holdFor: ms => { ctl.holds.push(ms); return () => {} } }, setTick: () => 1, clearTick: () => {} })
+    a.src = 'blob:a'; a.playbackRate = 0.8
+    await a.play()
+    expect(play.mock.calls[0][0]).toBe(slowBuf); expect(play.mock.calls[0][1]).toMatchObject({ rate: 1 }); expect(ctl.holds).toEqual([2500]); expect(a.duration).toBe(2)
+    ctl.time = 1; expect(a.currentTime).toBeCloseTo(0.8, 5)
+    a.src = 'blob:b'; expect(a.playbackRate).toBe(1)
+    a.playbackRate = 0.5; ctl.time = 0; await a.play() // растянуть не вышло — обычным темпом
+    expect(play.mock.calls[1][0]).toEqual({ duration: 2 }); ctl.time = 1; expect(a.currentTime).toBe(1)
+  })
+
   it('конец буфера: ended, окно речи закрыто, позиция — конец файла', async () => {
     const { a, ctl, seen } = setup()
     a.src = 'blob:a'; await a.play()

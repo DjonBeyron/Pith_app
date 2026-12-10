@@ -1,13 +1,14 @@
 // «Элемент <audio>» поверх буферов игры «Встряхни память»: движок сцен (audioLine.js) и подсказки Пита (pitAudio.js) умеют играть только через <audio>, а игра играет
 // голоса буферами Web Audio (gameBufferPlay.playGameBuffer → цепочка громкости audioLoudness.outputOf, нормализация normalizeBuffer) и на время речи открывает «окно речи»
 // (gameMicHold: дорожка микрофона выключена, динамик в неё не попадает). Этот объект повторяет ту часть HTMLAudioElement, которой пользуются сцена и Пит
-// (src, play, pause, currentTime, duration, paused, события playing / ended / timeupdate / error), а звук отдаёт игре. Скорость только 1× (у буфера тон меняется
-// вместе со скоростью — как и в игре, замедленная речь идёт через настоящий <audio>): кто берёт этот объект, решает dialogSound.prepare.
+// (src, play, pause, currentTime, duration, paused, playbackRate, события playing / ended / timeupdate / error), а звук отдаёт игре. Замедленная речь (темп Мии не 1×) — тот же
+// путь: буфер заранее растянут во времени без смены тона (voiceStretch.js, slowVoiceBuffer), часы «элемента» идут в секундах исходного файла. Кто берёт этот объект, решает dialogSound.prepare.
 // Буферы: loadVoiceBuffer(src) — файл (blob прогрева) → AudioBuffer с нормализацией громкости, один раз на адрес; dropVoiceBuffers() — сцена закрыта.
 import { playGameBuffer, stopGameBuffers } from '../../../shared/lib/gameBufferPlay.js'
 import { peekGameCtx, webAudioOn } from '../../../shared/lib/gameAudioCtx.js'
 import { gameMicHold } from '../../../shared/lib/gameMicHold.js'
 import { normalizeBuffer } from '../../../shared/lib/audioLoudness.js'
+import { stretchBuffer } from './voiceStretch.js'
 import { decodeBytes, MAX_BUFFER_S } from '../../player/modules/rotate-phone/wordLaneFetch.js'
 
 const ready = new Map()   // адрес → AudioBuffer
@@ -23,7 +24,15 @@ export function loadVoiceBuffer(src, { bytes = s => fetch(s).then(r => r.arrayBu
   return loading.get(src)
 }
 export const voiceBuffer = src => ready.get(src) ?? null
-export function dropVoiceBuffers() { ready.clear(); loading.clear() }
+const slow = new Map()    // «темп|адрес» → растянутый AudioBuffer (или null — растянуть не вышло)
+/** Буфер реплики в темпе rate с той же высотой голоса; считается один раз (десятки мс), когда исходный уже декодирован; нет исходного / не вышло → null */
+export function slowVoiceBuffer(src, rate, { ctx = peekGameCtx(), stretch = stretchBuffer } = {}) {
+  const base = ready.get(src), key = `${rate}|${src}`
+  if (!base) return null
+  if (!slow.has(key)) { let b = null; try { b = stretch(base, rate, ctx) } catch { b = null } slow.set(key, b) }
+  return slow.get(key)
+}
+export function dropVoiceBuffers() { ready.clear(); loading.clear(); slow.clear() }
 
 // На сколько часы «элемента» отстают от времени буфера, чтобы рот и печать шли по тому, что уже СЛЫШНО: цепочка громкости игры (замер на стенде: ≈ 20 мс) +
 // задержка вывода устройства (outputLatency; Safari её не сообщает — берём типичные 40 мс динамика телефона) + ручной сдвиг админа (⚙ сцены, мс; «+» — рот позже).
@@ -53,19 +62,19 @@ function quietNoise(ms, ctx = peekGameCtx()) {
   const s = ctx.createBufferSource(); s.buffer = noise; s.connect(ctx.destination); s.start(ctx.currentTime); s.stop(ctx.currentTime + Math.min(0.6, ms / 1000))
 }
 
-export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => voiceLag(peekGameCtx()), hold = gameMicHold, setTick = setInterval, clearTick = clearInterval, leadMs = HOLD_LEAD_MS, preMs = PRE_MS, coldMs = COLD_MS, pre = quietNoise, nowMs = () => performance.now(), setLater = setTimeout, clearLater = clearTimeout } = {}) {
+export function createBufferAudio({ bufferOf = voiceBuffer, slowOf = slowVoiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => voiceLag(peekGameCtx()), hold = gameMicHold, setTick = setInterval, clearTick = clearInterval, leadMs = HOLD_LEAD_MS, preMs = PRE_MS, coldMs = COLD_MS, pre = quietNoise, nowMs = () => performance.now(), setLater = setTimeout, clearLater = clearTimeout } = {}) {
   const et = new EventTarget()
-  let src = '', buf = null, token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null, later = 0, drop = null, quietAt = -Infinity // quietAt — когда кончился прошлый звук (от него считается «тишина дольше COLD_MS»); // later / drop — отложенный старт и отказ его обещанию
+  let src = '', buf = null, rate = 1, k = 1,  token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null, later = 0, drop = null, quietAt = -Infinity // quietAt — когда кончился прошлый звук (от него считается «тишина дольше COLD_MS»); // later / drop — отложенный старт и отказ его обещанию
   const fire = name => et.dispatchEvent(new Event(name))
-  const at = () => Math.min(buf?.duration ?? 0, Math.max(0, ctxTime() - t0 - latency())) // минус задержка вывода (колонка, наушники по Bluetooth): рот и печать идут по тому, что уже СЛЫШНО
+  const at = () => Math.min(buf?.duration ?? 0, Math.max(0, ctxTime() - t0 - latency()) * k) // k — темп идущей реплики: часы в секундах исходного файла (рот и печать по ним) // минус задержка вывода (колонка, наушники по Bluetooth): рот и печать идут по тому, что уже СЛЫШНО
   const halt = () => { clearTick(tick); tick = 0; if (drop) { clearLater(later); later = 0; const d = drop; drop = null; d() } try { release?.() } catch { /* окно уже закрыто */ } release = null; if (playing) { pos = at(); playing = false; quietAt = nowMs() } }
   const a = {
     addEventListener: (...x) => et.addEventListener(...x), removeEventListener: (...x) => et.removeEventListener(...x),
     setAttribute() {}, hasAttribute: () => false, load() {}, remove() {}, style: {},
     preservesPitch: true, webkitPreservesPitch: true, defaultPlaybackRate: 1, seeking: false, readyState: 4, isBufferAudio: true,
-    get src() { return src }, set src(v) { const s = String(v ?? ''); if (s !== src) { a.pause(); src = s; buf = null; pos = 0; error = null } },
+    get src() { return src }, set src(v) { const s = String(v ?? ''); if (s !== src) { a.pause(); src = s; buf = null; pos = 0; error = null; rate = 1 } },
     get muted() { return muted }, set muted(v) { muted = !!v },
-    get playbackRate() { return 1 }, set playbackRate(_v) { /* только 1× */ },
+    get playbackRate() { return rate }, set playbackRate(v) { const r = Number(v); if (r > 0 && Number.isFinite(r)) rate = r }, // действует со следующего play(); смена адреса сбрасывает в 1×, как у настоящего <audio>
     get paused() { return !playing }, get error() { return error },
     get duration() { const b = buf ?? bufferOf(src); return b ? b.duration : NaN },
     get currentTime() { return playing ? at() : pos }, set currentTime(v) { if (!playing) pos = Number(v) || 0 },
@@ -75,7 +84,9 @@ export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffe
       const my = token
       buf = bufferOf(src)
       if (!buf) { error = { code: 4 }; fire('error'); return Promise.reject(fail('NotSupportedError', 'нет буфера озвучки')) }
-      const ms = Math.round(buf.duration * 1000)
+      const out = rate !== 1 ? slowOf(src, rate) ?? buf : buf // растянуть не вышло — звучит обычным темпом
+      k = out === buf ? 1 : rate
+      const ms = Math.round(out.duration * 1000)
       let lead = 0
       try { // окно речи — ДО старта звука, как в игре; оно только что выключило дорожку микрофона — звук чуть позже (HOLD_LEAD_MS)
         const can = leadMs > 0 && typeof hold?.active === 'function' && !hold.active()
@@ -86,7 +97,7 @@ export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffe
       } catch { release = null }
       return new Promise((res, rej) => {
         const start = () => {
-          const ok = play(buf, {
+          const ok = play(out, {
             rate: 1, gain: muted ? 0 : 1,
             onStart: () => { if (my !== token) return; t0 = ctxTime(); playing = true; tick = setTick(() => fire('timeupdate'), 250); fire('playing'); res() },
             onEnd: () => { if (my !== token || !playing) return; halt(); pos = buf.duration; fire('ended') },

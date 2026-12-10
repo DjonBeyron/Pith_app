@@ -4,7 +4,7 @@
 //    AudioContext игры, ожидание «сессия улеглась» (settle), проверка, что контекст работает и вывод жив, слежение за фоном и прерываниями. Своих слов и реплик игры тут нет —
 //    ей передаётся пустой набор озвучки. Мия выходит, когда запуск ответил (как попап игры «Готовлю звук…»), но не дольше READY_MAX_MS;
 //  • ГОЛОСА — буферами Web Audio через цепочку громкости игры с нормализацией каждого файла и «окном речи» для микрофона (dialogBufferAudio.js). Замедленная речь
-//    (темп Мии не 1×) — через свой <audio>, подключённый к той же цепочке (у буфера со скоростью меняется тон; в игре так же);
+//    (темп Мии не 1×) — тем же буфером, растянутым без смены тона (voiceStretch.js); свой <audio> в той же цепочке остался запасным (буфер не декодировался);
 //  • ВОЗВРАТ ИЗ ФОНА — её restartGameAudio на первом касании после возврата; КОНЕЦ — endGameAudio + закрытие микрофона.
 // Любой сбой — откат на прежний путь (общий <audio> сцен, свой микрофон распознавателя). Выключатели для сравнения на телефоне — ⚙ в столбике админа (DialogSettings).
 import { startGameAudio } from '../../player/modules/rotate-phone/wordLaneStart.js'
@@ -18,7 +18,7 @@ import { getGameCtx, unlockGameCtx } from '../../../shared/lib/gameAudioCtx.js'
 import { stopGameBuffers } from '../../../shared/lib/gameBufferPlay.js'
 import { outputOf } from '../../../shared/lib/audioLoudness.js'
 import { setSceneAudioOverride } from '../../scene/v2/sceneAudioUnlock.js'
-import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers } from './dialogBufferAudio.js'
+import { createBufferAudio, loadVoiceBuffer, voiceBuffer, slowVoiceBuffer, dropVoiceBuffers } from './dialogBufferAudio.js'
 import { dlog } from './dialogLog.js'
 
 export const SOUND_KEYS = { mic: 'pithy_dlg_game_mic_v1', loud: 'pithy_dlg_game_loud_v1' }
@@ -36,7 +36,7 @@ const GAME = {
   start: gameStart, restart: why => restartGameAudio({ voice: true, why, start: d => gameStart({}, d) }),
   end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) },
   getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
-  loadBuffer: loadVoiceBuffer, bufferOf: voiceBuffer, dropBuffers: dropVoiceBuffers, bufferAudio: createBufferAudio,
+  loadBuffer: loadVoiceBuffer, bufferOf: voiceBuffer, slowOf: slowVoiceBuffer, dropBuffers: dropVoiceBuffers, bufferAudio: createBufferAudio,
 }
 
 export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn = soundOn, log = dlog, setTimer = setTimeout } = {}) {
@@ -104,16 +104,16 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
       const ctx = deps.getGameCtx(), on = ctx?.state === 'running'
       if (routed && (routed.ctx !== ctx || !on)) dropRouted(on ? 'контекст игры заменён' : `контекст ${ctx?.state ?? 'нет'}`)
       if (src && !deps.bufferOf(src)) deps.loadBuffer(src) // к следующему разу
-      const way = on && rate === 1 && src && deps.bufferOf(src) ? 'buffer' : routed && String(src ?? '').startsWith('blob:') ? 'slow' : 'audio' // чужой адрес без CORS через Web Audio молчит
+      const way = on && src && deps.bufferOf(src) && (rate === 1 || deps.slowOf?.(src, rate)) ? 'buffer' : routed && String(src ?? '').startsWith('blob:') ? 'slow' : 'audio' // чужой адрес без CORS через Web Audio молчит
       if (way !== 'buffer') { try { fake?.pause() } catch { /* уже стоит */ } } // прежний голос (подсказка Пита буфером) не звучит поверх
       if (way === 'slow') routed.used = true
       deps.setSceneAudioOverride(way === 'buffer' ? fake : way === 'slow' ? routed.el : null)
-      if (way !== 'buffer') log('sound', { voice: way === 'slow' ? 'свой <audio> в цепочке' : 'общий <audio>', ctx: ctx?.state ?? 'нет', rate })
+      log('sound', { voice: way === 'buffer' ? 'буфер игры' : way === 'slow' ? 'свой <audio> в цепочке' : 'общий <audio>', ctx: ctx?.state ?? 'нет', rate })
       return way
     },
     /** Перед репликой на обычном темпе: её буфер мог ещё не декодироваться (файлов десятки, телефон слабый) — ждём его не дольше ms, чтобы голос шёл буфером игры, а не запасным путём */
-    wait(src, rate = 1, ms = BUFFER_WAIT_MS) {
-      if (!loud || rate !== 1 || !src || deps.bufferOf(src)) return Promise.resolve()
+    wait(src, _rate = 1, ms = BUFFER_WAIT_MS) {
+      if (!loud || !src || deps.bufferOf(src)) return Promise.resolve() // замедленная реплика тоже идёт буфером (растянутым без смены тона)
       return Promise.race([Promise.resolve(deps.loadBuffer(src)).catch(() => null), new Promise(r => setTimer(r, ms))])
     },
     /** Уход со сцены: голоса замолкают, звук игры закрыт её же порядком (окна речи, тип сессии, прогрев), дорожка микрофона выключена */
