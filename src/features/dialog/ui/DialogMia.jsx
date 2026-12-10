@@ -30,7 +30,8 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
   useEffect(() => { endRef.current = onEnded })
   const [over, setOver] = useState(false) // реплика доиграла: облачко показывает весь текст, опрос часов снят
   const srcRef = useRef('') // адрес файла, которым эта реплика пошла в звук: часы читаются, только пока общий элемент играет его
-  const clock = useCallback(() => { const a = getSceneAudioElement(); return a && srcRef.current && a.src === srcRef.current && Number.isFinite(a.currentTime) ? a.currentTime : null }, [])
+  const want = line?.audio ? (srcOf?.(line.audio) ?? line.audio) : '' // адрес, которым реплика идёт в звук: часы читаются с первого же мига, как элемент заиграл именно его (не ждём подтверждения «звук пошёл» — оно опаздывало, и текст печатался не в такт; владелец 2026-12-10)
+  const clock = useCallback(() => { const a = getSceneAudioElement(), s = a?.src ?? ''; return a && !a.paused && s && (s === want || s === srcRef.current || s.endsWith(want)) && Number.isFinite(a.currentTime) ? a.currentTime : null }, [want])
   const [startedAt, setStartedAt] = useState(null) // когда звук реально пошёл (performance.now()): от него проявляются слова облачка
   const t0 = useRef(0) // время появления реплики (ставится при первом событии сцены: Date.now() в рендере не чистый)
   const finish = useCallback(why => { if (!doneRef.current) { doneRef.current = true; dlog('mia', { end: why, ms: Date.now() - t0.current }); endRef.current?.(at) } }, [at])

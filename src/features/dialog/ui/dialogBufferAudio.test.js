@@ -5,7 +5,7 @@ import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers, HOLD
 function setup({ started = true } = {}) {
   const ctl = { opts: null, time: 0, stops: 0, holds: [], released: 0 }
   const play = vi.fn((buf, opts) => { ctl.opts = opts; if (started) { opts.onStart(); opts.onResult({ play: 'started' }) } return true })
-  const a = createBufferAudio({
+  const a = createBufferAudio({ preMs: 0,
     latency: () => 0,
     bufferOf: s => (s === 'blob:a' ? { duration: 2 } : null), play, stop: () => { ctl.stops += 1 }, ctxTime: () => ctl.time,
     hold: { holdFor: ms => { ctl.holds.push(ms); return () => { ctl.released += 1 } } }, setTick: () => 1, clearTick: () => {},
@@ -45,7 +45,7 @@ describe('dialogBufferAudio — «<audio>» поверх буферов игры
     let held = false, run = null
     const ctl = { holds: [], waits: [] }
     const play = vi.fn((buf, opts) => { opts.onStart(); opts.onResult({ play: 'started' }); return true })
-    const a = createBufferAudio({
+    const a = createBufferAudio({ preMs: 0,
       latency: () => 0, bufferOf: () => ({ duration: 2 }), play, stop: () => {}, ctxTime: () => 0, setTick: () => 1, clearTick: () => {},
       hold: { active: () => held, holdFor: ms => { ctl.holds.push(ms); held = true; return () => {} } },
       setLater: (fn, ms) => { run = fn; ctl.waits.push(ms); return 7 }, clearLater: () => { run = null },
@@ -62,7 +62,7 @@ describe('dialogBufferAudio — «<audio>» поверх буферов игры
   it('pause во время ожидания старта: буфер не играет, обещание play отклонено AbortError', async () => {
     let held = false, run = null
     const play = vi.fn(() => true)
-    const a = createBufferAudio({
+    const a = createBufferAudio({ preMs: 0,
       latency: () => 0, bufferOf: () => ({ duration: 2 }), play, stop: () => {}, ctxTime: () => 0, setTick: () => 1, clearTick: () => {},
       hold: { active: () => held, holdFor: () => { held = true; return () => { held = false } } }, setLater: fn => { run = fn; return 7 }, clearLater: () => { run = null },
     })
@@ -111,5 +111,19 @@ describe('буферы озвучки сцены', () => {
   it('v3.3.478: часы отстают на цепочку громкости + задержку вывода (нет данных — 40 мс) + ручной сдвиг', () => {
     expect(voiceLag({ outputLatency: 0.1, baseLatency: 0.01 }, 0)).toBeCloseTo(0.13)
     expect(voiceLag({}, 0)).toBeCloseTo(0.06); expect(voiceLag(null, 40)).toBeCloseTo(0.1); expect(voiceLag({}, -300)).toBe(0)
+  })
+  it('после тишины — «разгон»: сначала тихий шум PRE_MS, потом голос; реплика сразу за прошлой — без разгона', async () => {
+    let t = 0
+    const laters = [], pres = [], starts = []
+    const buf = { duration: 1 }
+    const a = createBufferAudio({ bufferOf: () => buf, play: (b, o) => { starts.push(o); o.onStart(); return true }, stop() {}, ctxTime: () => 0, latency: () => 0, hold: null, setTick: () => 1, clearTick() {}, pre: ms => pres.push(ms), nowMs: () => t, setLater: (fn, ms) => { laters.push([fn, ms]); return 1 }, clearLater() {} })
+    a.src = 'blob:1'
+    const p = a.play()
+    expect(pres).toEqual([350]); expect(starts).toHaveLength(0); expect(laters[0][1]).toBe(350)
+    laters[0][0](); await p
+    expect(starts).toHaveLength(1)
+    t = 1000; starts[0].onEnd() // реплика кончилась
+    t = 1500; a.src = 'blob:2'; await a.play() // следующая — через 0,5 с: вывод «тёплый»
+    expect(pres).toHaveLength(1); expect(starts).toHaveLength(2)
   })
 })

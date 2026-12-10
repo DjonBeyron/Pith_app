@@ -1,6 +1,7 @@
 /* Экран финала-диалога с Пит/Мия (features/dialog/ui/DialogScreen.jsx): сцена на весь экран, огоньки сверху, кружок Пита, нижняя панель микрофона,
    которая уезжает вниз, пока говорят Мия или Пит. Только transform/opacity в анимациях; safe-area для iPhone. */
-.dlg { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0e1016; color: #e8eaee; }
+/* overflow: clip — экран не прокручивается НИКОГДА: круг микрофона наполовину за нижним краем, и браузер, возвращая фокус кнопке, прокручивал весь экран на 132 px вверх (сцена уезжала, внизу пустая полоса) */
+.dlg { position: relative; width: 100%; height: 100%; overflow: hidden; overflow: clip; background: #0e1016; color: #e8eaee; }
 .dlgScene {
   position: absolute; inset: 0; overflow: hidden;
   /* Сцена поднята над панелью микрофона — снизу остаётся продолжение пола кафе (цвет пола и доски как в sprites/backgrounds.js), а не чёрная пустота */
@@ -55,14 +56,13 @@
   display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; max-width: 100%; box-sizing: border-box; padding: 8px 18px; position: relative; z-index: calc(10 - var(--i, 0)); border-radius: 22px; background: rgba(20, 23, 29, 0.93); color: #f1f3f7; border: 1.5px solid rgba(255, 210, 87, 0.75);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); font: inherit; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; opacity: 0;
 }
-.dlgSide.is-on .dlgOpt { pointer-events: auto; animation: dlgOptRise 0.34s cubic-bezier(0.2, 0.8, 0.3, 1) calc(0.05s + var(--i, 0) * 0.09s) both; } /* выезжают из-за фона панели один за другим: верхняя первой, каждая следующая — из-под предыдущей (лежит слоем ниже); быстро и без перелёта */
+.dlgSide.is-on .dlgOpt { pointer-events: auto; animation: dlgOptRise 0.34s cubic-bezier(0.2, 0.8, 0.3, 1) calc(0.05s + var(--i, 0) * 0.26s) both; } /* выезжают из-за фона панели один за другим: верхняя первой, каждая следующая — из-под предыдущей (лежит слоем ниже); быстро и без перелёта */
 .dlgSide.is-out .dlgOpt { animation: dlgOptPop 0.34s ease-out calc(var(--i, 0) * 0.07s) both; }
 /* Внутренние отступы пузырька (владелец 2026-12-09): текст не липнет к рамке; слева с картинкой — чуть меньше */
 .dlgOpt:has(.dlgIcon, .dlgPrice) { padding-left: 9px; }
 @keyframes dlgOptRise { 0% { opacity: 1; transform: translateY(190px); } 100% { opacity: 1; transform: none; } }
 @keyframes dlgOptPop { 0% { opacity: 1; transform: none; } 45% { opacity: 0.85; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.3); } }
 .dlgOpt:active { scale: 0.94; }
-.dlgOptRest { opacity: 0; }
 .dlgOptDots { letter-spacing: 1px; opacity: 0.7; } /* английский скрыт: ответ уже говорили сами в «Репетиции заказа» — тап или пауза открывает */
 .dlgOptText { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .dlgOptText b { font-size: 13.5px; font-weight: 700; color: #ffd257; overflow-wrap: anywhere; }

@@ -14,11 +14,11 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
   useEffect(() => {
     if (!starts) { setShown(tokens.length); return undefined } // eslint-disable-line react-hooks/set-state-in-effect
     if (over) { setShown(tokens.length); return undefined }
-    if (startedAt == null) return undefined
     if (clock) { // по часам звука; опрос снимается, когда все слова на экране
       const id = setInterval(() => { const t = clock(); if (t == null) return; const n = shownAt(starts, t * 1000); setShown(p => Math.max(p, n)); if (n >= starts.length) clearInterval(id) }, 50)
       return () => clearInterval(id)
     }
+    if (startedAt == null) return undefined
     const timers = starts.map((ms, i) => setTimeout(() => setShown(n => Math.max(n, i + 1)), Math.max(0, ms / rate - (performance.now() - startedAt))))
     return () => timers.forEach(clearTimeout)
   }, [starts, startedAt, tokens.length, rate, clock, over])
