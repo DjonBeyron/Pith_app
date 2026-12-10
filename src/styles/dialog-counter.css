@@ -2,6 +2,6 @@
    (низ растения привязан к краю панели, а не к верху стойки). Высота растения — по месту: ≈190 px на 375×812, крона не заходит на банку TIPS и чашку на столешнице (низ предметов ≈ 30 px ниже верха стойки), на низком экране ниже.
  */
 .dlgFloor, .dlgPlant { position: absolute; pointer-events: none; } /* видны всегда (владелец 2026-12-10: «пола нет, цветок пропал» — появление было завязано на :has и панель); до выезда панели под полосой пола — тот же пол до низа экрана (.dlgFloor::after нельзя у svg — фон у .dlgCounter::after) */
-.dlgCounter::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--dlg-real-panel, 164px); background: #6f5b4a; pointer-events: none; }
-.dlgFloor { left: 0; right: 0; bottom: var(--dlg-real-panel, 164px); height: 14px; display: block; width: 100%; }
-.dlgPlant { left: 2px; bottom: calc(var(--dlg-real-panel, 164px) + 2px); height: clamp(110px, calc(var(--dlg-panel-h, 262px) + 13px - var(--dlg-real-panel, 164px)), 224px); aspect-ratio: 70 / 230; width: auto; }
+.dlgCounter::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: var(--dlg-real-panel, 118px); background: #6f5b4a; pointer-events: none; }
+.dlgFloor { left: 0; right: 0; bottom: var(--dlg-real-panel, 118px); height: 12px; display: block; width: 100%; }
+.dlgPlant { left: 2px; bottom: calc(var(--dlg-real-panel, 118px) + 2px); height: clamp(110px, calc(var(--dlg-panel-h, 262px) + 13px - var(--dlg-real-panel, 118px)), 224px); aspect-ratio: 70 / 230; width: auto; }

@@ -71,8 +71,11 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     if (rung) { dlog('ui', 'звонок — Мия возвращается'); setGoneAt(-1); return }
     const ready = dialogSound.begin({ srcs: voiceSrcs() })
     dlog('ui', 'звонок на стойке — Мия выходит')
-    ready.then(() => setRung(true))
+    setRung(true); setOutAt(performance.now()) // Мия выскакивает сразу, по самому тапу (журнал владельца 2026-12-10: запуск звука шёл 2,6 с, звонок «не срабатывал» — тапали второй раз); говорит — когда звук готов
+    ready.then(() => setSound(true))
   }, [voiceSrcs, rung])
+  const [sound, setSound] = useState(false) // звук игры ответил на запуск: до этого Мия стоит молча
+  const [outAt, setOutAt] = useState(0)
   useEffect(() => { dialogSound.warm(voiceSrcs()) }, [voiceSrcs])
   useEffect(() => () => dialogSound.end(), [])
   useEffect(() => { if (!rung) return undefined; const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task, rung])
@@ -110,6 +113,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты
   const busy = useRef(false)
+  const [kept, setKept] = useState('') // сказанное учеником остаётся на панели, пока Мия «думает» (владелец 2026-12-10: «мгновенно исчезает текст»), и гаснет само (CSS)
+  const heardFn = run.heard
+  const onHeard = useCallback(t => { setKept(String(t ?? '')); heardFn(t) }, [heardFn])
   const onBusy = useCallback(b => { busy.current = b }, [])
   const [tipped, setTipped] = useState(false) // про перевод слова уже сказано (или им уже пользуются)
   const wordTip = () => { if (!tipped) { setTipped(true); dlog('ui', 'молчание: Пит подсказывает про перевод слова'); note([PIT_WORD_TIP], 'tip') } }
@@ -151,14 +157,14 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={mia} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!rung} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} />}
       </div>
       <DialogCounter wait={!rung} call={mia === 'gone'} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (
         <div className="dlgAdmin">
-          <SendLogButton className="dlgLogBtn" label="📤" title="Лог сцены в GitHub" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => dlog('ui', 'открыт попап отправки лога')} data-testid="dialog-send-log" />
+          <SendLogButton className="dlgLogBtn" label="📤" title="Лог сцены в GitHub" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => { dlog('ui', 'открыт попап отправки лога'); micOff() }} onClose={() => { dialogSound.reopen(); micOff() }} data-testid="dialog-send-log" />
           <DialogSettings trLine={trLine} onTrLine={setTrLine} />
           <AdminAnswers turn={turn} />
         </div>
@@ -168,7 +174,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false); if (!sheet) run.hint() }} history={history} canAsk={listening} onHelp={run.help}
         speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={task ?? pitHello(dialog)} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
-        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
+        {kept && !listening && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
         <div className="dlgActions">
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">
             {typing ? <Mic size={20} aria-hidden="true" /> : <Keyboard size={20} aria-hidden="true" />}

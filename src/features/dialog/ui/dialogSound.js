@@ -98,6 +98,9 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
       stale = false
       if (mic) settle(deps.restart('возврат в сцену финала'), 'restart'); else deps.unlockGameCtx()
     },
+    /** Окно комментария к логам закрыто (в тапе): оно отпускало микрофон игры и меняло тип аудиосессии ради диктовки iPhone — звук игры перезапускается, как её «Продолжить»
+     *  (журнал владельца 2026-12-10: после диктовки Мия говорила громче, а микрофон не слышал) */
+    reopen(why = 'комментарий к логам') { stale = false; if (mic) settle(deps.restart(why), 'restart'); else deps.unlockGameCtx() },
     /** Перед репликой: чем она прозвучит. src — адрес файла (blob прогрева), rate — темп. Буфер игры → свой <audio> в цепочке → общий <audio> сцен */
     prepare(src, rate = 1) {
       if (!loud) return 'audio'

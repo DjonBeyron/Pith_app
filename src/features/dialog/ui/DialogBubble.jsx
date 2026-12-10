@@ -7,7 +7,7 @@ import { tokensOf, tokenStarts, shownAt } from './dialogTyping.js'
 // prev — до трёх прошлых реплик Мии [{ text }]: показываются ТОЛЬКО когда история открыта кнопкой-переключателем на углу облачка (hist; тап ловит экран по рамке кнопки): лежат над облачком
 // «уходящими вверх» (чем старше, тем мельче и тусклее, .dlgBubHist); слова в них тоже нажимаются (перевод даёт Пит).
 // Поэтому положение и вид как у штатного; штатное облачко сцены отключено (display 'none'). Лежит внутри .scn (children SceneRenderer).
-function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false, clock = null, over = false }) { // clock() → секунда звука реплики сейчас | null: слова идут по часам самого звука (пауза, подвисание, медленный темп — без расхождения); over — реплика доиграла
+function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false, clock = null, over = false, next = false }) { // clock() → секунда звука реплики сейчас | null: слова идут по часам самого звука (пауза, подвисание, медленный темп — без расхождения); over — реплика доиграла
   const tokens = useMemo(() => tokensOf(text), [text])
   const starts = useMemo(() => tokenStarts(tokens, words, duration), [tokens, words, duration])
   const [shown, setShown] = useState(0)
@@ -47,7 +47,7 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     return () => { window.removeEventListener('resize', fit); mo?.disconnect() }
   }, [text, name])
   return (
-    <div ref={ref} className="scn-bubble scn-bubble--c dlgBubble" role="status" aria-live="polite" aria-label={text}>
+    <div ref={ref} className={`scn-bubble scn-bubble--c dlgBubble${next ? ' dlgBubble--next' : ''}`} role="status" aria-live="polite" aria-label={text}>
       {prev?.length > 0 && <span className={`dlgHistBtn${hist ? ' is-on' : ''}`} aria-hidden="true" data-testid="dialog-hist-btn"><History strokeWidth={2.4} /></span>}
       {hist && prev?.length > 0 && (
         <div className="dlgBubHist" aria-hidden="true">

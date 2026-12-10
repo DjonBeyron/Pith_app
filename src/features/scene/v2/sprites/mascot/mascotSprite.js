@@ -83,10 +83,13 @@ function wrapMouth(head) {
 }
 
 // Полное дерево маскота. flip — персонаж справа (взгляд влево): у маскотов это «родная» сторона
-// Фартук бариста (apron, сцена кафе финала): три узла — лямки у шеи, нагрудник и строчка; лежат в теле ПОД ошейником (он поверх), над стойкой видны лямки и верх нагрудника. Координаты пакета Мии
+// Фартук бариста (apron, сцена кафе финала): лямки у шеи, нагрудник, бейджик «Mia» и строчка; лежат в теле ПОД ошейником (он поверх), над стойкой видны лямки и верх нагрудника. Координаты пакета Мии
 const APRON = [
   { tag: 'path', attrs: { d: 'M214 418C208 436 207 452 211 470L226 466C224 452 227 436 234 424ZM386 418C392 436 393 452 389 470L374 466C376 452 373 436 366 424Z', fill: '#c9885a', stroke: '#7a4a2b', strokeWidth: '3', strokeLinejoin: 'round' }, children: [] },
   { tag: 'path', attrs: { d: 'M211 440H389C394 490 404 530 410 575H190C196 530 206 490 211 440Z', fill: '#fff1d6', stroke: '#7a4a2b', strokeWidth: '4', strokeLinejoin: 'round' }, children: [] },
+  // бейджик с именем на нагруднике, слева для зрителя (владелец 2026-12-10: имя убрано из облачка): белая табличка и «Mia»
+  { tag: 'rect', attrs: { x: '324', y: '456', width: '50', height: '21', rx: '5', fill: '#fff', stroke: '#7a4a2b', strokeWidth: '2' }, children: [] },
+  { tag: 'text', attrs: { x: '349', y: '472', transform: 'translate(698 0) scale(-1 1)', fontSize: '16', fontWeight: '800', textAnchor: 'middle', fill: '#5b3fd6', fontFamily: 'Montserrat, sans-serif', children: 'Mia' }, children: [] }, // Мия в сцене отражена (смотрит на зрителя слева направо) — текст отражён обратно, чтобы читался
   { tag: 'path', attrs: { d: 'M204 512H396', stroke: '#c9885a', strokeWidth: '3', strokeDasharray: '7 5', strokeLinecap: 'round', fill: 'none' }, children: [] }, // строчка
 ]
 function withApron(body) {

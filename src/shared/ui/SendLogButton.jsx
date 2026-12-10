@@ -9,7 +9,7 @@ import SendLogPopup from './SendLogPopup.jsx'
 // «✗ Не отправилось» (красная, 6 с) → обратно в исходную подпись. Одна кнопка на все места: шестерёнка игры (WordLaneHud), итог «Встряхнём память» (RaceJournalLinks), админка (AdminTab). send() → строка-результат
 // (shared/lib/logUpload.js: «Отправлено в GitHub (N ф.) — напиши мне «читай»» или «Не отправилось: …»); onResult(строка) отдаёт её наружу — в строку статуса под кнопкой, как раньше. stop — не пускать клик выше (итог игры).
 // Клик по кнопке открывает попап «Комментарий к логам» (SendLogPopup): текст уходит в send(comment) и в GitHub отдельным файлом. Черновик живёт, пока отправка не удалась (закрыл попап — не пропал).
-export default function SendLogButton({ send, label = 'Отправить в GitHub', onResult = null, onOpen = null, onSend = null, icon = null, stop = false, className = '', prefill = '', ...rest }) { // prefill — начало комментария: подставляется в поле при открытии окна (адрес блока таймлайна — features/timeline/TimelineBlockComment.jsx); icon — значок вместо подписи (состояния — «…» / «✓» / «✗»); onOpen — попап открыт (игра ставит паузу); onSend — нажато «Отправить» (окно настроек закрывается)
+export default function SendLogButton({ send, label = 'Отправить в GitHub', onResult = null, onOpen = null, onClose = null, onSend = null, icon = null, stop = false, className = '', prefill = '', ...rest }) { // prefill — начало комментария: подставляется в поле при открытии окна (адрес блока таймлайна — features/timeline/TimelineBlockComment.jsx); icon — значок вместо подписи (состояния — «…» / «✓» / «✗»); onOpen — попап открыт (игра ставит паузу); onSend — нажато «Отправить» (окно настроек закрывается)
   const [st, setSt] = useState('idle') // idle | busy | ok | fail
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
@@ -32,7 +32,7 @@ export default function SendLogButton({ send, label = 'Отправить в Git
     setOpen(true); onOpen?.()
   }
   const go = async () => {
-    setOpen(false); restoreAs(); onSend?.(); clearTimeout(timer.current); setSt('busy')
+    setOpen(false); restoreAs(); onClose?.(); onSend?.(); clearTimeout(timer.current); setSt('busy')
     const { msg, ok } = await runSend(send, draft.trim(), { withLogs, append })
     if (ok) setDraft('')
     onResult?.(msg); setSt(ok ? 'ok' : 'fail')
@@ -42,7 +42,7 @@ export default function SendLogButton({ send, label = 'Отправить в Git
   return (
     <>
       <button type="button" className={`sendLogBtn ${className}`.trim()} data-state={st} aria-busy={st === 'busy' || undefined} onClick={click} {...rest}>{text}</button>
-      {open && <SendLogPopup value={draft} onChange={setDraft} withLogs={withLogs} onWithLogs={v => setOpt({ withLogs: v })} append={append} onAppend={v => setOpt({ append: v })} onSend={go} onCancel={() => { setOpen(false); restoreAs() }} />}
+      {open && <SendLogPopup value={draft} onChange={setDraft} withLogs={withLogs} onWithLogs={v => setOpt({ withLogs: v })} append={append} onAppend={v => setOpt({ append: v })} onSend={go} onCancel={() => { setOpen(false); restoreAs(); onClose?.() }} />}
     </>
   )
 }

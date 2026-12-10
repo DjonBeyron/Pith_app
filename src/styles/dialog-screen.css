@@ -39,6 +39,7 @@
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { text-wrap: balance; }
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: 50% 100%; --pop-dy: 14px; animation: popSpringIn 0.45s backwards; }
+.dlgScene .scn--live .scn-bubble.dlgBubble.dlgBubble--next { animation: popFadeIn 0.22s ease-out backwards; } /* вторая реплика подряд: облачко не «прыгает» пружинкой, а мягко сменяется (владелец 2026-12-10) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; } /* текст облачка Мии — Montserrat 600 (грузится 400/600/700, latin; кириллица падает в Comfortaa) */
 /* Слова проявляются ЦВЕТОМ, а не прозрачностью: переход opacity у каждого слова внутри увеличенной сцены заводил слои, и текст с именем в облачке «дёргались» (владелец 2026-12-10) */
 .dlgTok { color: transparent; transition: color 0.14s ease-out; }
@@ -48,7 +49,7 @@
    Мия стоит правее оси экрана С САМОГО НАЧАЛА (useSceneFit: --dlg-side — на сколько, --dlg-dx — сдвиг сцены под её глаза; владелец 2026-12-09: «выскакивает сразу справа»), ничего не переезжает.
    Хвостик облачка — над её головой: от правого края облачка на (50cqw − 11cqw − side) / k сцены, но не за пределы облачка */
 .dlgSide {
-  position: absolute; z-index: 2; left: calc(env(safe-area-inset-left) + 10px); right: calc(env(safe-area-inset-right) + 10px); bottom: calc(var(--dlg-real-panel, 164px) + 7px); max-height: calc(var(--dlg-panel-h, 262px) + 46px - var(--dlg-real-panel, 164px) - 12px);
+  position: absolute; z-index: 2; left: calc(env(safe-area-inset-left) + 10px); right: calc(env(safe-area-inset-right) + 10px); bottom: calc(var(--dlg-real-panel, 118px) + 7px); max-height: calc(var(--dlg-panel-h, 262px) + 46px - var(--dlg-real-panel, 118px) - 12px);
   display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; pointer-events: none; /* от края панели до дальнего края столешницы; каждая строка — по ширине своего текста (владелец 2026-12-10) */
 }
 /* Пузырёк-подсказка: всплывает из-под панели микрофона (панель лежит выше и закрывает старт), чуть перелетает и встаёт; уходя — «лопается» (раздувается и тает) */
@@ -114,7 +115,7 @@
 .dlgBell.is-wait { pointer-events: auto; cursor: pointer; animation: dlgBellCall 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 210, 87, 0.9)); }
 .dlgBell.is-press { scale: 0.88; transition-duration: 0.12s; } /* прожатие при тапе: ×0,88 от текущего размера (только scale), возврат за 0,15 с */
 .dlgBell.is-wait:active { scale: 0.88; }
-@keyframes dlgBellCall { 0%, 60%, 100% { rotate: 0deg; } 68% { rotate: -9deg; } 76% { rotate: 8deg; } 84% { rotate: -5deg; } 92% { rotate: 3deg; } }
+@keyframes dlgBellCall { 0%, 60%, 100% { rotate: 0deg; } 68% { rotate: -4deg; } 76% { rotate: 3.5deg; } 84% { rotate: -2deg; } 92% { rotate: 1deg; } } /* покачивание вдвое спокойнее (владелец 2026-12-10) */
 /* Мия выскакивает из-под стойки (как Пит из-за карточки: пружина с перелётом). translate у <g> кота — в единицах сцены; ниже стойки её закрывают столешница и фасад */
 .dlgScene .scn-cat { transition: --talk 0.3s ease-in-out, translate 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s; } /* одно плавное движение вверх: мягкий старт (без рывка с места), перелёт ≈ 3 % и возврат; Мия сразу в правом положении — сбоку ничего не едет (владелец 2026-12-09) */
 .dlg[data-mia='away'] .scn-cat { translate: 0 230px; transition: none; }
