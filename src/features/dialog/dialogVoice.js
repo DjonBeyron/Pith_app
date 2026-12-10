@@ -79,10 +79,10 @@ export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, on
       const timed = timingsFromTts(wordTimings, duration)
       map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(say ? { say, mouth: timed } : {}), ...(exact && timed.length ? { exact: true } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
       done++
-      await onSave?.(map)
+      await onSave?.({ ...map }) // КОПИЯ: карта дополняется на месте, а экран кладёт её в состояние — тот же объект React считает «ничего не изменилось», и счётчик озвученного застывал после первой реплики (владелец 2026-12-10: «озвучивает не все»)
     } catch (e) { failed[key] = e?.message || String(e) }
   }
-  return { voice: map, done, failed }
+  return { voice: { ...map }, done, failed }
 }
 
 /** «Как сказать» реплики (свой текст для диктора) или '' */

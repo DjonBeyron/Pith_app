@@ -89,4 +89,12 @@ describe('voiceDialog', () => {
     const r = await voiceDialog({ dialog: tiny, voice: {}, ...deps, only: 'mia' })
     expect(Object.values(r.voice).every(v => v.who === 'mia')).toBe(true)
   })
+  it('карта после каждой реплики и в итоге — новый объект (экран кладёт её в состояние: тот же объект счётчик не обновил бы)', async () => {
+    const dialog = { turns: [{ id: 'a', ask: [{ text: 'One.' }, { text: 'Two.' }], intents: [] }] }
+    const seen = []
+    const r = await voiceDialog({ dialog, voice: {}, only: 'mia', speak: async () => ({ file: new Blob(['x']), wordTimings: [] }), upload: async () => 'https://r2/x.mp3', probe: async () => 1, onSave: m => { seen.push(m) } })
+    expect(seen.length).toBeGreaterThan(1)
+    expect(new Set(seen).size).toBe(seen.length); expect(seen).not.toContain(r.voice)
+    expect(Object.keys(seen[0]).length).toBe(1); expect(Object.keys(r.voice).length).toBe(seen.length)
+  })
 })
