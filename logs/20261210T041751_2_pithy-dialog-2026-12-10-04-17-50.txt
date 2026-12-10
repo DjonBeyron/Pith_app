@@ -1,0 +1,156 @@
+Pithy — журнал финала-диалога, v3.3.492
+время: 2026-12-10T04:17:50.803Z
+диалог: {"id":"mikafe-pizza","seed":0,"turns":6,"voiceLines":321}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×812 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"id":"mikafe-pizza","seed":0,"turns":6,"voiceLines":321}
+      0 ms  say   {"who":"npc","kind":"ask","text":"Hi! Welcome to Mikafe."}
+      0 ms  phase {"phase":"speaking","turn":"hello","lights":0}
+    830 ms  sound {"buffers":167,"of":167}
+  12001 ms  warm  {"files":321,"of":321,"ms":27762}
+  20473 ms  sound {"loud":"голоса буферами игры","files":321,"slow":"свой <audio> в цепочке"}
+  20473 ms  ui    звонок на стойке — Мия выходит
+  21378 ms  sound {"start":"granted","needsTap":false}
+  21380 ms  mia   {"say":"Hi! Welcome to Mikafe.","audio":"файл","duration":1.67}
+  22682 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  22720 ms  mia   {"status":"playing","mode":"audio","ms":22740,"audio":{"paused":false,"err":null,"ready":0}}
+  22835 ms  mia   {"status":"playing","mode":"audio","ms":22855,"audio":{"paused":false,"err":null,"ready":4}}
+  23335 ms  mia   {"status":"playing","mode":"audio","ms":23355,"audio":{"paused":false,"err":null,"ready":4}}
+  24586 ms  mia   {"status":"playing","mode":"audio","ms":24606,"audio":{"paused":false,"err":null,"ready":4}}
+  25643 ms  mia   {"status":"ended","mode":"audio","ms":25663,"audio":{"paused":true,"err":null,"ready":4}}
+  25643 ms  mia   {"end":"ended","ms":25663}
+  25646 ms  phase {"phase":"listening","turn":"hello","lights":0}
+  26297 ms  mic   {"auto":"старт","engine":"vosk"}
+  26328 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  30647 ms  ui    молчание: Пит подсказывает про перевод слова
+  34418 ms  mic   {"phase":"run→passed","engine":"vosk","ms":8121,"heard":"hey"}
+  34423 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  34423 ms  mia   {"say":"What can I get you?","audio":"файл","duration":1.28}
+  34423 ms  you   {"who":"you","kind":"intent","text":"hey","intent":"hi"}
+  34423 ms  say   {"who":"npc","kind":"ask","text":"What can I get you?"}
+  34423 ms  phase {"phase":"speaking","turn":"order","lights":0}
+  35224 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  35243 ms  mia   {"status":"playing","mode":"audio","ms":820,"audio":{"paused":false,"err":null,"ready":0}}
+  35355 ms  mia   {"status":"playing","mode":"audio","ms":932,"audio":{"paused":false,"err":null,"ready":4}}
+  35854 ms  mia   {"status":"playing","mode":"audio","ms":1431,"audio":{"paused":false,"err":null,"ready":4}}
+  37106 ms  mia   {"status":"playing","mode":"audio","ms":2683,"audio":{"paused":false,"err":null,"ready":4}}
+  37729 ms  mia   {"status":"ended","mode":"audio","ms":3306,"audio":{"paused":true,"err":null,"ready":4}}
+  37729 ms  mia   {"end":"ended","ms":3306}
+  37734 ms  phase {"phase":"listening","turn":"order","lights":0}
+  38385 ms  mic   {"auto":"старт","engine":"vosk"}
+  38402 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  42742 ms  ui    опоры хода «order»: A pizza, please | One pizza, please
+  46005 ms  mic   {"phase":"run→passed","engine":"vosk","ms":7620,"heard":"pizza please"}
+  46008 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  46008 ms  mia   {"say":"Sure!","audio":"файл","duration":0.84}
+  46009 ms  you   {"who":"you","kind":"intent","text":"pizza please","intent":"pizza"}
+  46009 ms  say   {"who":"npc","kind":"react","text":"Sure!"}
+  46009 ms  say   {"who":"npc","kind":"ask","text":"Small or large?"}
+  46009 ms  phase {"phase":"speaking","turn":"size","lights":0}
+  46810 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  46843 ms  mia   {"status":"playing","mode":"audio","ms":835,"audio":{"paused":false,"err":null,"ready":0}}
+  46966 ms  mia   {"status":"playing","mode":"audio","ms":958,"audio":{"paused":false,"err":null,"ready":4}}
+  47465 ms  mia   {"status":"playing","mode":"audio","ms":1457,"audio":{"paused":false,"err":null,"ready":4}}
+  48716 ms  mia   {"status":"playing","mode":"audio","ms":2708,"audio":{"paused":false,"err":null,"ready":4}}
+  48822 ms  mia   {"status":"ended","mode":"audio","ms":2814,"audio":{"paused":true,"err":null,"ready":4}}
+  48822 ms  mia   {"end":"ended","ms":2814}
+  48825 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  48825 ms  mia   {"say":"Small or large?","audio":"файл","duration":1.44}
+  49106 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  49125 ms  mia   {"status":"playing","mode":"audio","ms":300,"audio":{"paused":false,"err":null,"ready":0}}
+  49238 ms  mia   {"status":"playing","mode":"audio","ms":413,"audio":{"paused":false,"err":null,"ready":4}}
+  49739 ms  mia   {"status":"playing","mode":"audio","ms":914,"audio":{"paused":false,"err":null,"ready":4}}
+  50991 ms  mia   {"status":"playing","mode":"audio","ms":2166,"audio":{"paused":false,"err":null,"ready":4}}
+  51779 ms  mia   {"status":"ended","mode":"audio","ms":2954,"audio":{"paused":true,"err":null,"ready":4}}
+  51779 ms  mia   {"end":"ended","ms":2954}
+  51783 ms  phase {"phase":"listening","turn":"size","lights":0}
+  52433 ms  mic   {"auto":"старт","engine":"vosk"}
+  52445 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  54417 ms  mic   {"phase":"run→passed","engine":"vosk","ms":1984,"heard":"small please"}
+  54421 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  54421 ms  mia   {"say":"Okay!","audio":"файл","duration":0.84}
+  54421 ms  you   {"who":"you","kind":"intent","text":"small please","intent":"small"}
+  54421 ms  say   {"who":"npc","kind":"react","text":"Okay!"}
+  54421 ms  say   {"who":"npc","kind":"ask","text":"Cheese or pepperoni?"}
+  54421 ms  phase {"phase":"speaking","turn":"taste","lights":0}
+  55222 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  55241 ms  mia   {"status":"playing","mode":"audio","ms":820,"audio":{"paused":false,"err":null,"ready":0}}
+  55351 ms  mia   {"status":"playing","mode":"audio","ms":930,"audio":{"paused":false,"err":null,"ready":4}}
+  55850 ms  mia   {"status":"playing","mode":"audio","ms":1429,"audio":{"paused":false,"err":null,"ready":4}}
+  57102 ms  mia   {"status":"playing","mode":"audio","ms":2681,"audio":{"paused":false,"err":null,"ready":4}}
+  57196 ms  mia   {"status":"ended","mode":"audio","ms":2775,"audio":{"paused":true,"err":null,"ready":4}}
+  57196 ms  mia   {"end":"ended","ms":2775}
+  57199 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  57199 ms  mia   {"say":"Cheese or pepperoni?","audio":"файл","duration":1.49}
+  57480 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  57527 ms  mia   {"status":"playing","mode":"audio","ms":328,"audio":{"paused":false,"err":null,"ready":0}}
+  57635 ms  mia   {"status":"playing","mode":"audio","ms":436,"audio":{"paused":false,"err":null,"ready":4}}
+  58134 ms  mia   {"status":"playing","mode":"audio","ms":935,"audio":{"paused":false,"err":null,"ready":4}}
+  59387 ms  mia   {"status":"playing","mode":"audio","ms":2188,"audio":{"paused":false,"err":null,"ready":4}}
+  60228 ms  mia   {"status":"ended","mode":"audio","ms":3029,"audio":{"paused":true,"err":null,"ready":4}}
+  60228 ms  mia   {"end":"ended","ms":3029}
+  60229 ms  phase {"phase":"listening","turn":"taste","lights":0}
+  60880 ms  mic   {"auto":"старт","engine":"vosk"}
+  60892 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  65245 ms  ui    опоры хода «taste»: Both, please | Cheese, please | Pepperoni, please
+  67196 ms  mic   {"phase":"run→passed","engine":"vosk","ms":6316,"heard":"both please"}
+  67201 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  67201 ms  mia   {"say":"Good choice!","audio":"файл","duration":1.1}
+  67201 ms  you   {"who":"you","kind":"intent","text":"both please","intent":"both"}
+  67201 ms  say   {"who":"npc","kind":"react","text":"Good choice!"}
+  67201 ms  say   {"who":"npc","kind":"ask","text":"Would you like a chocolate cake?"}
+  67201 ms  phase {"phase":"speaking","turn":"dessert","lights":0}
+  68002 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  68034 ms  mia   {"status":"playing","mode":"audio","ms":833,"audio":{"paused":false,"err":null,"ready":0}}
+  68152 ms  mia   {"status":"playing","mode":"audio","ms":951,"audio":{"paused":false,"err":null,"ready":4}}
+  68652 ms  mia   {"status":"playing","mode":"audio","ms":1451,"audio":{"paused":false,"err":null,"ready":4}}
+  69905 ms  mia   {"status":"playing","mode":"audio","ms":2704,"audio":{"paused":false,"err":null,"ready":4}}
+  70304 ms  mia   {"status":"ended","mode":"audio","ms":3103,"audio":{"paused":true,"err":null,"ready":4}}
+  70304 ms  mia   {"end":"ended","ms":3103}
+  70306 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  70306 ms  mia   {"say":"Would you like a chocolate cake?","audio":"файл","duration":1.75}
+  70587 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  70610 ms  mia   {"status":"playing","mode":"audio","ms":304,"audio":{"paused":false,"err":null,"ready":0}}
+  70723 ms  mia   {"status":"playing","mode":"audio","ms":417,"audio":{"paused":false,"err":null,"ready":4}}
+  71223 ms  mia   {"status":"playing","mode":"audio","ms":917,"audio":{"paused":false,"err":null,"ready":4}}
+  72475 ms  mia   {"status":"playing","mode":"audio","ms":2169,"audio":{"paused":false,"err":null,"ready":4}}
+  73619 ms  mia   {"status":"ended","mode":"audio","ms":3313,"audio":{"paused":true,"err":null,"ready":4}}
+  73619 ms  mia   {"end":"ended","ms":3313}
+  73622 ms  phase {"phase":"listening","turn":"dessert","lights":0}
+  74272 ms  mic   {"auto":"старт","engine":"vosk"}
+  74287 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  77144 ms  mic   {"phase":"run→passed","engine":"vosk","ms":2872,"heard":"no thanks"}
+  77150 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  77150 ms  mia   {"say":"No problem!","audio":"файл","duration":1.07}
+  77150 ms  you   {"who":"you","kind":"intent","text":"no thanks","intent":"plainno"}
+  77150 ms  say   {"who":"npc","kind":"react","text":"No problem!"}
+  77150 ms  say   {"who":"npc","kind":"ask","text":"Thank you. See you soon!"}
+  77150 ms  phase {"phase":"speaking","turn":"bye","lights":0}
+  77952 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  77971 ms  mia   {"status":"playing","mode":"audio","ms":821,"audio":{"paused":false,"err":null,"ready":0}}
+  78085 ms  mia   {"status":"playing","mode":"audio","ms":935,"audio":{"paused":false,"err":null,"ready":4}}
+  78584 ms  mia   {"status":"playing","mode":"audio","ms":1434,"audio":{"paused":false,"err":null,"ready":4}}
+  79836 ms  mia   {"status":"playing","mode":"audio","ms":2686,"audio":{"paused":false,"err":null,"ready":4}}
+  80209 ms  mia   {"status":"ended","mode":"audio","ms":3059,"audio":{"paused":true,"err":null,"ready":4}}
+  80209 ms  mia   {"end":"ended","ms":3059}
+  80211 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  80211 ms  mia   {"say":"Thank you. See you soon!","audio":"файл","duration":1.8}
+  80492 ms  sound {"voice":"свой <audio> в цепочке","ctx":"running","rate":0.88}
+  80512 ms  mia   {"status":"playing","mode":"audio","ms":301,"audio":{"paused":false,"err":null,"ready":0}}
+  80664 ms  mia   {"status":"playing","mode":"audio","ms":453,"audio":{"paused":false,"err":null,"ready":4}}
+  81166 ms  mia   {"status":"playing","mode":"audio","ms":954,"audio":{"paused":false,"err":null,"ready":4}}
+  82416 ms  mia   {"status":"playing","mode":"audio","ms":2205,"audio":{"paused":false,"err":null,"ready":4}}
+  83611 ms  mia   {"status":"ended","mode":"audio","ms":3400,"audio":{"paused":true,"err":null,"ready":4}}
+  83611 ms  mia   {"end":"ended","ms":3400}
+  83613 ms  phase {"phase":"listening","turn":"bye","lights":0}
+  84263 ms  mic   {"auto":"старт","engine":"vosk"}
+  84275 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  85482 ms  ui    открыт попап отправки лога
+  88619 ms  ui    опоры хода «bye»: Thank you | Thanks | Bye
+  92692 ms  mic   {"phase":"run→failed","engine":"vosk","error":"no-speech","ms":8429,"heard":""}
+  92692 ms  ui    молчание, микрофон погас — Мия убегает
+  92692 ms  mic   {"skip":"автозапись: тишина — микрофон выключен, ответом не считается"}
+  95114 ms  ui    молчание: Пит напоминает про «Sorry?»
+ 129973 ms  ui    открыт попап отправки лога
