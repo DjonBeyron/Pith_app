@@ -112,9 +112,10 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
       return way
     },
     /** Перед репликой на обычном темпе: её буфер мог ещё не декодироваться (файлов десятки, телефон слабый) — ждём его не дольше ms, чтобы голос шёл буфером игры, а не запасным путём */
-    wait(src, _rate = 1, ms = BUFFER_WAIT_MS) {
-      if (!loud || !src || deps.bufferOf(src)) return Promise.resolve() // замедленная реплика тоже идёт буфером (растянутым без смены тона)
-      return Promise.race([Promise.resolve(deps.loadBuffer(src)).catch(() => null), new Promise(r => setTimer(r, ms))])
+    wait(src, rate = 1, ms = BUFFER_WAIT_MS) {
+      const slow = () => { if (rate !== 1 && src && deps.bufferOf(src)) { try { deps.slowOf?.(src, rate) } catch { /* растянуть не вышло — запасной путь */ } } } // замедленная реплика тоже идёт буфером: растягиваем его здесь, до старта
+      if (!loud || !src || deps.bufferOf(src)) { if (loud) slow(); return Promise.resolve() }
+      return Promise.race([Promise.resolve(deps.loadBuffer(src)).catch(() => null), new Promise(r => setTimer(r, ms))]).then(slow)
     },
     /** Уход со сцены: голоса замолкают, звук игры закрыт её же порядком (окна речи, тип сессии, прогрев), дорожка микрофона выключена */
     end() {
