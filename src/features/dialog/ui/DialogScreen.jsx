@@ -62,14 +62,17 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   // Ответ ученика сворачивает чат Пита — кроме случая, когда Пит как раз ответил на этот ответ (образец после трёх неудач): тогда окно открыто, чтобы подсказку увидели
   useEffect(() => { const i = run.log.findLastIndex(l => l.who === 'you'); setSheet(i >= 0 && run.log.slice(i + 1).some(l => l.who === 'coach')); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? `Задание: ${dialog.scene.brief.ru}` : null // режим частей: Пит в начале сцены повторяет задание (оно же первое в его чате)
+  const [goneAt, setGoneAt] = useState(-1) // реплика Мии, на которую ученик так и не ответил (автозапись прошла в тишине, микрофон погас): Мия убегает за край, пока микрофон не включат снова
   const [rung, setRung] = useState(false) // звонок на стойке нажат: до него кафе пустое, Мия под стойкой (владелец 2026-12-04)
   // Тап по звонку — жест: в нём запускается звук игры «Встряхни память» (dialogSound.js), звонок звучит сразу, Мия выходит, когда звук готов
   const voiceSrcs = useCallback(() => [...new Set(Object.values(dialog.voice ?? {}).map(v => v?.url).filter(Boolean))].map(u => srcOf?.(u)).filter(Boolean), [dialog.voice, srcOf])
   const ring = useCallback(() => {
+    ringBell() // звонок звучит сразу, в самом тапе — до запуска звука игры (владелец 2026-12-10)
+    if (rung) { dlog('ui', 'звонок — Мия возвращается'); setGoneAt(-1); return }
     const ready = dialogSound.begin({ srcs: voiceSrcs() })
-    ringBell(); dlog('ui', 'звонок на стойке — Мия выходит')
+    dlog('ui', 'звонок на стойке — Мия выходит')
     ready.then(() => setRung(true))
-  }, [voiceSrcs])
+  }, [voiceSrcs, rung])
   useEffect(() => { dialogSound.warm(voiceSrcs()) }, [voiceSrcs])
   useEffect(() => () => dialogSound.end(), [])
   useEffect(() => { if (!rung) return undefined; const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task, rung])
@@ -94,10 +97,10 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
   const micOff = useCallback(() => setMicKey(k => k + 1), [])
-  const [goneAt, setGoneAt] = useState(-1) // реплика Мии, на которую ученик так и не ответил (автозапись прошла в тишине, микрофон погас): Мия убегает за край, пока микрофон не включат снова
   const onIgnore = useCallback(() => { dlog('ui', 'молчание, микрофон погас — Мия убегает'); setGoneAt(run.npcKey) }, [run.npcKey])
   const onMicStart = useCallback(() => setGoneAt(-1), [])
   const turn = turnOf(dialog, run.turnId)
+  const mia = !rung ? 'away' : listening && goneAt === run.npcKey ? 'gone' : undefined // Мии нет (до звонка — под стойкой; убежала — за правым краем): звонок зовёт её
   const [panelUp, setPanelUp] = useState(false) // панель выезжает ОДИН раз — на первом ходу ученика — и остаётся до конца сцены (пока говорит Мия, круг в ней просто заблокирован: listening)
   if (listening && !panelUp) setPanelUp(true)
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): включаются после заминки, долгого молчания или тапа по Питу (run.nudged); до этого слева пусто — ученик пробует сам
@@ -145,12 +148,12 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={!rung ? 'away' : listening && goneAt === run.npcKey ? 'gone' : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture}>
+    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={mia} ref={rootRef} onPointerDownCapture={dialogSound.gesture}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!rung} />}
       </div>
-      <DialogCounter wait={!rung} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} onRing={ring} />
+      <DialogCounter wait={!rung} call={mia === 'gone'} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (

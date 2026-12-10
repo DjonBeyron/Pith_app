@@ -13,7 +13,7 @@ export const pillGo = o => tones(GO, o)
 
 function tones(list, { gameCtx = getGameCtx, output = outputOf } = {}) {
   try {
-    const shared = gameCtx()
+    const g = gameCtx(), shared = g?.state === 'running' ? g : null // контекст игры ещё не запущен (первый тап по звонку: он только открывается) — звоним своим, сразу, не дожидаясь его
     const AC = globalThis.AudioContext ?? globalThis.webkitAudioContext
     const ctx = shared ?? (AC ? new AC() : null)
     if (!ctx) return

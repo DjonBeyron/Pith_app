@@ -1,2 +1,8 @@
-/* Напольное растение перед фасадом стойки у левого края (владелец 2026-12-10). Привязано к верху .dlgCounter; низ горшка уходит под панель микрофона. */
-.dlgPlant { position: absolute; left: 2px; top: 50px; width: 68px; height: 155px; pointer-events: none; }
+/* Пол перед стойкой и напольное растение (владелец 2026-12-10). Пол — узкая полоса в 20 px прямо над верхним краем панели микрофона (bottom = --dlg-real-panel): плинтус, перспективные доски; горшок стоит на нём
+   (низ растения привязан к краю панели, а не к верху стойки). Высота растения — по месту: ≈190 px на 375×812, крона не заходит на банку TIPS и чашку на столешнице (низ предметов ≈ 30 px ниже верха стойки), на низком экране ниже.
+   Пол и растение появляются вместе с панелью (до её выезда фасад идёт до низа экрана, и они висели бы на нём). */
+.dlgFloor, .dlgPlant { position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.38s ease; }
+.dlg:has(.dlgPanel.is-up) .dlgFloor, .dlg:has(.dlgPanel.is-up) .dlgPlant { opacity: 1; }
+.dlgFloor { left: 0; right: 0; bottom: var(--dlg-real-panel, 164px); height: 20px; display: block; width: 100%; }
+.dlgPlant { left: 2px; bottom: calc(var(--dlg-real-panel, 164px) + 4px); height: clamp(110px, calc(var(--dlg-panel-h, 262px) + 13px - var(--dlg-real-panel, 164px)), 224px); aspect-ratio: 70 / 230; width: auto; }
+@media (prefers-reduced-motion: reduce) { .dlgFloor, .dlgPlant { transition: none; } }

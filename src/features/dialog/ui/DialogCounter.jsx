@@ -7,7 +7,7 @@ import '../../../styles/dialog-counter.css'
 // (фасад виден, когда панель микрофона уезжает). На столешнице по краям — предметы кафе: слева баночка для чаевых и чашка кофе, справа табличка «RING TO ORDER» и звонок (центр свободен — там Мия).
 // Сцена начинается пустой (владелец 2026-12-04): wait — Мии ещё нет, звонок крупный и пульсирует; тап по нему (onRing) — звон, Мия выскакивает из-под стойки. Потом звонок — обычный предмет.
 // Плоская векторная графика без контуров, как фон сцены. Кроме звонка тапы проходят сквозь.
-function DialogCounter({ wait = false, pizza = false, onRing }) { // pizza — заказ готов: на столешнице коробка с пиццей (pizzaReady.js)
+function DialogCounter({ wait = false, call = false, pizza = false, onRing }) { // call — Мия убежала: звонок снова нажимается и зовёт её обратно // pizza — заказ готов: на столешнице коробка с пиццей (pizzaReady.js)
   // «Прожатие» звонка (владелец 2026-12-10): класс is-press держится с касания и ещё 150 мс после — быстрый тап успевает показать вжатие (:active на тач-экране гаснет раньше, а после звонка кнопка уже не is-wait)
   const [press, setPress] = useState(false)
   const timer = useRef(0)
@@ -30,16 +30,23 @@ function DialogCounter({ wait = false, pizza = false, onRing }) { // pizza — �
         <path d="M44 26 q-3 -4 0 -8 M51 26 q3 -4 0 -8" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.7" />
         </g>
       </svg>
-      <svg className="dlgPlant" viewBox="0 0 70 160" width="70" height="160">
-        <ellipse cx="35" cy="152" rx="28" ry="5" fill="#000" opacity="0.2" />
-        <path d="M35 100 C22 80 8 70 6 42 C20 52 30 70 35 100 Z" fill="#4d7d59" />
-        <path d="M35 100 C48 78 62 66 64 38 C50 50 40 68 35 100 Z" fill="#5f8f6a" />
-        <path d="M35 100 C28 70 26 40 35 6 C44 40 42 70 35 100 Z" fill="#6fa27a" />
-        <path d="M35 100 C20 92 6 90 2 70 C16 70 28 80 35 100 Z" fill="#5f8f6a" />
-        <path d="M35 100 C50 92 64 90 68 70 C54 70 42 80 35 100 Z" fill="#4d7d59" />
-        <path d="M10 102 H60 L54 148 H16 Z" fill="#c9683f" />
-        <rect x="6" y="94" width="58" height="12" rx="3" fill="#d9794d" />
-        <path d="M16 148 H54 L55 143 H15 Z" fill="#000" opacity="0.12" />
+      <svg className="dlgFloor" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="100" height="20" fill="#6f5b4a" />
+        <g stroke="#000" strokeOpacity="0.17" strokeWidth="1" vectorEffect="non-scaling-stroke">
+          <path d="M-20 20 L40 4 M0 20 L44 4 M20 20 L47 4 M40 20 L49.5 4 M60 20 L50.5 4 M80 20 L53 4 M100 20 L56 4 M120 20 L60 4" vectorEffect="non-scaling-stroke" fill="none" />
+          <path d="M0 11 H100" strokeOpacity="0.09" vectorEffect="non-scaling-stroke" fill="none" />
+        </g>
+        <rect width="100" height="3" fill="#8d7560" /><rect y="3" width="100" height="2" fill="#000" opacity="0.2" />
+      </svg>
+      <svg className="dlgPlant" viewBox="0 0 70 230" aria-hidden="true">
+        <ellipse cx="35" cy="224" rx="28" ry="4.6" fill="#000" opacity="0.24" />
+        <path d="M35 192 C35 150 36 90 35 30 M35 192 C31 150 24 120 18 96 M35 192 C40 150 48 118 54 94 M35 192 C30 168 22 154 20 142 M35 192 C41 168 49 154 52 142" stroke="#6b5a3e" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        <g fill="#4d7d59"><ellipse cx="26" cy="54" rx="7" ry="14" transform="rotate(-32 26 54)" /><ellipse cx="24" cy="88" rx="7.5" ry="15" transform="rotate(-52 24 88)" /><ellipse cx="14" cy="92" rx="6.5" ry="13" transform="rotate(-18 14 92)" /><ellipse cx="33" cy="124" rx="7.5" ry="14" transform="rotate(-40 33 124)" /><ellipse cx="17" cy="140" rx="7" ry="13" transform="rotate(-68 17 140)" /></g>
+        <g fill="#5f8f6a"><ellipse cx="45" cy="58" rx="7" ry="14" transform="rotate(32 45 58)" /><ellipse cx="47" cy="90" rx="7.5" ry="15" transform="rotate(52 47 90)" /><ellipse cx="57" cy="86" rx="6.5" ry="13" transform="rotate(20 57 86)" /><ellipse cx="39" cy="146" rx="7.5" ry="14" transform="rotate(38 39 146)" /><ellipse cx="54" cy="140" rx="7" ry="13" transform="rotate(66 54 140)" /></g>
+        <g fill="#6fa27a"><ellipse cx="35" cy="26" rx="7.5" ry="17" /><ellipse cx="23" cy="74" rx="6.5" ry="13" transform="rotate(22 23 74)" /><ellipse cx="50" cy="72" rx="6.5" ry="13" transform="rotate(-18 50 72)" /><ellipse cx="35" cy="108" rx="7" ry="13" /><ellipse cx="28" cy="164" rx="6.5" ry="12" transform="rotate(-44 28 164)" /><ellipse cx="43" cy="166" rx="6.5" ry="12" transform="rotate(44 43 166)" /></g>
+        <path d="M13 196 H57 L52 222 H18 Z" fill="#c9683f" />
+        <rect x="9" y="188" width="52" height="11" rx="3" fill="#d9794d" />
+        <path d="M18 222 H52 L52.8 217 H17.2 Z" fill="#000" opacity="0.12" />
       </svg>
       {pizza && <DialogPizzaBox />}
       <div className="dlgCounterR">
@@ -49,7 +56,7 @@ function DialogCounter({ wait = false, pizza = false, onRing }) { // pizza — �
           <text x="22" y="22" fontSize="8" fontWeight="800" textAnchor="middle" fill="#3a2a1c" fontFamily="Montserrat, sans-serif">RING</text>
           <text x="22" y="31" fontSize="6" fontWeight="700" textAnchor="middle" fill="#7d5a3d" fontFamily="Montserrat, sans-serif">TO ORDER</text>
         </svg>
-        <button type="button" className={`dlgBell${wait ? ' is-wait' : ''}${press ? ' is-press' : ''}`} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onClick={onRing} disabled={!wait} tabIndex={wait ? 0 : -1} aria-label="Ring to order — позвонить" data-testid="dialog-bell">
+        <button type="button" className={`dlgBell${wait || call ? ' is-wait' : ''}${press ? ' is-press' : ''}`} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={up} onClick={onRing} disabled={!wait && !call} tabIndex={wait || call ? 0 : -1} aria-label="Ring to order — позвонить" data-testid="dialog-bell">
           <svg viewBox="0 0 34 30" width="100%" height="100%">
             <ellipse cx="17" cy="24.5" rx="16.5" ry="4.6" fill="#000" opacity="0.2" />
             <ellipse cx="17" cy="23" rx="15" ry="4.6" fill="#7b808d" /><ellipse cx="17" cy="21" rx="15" ry="4.6" fill="#a9aebb" />

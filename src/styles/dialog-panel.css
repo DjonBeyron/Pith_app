@@ -7,8 +7,9 @@
   background: #1a1d22; transform: translateY(100%); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
 }
 .dlgPanel.is-up { transform: translateY(0); }
-/* Белая линия по верхней кромке панели (владелец 2026-12-10): ≈1,5 px в центре, к краям сходит на нет (сужение линзой + градиент прозрачности); статична, едет вместе с панелью */
-.dlgPanel::before { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 1.5px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 30%, #fff 70%, rgba(255, 255, 255, 0)); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); pointer-events: none; }
+/* Белая линия по верхней кромке панели (владелец 2026-12-10): ≈1,5 px, верх линии лежит ТОЧНО на верхнем краю фона панели (top: 0, без зазора, скруглений и теней у панели нет). Полная толщина держится на средней половине ширины (25–75 %),
+   сужение — только на крайних четвертях: нижняя граница линии сходится к верхней (верхняя остаётся на кромке — линия не «сползает» вниз к краям), яркость гаснет на самых краях; статична, едет вместе с панелью */
+.dlgPanel::before { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 1.5px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 12%, #fff 88%, rgba(255, 255, 255, 0)); clip-path: polygon(0 0, 100% 0, 75% 100%, 25% 100%); pointer-events: none; }
 /* Круг с кольцом выкатывается СНИЗУ чуть позже панели (владелец 2026-12-10): панель въезжает 0,38 с, круг стоит за краем экрана и после паузы 0,2 с пружинисто встаёт на место (transform/opacity) */
 .dlgMicPanel { transform: translateY(150px); opacity: 0; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s, opacity 0.2s ease 0.2s; }
 .dlgPanel.is-up .dlgMicPanel { transform: none; opacity: 1; }
@@ -69,7 +70,7 @@
 @keyframes dlgRingIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dlgRingWave { from { transform: scale(1); opacity: 1; } to { transform: scale(1.3); opacity: 0; } } /* волна кольца: только в анимации, в покое transform нет */
 /* Что слышит распознавание — печатается на месте надписи, пока ученик говорит (надпись на это время гаснет) */
-.dlgHeard { position: absolute; bottom: 118px; left: 0; right: 0; box-sizing: border-box; margin: 0; padding: 0 16px; max-height: 40px; line-height: 20px; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; /* две строки набора голосом над кругом */ font-family: 'Montserrat', 'Comfortaa', sans-serif; font-size: 15px; font-weight: 600; color: #b6fe3b; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.dlgHeard { position: absolute; top: calc((100% - 112.5px) / 2); translate: 0 -50%; left: 0; right: 0; box-sizing: border-box; margin: 0; padding: 0 16px; max-height: 40px; line-height: 20px; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; /* две строки набора голосом над кругом; блок по центру промежутка между верхом панели и верхом круга (225/2 = 112,5 px от низа панели; владелец 2026-12-10) */ font-family: 'Montserrat', 'Comfortaa', sans-serif; font-size: 15px; font-weight: 600; color: #b6fe3b; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
 .dlgHeard span { display: inline; white-space: pre-wrap; animation: dlgHeardIn 0.32s ease both; } /* каждое новое слово проявляется плавно, а не выскакивает */
 @keyframes dlgHeardIn { from { opacity: 0; translate: 0 5px; } }
 @media (prefers-reduced-motion: reduce) { .dlgHeard span { animation: none; } }

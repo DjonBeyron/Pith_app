@@ -19,6 +19,7 @@ import { gameAudioSession } from '../../../shared/lib/gameMicSession.js'
 
 const THINK_MS = 800 // пауза Мии перед ответом на сказанное учеником (первая реплика очереди)
 const NEXT_MS = 280  // пауза между её репликами подряд
+const OUT_MS = 1300  // после звонка: Мия сначала выскакивает из-под стойки целиком (движение 0,35 + 0,9 с, dialog-screen.css) и только потом говорит
 
 function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = null, hist = false, hold = false }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
   const scene = useMemo(() => miaScene(line), [line])
@@ -44,6 +45,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     if (s.status === 'ended') { setOver(true); finish('ended') }
   }, [finish])
   const held = useRef(hold)
+  const [said, setSaid] = useState(false) // реплика пошла: облачко появляется вместе с голосом — после того, как Мия выскочила / выдержала паузу (владелец 2026-12-10)
   useEffect(() => {
     if (hold) return undefined
     if (!t0.current) t0.current = Date.now()
@@ -54,7 +56,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     try { const as = globalThis.navigator?.audioSession; if (as && as.type !== 'playback' && !gameAudioSession.active) { dlog('mia', { audioSession: `${as.type}→playback` }); as.type = 'playback' } } catch { /* нет API */ }
     dlog('mia', { say: String(line?.text ?? '').slice(0, 60), audio: line?.audio ? 'файл' : 'нет файла (голос системы)', duration: line?.duration ?? null })
     // чем прозвучит реплика (буфер игры / свой <audio> в цепочке / общий <audio>) решается прямо перед стартом: буфер файла ждём (dialogSound.wait), иначе первые реплики уходили запасным путём
-    const t = setTimeout(() => dialogSound.wait(src, rate).then(() => { if (!live) return; dialogSound.prepare(src, rate); apiRef.current?.play?.() }), held.current ? 650 : at === 0 ? THINK_MS : NEXT_MS) // после звонка — сначала выскочить из-под стойки; на ответ ученика Мия отвечает не мгновенно (владелец 2026-12-10: «естественная задержка»)
+    const t = setTimeout(() => dialogSound.wait(src, rate).then(() => { if (!live) return; setSaid(true); dialogSound.prepare(src, rate); apiRef.current?.play?.() }), held.current ? OUT_MS : at === 0 ? THINK_MS : NEXT_MS) // после звонка — сначала выскочить из-под стойки; на ответ ученика Мия отвечает не мгновенно (владелец 2026-12-10: «естественная задержка»)
     // страховка только на случай, что звук так и не пошёл: файл грузится до секунды (журнал v3.3.411) — запас 3,5 с поверх длины; раньше было +0,9 с и реплику обрывали на полуслове
     const guard = setTimeout(() => finish('страховка'), line?.duration ? Math.round((line.duration * 1000) / rate) + 3500 : 5000 + String(line?.text ?? '').length * 110)
     const late = setTimeout(() => setStartedAt(prev => prev ?? performance.now()), 1500) // звук не подтвердил старт — слова всё равно проявятся
@@ -62,7 +64,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
   }, [line, finish, rate, hold, srcOf, at])
   return (
     <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf}>
-      <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} />
+      {said && <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} />}
     </SceneRenderer>
   )
 }
