@@ -1,6 +1,6 @@
 // Формат финала-диалога `pit-dialog` (v1) и его проверка (линтер автора). Диалог — JSON: сцена (Мия — NPC, Пит — коуч на созвоне), целевая фраза
 // модуля, ходы главной линии. Ход: { id, label (русское имя хода для разбора Пита: «про размер»), role, ask[], visual, intents[], reprompt[], rephrase[], choices[], hints[3], next }.
-// Интент: { id, say (шаблон sayPattern или список), ideal, target, transfer, retry, fillers[], counter, react[], recast[], nearPrompt[] (побуждение на «почти верно»), nearRecast[] (пересказ вторым), next }.
+// Интент: { id, say (шаблон sayPattern или список), ideal, also[] (другие формы того же ответа — для опор в режиме частей), target, transfer, retry, fillers[], counter, react[], recast[], nearPrompt[] (побуждение на «почти верно»), nearRecast[] (пересказ вторым), next }.
 // Ход ещё: pick[] (что говорит Мия, когда сама выбирает после двух непонятных ответов), pickIntent (какой ответ она выбирает; по умолчанию первый обычный).
 // revisit: { brief: { ru }, start, turns } — второе содержание той же сцены для визита через два дня (revisit/dialogRevisit.js).
 // Режим частей (target.parts: ["I'm trying to", 'both'] — dialogParts.js): диалог использует слова и конструкции целевой фразы по отдельности; у ответа ещё confirm[] (уточнение Мии «Large, right?»),

@@ -37,18 +37,19 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, o
     const hear = createLessonHear({ onWord: (i, d) => run?.heard.word(i, d), onPhrase: i => run?.heard.phrase(i), onStray: (i, whole) => run?.heard.stray(i, whole), onOff: why => { pLog(`[lesson] слух выключен: ${why}`); run?.heard.off() } })
     run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, voice: speech, hear, show: s => { if (!dead) setSt(s) } })
     runRef.current = run
-    Promise.all([Promise.resolve(ready).catch(() => null), voskRuntime.whenSettled(VOSK_WAIT_MS).catch(() => null)]).then(([, vosk]) => {
-      if (dead) return null
+    // Пит начинает говорить сразу, как запущен звук (владелец 2026-12-10: «долго молчит на старте») — слух проверяется рядом и урок не держит
+    voskRuntime.whenSettled(VOSK_WAIT_MS).catch(() => null).then(vosk => {
+      if (dead) return
       pLog(`[lesson] слух: ${vosk ? (vosk.ok ? 'готов' : `${vosk.reason} — ${vosk.text ?? ''}`) : 'нет ответа'}`)
       if (vosk && vosk.ok === false && vosk.reason !== 'timeout') run.heard.off() // модели слуха нет совсем: касания (не успела прогреться — слушатель дождётся её сам)
-      return run.start()
-    }).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
+    })
+    Promise.resolve(ready).catch(() => null).then(() => (dead ? null : run.start())).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
     return () => { dead = true; run.stop(); release(); runRef.current = null }
   }, [beats, lesson.noTap, lesson.tries, ready])
   const won = st?.pills.some(p => p.s === 'done') ? `${st.at}-${st.quick ? 'q' : 's'}` : ''
   useEffect(() => { if (!won) return; cat.current?.react('love', 1300, true); playSound('answer-correct', 'урок с Питом'); haptic(25) }, [won]) // фраза засчитана: Пит рад, звук и отдача
-  const you = st?.phase === 'you', ear = you && st.pills.some(p => p.s === 'lit ear')
-  useEffect(() => { if (ear) { haptic(18); pillGo() } }, [ear]) // микрофон включился: пора говорить
+  const you = st?.phase === 'you', ear = you && st.pills.some(p => p.s === 'lit ear'), earAt = ear ? st.picked : -1
+  useEffect(() => { if (earAt >= 0) { haptic(18); pillGo() } }, [earAt]) // микрофон включился: пора говорить
   const close = () => onClose?.({ part: st ? st.dots.filter(Boolean).length / Math.max(1, st.of) : 0 })
   return (
     <div className="wl plsn" data-lane={st?.lane ?? 'none'} data-quick={st?.quick ? '' : undefined} data-testid="pit-lesson">
@@ -64,7 +65,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, o
           {st?.top?.ru && <p className="plsnRu">{st.top.ru}</p>}
         </div>
         {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" />}
-        {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly} stepKey={`${st.at}-${st.quick ? 'q' : 's'}`} onTap={i => { haptic(12); pillTap(); runRef.current?.tap(i) }} />}
+        {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly} quick={st.quick} stepKey={`${st.at}-${st.quick ? 'q' : 's'}`} onTap={(i, listen) => { haptic(12); if (!st.quick || listen || st.tapOnly) pillTap(); runRef.current?.tap(i, listen) }} />}
         {st?.sub && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}
         <button type="button" className="plsnSkip" onClick={() => runRef.current?.skip()} aria-label="Пропустить реплику Пита" data-testid="lesson-skip" />
         <WordLaneCat apiRef={cat} />

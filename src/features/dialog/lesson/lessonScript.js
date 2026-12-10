@@ -1,5 +1,5 @@
 // Сценарий «урока с Питом» (репетиция перед кафе; владелец 2026-12-09). Чистые функции: приведение dialog.lesson к виду, раскладка шагов в «доли» (beats), список реплик для озвучки.
-// Шаг: { id, bridge: [рус. реплики Пита перед шагом], ask: { text, ru, rate?, hidden? (быстро и невнятно: сверху не печатается), silent? (уже прозвучала: только показать) }, mean (смысл фразы голосом),
+// Шаг: { id, bridge: [рус. реплики Пита перед шагом], ask: { text, ru, rate?, hidden? (быстро и невнятно: сверху не печатается), silent? (голосом не звучит: только показать — сразу с переводом и ДО подводки) }, mean (смысл фразы голосом),
 //   pills: [{ en, ru }], lead (перед своим примером), pick (номер пилюли Пита), turn («теперь ты»), afterPick: { 'ответ ученика': реплика }, after: [рус. реплики после ответа],
 //   reply: { text, ru, mean?, rate? } (ответ бариста голосом Пита), keep (фраза сверху остаётся следующему шагу), quick (входит во второй проход), solo (без примера Пита: ученик сразу говорит сам) }.
 // tries — зачины Пита после касания пилюли («попробуй сказать», по кругу); quick: { intro, outro } — второй проход: вопрос кафе текстом, Пит сам не говорит.
@@ -33,15 +33,16 @@ export const pillMean = (pill, n = 0) => (pill?.ru ? `${MARKS[n % MARKS.length]}
 
 /**
  * Урок → доли по порядку. Виды: say (рус. реплика Пита), ask (фраза кафе сверху + голос), mean (смысл: перевод под фразой + голос), pills (пилюли съезжают и встают),
- * demo (Пит говорит свою пилюлю), you (ход ученика), reply (ответ бариста сверху), leave (лента уносит пилюли), quick (ход быстрого прогона), end.
+ * demo (Пит говорит свою пилюлю), you (ход ученика), reply (ответ бариста сверху), leave (шаг кончился: фраза сверху убирается; пилюли уехали сразу после ответа), quick (ход быстрого прогона), end.
  */
 export function lessonBeats(lesson) {
   const out = []
   const say = (text, extra = {}) => { if (text) out.push({ t: 'say', text, ...extra }) }
   lesson.intro.forEach(t => say(t))
   lesson.steps.forEach((s, n) => {
+    if (s.ask?.silent) out.push({ t: 'ask', step: s.id, ...s.ask }) // фраза без голоса (Пит называет её сам в подводке) встаёт ДО его слов: говорит о фразе — она уже на экране (владелец 2026-12-10)
     s.bridge.forEach(t => say(t))
-    if (s.ask) out.push({ t: 'ask', step: s.id, ...s.ask })
+    if (s.ask && !s.ask.silent) out.push({ t: 'ask', step: s.id, ...s.ask })
     if (s.mean) out.push({ t: 'mean', step: s.id, text: s.mean, ru: s.ask?.ru ?? '' })
     out.push({ t: 'pills', step: s.id, pills: s.pills })
     if (!s.solo) { say(s.lead); out.push({ t: 'demo', step: s.id, index: s.pick, text: s.pills[s.pick].en, mean: pillMean(s.pills[s.pick], n) }) } // solo — без примера Пита: ученик сразу сам
@@ -49,7 +50,7 @@ export function lessonBeats(lesson) {
     out.push({ t: 'you', step: s.id, afterPick: s.afterPick })
     s.after.forEach(t => say(t))
     if (s.reply) { out.push({ t: 'reply', step: s.id, ...s.reply }); if (s.reply.mean) out.push({ t: 'mean', step: s.id, text: s.reply.mean, ru: s.reply.ru }) }
-    out.push({ t: 'leave', step: s.id, keep: s.keep, hold: n < lesson.steps.length - 1 || !!lesson.quick })
+    out.push({ t: 'leave', step: s.id, keep: s.keep })
   })
   if (lesson.quick) {
     lesson.quick.intro.forEach(t => say(t))

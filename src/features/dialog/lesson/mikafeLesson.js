@@ -68,9 +68,9 @@ export const MIKAFE_LESSON = {
       reply: { text: 'No problem!', ru: 'Без проблем!', mean: 'это значит, без проблем' },
     },
     {
-      id: 'cola', quick: true, solo: true, bridge: ['эта фраза выручит не только с тортом. вот тебе предлагают другое'],
-      ask: { text: 'Would you like a large cola?', ru: 'Не желаете большую колу?' }, mean: 'это значит, не желаете большую колу',
-      pills: [{ en: "No thanks, I'm trying to drink more water", ru: 'нет, спасибо, я стараюсь пить больше воды' }, { en: "No thanks, I'm trying to save money", ru: 'нет, спасибо, я стараюсь экономить' }],
+      id: 'drink', quick: true, solo: true, bridge: ['эта фраза выручит не только с тортом. вот тебе предлагают напитки'],
+      ask: { text: 'Would you like something to drink?', ru: 'Не желаете что-нибудь выпить?' }, mean: 'это значит, не желаете что-нибудь выпить',
+      pills: [{ en: "No thanks, I'm trying to save money", ru: 'нет, спасибо, я стараюсь экономить' }, { en: "No thanks, I'm trying to drink less soda", ru: 'нет, спасибо, я стараюсь пить меньше газировки' }],
       turn: 'здесь уже без моего примера, выбери и скажи',
       reply: { text: 'Okay!', ru: 'Хорошо!' },
     },
@@ -79,7 +79,7 @@ export const MIKAFE_LESSON = {
       ask: { text: 'How about some ice cream?', ru: 'Как насчёт мороженого?' }, mean: 'это значит, как насчёт мороженого',
       pills: [{ en: "No thanks, I'm trying to eat less sugar", ru: 'нет, спасибо, я стараюсь есть меньше сладкого' }, { en: "No thanks, I'm trying to eat healthy", ru: 'нет, спасибо, я стараюсь питаться правильно' }],
       turn: 'отвечай сам',
-      reply: { text: 'No problem!', ru: 'Без проблем!' }, after: ["отлично, I'm trying to у тебя уже в кармане"],
+      reply: { text: 'No problem!', ru: 'Без проблем!' }, after: ['отлично, эта фраза у тебя уже в кармане'],
     },
     {
       id: 'bye', quick: true, bridge: ['с десертом разобрались. заказ готов, можно попрощаться'],
@@ -88,5 +88,5 @@ export const MIKAFE_LESSON = {
       lead: 'я скажу', pick: 1, turn: 'и ты попрощайся',
     },
   ],
-  quick: { intro: ['вот и весь разговор. а теперь пройдём его ещё раз, уже без моих объяснений', 'я задаю вопрос, ты нажимаешь на ответ, я напомню, как он звучит, и ты говоришь сам'], outro: 'всё, ты готов. пошли за пиццей' },
+  quick: { intro: ['вот и весь разговор. а теперь пройдём его ещё раз, уже без моих объяснений', 'я задаю вопрос, ты нажимаешь на ответ и сразу говоришь сам. забыл, как звучит, нажми на ухо справа, я напомню'], outro: 'всё, ты готов. пошли за пиццей' },
 }

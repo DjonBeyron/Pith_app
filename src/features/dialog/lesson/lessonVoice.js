@@ -1,5 +1,6 @@
 // Голос Пита в уроке: одна реплика за раз через общий <audio> сцен (в сцене финала — буфер игры, dialogSound.prepare). say(text, { rate, onTime }) → промис: true — договорил, false — оборвали (stop).
-// onTime(мс звука, длительность мс) — часы печати фразы и заливки пилюли; onMouth(уровень 0…1 | null — конец) — рот Пита по огибающей громкости файла (voiceEnv.js), нет огибающей — ровное «бормотание».
+// onTime(мс звука, длительность мс) — часы печати фразы и заливки пилюли; onMouth(уровень 0…1 | null — конец) — рот Пита по огибающей громкости файла (voiceEnv.js);
+// огибающая ещё не посчитана — по таймингам слов озвучки (рот открыт только внутри слова), нет и их — ровное «бормотание».
 // Нет озвучки реплики — тишина на время чтения (часы идут так же: текст печатается, урок не встаёт). Зависания нет: реплика кончается не позже своей длительности + запас.
 import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 import { voiceEnvOf } from '../../../shared/lib/voiceEnv.js'
@@ -8,6 +9,9 @@ import { lessonKey } from './lessonScript.js'
 
 export const TICK_MS = 40
 export const TAIL_MS = 1500 // запас к длительности файла: «ended» не пришёл — идём дальше
+const murmur = ms => 0.35 + 0.35 * Math.abs(Math.sin(ms / 90))
+/** Рот по таймингам слов [{ start, end }] (с): внутри слова — открыт и «жуёт», между словами — закрыт */
+export const wordLevel = (words, sec) => (words.some(w => sec >= w.start && sec < (w.end ?? w.start + 0.25)) ? murmur(sec * 1000) : 0)
 export const readMs = text => Math.min(6000, Math.max(900, String(text ?? '').length * 65))
 
 export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}, getEl = getSceneAudioElement, sound = dialogSound, envOf = voiceEnvOf, now = () => performance.now(), setTick = setInterval, clearTick = clearInterval } = {}) {
@@ -46,11 +50,13 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
         clock = () => (el.currentTime || 0) * 1000
       } catch { el = null }
     }
-    const env = src ? envOf(src) ?? envOf(hit.url) : null
+    let env = null
+    const words = (hit?.mouth?.length ? hit.mouth : hit?.words) ?? []
     timer = setTick(() => {
       const ms = clock()
       onTime?.(ms, total)
-      onMouth(env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : 0.35 + 0.35 * Math.abs(Math.sin(ms / 90)))
+      env ??= src ? envOf(src) ?? envOf(hit.url) : null // огибающая считается при прогреве и может досчитаться уже во время реплики: ищем на каждом такте, пока не нашлась
+      onMouth(env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : words.length ? wordLevel(words, ms / 1000) : murmur(ms))
       if ((now() - t0) * rate > total + (src ? TAIL_MS : 0)) me.finish(true)
     }, TICK_MS)
     return promise

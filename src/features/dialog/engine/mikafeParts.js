@@ -42,7 +42,7 @@ export const MIKAFE_PARTS = {
       rephrase: [{ text: 'Hello!', ru: 'Здравствуйте!' }],
       reprompt: [{ text: 'Hi! Hello!', ru: 'Привет! Здравствуйте!' }],
       pick: [{ text: 'Okay. Hello to you.', ru: 'Ладно. И вам здравствуйте.' }],
-      intents: [{ id: 'hi', say: ['(hi|hello|hey|high|hay|i) (there|mia)?', 'good (morning|afternoon|evening)'], ideal: 'Hello', ru: 'здравствуйте', confirm: [{ text: 'Hello?', ru: 'Здравствуйте?' }], react: [] }],
+      intents: [{ id: 'hi', say: ['(hi|hello|hey|high|hay|i) (there|mia)?', 'good (morning|afternoon|evening)'], ideal: 'Hello', also: ['Hi', 'Hey'], ru: 'здравствуйте', confirm: [{ text: 'Hello?', ru: 'Здравствуйте?' }], react: [] }],
       next: 'order',
     },
     {
@@ -51,7 +51,7 @@ export const MIKAFE_PARTS = {
       rephrase: [{ text: 'A pizza for you?', ru: 'Вам пиццу?' }],
       reprompt: [{ text: 'A pizza? Yes or no?', ru: 'Пиццу? Да или нет?' }],
       pick: [{ text: 'Okay. A pizza.', ru: 'Хорошо. Пиццу.' }],
-      intents: [{ id: 'pizza', say: ['(yes)? (i would like|i want|can i have)? (a|one)? pizza (please)?', YES], ideal: 'A pizza, please', ru: 'пиццу, пожалуйста', icon: 'pizza', confirm: [{ text: 'A pizza, right?', ru: 'Пиццу, верно?' }], react: SURE }],
+      intents: [{ id: 'pizza', say: ['(yes)? (i would like|i want|can i have)? (a|one)? pizza (please)?', YES], ideal: 'A pizza, please', also: ['One pizza, please'], ru: 'пиццу, пожалуйста', icon: 'pizza', confirm: [{ text: 'A pizza, right?', ru: 'Пиццу, верно?' }], react: SURE }],
       next: 'size',
     },
     {
@@ -98,7 +98,7 @@ export const MIKAFE_PARTS = {
       id: 'bye', label: 'про прощание', role: 'close', pickIntent: 'thanks',
       ask: [{ text: 'Thank you. See you soon!', ru: 'Спасибо. До скорой встречи!' }],
       pick: [{ text: 'Okay. Bye!', ru: 'Ладно. Пока!' }],
-      intents: [{ id: 'thanks', say: ['(okay)? (thanks|thank you) (very much)?', '(bye|goodbye) (bye)?', 'see you (soon)?'], ideal: 'Thank you', ru: 'спасибо', confirm: [{ text: 'Okay?', ru: 'Хорошо?' }], react: [] }],
+      intents: [{ id: 'thanks', say: ['(okay)? (thanks|thank you) (very much)?', '(bye|goodbye) (bye)?', 'see you (soon)?'], ideal: 'Thank you', also: ['Thanks', 'Bye'], ru: 'спасибо', confirm: [{ text: 'Okay?', ru: 'Хорошо?' }], react: [] }],
       next: 'end',
     },
   ],

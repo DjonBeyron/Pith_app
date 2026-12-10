@@ -13,10 +13,9 @@ import { gameAudioSession } from '../../../shared/lib/gameMicSession.js'
 // Мия в сцене говорит одну реплику (облачко с английским текстом, озвучка, рот). Сцена пересоздаётся на каждую реплику (key снаружи) и после
 // конца остаётся с последней репликой на экране, пока говорит ученик. at — номер реплики в очереди экрана: onEnded(at) зовётся ОДИН раз —
 // когда режиссёр сцены дошёл до 'ended', либо по страховочному таймеру (озвучки нет и голос системы молчит — иначе диалог встал бы).
-// Рот: у реплики с точными таймингами слов (line.exact — ElevenLabs или выравнивание на ПК) — по словам и слогам, штатным способом сцен (так шла озвучка ElevenLabs,
-// владелец 2026-12-08: «у ElevenLabs лучше, приблизиться максимально»); у остальных (тайминги распознавателя) — по сглаженной громкости файла (dialogMouthEnv.js).
+// Рот — всегда по сглаженной громкости самого файла реплики (dialogMouthEnv.js), у любой озвучки, включая ElevenLabs (владелец 2026-12-10: «через ElevenLabs рот не синхронен» —
+// тайминги слов бывают сдвинуты, а громкость файла не врёт); огибающей нет (файл не декодировался) — по таймингам слов, штатным способом сцен.
 // Запуск — apiRef.play() сразу после монтирования (жест «Начать» экран уже дал: звук разблокирован в тапе).
-const NO_ENV = () => false
 
 const THINK_MS = 800 // пауза Мии перед ответом на сказанное учеником (первая реплика очереди)
 const NEXT_MS = 280  // пауза между её репликами подряд
@@ -62,7 +61,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
     return () => { live = false; clearTimeout(t); clearTimeout(guard); clearTimeout(late) }
   }, [line, finish, rate, hold, srcOf, at])
   return (
-    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={line?.exact ? NO_ENV : mouthEnvOf}>
+    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf}>
       <DialogBubble name={scene.characters.a.name} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} />
     </SceneRenderer>
   )
