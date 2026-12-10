@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useMemo } from 'react'
+import { installGameAudioLife } from '../../shared/lib/gameAudioLife.js'
 import DialogScreen from './ui/DialogScreen.jsx'
 import DialogChat from './ui/DialogChat.jsx'
 import { finishDialog } from './ui/dialogFinish.js'
@@ -50,6 +51,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     dialogSound.end(); setLessonOn(null)
     if (res?.done) { saveLesson(given.id, res.picks); setAfter('done') } else setAfter(a => (a === 'done' || a === 'enough' ? a : (res?.part ?? 0) >= PASS_PART ? 'enough' : 'quit'))
   }, [given.id])
+  useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)
   useEffect(() => () => dialogSound.end(), [])
   const open = path === 'cafe' || after === 'done' || after === 'enough'
   const intro = useMemo(() => [

@@ -40,19 +40,19 @@
 .dlg .sayMicStage { top: 0; bottom: auto; height: 0; }
 .dlg .sayMicBox { height: 0; }
 /* --rd кольцо: тонкая линия (≈2,8 px, в 4 раза тоньше прежних 11 px) на ≈7 px от края круга; --rsw — толщина в единицах viewBox 128 (2,8 px × 128 / --rd) */
-.dlg .sayMicBox--ready, .dlg .sayMicBox--active, .dlg .sayMicBox--done { --d: 225px; --rd: 258px; --rsw: 1.39; --ic: 79px; }
-.dlg .sayMicBox--locked, .dlg .sayMicBox--off { --d: 150px; --rd: 178px; --rsw: 2.01; --ic: 53px; }
+.dlg .sayMicBox--ready, .dlg .sayMicBox--active, .dlg .sayMicBox--done { --d: 180px; --rd: 206px; --rsw: 1.74; --ic: 63px; } /* круг и значок на 20 % меньше прежних 225 / 79 (владелец 2026-12-10) */
+.dlg .sayMicBox--locked, .dlg .sayMicBox--off { --d: 120px; --rd: 142px; --rsw: 2.52; --ic: 42px; }
 .dlg .sayMicBox .sayMicBtn { top: 0; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-width: 4.5px; transform: none; transition: width var(--size-t), height var(--size-t), margin var(--size-t), scale 0.12s ease-out, background 0.32s, border-color 0.32s, color 0.32s, opacity 0.2s; }
 .dlg .sayMicBtn::before { inset: -3px; }
 .dlg .sayRing circle { stroke-width: var(--rsw); }
 .dlg .sayRing { width: var(--rd); height: var(--rd); margin: calc(var(--rd) / -2) 0 0 calc(var(--rd) / -2); transform: none; transition: width var(--size-t), height var(--size-t), margin var(--size-t); }
 .dlg .sayFace { inset: 0 0 50% 0; } /* центр значка — в центре видимой верхней половины круга */
 .dlg .sayMicIcon { width: var(--ic); height: var(--ic); transition: width var(--size-t), height var(--size-t); }
-.dlg .sayFaceDone { font-size: 26px; } .dlg .sayFaceDone svg { width: 60px; height: 60px; }
+.dlg .sayFaceDone { font-size: 21px; } .dlg .sayFaceDone svg { width: 48px; height: 48px; }
 .dlg .sayWaveClip { top: -110px; bottom: auto; height: 220px; padding-top: 0; overflow: visible; --wave-scale: 1; } /* волны вокруг круга не подрезаются: от центра на краю экрана они растворяются над сценой; высота 220 — запас для JS-обрезки радиуса эквалайзера (центр — в середине) */
 .dlg .sayWaveClip--live { --wave-scale: 1; } /* круг в записи не растёт (225 = 225) — якорь тоже */
-.dlg .sayWaveAnchor { width: 242px; height: 242px; } /* реагирующие на громкость линии (эквалайзер, как в «Сказать фразу») стартуют от места кольца (≈ диаметр 242) и расходятся наружу */
-.dlg .sayCaption { top: -148px; height: 30px; font-size: 16px; line-height: 30px; } /* над кольцом круга (верх кольца ≈ 124 px от нижнего края), внутри панели 164 px; надпись крупнее, чем в уроке (16 px) — как было при ×1,15 */
+.dlg .sayWaveAnchor { width: 194px; height: 194px; } /* реагирующие на громкость линии (эквалайзер, как в «Сказать фразу») стартуют от места кольца (≈ диаметр 242) и расходятся наружу */
+.dlg .sayCaption { top: -150px; height: 30px; font-size: 16px; line-height: 30px; } /* над кольцом круга (верх кольца ≈ 124 px от нижнего края), внутри панели 164 px; надпись крупнее, чем в уроке (16 px) — как было при ×1,15 */
 .dlgType { display: flex; gap: 8px; width: 100%; }
 .dlgType input { flex: 1; min-width: 0; padding: 9px 14px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
 .dlgType button { padding: 9px 16px; border-radius: 14px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 800; }
@@ -70,7 +70,7 @@
 @keyframes dlgRingIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dlgRingWave { from { transform: scale(1); opacity: 1; } to { transform: scale(1.3); opacity: 0; } } /* волна кольца: только в анимации, в покое transform нет */
 /* Что слышит распознавание — печатается на месте надписи, пока ученик говорит (надпись на это время гаснет) */
-.dlgHeard { position: absolute; top: calc((100% - 112.5px) / 2); translate: 0 -50%; left: 0; right: 0; box-sizing: border-box; margin: 0; padding: 0 16px; max-height: 40px; line-height: 20px; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; /* две строки набора голосом над кругом; блок по центру промежутка между верхом панели и верхом круга (225/2 = 112,5 px от низа панели; владелец 2026-12-10) */ font-family: 'Montserrat', 'Comfortaa', sans-serif; font-size: 15px; font-weight: 600; color: #b6fe3b; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.dlgHeard { position: absolute; top: calc((100% - 90px) / 2); translate: 0 -50%; left: 0; right: 0; box-sizing: border-box; margin: 0; padding: 0 16px; max-height: 40px; line-height: 20px; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; /* две строки набора голосом над кругом; блок по центру промежутка между верхом панели и верхом круга (225/2 = 112,5 px от низа панели; владелец 2026-12-10) */ font-family: 'Montserrat', 'Comfortaa', sans-serif; font-size: 15px; font-weight: 600; color: #b6fe3b; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
 .dlgHeard span { display: inline; white-space: pre-wrap; animation: dlgHeardIn 0.32s ease both; } /* каждое новое слово проявляется плавно, а не выскакивает */
 @keyframes dlgHeardIn { from { opacity: 0; translate: 0 5px; } }
 @media (prefers-reduced-motion: reduce) { .dlgHeard span { animation: none; } }

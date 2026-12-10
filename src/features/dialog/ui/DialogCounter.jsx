@@ -30,23 +30,23 @@ function DialogCounter({ wait = false, call = false, pizza = false, onRing }) { 
         <path d="M44 26 q-3 -4 0 -8 M51 26 q3 -4 0 -8" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.7" />
         </g>
       </svg>
+      {/* Пол и горшок — в той же проекции, что столешница и предметы на ней (владелец 2026-12-10: «перспектива неверная»): камера смотрит чуть сверху, поверхности — ровные полосы без точки схода,
+          круглое видно эллипсом (как блюдце и звонок). Пол — гладкая полоса с тенью от стойки, без досок («кирпичная» раскладка читалась стеной); у горшка виден верх с землёй и круглое дно */}
       <svg className="dlgFloor" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
         <rect width="100" height="20" fill="#6f5b4a" />
-        {/* доски пола — вдоль стойки, параллельные линии: сцена нарисована «в лоб» (столешница, полка, задняя стойка — горизонтальные полосы без точки схода), сходящиеся линии с ней спорили (владелец 2026-12-10) */}
-        <path d="M0 10.5 H100 M0 16 H100" stroke="#000" strokeOpacity="0.16" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
-        <path d="M18 5 V10.5 M62 5 V10.5 M40 10.5 V16 M84 10.5 V16 M8 16 V20 M55 16 V20" stroke="#000" strokeOpacity="0.12" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
-        <rect y="5" width="100" height="5.5" fill="#fff" opacity="0.04" />
+        <rect y="5" width="100" height="6" fill="#000" opacity="0.1" /><rect y="11" width="100" height="5" fill="#000" opacity="0.04" />
         <rect width="100" height="3" fill="#8d7560" /><rect y="3" width="100" height="2" fill="#000" opacity="0.2" />
       </svg>
       <svg className="dlgPlant" viewBox="0 0 70 230" aria-hidden="true">
-        <ellipse cx="35" cy="224" rx="28" ry="4.6" fill="#000" opacity="0.24" />
-        <path d="M35 192 C35 150 36 90 35 30 M35 192 C31 150 24 120 18 96 M35 192 C40 150 48 118 54 94 M35 192 C30 168 22 154 20 142 M35 192 C41 168 49 154 52 142" stroke="#6b5a3e" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        <ellipse cx="35" cy="222" rx="30" ry="6.5" fill="#000" opacity="0.24" />
+        <path d="M11 192 L17 219 A18 5.5 0 0 0 53 219 L59 192 Z" fill="#c9683f" />
+        <path d="M17 213 A18 5.5 0 0 0 53 213 L53 219 A18 5.5 0 0 1 17 219 Z" fill="#000" opacity="0.12" />
+        <path d="M8 188 V195 A27 7 0 0 0 62 195 V188 Z" fill="#d9794d" />
+        <ellipse cx="35" cy="188" rx="27" ry="7" fill="#e58a5c" /><ellipse cx="35" cy="188.5" rx="23" ry="5.4" fill="#4a3526" />
+        <path d="M35 189 C35 150 36 90 35 30 M35 189 C31 150 24 120 18 96 M35 189 C40 150 48 118 54 94 M35 189 C30 168 22 154 20 142 M35 189 C41 168 49 154 52 142" stroke="#6b5a3e" strokeWidth="2.4" fill="none" strokeLinecap="round" />
         <g fill="#4d7d59"><ellipse cx="26" cy="54" rx="7" ry="14" transform="rotate(-32 26 54)" /><ellipse cx="24" cy="88" rx="7.5" ry="15" transform="rotate(-52 24 88)" /><ellipse cx="14" cy="92" rx="6.5" ry="13" transform="rotate(-18 14 92)" /><ellipse cx="33" cy="124" rx="7.5" ry="14" transform="rotate(-40 33 124)" /><ellipse cx="17" cy="140" rx="7" ry="13" transform="rotate(-68 17 140)" /></g>
         <g fill="#5f8f6a"><ellipse cx="45" cy="58" rx="7" ry="14" transform="rotate(32 45 58)" /><ellipse cx="47" cy="90" rx="7.5" ry="15" transform="rotate(52 47 90)" /><ellipse cx="57" cy="86" rx="6.5" ry="13" transform="rotate(20 57 86)" /><ellipse cx="39" cy="146" rx="7.5" ry="14" transform="rotate(38 39 146)" /><ellipse cx="54" cy="140" rx="7" ry="13" transform="rotate(66 54 140)" /></g>
         <g fill="#6fa27a"><ellipse cx="35" cy="26" rx="7.5" ry="17" /><ellipse cx="23" cy="74" rx="6.5" ry="13" transform="rotate(22 23 74)" /><ellipse cx="50" cy="72" rx="6.5" ry="13" transform="rotate(-18 50 72)" /><ellipse cx="35" cy="108" rx="7" ry="13" /><ellipse cx="28" cy="164" rx="6.5" ry="12" transform="rotate(-44 28 164)" /><ellipse cx="43" cy="166" rx="6.5" ry="12" transform="rotate(44 43 166)" /></g>
-        <path d="M13 196 H57 L52 222 H18 Z" fill="#c9683f" />
-        <rect x="9" y="188" width="52" height="11" rx="3" fill="#d9794d" />
-        <path d="M18 222 H52 L52.8 217 H17.2 Z" fill="#000" opacity="0.12" />
       </svg>
       {pizza && <DialogPizzaBox />}
       <div className="dlgCounterR">
