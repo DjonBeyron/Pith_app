@@ -1,12 +1,18 @@
 /* Нижняя панель сцены финала-диалога (DialogScreen.jsx): круг-микрофон, «Ещё раз медленно», «Ответить текстом»; всплывающие сообщения Пита у его аватара (PitToasts.jsx).
    Только transform/opacity в анимациях; safe-area для iPhone. */
 .dlgPanel {
-  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--dlg-kb, 0px); box-sizing: border-box; height: calc(env(safe-area-inset-bottom) + 192px); /* --dlg-kb — высота экранной клавиатуры (useKeyboardInset): панель стоит над ней, сцена не двигается */
+  position: absolute; z-index: 4; left: 0; right: 0; bottom: var(--dlg-kb, 0px); box-sizing: border-box; height: calc(env(safe-area-inset-bottom) + 164px); /* --dlg-kb — высота экранной клавиатуры (useKeyboardInset): панель стоит над ней, сцена не двигается */
   /* Панель низкая (владелец 2026-12-09), в два раза выше прежней (2026-12-10: 192 px = PANEL_PX в useSceneFit.js, сцена на неё не опирается — стоит на SCENE_PANEL): справа внизу круглая кнопка-иконка, по центру круг-микрофон, центр которого — на нижнем крае экрана (нижняя половина круга за краем). Высоту читает useSceneFit (--dlg-panel-h) */
   /* Фон как у панелей ответа в чате уроков (phrase-assembly.css): #1a1d22, сверху тонкая линия-ободок #2a2d35, без скругления, те же кривые въезда. Выезжает ОДИН раз и остаётся навсегда (DialogScreen: panelUp) */
-  background: #1a1d22; border-top: 1px solid #2a2d35; transform: translateY(100%); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
+  background: #1a1d22; transform: translateY(100%); transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;
 }
 .dlgPanel.is-up { transform: translateY(0); }
+/* Белая линия по верхней кромке панели (владелец 2026-12-10): ≈1,5 px в центре, к краям сходит на нет (сужение линзой + градиент прозрачности); статична, едет вместе с панелью */
+.dlgPanel::before { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 1.5px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), #fff 30%, #fff 70%, rgba(255, 255, 255, 0)); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); pointer-events: none; }
+/* Круг с кольцом выкатывается СНИЗУ чуть позже панели (владелец 2026-12-10): панель въезжает 0,38 с, круг стоит за краем экрана и после паузы 0,2 с пружинисто встаёт на место (transform/opacity) */
+.dlgMicPanel { transform: translateY(150px); opacity: 0; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s, opacity 0.2s ease 0.2s; }
+.dlgPanel.is-up .dlgMicPanel { transform: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dlgMicPanel { transition: none; } }
 .dlgActions { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 6px); padding: 0 calc(env(safe-area-inset-left) + 10px) 0 calc(env(safe-area-inset-right) + 10px); display: flex; justify-content: flex-end; align-items: flex-end; gap: 8px; pointer-events: none; } /* над сценой микрофона: её зона заходит на весь низ панели и перекрывала бы кнопки */
 .dlgBtn { flex: none; max-width: calc(50% - 62px); padding: 5px 9px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 11.5px; line-height: 1.15; text-align: center; pointer-events: auto; touch-action: manipulation; } /* миниатюрные; ширина — не заходит на круг (его кольцо ≈ 56 px от оси), длинная подпись переносится */
 .dlgBtn:disabled { opacity: 0.4; }
@@ -32,16 +38,20 @@
 .dlgMicBody { height: 0; }
 .dlg .sayMicStage { top: 0; bottom: auto; height: 0; }
 .dlg .sayMicBox { height: 0; }
-.dlg .sayMicBox--ready, .dlg .sayMicBox--active, .dlg .sayMicBox--done { --d: 225px; --rd: 288px; --ic: 79px; }
-.dlg .sayMicBox--locked, .dlg .sayMicBox--off { --d: 150px; --rd: 225px; --ic: 53px; }
+/* --rd кольцо: тонкая линия (≈2,8 px, в 4 раза тоньше прежних 11 px) на ≈7 px от края круга; --rsw — толщина в единицах viewBox 128 (2,8 px × 128 / --rd) */
+.dlg .sayMicBox--ready, .dlg .sayMicBox--active, .dlg .sayMicBox--done { --d: 225px; --rd: 258px; --rsw: 1.39; --ic: 79px; }
+.dlg .sayMicBox--locked, .dlg .sayMicBox--off { --d: 150px; --rd: 178px; --rsw: 2.01; --ic: 53px; }
 .dlg .sayMicBox .sayMicBtn { top: 0; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); border-width: 4.5px; transform: none; transition: width var(--size-t), height var(--size-t), margin var(--size-t), scale 0.12s ease-out, background 0.32s, border-color 0.32s, color 0.32s, opacity 0.2s; }
 .dlg .sayMicBtn::before { inset: -3px; }
+.dlg .sayRing circle { stroke-width: var(--rsw); }
 .dlg .sayRing { width: var(--rd); height: var(--rd); margin: calc(var(--rd) / -2) 0 0 calc(var(--rd) / -2); transform: none; transition: width var(--size-t), height var(--size-t), margin var(--size-t); }
 .dlg .sayFace { inset: 0 0 50% 0; } /* центр значка — в центре видимой верхней половины круга */
 .dlg .sayMicIcon { width: var(--ic); height: var(--ic); transition: width var(--size-t), height var(--size-t); }
 .dlg .sayFaceDone { font-size: 26px; } .dlg .sayFaceDone svg { width: 60px; height: 60px; }
-.dlg .sayWaveClip { top: -60px; bottom: auto; height: 120px; padding-top: 0; overflow: visible; } /* волны вокруг круга не подрезаются: от центра на краю экрана они растворяются над сценой */
-.dlg .sayCaption { top: -172px; height: 30px; font-size: 16px; line-height: 30px; } /* над кольцом круга (верх кольца ≈ 144 px от нижнего края), но внутри панели 192 px; надпись крупнее, чем в уроке (16 px) — как было при ×1,15 */
+.dlg .sayWaveClip { top: -110px; bottom: auto; height: 220px; padding-top: 0; overflow: visible; --wave-scale: 1; } /* волны вокруг круга не подрезаются: от центра на краю экрана они растворяются над сценой; высота 220 — запас для JS-обрезки радиуса эквалайзера (центр — в середине) */
+.dlg .sayWaveClip--live { --wave-scale: 1; } /* круг в записи не растёт (225 = 225) — якорь тоже */
+.dlg .sayWaveAnchor { width: 242px; height: 242px; } /* реагирующие на громкость линии (эквалайзер, как в «Сказать фразу») стартуют от места кольца (≈ диаметр 242) и расходятся наружу */
+.dlg .sayCaption { top: -148px; height: 30px; font-size: 16px; line-height: 30px; } /* над кольцом круга (верх кольца ≈ 124 px от нижнего края), внутри панели 164 px; надпись крупнее, чем в уроке (16 px) — как было при ×1,15 */
 .dlgType { display: flex; gap: 8px; width: 100%; }
 .dlgType input { flex: 1; min-width: 0; padding: 9px 14px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: inherit; font-size: 16px; }
 .dlgType button { padding: 9px 16px; border-radius: 14px; border: 0; background: #b6fe3b; color: #101a08; font-weight: 800; }
@@ -49,7 +59,7 @@
 /* Круг-микрофон в сцене (владелец 2026-12-03): НЕ записывает — серый и неподвижный, ТОГО ЖЕ размера, что в записи (×1,15), вокруг одна ровная серая линия-обводка. Записывает — заливается
    зелёным, а эта же серая линия «уходит волной» (расширяется и гаснет), за ней идут штатные волны. Значок не схлопывается (на телефоне это выглядело «рваным») — только плавно темнеет */
 .dlg .sayMicBox--ready { --mic-bg: var(--say-gray); --mic-rim: var(--say-gray); --mic-ink: var(--say-gray-ink); --ring-track: #6b7180; --ring-track-o: 0.7; --ring-full-o: 0; }
-.dlg .sayMicBox--active { --ring-track: #6b7180; --ring-track-o: 0.7; --ring-full-o: 0; --size-t: 0.3s ease; }
+.dlg .sayMicBox--active { --ring-track: #6b7180; --ring-track-o: 0.7; --ring-full-o: 0; --size-t: 0.3s ease; } /* в записи статичное кольцо уходит волной и исчезает, дальше — линии по громкости (.sayEq) */
 .dlg .sayMicBox--active:not(.sayMicBox--from-locked) { --from-bg: var(--say-gray); --from-ink: var(--say-gray-ink); }
 .dlg .sayMicBox--ready .sayMicBtn:disabled { opacity: 1; }
 .dlg .sayMicBox--ready .sayRing { animation: dlgRingIn 0.35s ease both; }
@@ -57,10 +67,10 @@
 .dlg .sayMicBox--active .sayFaceMic { animation: none; }
 .dlg .sayMicBox--active .sayMicBtn { transition: width var(--size-t), height var(--size-t), margin var(--size-t), scale 0.12s ease-out, background 0s, border-color 0.14s, color 0.14s, opacity 0.2s; }
 @keyframes dlgRingIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes dlgRingWave { from { transform: scale(1); opacity: 1; } to { transform: scale(1.565); opacity: 0; } } /* волна кольца: только в анимации, в покое transform нет */
+@keyframes dlgRingWave { from { transform: scale(1); opacity: 1; } to { transform: scale(1.3); opacity: 0; } } /* волна кольца: только в анимации, в покое transform нет */
 /* Что слышит распознавание — печатается на месте надписи, пока ученик говорит (надпись на это время гаснет) */
-.dlgHeard { position: absolute; bottom: 142px; left: 0; right: 0; margin: 0; height: 22px; line-height: 22px; text-align: center; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-size: 15px; font-weight: 600; color: #b6fe3b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
-.dlgHeard span { display: inline-block; white-space: pre; animation: dlgHeardIn 0.32s ease both; } /* каждое новое слово проявляется плавно, а не выскакивает */
+.dlgHeard { position: absolute; bottom: 118px; left: 0; right: 0; box-sizing: border-box; margin: 0; padding: 0 16px; max-height: 40px; line-height: 20px; text-align: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; /* две строки набора голосом над кругом */ font-family: 'Montserrat', 'Comfortaa', sans-serif; font-size: 15px; font-weight: 600; color: #b6fe3b; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.dlgHeard span { display: inline; white-space: pre-wrap; animation: dlgHeardIn 0.32s ease both; } /* каждое новое слово проявляется плавно, а не выскакивает */
 @keyframes dlgHeardIn { from { opacity: 0; translate: 0 5px; } }
 @media (prefers-reduced-motion: reduce) { .dlgHeard span { animation: none; } }
 .dlgListener[data-heard] .dlgHeard { opacity: 1; }

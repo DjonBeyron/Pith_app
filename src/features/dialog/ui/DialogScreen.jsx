@@ -94,12 +94,15 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
   const micOff = useCallback(() => setMicKey(k => k + 1), [])
+  const [goneAt, setGoneAt] = useState(-1) // реплика Мии, на которую ученик так и не ответил (автозапись прошла в тишине, микрофон погас): Мия убегает за край, пока микрофон не включат снова
+  const onIgnore = useCallback(() => { dlog('ui', 'молчание, микрофон погас — Мия убегает'); setGoneAt(run.npcKey) }, [run.npcKey])
+  const onMicStart = useCallback(() => setGoneAt(-1), [])
   const turn = turnOf(dialog, run.turnId)
   const [panelUp, setPanelUp] = useState(false) // панель выезжает ОДИН раз — на первом ходу ученика — и остаётся до конца сцены (пока говорит Мия, круг в ней просто заблокирован: listening)
   if (listening && !panelUp) setPanelUp(true)
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): включаются после заминки, долгого молчания или тапа по Питу (run.nudged); до этого слева пусто — ученик пробует сам
   const parts = isParts(dialog)
-  const options = useMemo(() => (run.nudged && turn ? nudgeOptions(turn, parts)?.items ?? null : null), [run.nudged, turn, parts])
+  const options = useMemo(() => (run.nudged && turn ? nudgeOptions(turn, parts, dialog.lesson)?.items ?? null : null), [run.nudged, turn, parts, dialog.lesson])
   const side = panelUp && !!(options?.length || (turn?.visual?.items?.length && (!parts || run.nudged)))
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты
@@ -142,7 +145,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={rung ? undefined : 'away'} ref={rootRef} onPointerDownCapture={dialogSound.gesture}>
+    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={!rung ? 'away' : listening && goneAt === run.npcKey ? 'gone' : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!rung} />}
@@ -162,7 +165,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false); if (!sheet) run.hint() }} history={history} canAsk={listening} onHelp={run.help}
         speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={task ?? pitHello(dialog)} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
-        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onBusy={onBusy} onCancel={micOff} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={run.heard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
         <div className="dlgActions">
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">
             {typing ? <Mic size={20} aria-hidden="true" /> : <Keyboard size={20} aria-hidden="true" />}

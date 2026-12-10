@@ -9,7 +9,7 @@ export const KMAX = 1.28 // владелец 2026-12-04: «Мию делаем �
 export const COLLAR = 0.895 // линия под кулоном Мии (ошейник и кулон целиком над стойкой), в долях высоты сцены до масштаба
 export const HEAD = 0.168   // от этой линии до кончиков ушей, в долях высоты сцены × k
 export const LOWER = 0.1    // Мия сидит ниже на 10 % своей видимой высоты (владелец 2026-12-09): ошейник уходит под край столешницы
-export const PANEL_PX = 192 // настоящая нижняя панель (без safe-area) — тот же размер в dialog-panel.css (.dlgPanel height); сцена на неё НЕ опирается
+export const PANEL_PX = 164 // настоящая нижняя панель (без safe-area) — тот же размер в dialog-panel.css (.dlgPanel height); сцена на неё НЕ опирается
 export const SCENE_PANEL = 261 // «виртуальная» панель, на которую сажаем сцену (владелец 2026-12-09: «сцену вниз опускать не нужно»): высота панели v3.3.482 — Мия, столешница и всё на стойке стоят там же, где стояли
 export const SCENE_PANEL_NARROW = 275 // на экранах уже 360 px тогдашняя панель была выше (подпись кнопки переносилась): сцена стояла на 14 px выше
 export const scenePanelOf = W => (W < 360 ? SCENE_PANEL_NARROW : SCENE_PANEL)
@@ -21,14 +21,17 @@ export const SIDE_MAX = 104
 export const sideOf = W => Math.round(Math.min(SIDE_VW * W, SIDE_MAX))
 const TOP_BAND = 56         // верхняя строка (назад, звёзды, Пит)
 const CARDS_H = 88          // ряд картинок вариантов
+export const RAISE = 0.1    // всё кафе поднято ещё на 10 % высоты экрана (владелец 2026-12-10) — насколько хватает места над головой Мии под облачко; под стойкой место вариантам ответа
 
 export function fitOf(H, P) {
-  const line = H - P - COUNTER
-  const k = Math.min(KMAX, Math.max(0.92, (line - TOP_BAND - CARDS_H - BUB_PX) / (HEAD * H + TAIL)))
+  const line0 = H - P - COUNTER
+  const raise = Math.round(Math.min(RAISE * H, Math.max(0, line0 - (TOP_BAND + BUB_PX + (HEAD * H + TAIL) * KMAX - LOWER * HEAD * H * KMAX)))) // подъём — только из свободного места: облачко не уходит под верхнюю строку
+  const line = line0 - raise
+  const k = Math.min(KMAX, Math.max(0.92, (line - TOP_BAND - BUB_PX) / (HEAD * H + TAIL))) // картинки вариантов больше не стоят над облачком (они под стойкой) — их ряд в расчёт не берём
   const drop = LOWER * HEAD * H * k
   const shift = Math.round(line - H / 2 - (COLLAR - 0.5) * H * k + drop)
   const bubbleTop = line + drop - (HEAD * H + TAIL) * k - BUB_PX
-  return { k, shift, cardsTop: Math.max(TOP_BAND - 8, Math.round(bubbleTop - CARDS_H)) }
+  return { k, shift, raise, cardsTop: Math.max(TOP_BAND - 8, Math.round(bubbleTop - CARDS_H)) }
 }
 
 export function useSceneFit(rootRef, panelRef) {
@@ -38,11 +41,12 @@ export function useSceneFit(rootRef, panelRef) {
     if (!root || !panel || typeof ResizeObserver === 'undefined') return undefined
     let raf = 0, tries = 0
     const apply = () => {
-      const sceneP = scenePanelOf(root.clientWidth) + Math.max(0, panel.offsetHeight - PANEL_PX) // + safe-area снизу (панель = PANEL_PX + inset)
-      const { k, shift, cardsTop } = fitOf(root.clientHeight, sceneP)
+      const base = scenePanelOf(root.clientWidth) + Math.max(0, panel.offsetHeight - PANEL_PX)
+      const { k, shift, cardsTop, raise } = fitOf(root.clientHeight, base), sceneP = base + raise
       root.style.setProperty('--dlg-k', String(k))
       root.style.setProperty('--dlg-shift', `${shift}px`)
       root.style.setProperty('--dlg-cards-top', `${cardsTop}px`)
+      root.style.setProperty('--dlg-real-panel', `${panel.offsetHeight}px`) // настоящая панель: над её краем встают варианты ответа
       root.style.setProperty('--dlg-panel-h', `${sceneP}px`) // высота «подставки» сцены: стойка, фон, варианты-подсказки стоят над ней; нижняя часть стойки (фасад) уходит под низкую панель
       const eyes = root.querySelector('.cat-eyes')?.getBoundingClientRect(), box = root.getBoundingClientRect(), side = sideOf(box.width)
       root.style.setProperty('--dlg-side', `${side}px`)

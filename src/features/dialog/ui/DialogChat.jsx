@@ -26,7 +26,7 @@ const BLOCKING = new Set(['circle', 'voice'])
 function CircleMsg({ msg, voice, onDone }) {
   const node = useMemo(() => ({ id: `dlg-${msg.id}`, type: 'scene', typeData: { scene: pitCircleData(msg.lines.map(text => withVoice({ text }, voice))) } }), [msg, voice])
   useEffect(() => { const t = setTimeout(onDone, 30000); return () => clearTimeout(t) }, [onDone]) // запасной выход: кружок не доиграл — очередь не встаёт
-  return <SceneModule node={node} onDone={onDone} />
+  return <div className="dlgRow"><SceneModule node={node} onDone={onDone} /></div> // кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
 }
 
 // Карточка в чате в виде ссылки на урок (классы lesson-ref.css), в своём, золотом цвете (.dlgGo): переход в сцену («Отправиться в Микафе», подпись — задание) и «Урок с Питом» (lesson).

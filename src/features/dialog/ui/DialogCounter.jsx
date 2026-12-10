@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import DialogPizzaBox from './DialogPizzaBox.jsx'
 import '../../../styles/dialog-pizza.css'
+import '../../../styles/dialog-counter.css'
 
 // Барная стойка перед Мией (владелец 2026-12-03): столешница видна сверху (широкая полоса, как пол и стол на фоне — камера смотрит чуть сверху), под ней кромка и фасад до низа экрана
 // (фасад виден, когда панель микрофона уезжает). На столешнице по краям — предметы кафе: слева баночка для чаевых и чашка кофе, справа табличка «RING TO ORDER» и звонок (центр свободен — там Мия).
@@ -28,6 +29,17 @@ function DialogCounter({ wait = false, pizza = false, onRing }) { // pizza — �
         <ellipse cx="48" cy="32.5" rx="10" ry="2.2" fill="#6b4226" />
         <path d="M44 26 q-3 -4 0 -8 M51 26 q3 -4 0 -8" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.7" />
         </g>
+      </svg>
+      <svg className="dlgPlant" viewBox="0 0 70 160" width="70" height="160">
+        <ellipse cx="35" cy="152" rx="28" ry="5" fill="#000" opacity="0.2" />
+        <path d="M35 100 C22 80 8 70 6 42 C20 52 30 70 35 100 Z" fill="#4d7d59" />
+        <path d="M35 100 C48 78 62 66 64 38 C50 50 40 68 35 100 Z" fill="#5f8f6a" />
+        <path d="M35 100 C28 70 26 40 35 6 C44 40 42 70 35 100 Z" fill="#6fa27a" />
+        <path d="M35 100 C20 92 6 90 2 70 C16 70 28 80 35 100 Z" fill="#5f8f6a" />
+        <path d="M35 100 C50 92 64 90 68 70 C54 70 42 80 35 100 Z" fill="#4d7d59" />
+        <path d="M10 102 H60 L54 148 H16 Z" fill="#c9683f" />
+        <rect x="6" y="94" width="58" height="12" rx="3" fill="#d9794d" />
+        <path d="M16 148 H54 L55 143 H15 Z" fill="#000" opacity="0.12" />
       </svg>
       {pizza && <DialogPizzaBox />}
       <div className="dlgCounterR">

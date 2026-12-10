@@ -28,7 +28,7 @@ const AUTO_MS = 650 // пауза перед автозапуском запис
 // АВТОМИКРОФОН (владелец 2026-12-03): Мия договорила — запись включается САМА (auto), если доступ к микрофону уже выдан и в этом запуске он уже работал по тапу; на iPhone — только когда
 // слушает Vosk (системное распознавание iOS без жеста не стартует и может записать «отказ»). Сбой движка (не «тишина») ответом тоже не считается — ни после автозапуска, ни после тапа. Автозапись, в которую ничего не сказали, ответом НЕ считается: микрофон просто гаснет (серый),
 // дальше — по тапу. Запись гасится и тогда, когда очередь ушла от ученика (заговорила Мия или Пит). Пока идёт запись, на месте надписи печатается то, что слышит распознавание (interim).
-function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
+function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null, onIgnore = null, onStart = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
   const data = useMemo(() => dialogSayData(turn), [turn])
   const sp = useSayPhrase({ data, mic: dialogSound.mic }) // поток микрофона игры (без эхоподавления), открытый тапом по звонку
   const pop = useHudPopupExit(sp.phase === 'explain')
@@ -53,12 +53,14 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
     if (sp.phase === 'run' && before === 'explain') tapAt.current = Date.now() // запись пошла с кнопки попапа, а не с круга
     const cur = spRef.current
     dlog('mic', { phase: `${before}→${sp.phase}`, engine: cur.engine, ...(cur.errorCode ? { error: cur.errorCode } : {}), ...(cur.fallbackReason ? { fallback: cur.fallbackReason } : {}), ...(before === 'run' ? { ms: Date.now() - tapAt.current, heard: cur.verdict?.heard ?? '' } : {}) })
+    if (sp.phase === 'run') onStart?.() // запись пошла (тапом или сама)
     if (before !== 'run') return
     if (sp.phase !== 'passed' && sp.phase !== 'failed') return
     const heard = cur.verdict?.heard ?? ''
     const broke = !heard && cur.errorCode && cur.errorCode !== 'no-speech' // сбой движка (aborted, network, audio-capture, vosk…), а не молчание ученика
+    if (autoRun.current && !broke && !heard) onIgnore?.() // автозапись прошла в тишине: ученик не отвечает
     if ((autoRun.current || broke) && !heard && onCancel) { dlog('mic', { skip: broke ? `сбой движка (${cur.errorCode}) — ответом не считается` : 'автозапись: тишина — микрофон выключен, ответом не считается' }); onCancel() } else onHeard(heard)
-  }, [sp.phase, onHeard, onCancel])
+  }, [sp.phase, onHeard, onCancel, onIgnore, onStart])
   const canAuto = auto && listening && !typing && sp.phase === 'idle' && micTarget === 'ready' && !!sp.access?.sessionOk
   useEffect(() => {
     if (!canAuto) return undefined

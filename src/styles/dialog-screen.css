@@ -31,10 +31,10 @@
 .dlgFinal { position: fixed; inset: 0; z-index: 600; background: #0e1016; }
 
 /* Облачко Мии — над ушами и их не касается (кончики ушей — 72,7 % высоты сцены; 18 px — короткий хвостик и зазор); сцена сдвинута по горизонтали под глаза Мии (--dlg-dx) — облачко возвращено на ось экрана */
-.dlgScene .scn-bubble { bottom: calc(27.3% + 18px); left: auto; translate: 0 0; max-width: calc((89cqw - 10px) / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 0.99); text-align: center; }
+.dlgScene .scn-bubble { bottom: calc(27.3% + 10px); left: auto; translate: 0 0; max-width: calc((89cqw - 10px) / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 0.99); text-align: center; }
 /* Облачко внутри увеличенной сцены (размеры в единицах сцены — пересчитаны на k). Владелец 2026-12-09: на 10 % меньше (шрифт ×0,99 вместо ×1,1) и прижато вправо: правый край — на 11 % ширины экрана от края экрана
    (вдвое ближе, чем у первого сообщения по центру: там зазор был ≈ 22 % ширины облачка-«Hi!»), короткое облачко растёт влево; right пересчитан из экранных px через сдвиг --dlg-dx и масштаб k. Ширину по тексту задаёт DialogBubble (inline width), текст — по центру */
-.dlgScene .scn-bubble.dlgBubble { right: calc(50cqw - (50cqw - 11cqw - var(--dlg-dx, 0px)) / var(--dlg-k, 1.14)); }
+.dlgScene .scn-bubble.dlgBubble { right: calc(50cqw - (50cqw - 5.5cqw - var(--dlg-dx, 0px)) / var(--dlg-k, 1.14)); } /* отступ от правого края экрана — 5,5 % (владелец 2026-12-10: вдвое меньше прежних 11 %) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { text-wrap: balance; }
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: 50% 100%; --pop-dy: 14px; animation: popSpringIn 0.45s backwards; }
@@ -46,19 +46,19 @@
    Мия стоит правее оси экрана С САМОГО НАЧАЛА (useSceneFit: --dlg-side — на сколько, --dlg-dx — сдвиг сцены под её глаза; владелец 2026-12-09: «выскакивает сразу справа»), ничего не переезжает.
    Хвостик облачка — над её головой: от правого края облачка на (50cqw − 11cqw − side) / k сцены, но не за пределы облачка */
 .dlgSide {
-  position: absolute; z-index: 2; left: calc(env(safe-area-inset-left) + 8px); bottom: calc(var(--dlg-panel-h, 262px) + 6px); width: min(42vw, 160px);
-  display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 5px; pointer-events: none;
+  position: absolute; z-index: 2; left: calc(env(safe-area-inset-left) + 10px); right: calc(env(safe-area-inset-right) + 10px); bottom: calc(var(--dlg-real-panel, 164px) + 7px); max-height: calc(var(--dlg-panel-h, 262px) + 46px - var(--dlg-real-panel, 164px) - 12px);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 5px; pointer-events: none; /* во всю ширину, от края панели до дальнего края столешницы (владелец 2026-12-10) */
 }
 /* Пузырёк-подсказка: всплывает из-под панели микрофона (панель лежит выше и закрывает старт), чуть перелетает и встаёт; уходя — «лопается» (раздувается и тает) */
 .dlgOpt {
-  display: flex; align-items: center; gap: 6px; min-height: 40px; max-width: 100%; padding: 8px 14px; border-radius: 22px; background: rgba(20, 23, 29, 0.93); color: #f1f3f7; border: 1.5px solid rgba(255, 210, 87, 0.75);
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; width: 100%; box-sizing: border-box; padding: 8px 14px; border-radius: 22px; background: rgba(20, 23, 29, 0.93); color: #f1f3f7; border: 1.5px solid rgba(255, 210, 87, 0.75);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); font: inherit; text-align: left; touch-action: manipulation; -webkit-tap-highlight-color: transparent; opacity: 0;
 }
-.dlgSide.is-on .dlgOpt { pointer-events: auto; animation: dlgOptRise 0.7s cubic-bezier(0.3, 1.25, 0.5, 1) calc(0.15s + var(--i, 0) * 0.26s) both; }
+.dlgSide.is-on .dlgOpt { pointer-events: auto; animation: dlgOptRise 0.6s cubic-bezier(0.3, 1.15, 0.5, 1) calc(0.1s + (var(--n, 3) - 1 - var(--i, 0)) * 0.16s) both; } /* выезжают из-за фона панели: нижний первым */
 .dlgSide.is-out .dlgOpt { animation: dlgOptPop 0.34s ease-out calc(var(--i, 0) * 0.07s) both; }
 /* Внутренние отступы пузырька (владелец 2026-12-09): текст не липнет к рамке; слева с картинкой — чуть меньше */
 .dlgOpt:has(.dlgIcon, .dlgPrice) { padding-left: 9px; }
-@keyframes dlgOptRise { 0% { opacity: 0; transform: translateY(90px) scale(0.55); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes dlgOptRise { 0% { opacity: 1; transform: translateY(190px); } 100% { opacity: 1; transform: none; } }
 @keyframes dlgOptPop { 0% { opacity: 1; transform: none; } 45% { opacity: 0.85; transform: scale(1.12); } 100% { opacity: 0; transform: scale(1.3); } }
 .dlgOpt:active { scale: 0.94; }
 .dlgOptRest { opacity: 0; }
@@ -76,7 +76,7 @@
 /* Низкий экран (iPhone mini в Safari, PWA с панелями): карточки-картинки компактнее, чтобы не наезжать на облачко */
 @media (max-height: 640px) { .dlgIcon { width: 28px; height: 28px; } .dlgOpt { min-height: 38px; padding: 7px 12px; } .dlgOpt:has(.dlgIcon, .dlgPrice) { padding-left: 7px; } .dlgSide { gap: 5px; } }
 /* Хвостик облачка Мии — со скруглённым кончиком и скруглёнными верхними углами (DialogBubble рисует его SVG-контуром; штатный треугольник из рамок выключен) */
-.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 22px; height: 8px; bottom: -7px; margin-left: 0; left: auto; right: clamp(10px, calc((39cqw - var(--dlg-side, 0px)) / var(--dlg-k, 1.14) - 11px), calc(100% - 32px)); }
+.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 22px; height: 8px; bottom: -7px; margin-left: 0; left: auto; right: clamp(10px, calc((44.5cqw - var(--dlg-side, 0px)) / var(--dlg-k, 1.14) - 11px), calc(100% - 32px)); }
 .dlgBubble .scn-bubble__tail svg { display: block; width: 100%; height: 100%; }
 /* История реплик Мии (DialogBubble, владелец 2026-12-03): открывается кнопкой-переключателем на углу облачка; до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; слова нажимаются */
 .dlgHistBtn { position: absolute; top: -0.75em; right: -0.75em; width: 1.9em; height: 1.9em; border-radius: 50%; background: #fff; color: #7b8191; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.1em 0.4em rgba(0, 0, 0, 0.3); }
@@ -108,16 +108,20 @@
 .dlgCounterItems--l { left: 6px; }
 .dlgCounterR { position: absolute; right: 8px; bottom: calc(100% - 24px); display: flex; align-items: flex-end; gap: 4px; }
 .dlgTent { display: block; }
-/* Звонок: пока Мии нет (is-wait) — крупный, пульсирует и нажимается; после звонка — обычный предмет */
+/* Звонок: всегда одного размера (владелец 2026-12-10: «уменьшается странно»); пока Мии нет (is-wait) — светится, покачивается и нажимается; после звонка — обычный предмет */
 .dlgBell { width: 40px; height: 33px; padding: 0; border: 0; background: none; transform-origin: 50% 100%; transition: scale 0.15s ease-out; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.dlgBell.is-wait { margin: 0 14px 0 12px; pointer-events: auto; cursor: pointer; scale: 1.5; animation: dlgBellCall 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 210, 87, 0.9)); }
+.dlgBell.is-wait { pointer-events: auto; cursor: pointer; animation: dlgBellCall 1.6s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(255, 210, 87, 0.9)); }
 .dlgBell.is-press { scale: 0.88; transition-duration: 0.12s; } /* прожатие при тапе: ×0,88 от текущего размера (только scale), возврат за 0,15 с */
-.dlgBell.is-wait.is-press, .dlgBell.is-wait:active { scale: 1.32; } /* 1,5 × 0,88 */
+.dlgBell.is-wait:active { scale: 0.88; }
 @keyframes dlgBellCall { 0%, 60%, 100% { rotate: 0deg; } 68% { rotate: -9deg; } 76% { rotate: 8deg; } 84% { rotate: -5deg; } 92% { rotate: 3deg; } }
 /* Мия выскакивает из-под стойки (как Пит из-за карточки: пружина с перелётом). translate у <g> кота — в единицах сцены; ниже стойки её закрывают столешница и фасад */
 .dlgScene .scn-cat { transition: --talk 0.3s ease-in-out, translate 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s; } /* одно плавное движение вверх: мягкий старт (без рывка с места), перелёт ≈ 3 % и возврат; Мия сразу в правом положении — сбоку ничего не едет (владелец 2026-12-09) */
 .dlg[data-mia='away'] .scn-cat { translate: 0 230px; transition: none; }
 .dlg[data-mia='away'] .scn-bubble { visibility: hidden; }
+/* Ученик долго молчит, микрофон погас — Мия убегает за правый край (замах влево и рывок, как Пит при увороте в игре); микрофон включили снова — возвращается оттуда же (владелец 2026-12-10) */
+.dlg[data-mia='gone'] .scn-cat { translate: 150% 0; transition: translate 0.6s cubic-bezier(0.6, -0.35, 0.85, 0.45); }
+.dlgScene .scn-bubble { transition: opacity 0.2s ease; }
+.dlg[data-mia='gone'] .scn-bubble { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .dlgBell.is-wait { animation: none; } .dlgScene .scn-cat { transition: none; } }
 .dlgSetCard { z-index: 8; }
 .dlgSetRow { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 14px; }

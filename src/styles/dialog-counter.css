@@ -1,0 +1,2 @@
+/* Напольное растение перед фасадом стойки у левого края (владелец 2026-12-10). Привязано к верху .dlgCounter; низ горшка уходит под панель микрофона. */
+.dlgPlant { position: absolute; left: 2px; top: 50px; width: 68px; height: 155px; pointer-events: none; }

@@ -4,8 +4,8 @@ import { memo } from 'react'
 // вместо него — близкая стена бара: меловая доска с меню, полка с банками, чашками и бутылками, задняя стойка с кофемашиной и витриной, две лампы.
 // Рисунок привязан к линии столешницы (низ — её верхний край) и ужимается на низких экранах; полка и задняя стойка уходят за края. Статика: ни анимаций, ни слушателей.
 const cup = (x, y, c) => <path key={`c${x}`} d={`M${x} ${y - 12} h14 v6 a6 6 0 0 1 -6 6 h-2 a6 6 0 0 1 -6 -6 Z M${x + 14} ${y - 10} h2 a3 3 0 0 1 0 6 h-2`} fill={c} stroke={c} strokeWidth="1.6" strokeLinejoin="round" />
-const jar = (x, y, c) => <g key={`j${x}`}><rect x={x} y={y - 30} width="20" height="30" rx="4" fill="#e9f3f2" opacity="0.9" /><rect x={x + 2} y={y - 20} width="16" height="18" rx="3" fill={c} /><rect x={x - 1} y={y - 35} width="22" height="6" rx="2" fill="#a67c52" /></g>
-const bottle = (x, y, c) => <path key={`b${x}`} d={`M${x} ${y} v-24 q0 -6 4 -8 v-10 h5 v10 q4 2 4 8 v24 Z`} fill={c} />
+const jar = (x, y, c) => <g key={`j${x}`} transform={`translate(${x} ${y}) scale(0.78) translate(${-x} ${-y})`}><rect x={x} y={y - 30} width="20" height="30" rx="4" fill="#e9f3f2" opacity="0.9" /><rect x={x + 2} y={y - 20} width="16" height="18" rx="3" fill={c} /><rect x={x - 1} y={y - 35} width="22" height="6" rx="2" fill="#a67c52" /></g>
+const bottle = (x, y, c) => <path key={`b${x}`} d={`M${x} ${y} v-24 q0 -6 4 -8 v-10 h5 v10 q4 2 4 8 v24 Z`} fill={c} transform={`translate(${x} ${y}) scale(1.15) translate(${-x} ${-y})`} />
 
 function DialogBackdrop() {
   return (
@@ -24,7 +24,7 @@ function DialogBackdrop() {
         <path d="M40 221 v16 M390 221 v16" stroke="#6b4a33" strokeWidth="5" strokeLinecap="round" />
         {jar(14, 208, '#c98a4b')}{jar(40, 208, '#7a4b2a')}{bottle(72, 208, '#5f8f6a')}{cup(96, 208, '#fff')}{cup(118, 208, '#f2c7a0')}
         {cup(296, 208, '#fff')}{bottle(322, 208, '#b5533c')}{bottle(340, 208, '#d9a441')}{jar(362, 208, '#e7d3a1')}{jar(390, 208, '#7a4b2a')}
-        <path d="M228 208 v-10 h-12 l4 -18 h28 l4 18 h-12 v10 Z" fill="#c9683f" /><path d="M222 180 q-10 -22 4 -30 q-2 16 8 30 Z M240 180 q2 -26 16 -30 q0 18 -8 30 Z M232 180 q-2 -30 4 -40 q6 16 2 40 Z" fill="#5f8f6a" />
+        <path d="M217 190 H247 L242 208 H222 Z" fill="#c9683f" /><rect x="214" y="183" width="36" height="8" rx="2" fill="#d9794d" /><path d="M222 183 q-10 -22 4 -30 q-2 16 8 30 Z M240 183 q2 -26 16 -30 q0 18 -8 30 Z M232 183 q-2 -30 4 -40 q6 16 2 40 Z" fill="#5f8f6a" />
         {/* задняя стойка: столешница и шкафчики */}
         <rect x="-600" y="336" width="1630" height="10" fill="#b58a5e" /><rect x="-600" y="346" width="1630" height="200" fill="#6b4a33" />
         <path d="M-600 352 H1030" stroke="#000" strokeWidth="4" opacity="0.14" />

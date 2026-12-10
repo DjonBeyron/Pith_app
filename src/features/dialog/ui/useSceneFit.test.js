@@ -7,7 +7,7 @@ describe('fitOf: посадка сцены', () => {
   it('ошейник Мии — чуть под краем столешницы стойки (ниже на 10 % видимой высоты)', () => {
     for (const [H, P] of [[812, 265], [874, 270], [700, 260], [560, 265]]) {
       const f = fitOf(H, P)
-      expect(Math.abs(at(H, f, COLLAR) - (H - P - COUNTER) - LOWER * HEAD * H * f.k)).toBeLessThan(2)
+      expect(Math.abs(at(H, f, COLLAR) - (H - P - COUNTER - f.raise) - LOWER * HEAD * H * f.k)).toBeLessThan(2)
       expect(f.k).toBeLessThanOrEqual(KMAX)
     }
   })
@@ -17,17 +17,22 @@ describe('fitOf: посадка сцены', () => {
     expect(KMAX).toBeCloseTo(1.78 * 0.8 * 0.9, 1)
   })
   it('над головой Мии остаётся место облачку и картинкам под верхней строкой', () => {
-    for (const [H, P] of [[812, 265], [700, 260]]) {
+    for (const [H, P] of [[812, 265], [700, 260], [667, 261]]) {
       const f = fitOf(H, P), top = at(H, f, COLLAR - HEAD)
-      expect(top - TAIL * f.k - BUB_PX - 88).toBeGreaterThanOrEqual(56 - 1)
-      expect(f.cardsTop).toBeGreaterThanOrEqual(48)
+      expect(top - TAIL * f.k - BUB_PX).toBeGreaterThanOrEqual(56 - 1)
     }
+  })
+  it('кафе поднято на 10 % высоты экрана — только из свободного места над головой Мии', () => {
+    expect(fitOf(812, SCENE_PANEL).raise).toBe(81)
+    expect(fitOf(812, SCENE_PANEL).k).toBe(KMAX)
+    expect(fitOf(568, SCENE_PANEL_NARROW).raise).toBe(0) // низкий экран: места нет — не поднимаем
+    expect(fitOf(667, SCENE_PANEL).raise).toBeGreaterThan(0)
   })
   it('низкий экран: масштаб не ниже 0,92', () => {
     expect(fitOf(420, 220).k).toBe(0.92)
   })
   it('сцена сидит на «высокой» подставке, а не на низкой панели: столешница на 375×812 — на y = 505 (как в v3.3.482)', () => {
-    expect(PANEL_PX).toBe(192) // панель в 2 раза выше прежних 96 (владелец 2026-12-10), а сцена по-прежнему на SCENE_PANEL
+    expect(PANEL_PX).toBe(164) // фон панели — под две строки услышанного над кругом (владелец 2026-12-10), а сцена по-прежнему на SCENE_PANEL
     expect(PANEL_PX).toBeLessThan(SCENE_PANEL)
     expect(812 - scenePanelOf(375) - COUNTER).toBe(505)
     expect(scenePanelOf(320)).toBe(SCENE_PANEL_NARROW)

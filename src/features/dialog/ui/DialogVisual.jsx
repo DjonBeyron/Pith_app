@@ -30,7 +30,7 @@ function OptCard({ c, i, onPoke }) {
   )
 }
 
-// Подсказки хода — пузырьки слева НАД панелью микрофона (владелец 2026-12-04): всплывают из-под панели по одному, текст печатается по буквам; ушли — плавно «лопаются».
+// Подсказки хода — строки во всю ширину между краем панели микрофона и дальним краем столешницы (владелец 2026-12-10): выезжают из-за фона панели по одному, текст печатается по буквам; ушли — плавно «лопаются».
 // Что в пузырьке: картинка и английская фраза (перевод — только вне режима частей). options — варианты ответа хода (dialogNudge.nudgeOptions: в режиме частей видны с начала хода, иначе после заминки);
 // нет вариантов — одни картинки хода (turn.visual = { kind, items, labels?: false }; цена «38» — ценник). Это показ, не кнопки (отвечают голосом): тап «прожимает»
 // пузырёк, а ответом не считается — onPoke зовёт Пита («не тыкай пальцем — скажи ей»). Компонент один на сцену: прошлые пузырьки держит, пока они лопаются. Только opacity/transform.
@@ -43,7 +43,7 @@ function DialogVisual({ visual = null, options = null, visible, onPoke = null })
   if (visible && cards.length && keep.id !== id) setKeep({ id, cards, price })
   if (!keep.cards.length) return null
   return (
-    <div className={`dlgSide${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={keep.cards.length} data-testid="dialog-options" key={keep.id}>
+    <div className={`dlgSide${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={keep.cards.length} style={{ '--n': keep.cards.length }} data-testid="dialog-options" key={keep.id}>
       {keep.price && <span className="dlgSidePrice">${keep.price}</span>}
       {keep.cards.map((c, i) => <OptCard key={`${c.icon ?? ''}-${c.text}`} c={c} i={i} onPoke={onPoke} />)}
     </div>

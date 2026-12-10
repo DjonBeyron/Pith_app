@@ -10,15 +10,19 @@ export const OPTIONS_MAX = 2
 export const OPTIONS_MAX_PARTS = 3
 
 export { plainAnswer }
+// Другие формы ответа: intent.also; нет (диалог сохранён раньше, чем появилось поле) и ответ у хода один — пилюли того же шага репетиции (dialog.lesson, шаг с id хода)
+const low = t => String(t).toLowerCase().replace(/[^a-z' ]/g, '').trim()
+const alsoOf = (turn, it, lesson) => (Array.isArray(it.also) ? it.also : (lesson?.steps?.find(s => s.id === turn.id)?.pills ?? []).map(p => p.en).filter(t => t && low(t) !== low(sampleOf(it))))
 const item = (text, ru = '', icon = null) => ({ text, ru, ...(icon ? { icon } : {}) })
 
 /** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru, icon? }] } или null (подсказывать нечего).
  *  parts — режим частей (dialogParts.js): ВСЕ ведущие дальше ответы хода целиком вместе с их другими формами intent.also (до трёх, в порядке автора), с картинкой ответа (intent.icon) и БЕЗ перевода (владелец 2026-12-09: после репетиции перевод — уже лишняя подпорка) */
-export function nudgeOptions(turn, parts = false) {
+export function nudgeOptions(turn, parts = false, lesson = null) {
   if (turn?.nudge) { const l = lineOf(turn.nudge); return { lead: 'подсказка', items: [item(l.text, l.ru ?? '')] } }
   const intents = turn?.intents ?? []
   if (parts) {
-    const items = intents.filter(i => !i.retry && i.hint !== false).flatMap(i => [sampleOf(i), ...(Array.isArray(i.also) ? i.also : [])].map(t => item(t, '', i.icon ?? null))) // also — другие формы того же ответа (Hi / Hey): те же варианты, что ученик видел на репетиции
+    const open = intents.filter(i => !i.retry && i.hint !== false)
+    const items = open.flatMap(i => [sampleOf(i), ...alsoOf(turn, i, open.length === 1 ? lesson : null)].map(t => item(t, '', i.icon ?? null))) // also — другие формы того же ответа (Hi / Hey): те же варианты, что ученик видел на репетиции
     return items.length ? { lead: 'можно сказать', items: items.slice(0, OPTIONS_MAX_PARTS) } : null
   }
   if (intents.some(i => i.target) && turnTarget(turn)) return { lead: 'начни так', items: [item(`${hintChunk(turn, 1)}…`)] }

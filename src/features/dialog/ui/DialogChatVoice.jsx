@@ -17,7 +17,7 @@ function DialogChatVoice({ id, text, voiceLine = null, srcOf = null, onDone }) {
   useEffect(() => { if (!url) { const t = setTimeout(() => onDone?.(), 1500 + text.length * 40); return () => clearTimeout(t) } return undefined }, [url, text, onDone]) // нет озвучки: очередь не встаёт
   // не озвучено (в админке ещё не нажали «Озвучить всё»): пустой пузырь голосового бесполезен — показываем то же сообщение обычным текстом, чтобы смысл не терялся
   if (!url) return <div className="playerMsgRow dlgRow"><div className="playerMsgBubble playerMsgBubble--text"><p className="playerText">{text}</p></div></div>
-  return <AudioModule node={node} file={file} onDone={onDone} />
+  return <div className="dlgRow"><AudioModule node={node} file={file} onDone={onDone} /></div>
 }
 
 export default memo(DialogChatVoice)
