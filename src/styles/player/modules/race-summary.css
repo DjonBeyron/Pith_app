@@ -10,3 +10,14 @@
 .raceSum [data-medal='silver'] { color: #d7dbe6; }
 /* Итог собран заранее и скрыт, пока Пит договаривает «Финиш…» (RaceActs.jsx → RaceSummary hold): раскладка идёт в тихие кадры, а не в кадр показа; анимация появления начнётся со снятием атрибута. */
 .raceSum.raceFinal.wlTurn[data-hold] { visibility: hidden; animation: none; pointer-events: none; }
+
+/* word-lane-ru: русские переводы в «Встряхни память» (подключён последним из race-*.css) — Comfortaa Bold (владелец 2026-12-10: «перевод шрифтом Comfortaa Bold везде»). Только шрифт и начертание: никаких слоёв и анимаций.
+   Пилюли: у русской подписи wordLanePool.setCap ставит data-ru (пилюле и тёмной копии поверх жидкости); английские остаются как были. Comfortaa шире системного — кегль чуть меньше (≈ −6 %), размеры пилюль не меняются. */
+.wlPill[data-ru][data-cap]:not([data-hint])::after, .wlPill[data-ru][data-cap] .wlPillInkIn { font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: clamp(10px, 3.05vw, 12.6px); }
+.wlPill[data-ru][data-reveal]:not([data-hint])::after, .wlPill[data-ru][data-reveal] .wlPillInkIn { font-size: clamp(10.5px, 3.2vw, 13.2px); }
+.wlPill[data-ru][data-wide][data-cap]:not([data-hint])::after, .wlPill[data-ru][data-wide][data-cap] .wlPillInkIn { font-size: clamp(13px, 3.8vw, 17px); }
+/* Остальные русские переводы игры: смысл фразы над лентой, открытый перевод слова, перевод на островах «Подъёма», подписи-переводы в итоге */
+.racePhraseRu, .wlRevealText, .raceIslandTr, .raceWeakCap { font-family: 'Comfortaa', sans-serif; font-weight: 700; }
+.racePhraseRu { font-size: clamp(13px, 4vw, 17px); }
+.wlRevealText { font-size: clamp(22px, 7vw, 34px); }
+.raceIslandTr { font-size: clamp(11px, 3.4vw, 15px); }

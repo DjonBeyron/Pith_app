@@ -81,7 +81,8 @@ export function createPool(root) {
       else el.removeAttribute('data-live')
     }
   }
-  const setCap = (k, text) => { const { el, ink } = parts[k]; if (text) { el.setAttribute('data-cap', text); ink?.setAttribute('data-cap', text) } else { el.removeAttribute('data-cap'); ink?.removeAttribute('data-cap') } } // подпись и её тёмная копия поверх жидкости
+  const CYR = /[Ѐ-ӿ]/ // русская подпись (перевод) — пилюле и копии ставится data-ru: CSS набирает её Comfortaa Bold (race-summary.css, конец файла)
+  const setCap = (k, text) => { const { el, ink } = parts[k]; if (text) { const ru = CYR.test(text); el.setAttribute('data-cap', text); ink?.setAttribute('data-cap', text); for (const n of [el, ink]) if (n) ru ? n.setAttribute('data-ru', '') : n.removeAttribute('data-ru') } else { for (const n of [el, ink]) { n?.removeAttribute('data-cap'); n?.removeAttribute('data-ru') } } } // подпись и её тёмная копия поверх жидкости
   const hint = (k, opacity, pace) => {
     put(parts[k].ghost, 'opacity', opacity)
     put(parts[k].pace, 'opacity', pace == null ? '0' : '0.9')

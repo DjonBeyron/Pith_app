@@ -65,7 +65,7 @@
 .dlgOptDots { letter-spacing: 1px; opacity: 0.7; } /* английский скрыт: ответ уже говорили сами в «Репетиции заказа» — тап или пауза открывает */
 .dlgOptText { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .dlgOptText b { font-size: 13.5px; font-weight: 700; color: #ffd257; overflow-wrap: anywhere; }
-.dlgOptText i { font-style: normal; font-size: 11px; color: #aab0bf; margin-top: 1px; overflow-wrap: anywhere; }
+.dlgOptText i { font-style: normal; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 10.5px; color: #aab0bf; margin-top: 1px; overflow-wrap: anywhere; } /* русский перевод — Comfortaa Bold (владелец 2026-12-10); кегль чуть меньше: Comfortaa шире */
 .dlgIcon { display: block; flex: none; width: 30px; height: 30px; }
 .dlgIcon svg { width: 100%; height: 100%; display: block; }
 .dlgPrice { font-size: 24px; font-weight: 800; padding: 4px 6px; }
