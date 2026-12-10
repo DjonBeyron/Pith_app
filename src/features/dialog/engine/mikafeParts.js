@@ -1,13 +1,15 @@
 // «Микафе» в РЕЖИМЕ ЧАСТЕЙ (владелец 2026-12-04; свод правил финала v8): диалог не выводит ученика на целевую фразу модуля целиком («I'm trying to please both»), а естественно использует
 // её части — слово «both» и гибкую конструкцию «I'm trying to …». Пит перед сценой даёт чёткое задание (scene.brief); варианты ответа видны слева от Мии с начала хода;
-// любой понятный ответ двигает сцену вперёд (выбор настоящий: маленькая пицца, один вкус, торт — всё принимается); не поняла — Мия угадывает и уточняет («Large, right?»).
+// любой понятный ответ двигает сцену вперёд (выбор настоящий: маленькая пицца, один вкус), кроме хода про десерт — он обязательный: без «I'm trying to …» сцену не пройти; не поняла — Мия угадывает и уточняет («Large, right?»).
 // Образец для редактора финала (⇄ «Образец») и стенда. Прежний образец в режиме целой фразы — mikafeEasy.js.
 import { MIKAFE_LESSON } from '../lesson/mikafeLesson.js'
 
-const FILL = ['save money', 'eat less sugar', 'eat healthy', 'lose weight']
-const SAY_REASON = "(no)? (thanks|thank you|sorry)? i'm trying to **"
+const FILL = ['save money', 'eat less sugar', 'eat healthy', 'drink less soda', 'lose weight']
+const SAY_REASON = "(no)? (thanks|thank you|sorry)? (i'm|i am) trying to **"
 const YES = '(yes|yeah|sure|okay) (please)?'
-const NO_CAKE = [{ text: 'No cake, right?', ru: 'Без торта, верно?' }]
+// «No, thanks» и «Yes, please» на ходе про десерт сцену дальше не ведут (ответы-возвраты): на отказ Мия спрашивает «почему», на согласие предлагает ещё — пока ученик не объяснит отказ
+const WHY_NOT = [{ text: 'Really? Why not?', ru: 'Правда? Почему нет?' }, { text: "It's very good! Why not?", ru: 'Он очень вкусный! Почему нет?' }]
+const AND_MORE = [{ text: 'Sure! And some ice cream?', ru: 'Конечно! И мороженого?' }, { text: 'Okay! And something to drink?', ru: 'Хорошо! И что-нибудь выпить?' }]
 const SURE = [{ text: 'Sure!', ru: 'Конечно!' }], OKAY = [{ text: 'Okay!', ru: 'Хорошо!' }], GOOD = [{ text: 'Good choice!', ru: 'Хороший выбор!' }], NO_PROBLEM = [{ text: 'No problem!', ru: 'Без проблем!' }]
 
 export const MIKAFE_PARTS = {
@@ -21,7 +23,7 @@ export const MIKAFE_PARTS = {
     a: 'один (артикль)', and: 'и', both: 'обе, оба', bye: 'пока', cake: 'торт', can: 'можем', cheese: 'сыр, сырная', chocolate: 'шоколадный', choice: 'выбор', do: 'делать', dollars: 'долларов', for: 'для', get: 'принести, взять',
     good: 'хороший', half: 'половина', hello: 'здравствуйте', hi: 'привет', i: 'я', is: 'есть (он, она, это)', it: 'это', large: 'большая', like: 'would you like — не желаете', mikafe: 'Микафе (название кафе)', my: 'мой', no: 'нет', of: 'of course — конечно',
     course: 'of course — конечно', okay: 'хорошо, ладно', one: 'одна', only: 'только', or: 'или', pepperoni: 'пепперони', pizza: 'пицца', please: 'пожалуйста', problem: 'no problem — без проблем', really: 'правда?', right: 'верно?', see: 'видеть; I see — понятно',
-    small: 'маленькая', soon: 'скоро', sorry: 'простите', sure: 'конечно', thank: 'thank you — спасибо', then: 'тогда', thirty: 'тридцать', to: 'к', twenty: 'двадцать', very: 'очень', we: 'мы', welcome: 'добро пожаловать', what: 'что', would: 'would you like — не желаете',
+    small: 'маленькая', soon: 'скоро', sorry: 'простите', sure: 'конечно', thank: 'thank you — спасибо', then: 'тогда', thirty: 'тридцать', to: 'к', twenty: 'двадцать', very: 'очень', we: 'мы', welcome: 'добро пожаловать', what: 'что', why: 'почему', not: 'не; why not — почему нет', "it's": 'это', some: 'немного', ice: 'ice cream — мороженое', cream: 'ice cream — мороженое', something: 'что-нибудь', drink: 'выпить', would: 'would you like — не желаете',
     yes: 'да', you: 'вы, ты',
   },
   // Разбор Пита после сцены — про части фразы, а не про фразу целиком
@@ -81,16 +83,16 @@ export const MIKAFE_PARTS = {
       next: 'dessert',
     },
     {
-      // Конструкция «I'm trying to …» звучит по делу: вежливо отказаться и объяснить. Просто «No, thanks» и «Yes, please» — тоже ответы
-      id: 'dessert', label: 'про десерт', role: 'transfer', visual: { kind: 'cake', items: ['cake', 'save money'] }, pickIntent: 'plainno',
+      // ОБЯЗАТЕЛЬНЫЙ ход (must — владелец 2026-12-10: «чтобы было невозможно пройти без I'm trying»): дальше ведёт только отказ с причиной «I'm trying to …».
+      // «No, thanks» — Мия спрашивает «Why not?»; «Yes, please» — предлагает ещё (мороженое, напиток); молчание и непонятный ответ — переспрашивает. Опоры — фраза целиком в трёх формах
+      id: 'dessert', label: 'про десерт', role: 'transfer', must: true, visual: { kind: 'cake', items: ['cake', 'save money'] },
       ask: [{ text: 'Would you like a chocolate cake?', ru: 'Не желаете шоколадный торт?' }],
-      rephrase: [{ text: 'A cake? Yes or no?', ru: 'Торт? Да или нет?' }],
-      reprompt: [{ text: 'A cake? Yes? No?', ru: 'Торт? Да? Нет?' }],
-      pick: [{ text: 'Okay. No cake.', ru: 'Хорошо. Без торта.' }],
+      rephrase: [{ text: 'A cake? No? Why not?', ru: 'Торт? Нет? Почему нет?' }],
+      reprompt: [{ text: 'Sorry? Why not?', ru: 'Простите? Почему нет?' }],
       intents: [
-        { id: 'reason', say: SAY_REASON, fillers: FILL, ideal: "No thanks, I'm trying to save money", ru: 'нет, спасибо, я стараюсь экономить', icon: 'save money', transfer: true, confirm: NO_CAKE, react: NO_PROBLEM },
-        { id: 'plainno', say: 'no (thanks|thank you)?', ideal: 'No, thanks', ru: 'нет, спасибо', confirm: NO_CAKE, react: NO_PROBLEM },
-        { id: 'cake', say: [YES, '(a)? (chocolate)? cake (please)?'], ideal: 'Yes, please', ru: 'да, пожалуйста', icon: 'cake', confirm: [{ text: 'A cake, right?', ru: 'Торт, верно?' }], react: SURE },
+        { id: 'reason', say: SAY_REASON, fillers: FILL, ideal: "No thanks, I'm trying to save money", also: ["No thanks, I'm trying to eat less sugar", "No thanks, I'm trying to eat healthy"], ru: 'нет, спасибо, я стараюсь экономить', icon: 'save money', transfer: true, react: NO_PROBLEM },
+        { id: 'plainno', say: 'no (thanks|thank you)?', ideal: 'No, thanks', ru: 'нет, спасибо', retry: true, react: WHY_NOT },
+        { id: 'cake', say: [YES, '(a)? (chocolate)? cake (please)?'], ideal: 'Yes, please', ru: 'да, пожалуйста', retry: true, react: AND_MORE },
       ],
       next: 'bye',
     },

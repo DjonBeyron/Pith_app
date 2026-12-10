@@ -32,10 +32,10 @@ function DialogCounter({ wait = false, call = false, pizza = false, onRing }) { 
       </svg>
       <svg className="dlgFloor" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
         <rect width="100" height="20" fill="#6f5b4a" />
-        <g stroke="#000" strokeOpacity="0.17" strokeWidth="1" vectorEffect="non-scaling-stroke">
-          <path d="M-20 20 L40 4 M0 20 L44 4 M20 20 L47 4 M40 20 L49.5 4 M60 20 L50.5 4 M80 20 L53 4 M100 20 L56 4 M120 20 L60 4" vectorEffect="non-scaling-stroke" fill="none" />
-          <path d="M0 11 H100" strokeOpacity="0.09" vectorEffect="non-scaling-stroke" fill="none" />
-        </g>
+        {/* доски пола — вдоль стойки, параллельные линии: сцена нарисована «в лоб» (столешница, полка, задняя стойка — горизонтальные полосы без точки схода), сходящиеся линии с ней спорили (владелец 2026-12-10) */}
+        <path d="M0 10.5 H100 M0 16 H100" stroke="#000" strokeOpacity="0.16" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
+        <path d="M18 5 V10.5 M62 5 V10.5 M40 10.5 V16 M84 10.5 V16 M8 16 V20 M55 16 V20" stroke="#000" strokeOpacity="0.12" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
+        <rect y="5" width="100" height="5.5" fill="#fff" opacity="0.04" />
         <rect width="100" height="3" fill="#8d7560" /><rect y="3" width="100" height="2" fill="#000" opacity="0.2" />
       </svg>
       <svg className="dlgPlant" viewBox="0 0 70 230" aria-hidden="true">

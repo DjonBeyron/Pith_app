@@ -22,9 +22,12 @@ describe('«Микафе» в режиме частей: образец', () => 
     const bad = { ...D, target: { ...D.target, parts: [...D.target.parts, 'please both'] } }
     expect(validateDialog(bad).some(p => p.level === 'error' && p.path === 'target.parts')).toBe(true)
   })
-  it('молча сцена доходит до конца: тупиков нет', () => {
+  it('молча сцена доходит до обязательного хода про десерт и дальше не идёт; с причиной — до конца', () => {
     let r = beginDialog(D)
     for (let i = 0; i < 60 && !r.done; i++) r = hear(r.state, D, '')
+    expect(r.done).toBe(false); expect(r.state.turnId).toBe('dessert')
+    r = hear(r.state, D, "i'm trying to save money"); r = hear(r.state, D, '')
+    for (let i = 0; i < 10 && !r.done; i++) r = hear(r.state, D, '')
     expect(r.done).toBe(true)
   })
 })
@@ -40,7 +43,7 @@ describe('опоры появляются не сразу', () => {
     expect(nudgeOptions(turn('order'), true).items.map(i => i.text)).toEqual(['A pizza, please', 'One pizza, please']) // те же формы ответа, что на репетиции (intent.also)
     expect(nudgeOptions(turn('hello'), true).items.map(i => i.text)).toEqual(['Hello', 'Hi', 'Hey'])
     expect(nudgeOptions(turn('bye'), true).items.map(i => i.text)).toEqual(['Thank you', 'Thanks', 'Bye'])
-    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["No thanks, I'm trying to save money", 'No, thanks', 'Yes, please'])
+    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["No thanks, I'm trying to save money", "No thanks, I'm trying to eat less sugar", "No thanks, I'm trying to eat healthy"])
   })
 })
 
@@ -56,16 +59,22 @@ describe('смысл двигает вперёд: выбор настоящий'
     const r = play(['hi', 'yes', 'large', 'both please', "no thanks i'm trying to eat less sugar", 'thanks'])
     expect(r.done).toBe(true)
     expect(summarize(r.state, D).stars.list).toEqual([true, true, true])
-    const plain = play(['hi', 'yes', 'large', 'cheese', 'no thanks', 'bye'])
+    const plain = play(['hi', 'yes', 'large', 'cheese', "no thanks i am trying to drink less soda", 'bye'])
     expect(plain.done).toBe(true)
-    expect(summarize(plain.state, D).stars.list).toEqual([true, false, false])
+    expect(summarize(plain.state, D).stars.list).toEqual([true, false, true])
   })
-  it('торт можно взять; после десерта — прощание, счёта с числами нет', () => {
-    const r = play(['hi', 'yes', 'large', 'both', 'yes please'])
-    expect(r.state.turnId).toBe('bye')
-    expect(r.say.map(l => l.text)).toEqual(['Sure!', 'Thank you. See you soon!'])
+  it('ход про десерт обязательный: «No, thanks» — «Why not?», «Yes» — предлагает ещё, непонятное и уточнение не проводят; дальше — только «I\'m trying to …»', () => {
+    const at = ['hi', 'yes', 'large', 'both']
+    const no = play([...at, 'no thanks'])
+    expect(no.state.turnId).toBe('dessert'); expect(no.say.map(l => l.text)).toEqual(['Really? Why not?']); expect(no.state.nudged.dessert).toBe(true)
+    const yes = play([...at, 'yes please'])
+    expect(yes.state.turnId).toBe('dessert'); expect(yes.say[0].text).toBe('Sure! And some ice cream?')
+    let r = play([...at, 'blah blah'])
+    expect(kinds(r)).toEqual(['npc/reprompt'])
+    for (const t of ['blah', 'yes', 'no', '', 'blah', 'no thanks', 'blah']) { r = hear(r.state, D, t); expect(r.state.turnId).toBe('dessert'); expect(r.say.length).toBeGreaterThan(0) }
+    r = hear(r.state, D, "no thanks i'm trying to eat healthy")
+    expect(r.state.turnId).toBe('bye'); expect(r.say.map(l => l.text)).toEqual(['No problem!', 'Thank you. See you soon!'])
     expect(D.turns.map(t => t.id)).toEqual(['hello', 'order', 'size', 'taste', 'dessert', 'bye'])
-    expect(D.scene.brief.ru).toBe('Закажи пиццу')
   })
   it('«Sorry?», «Again, please», «Slowly, please» на любом ходу: Мия повторяет вопрос медленнее', () => {
     for (const t of ['sorry', 'again please', 'slowly please']) {

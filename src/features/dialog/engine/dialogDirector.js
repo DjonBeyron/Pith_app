@@ -98,7 +98,7 @@ function giveModel(s, out, dialog, turn) {
 
 function onIntent(s, out, dialog, turn, j) {
   const it = j.intent
-  if (it.retry) { speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`); return } // остаёмся в ходе: мягко ведём к цели
+  if (it.retry) { speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`); if (turn.must) nudge(s, turn); return } // остаёмся в ходе: мягко ведём к цели
   if (it.counter) s.counters[it.counter] = (s.counters[it.counter] ?? 0) + 1
   const omitted = j.articleOmitted ?? []
   if (omitted.length) s.omitted.push({ turn: turn.id, words: omitted })
@@ -140,7 +140,16 @@ function onConfirmReply(s, out, dialog, turn, j) {
   speak(s, out, 'npc', 'reprompt', turn.reprompt ?? turn.rephrase ?? turn.ask, `${turn.id}:reprompt`)
 }
 
+/** Обязательный ход (turn.must — владелец 2026-12-10: «чтобы было невозможно пройти без I'm trying»): дальше ведёт только сказанный ответ хода. Мия не угадывает, не выбирает сама
+ *  и не идёт дальше — переспрашивает (reprompt и rephrase по очереди); опоры с ответом целиком появляются после первой заминки (nudge) */
+function mustStep(s, out, turn) {
+  const n = (s.attempts[turn.id] = (s.attempts[turn.id] ?? 0) + 1)
+  const odd = n % 2 === 1
+  speak(s, out, 'npc', odd ? 'reprompt' : 'rephrase', (odd ? turn.reprompt : turn.rephrase) ?? turn.reprompt ?? turn.rephrase ?? turn.ask, `${turn.id}:${odd ? 'reprompt' : 'rephrase'}`)
+}
+
 function onFail(s, out, dialog, turn, nearIntent, heard = '') {
+  if (turn.must) return mustStep(s, out, turn)
   if (isParts(dialog)) return confirmStep(s, out, dialog, turn, heard)
   const n = (s.attempts[turn.id] = (s.attempts[turn.id] ?? 0) + 1)
   if (!isGoalTurn(turn)) {

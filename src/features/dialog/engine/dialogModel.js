@@ -1,6 +1,7 @@
 // Формат финала-диалога `pit-dialog` (v1) и его проверка (линтер автора). Диалог — JSON: сцена (Мия — NPC, Пит — коуч на созвоне), целевая фраза
 // модуля, ходы главной линии. Ход: { id, label (русское имя хода для разбора Пита: «про размер»), role, ask[], visual, intents[], reprompt[], rephrase[], choices[], hints[3], next }.
 // Интент: { id, say (шаблон sayPattern или список), ideal, also[] (другие формы того же ответа — для опор в режиме частей), target, transfer, retry, fillers[], counter, react[], recast[], nearPrompt[] (побуждение на «почти верно»), nearRecast[] (пересказ вторым), next }.
+// Ход ещё: must: true — ОБЯЗАТЕЛЬНЫЙ ход: дальше ведёт только сказанный ответ (Мия не угадывает и не выбирает сама, переспрашивает сколько нужно; ответы-возвраты retry оставляют в ходе).
 // Ход ещё: pick[] (что говорит Мия, когда сама выбирает после двух непонятных ответов), pickIntent (какой ответ она выбирает; по умолчанию первый обычный).
 // revisit: { brief: { ru }, start, turns } — второе содержание той же сцены для визита через два дня (revisit/dialogRevisit.js).
 // Режим частей (target.parts: ["I'm trying to", 'both'] — dialogParts.js): диалог использует слова и конструкции целевой фразы по отдельности; у ответа ещё confirm[] (уточнение Мии «Large, right?»),
@@ -127,6 +128,7 @@ export function validateDialog(d) {
     }
     const goal = (t.intents ?? []).some(it => it.target)
     if (goal && !parts && linesOf(t.ask).some(l => isChoiceQuestion(l.text))) p.push(warn(`${at}.ask`, 'целевой ход задан вопросом-выбором: на него естественно ответить одним словом, фраза не понадобится — спроси «почему» или «что ты пытаешься сделать»'))
+    if (t.must && !(t.intents ?? []).some(it => !it.retry)) p.push(err(`${at}.must`, 'обязательный ход без ответа, ведущего дальше, — сцену не пройти'))
     if (t.pickIntent && !(t.intents ?? []).some(it => it.id === t.pickIntent)) p.push(err(`${at}.pickIntent`, `ответа «${t.pickIntent}» в ходе нет`))
     ;(t.hints ?? []).forEach((h, hi) => { if (CYRILLIC.test(String(h?.text ?? h))) p.push(err(`${at}.hints[${hi}]`, 'русский в подсказке')) })
     ;(t.intents ?? []).forEach((it, ii) => {
