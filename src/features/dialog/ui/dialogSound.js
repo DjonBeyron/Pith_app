@@ -83,7 +83,7 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
     begin({ srcs = [] } = {}) {
       let run = null
       if (isOn('mic') && !mic) { mic = true; deps.setGameMounted(true); run = settle(deps.start(), 'start') } else deps.unlockGameCtx()
-      if (isOn('loud') && !loud) { loud = true; fake = deps.bufferAudio(); srcs.forEach(s => deps.loadBuffer(s)); route(); // loadBuffer — один раз на адрес: что уже декодировано при открытии сцены, не повторяется
+      if (isOn('loud') && !loud) { loud = true; fake = deps.bufferAudio(); srcs.reduce((p, s) => p.then(() => deps.loadBuffer(s)), Promise.resolve()); route(); // по одному, как при открытии сцены: сотня декодирований разом в тапе по звонку давала замирание 0,57 с (журнал lag) и рвала звук звонка; // loadBuffer — один раз на адрес: что уже декодировано при открытии сцены, не повторяется
         log('sound', { loud: 'голоса буферами игры', files: srcs.length, slow: routed ? 'свой <audio> в цепочке' : 'общий <audio>' }) }
       if ((mic || loud) && !offVis && doc?.addEventListener) {
         const onVis = () => { if (doc.visibilityState === 'hidden') { stale = true; try { fake?.pause() } catch { /* уже стоит */ } } }

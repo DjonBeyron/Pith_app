@@ -5,7 +5,7 @@
 import { MIKAFE_LESSON } from '../lesson/mikafeLesson.js'
 
 const FILL = ['save money', 'eat less sugar', 'eat healthy', 'drink less soda', 'lose weight']
-const SAY_REASON = "(no)? (thanks|thank you|sorry)? (i'm|i am) trying to **"
+const SAY_REASON = "(no)? (thanks|thank you|sorry)? (i'm|i am|am) trying to **"
 const YES = '(yes|yeah|sure|okay) (please)?'
 // «No, thanks» и «Yes, please» на ходе про десерт сцену дальше не ведут (ответы-возвраты): на отказ Мия спрашивает «почему», на согласие предлагает ещё — пока ученик не объяснит отказ
 const WHY_NOT = [{ text: 'Really? Why not?', ru: 'Правда? Почему нет?' }, { text: "It's very good! Why not?", ru: 'Он очень вкусный! Почему нет?' }]

@@ -19,13 +19,14 @@ function tones(list, { gameCtx = getGameCtx, output = outputOf } = {}) {
     if (!ctx) return
     const out = shared ? (output(shared, { kind: 'финал' }) ?? shared.destination) : ctx.destination
     const k = shared && out !== shared.destination ? 0.5 : 1 // цепочка игры усиливает — тоны вдвое тише
-    const t = ctx.currentTime
+    const t = ctx.currentTime + (shared ? 0.01 : 0.06) // свой контекст только что создан: первые десятки мс вывода ещё не слышны — «звонок оборван в начале» (владелец 2026-12-10)
+    try { if (ctx.state !== 'running') ctx.resume?.() } catch { /* уже идёт */ }
     for (const [freq, vol, len, wait = 0] of list) {
       const osc = ctx.createOscillator(), gain = ctx.createGain()
       osc.type = 'sine'; osc.frequency.value = freq
-      gain.gain.setValueAtTime(vol * k, t + wait); gain.gain.exponentialRampToValueAtTime(0.0001, t + wait + len)
+      gain.gain.setValueAtTime(0.0001, t + wait); gain.gain.linearRampToValueAtTime(vol * k, t + wait + 0.006); gain.gain.exponentialRampToValueAtTime(0.0001, t + wait + len) // атака 6 мс: без щелчка на старте
       osc.connect(gain).connect(out); osc.start(t + wait); osc.stop(t + wait + len)
     }
-    if (!shared) setTimeout(() => ctx.close().catch(() => {}), 1200)
+    if (!shared) setTimeout(() => ctx.close().catch(() => {}), 1500)
   } catch { /* звука нет — Мия всё равно выйдет */ }
 }

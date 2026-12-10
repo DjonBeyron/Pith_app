@@ -89,3 +89,11 @@
 .dlgHeard--kept { opacity: 1; animation: dlgHeardKeep 1.9s ease both; }
 @keyframes dlgHeardKeep { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
 .dlgPanel:not(.is-up) .sayRingSpin { animation-play-state: paused; } /* панель ещё за краем экрана: бегущая дуга «нет доступа» не крутится впустую (60 пересчётов стилей и раскладки в секунду, замер v3.3.498) */
+/* Переход микрофона выкл ↔ вкл — до минимума (владелец 2026-12-10): только ровная смена цвета за 0,16 с в обе стороны. Без заливки кольцом, «щелчка» значка, волны кольца и волн активации */
+.dlg .sayMicBox .sayMicBtn, .dlg .sayMicBox--active .sayMicBtn { transition: scale 0.12s ease-out, background 0.16s linear, border-color 0.16s linear, color 0.16s linear, opacity 0.16s linear; }
+.dlg .sayMicBox--active .sayMicBtn::before { animation: none; transform: scale(0); }
+.dlg .sayMicBox--active .sayFaceMic, .dlg .sayMicBox--ready .sayRing { animation: none; }
+.dlg .sayMicBox--active .sayRing { animation: none; opacity: 0; transition: opacity 0.16s linear; }
+.dlg .sayRing { transition: opacity 0.16s linear; }
+.dlg .sayActWaves { display: none; }
+.dlg .sayMicBox--active .sayRingSpin { animation-play-state: paused; }

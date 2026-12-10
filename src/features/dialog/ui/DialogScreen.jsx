@@ -67,6 +67,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [rung, setRung] = useState(false) // звонок на стойке нажат: до него кафе пустое, Мия под стойкой (владелец 2026-12-04)
   // Тап по звонку — жест: в нём запускается звук игры «Встряхни память» (dialogSound.js), звонок звучит сразу, Мия выходит, когда звук готов
   const voiceSrcs = useCallback(() => [...new Set(Object.values(dialog.voice ?? {}).map(v => v?.url).filter(Boolean))].map(u => srcOf?.(u)).filter(Boolean), [dialog.voice, srcOf])
+  const [outAt, setOutAt] = useState(0)
+  const [sound, setSound] = useState(false) // звук игры ответил на запуск: до этого Мия стоит молча
   const ring = useCallback(() => {
     ringBell() // звонок звучит сразу, в самом тапе — до запуска звука игры (владелец 2026-12-10)
     if (rung) { dlog('ui', 'звонок — Мия возвращается'); setGoneAt(-1); return }
@@ -75,8 +77,6 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     setRung(true); setOutAt(performance.now()) // Мия выскакивает сразу, по самому тапу (журнал владельца 2026-12-10: запуск звука шёл 2,6 с, звонок «не срабатывал» — тапали второй раз); говорит — когда звук готов
     ready.then(() => setSound(true))
   }, [voiceSrcs, rung])
-  const [sound, setSound] = useState(false) // звук игры ответил на запуск: до этого Мия стоит молча
-  const [outAt, setOutAt] = useState(0)
   useEffect(() => { dialogSound.warm(voiceSrcs()) }, [voiceSrcs])
   useEffect(() => startLagWatch({ what: () => sceneWhat(rootRef.current) }), []) // журнал лагов: медленные кадры и замирания с тем, что было на экране (dialogLag.js)
   useEffect(() => () => dialogSound.end(), [])

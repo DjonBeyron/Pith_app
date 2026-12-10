@@ -31,6 +31,10 @@ export function omittedArticles(ideal, heard) {
   return [...new Set(tokenize(ideal).filter(w => ARTICLES.has(w) && !said.includes(w)))]
 }
 
+/** Распознаватель глотает «I» в «I'm» (журнал владельца 2026-12-10: сказано «No thanks, I'm trying to save money», услышано «no thanks am trying to save money» — ответ не засчитан):
+ *  одиночное «am» без «i» перед ним читаем как «i'm». Вторая попытка сверки — только если с услышанным как есть ничего не совпало */
+export const fixHeard = heard => String(heard ?? '').replace(/(^|[^a-z'])(?<!\bi )am\b/gi, (m, pre) => `${pre}i'm`)
+
 function matchIntent(intent, heard) {
   const exact = !!intent.target
   return asList(intent.say).some(src => matchPattern(src, heard, { exact }).passed)
@@ -57,7 +61,8 @@ function nearTarget(turn, heard) {
 export function judgeTurn(turn, heard) {
   const text = String(heard ?? '')
   if (!hasWords(text)) return { kind: 'silence', heard: text }
-  const intent = (turn.intents ?? []).find(it => matchIntent(it, text))
+  let intent = (turn.intents ?? []).find(it => matchIntent(it, text))
+  if (!intent) { const fixed = fixHeard(text); if (fixed !== text) intent = (turn.intents ?? []).find(it => matchIntent(it, fixed)) }
   if (intent) return { kind: 'intent', heard: text, intent, articleOmitted: omittedArticles(intent.ideal, text) }
   const side = sideKind(text)
   if (side) return { kind: 'side', heard: text, side }

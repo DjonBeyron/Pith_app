@@ -30,6 +30,7 @@ describe('dialogSound — звук сцены финала от актуальн
     const t = setup()
     const ready = t.sound.begin({ srcs: ['blob:a', 'blob:b'] })
     expect(t.calls).toEqual(['mounted:true', 'start'])
+    await new Promise(r => setTimeout(r, 0)) // буферы грузятся по одному, не разом в тапе
     expect([...t.buffers.keys()]).toEqual(['blob:a', 'blob:b'])
     expect((await ready).mic).toBe('granted')
     expect(t.sound.mic.getStream()).toBe('STREAM'); expect(t.sound.mic.getGain()).toBe(2)

@@ -100,3 +100,17 @@ describe('pickLine', () => {
     expect(pickLine([], 'k', {}).line).toBeNull()
   })
 })
+
+describe('распознаватель глотает «I» в «I\'m»', () => {
+  it('fixHeard: одиночное «am» читается как «i\'m»; «i am» и «i\'m» не трогаются', async () => {
+    const { fixHeard } = await import('./dialogJudge.js')
+    expect(fixHeard('no thanks am trying to save money')).toBe("no thanks i'm trying to save money")
+    expect(fixHeard('am trying to eat healthy')).toBe("i'm trying to eat healthy")
+    expect(fixHeard('i am trying')).toBe('i am trying'); expect(fixHeard("i'm trying")).toBe("i'm trying"); expect(fixHeard('ham and jam')).toBe('ham and jam')
+  })
+  it('ответ «no thanks am trying to …» засчитывается и по старому шаблону диалога из базы', async () => {
+    const { judgeTurn } = await import('./dialogJudge.js')
+    const turn = { id: 'd', intents: [{ id: 'reason', say: "(no)? (thanks|thank you)? (i'm|i am) trying to **", fillers: ['save money'], transfer: true }] }
+    expect(judgeTurn(turn, 'no thanks am trying to save money').intent?.id).toBe('reason')
+  })
+})

@@ -38,7 +38,15 @@
 .dlgScene .scn-bubble.dlgBubble { right: calc(50cqw - (50cqw - 5.5cqw - var(--dlg-dx, 0px)) / var(--dlg-k, 1.14)); } /* отступ от правого края экрана — 5,5 % (владелец 2026-12-10: вдвое меньше прежних 11 %) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { text-wrap: balance; }
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
-.dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: 50% 100%; --pop-dy: 14px; animation: popSpringIn 0.45s backwards; }
+/* Появление облачка (владелец 2026-12-10): выезжает из Мии снизу вверх кружком над её головой (там, где хвостик), потом растягивается влево и вправо, «как резина», до полной ширины.
+   --tr — отступ хвостика от правого края (то же выражение, что у .scn-bubble__tail); кружок — обрезка clip-path шириной 44 px вокруг хвостика, хвостик не срезается (низ −12 px) */
+.dlgScene .scn-bubble.dlgBubble { --tr: clamp(10px, calc((44.5cqw - var(--dlg-side, 0px)) / var(--dlg-k, 1.14) - 11px), calc(100% - 32px)); }
+.dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: calc(100% - var(--tr) - 11px) 100%; animation: dlgBubRise 0.52s backwards; }
+@keyframes dlgBubRise {
+  0% { opacity: 0; transform: translateY(46px) scale(0.55); clip-path: inset(-2px max(0px, calc(var(--tr) - 11px)) -12px calc(100% - var(--tr) - 33px) round 22px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  42% { opacity: 1; transform: none; clip-path: inset(-2px max(0px, calc(var(--tr) - 11px)) -12px calc(100% - var(--tr) - 33px) round 22px); animation-timing-function: cubic-bezier(0.3, 1.3, 0.5, 1); }
+  100% { opacity: 1; transform: none; clip-path: inset(-2px 0px -12px 0px round 18px); }
+}
 .dlgScene .scn--live .scn-bubble.dlgBubble.dlgBubble--next { animation: popFadeIn 0.22s ease-out backwards; } /* вторая реплика подряд: облачко не «прыгает» пружинкой, а мягко сменяется (владелец 2026-12-10) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; } /* текст облачка Мии — Montserrat 600 (грузится 400/600/700, latin; кириллица падает в Comfortaa) */
 /* Слова проявляются ЦВЕТОМ, а не прозрачностью: переход opacity у каждого слова внутри увеличенной сцены заводил слои, и текст с именем в облачке «дёргались» (владелец 2026-12-10) */
@@ -78,7 +86,7 @@
 /* Низкий экран (iPhone mini в Safari, PWA с панелями): карточки-картинки компактнее, чтобы не наезжать на облачко */
 @media (max-height: 640px) { .dlgIcon { width: 28px; height: 28px; } .dlgOpt { min-height: 38px; padding: 7px 12px; } .dlgOpt:has(.dlgIcon, .dlgPrice) { padding-left: 7px; } .dlgSide { gap: 5px; } }
 /* Хвостик облачка Мии — со скруглённым кончиком и скруглёнными верхними углами (DialogBubble рисует его SVG-контуром; штатный треугольник из рамок выключен) */
-.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 22px; height: 8px; bottom: -7px; margin-left: 0; left: auto; right: clamp(10px, calc((44.5cqw - var(--dlg-side, 0px)) / var(--dlg-k, 1.14) - 11px), calc(100% - 32px)); }
+.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 22px; height: 8px; bottom: -7px; margin-left: 0; left: auto; right: var(--tr); }
 .dlgBubble .scn-bubble__tail svg { display: block; width: 100%; height: 100%; }
 /* История реплик Мии (DialogBubble, владелец 2026-12-03): открывается кнопкой-переключателем на углу облачка; до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; слова нажимаются */
 .dlgHistBtn { position: absolute; top: -0.75em; right: -0.75em; width: 1.9em; height: 1.9em; border-radius: 50%; background: #fff; color: #7b8191; display: flex; align-items: center; justify-content: center; box-shadow: 0 0.1em 0.4em rgba(0, 0, 0, 0.3); }
