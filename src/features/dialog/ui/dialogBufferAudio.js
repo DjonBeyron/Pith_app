@@ -38,12 +38,17 @@ export function voiceLag(ctx, shift = mouthShift()) {
 
 const fail = (name, msg) => Object.assign(new Error(msg), { name })
 
-export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => voiceLag(peekGameCtx()), hold = gameMicHold, setTick = setInterval, clearTick = clearInterval } = {}) {
+// «Начало реплик Мии будто подрезано» (владелец 2026-12-10): окно речи выключает дорожку микрофона (gameMicHold, режим по умолчанию) в тот же миг, когда стартует буфер, —
+// телефон на это перестраивает звуковой тракт (захват остановлен), и первые доли секунды голоса не слышны. У слов игры в начале файла тишина, у реплик ElevenLabs речь идёт с нуля.
+// Поэтому, если окно речи ТОЛЬКО ЧТО выключило дорожку, буфер стартует через HOLD_LEAD_MS (окно длиннее на столько же); дорожка уже была выключена или микрофона нет — без задержки.
+export const HOLD_LEAD_MS = 250
+
+export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => voiceLag(peekGameCtx()), hold = gameMicHold, setTick = setInterval, clearTick = clearInterval, leadMs = HOLD_LEAD_MS, setLater = setTimeout, clearLater = clearTimeout } = {}) {
   const et = new EventTarget()
-  let src = '', buf = null, token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null
+  let src = '', buf = null, token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null, later = 0, drop = null // later / drop — отложенный старт и отказ его обещанию
   const fire = name => et.dispatchEvent(new Event(name))
   const at = () => Math.min(buf?.duration ?? 0, Math.max(0, ctxTime() - t0 - latency())) // минус задержка вывода (колонка, наушники по Bluetooth): рот и печать идут по тому, что уже СЛЫШНО
-  const halt = () => { clearTick(tick); tick = 0; try { release?.() } catch { /* окно уже закрыто */ } release = null; if (playing) { pos = at(); playing = false } }
+  const halt = () => { clearTick(tick); tick = 0; if (drop) { clearLater(later); later = 0; const d = drop; drop = null; d() } try { release?.() } catch { /* окно уже закрыто */ } release = null; if (playing) { pos = at(); playing = false } }
   const a = {
     addEventListener: (...x) => et.addEventListener(...x), removeEventListener: (...x) => et.removeEventListener(...x),
     setAttribute() {}, hasAttribute: () => false, load() {}, remove() {}, style: {},
@@ -61,15 +66,25 @@ export function createBufferAudio({ bufferOf = voiceBuffer, play = playGameBuffe
       buf = bufferOf(src)
       if (!buf) { error = { code: 4 }; fire('error'); return Promise.reject(fail('NotSupportedError', 'нет буфера озвучки')) }
       const ms = Math.round(buf.duration * 1000)
-      try { release = hold?.holdFor?.(ms) ?? null } catch { release = null } // окно речи — ДО старта звука, как в игре
+      let lead = 0
+      try { // окно речи — ДО старта звука, как в игре; оно только что выключило дорожку микрофона — звук чуть позже (HOLD_LEAD_MS)
+        const can = leadMs > 0 && typeof hold?.active === 'function' && !hold.active()
+        release = hold?.holdFor?.(ms + (can ? leadMs : 0)) ?? null
+        if (can && hold.active()) lead = leadMs
+      } catch { release = null }
       return new Promise((res, rej) => {
-        const ok = play(buf, {
-          rate: 1, gain: muted ? 0 : 1,
-          onStart: () => { if (my !== token) return; t0 = ctxTime(); playing = true; tick = setTick(() => fire('timeupdate'), 250); fire('playing'); res() },
-          onEnd: () => { if (my !== token || !playing) return; halt(); pos = buf.duration; fire('ended') },
-          onResult: r => { if (my === token && r?.play !== 'started') { halt(); rej(fail('NotAllowedError', r?.error ?? 'звук игры не запустился')) } },
-        })
-        if (!ok) { halt(); rej(fail('NotSupportedError', 'нет Web Audio')) }
+        const start = () => {
+          const ok = play(buf, {
+            rate: 1, gain: muted ? 0 : 1,
+            onStart: () => { if (my !== token) return; t0 = ctxTime(); playing = true; tick = setTick(() => fire('timeupdate'), 250); fire('playing'); res() },
+            onEnd: () => { if (my !== token || !playing) return; halt(); pos = buf.duration; fire('ended') },
+            onResult: r => { if (my === token && r?.play !== 'started') { halt(); rej(fail('NotAllowedError', r?.error ?? 'звук игры не запустился')) } },
+          })
+          if (!ok) { halt(); rej(fail('NotSupportedError', 'нет Web Audio')) }
+        }
+        if (!lead) { start(); return }
+        drop = () => rej(fail('AbortError', 'реплику оборвали до старта')) // pause() / новая реплика во время ожидания — как у настоящего <audio>
+        later = setLater(() => { later = 0; drop = null; if (my === token) start() }, lead)
       })
     },
   }

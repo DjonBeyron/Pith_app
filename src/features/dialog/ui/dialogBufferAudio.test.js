@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { voiceLag } from './dialogBufferAudio.js'
-import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers } from './dialogBufferAudio.js'
+import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers, HOLD_LEAD_MS } from './dialogBufferAudio.js'
 
 function setup({ started = true } = {}) {
   const ctl = { opts: null, time: 0, stops: 0, holds: [], released: 0 }
@@ -39,6 +39,38 @@ describe('dialogBufferAudio — «<audio>» поверх буферов игры
     const old = ctl.opts
     a.pause(); old.onEnd()
     expect(ctl.stops).toBe(1); expect(seen).toEqual(['playing']); expect(ctl.released).toBe(1)
+  })
+
+  it('окно речи только что выключило дорожку микрофона: буфер стартует через HOLD_LEAD_MS, окно длиннее на столько же; дорожка уже выключена — сразу', async () => {
+    let held = false, run = null
+    const ctl = { holds: [], waits: [] }
+    const play = vi.fn((buf, opts) => { opts.onStart(); opts.onResult({ play: 'started' }); return true })
+    const a = createBufferAudio({
+      latency: () => 0, bufferOf: () => ({ duration: 2 }), play, stop: () => {}, ctxTime: () => 0, setTick: () => 1, clearTick: () => {},
+      hold: { active: () => held, holdFor: ms => { ctl.holds.push(ms); held = true; return () => {} } },
+      setLater: (fn, ms) => { run = fn; ctl.waits.push(ms); return 7 }, clearLater: () => { run = null },
+    })
+    a.src = 'blob:a'
+    const p = a.play()
+    expect(ctl.holds).toEqual([2000 + HOLD_LEAD_MS]); expect(ctl.waits).toEqual([HOLD_LEAD_MS]); expect(play).not.toHaveBeenCalled(); expect(a.paused).toBe(true)
+    run(); await p
+    expect(play).toHaveBeenCalledTimes(1); expect(a.paused).toBe(false)
+    a.src = 'blob:b'; await a.play() // дорожка уже выключена (окно открыто): без задержки
+    expect(ctl.holds.at(-1)).toBe(2000); expect(ctl.waits).toEqual([HOLD_LEAD_MS]); expect(play).toHaveBeenCalledTimes(2)
+  })
+
+  it('pause во время ожидания старта: буфер не играет, обещание play отклонено AbortError', async () => {
+    let held = false, run = null
+    const play = vi.fn(() => true)
+    const a = createBufferAudio({
+      latency: () => 0, bufferOf: () => ({ duration: 2 }), play, stop: () => {}, ctxTime: () => 0, setTick: () => 1, clearTick: () => {},
+      hold: { active: () => held, holdFor: () => { held = true; return () => { held = false } } }, setLater: fn => { run = fn; return 7 }, clearLater: () => { run = null },
+    })
+    a.src = 'blob:a'
+    const p = a.play()
+    a.pause()
+    await expect(p).rejects.toMatchObject({ name: 'AbortError' })
+    expect(run).toBe(null); expect(play).not.toHaveBeenCalled(); expect(held).toBe(false)
   })
 
   it('нет буфера: error и отказ NotSupportedError — движок сцены уйдёт на запасной путь', async () => {
