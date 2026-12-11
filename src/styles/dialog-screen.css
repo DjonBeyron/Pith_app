@@ -140,3 +140,9 @@
 .dlgSetRow { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; font-size: 14px; }
 .dlgSetRow input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: #b6fe3b; flex: none; }
 .dlgSetClose { margin-top: 10px; padding: 6px 14px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 13px; }
+
+/* Конструкция и её ветки (владелец 2026-12-11): «I'm trying to…» — строка-начало, под ней продолжения помельче и со сдвигом вправо: видно, что это одна фраза с разными концами */
+.dlgOpt--stem { border-color: #b6fe3b; }
+.dlgOpt--stem .dlgOptText b { color: #b6fe3b; }
+.dlgOpt--branch { min-height: 32px; padding: 5px 14px; margin-left: 44px; border-width: 1px; }
+.dlgOpt--branch .dlgOptText b { font-size: 13px; }

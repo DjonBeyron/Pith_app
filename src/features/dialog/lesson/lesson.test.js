@@ -23,9 +23,9 @@ function rig({ off = false, onShow = () => {} } = {}) {
 describe('сценарий урока', () => {
   it('двенадцать шагов (пять — про «I am trying to»), восемь — во втором проходе, порядок долей шага', () => {
     const l = lessonOf(dialog)
-    expect(l.steps.map(s => s.id)).toEqual(['hello', 'order', 'size', 'sorry', 'taste', 'cake', 'frame', 'reason', 'refuse', 'drink', 'icecream', 'bye'])
+    expect(l.steps.map(s => s.id)).toEqual(['hello', 'order', 'size', 'sorry', 'taste', 'cake', 'frame', 'reason', 'refuse', 'drink', 'salad', 'bye'])
     const b = lessonBeats(l)
-    expect(b.filter(x => x.t === 'quick').map(x => x.text)).toEqual(['Hi! Welcome to Mikafe.', 'What can I get you?', 'Small or large?', 'Cheese or pepperoni?', 'Would you like a chocolate cake?', 'Would you like something to drink?', 'How about some ice cream?', 'Thank you. See you soon!'])
+    expect(b.filter(x => x.t === 'quick').map(x => x.text)).toEqual(['Hi! Welcome to Mikafe.', 'What can I get you?', 'Small or large for you?', 'Cheese or pepperoni?', 'Would you like some chocolate cake?', 'A cola then? Only one dollar!', 'A salad then? Very healthy!', 'Only the pizza then! See you soon!'])
     const first = b.slice(1, 10).map(x => x.t)
     expect(first).toEqual(['say', 'ask', 'mean', 'pills', 'say', 'demo', 'say', 'you', 'leave'])
     expect(b.at(-1).t).toBe('end')

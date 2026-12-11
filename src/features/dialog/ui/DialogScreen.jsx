@@ -23,7 +23,7 @@ import { useIdleHint, IDLE_MS } from './useIdleHint.js'
 import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { startLagWatch, sceneWhat } from './dialogLag.js'
 import { turnOf } from '../engine/dialogDirector.js'
-import { nudgeOptions } from '../engine/dialogNudge.js'
+import { nudgeOptions, BRANCH_MAX } from '../engine/dialogNudge.js'
 import { isParts } from '../engine/dialogParts.js'
 import { glossOf } from '../engine/dialogGloss.js'
 import { withVoice } from '../dialogVoice.js'
@@ -108,7 +108,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const options = useMemo(() => {
     const all = run.nudged && turn ? nudgeOptions(turn, parts, dialog.lesson)?.items ?? null : null
     const fresh = all && run.said?.length ? all.filter(o => !run.said.some(f => o.text.toLowerCase().includes(f))) : all // уже сказанную причину Мия второй раз не примет — среди вариантов её нет
-    return fresh?.length ? fresh : all
+    const kept = fresh?.some(o => !o.stem) ? fresh : all // остались бы одни «I'm trying to…» без веток — показываем всё
+    return kept ? [...kept.filter(o => !o.branch), ...kept.filter(o => o.branch).slice(0, BRANCH_MAX)] : kept
   }, [run.nudged, run.said, turn, parts, dialog.lesson])
   const side = panelUp && !!(options?.length || (turn?.visual?.items?.length && (!parts || run.nudged)))
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps

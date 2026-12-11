@@ -46,7 +46,8 @@ describe('опоры появляются не сразу', () => {
     expect(nudgeOptions(turn('order'), true).items.map(i => i.text)).toEqual(['A pizza, please', 'One pizza, please']) // те же формы ответа, что на репетиции (intent.also)
     expect(nudgeOptions(turn('hello'), true).items.map(i => i.text)).toEqual(['Hello', 'Hi', 'Hey'])
     expect(nudgeOptions(turn('bye'), true).items.map(i => i.text)).toEqual(['Thank you', 'Thanks', 'Bye'])
-    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["I'm trying to save money", "No thanks, I'm trying to save money", "I'm trying to eat less sugar"])
+    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["I'm trying to…", '… save money', '… eat less sugar', '… eat healthy']) // конструкция и её ветки
+    expect(nudgeOptions(turn('drink'), true).items.map(i => i.text)).toEqual(["I'm trying to…", '… drink less soda', '… eat less sugar', '… eat healthy']) // «экономлю» на колу за доллар не работает — ветки нет
   })
 })
 

@@ -9,7 +9,7 @@ import '/src/index.css'
 import DialogScreen from '/src/features/dialog/ui/DialogScreen.jsx'
 import { MIKAFE_PARTS as MIKAFE } from '/src/features/dialog/engine/mikafeParts.js'
 // ?voice=1 — все реплики Мии и Пита «озвучены» гудком 1,2 с (blob, как прогретая озвучка): проверка звука игры в сцене (dialogSound.js) — буферы, цепочка громкости, окно речи
-let dialog = MIKAFE, srcOf = null
+let dialog = new URLSearchParams(location.search).get('from') ? { ...MIKAFE, start: new URLSearchParams(location.search).get('from') } : MIKAFE, srcOf = null // &from=dessert — начать сцену с этого хода (проверка подсказок)
 if (new URLSearchParams(location.search).get('voice') === '1') {
   const { collectVoiceLines: voiceTexts, voiceKey } = await import('/src/features/dialog/dialogVoice.js')
   const n = 9600, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))

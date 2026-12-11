@@ -10,7 +10,7 @@ function OptCard({ c, i, onPoke }) {
   const [open, setOpen] = useState(!c.known)
   useEffect(() => { if (open) return undefined; const t = setTimeout(() => setOpen(true), REVEAL_MS); return () => clearTimeout(t) }, [open])
   return (
-    <button type="button" className="dlgOpt" style={{ '--i': i }} tabIndex={-1} data-popup-pass="" data-hid={open ? undefined : ''} onClick={() => (open ? onPoke?.(c.icon ?? c.text) : setOpen(true))}>
+    <button type="button" className={`dlgOpt${c.stem ? ' dlgOpt--stem' : c.branch ? ' dlgOpt--branch' : ''}`} style={{ '--i': i }} tabIndex={-1} data-popup-pass="" data-hid={open ? undefined : ''} onClick={() => (open ? onPoke?.(c.icon ?? c.text) : setOpen(true))}>
       {isPrice(c.icon) ? <span className="dlgPrice">${c.icon}</span> : icon ? <span className="dlgIcon"><icon.C {...icon.props} /></span> : null}
       {(c.text || c.ru) && <span className="dlgOptText">{c.text && (open ? <b>{c.text}</b> : <b className="dlgOptDots">• • •</b>)}{c.ru && <i>{c.ru}</i>}</span>}
     </button>

@@ -15,6 +15,18 @@ const low = t => String(t).toLowerCase().replace(/[^a-z' ]/g, '').trim()
 const alsoOf = (turn, it, lesson) => (Array.isArray(it.also) ? it.also : (lesson?.steps?.find(s => s.id === turn.id)?.pills ?? []).map(p => p.en).filter(t => t && low(t) !== low(sampleOf(it))))
 const item = (text, ru = '', icon = null) => ({ text, ru, ...(icon ? { icon } : {}) })
 
+export const BRANCH_MAX = 3
+/** Конструкция и её ветки (владелец 2026-12-11: «основную конструкцию показывать и разветвления»): несколько ответов хода начинаются одинаково («I'm trying to» + причина) — первой строкой начало
+ *  («I'm trying to…», stem), ниже продолжения («… save money», branch; full — ответ целиком). Меньше двух таких ответов — null (обычные варианты) */
+export function frameOptions(open) {
+  const list = open.filter(i => i.transfer && i.fillers?.length === 1 && low(sampleOf(i)).endsWith(low(i.fillers[0])))
+  if (list.length < 2) return null
+  const cut = i => sampleOf(i).slice(0, sampleOf(i).length - i.fillers[0].length).trim()
+  const stem = cut(list[0])
+  if (!stem || list.some(i => low(cut(i)) !== low(stem))) return null
+  return [{ ...item(`${stem}…`, '', list[0].icon ?? null), stem: true }, ...list.map(i => ({ ...item(`… ${i.fillers[0]}`), branch: true, full: sampleOf(i) }))]
+}
+
 /** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru, icon? }] } или null (подсказывать нечего).
  *  parts — режим частей (dialogParts.js): ВСЕ ведущие дальше ответы хода целиком вместе с их другими формами intent.also (до трёх, в порядке автора), с картинкой ответа (intent.icon) и БЕЗ перевода (владелец 2026-12-09: после репетиции перевод — уже лишняя подпорка) */
 export function nudgeOptions(turn, parts = false, lesson = null) {
@@ -22,6 +34,8 @@ export function nudgeOptions(turn, parts = false, lesson = null) {
   const intents = turn?.intents ?? []
   if (parts) {
     const open = intents.filter(i => !i.retry && i.hint !== false)
+    const frame = frameOptions(open)
+    if (frame) return { lead: 'можно сказать', items: frame }
     const items = open.flatMap(i => [sampleOf(i), ...alsoOf(turn, i, open.length === 1 ? lesson : null)].map(t => item(t, '', i.icon ?? null))) // also — другие формы того же ответа (Hi / Hey): те же варианты, что ученик видел на репетиции
     return items.length ? { lead: 'можно сказать', items: items.slice(0, OPTIONS_MAX_PARTS) } : null
   }
