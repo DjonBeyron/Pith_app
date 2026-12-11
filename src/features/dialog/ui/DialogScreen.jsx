@@ -62,7 +62,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
   // Ответ ученика сворачивает чат Пита — кроме случая, когда Пит как раз ответил на этот ответ (образец после трёх неудач): тогда окно открыто, чтобы подсказку увидели
   useEffect(() => { const i = run.log.findLastIndex(l => l.who === 'you'); setSheet(i >= 0 && run.log.slice(i + 1).some(l => l.who === 'coach')); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
-  const task = isParts(dialog) && dialog.scene?.brief?.ru ? `Задание: ${dialog.scene.brief.ru}` : null // режим частей: Пит в начале сцены повторяет задание (оно же первое в его чате)
+  const task = isParts(dialog) && dialog.scene?.brief?.ru ? dialog.scene.brief.ru : null // режим частей: просьба Пита — плашкой сверху в начале сцены (пару секунд), потом прячется в аватар; в его окне закреплена
   const [goneAt, setGoneAt] = useState(-1) // реплика Мии, на которую ученик так и не ответил (автозапись прошла в тишине, микрофон погас): Мия убегает за край, пока микрофон не включат снова
   const [rung, setRung] = useState(false) // звонок на стойке нажат: до него кафе пустое, Мия под стойкой (владелец 2026-12-04)
   // Тап по звонку — жест: в нём запускается звук игры «Встряхни память» (dialogSound.js), звонок звучит сразу, Мия выходит, когда звук готов
@@ -80,7 +80,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   useEffect(() => { dialogSound.warm(voiceSrcs()) }, [voiceSrcs])
   useEffect(() => startLagWatch({ what: () => sceneWhat(rootRef.current) }), []) // журнал лагов: медленные кадры и замирания с тем, что было на экране (dialogLag.js)
   useEffect(() => () => dialogSound.end(), [])
-  useEffect(() => { if (!rung) return undefined; const t = setTimeout(() => setHello(false), task ? 14000 : 8000); return () => clearTimeout(t) }, [task, rung])
+  useEffect(() => { if (!rung && !task) return undefined; const t = setTimeout(() => setHello(false), task ? 6000 : 8000); return () => clearTimeout(t) }, [task, rung])
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
   useEffect(() => {
     for (const l of run.log.slice(logged.current)) dlog(l.who === 'you' ? 'you' : 'say', { who: l.who, kind: l.kind, text: l.text, ...(l.intent ? { intent: l.intent } : {}) })
@@ -174,7 +174,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} onPoke={poke} />
       <PitToasts notes={notes} hideKey={answers} />
       <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false); if (!sheet) run.hint() }} history={history} canAsk={listening} onHelp={run.help}
-        speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={task ?? pitHello(dialog)} />
+        speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={pitHello(dialog)} task={task} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
         {kept && !listening && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}

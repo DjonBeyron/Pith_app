@@ -1,6 +1,9 @@
 // «Микафе» в РЕЖИМЕ ЧАСТЕЙ (владелец 2026-12-04; свод правил финала v8): диалог не выводит ученика на целевую фразу модуля целиком («I'm trying to please both»), а естественно использует
 // её части — слово «both» и гибкую конструкцию «I'm trying to …». Пит перед сценой даёт чёткое задание (scene.brief); варианты ответа видны слева от Мии с начала хода;
 // любой понятный ответ двигает сцену вперёд (выбор настоящий: маленькая пицца, один вкус), кроме хода про десерт — он обязательный: без «I'm trying to …» сцену не пройти; не поняла — Мия угадывает и уточняет («Large, right?»).
+// ПРОСЬБА ПИТА (владелец 2026-12-11): у Пита в сцене свой интерес — пицца для него. Просьбу он говорит в чате перед кафе (кружок), она же scene.brief: карточка перехода, плашка сверху в начале сцены
+// и закреплённая строка в его окне. Просьба простая, но ведёт через слова фразы модуля: «обе» → «Both, please», «я стараюсь экономить» → «I'm trying to save money» (дважды: Мия предлагает торт, потом колу).
+// Вариативность: у вопросов Мии по два варианта (первый берётся от seed захода), один вкус вместо обоих — Мия переспрашивает.
 // Образец для редактора финала (⇄ «Образец») и стенда. Прежний образец в режиме целой фразы — mikafeEasy.js.
 import { MIKAFE_LESSON } from '../lesson/mikafeLesson.js'
 
@@ -17,18 +20,18 @@ export const MIKAFE_PARTS = {
   v: 1,
   id: 'mikafe-pizza',
   title: 'Микафе',
-  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: 'Закажи пиццу' } },
+  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: 'Возьми мне пиццу, обе: сырную и пепперони. Больше ничего не бери, я стараюсь экономить' } },
   target: { phrase: "I'm trying to please both", ru: 'Я пытаюсь угодить обоим', parts: ["I'm trying to", 'both'], words: ['pizza', 'large', 'cheese', 'pepperoni', 'cake', 'trying', 'both'] },
   gloss: {
     a: 'один (артикль)', and: 'и', both: 'обе, оба', bye: 'пока', cake: 'торт', can: 'можем', cheese: 'сыр, сырная', chocolate: 'шоколадный', choice: 'выбор', do: 'делать', dollars: 'долларов', for: 'для', get: 'принести, взять',
     good: 'хороший', half: 'половина', hello: 'здравствуйте', hi: 'привет', i: 'я', is: 'есть (он, она, это)', it: 'это', large: 'большая', like: 'would you like — не желаете', mikafe: 'Микафе (название кафе)', my: 'мой', no: 'нет', of: 'of course — конечно',
     course: 'of course — конечно', okay: 'хорошо, ладно', one: 'одна', only: 'только', or: 'или', pepperoni: 'пепперони', pizza: 'пицца', please: 'пожалуйста', problem: 'no problem — без проблем', really: 'правда?', right: 'верно?', see: 'видеть; I see — понятно',
-    small: 'маленькая', soon: 'скоро', sorry: 'простите', sure: 'конечно', thank: 'thank you — спасибо', then: 'тогда', thirty: 'тридцать', to: 'к', twenty: 'двадцать', very: 'очень', we: 'мы', welcome: 'добро пожаловать', what: 'что', why: 'почему', not: 'не; why not — почему нет', "it's": 'это', some: 'немного', ice: 'ice cream — мороженое', cream: 'ice cream — мороженое', something: 'что-нибудь', drink: 'выпить', would: 'would you like — не желаете',
+    cola: 'кола', dollar: 'доллар', thanks: 'спасибо', not: 'не; why not — почему нет', small: 'маленькая', soon: 'скоро', sorry: 'простите', sure: 'конечно', thank: 'thank you — спасибо', then: 'тогда', thirty: 'тридцать', to: 'к', twenty: 'двадцать', very: 'очень', we: 'мы', welcome: 'добро пожаловать', what: 'что', why: 'почему', "it's": 'это', some: 'немного', ice: 'ice cream — мороженое', cream: 'ice cream — мороженое', something: 'что-нибудь', drink: 'выпить', would: 'would you like — не желаете',
     yes: 'да', you: 'вы, ты',
   },
   // Разбор Пита после сцены — про части фразы, а не про фразу целиком
   // Кружок Пита перед уроком (владелец 2026-12-07): без приветствия, сразу где мы и что будет
-  intro: [{ kind: 'circle', lines: ['Микафе уже совсем рядом', 'давай сначала пройдём весь разговор вместе, а потом отправимся за вкусняшками'] }],
+  intro: [{ kind: 'circle', lines: ['Микафе уже совсем рядом', 'у меня к тебе просьба, возьми мне пиццу, обе, и сырную и пепперони', 'а больше ничего не бери, я стараюсь экономить', 'давай сначала пройдём весь разговор вместе, а потом отправимся в кафе'] }],
   lesson: MIKAFE_LESSON, // «урок с Питом» перед кафе (lesson/): весь разговор по шагам
   outro: {
     phraseSelf: 'слово {фраза} ты сказал сам, по делу', phraseHelped: 'слово {фраза} прозвучало с моей подсказкой', phraseMissed: 'слово {фраза} пока не прозвучало, в следующий раз попробуй взять обе',
@@ -49,7 +52,7 @@ export const MIKAFE_PARTS = {
     },
     {
       id: 'order', label: 'про заказ', role: 'warmup', visual: { kind: 'menu', items: ['pizza'] }, pickIntent: 'pizza',
-      ask: [{ text: 'What can I get you?', ru: 'Что вам принести?' }],
+      ask: [{ text: 'What can I get you?', ru: 'Что вам принести?' }, { text: 'What would you like?', ru: 'Что вы желаете?' }],
       rephrase: [{ text: 'A pizza for you?', ru: 'Вам пиццу?' }],
       reprompt: [{ text: 'A pizza? Yes or no?', ru: 'Пиццу? Да или нет?' }],
       pick: [{ text: 'Okay. A pizza.', ru: 'Хорошо. Пиццу.' }],
@@ -58,7 +61,7 @@ export const MIKAFE_PARTS = {
     },
     {
       id: 'size', label: 'про размер', role: 'choice', visual: { kind: 'sizes', items: ['small', 'large'] }, pickIntent: 'large',
-      ask: [{ text: 'Small or large?', ru: 'Маленькую или большую?' }],
+      ask: [{ text: 'Small or large?', ru: 'Маленькую или большую?' }, { text: 'Large or small?', ru: 'Большую или маленькую?' }],
       rephrase: [{ text: 'One pizza. Small? Or large?', ru: 'Одна пицца. Маленькая? Или большая?' }],
       reprompt: [{ text: 'Small? Or large?', ru: 'Маленькую? Или большую?' }],
       pick: [{ text: 'Okay. Large.', ru: 'Хорошо. Большую.' }],
@@ -69,16 +72,16 @@ export const MIKAFE_PARTS = {
       next: 'taste',
     },
     {
-      // Слово «both» звучит по делу: вкусов два. Один вкус — тоже ответ
+      // Слово «both» звучит по делу: Пит просил обе. Один вкус — ответ-возврат: Мия переспрашивает «Not both?» (просьба Пита)
       id: 'taste', label: 'про вкус', role: 'target', visual: { kind: 'halves', items: ['cheese', 'pepperoni'] }, pickIntent: 'both',
-      ask: [{ text: 'Cheese or pepperoni?', ru: 'Сырную или пепперони?' }],
+      ask: [{ text: 'Cheese or pepperoni?', ru: 'Сырную или пепперони?' }, { text: 'Pepperoni or cheese?', ru: 'Пепперони или сырную?' }],
       rephrase: [{ text: 'Cheese? Pepperoni? Or both?', ru: 'Сырную? Пепперони? Или обе?' }],
       reprompt: [{ text: 'Cheese? Pepperoni? Both?', ru: 'Сырную? Пепперони? Обе?' }],
       pick: [{ text: 'Okay. Both.', ru: 'Хорошо. Обе.' }],
       intents: [
         { id: 'both', say: ['(i want|i would like)? (both|half and half) (please)?', '(cheese and pepperoni|pepperoni and cheese) (please)?'], ideal: 'Both, please', ru: 'обе, пожалуйста', icon: 'half and half', target: true, confirm: [{ text: 'Both, right?', ru: 'Обе, верно?' }], react: GOOD },
-        { id: 'cheese', say: '(only)? cheese (please)?', ideal: 'Cheese, please', ru: 'сырную, пожалуйста', icon: 'cheese', confirm: [{ text: 'Cheese, right?', ru: 'Сырную, верно?' }], react: GOOD },
-        { id: 'pepperoni', say: '(only)? pepperoni (please)?', ideal: 'Pepperoni, please', ru: 'пепперони, пожалуйста', icon: 'pepperoni', confirm: [{ text: 'Pepperoni, right?', ru: 'Пепперони, верно?' }], react: GOOD },
+        { id: 'cheese', say: '(only)? cheese (please)?', ideal: 'Cheese, please', ru: 'сырную, пожалуйста', icon: 'cheese', hint: false, retry: true, react: [{ text: 'Only cheese? Not both?', ru: 'Только сырную? Не обе?' }] },
+        { id: 'pepperoni', say: '(only)? pepperoni (please)?', ideal: 'Pepperoni, please', ru: 'пепперони, пожалуйста', icon: 'pepperoni', hint: false, retry: true, react: [{ text: 'Only pepperoni? Not both?', ru: 'Только пепперони? Не обе?' }] },
       ],
       next: 'dessert',
     },
@@ -86,7 +89,7 @@ export const MIKAFE_PARTS = {
       // ОБЯЗАТЕЛЬНЫЙ ход (must — владелец 2026-12-10: «чтобы было невозможно пройти без I'm trying»): дальше ведёт только отказ с причиной «I'm trying to …».
       // «No, thanks» — Мия спрашивает «Why not?»; «Yes, please» — предлагает ещё (мороженое, напиток); молчание и непонятный ответ — переспрашивает. Опоры — фраза целиком в трёх формах
       id: 'dessert', label: 'про десерт', role: 'transfer', must: true, visual: { kind: 'cake', items: ['cake', 'save money'] },
-      ask: [{ text: 'Would you like a chocolate cake?', ru: 'Не желаете шоколадный торт?' }],
+      ask: [{ text: 'Would you like a chocolate cake?', ru: 'Не желаете шоколадный торт?' }, { text: 'A chocolate cake for you?', ru: 'Вам шоколадный торт?' }],
       rephrase: [{ text: 'A cake? No? Why not?', ru: 'Торт? Нет? Почему нет?' }],
       reprompt: [{ text: 'Sorry? Why not?', ru: 'Простите? Почему нет?' }],
       intents: [
@@ -94,11 +97,24 @@ export const MIKAFE_PARTS = {
         { id: 'plainno', say: 'no (thanks|thank you)?', ideal: 'No, thanks', ru: 'нет, спасибо', retry: true, react: WHY_NOT },
         { id: 'cake', say: [YES, '(a)? (chocolate)? cake (please)?'], ideal: 'Yes, please', ru: 'да, пожалуйста', retry: true, react: AND_MORE },
       ],
+      next: 'drink',
+    },
+    {
+      // Второе предложение Мии (владелец 2026-12-11: вариативность и ещё одно «I'm trying to …»): кола. Тоже обязательный ход — причина может быть той же или другой
+      id: 'drink', label: 'про колу', role: 'transfer', must: true, visual: { kind: 'cake', items: ['cola', 'save money'] },
+      ask: [{ text: 'A cola then? Only one dollar!', ru: 'Тогда колу? Всего один доллар!' }, { text: 'And a cola? Only one dollar!', ru: 'А колу? Всего один доллар!' }],
+      rephrase: [{ text: 'A cola? No? Why not?', ru: 'Колу? Нет? Почему нет?' }],
+      reprompt: [{ text: 'Sorry? Why not?', ru: 'Простите? Почему нет?' }],
+      intents: [
+        { id: 'reason2', say: SAY_REASON, fillers: FILL, ideal: "No thanks, I'm trying to save money", also: ["No thanks, I'm trying to drink less soda", "No thanks, I'm trying to eat less sugar"], ru: 'нет, спасибо, я стараюсь экономить', icon: 'save money', transfer: true, react: [{ text: 'I see. No problem!', ru: 'Понятно. Без проблем!' }] },
+        { id: 'plainno2', say: 'no (thanks|thank you)?', ideal: 'No, thanks', ru: 'нет, спасибо', retry: true, react: WHY_NOT },
+        { id: 'cola', say: [YES, '(a|one)? cola (please)?'], ideal: 'Yes, please', ru: 'да, пожалуйста', retry: true, react: [{ text: 'Sure! And a cake?', ru: 'Конечно! И торт?' }, { text: 'Okay! Small or large?', ru: 'Хорошо! Маленькую или большую?' }] },
+      ],
       next: 'bye',
     },
     {
       id: 'bye', label: 'про прощание', role: 'close', pickIntent: 'thanks',
-      ask: [{ text: 'Thank you. See you soon!', ru: 'Спасибо. До скорой встречи!' }],
+      ask: [{ text: 'Thank you. See you soon!', ru: 'Спасибо. До скорой встречи!' }, { text: 'Thanks! See you soon!', ru: 'Спасибо! До скорой встречи!' }],
       pick: [{ text: 'Okay. Bye!', ru: 'Ладно. Пока!' }],
       intents: [{ id: 'thanks', say: ['(okay)? (thanks|thank you) (very much)?', '(bye|goodbye) (bye)?', 'see you (soon)?'], ideal: 'Thank you', also: ['Thanks', 'Bye'], ru: 'спасибо', confirm: [{ text: 'Okay?', ru: 'Хорошо?' }], react: [] }],
       next: 'end',

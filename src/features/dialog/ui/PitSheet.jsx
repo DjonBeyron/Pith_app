@@ -13,7 +13,7 @@ import { playPitUrl, stopPitAudio } from './pitAudio.js'
 // время озвучки (тап вне окна и вне аватара закрывает окно): onEnded(at) один раз. history — helpHistory(log), speaking — реплика очереди или null, srcOf — прогретая озвучка (useVoiceWarm).
 const holdMs = line => (line?.duration ? Math.round(line.duration * 1000) + 250 : 900 + String(line?.text ?? '').length * 45)
 
-function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaking = null, voice = null, srcOf = null, at = 0, onEnded, greeting = false, hello = PIT_GREETING }) {
+function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaking = null, voice = null, srcOf = null, at = 0, onEnded, greeting = false, hello = PIT_GREETING, task = null }) {
   const endRef = useRef(onEnded)
   const heard = useRef(0)
   const pop = useHudPopupExit(open)
@@ -48,7 +48,9 @@ function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaki
           <span className="dlgPitHead" aria-hidden="true"><img src={pitHead} alt="" draggable={false} decoding="async" /></span>
           <span className="dlgPitDot" aria-hidden="true" />
         </button>
-        {greeting && !open && <p className="dlgPitHello" role="status">{hello}</p>}
+        {task
+          ? <p className={`dlgPitTask${greeting && !open ? ' is-up' : ''}`} role="status" aria-hidden={!(greeting && !open)}><b>Пит просит</b>{task}</p> /* просьба Пита: в начале сцены сверху, потом «уезжает» в аватар (владелец 2026-12-11) */
+          : greeting && !open && <p className="dlgPitHello" role="status">{hello}</p>}
       </div>
       {pop.shown && (
         <div className={`dlgSheet${pop.closing ? ' dlgSheet--out' : ''}`} role="dialog" aria-label="Чат с Питом" data-testid="dialog-pit-sheet">
@@ -60,6 +62,7 @@ function PitSheet({ open, onToggle, history = [], canAsk = false, onHelp, speaki
             </div>
             <button type="button" className="dlgSheetX" onClick={onToggle} aria-label="Свернуть чат">✕</button>
           </div>
+          {task && <p className="dlgSheetTask"><b>Пит просит</b>{task}</p>}
           <div className="playerFeed dlgSheetFeed" role="log" aria-live="polite">
             <div className="playerFeedInner">
               {full.map((m, i) => (
