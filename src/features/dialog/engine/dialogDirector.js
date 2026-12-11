@@ -100,6 +100,7 @@ function giveModel(s, out, dialog, turn) {
 /** Какая подстановка (intent.fillers) прозвучала в ответе: «no thanks i'm trying to save money» → 'save money'; не нашлась — null */
 export const fillerOf = (it, heard) => { const t = ` ${tokenize(heard).join(' ')} `; return (it.fillers ?? []).find(f => t.includes(` ${tokenize(f).join(' ')} `)) ?? null }
 
+const got = (s, it) => { if (it?.id) (s.got ??= []).push(it.id) } // принятый ответ (сказан, угадан Мией или выбран ею): по ним Пит после сцены видит, исполнена ли его просьба (dialog.wish)
 function onIntent(s, out, dialog, turn, j) {
   const it = j.intent
   if (it.fresh) { // ответ «каждый раз новое» (владелец 2026-12-11: настойчивая Мия не принимает одну причину дважды): повтор — «You said that!», остаёмся в ходе
@@ -109,6 +110,7 @@ function onIntent(s, out, dialog, turn, j) {
   }
   if (it.retry) { speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`); if (turn.must) nudge(s, turn); return } // остаёмся в ходе: мягко ведём к цели
   if (it.counter) s.counters[it.counter] = (s.counters[it.counter] ?? 0) + 1
+  got(s, it)
   const omitted = j.articleOmitted ?? []
   if (omitted.length) s.omitted.push({ turn: turn.id, words: omitted })
   if (it.target || it.transfer) s.targetHits.push({ turn: turn.id, role: it.transfer ? 'transfer' : 'target', help: s.helpLevel[turn.id] ?? 0 })
@@ -122,7 +124,7 @@ function softPick(s, out, dialog, turn, guess = null) {
   const it = guess ?? (turn.intents ?? []).find(i => i.id === turn.pickIntent) ?? exitIntent(turn)
   if (!guess || guess.id === turn.pickIntent || !guess.react) speak(s, out, 'npc', 'softpick', turn.pick ?? FALLBACK_LINES.softpick, `${turn.id}:softpick`) // «Okay. Large.» автора — про ответ по умолчанию; угадан другой — хватит его реакции
   if (it?.react) speak(s, out, 'npc', 'react', it.react, `${turn.id}:${it.id}:react`)
-  ;(s.soft ??= []).push(turn.id)
+  ;(s.soft ??= []).push(turn.id); got(s, it)
   enter(s, out, dialog, resolveNext(it?.next ?? turn.next, s))
 }
 
@@ -141,7 +143,7 @@ function onConfirmReply(s, out, dialog, turn, j) {
   const it = (turn.intents ?? []).find(i => i.id === s.confirm.intent)
   if (j.side === 'yes' && it) {
     s.confirm = null
-    ;(s.soft ??= []).push(turn.id)
+    ;(s.soft ??= []).push(turn.id); got(s, it)
     speak(s, out, 'npc', 'react', it.react, `${turn.id}:${it.id}:react`)
     return enter(s, out, dialog, resolveNext(it.next ?? turn.next, s))
   }
@@ -242,5 +244,5 @@ export function askHelp(state, dialog) {
 export function summarize(state, dialog = null) {
   const words = state.omitted.flatMap(o => o.words)
   const note = words.length ? { kind: 'article', word: words[0], count: words.length } : state.assisted.length ? { kind: 'assisted', turn: state.assisted[0].turn } : null
-  return { lights: lightsInfo(state), stars: starsInfo(state, dialog), targetHits: state.targetHits, assisted: state.assisted, soft: state.soft ?? [], omitted: state.omitted, note }
+  return { lights: lightsInfo(state), stars: starsInfo(state, dialog), targetHits: state.targetHits, assisted: state.assisted, soft: state.soft ?? [], omitted: state.omitted, got: state.got ?? [], note }
 }

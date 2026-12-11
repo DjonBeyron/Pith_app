@@ -39,6 +39,13 @@ describe('introMessages: диалог перед кафе', () => {
 })
 
 describe('outroMessages: разбор по настоящей статистике', () => {
+  it('просьба Пита (dialog.wish): исполнена — благодарит, нет — грустит, но хвалит; без wish строки нет', () => {
+    const d = { ...MIKAFE, wish: { intents: ['both'] } }
+    const wish = got => outroMessages({ stats: stats(), summary: { ...summary(), got }, dialog: d }).find(m => m.id === 'wish')?.text
+    expect(wish(['hi', 'both'])).toMatch(/как я просил, спасибо/)
+    expect(wish(['hi', 'cheese'])).toMatch(/уже успех/)
+    expect(outro().some(m => m.id === 'wish')).toBe(false)
+  })
   it('продолжение истории: голосовое «вернулись» → «картинка»-итог → одна строка текстом → кружок; не шквал текста', () => {
     const m = outro({ reward: { awarded: 12, ticket: { ok: true, clean: true } }, finalTicket: { moduleId: 'M' } })
     expect(m.map(x => x.kind)).toEqual(['voice', 'report', 'text', 'circle'])

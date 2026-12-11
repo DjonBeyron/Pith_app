@@ -59,6 +59,8 @@ export const OUTRO_TEXT = {
   phraseSelf: 'фраза {фраза} прозвучала сама, без подсказок',
   phraseHelped: 'фраза {фраза} прозвучала с моей подсказкой',
   phraseMissed: 'фраза {фраза} пока не прозвучала, загляни в кафе ещё раз, она уже близко',
+  wishDone: 'и заказ ровно как я просил, спасибо тебе', // просьба Пита (dialog.wish) исполнена
+  wishMissed: 'заказ вышел не совсем как я просил, эх. но ты сам сделал заказ на английском, и это уже успех', // не исполнена: Пит грустит, но хвалит — сцену это не ломает (владелец 2026-12-11)
   ...OUTRO_VOICE,
   bye: 'ты молодец, до встречи', // вторая реплика кружка в конце (кружку нужно минимум две реплики)
 }
@@ -96,6 +98,8 @@ export function outroMessages({ stats, summary, reward = null, finalTicket = nul
   const times = n => `${n} ${plural(n, ['раз', 'раза', 'раз'])}`
   const out = [{ id: 'back', kind: 'voice', text: outroText(dialog, 'back') }, { // голосовое объясняет «картинку», которая придёт следом (владелец 2026-12-10)
     id: 'report', kind: 'report', data: reportData({ stats, summary, reward, finalTicket, dialog }) }]
+  const wish = dialog?.wish?.intents ?? []
+  if (wish.length) out.push(say('wish', (summary.got ?? []).some(id => wish.includes(id)) ? 'wishDone' : 'wishMissed')) // у Пита в сцене свой интерес: он первым делом говорит, принесли ли ему то, что он просил
   const parts = dialog?.target?.parts ?? []
   const phrase = parts.length ? [...parts].sort((a, b) => a.length - b.length)[0] : dialog?.target?.phrase
   // ОДНА строка текстом: замечание на следующий раз (самое важное), а если замечаний нет — слово о главной фразе

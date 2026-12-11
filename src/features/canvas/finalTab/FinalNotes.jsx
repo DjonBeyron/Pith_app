@@ -26,7 +26,7 @@ export default function FinalNotes({ dialog, store, at, onAt, open, onOpen, onCh
               {notes.map(n => (
                 <div key={n.id} className="rvwNtItem">
                   <div className="rvwNtLink">{n.ref ? `${n.visit === 2 ? 'Визит 2 · ' : ''}ход «${n.turn}» · ${n.who === 'you' ? 'ответ ученика' : 'Мия'}` : 'Общее замечание'}</div>
-                  {n.after ? <><div className="rvwNtQuote"><b>До:</b> {n.before.text}</div><div className="rvwNtQuote"><b>После:</b> {n.after.text}</div></> : n.quote && <div className="rvwNtQuote">{n.quote}</div>}
+                  {Array.isArray(n.forms) ? <><div className="rvwNtQuote"><b>Формы:</b> {n.forms.join(' / ')}</div>{n.after && <div className="rvwNtQuote"><b>После:</b> {n.after.join(' / ')}</div>}</> : n.after ? <><div className="rvwNtQuote"><b>До:</b> {n.before.text}</div><div className="rvwNtQuote"><b>После:</b> {n.after.text}</div></> : n.quote && <div className="rvwNtQuote">{n.quote}</div>}
                   <div className="rvwNtRow"><span>{n.template && <i>{n.template}{n.text ? ': ' : ''}</i>}{n.text}</span><button type="button" className="rvwBtn" onClick={() => remove(n.id)}>Удалить</button></div>
                 </div>
               ))}

@@ -29,7 +29,7 @@ describe('«Микафе» в режиме частей: образец', () => 
     r = hear(r.state, D, "i'm trying to save money")
     for (let i = 0; i < 20 && !r.done; i++) r = hear(r.state, D, '')
     expect(r.done).toBe(false); expect(r.state.turnId).toBe('drink') // следующее предложение (кола) — тоже обязательный ход
-    for (const t of ['no thanks am trying to drink less soda', "i'm trying to eat less sugar", "i am trying to lose weight"]) r = hear(r.state, D, t)
+    for (const t of ['no thanks am trying to drink less soda', "i'm trying to eat less"]) r = hear(r.state, D, t)
     for (let i = 0; i < 10 && !r.done; i++) r = hear(r.state, D, '')
     expect(r.done).toBe(true)
   })
@@ -46,58 +46,69 @@ describe('опоры появляются не сразу', () => {
     expect(nudgeOptions(turn('order'), true).items.map(i => i.text)).toEqual(['A pizza, please', 'One pizza, please']) // те же формы ответа, что на репетиции (intent.also)
     expect(nudgeOptions(turn('hello'), true).items.map(i => i.text)).toEqual(['Hello', 'Hi', 'Hey'])
     expect(nudgeOptions(turn('bye'), true).items.map(i => i.text)).toEqual(['Thank you', 'Thanks', 'Bye'])
-    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["No thanks, I'm trying to save money", "No thanks, I'm trying to eat less sugar", "No thanks, I'm trying to eat healthy"])
+    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["I'm trying to save money", "No thanks, I'm trying to save money", "I'm trying to eat less sugar"])
   })
 })
 
 describe('смысл двигает вперёд: выбор настоящий', () => {
-  it('маленькая пицца принимается; один вкус — Мия переспрашивает «Not both?» (Пит просил обе), «both» ведёт дальше', () => {
+  it('один вкус принимается: Мия один раз предлагает «half and half» и не повторяется; «both» ведёт дальше сразу', () => {
     let r = play(['hi', 'a pizza please', 'small please', 'cheese'])
-    expect(kinds(r)).toEqual(['npc/echo']); expect(r.say[0].text).toBe('Only cheese? Not both?'); expect(r.state.turnId).toBe('taste')
-    r = hear(r.state, D, 'both please')
-    expect(kinds(r)).toEqual(['npc/react', 'npc/ask'])
-    expect(r.say[0].text).toBe('Good choice!')
-    expect(r.state.turnId).toBe('dessert')
+    expect(kinds(r)).toEqual(['npc/react', 'npc/ask']); expect(r.say.map(l => l.text)).toEqual(['Cheese, okay!', 'We can do half and half! Would you like that?']); expect(r.state.turnId).toBe('half')
+    const again = hear(r.state, D, 'cheese please') // тот же ответ второй раз — другой ответ Мии, сцена идёт дальше
+    expect(again.say[0].text).toBe('Okay, no problem!'); expect(again.state.turnId).toBe('dessert')
+    const yes = hear(r.state, D, 'yes please'); expect(yes.say[0].text).toBe('Great! Half and half.'); expect(yes.state.turnId).toBe('dessert')
+    r = hear(play(['hi', 'yes', 'large']).state, D, 'both please')
+    expect(r.say[0].text).toBe('Good choice!'); expect(r.state.turnId).toBe('dessert')
     expect(play(['hi', 'one pizza please']).say[0].text).toBe('Sure!')
   })
+  it('просьба Пита: обе пиццы — исполнена (в т.ч. через «half and half»), одна — нет; сцену это не ломает', () => {
+    const got = a => summarize(play(a).state, D).got
+    const done = g => g.some(id => D.wish.intents.includes(id))
+    expect(done(got(['hi', 'yes', 'large', 'both']))).toBe(true)
+    expect(done(got(['hi', 'yes', 'large', 'pepperoni', 'yes']))).toBe(true)
+    expect(done(got(['hi', 'yes', 'large', 'pepperoni', 'both please']))).toBe(true)
+    expect(done(got(['hi', 'yes', 'large', 'cheese', 'no thanks']))).toBe(false)
+    const r = play(['hi', 'yes', 'large', 'cheese', 'no thanks', "i'm trying to save money", "i'm trying to eat healthy", "i'm trying to eat less", 'bye'])
+    expect(r.done).toBe(true)
+  })
   it('части фразы засчитываются там, где прозвучали: both — звезда 2, I\'m trying to — звезда 3', () => {
-    const r = play(['hi', 'yes', 'large', 'both please', "no thanks i'm trying to eat less sugar", "i'm trying to save money", "i'm trying to lose weight", "i'm trying to eat healthy", 'thanks'])
+    const r = play(['hi', 'yes', 'large', 'both please', "no thanks i'm trying to eat less sugar", "i'm trying to save money", "i'm trying to drink less coffee", 'thanks'])
     expect(r.done).toBe(true)
     expect(summarize(r.state, D).stars.list).toEqual([true, true, true])
   })
-  it('ход про десерт обязательный: «No, thanks» — «Why not?», «Yes» — предлагает ещё, непонятное и уточнение не проводят; дальше — только «I\'m trying to …»', () => {
+  it('ход про торт обязательный: простые отказы разные — «Why not?», «Yes» — Мия называет цену, непонятное не проводит', () => {
     const at = ['hi', 'yes', 'large', 'both']
-    const no = play([...at, 'no thanks'])
-    expect(no.state.turnId).toBe('dessert'); expect(no.say.map(l => l.text)).toEqual(['Really? Why not?']); expect(no.state.nudged.dessert).toBe(true)
+    for (const t of ['no thanks', 'not today thanks', "i'm good thanks", 'maybe later']) { const no = play([...at, t]); expect(no.state.turnId).toBe('dessert'); expect(no.say.map(l => l.text)).toEqual(['Really? Why not?']); expect(no.state.nudged.dessert).toBe(true) }
     const yes = play([...at, 'yes please'])
-    expect(yes.state.turnId).toBe('dessert'); expect(yes.say[0].text).toBe('Sure! And some ice cream?')
+    expect(yes.state.turnId).toBe('dessert'); expect(yes.say[0].text).toBe('Great! It is five dollars more. Okay?')
     let r = play([...at, 'blah blah'])
     expect(kinds(r)).toEqual(['npc/reprompt'])
     for (const t of ['blah', 'yes', 'no', '', 'blah', 'no thanks', 'blah']) { r = hear(r.state, D, t); expect(r.state.turnId).toBe('dessert'); expect(r.say.length).toBeGreaterThan(0) }
-    r = hear(r.state, D, "no thanks i'm trying to eat healthy")
-    expect(r.state.turnId).toBe('drink'); expect(r.say.map(l => l.text)).toEqual(['No problem!', 'A cola then? Only one dollar!'])
-    r = hear(r.state, D, 'a cola please'); expect(r.state.turnId).toBe('drink'); expect(r.say[0].text).toBe('Sure! And a cake?')
-    r = hear(r.state, D, "no thanks i'm trying to drink less soda")
-    expect(r.state.turnId).toBe('ice'); expect(r.say.map(l => l.text)).toEqual(['I see.', 'Some ice cream then? It is very good!'])
-    expect(D.turns.map(t => t.id)).toEqual(['hello', 'order', 'size', 'taste', 'dessert', 'drink', 'ice', 'salad', 'bye'])
+    expect(D.turns.map(t => t.id)).toEqual(['hello', 'order', 'size', 'taste', 'half', 'dessert', 'drink', 'salad', 'coffee', 'bye'])
   })
-  it('настойчивая Мия: одну причину дважды не принимает — «You said that!», новая ведёт дальше; четыре отказа — до прощания', () => {
-    let r = play(['hi', 'yes', 'large', 'both', "no thanks i'm trying to save money"])
-    expect(r.state.turnId).toBe('drink')
-    r = hear(r.state, D, "no thanks i'm trying to save money")
-    expect(r.state.turnId).toBe('drink'); expect(kinds(r)).toEqual(['npc/echo']); expect(r.say[0].text).toBe('You said that! Another reason?'); expect(r.state.nudged.drink).toBe(true)
-    r = hear(r.state, D, "am trying to drink less soda"); expect(r.state.turnId).toBe('ice')
-    r = hear(r.state, D, "i'm trying to drink less soda"); expect(r.state.turnId).toBe('ice'); expect(r.say[0].text).toBe('Again? Another reason, please!')
-    r = hear(r.state, D, "i'm trying to eat less sugar"); expect(r.state.turnId).toBe('salad')
-    r = hear(r.state, D, "i'm trying to lose weight"); expect(r.state.turnId).toBe('bye')
-    expect(r.state.said).toEqual(['save money', 'drink less soda', 'eat less sugar', 'lose weight'])
+  it('умная Мия: отвечает по причине и подбирает следующее предложение под неё', () => {
+    const at = ['hi', 'yes', 'large', 'both']
+    let r = play([...at, "no thanks i'm trying to save money"]) // экономишь → кола за доллар
+    expect(r.say.map(l => l.text)).toEqual(['Oh, I see!', 'A cola then? Only one dollar!']); expect(r.state.turnId).toBe('drink')
+    r = hear(r.state, D, "i'm trying to save money") // «экономлю» на доллар не работает
+    expect(r.state.turnId).toBe('drink'); expect(r.say[0].text).toBe('But it is only one dollar!')
+    r = hear(r.state, D, 'am trying to drink less soda')
+    expect(r.say.map(l => l.text)).toEqual(['No soda? I see!', 'A salad then? Very healthy!']); expect(r.state.turnId).toBe('salad')
+    r = hear(r.state, D, "i'm trying to save money") // причина уже звучала
+    expect(r.state.turnId).toBe('salad'); expect(kinds(r)).toEqual(['npc/echo']); expect(r.say[0].text).toBe('I know! But why not this one?')
+    r = hear(r.state, D, "i'm trying to eat less"); expect(r.state.turnId).toBe('bye') // после колы салат — последнее предложение
+    expect(r.state.said).toEqual(['save money', 'drink less soda', 'eat less'])
+    r = play([...at, "i'm trying to eat less sugar"]) // без сахара → салат, колу Мия не предлагает
+    expect(r.say.map(l => l.text)).toEqual(['No sugar? Okay!', 'A salad then? Very healthy!'])
+    r = hear(r.state, D, "i'm trying to save money"); expect(r.say.map(l => l.text)).toEqual(['Oh, I see!', 'A coffee then? Only one dollar!'])
+    r = hear(r.state, D, "i'm trying to be quick"); expect(r.state.turnId).toBe('bye') // любая другая причина тоже принимается
   })
   it('«Sorry?», «Again, please», «Slowly, please» на любом ходу: Мия повторяет вопрос медленнее', () => {
     for (const t of ['sorry', 'again please', 'slowly please']) {
       const r = play(['hi', 'yes', t])
       expect(r.state.turnId).toBe('size')
       expect(r.say.filter(l => l.who === 'npc').every(l => l.slow)).toBe(true)
-      expect(r.say.at(-1).text).toBe('Small or large?')
+      expect(r.say.at(-1).text).toBe('Small or large for you?')
     }
   })
 })
@@ -144,6 +155,6 @@ describe('просьба Пита и вариативность', () => {
   it('другой seed — другие вопросы Мии', () => {
     const a = beginDialog(D), b = beginDialog(D, { seed: 1 })
     const ask = r => hear(hear(r.state, D, 'hi').state, D, 'yes').say.at(-1).text
-    expect(ask(a)).toBe('Small or large?'); expect(ask(b)).toBe('Large or small?')
+    expect(ask(a)).toBe('Small or large for you?'); expect(ask(b)).toBe('What size? Small or large?')
   })
 })

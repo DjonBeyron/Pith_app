@@ -16,6 +16,11 @@ let seq = 0
 /** Новое замечание. at — { visit, ref ('ask:<ход>' | 'say:<ход>:<ответ>' | null — общее), turn, who: 'mia' | 'you', kind, quote, path: [выбранные до этого ответы] } */
 export function makeNote(at, template, text, after = null) {
   const { ru, ...rest } = at ?? { ref: null }
+  if (Array.isArray(after)) { // ответ ученика: все формы блока «до» и «после» (массив той же длины); цитата — выбранная форма
+    const forms = at.forms ?? []
+    const q = forms.indexOf(at.quote)
+    return { id: `fn-${Date.now().toString(36)}-${(seq++).toString(36)}`, ...rest, forms, after, ...(q >= 0 && after[q] ? { quote: after[q] } : {}), template: template || '', text: String(text ?? '').trim() }
+  }
   const edit = after && at?.ref ? { before: { text: at.quote ?? '', ru: ru ?? '' }, after, quote: after.text || at.quote } : {} // правка «до → после»: цитата — уже новая реплика (по ней горит 💬)
   return { id: `fn-${Date.now().toString(36)}-${(seq++).toString(36)}`, ...rest, ...edit, template: template || '', text: String(text ?? '').trim() }
 }
@@ -33,13 +38,13 @@ export function buildFinalNotes({ dialog, notes }) {
   return {
     format: FINAL_NOTES_FORMAT, version: 1, id: dialog?.id ?? null, title: dialog?.title ?? '',
     hint: 'notes: замечания владельца из «Разбора» финала. ref — нода холста (ask:<ход> — вопрос Мии, say:<ход>:<ответ> — ответ ученика и реакция на него), quote — реплика, к которой замечание (как она сейчас); before / after — владелец сам поправил реплику в окне замечания (у реплик Мии правка уже внесена в dialog, у ответов ученика — нет, её нужно внести вместе с шаблоном say), path — ответы ученика, выбранные в разборе до этого места. Замечание про этот диалог — править dialog; общего характера — свод правил финала (finalRules.js).',
-    notes: notes.map((n, i) => ({ order: i + 1, where: whereOf(n), ref: n.ref ?? null, visit: n.visit ?? 1, quote: n.quote ?? '', path: n.path ?? [], ...(n.after ? { before: n.before, after: n.after, changed: true } : {}), template: n.template || '', comment: n.text || '' })),
+    notes: notes.map((n, i) => ({ order: i + 1, where: whereOf(n), ref: n.ref ?? null, visit: n.visit ?? 1, quote: n.quote ?? '', path: n.path ?? [], ...(Array.isArray(n.forms) ? { forms: n.forms, ...(n.after ? { after: n.after, changed: true } : {}) } : n.after ? { before: n.before, after: n.after, changed: true } : {}), template: n.template || '', comment: n.text || '' })),
     dialog: dialog ?? null,
   }
 }
 
 /** Комментарий к отправке: шапка `[финал <id>, разбор]` и замечания строками — читается без открытия файла */
 export function notesComment(dialog, notes, extra = '') {
-  const lines = notes.map((n, i) => `${i + 1}. ${whereOf(n)}${n.quote ? ` — «${n.after ? `${n.before.text} → ` : ''}${n.quote}»` : ''}: ${[n.template, n.text].filter(Boolean).join(': ')}`)
+  const lines = notes.map((n, i) => `${i + 1}. ${whereOf(n)}${n.quote ? ` — «${n.after && n.before ? `${n.before.text} → ` : ''}${n.quote}»` : ''}: ${[n.template, n.text].filter(Boolean).join(': ')}`)
   return [`[финал ${dialog?.id ?? ''}, разбор] замечаний: ${notes.length}`, ...lines, extra.trim()].filter(Boolean).join('\n')
 }

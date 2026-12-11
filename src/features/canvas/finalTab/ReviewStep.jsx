@@ -16,18 +16,29 @@ export function MiaLines({ lines, num, askId, reactId, on, onShow, onNote = null
   })
 }
 
-/** Ряд чипов-вариантов ответа ученика на шаге: выбранный подсвечен, цвет по тону интента */
+/** Ряд чипов-вариантов ответа ученика на шаге: выбранный подсвечен, цвет по тону интента. Формы одного интента (их больше одной) обведены общей рамкой — единый блок ответа, замечание ✎ относится ко всему блоку */
 export function Options({ step, onPick, on, say, onNote = null, noted = null }) {
+  const groups = []
+  for (const o of step.options) {
+    const last = groups[groups.length - 1]
+    if (o.intentId && last && last[0].intentId === o.intentId) last.push(o); else groups.push([o])
+  }
+  const chip = (o, forms) => {
+    const chosen = o.key === step.chosen
+    const open = () => onNote({ ref: say(o), who: 'you', quote: o.text, forms })
+    return (
+      <button key={o.key} type="button" className={`drvOpt drvTone--${o.tone}${chosen ? ' is-chosen' : ''}${chosen && o.intentId && on(say(o)) ? ' is-on' : ''}`} onClick={() => onPick(o)}>
+        {chosen && o.intentId && onNote && <span className={`drvOptPen${noted?.(say(o), o.text) ? ' has-note' : ''}`} role="button" tabIndex={0} title="Замечание или правка этого ответа (всех его форм)" onClick={e => { e.stopPropagation(); open() }} onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); open() } }}>✎</span>}
+        {o.text}
+      </button>
+    )
+  }
   return (
     <div className="drvOpts">
-      {step.options.map(o => {
-        const chosen = o.key === step.chosen
-        return (
-          <button key={o.key} type="button" className={`drvOpt drvTone--${o.tone}${chosen ? ' is-chosen' : ''}${chosen && o.intentId && on(say(o)) ? ' is-on' : ''}`} onClick={() => onPick(o)}>
-            {chosen && o.intentId && onNote && <span className={`drvOptPen${noted?.(say(o), o.text) ? ' has-note' : ''}`} role="button" tabIndex={0} title="Замечание или правка этого ответа" onClick={e => { e.stopPropagation(); onNote({ ref: say(o), who: 'you', quote: o.text }) }} onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); onNote({ ref: say(o), who: 'you', quote: o.text }) } }}>✎</span>}
-            {o.text}
-          </button>
-        )
+      {groups.map(g => {
+        const forms = g.map(o => o.text)
+        const chips = g.map(o => chip(o, forms))
+        return g.length > 1 ? <div key={g[0].key} className="drvGrp">{chips}</div> : chips
       })}
     </div>
   )

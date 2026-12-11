@@ -41,3 +41,18 @@ describe('правка реплики из окна замечания', () => {
     expect(p.turns[0].ask[0].text).toBe('Hi!'); expect(p.turns[0].intents[0].ideal).toBe('Hi!'); expect(d.turns[0].intents[0].react[0].text).toBe('Sure!')
   })
 })
+
+describe('ответ ученика — все формы блоком', () => {
+  const at = { visit: 1, ref: 'say:size:small', turn: 'size', who: 'you', quote: 'Small', forms: ['Small', 'A small one'], path: [] }
+  it('makeNote хранит forms и after-массив; файл и комментарий их показывают', () => {
+    const n = makeNote(at, '', '', ['Small, please', 'A small one'])
+    expect(n.forms).toEqual(['Small', 'A small one']); expect(n.after).toEqual(['Small, please', 'A small one']); expect(n.quote).toBe('Small, please')
+    expect(buildFinalNotes({ dialog: D, notes: [n] }).notes[0]).toMatchObject({ forms: n.forms, after: n.after, changed: true })
+  })
+  it('без правки forms сохраняются, after нет; старые заметки без forms работают', () => {
+    const n = makeNote(at, 'Другое', 'ок')
+    expect(n.forms).toEqual(['Small', 'A small one']); expect(n.after).toBeUndefined()
+    const f = buildFinalNotes({ dialog: D, notes: [n, { id: 'old', ref: 'say:a:b', who: 'you', quote: 'Hi', text: 'x' }] })
+    expect(f.notes[0].forms).toEqual(['Small', 'A small one']); expect(f.notes[1].forms).toBeUndefined()
+  })
+})

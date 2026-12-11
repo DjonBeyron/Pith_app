@@ -9,6 +9,18 @@ const Bubble = ({ who, text, ru }) => (
   </div></div></div></div></div>
 )
 
+// Ответ ученика целиком: все формы блока. «До» — пузыри (выбранная выделена), «После» — по полю на форму
+function FormsSide({ label, hint, forms, quote, value, onChange }) {
+  return (
+    <div className="rvwNtSide">
+      <div className="rvwNtLabel">{label}<span>{hint}</span></div>
+      {value ? (
+        <div className="rvwEd">{value.map((t, i) => <div key={i} className="rvwEdBlock"><label className="rvwEdLbl">{`Форма ${i + 1}`}</label><textarea className="rvwEdIn" rows={2} value={t} onChange={e => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} /></div>)}</div>
+      ) : forms.map((t, i) => <div key={i} className={`fnForm${t === quote ? ' is-sel' : ''}`}><Bubble who="you" text={t} /></div>)}
+    </div>
+  )
+}
+
 function Side({ label, hint, who, value, ro, onChange }) {
   const field = (name, key, rows) => (
     <div className="rvwEdBlock"><label className="rvwEdLbl">{name}</label><textarea className="rvwEdIn" rows={rows} readOnly={ro} value={value[key]} onChange={e => onChange?.({ ...value, [key]: e.target.value })} /></div>
@@ -29,8 +41,10 @@ function Side({ label, hint, who, value, ro, onChange }) {
 export default function FinalNoteDialog({ at, existing = [], onSave, onRemove, onClose }) {
   const general = !at?.ref
   const before = { text: at?.quote ?? '', ru: at?.ru ?? '' }
+  const forms = at?.who === 'you' ? (at.forms?.length ? at.forms : [before.text]) : null
   const [after, setAfter] = useState(before)
-  const dirty = !general && (after.text.trim() !== before.text || after.ru.trim() !== before.ru)
+  const [afterForms, setAfterForms] = useState(forms)
+  const dirty = !general && (forms ? afterForms.some((t, i) => t.trim() !== forms[i]) : after.text.trim() !== before.text || after.ru.trim() !== before.ru)
   const { boxRef, style, onHeadMouseDown, onBoxMouseDown, reset } = useDragWindow(general ? 'pithy-review-win:general' : 'pithy-review-win:note')
   const cancel = () => { if (!dirty || window.confirm('Закрыть? Всё, что вы изменили в редакторе, будет отменено.')) onClose() }
   return createPortal(
@@ -42,11 +56,16 @@ export default function FinalNoteDialog({ at, existing = [], onSave, onRemove, o
         </div>
         {!general && (
           <div className="rvwNtCols">
-            <Side label="До" hint=" · оригинал, не меняется" who={at.who} value={before} ro />
-            <Side label="После" hint=" · можно править" who={at.who} value={after} onChange={setAfter} />
+            {forms ? <>
+              <FormsSide label="До" hint=" · все формы ответа, не меняются" forms={forms} quote={at.quote} />
+              <FormsSide label="После" hint=" · можно править" forms={forms} value={afterForms} onChange={setAfterForms} />
+            </> : <>
+              <Side label="До" hint=" · оригинал, не меняется" who={at.who} value={before} ro />
+              <Side label="После" hint=" · можно править" who={at.who} value={after} onChange={setAfter} />
+            </>}
           </div>
         )}
-        <NoteComment key={at?.ref ?? 'general'} existing={existing} dirty={dirty} onSave={(t, x) => onSave(t, x, dirty ? { text: after.text.trim(), ru: after.ru.trim() } : null)} onRemove={onRemove} onDone={onClose} />
+        <NoteComment key={at?.ref ?? 'general'} existing={existing} dirty={dirty} onSave={(t, x) => onSave(t, x, dirty ? (forms ? afterForms.map(t => t.trim()) : { text: after.text.trim(), ru: after.ru.trim() }) : null)} onRemove={onRemove} onDone={onClose} />
       </div>
     </div>,
     document.body,
