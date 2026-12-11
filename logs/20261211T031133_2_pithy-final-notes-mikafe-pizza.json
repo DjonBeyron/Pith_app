@@ -1,0 +1,1791 @@
+{
+  "format": "pithy-final-notes",
+  "version": 1,
+  "id": "mikafe-pizza",
+  "title": "Микафе",
+  "hint": "notes: замечания владельца из «Разбора» финала. ref — нода холста (ask:<ход> — вопрос Мии, say:<ход>:<ответ> — ответ ученика и реакция на него), quote — реплика, к которой замечание (как она сейчас); before / after — владелец сам поправил реплику в окне замечания (у реплик Мии правка уже внесена в dialog, у ответов ученика — нет, её нужно внести вместе с шаблоном say), path — ответы ученика, выбранные в разборе до этого места. Замечание про этот диалог — править dialog; общего характера — свод правил финала (finalRules.js).",
+  "notes": [
+    {
+      "order": 1,
+      "where": "ход «hello», Мия (rephrase)",
+      "ref": "ask:hello",
+      "visit": 1,
+      "quote": "Hello!",
+      "path": [
+        "(молчит)"
+      ],
+      "template": "",
+      "comment": "можно ли заставить озвучиватель сказать с интонацией такие, типо если молчит то как бы протяжно с интонацией непонимания хелоооо?"
+    },
+    {
+      "order": 2,
+      "where": "ход «size», Мия (ask)",
+      "ref": "ask:size",
+      "visit": 1,
+      "quote": "Small or large?",
+      "path": [
+        "(молчит)",
+        "Hello",
+        "One pizza, please"
+      ],
+      "template": "",
+      "comment": "а не нужно ли тут для естетвенности добавить вам маленькую или большую, в оббщем нужно естественная реальная фраза как в кафе а не холодная фраза. но главное не очень длинные"
+    },
+    {
+      "order": 3,
+      "where": "ход «taste», Мия (echo)",
+      "ref": "say:taste:cheese",
+      "visit": 1,
+      "quote": "Only cheese? Not both?",
+      "path": [
+        "(молчит)",
+        "Hello",
+        "One pizza, please",
+        "Small, please",
+        "Cheese, please",
+        "Cheese, please"
+      ],
+      "template": "",
+      "comment": "вот пользователь отвечает два раза сырную и ответ буд то одинаков, это не естетвенно"
+    },
+    {
+      "order": 4,
+      "where": "ход «taste», Мия (echo)",
+      "ref": "say:taste:pepperoni",
+      "visit": 1,
+      "quote": "Only pepperoni? Not both?",
+      "path": [
+        "(молчит)",
+        "Hello",
+        "One pizza, please",
+        "Small, please",
+        "Cheese, please",
+        "Cheese, please",
+        "Pepperoni, please"
+      ],
+      "template": "",
+      "comment": "важно понимать что есть задание от пита, да мия дожна немного склонять к верному ответу но очень косвенно через предожения и без повторов, резултат не руинит весь скрпит если питу принести не ту пиццу он риагирует грусно но хвалит что пользователь смог заказать и это уже успех"
+    },
+    {
+      "order": 5,
+      "where": "ход «dessert», ответ ученика",
+      "ref": "say:dessert:dessert-reason",
+      "visit": 1,
+      "quote": "No thanks, I'm trying to save money",
+      "path": [
+        "(молчит)",
+        "Hello",
+        "One pizza, please",
+        "Small, please",
+        "Cheese, please",
+        "Cheese, please",
+        "Pepperoni, please",
+        "Both, please"
+      ],
+      "template": "",
+      "comment": "в лбом ответе пользователя они дожны обьедентся рамкой в единый блок в разборе, и редактируя его я вижу в заменяниях все варианты сразу одним блоком."
+    },
+    {
+      "order": 6,
+      "where": "ход «dessert», Мия (ask)",
+      "ref": "ask:dessert",
+      "visit": 1,
+      "quote": "Would you like a chocolate cake?",
+      "path": [
+        "(молчит)",
+        "Hello",
+        "One pizza, please",
+        "Small, please",
+        "Cheese, please",
+        "Cheese, please",
+        "Pepperoni, please",
+        "Both, please"
+      ],
+      "template": "",
+      "comment": "старнно что на этот ответ предлагаются слишном одинаковые ответы в начале, нужно ваританвоть отрицаия разговраная разная"
+    },
+    {
+      "order": 7,
+      "where": "ход «dessert», ответ ученика",
+      "ref": "say:dessert:dessert-reason",
+      "visit": 1,
+      "quote": "No thanks, I'm trying to save money",
+      "path": [
+        "(молчит)",
+        "Hello",
+        "One pizza, please",
+        "Small, please",
+        "Cheese, please",
+        "Cheese, please",
+        "Pepperoni, please",
+        "Both, please",
+        "Yes, please",
+        "Yes, please"
+      ],
+      "template": "",
+      "comment": "может ответы чуть проще(короче) но естетвенно? и если говорим про то что экномим и не ем сахара и она снова справишват может какие то другие фразы чтобы мия стала умнее и поинмала это?"
+    }
+  ],
+  "dialog": {
+    "format": "pit-dialog",
+    "v": 1,
+    "id": "mikafe-pizza",
+    "title": "Микафе",
+    "scene": {
+      "place": "cafe",
+      "npc": "mia",
+      "coach": "pit",
+      "brief": {
+        "ru": "Возьми мне пиццу, обе: сырную и пепперони. Больше ничего не бери, я стараюсь экономить"
+      }
+    },
+    "target": {
+      "phrase": "I'm trying to please both",
+      "ru": "Я пытаюсь угодить обоим",
+      "parts": [
+        "I'm trying to",
+        "both"
+      ],
+      "words": [
+        "pizza",
+        "large",
+        "cheese",
+        "pepperoni",
+        "cake",
+        "trying",
+        "both"
+      ]
+    },
+    "gloss": {
+      "a": "один (артикль)",
+      "and": "и",
+      "both": "обе, оба",
+      "bye": "пока",
+      "cake": "торт",
+      "can": "можем",
+      "cheese": "сыр, сырная",
+      "chocolate": "шоколадный",
+      "choice": "выбор",
+      "do": "делать",
+      "dollars": "долларов",
+      "for": "для",
+      "get": "принести, взять",
+      "good": "хороший",
+      "half": "половина",
+      "hello": "здравствуйте",
+      "hi": "привет",
+      "i": "я",
+      "is": "есть (он, она, это)",
+      "it": "это",
+      "large": "большая",
+      "like": "would you like — не желаете",
+      "mikafe": "Микафе (название кафе)",
+      "my": "мой",
+      "no": "нет",
+      "of": "of course — конечно",
+      "course": "of course — конечно",
+      "okay": "хорошо, ладно",
+      "one": "одна",
+      "only": "только",
+      "or": "или",
+      "pepperoni": "пепперони",
+      "pizza": "пицца",
+      "please": "пожалуйста",
+      "problem": "no problem — без проблем",
+      "really": "правда?",
+      "right": "верно?",
+      "see": "видеть; I see — понятно",
+      "cola": "кола",
+      "dollar": "доллар",
+      "salad": "салат",
+      "the": "the (артикль)",
+      "said": "сказали",
+      "that": "это",
+      "another": "другая",
+      "reason": "причина",
+      "again": "опять",
+      "thanks": "спасибо",
+      "not": "не; why not — почему нет",
+      "small": "маленькая",
+      "soon": "скоро",
+      "sorry": "простите",
+      "sure": "конечно",
+      "thank": "thank you — спасибо",
+      "then": "тогда",
+      "thirty": "тридцать",
+      "to": "к",
+      "twenty": "двадцать",
+      "very": "очень",
+      "we": "мы",
+      "welcome": "добро пожаловать",
+      "what": "что",
+      "why": "почему",
+      "it's": "это",
+      "some": "немного",
+      "ice": "ice cream — мороженое",
+      "cream": "ice cream — мороженое",
+      "something": "что-нибудь",
+      "drink": "выпить",
+      "would": "would you like — не желаете",
+      "yes": "да",
+      "you": "вы, ты"
+    },
+    "intro": [
+      {
+        "kind": "circle",
+        "lines": [
+          "Микафе уже совсем рядом",
+          "у меня к тебе просьба, возьми мне пиццу, обе, и сырную и пепперони",
+          "а больше ничего не бери, я стараюсь экономить",
+          "давай сначала пройдём весь разговор вместе, а потом отправимся в кафе"
+        ]
+      }
+    ],
+    "lesson": {
+      "intro": [
+        "пройдём весь разговор в кафе по шагам, я показываю, ты повторяешь"
+      ],
+      "noTap": "сначала нажми на пилюлю, потом произнеси её",
+      "tries": [
+        "попробуй сказать",
+        "скажи вслух",
+        "повтори за мной"
+      ],
+      "steps": [
+        {
+          "id": "hello",
+          "quick": true,
+          "bridge": [
+            "итак, ты заходишь, и тебе говорят"
+          ],
+          "ask": {
+            "text": "Hi! Welcome to Mikafe.",
+            "ru": "Привет! Добро пожаловать в Микафе."
+          },
+          "mean": "это значит, привет, добро пожаловать в Микафе",
+          "pills": [
+            {
+              "en": "Hi",
+              "ru": "привет"
+            },
+            {
+              "en": "Hello",
+              "ru": "здравствуйте"
+            },
+            {
+              "en": "Hey",
+              "ru": "хей, по-свойски"
+            }
+          ],
+          "lead": "ответить можно по-разному, я скажу так",
+          "pick": 1,
+          "turn": "теперь ты, выбери любую и скажи"
+        },
+        {
+          "id": "order",
+          "quick": true,
+          "bridge": [
+            "поздоровались, теперь к делу. тебя спросят, что принести"
+          ],
+          "ask": {
+            "text": "What can I get you?",
+            "ru": "Что вам принести?"
+          },
+          "mean": "это значит, что вам принести",
+          "pills": [
+            {
+              "en": "A pizza, please",
+              "ru": "пиццу, пожалуйста"
+            },
+            {
+              "en": "One pizza, please",
+              "ru": "одну пиццу, пожалуйста"
+            }
+          ],
+          "lead": "я закажу себе пиццу",
+          "pick": 0,
+          "turn": "твоя очередь",
+          "reply": {
+            "text": "Sure!",
+            "ru": "Конечно!",
+            "mean": "это значит, конечно"
+          }
+        },
+        {
+          "id": "size",
+          "quick": true,
+          "bridge": [
+            "пицца будет, но какая? сейчас у тебя уточнят размер"
+          ],
+          "ask": {
+            "text": "Small or large?",
+            "ru": "Маленькую или большую?"
+          },
+          "mean": "это переводится как маленькую или большую",
+          "pills": [
+            {
+              "en": "Small, please",
+              "ru": "маленькую, пожалуйста"
+            },
+            {
+              "en": "Large, please",
+              "ru": "большую, пожалуйста"
+            }
+          ],
+          "lead": "выбирай, какую хочешь, я бы взял большую",
+          "pick": 1,
+          "turn": "теперь ты",
+          "reply": {
+            "text": "Okay!",
+            "ru": "Хорошо!",
+            "mean": "это значит, хорошо"
+          }
+        },
+        {
+          "id": "sorry",
+          "bridge": [
+            "с размером решили, остался вкус. только учти, носители часто говорят быстро"
+          ],
+          "ask": {
+            "text": "Cheese or pepperoni?",
+            "rate": 1.35,
+            "hidden": true
+          },
+          "mean": "если не расслышал, вполне нормально переспросить",
+          "pills": [
+            {
+              "en": "Sorry?",
+              "ru": "простите, что?"
+            },
+            {
+              "en": "Again, please",
+              "ru": "ещё раз, пожалуйста"
+            },
+            {
+              "en": "Slowly, please",
+              "ru": "помедленнее, пожалуйста"
+            }
+          ],
+          "lead": "я скажу так",
+          "pick": 0,
+          "turn": "попробуй и ты",
+          "after": [
+            "тебе повторят медленнее"
+          ],
+          "reply": {
+            "text": "Cheese or pepperoni?",
+            "ru": "",
+            "rate": 0.8
+          },
+          "keep": true
+        },
+        {
+          "id": "taste",
+          "quick": true,
+          "bridge": [
+            "вот теперь понятно, о чём спрашивают"
+          ],
+          "ask": {
+            "text": "Cheese or pepperoni?",
+            "ru": "Сырную или пепперони?",
+            "silent": true
+          },
+          "mean": "по-русски это сырную или пепперони",
+          "pills": [
+            {
+              "en": "Cheese, please",
+              "ru": "сырную, пожалуйста"
+            },
+            {
+              "en": "Pepperoni, please",
+              "ru": "пепперони, пожалуйста"
+            },
+            {
+              "en": "Both, please",
+              "ru": "обе, пожалуйста"
+            }
+          ],
+          "lead": "я бы выбрал both, это обе сразу, пополам",
+          "pick": 2,
+          "turn": "а ты какую возьмёшь",
+          "reply": {
+            "text": "Good choice!",
+            "ru": "Хороший выбор!",
+            "mean": "это значит, хороший выбор"
+          }
+        },
+        {
+          "id": "cake",
+          "bridge": [
+            "пицца уже готовится, но это ещё не всё. обычно в кафе предлагают ещё что-то, например десерт"
+          ],
+          "ask": {
+            "text": "Would you like a chocolate cake?",
+            "ru": "Не желаете шоколадный торт?"
+          },
+          "mean": "это значит, не желаете шоколадный торт",
+          "pills": [
+            {
+              "en": "Yes, please",
+              "ru": "да, пожалуйста"
+            },
+            {
+              "en": "No, thanks",
+              "ru": "нет, спасибо"
+            }
+          ],
+          "lead": "я откажусь",
+          "pick": 1,
+          "turn": "а ты решай сам",
+          "afterPick": {
+            "Yes, please": "а если бы отказывался, сказал бы так"
+          }
+        },
+        {
+          "id": "frame",
+          "bridge": [
+            "отказ звучит мягче, если объяснить причину. для этого есть удобное начало, I'm trying to, это переводится как я стараюсь"
+          ],
+          "ask": {
+            "text": "I'm trying to…",
+            "ru": "Я стараюсь…",
+            "silent": true
+          },
+          "pills": [
+            {
+              "en": "I'm trying to",
+              "ru": "я стараюсь…"
+            }
+          ],
+          "lead": "сначала только начало, послушай",
+          "pick": 0,
+          "turn": "повтори это начало, оно нам ещё пригодится"
+        },
+        {
+          "id": "reason",
+          "bridge": [
+            "дальше называешь, что именно ты стараешься делать"
+          ],
+          "ask": {
+            "text": "I'm trying to…",
+            "ru": "Я стараюсь…",
+            "silent": true
+          },
+          "pills": [
+            {
+              "en": "I'm trying to save money",
+              "ru": "я стараюсь экономить"
+            },
+            {
+              "en": "I'm trying to eat less sugar",
+              "ru": "я стараюсь есть меньше сладкого"
+            }
+          ],
+          "lead": "я скажу так",
+          "pick": 1,
+          "turn": "выбери свою причину и скажи целиком"
+        },
+        {
+          "id": "refuse",
+          "quick": true,
+          "bridge": [
+            "а теперь всё вместе, отказ и причина одной фразой. тебе снова предлагают торт"
+          ],
+          "ask": {
+            "text": "Would you like a chocolate cake?",
+            "ru": "Не желаете шоколадный торт?"
+          },
+          "pills": [
+            {
+              "en": "No thanks, I'm trying to save money",
+              "ru": "нет, спасибо, я стараюсь экономить"
+            },
+            {
+              "en": "No thanks, I'm trying to eat less sugar",
+              "ru": "нет, спасибо, я стараюсь есть меньше сладкого"
+            }
+          ],
+          "lead": "я отвечу так",
+          "pick": 0,
+          "turn": "теперь ты, целиком",
+          "reply": {
+            "text": "No problem!",
+            "ru": "Без проблем!",
+            "mean": "это значит, без проблем"
+          }
+        },
+        {
+          "id": "drink",
+          "quick": true,
+          "solo": true,
+          "bridge": [
+            "эта фраза выручит не только с тортом. вот тебе предлагают напитки"
+          ],
+          "ask": {
+            "text": "Would you like something to drink?",
+            "ru": "Не желаете что-нибудь выпить?"
+          },
+          "mean": "это значит, не желаете что-нибудь выпить",
+          "pills": [
+            {
+              "en": "No thanks, I'm trying to save money",
+              "ru": "нет, спасибо, я стараюсь экономить"
+            },
+            {
+              "en": "No thanks, I'm trying to drink less soda",
+              "ru": "нет, спасибо, я стараюсь пить меньше газировки"
+            }
+          ],
+          "turn": "здесь уже без моего примера, выбери и скажи",
+          "reply": {
+            "text": "Okay!",
+            "ru": "Хорошо!"
+          }
+        },
+        {
+          "id": "icecream",
+          "quick": true,
+          "solo": true,
+          "bridge": [
+            "и ещё раз, чтобы фраза сама слетала с языка"
+          ],
+          "ask": {
+            "text": "How about some ice cream?",
+            "ru": "Как насчёт мороженого?"
+          },
+          "mean": "это значит, как насчёт мороженого",
+          "pills": [
+            {
+              "en": "No thanks, I'm trying to eat less sugar",
+              "ru": "нет, спасибо, я стараюсь есть меньше сладкого"
+            },
+            {
+              "en": "No thanks, I'm trying to eat healthy",
+              "ru": "нет, спасибо, я стараюсь питаться правильно"
+            }
+          ],
+          "turn": "отвечай сам",
+          "reply": {
+            "text": "No problem!",
+            "ru": "Без проблем!"
+          },
+          "after": [
+            "отлично, эта фраза у тебя уже в кармане"
+          ]
+        },
+        {
+          "id": "bye",
+          "quick": true,
+          "bridge": [
+            "с десертом разобрались. заказ готов, можно попрощаться"
+          ],
+          "ask": {
+            "text": "Thank you. See you soon!",
+            "ru": "Спасибо. До скорой встречи!"
+          },
+          "mean": "это переводится как спасибо, до скорой встречи",
+          "pills": [
+            {
+              "en": "Thank you",
+              "ru": "спасибо"
+            },
+            {
+              "en": "Thanks",
+              "ru": "спасибо, попроще"
+            },
+            {
+              "en": "Bye",
+              "ru": "пока"
+            }
+          ],
+          "lead": "я скажу",
+          "pick": 1,
+          "turn": "и ты попрощайся"
+        }
+      ],
+      "quick": {
+        "intro": [
+          "вот и весь разговор. а теперь пройдём его ещё раз, уже без моих объяснений",
+          "я задаю вопрос, ты нажимаешь на ответ и сразу говоришь сам. забыл, как звучит, нажми на ухо справа, я напомню"
+        ],
+        "outro": "всё, ты готов. пошли за пиццей"
+      }
+    },
+    "outro": {
+      "phraseSelf": "слово {фраза} ты сказал сам, по делу",
+      "phraseHelped": "слово {фраза} прозвучало с моей подсказкой",
+      "phraseMissed": "слово {фраза} пока не прозвучало, в следующий раз попробуй взять обе"
+    },
+    "start": "hello",
+    "side": {
+      "thanks": [
+        {
+          "text": "Of course.",
+          "ru": "Разумеется."
+        }
+      ],
+      "again": [
+        {
+          "text": "You said that! Another reason?",
+          "ru": "Это вы уже говорили! Другая причина?"
+        },
+        {
+          "text": "Again? Another reason, please!",
+          "ru": "Опять? Другую причину, пожалуйста!"
+        }
+      ]
+    },
+    "turns": [
+      {
+        "id": "hello",
+        "label": "про приветствие",
+        "role": "warmup",
+        "pickIntent": "hi",
+        "ask": [
+          {
+            "text": "Hi! Welcome to Mikafe.",
+            "ru": "Привет! Добро пожаловать в Микафе."
+          }
+        ],
+        "rephrase": [
+          {
+            "text": "Hello!",
+            "ru": "Здравствуйте!"
+          }
+        ],
+        "reprompt": [
+          {
+            "text": "Hi! Hello!",
+            "ru": "Привет! Здравствуйте!"
+          }
+        ],
+        "pick": [
+          {
+            "text": "Okay. Hello to you.",
+            "ru": "Ладно. И вам здравствуйте."
+          }
+        ],
+        "next": "order",
+        "intents": [
+          {
+            "id": "hi",
+            "say": [
+              "(hi|hello|hey|high|hay|i) (there|mia)?",
+              "good (morning|afternoon|evening)"
+            ],
+            "ideal": "Hello",
+            "also": [
+              "Hi",
+              "Hey"
+            ],
+            "ru": "здравствуйте",
+            "confirm": [
+              {
+                "text": "Hello?",
+                "ru": "Здравствуйте?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "order",
+        "label": "про заказ",
+        "role": "warmup",
+        "visual": {
+          "kind": "menu",
+          "items": [
+            "pizza"
+          ]
+        },
+        "pickIntent": "pizza",
+        "ask": [
+          {
+            "text": "What can I get you?",
+            "ru": "Что вам принести?"
+          },
+          {
+            "text": "What would you like?",
+            "ru": "Что вы желаете?"
+          }
+        ],
+        "rephrase": [
+          {
+            "text": "A pizza for you?",
+            "ru": "Вам пиццу?"
+          }
+        ],
+        "reprompt": [
+          {
+            "text": "A pizza? Yes or no?",
+            "ru": "Пиццу? Да или нет?"
+          }
+        ],
+        "pick": [
+          {
+            "text": "Okay. A pizza.",
+            "ru": "Хорошо. Пиццу."
+          }
+        ],
+        "next": "size",
+        "intents": [
+          {
+            "id": "pizza",
+            "say": [
+              "(yes)? (i would like|i want|can i have)? (a|one)? pizza (please)?",
+              "(yes|yeah|sure|okay) (please)?"
+            ],
+            "ideal": "A pizza, please",
+            "also": [
+              "One pizza, please"
+            ],
+            "ru": "пиццу, пожалуйста",
+            "icon": "pizza",
+            "confirm": [
+              {
+                "text": "A pizza, right?",
+                "ru": "Пиццу, верно?"
+              }
+            ],
+            "react": [
+              {
+                "text": "Sure!",
+                "ru": "Конечно!"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "label": "про размер",
+        "role": "choice",
+        "visual": {
+          "kind": "sizes",
+          "items": [
+            "small",
+            "large"
+          ]
+        },
+        "pickIntent": "large",
+        "ask": [
+          {
+            "text": "Small or large?",
+            "ru": "Маленькую или большую?"
+          },
+          {
+            "text": "Large or small?",
+            "ru": "Большую или маленькую?"
+          }
+        ],
+        "rephrase": [
+          {
+            "text": "One pizza. Small? Or large?",
+            "ru": "Одна пицца. Маленькая? Или большая?"
+          }
+        ],
+        "reprompt": [
+          {
+            "text": "Small? Or large?",
+            "ru": "Маленькую? Или большую?"
+          }
+        ],
+        "pick": [
+          {
+            "text": "Okay. Large.",
+            "ru": "Хорошо. Большую."
+          }
+        ],
+        "next": "taste",
+        "intents": [
+          {
+            "id": "large",
+            "say": "(a)? (large|big) (one|pizza)? (please)?",
+            "ideal": "Large, please",
+            "ru": "большую, пожалуйста",
+            "icon": "large",
+            "confirm": [
+              {
+                "text": "Large, right?",
+                "ru": "Большую, верно?"
+              }
+            ],
+            "react": [
+              {
+                "text": "Okay!",
+                "ru": "Хорошо!"
+              }
+            ]
+          },
+          {
+            "id": "small",
+            "say": "(a)? small (one|pizza)? (please)?",
+            "ideal": "Small, please",
+            "ru": "маленькую, пожалуйста",
+            "icon": "small",
+            "confirm": [
+              {
+                "text": "Small, right?",
+                "ru": "Маленькую, верно?"
+              }
+            ],
+            "react": [
+              {
+                "text": "Okay!",
+                "ru": "Хорошо!"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "taste",
+        "label": "про вкус",
+        "role": "target",
+        "visual": {
+          "kind": "halves",
+          "items": [
+            "cheese",
+            "pepperoni"
+          ]
+        },
+        "pickIntent": "both",
+        "ask": [
+          {
+            "text": "Cheese or pepperoni?",
+            "ru": "Сырную или пепперони?"
+          },
+          {
+            "text": "Pepperoni or cheese?",
+            "ru": "Пепперони или сырную?"
+          }
+        ],
+        "rephrase": [
+          {
+            "text": "Cheese? Pepperoni? Or both?",
+            "ru": "Сырную? Пепперони? Или обе?"
+          }
+        ],
+        "reprompt": [
+          {
+            "text": "Cheese? Pepperoni? Both?",
+            "ru": "Сырную? Пепперони? Обе?"
+          }
+        ],
+        "pick": [
+          {
+            "text": "Okay. Both.",
+            "ru": "Хорошо. Обе."
+          }
+        ],
+        "next": "dessert",
+        "intents": [
+          {
+            "id": "both",
+            "say": [
+              "(i want|i would like)? (both|half and half) (please)?",
+              "(cheese and pepperoni|pepperoni and cheese) (please)?"
+            ],
+            "ideal": "Both, please",
+            "ru": "обе, пожалуйста",
+            "icon": "half and half",
+            "target": true,
+            "confirm": [
+              {
+                "text": "Both, right?",
+                "ru": "Обе, верно?"
+              }
+            ],
+            "react": [
+              {
+                "text": "Good choice!",
+                "ru": "Хороший выбор!"
+              }
+            ]
+          },
+          {
+            "id": "cheese",
+            "say": "(only)? cheese (please)?",
+            "ideal": "Cheese, please",
+            "ru": "сырную, пожалуйста",
+            "icon": "cheese",
+            "hint": false,
+            "retry": true,
+            "react": [
+              {
+                "text": "Only cheese? Not both?",
+                "ru": "Только сырную? Не обе?"
+              }
+            ]
+          },
+          {
+            "id": "pepperoni",
+            "say": "(only)? pepperoni (please)?",
+            "ideal": "Pepperoni, please",
+            "ru": "пепперони, пожалуйста",
+            "icon": "pepperoni",
+            "hint": false,
+            "retry": true,
+            "react": [
+              {
+                "text": "Only pepperoni? Not both?",
+                "ru": "Только пепперони? Не обе?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dessert",
+        "label": "про торт",
+        "role": "transfer",
+        "must": true,
+        "visual": {
+          "kind": "cake",
+          "items": [
+            "cake",
+            "save money"
+          ]
+        },
+        "ask": [
+          {
+            "text": "Would you like a chocolate cake?",
+            "ru": "Не желаете шоколадный торт?"
+          },
+          {
+            "text": "A chocolate cake for you?",
+            "ru": "Вам шоколадный торт?"
+          }
+        ],
+        "rephrase": [
+          {
+            "text": "A cake? No? Why not?",
+            "ru": "Торт? Нет? Почему нет?"
+          }
+        ],
+        "reprompt": [
+          {
+            "text": "Sorry? Why not?",
+            "ru": "Простите? Почему нет?"
+          }
+        ],
+        "next": "drink",
+        "intents": [
+          {
+            "id": "dessert-reason",
+            "say": "(no)? (thanks|thank you|sorry)? (i'm|i am|am) trying to **",
+            "fillers": [
+              "save money",
+              "eat less sugar",
+              "eat healthy",
+              "drink less soda",
+              "lose weight"
+            ],
+            "fresh": true,
+            "ideal": "No thanks, I'm trying to save money",
+            "also": [
+              "No thanks, I'm trying to eat less sugar",
+              "No thanks, I'm trying to eat healthy"
+            ],
+            "ru": "нет, спасибо, я стараюсь экономить",
+            "icon": "cake",
+            "transfer": true,
+            "react": [
+              {
+                "text": "No problem!",
+                "ru": "Без проблем!"
+              }
+            ]
+          },
+          {
+            "id": "dessert-no",
+            "say": "no (thanks|thank you)?",
+            "ideal": "No, thanks",
+            "ru": "нет, спасибо",
+            "retry": true,
+            "react": [
+              {
+                "text": "Really? Why not?",
+                "ru": "Правда? Почему нет?"
+              },
+              {
+                "text": "It's very good! Why not?",
+                "ru": "Он очень вкусный! Почему нет?"
+              }
+            ]
+          },
+          {
+            "id": "dessert-yes",
+            "say": [
+              "(yes|yeah|sure|okay) (please)?",
+              "(a)? (chocolate)? cake (please)?"
+            ],
+            "ideal": "Yes, please",
+            "ru": "да, пожалуйста",
+            "retry": true,
+            "react": [
+              {
+                "text": "Sure! And some ice cream?",
+                "ru": "Конечно! И мороженого?"
+              },
+              {
+                "text": "Okay! And something to drink?",
+                "ru": "Хорошо! И что-нибудь выпить?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "drink",
+        "label": "про колу",
+        "role": "transfer",
+        "must": true,
+        "visual": {
+          "kind": "cake",
+          "items": [
+            "cola",
+            "save money"
+          ]
+        },
+        "ask": [
+          {
+            "text": "A cola then? Only one dollar!",
+            "ru": "Тогда колу? Всего один доллар!"
+          },
+          {
+            "text": "And a cola? Only one dollar!",
+            "ru": "А колу? Всего один доллар!"
+          }
+        ],
+        "rephrase": [
+          {
+            "text": "A cola? No? Why not?",
+            "ru": "Колу? Нет? Почему нет?"
+          }
+        ],
+        "reprompt": [
+          {
+            "text": "Sorry? Why not?",
+            "ru": "Простите? Почему нет?"
+          }
+        ],
+        "next": "ice",
+        "intents": [
+          {
+            "id": "drink-reason",
+            "say": "(no)? (thanks|thank you|sorry)? (i'm|i am|am) trying to **",
+            "fillers": [
+              "save money",
+              "eat less sugar",
+              "eat healthy",
+              "drink less soda",
+              "lose weight"
+            ],
+            "fresh": true,
+            "ideal": "No thanks, I'm trying to drink less soda",
+            "also": [
+              "No thanks, I'm trying to save money",
+              "No thanks, I'm trying to eat less sugar"
+            ],
+            "ru": "нет, спасибо, я стараюсь пить меньше газировки",
+            "icon": "cola",
+            "transfer": true,
+            "react": [
+              {
+                "text": "I see.",
+                "ru": "Понятно."
+              }
+            ]
+          },
+          {
+            "id": "drink-no",
+            "say": "no (thanks|thank you)?",
+            "ideal": "No, thanks",
+            "ru": "нет, спасибо",
+            "retry": true,
+            "react": [
+              {
+                "text": "Really? Why not?",
+                "ru": "Правда? Почему нет?"
+              },
+              {
+                "text": "It's very good! Why not?",
+                "ru": "Он очень вкусный! Почему нет?"
+              }
+            ]
+          },
+          {
+            "id": "drink-yes",
+            "say": [
+              "(yes|yeah|sure|okay) (please)?",
+              "(a|one)? cola (please)?"
+            ],
+            "ideal": "Yes, please",
+            "ru": "да, пожалуйста",
+            "retry": true,
+            "react": [
+              {
+                "text": "Sure! And a cake?",
+                "ru": "Конечно! И торт?"
+              },
+              {
+                "text": "Okay! Small or large?",
+                "ru": "Хорошо! Маленькую или большую?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ice",
+        "label": "про мороженое",
+        "role": "transfer",
+        "must": true,
+        "visual": {
+          "kind": "cake",
+          "items": [
+            "ice cream",
+            "save money"
+          ]
+        },
+        "ask": [
+          {
+            "text": "Some ice cream then? It is very good!",
+            "ru": "Тогда мороженого? Оно очень вкусное!"
+          },
+          {
+            "text": "And some ice cream? It is very good!",
+            "ru": "А мороженого? Оно очень вкусное!"
+          }
+        ],
+        "rephrase": [
+          {
+            "text": "Ice cream? No? Why not?",
+            "ru": "Мороженое? Нет? Почему нет?"
+          }
+        ],
+        "reprompt": [
+          {
+            "text": "Sorry? Why not?",
+            "ru": "Простите? Почему нет?"
+          }
+        ],
+        "next": "salad",
+        "intents": [
+          {
+            "id": "ice-reason",
+            "say": "(no)? (thanks|thank you|sorry)? (i'm|i am|am) trying to **",
+            "fillers": [
+              "save money",
+              "eat less sugar",
+              "eat healthy",
+              "drink less soda",
+              "lose weight"
+            ],
+            "fresh": true,
+            "ideal": "No thanks, I'm trying to eat less sugar",
+            "also": [
+              "No thanks, I'm trying to lose weight",
+              "No thanks, I'm trying to save money"
+            ],
+            "ru": "нет, спасибо, я стараюсь есть меньше сахара",
+            "icon": "ice cream",
+            "transfer": true,
+            "react": [
+              {
+                "text": "Okay!",
+                "ru": "Хорошо!"
+              }
+            ]
+          },
+          {
+            "id": "ice-no",
+            "say": "no (thanks|thank you)?",
+            "ideal": "No, thanks",
+            "ru": "нет, спасибо",
+            "retry": true,
+            "react": [
+              {
+                "text": "Really? Why not?",
+                "ru": "Правда? Почему нет?"
+              },
+              {
+                "text": "It's very good! Why not?",
+                "ru": "Он очень вкусный! Почему нет?"
+              }
+            ]
+          },
+          {
+            "id": "ice-yes",
+            "say": [
+              "(yes|yeah|sure|okay) (please)?",
+              "(some)? ice cream (please)?"
+            ],
+            "ideal": "Yes, please",
+            "ru": "да, пожалуйста",
+            "retry": true,
+            "react": [
+              {
+                "text": "Sure! And some ice cream?",
+                "ru": "Конечно! И мороженого?"
+              },
+              {
+                "text": "Okay! And something to drink?",
+                "ru": "Хорошо! И что-нибудь выпить?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "salad",
+        "label": "про салат",
+        "role": "transfer",
+        "must": true,
+        "visual": {
+          "kind": "cake",
+          "items": [
+            "salad",
+            "save money"
+          ]
+        },
+        "ask": [
+          {
+            "text": "Okay, okay. A salad then?",
+            "ru": "Ладно, ладно. Тогда салат?"
+          },
+          {
+            "text": "I see. And a salad?",
+            "ru": "Понятно. А салат?"
+          }
+        ],
+        "rephrase": [
+          {
+            "text": "A salad? No? Why not?",
+            "ru": "Салат? Нет? Почему нет?"
+          }
+        ],
+        "reprompt": [
+          {
+            "text": "Sorry? Why not?",
+            "ru": "Простите? Почему нет?"
+          }
+        ],
+        "next": "bye",
+        "intents": [
+          {
+            "id": "salad-reason",
+            "say": "(no)? (thanks|thank you|sorry)? (i'm|i am|am) trying to **",
+            "fillers": [
+              "save money",
+              "eat less sugar",
+              "eat healthy",
+              "drink less soda",
+              "lose weight"
+            ],
+            "fresh": true,
+            "ideal": "No thanks, I'm trying to save money",
+            "also": [
+              "No thanks, I'm trying to lose weight",
+              "No thanks, I'm trying to eat healthy"
+            ],
+            "ru": "нет, спасибо, я стараюсь экономить",
+            "icon": "salad",
+            "transfer": true,
+            "react": [
+              {
+                "text": "Okay, no problem! Only the pizza.",
+                "ru": "Хорошо, без проблем! Только пицца."
+              }
+            ]
+          },
+          {
+            "id": "salad-no",
+            "say": "no (thanks|thank you)?",
+            "ideal": "No, thanks",
+            "ru": "нет, спасибо",
+            "retry": true,
+            "react": [
+              {
+                "text": "Really? Why not?",
+                "ru": "Правда? Почему нет?"
+              },
+              {
+                "text": "It's very good! Why not?",
+                "ru": "Он очень вкусный! Почему нет?"
+              }
+            ]
+          },
+          {
+            "id": "salad-yes",
+            "say": [
+              "(yes|yeah|sure|okay) (please)?",
+              "(a)? salad (please)?"
+            ],
+            "ideal": "Yes, please",
+            "ru": "да, пожалуйста",
+            "retry": true,
+            "react": [
+              {
+                "text": "Sure! And a cola?",
+                "ru": "Конечно! И колу?"
+              },
+              {
+                "text": "Okay! And a cake?",
+                "ru": "Хорошо! И торт?"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bye",
+        "label": "про прощание",
+        "role": "close",
+        "pickIntent": "thanks",
+        "ask": [
+          {
+            "text": "Thank you. See you soon!",
+            "ru": "Спасибо. До скорой встречи!"
+          },
+          {
+            "text": "Thanks! See you soon!",
+            "ru": "Спасибо! До скорой встречи!"
+          }
+        ],
+        "pick": [
+          {
+            "text": "Okay. Bye!",
+            "ru": "Ладно. Пока!"
+          }
+        ],
+        "next": "end",
+        "intents": [
+          {
+            "id": "thanks",
+            "say": [
+              "(okay)? (thanks|thank you) (very much)?",
+              "(bye|goodbye) (bye)?",
+              "see you (soon)?"
+            ],
+            "ideal": "Thank you",
+            "also": [
+              "Thanks",
+              "Bye"
+            ],
+            "ru": "спасибо",
+            "confirm": [
+              {
+                "text": "Okay?",
+                "ru": "Хорошо?"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "canvas": {
+      "v1": {
+        "pos": {
+          "chat:0": [
+            0,
+            0,
+            "max"
+          ],
+          "go": [
+            0,
+            360,
+            "max"
+          ],
+          "ask:hello": [
+            590,
+            0,
+            "mini"
+          ],
+          "say:hello:hi": [
+            915,
+            0,
+            "max"
+          ],
+          "mia:hello:pick": [
+            616,
+            350,
+            "mini"
+          ],
+          "mia:hello:rephrase": [
+            616,
+            106,
+            "mini"
+          ],
+          "mia:hello:reprompt": [
+            616,
+            236,
+            "mini"
+          ],
+          "ask:order": [
+            1300,
+            0,
+            "mini"
+          ],
+          "say:order:pizza": [
+            1625,
+            0,
+            "mini"
+          ],
+          "mia:order:pick": [
+            1326,
+            350,
+            "mini"
+          ],
+          "mia:order:rephrase": [
+            1326,
+            106,
+            "mini"
+          ],
+          "mia:order:reprompt": [
+            1326,
+            236,
+            "mini"
+          ],
+          "ask:size": [
+            2010,
+            0,
+            "mini"
+          ],
+          "say:size:large": [
+            2335,
+            0,
+            "mini"
+          ],
+          "say:size:small": [
+            2335,
+            104,
+            "mini"
+          ],
+          "mia:size:pick": [
+            2036,
+            334,
+            "mini"
+          ],
+          "mia:size:rephrase": [
+            2036,
+            90,
+            "mini"
+          ],
+          "mia:size:reprompt": [
+            2036,
+            220,
+            "mini"
+          ],
+          "ask:taste": [
+            2720,
+            0,
+            "mini"
+          ],
+          "say:taste:both": [
+            3045,
+            0,
+            "mini"
+          ],
+          "say:taste:cheese": [
+            3045,
+            120,
+            "mini"
+          ],
+          "say:taste:pepperoni": [
+            3045,
+            240,
+            "mini"
+          ],
+          "mia:taste:pick": [
+            2746,
+            350,
+            "mini"
+          ],
+          "mia:taste:rephrase": [
+            2746,
+            106,
+            "mini"
+          ],
+          "mia:taste:reprompt": [
+            2746,
+            236,
+            "mini"
+          ],
+          "ask:dessert": [
+            3430,
+            0,
+            "mini"
+          ],
+          "say:dessert:dessert-reason": [
+            3755,
+            0,
+            "mini"
+          ],
+          "say:dessert:dessert-no": [
+            3755,
+            120,
+            "mini"
+          ],
+          "say:dessert:dessert-yes": [
+            3755,
+            240,
+            "mini"
+          ],
+          "mia:dessert:rephrase": [
+            3456,
+            236,
+            "mini"
+          ],
+          "mia:dessert:reprompt": [
+            3456,
+            106,
+            "mini"
+          ],
+          "ask:drink": [
+            4140,
+            0,
+            "mini"
+          ],
+          "say:drink:drink-reason": [
+            4465,
+            0,
+            "mini"
+          ],
+          "say:drink:drink-no": [
+            4465,
+            120,
+            "mini"
+          ],
+          "say:drink:drink-yes": [
+            4465,
+            240,
+            "mini"
+          ],
+          "mia:drink:rephrase": [
+            4166,
+            236,
+            "mini"
+          ],
+          "mia:drink:reprompt": [
+            4166,
+            106,
+            "mini"
+          ],
+          "ask:ice": [
+            4850,
+            0,
+            "mini"
+          ],
+          "say:ice:ice-reason": [
+            5175,
+            0,
+            "mini"
+          ],
+          "say:ice:ice-no": [
+            5175,
+            120,
+            "mini"
+          ],
+          "say:ice:ice-yes": [
+            5175,
+            240,
+            "mini"
+          ],
+          "mia:ice:rephrase": [
+            4876,
+            236,
+            "mini"
+          ],
+          "mia:ice:reprompt": [
+            4876,
+            106,
+            "mini"
+          ],
+          "ask:salad": [
+            5560,
+            0,
+            "mini"
+          ],
+          "say:salad:salad-reason": [
+            5885,
+            0,
+            "mini"
+          ],
+          "say:salad:salad-no": [
+            5885,
+            136,
+            "mini"
+          ],
+          "say:salad:salad-yes": [
+            5885,
+            256,
+            "mini"
+          ],
+          "mia:salad:rephrase": [
+            5586,
+            236,
+            "mini"
+          ],
+          "mia:salad:reprompt": [
+            5586,
+            106,
+            "mini"
+          ],
+          "ask:bye": [
+            6270,
+            0,
+            "mini"
+          ],
+          "say:bye:thanks": [
+            6595,
+            0,
+            "mini"
+          ],
+          "mia:bye:pick": [
+            6296,
+            382,
+            "mini"
+          ],
+          "mia:bye:rephrase": [
+            6296,
+            106,
+            "mini"
+          ],
+          "mia:bye:reprompt": [
+            6296,
+            252,
+            "mini"
+          ],
+          "out:back": [
+            6980,
+            0,
+            "mini"
+          ],
+          "out:goal": [
+            6980,
+            102,
+            "mini"
+          ],
+          "out:note": [
+            6980,
+            188,
+            "mini"
+          ],
+          "out:reward": [
+            6980,
+            290,
+            "mini"
+          ],
+          "out:closing": [
+            6980,
+            376,
+            "mini"
+          ]
+        },
+        "zones": [
+          {
+            "id": "zone:before",
+            "label": "Чат с Питом · до сцены",
+            "color": "#b6fe3b",
+            "x": -26,
+            "y": -54,
+            "width": 360,
+            "height": 780
+          },
+          {
+            "id": "zone:hello",
+            "label": "Ход 1 · про приветствие",
+            "color": "#5fb8ff",
+            "x": 564,
+            "y": -54,
+            "width": 632,
+            "height": 560
+          },
+          {
+            "id": "zone:order",
+            "label": "Ход 2 · про заказ",
+            "color": "#5fb8ff",
+            "x": 1274,
+            "y": -54,
+            "width": 632,
+            "height": 560
+          },
+          {
+            "id": "zone:size",
+            "label": "Ход 3 · про размер",
+            "color": "#5fb8ff",
+            "x": 1984,
+            "y": -54,
+            "width": 632,
+            "height": 544
+          },
+          {
+            "id": "zone:taste",
+            "label": "Ход 4 · про вкус",
+            "color": "#5fb8ff",
+            "x": 2694,
+            "y": -54,
+            "width": 632,
+            "height": 560
+          },
+          {
+            "id": "zone:dessert",
+            "label": "Ход 5 · про торт",
+            "color": "#5fb8ff",
+            "x": 3404,
+            "y": -54,
+            "width": 632,
+            "height": 446
+          },
+          {
+            "id": "zone:drink",
+            "label": "Ход 6 · про колу",
+            "color": "#5fb8ff",
+            "x": 4114,
+            "y": -54,
+            "width": 632,
+            "height": 446
+          },
+          {
+            "id": "zone:ice",
+            "label": "Ход 7 · про мороженое",
+            "color": "#5fb8ff",
+            "x": 4824,
+            "y": -54,
+            "width": 632,
+            "height": 446
+          },
+          {
+            "id": "zone:salad",
+            "label": "Ход 8 · про салат",
+            "color": "#5fb8ff",
+            "x": 5534,
+            "y": -54,
+            "width": 632,
+            "height": 456
+          },
+          {
+            "id": "zone:bye",
+            "label": "Ход 9 · про прощание",
+            "color": "#5fb8ff",
+            "x": 6244,
+            "y": -54,
+            "width": 632,
+            "height": 592
+          },
+          {
+            "id": "zone:after",
+            "label": "Чат с Питом · после сцены",
+            "color": "#b6fe3b",
+            "x": 6954,
+            "y": -54,
+            "width": 307,
+            "height": 558
+          }
+        ]
+      }
+    }
+  }
+}
