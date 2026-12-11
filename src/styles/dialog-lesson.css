@@ -90,3 +90,4 @@
 .weak-device .plsnPill[data-s~='ear'], .weak-device .plsnPill[data-s='lit'] { animation: none; }
 .weak-device .plsnPill::before, .weak-device .plsnPill::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .plsnPill[data-s], .plsnPill::before, .plsnPill::after { animation: none !important; } .plsn .plsnThreads, .plsn .plsnPills { animation-duration: 0.01s !important; } }
+.plsnLogBtn { position: absolute; top: calc(var(--wl-top) + 44px); left: calc(env(safe-area-inset-left) + 14px); z-index: 9; width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.75; } /* админ: журнал репетиции в GitHub (lessonLog.js) */

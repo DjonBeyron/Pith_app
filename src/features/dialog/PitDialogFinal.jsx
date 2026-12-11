@@ -81,7 +81,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
         <DialogChat messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={() => setStage('scene')} goReady={voiceReady} onLesson={startLesson} cards={before ? cards : { lesson: off, go: off }}
           choice={before ? choice : null} waiting={stage === 'outro' && !result} onClose={before ? onClose : onSummaryClose} />
       </div>
-      {before && lessonOn && <PitLesson lesson={lesson} voice={voice} srcOf={srcOf} ready={lessonOn.ready} onDone={endLesson} onClose={endLesson} />}
+      {before && lessonOn && <PitLesson lesson={lesson} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} />}
       {stage === 'scene' && <DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} />}
     </div>
   )
