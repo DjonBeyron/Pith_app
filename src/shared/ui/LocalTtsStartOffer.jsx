@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { setOfferUi } from '../lib/localTts/localTtsOffer.js'
 import { launcherStatus, launcherCmd } from '../lib/localTts/localTtsControl.js'
-import { localTtsCfg } from '../lib/localTtsApi.js'
+import { localTtsCfg, localEngine } from '../lib/localTtsApi.js'
+import { mossCmd } from '../lib/localTts/mossControl.js'
+
+// Состояние выбранного движка из ответа пускателя: у Квина оно на верхнем уровне, у MOSS — в st.moss
+const pickEngine = st => (localEngine() === 'moss' ? { ...(st.moss ?? { installed: false, server: 'off' }), start: () => mossCmd('start') } : { ...st, start: () => launcherCmd('start', localTtsCfg().model) })
 import '../../styles/local-tts-offer.css'
 
 const WAIT_MAX_S = 600 // первый запуск скачивает модель — ждём долго, окно можно закрыть
@@ -21,15 +25,15 @@ export default function LocalTtsStartOffer() {
   const start = async () => {
     setView({ step: 'wait', sec: 0, text: 'проверяю компьютер…' })
     let st
-    try { st = await launcherStatus() } catch { return fail('Программа на компьютере не отвечает. Откройте Админка → «Озвучка ПК»: там написано, что сделать один раз.') }
+    try { st = pickEngine(await launcherStatus()) } catch { return fail('Программа на компьютере не отвечает. Откройте Админка → «Озвучка ПК»: там написано, что сделать один раз.') }
     if (!st.installed) return fail('Озвучка на этом компьютере ещё не установлена. Откройте Админка → «Озвучка ПК» и нажмите «Установить».')
     if (st.server === 'on') return finish(true)
-    if (st.server !== 'starting') { try { await launcherCmd('start', localTtsCfg().model) } catch (e) { return fail(`Не получилось запустить: ${e.message}`) } }
+    if (st.server !== 'starting') { try { await st.start() } catch (e) { return fail(`Не получилось запустить: ${e.message}`) } }
     const t0 = Date.now()
     timer.current = setInterval(async () => {
       const sec = Math.round((Date.now() - t0) / 1000)
       let s
-      try { s = await launcherStatus() } catch { return fail('Связь с программой на компьютере пропала.') }
+      try { s = pickEngine(await launcherStatus()) } catch { return fail('Связь с программой на компьютере пропала.') }
       if (s.server === 'on') return finish(true)
       if (s.server === 'crashed') return fail('Сервер не запустился. Откройте Админка → «Озвучка ПК» — там журнал и кнопка отправки лога.')
       if (sec > WAIT_MAX_S) return fail('Запуск идёт слишком долго. Посмотрите состояние в Админка → «Озвучка ПК».')

@@ -1,41 +1,34 @@
 import { useState } from 'react'
 import useLocalTts from './useLocalTts.js'
 import { LAUNCHER_NEED } from '../../../shared/lib/localTts/localTtsControl.js'
-import LocalTtsServer from './LocalTtsServer.jsx'
-import LocalTtsVoices from './LocalTtsVoices.jsx'
-import LocalTtsTrain from './LocalTtsTrain.jsx'
-import LocalTtsDesign from './LocalTtsDesign.jsx'
-import LocalTtsTry from './LocalTtsTry.jsx'
+import { localEngine } from '../../../shared/lib/localTtsApi.js'
+import LocalTtsProvider from './LocalTtsProvider.jsx'
+import LocalTtsQwen from './LocalTtsQwen.jsx'
+import MossTab from './moss/MossTab.jsx'
 import '../../../styles/admin-speech.css'
 import '../../../styles/admin-local-tts.css'
 
-const PAGES = [['server', 'Сервер'], ['voices', 'Голоса'], ['train', 'Обучение'], ['design', 'Придумать голос'], ['try', 'Проба']]
+const ENGINES = [['qwen', 'Квин', 'Qwen3-TTS · 24 кГц'], ['moss', 'MOSS', 'MOSS-TTS v1.5 · 48 кГц · дообучение']]
 
-// Админ → «Озвучка ПК»: всё про озвучку на своём компьютере вместо ElevenLabs. Разделы — отдельными страницами (владелец 2026-12-11: «интерфейс удобней, блоками раздели обучение и так далее»):
-// «Сервер» (чем озвучивать, установить / запустить, лог), «Голоса» (пресеты; кто Пит, кто Мия), «Обучение» (голос из своей записи), «Придумать голос» (Мия и по описанию), «Проба».
-// Пока сервер не работает, открыт только «Сервер». Работает в Chrome на компьютере, где стоит пускатель (tools/local-tts/install.bat — один раз).
+// Админ → «Озвучка ПК»: озвучка на своём компьютере вместо ElevenLabs. Сверху — чем озвучивать во всех редакторах; ниже две подвкладки-движка (владелец 2026-12-11):
+// «Квин» (Qwen3-TTS — всё, что было раньше: LocalTtsQwen.jsx) и «MOSS» (MOSS-TTS v1.5: установка в свою папку, голоса по образцу, настоящее дообучение — moss/MossTab.jsx).
+// У движков отдельные серверы, отдельные пресеты голосов и настройки; данные каждого обновление программы не трогает. Работает в Chrome на компьютере, где стоит пускатель.
 export default function AdminLocalTtsTab() {
-  const { st, offline, why, voices, job, make, refresh } = useLocalTts()
-  const on = st?.server === 'on'
-  const [page, setPage] = useState('server')
-  const at = on ? page : 'server'
+  const tts = useLocalTts()
+  const { st } = tts
+  const [eng, setEng] = useState(localEngine)
   return (
     <div className="lttWrap" data-testid="admin-local-tts">
-      <nav className="lttNav" aria-label="Разделы озвучки на ПК">
-        {PAGES.map(([id, name]) => (
-          <button key={id} type="button" className={at === id ? 'aspChip aspChipOn' : 'aspChip'} disabled={!on && id !== 'server'} onClick={() => setPage(id)} data-testid={`ltt-page-${id}`}>
-            {name}{id === 'voices' && on ? ` · ${voices.length}` : ''}{id === 'server' ? <i className="lttDot" data-on={on ? '' : undefined} /> : null}
+      <LocalTtsProvider onPick={id => id !== 'eleven' && setEng(id)} />
+      <nav className="lttNav lttEngines" aria-label="Движок озвучки на ПК">
+        {ENGINES.map(([id, name, hint]) => (
+          <button key={id} type="button" className={eng === id ? 'lttEngine lttEngineOn' : 'lttEngine'} onClick={() => setEng(id)} data-testid={`ltt-eng-${id}`}>
+            <b>{name}<i className="lttDot" data-on={(id === 'qwen' ? st?.server : st?.moss?.server) === 'on' ? '' : undefined} /></b><span>{hint}</span>
           </button>
         ))}
       </nav>
-      {st?.launcher != null && st.launcher < LAUNCHER_NEED && <p className="lttOff" role="alert" data-testid="ltt-old">На ПК старая версия озвучки ({st.launcher}, нужна {LAUNCHER_NEED}): новое (яркость и громкость в «Пробе», этапы создания голоса) там не работает. Откройте «Сервер» → «Скачать установщик (zip)», распакуйте поверх прежней папки и запустите install.bat.</p>}
-      {at === 'server' && <LocalTtsServer st={st} offline={offline} why={why} refresh={refresh} />}
-      {at === 'server' && !on && st && <p className="aspHint">Голоса, обучение и проба откроются, когда сервер заработает.</p>}
-      {at === 'voices' && <LocalTtsVoices voices={voices} refresh={refresh} />}
-      {at === 'voices' && voices.length === 0 && <div className="aspRow"><button type="button" className="aspChip" onClick={() => setPage('train')}>Обучить на своей записи</button><button type="button" className="aspChip" onClick={() => setPage('design')}>Придумать голос</button></div>}
-      {at === 'train' && <LocalTtsTrain make={make} refresh={refresh} onVoices={() => setPage('voices')} />}
-      {at === 'design' && <LocalTtsDesign job={job} refresh={refresh} />}
-      {at === 'try' && (voices.length > 0 ? <LocalTtsTry voices={voices} /> : <p className="aspHint">Сначала создайте голос — в «Обучении» или в «Придумать голос».</p>)}
+      {st?.launcher != null && st.launcher < LAUNCHER_NEED && <p className="lttOff" role="alert" data-testid="ltt-old">На ПК старая версия программы озвучки ({st.launcher}, нужна {LAUNCHER_NEED}): новое (движок MOSS, разбор образца сразу) там не работает. Откройте «Квин» → «Сервер» → «Скачать установщик (zip)», распакуйте поверх прежней папки и запустите install.bat. Голоса и настройки сохранятся.</p>}
+      {eng === 'qwen' ? <LocalTtsQwen {...tts} /> : <MossTab st={st} offline={tts.offline} refresh={tts.refresh} />}
     </div>
   )
 }

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-VOICES = Path(__file__).parent / "voices"
+VOICES = Path(__import__("os").environ.get("PITHY_VOICES") or Path(__file__).parent / "voices")  # у MOSS пресеты лежат в его папке данных (moss_ctl.py)
 MODELS = {"1.7B": "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "0.6B": "Qwen/Qwen3-TTS-12Hz-0.6B-Base"}
 DESIGN_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
 

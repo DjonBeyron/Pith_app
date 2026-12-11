@@ -10,11 +10,21 @@ import presets from '../../../../tools/local-tts/presets.py?raw'
 import align from '../../../../tools/local-tts/align.py?raw'
 import polish from '../../../../tools/local-tts/polish.py?raw'
 import requirements from '../../../../tools/local-tts/requirements.txt?raw'
+import mossCtl from '../../../../tools/local-tts/moss_ctl.py?raw'
+import mossInstall from '../../../../tools/local-tts/moss_install.py?raw'
+import mossServer from '../../../../tools/local-tts/moss_server.py?raw'
+import mossEngine from '../../../../tools/local-tts/moss_engine.py?raw'
+import mossData from '../../../../tools/local-tts/moss_data.py?raw'
+import mossTrain from '../../../../tools/local-tts/moss_train.py?raw'
+import mossPatch from '../../../../tools/local-tts/moss_patch.py?raw'
+import mossRequirements from '../../../../tools/local-tts/moss_requirements.txt?raw'
 import readme from '../../../../tools/local-tts/README.md?raw'
 import { zipStore } from '../../../shared/lib/zipStore.js'
 
 export const BUNDLE_DIR = 'pithy-local-tts'
-export const BUNDLE_FILES = { 'install.bat': installBat, 'install.py': installPy, 'uninstall.bat': uninstallBat, 'launcher.py': launcher, 'server.py': server, 'engine.py': engine, 'presets.py': presets, 'align.py': align, 'polish.py': polish, 'requirements.txt': requirements, 'README.md': readme }
+export const BUNDLE_FILES = { 'install.bat': installBat, 'install.py': installPy, 'uninstall.bat': uninstallBat, 'launcher.py': launcher, 'server.py': server, 'engine.py': engine, 'presets.py': presets, 'align.py': align, 'polish.py': polish, 'requirements.txt': requirements, 'README.md': readme,
+  // MOSS-TTS, второй движок: часть пускателя (moss_ctl, moss_install), сервер и дообучение (запускаются из окружения в папке MOSS)
+  'moss_ctl.py': mossCtl, 'moss_install.py': mossInstall, 'moss_server.py': mossServer, 'moss_engine.py': mossEngine, 'moss_data.py': mossData, 'moss_train.py': mossTrain, 'moss_patch.py': mossPatch, 'moss_requirements.txt': mossRequirements }
 /** Версия пускателя в этом архиве (строка VERSION в launcher.py): вкладка сравнивает её с работающим на ПК и зовёт обновиться */
 export const BUNDLE_LAUNCHER = Number(/PORT, SERVER_PORT, VERSION = \d+, \d+, (\d+)/.exec(launcher)?.[1] ?? 0)
 

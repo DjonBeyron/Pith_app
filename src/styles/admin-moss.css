@@ -1,0 +1,18 @@
+/* Админ → «Озвучка ПК»: переключатель движков (Квин / MOSS) и экраны MOSS (admin/localtts/moss/). Общие блоки вкладки — admin-local-tts.css. */
+.lttEngines { gap: 8px; }
+.lttEngine { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid #23262d; border-radius: 10px; background: #0f1115; text-align: left; cursor: pointer; font: inherit; color: #e0e0e0; }
+.lttEngine b { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.lttEngine span { font-size: 12px; color: #8a92a0; }
+.lttEngineOn { border-color: #b6fe3b; box-shadow: inset 0 0 0 1px #b6fe3b; background: #18220c; }
+.lttTipsBox ul { margin: 8px 0 2px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: #9aa3b2; line-height: 1.4; }
+.lttTipsBox li b { color: #e0e0e0; }
+.lttTipsBox code, .lttWrap .aspHint code { overflow-wrap: anywhere; color: #c9ced8; }
+.mossRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid #23262d; font-size: 14px; color: #e0e0e0; }
+.mossRow > .aspHint { flex: 1 1 160px; margin: 0; }
+.mossClip { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid #23262d; }
+.mossClipOff { opacity: 0.45; }
+.mossClipHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #e0e0e0; }
+.mossClipHead audio { flex: 1 1 200px; min-width: 0; height: 32px; }
+.mossRun { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #3d5a14; border-radius: 10px; background: #18220c; color: #d9f2a6; font-size: 13px; }
+.mossRun p { margin: 0; }
+.mossRun .prgLine { align-self: stretch; }

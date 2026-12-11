@@ -17,11 +17,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import moss_ctl
+
 HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 11
+PORT, SERVER_PORT, VERSION = 8764, 8765, 12
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
@@ -41,20 +43,21 @@ def tail(n: int) -> str:
     return "\n".join(LOG.read_text(encoding="utf-8", errors="replace").splitlines()[-n:])
 
 
-def pump(proc, tag):
+def pump(proc, tag, keep):
     for raw in proc.stdout:
         for part in re.split(r"[\r\n]+", raw):  # прогресс скачивания модели пишется через \r
             if part.strip():
                 log(f"[{tag}] {part}")
-                if tag == "сервер":
-                    state["last"] = (state["last"] + [part.strip()[:300]])[-25:]
+                if keep is not None:  # последние строки процесса: по ним вкладка показывает, почему он упал
+                    keep.append(part.strip()[:300])
+                    del keep[:-25]
 
 
-def spawn(cmd, tag):
+def spawn(cmd, tag, cwd=HERE, env=None, keep=None):
     log(f"[{tag}] $ {' '.join(map(str, cmd))}")
-    proc = subprocess.Popen(cmd, cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
-                            creationflags=NO_WINDOW, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"})
-    threading.Thread(target=pump, args=(proc, tag), daemon=True).start()
+    proc = subprocess.Popen(list(map(str, cmd)), cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+                            creationflags=NO_WINDOW, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", **(env or {})})
+    threading.Thread(target=pump, args=(proc, tag, keep), daemon=True).start()
     return proc
 
 
@@ -152,7 +155,7 @@ def start(model):
     state["model"] = model if model in ("1.7B", "0.6B") else "1.7B"
     state["started"] = time.time()
     state["last"] = []
-    state["proc"] = spawn([VENV_PY, "server.py", "--model", state["model"], "--port", str(SERVER_PORT)], "сервер")
+    state["proc"] = spawn([VENV_PY, "server.py", "--model", state["model"], "--port", str(SERVER_PORT)], "сервер", keep=state["last"])
 
 
 def install():
@@ -182,7 +185,7 @@ def status():
     return {"launcher": VERSION, "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
             "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": state["job"],
             "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"],
-            "download": download_progress(state["model"]) if st == "starting" else None}
+            "download": download_progress(state["model"]) if st == "starting" else None, "moss": moss_ctl.status()}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -217,11 +220,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         origin = self.headers.get("Origin", "")
-        if origin and not ORIGIN.match(origin):
+        path = urlparse(self.path).path
+        # команды MOSS пишут на диск в указанную папку и запускают оттуда программы - их принимаем только с адресов самого Pithy (прод и превью проекта), а не с любого pith*.vercel.app
+        if origin and not (moss_ctl.ORIGIN if path.startswith("/moss/") else ORIGIN).match(origin):
             return self.reply(403, {"error": "этому сайту командовать нельзя"})
         size = int(self.headers.get("Content-Length") or 0)
         body = json.loads(self.rfile.read(size) or b"{}") if size else {}
-        path = urlparse(self.path).path
         try:
             with lock:
                 if path == "/install":
@@ -233,6 +237,8 @@ class Handler(BaseHTTPRequestHandler):
                     start(body.get("model") or state["model"])
                 elif path == "/stop":
                     stop()
+                elif path.startswith("/moss/"):
+                    moss_ctl.command(path[6:], body)
                 else:
                     return self.reply(404, {"error": "нет такой команды"})
             self.reply(200, status())
@@ -244,6 +250,7 @@ if __name__ == "__main__":
     if LOG.exists() and LOG.stat().st_size > 2_000_000:
         LOG.write_text(tail(2000) + "\n", encoding="utf-8")
     log(f"[пускатель] запущен, версия {VERSION}, Python {sys.version.split()[0]}")
+    moss_ctl.bind(spawn=spawn, log=log, stop_qwen=stop, base_python=base_python, repo_total=repo_total)
     try:
         httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
         (HERE / "launcher.pid").write_text(str(__import__("os").getpid()))  # по нему install.py останавливает прежний пускатель при обновлении

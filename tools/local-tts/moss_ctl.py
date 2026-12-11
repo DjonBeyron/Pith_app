@@ -1,0 +1,237 @@
+"""MOSS-TTS (второй движок озвучки Pithy) - часть пускателя: установка в папку, которую указал владелец, запуск сервера и дообучения.
+
+Всё, что принадлежит MOSS, лежит в ОДНОЙ папке (её путь помнится в профиле Windows, ~/.pithy-local-tts.json, и переживает обновление программы):
+  uv/, uv-cache/, python/ - установщик пакетов и его кэш (повторная установка и перенос на другой ПК - быстро, без скачивания заново);
+  venv/                   - окружение Python с пакетами нужных версий (не переносится - пересобирается кнопкой «Установить» из кэша);
+  repo/                   - код MOSS-TTS закреплённой версии (скрипты дообучения);
+  hf/                     - скачанные модели;
+  data/                   - ДАННЫЕ ВЛАДЕЛЬЦА: voices/ (пресеты), datasets/ (фразы для дообучения), models/ (дообученные модели). Установка и обновление их не трогают.
+Перенос на другой ПК: скопировать папку целиком, указать её во вкладке и нажать «Установить».
+"""
+import json
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).parent
+CFG = Path.home() / ".pithy-local-tts.json"
+PORT, SETUP = 8766, 1  # SETUP - номер набора шагов установки: подняли - вкладка попросит «Установить» ещё раз (данные сохраняются)
+WIN = sys.platform == "win32"
+REPO_SHA = "6d24d68d3cb785c9ce8b627e18e1ae83c162c7f0"  # закреплённая версия кода OpenMOSS/MOSS-TTS
+MODEL, CODEC = "OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5", "OpenMOSS-Team/MOSS-Audio-Tokenizer-v2"
+# Только адреса самого Pithy: прод, превью-сборки проекта владельца на Vercel и локальная разработка
+ORIGIN = re.compile(r"^(https://(pithy-app|pith-app-[\w-]+-djonbeyrons-projects)\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+state = {"proc": None, "started": 0.0, "last": [], "job": None, "train": None, "train_name": "", "dl": None, "speed": 0}
+api = {}  # что даёт пускатель: spawn, log, stop_qwen, base_python, repo_total
+
+
+def bind(**kw):
+    api.update(kw)
+    global moss_install
+    import moss_install  # после определения всего, чем он пользуется (он импортирует этот модуль)
+
+
+def cfg() -> dict:
+    try:
+        return json.loads(CFG.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_cfg(**patch):
+    CFG.write_text(json.dumps({**cfg(), **patch}, ensure_ascii=False), encoding="utf-8")
+
+
+def home():
+    h = cfg().get("moss_home")
+    return Path(h) if h else None
+
+
+def paths(h: Path) -> dict:
+    return {"py": h / "venv" / ("Scripts/python.exe" if WIN else "bin/python"), "uv": h / "uv" / ("uv.exe" if WIN else "uv"), "repo": h / "repo" / "moss_tts_local_v1.5",
+            "done": h / "venv" / ".pithy-moss-installed", "data": h / "data"}
+
+
+def env(h: Path) -> dict:
+    return {"HF_HOME": str(h / "hf"), "HF_HUB_DISABLE_SYMLINKS_WARNING": "1", "UV_CACHE_DIR": str(h / "uv-cache"), "UV_PYTHON_INSTALL_DIR": str(h / "python"),
+            "PITHY_MOSS_HOME": str(h), "PITHY_VOICES": str(h / "data" / "voices"), "PYTHONUTF8": "1", "TOKENIZERS_PARALLELISM": "false"}
+
+
+def installed(h) -> bool:
+    """Установлено именно в этой папке и этим набором шагов (скопированное с другого ПК окружение не годится - пересобирается)."""
+    try:
+        mark = json.loads(paths(h)["done"].read_text(encoding="utf-8"))
+        return mark.get("setup") == SETUP and mark.get("home") == str(h)
+    except Exception:
+        return False
+
+
+def health():
+    try:
+        with DIRECT.open(f"http://127.0.0.1:{PORT}/health", timeout=1.5) as r:
+            return json.loads(r.read())
+    except Exception:
+        return None
+
+
+def kill(proc):
+    if proc and proc.poll() is None:
+        if WIN:  # вместе с дочерними процессами (обучение запускает скрипты MOSS отдельными процессами)
+            subprocess.run(["taskkill", "/f", "/t", "/pid", str(proc.pid)], capture_output=True)
+        else:
+            proc.terminate()
+        try:
+            proc.wait(10)
+        except Exception:
+            proc.kill()
+
+
+def stop():
+    kill(state["proc"])
+    state["proc"] = None
+
+
+def need(h):
+    if not h or not installed(h):
+        raise RuntimeError("MOSS не установлен: укажите папку и нажмите «Установить»")
+
+
+def start(model: str = ""):
+    h = home()
+    need(h)
+    if training():
+        raise RuntimeError("идёт дообучение - видеокарта занята; дождитесь конца или остановите его")
+    stop()
+    save_cfg(moss_model=model)
+    state.update(started=time.time(), last=[])
+    state["proc"] = api["spawn"]([paths(h)["py"], HERE / "moss_server.py", "--home", h, "--port", PORT, "--model", model], "moss-сервер", cwd=HERE, env=env(h), keep=state["last"])
+
+
+def training() -> bool:
+    return bool(state["train"] and state["train"].poll() is None)
+
+
+def train(body: dict):
+    h = home()
+    need(h)
+    if training():
+        raise RuntimeError("дообучение уже идёт")
+    name = re.sub(r"[^a-z0-9_-]+", "-", str(body.get("name") or "").lower()).strip("-") or time.strftime("run-%m%d-%H%M")
+    stop()
+    api["stop_qwen"]()  # видеокарта нужна обучению целиком
+    cmd = [paths(h)["py"], HERE / "moss_train.py", "--home", h, "--dataset", body.get("dataset", ""), "--name", name, "--epochs", int(body.get("epochs") or 3),
+           "--lr", float(body.get("lr") or 2e-5), "--depth", body.get("depth") or "medium", "--ref", body.get("ref") or ""]
+    state["train_name"] = name
+    state["train"] = api["spawn"](cmd, "moss-обучение", cwd=HERE, env=env(h))
+
+
+def progress(h: Path):
+    """Ход дообучения: его пишет moss_train.py в data/models/<имя>/progress.json. Процесс остановлен, а там «идёт» - значит остановили или упал."""
+    name = state["train_name"]
+    if not name:
+        return None
+    try:
+        p = json.loads((h / "data" / "models" / name / "progress.json").read_text(encoding="utf-8"))
+    except Exception:
+        p = {"state": "run", "stage": "запускаю"}
+    if p.get("state") == "run" and not training():
+        p.update(state="fail", error=p.get("error") or "обучение остановлено или процесс завершился - смотрите журнал")
+    return {**p, "name": name}
+
+
+def folder_gb(path: Path) -> float:
+    return round(sum(f.stat().st_size for f in path.rglob("*") if f.is_file()) / 1e9, 1)
+
+
+def models(h: Path) -> list:
+    out = []
+    for ck in sorted((h / "data" / "models").glob("*/checkpoint-*")):
+        if (ck / "config.json").exists():
+            out.append({"path": f"{ck.parent.name}/{ck.name}", "run": ck.parent.name, "ckpt": ck.name, "gb": folder_gb(ck)})
+    return out
+
+
+def datasets(h: Path) -> list:
+    out = []
+    for f in sorted((h / "data" / "datasets").glob("*/clips.json")):
+        try:
+            clips = [c for c in json.loads(f.read_text(encoding="utf-8")).get("clips", []) if not c.get("skip") and c.get("text", "").strip()]
+            out.append({"name": f.parent.name, "clips": len(clips), "seconds": round(sum(c.get("seconds", 0) for c in clips))})
+        except Exception:
+            pass
+    return out
+
+
+def download(h: Path):
+    """Сколько байт модели уже на диске (ход шага «скачиваю модель»): { have, total, speed }."""
+    have, total, known = 0, 0, True
+    for repo in (MODEL, CODEC):
+        folder = h / "hf" / "hub" / ("models--" + repo.replace("/", "--")) / "blobs"
+        if folder.exists():
+            have += sum(f.stat().st_size for f in folder.iterdir() if f.is_file())
+        t = api["repo_total"](repo)
+        known, total = known and bool(t), total + (t or 0)
+    prev, now = state["dl"], time.time()
+    if not prev or now - prev[1] > 3:
+        state["speed"] = max(0, (have - prev[0]) / (now - prev[1])) if prev else 0
+        state["dl"] = (have, now)
+    return {"have": have, "total": total if known else None, "speed": round(state["speed"])}
+
+
+def free_gb(path: Path):
+    for p in [path, *path.parents]:
+        if p.exists():
+            return round(shutil.disk_usage(p).free / 1e9)
+    return None
+
+
+def status() -> dict:
+    h, job, proc = home(), state["job"], state["proc"]
+    hl = health()
+    server = "on" if hl else "off" if proc is None else "starting" if proc.poll() is None else "crashed"
+    out = {"home": str(h) if h else "", "suggest": str(Path.home().anchor or "/") + "pithy-moss", "installed": bool(h and installed(h)), "port": PORT, "server": server, "health": hl,
+           "seconds": round(time.time() - state["started"]) if proc else 0, "exit": proc.poll() if proc else None, "last": state["last"], "job": job, "model": cfg().get("moss_model", ""),
+           "training": training()}
+    if h:
+        loading = job and job["state"] == "run" and "модель" in job["text"]
+        out.update(free_gb=free_gb(h), models=models(h), datasets=datasets(h), train=progress(h), download=download(h) if loading else None)
+    return out
+
+
+def command(name: str, body: dict):
+    if name in ("home", "install"):
+        raw = str(body.get("home") or "").strip().strip('"')
+        if not raw or not Path(raw).is_absolute():
+            raise RuntimeError("укажите полный путь к папке, например D:\\pithy-moss")
+        if state["job"] and state["job"]["state"] == "run":
+            raise RuntimeError("установка уже идёт")
+        h = Path(raw)
+        h.mkdir(parents=True, exist_ok=True)
+        save_cfg(moss_home=str(h))
+        if name == "install":
+            threading.Thread(target=moss_install.install, args=(h,), daemon=True).start()
+            time.sleep(0.2)
+    elif name in ("start", "restart"):
+        start(str(body.get("model") if body.get("model") is not None else cfg().get("moss_model", "")))
+    elif name == "stop":
+        stop()
+    elif name == "train":
+        train(body)
+    elif name == "train-stop":
+        kill(state["train"])
+    elif name == "model-delete":
+        h, rel = home(), str(body.get("path") or "")
+        if not h or not re.fullmatch(r"[a-z0-9_-]+(/checkpoint-[a-z0-9-]+)?", rel):
+            raise RuntimeError("нет такой модели")
+        if cfg().get("moss_model", "").startswith(rel) and state["proc"]:
+            raise RuntimeError("эта модель сейчас запущена - сначала остановите сервер или включите другую")
+        shutil.rmtree(h / "data" / "models" / rel)
+    else:
+        raise RuntimeError("нет такой команды")

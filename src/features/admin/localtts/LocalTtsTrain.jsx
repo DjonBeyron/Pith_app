@@ -11,7 +11,8 @@ import { ttsLog } from '../../../shared/lib/localTts/localTtsLog.js'
 const DRAFT = 'pithy_ltt_train_draft'
 const draft = () => { try { return JSON.parse(localStorage.getItem(DRAFT)) || {} } catch { return {} } }
 // Ход создания — честный: этапы сообщает сам сервер (make: «разбираю файл», «вырезаю кусок», «распознаю текст»…), вкладка опрашивает его чаще, пока голос создаётся; старый сервер этапов не знает — видно только время.
-export default function LocalTtsTrain({ make = null, refresh, onVoices = null }) {
+export default function LocalTtsTrain({ make = null, refresh, onVoices = null, eng = 'qwen' }) {
+  const moss = eng === 'moss' // MOSS слушает только звук образца: текст куска ему не нужен
   const [file, setFile] = useState(null)
   const [total, setTotal] = useState(null) // длительность записи, с (null — не узнали)
   const [title, setTitle] = useState(() => draft().title || '')
@@ -44,19 +45,19 @@ export default function LocalTtsTrain({ make = null, refresh, onVoices = null })
     setBusy(true); setMsg(''); setBad(false)
     ttsLog(`[голос] создаю «${title.trim()}»: файл ${file.name}, ${(file.size / 1048576).toFixed(1)} МБ, с ${start} с, длина ${seconds} с, текст ${text.trim().length} зн.`)
     try {
-      const v = await createLocalVoice(file, { title: title.trim(), text, start, seconds })
+      const v = await createLocalVoice(file, { title: title.trim(), text: moss ? '' : text, start, seconds }, eng)
       refresh(); setWarm(true)
-      const w = await warmLocalVoice(v.code).catch(e => ({ error: e.message })) // образец уже сохранён: сбой разбора — не «голос не создан», а предупреждение
+      const w = await warmLocalVoice(v.code, eng).catch(e => ({ error: e.message })) // образец уже сохранён: сбой разбора — не «голос не создан», а предупреждение
       ttsLog(`[голос] «${v.title}» (${v.code}): ${w?.error ? `модель не разобрала образец — ${w.error}` : w ? `модель разобрала образец за ${w.took} с` : 'сервер старый — образец разберётся при первой реплике'}`)
       if (w?.error) { setBad(true); setMsg(`Образец «${v.title}» сохранён, но модель не смогла его разобрать: ${w.error}. Попробуйте кусок короче (15–30 с) и проверьте текст.`) }
-      else setMsg(`Голос «${v.title}» создан (образец ${v.seconds} с)${w ? `, модель разобрала его за ${w.took} с` : ''} — он уже в «Голосах». Текст образца: «${v.text || 'не распознан — будет только тембр'}»`)
+      else setMsg(`Голос «${v.title}» создан (образец ${v.seconds} с)${w ? `, модель разобрала его за ${w.took} с` : ''} — он уже в «Голосах».${moss ? '' : ` Текст образца: «${v.text || 'не распознан — будет только тембр'}»`}`)
     }
     catch (e) { ttsLog(`[голос] не получилось: ${e.message}`); setBad(true); setMsg(`Голос не создан: ${e.offline ? 'сервер не ответил (упал или перезапускается — посмотрите страницу «Сервер» и её журнал)' : e.message}`) }
     setBusy(false); setWarm(false)
   }
   return (
     <section className="aspBlock" data-testid="ltt-new">
-      <h3 className="aspH">Обучение: голос из своей записи</h3>
+      <h3 className="aspH">{moss ? 'Обучение по образцу: голос из своей записи' : 'Обучение: голос из своей записи'}</h3>
       <p className="aspHint">Это не тренировка модели: сама модель не меняется. Вкладка сохраняет образец (мгновенно), модель один раз его разбирает (секунды) и дальше при каждой реплике «слушает» его и говорит тем же голосом. Поэтому всё решает образец: сделайте 3–4 пресета из разных кусков и сравните в «Пробе».</p>
       <TrainTips />
 
@@ -81,7 +82,8 @@ export default function LocalTtsTrain({ make = null, refresh, onVoices = null })
 
       <div className="lttStep"><b>3</b><div>
         <label className="aspLabel">Название пресета<input className="aspInput" value={title} onChange={e => setTitle(e.target.value)} placeholder="Пит — спокойный" /></label>
-        <label className="aspLabel">Что сказано в этом куске — слово в слово (можно не заполнять: распознается само, потом поправите у пресета). Текст запоминается на этом устройстве<textarea className="aspInput" rows={4} value={text} onChange={e => setText(e.target.value)} /></label>
+        {!moss && <label className="aspLabel">Что сказано в этом куске — слово в слово (можно не заполнять: распознается само, потом поправите у пресета). Текст запоминается на этом устройстве<textarea className="aspInput" rows={4} value={text} onChange={e => setText(e.target.value)} /></label>}
+        {moss && <p className="aspHint">Текст образца этой модели не нужен — она слушает только звук. Образец сохраняется в исходном качестве (до 48 кГц): чем чище и ярче запись, тем ярче голос.</p>}
         <div className="aspRow"><button type="button" className="aspSay" disabled={busy || !file || !title.trim()} onClick={create} data-testid="ltt-make">{busy ? 'Создаю голос…' : 'Создать голос'}</button></div>
       </div></div>
       {busy && <ProgressLine done={warm ? 4 : make?.done ?? 0} total={5} text={warm ? 'модель разбирает образец голоса' : make?.text ?? 'отправляю запись и жду сервер'} unit="шагов" />}

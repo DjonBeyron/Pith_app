@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { launcherLog } from '../../../shared/lib/localTts/localTtsControl.js'
 import { runCmd } from './localTtsCmd.js'
 import { sendLocalTtsLog } from '../../../shared/lib/localTts/localTtsReport.js'
-import { localTtsCfg, setLocalTtsCfg, ttsProvider, setTtsProvider } from '../../../shared/lib/localTtsApi.js'
+import { localTtsCfg, setLocalTtsCfg } from '../../../shared/lib/localTtsApi.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import LocalTtsDownload from './LocalTtsDownload.jsx'
@@ -10,10 +10,9 @@ import LocalTtsDownloadBar from './LocalTtsDownloadBar.jsx'
 
 const STATE = { off: 'выключен', starting: 'запускается…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
 
-// Вкладка «Озвучка ПК» → блок «Сервер»: чем озвучивать (ElevenLabs / Мой ПК), состояние, кнопки «Установить / Запустить / Перезапустить / Остановить», модель,
+// Вкладка «Озвучка ПК» → «Квин» → блок «Сервер»: состояние, кнопки «Установить / Запустить / Перезапустить / Остановить», модель,
 // честный ход установки (шаги), журнал с ПК и отправка лога в GitHub. Пускатель не отвечает — что сделать один раз и почему могло не выйти.
 export default function LocalTtsServer({ st, offline, why, refresh }) {
-  const [provider, setProvider] = useState(ttsProvider)
   const [cfg, setCfg] = useState(localTtsCfg)
   const [msg, setMsg] = useState('')
   const [log, setLog] = useState('')
@@ -26,16 +25,9 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
     const pull = () => launcherLog(60).then(setLog).catch(() => {})
     pull(); const t = setInterval(pull, 2000); return () => clearInterval(t)
   }, [noisy, offline])
-  const pick = p => { setTtsProvider(p); setProvider(p) }
   const cmd = name => runCmd(name, cfg.model, { onMsg: setMsg, refresh })
   return (
     <section className="aspBlock" data-testid="ltt-server">
-      <h3 className="aspH">Чем озвучивать во всех редакторах</h3>
-      <div className="aspRow">
-        <button type="button" className={provider === 'eleven' ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => pick('eleven')}>ElevenLabs</button>
-        <button type="button" className={provider === 'local' ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => pick('local')} data-testid="ltt-pick-local">Мой ПК</button>
-        <span className="aspHint">Выбор действует на этом устройстве: уроки, сцены, слова, финал.</span>
-      </div>
       <h3 className="aspH">Сервер на этом компьютере</h3>
       {offline && (
         <div className="lttOff" role="alert">

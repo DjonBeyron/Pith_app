@@ -1,0 +1,241 @@
+"""Сервер озвучки MOSS-TTS (второй движок Pithy, порт 8766). Запускается пускателем (moss_ctl.py) из окружения в папке MOSS.
+
+Адреса те же, что у сервера Qwen (server.py), поэтому вкладка и редакторы работают с ним теми же запросами: /health, /voices (пресеты), /tts.
+Сверх того - наборы фраз для дообучения: /datasets (moss_data.py). Само дообучение запускает пускатель отдельным процессом (moss_train.py).
+"""
+import argparse
+import base64
+import os
+import re
+import threading
+import time
+from pathlib import Path
+
+import uvicorn
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--home", required=True)
+ap.add_argument("--port", type=int, default=8766)
+ap.add_argument("--model", default="")
+args = ap.parse_args()
+os.environ.setdefault("PITHY_MOSS_HOME", args.home)
+os.environ.setdefault("PITHY_VOICES", str(Path(args.home) / "data" / "voices"))
+
+import align  # noqa: E402  (после переменных окружения: от них зависит, где лежат голоса)
+import moss_data as data  # noqa: E402
+import presets as voices  # noqa: E402
+from engine import VOICES, encode  # noqa: E402
+from moss_ctl import ORIGIN  # noqa: E402
+from moss_engine import Engine, lang_of  # noqa: E402
+from polish import polish  # noqa: E402
+
+app = FastAPI()
+try:
+    app.add_middleware(CORSMiddleware, allow_origin_regex=ORIGIN.pattern, allow_methods=["*"], allow_headers=["*"], allow_private_network=True)
+    app.build_middleware_stack()
+except TypeError:  # старая Starlette параметра allow_private_network не знает - заголовок ставит guard ниже
+    app.user_middleware.clear()
+    app.middleware_stack = None
+    app.add_middleware(CORSMiddleware, allow_origin_regex=ORIGIN.pattern, allow_methods=["*"], allow_headers=["*"])
+engine = None
+gpu = threading.Lock()
+make = {"state": "idle"}  # «голос из записи»
+cut = {"state": "idle"}   # «запись -> набор фраз»
+code_of = lambda s: re.sub(r"[^a-z0-9_-]", "", s)  # noqa: E731
+
+
+@app.middleware("http")
+async def guard(request: Request, call_next):
+    origin = request.headers.get("origin", "")
+    if origin and not ORIGIN.match(origin):
+        return JSONResponse({"detail": "этому сайту нельзя"}, status_code=403)
+    resp = await call_next(request)
+    resp.headers["Access-Control-Allow-Private-Network"] = "true"
+    return resp
+
+
+class Say(BaseModel):
+    text: str
+    voice: str = "pit"
+    timings: bool = True
+    temperature: float | None = None  # живость (у модели 1.7)
+    top_p: float | None = None
+    top_k: int | None = None
+    repetition_penalty: float | None = None
+    bright: float = 0.0
+    loud: bool = True
+
+
+class Edit(BaseModel):
+    title: str | None = None
+    text: str | None = None
+
+
+class ClipEdit(BaseModel):
+    text: str | None = None
+    skip: bool | None = None
+
+
+@app.get("/health")
+def health():
+    tuned = Path(engine.name).parent.name + "/" + Path(engine.name).name if args.model else ""
+    return {"ok": True, "engine": "MOSS-TTS v1.5 (4 млрд)" + (f", дообучена: {tuned}" if tuned else ""), "device": engine.device, "voices": [v["code"] for v in voices.list_voices()],
+            "busy": gpu.locked(), "model": tuned}
+
+
+@app.get("/voices")
+def get_voices():
+    return {"voices": voices.list_voices(), "job": {"state": "idle"}, "make": make}
+
+
+@app.get("/voices/{code}/audio")
+def voice_audio(code: str):
+    path = VOICES / f"{code_of(code)}.wav"
+    if not path.exists():
+        raise HTTPException(404, "нет такого голоса")
+    return FileResponse(path, media_type="audio/wav")
+
+
+@app.post("/voices")
+async def create_voice(request: Request, title: str, text: str = "", start: float = 0, seconds: float = 18):
+    """Тело запроса - файл записи. Текст образца этой модели не нужен: не прислали - не распознаём (ставим отметку, чтобы пресет не считался «без текста»)."""
+    if make.get("state") == "run":
+        raise HTTPException(409, "уже создаю голос - дождитесь")
+    make.clear()
+    make.update(state="run", done=0, total=4, text="принимаю файл записи", error="")
+    try:
+        body = await request.body()
+        info = await run_in_threadpool(voices.voice_from_file, body, title.strip() or "Голос", text.strip() or "-", start, seconds, lambda n, t: make.update(done=n - 1, text=t))
+    except ValueError as e:
+        make.update(state="fail", error=str(e))
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        print(f"[голос] ОШИБКА: {e!r}")
+        make.update(state="fail", error=str(e))
+        raise HTTPException(500, f"не получилось создать голос: {e}")
+    make.update(state="done", done=4, text="готово")
+    print(f"[голос] создан «{info['title']}» ({info['code']}), {info['seconds']} c")
+    return info
+
+
+@app.post("/voices/{code}/warm")
+def warm_voice(code: str):
+    t0 = time.time()
+    try:
+        with gpu:
+            engine.warm(code_of(code))
+    except FileNotFoundError:
+        raise HTTPException(404, "нет такого голоса")
+    except Exception as e:
+        print(f"[голос] модель не разобрала образец {code}: {e!r}")
+        raise HTTPException(500, f"модель не смогла разобрать образец: {e}")
+    return {"ok": True, "took": round(time.time() - t0, 2)}
+
+
+@app.put("/voices/{code}")
+def edit_voice(code: str, e: Edit):
+    try:
+        return voices.edit_voice(code_of(code), e.title, e.text)
+    except FileNotFoundError:
+        raise HTTPException(404, "нет такого голоса")
+
+
+@app.delete("/voices/{code}")
+def remove_voice(code: str):
+    voices.delete_voice(code_of(code))
+    return {"ok": True}
+
+
+@app.get("/datasets")
+def get_sets():
+    return {"sets": data.list_sets(), "cut": cut}
+
+
+@app.post("/datasets")
+async def add_recording(request: Request, name: str, src: str = "запись", lang: str = ""):
+    """Тело запроса - файл длинной записи: распознаётся и режется на фразы (ход - в cut, GET /datasets)."""
+    if cut.get("state") == "run":
+        raise HTTPException(409, "уже разбираю запись - дождитесь")
+    cut.clear()
+    cut.update(state="run", done=0, total=3, text="принимаю файл записи", error="")
+    body = await request.body()
+
+    def work():
+        with gpu:
+            return data.add_recording(name, body, src, lang if lang in ("ru", "en") else "", lambda done, total, text: cut.update(done=done, total=total, text=text))
+    try:
+        info = await run_in_threadpool(work)
+    except ValueError as e:
+        cut.update(state="fail", error=str(e))
+        raise HTTPException(400, str(e))
+    except Exception as e:
+        print(f"[набор] ОШИБКА: {e!r}")
+        cut.update(state="fail", error=str(e))
+        raise HTTPException(500, f"не получилось разобрать запись: {e}")
+    cut.update(state="done", done=3, text="готово")
+    return info
+
+
+@app.get("/datasets/{name}")
+def get_set(name: str):
+    return data.read(data.clean(name))
+
+
+@app.get("/datasets/{name}/{clip}/audio")
+def clip_audio(name: str, clip: str):
+    path = data.ROOT / data.clean(name) / f"{re.sub(r'[^0-9]', '', clip)}.wav"
+    if not path.exists():
+        raise HTTPException(404, "нет такой фразы")
+    return FileResponse(path, media_type="audio/wav")
+
+
+@app.put("/datasets/{name}/{clip}")
+def edit_clip(name: str, clip: str, e: ClipEdit):
+    try:
+        return data.edit_clip(data.clean(name), clip, e.text, e.skip)
+    except FileNotFoundError:
+        raise HTTPException(404, "нет такой фразы")
+
+
+@app.delete("/datasets/{name}")
+def remove_set(name: str):
+    data.delete_set(name)
+    return {"ok": True}
+
+
+@app.post("/tts")
+def tts(say: Say):
+    text = say.text.strip()
+    if not text:
+        raise HTTPException(400, "пустой текст")
+    style = {k: v for k, v in {"audio_temperature": say.temperature, "audio_top_p": say.top_p, "audio_top_k": say.top_k, "audio_repetition_penalty": say.repetition_penalty}.items() if v is not None}
+    t0 = time.time()
+    try:
+        with gpu:
+            samples, sr = engine.speak(text, say.voice, style)
+    except FileNotFoundError as e:
+        raise HTTPException(404, str(e))
+    except Exception as e:
+        print(f"[tts] ОШИБКА {say.voice}: {e!r}")
+        raise HTTPException(500, f"модель не справилась: {e}")
+    samples = polish(samples, sr, say.bright, say.loud)
+    blob, ctype = encode(samples, sr)
+    exact = align.words_of(samples, sr, text) if say.timings else None
+    words = exact or (voices.words_of(samples, sr, lang_of(text)) if say.timings else [])
+    took = time.time() - t0
+    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c, слов с таймингом {len(words)}: {text[:60]}")
+    return {"audioBase64": base64.b64encode(blob).decode(), "contentType": ctype, "wordTimings": words, "timingsBy": "align" if exact else "whisper", "voiceId": f"moss:{say.voice}",
+            "seconds": round(len(samples) / sr, 2), "took": round(took, 2)}
+
+
+if __name__ == "__main__":
+    model = str(Path(args.home) / "data" / "models" / args.model) if args.model else ""
+    print(f"Загружаю MOSS-TTS v1.5 {'(дообученная: ' + args.model + ')' if model else '(базовая)'}...")
+    engine = Engine(model)
+    print(f"Готово: {engine.device}, звук {engine.sr} Гц; голоса: {', '.join(v['title'] for v in voices.list_voices()) or 'пока нет'}")
+    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")

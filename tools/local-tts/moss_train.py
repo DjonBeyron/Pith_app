@@ -1,0 +1,109 @@
+"""Дообучение MOSS-TTS на своём голосе: набор фраз (data/datasets/<имя>) -> дообученная модель (data/models/<имя>/checkpoint-epoch-N).
+
+Запускается пускателем отдельным процессом из окружения MOSS. Идёт по официальной схеме MOSS-TTS v1.5 (repo/moss_tts_local_v1.5/finetuning):
+список фраз -> prepare_data.py (звук в коды кодека) -> sft.py (обучение). Ход пишет в progress.json - его читает пускатель, вкладка показывает полосу.
+"""
+import argparse
+import json
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--home", required=True)
+ap.add_argument("--dataset", required=True)
+ap.add_argument("--name", required=True)
+ap.add_argument("--epochs", type=int, default=3)
+ap.add_argument("--lr", type=float, default=2e-5)
+ap.add_argument("--depth", default="medium", choices=["light", "medium", "full"])
+ap.add_argument("--ref", default="")
+args = ap.parse_args()
+
+HERE, HOME = Path(__file__).parent, Path(args.home)
+FT = HOME / "repo" / "moss_tts_local_v1.5" / "finetuning"
+SET, OUT, VOICES = HOME / "data" / "datasets" / args.dataset, HOME / "data" / "models" / args.name, HOME / "data" / "voices"
+MODEL, CODEC = "OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5", "OpenMOSS-Team/MOSS-Audio-Tokenizer-v2"
+FREEZE = {"light": "0.75", "medium": "0.5", "full": "0"}  # какая доля нижних слоёв основной сети не учится (moss_patch.py)
+STEP = re.compile(r"epoch=(\d+) step=(\d+)/(\d+) loss=([\d.]+|nan|inf).*?eta=(\S+)")
+state = {"state": "run", "stage": "", "step": 0, "total": 0, "epoch": 0, "epochs": args.epochs, "loss": None, "eta": "", "error": "", "started": time.strftime("%Y-%m-%d %H:%M"),
+         "dataset": args.dataset, "depth": args.depth, "clips": 0}
+tail = []
+
+
+def save(**patch):
+    state.update(patch)
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "progress.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+
+def lang_of(text: str) -> str:
+    return "Russian" if re.search("[а-яА-ЯёЁ]", text) else "English"
+
+
+def reference(clips: list) -> Path:
+    """Образец голоса, общий для всех фраз: выбранный пресет или самая длинная фраза набора не длиннее 15 с (она же сохраняется пресетом - им потом и озвучивать)."""
+    if args.ref and (VOICES / f"{args.ref}.wav").exists():
+        return VOICES / f"{args.ref}.wav"
+    best = max((c for c in clips if c["seconds"] <= 15), key=lambda c: c["seconds"], default=clips[0])
+    code = f"{args.name}-ref"
+    VOICES.mkdir(parents=True, exist_ok=True)
+    shutil.copy(SET / best["file"], VOICES / f"{code}.wav")
+    (VOICES / f"{code}.txt").write_text(best["text"], encoding="utf-8")
+    (VOICES / f"{code}.json").write_text(json.dumps({"title": f"Образец для «{args.name}»", "source": "дообучение", "created": time.strftime("%Y-%m-%d %H:%M")}, ensure_ascii=False), encoding="utf-8")
+    return VOICES / f"{code}.wav"
+
+
+def run(script: str, opts: list, env_extra=None):
+    """Скрипт MOSS через moss_patch.py (звук читается без FFmpeg; заморозка слоёв). Строки хода обучения разбираются в progress.json."""
+    import os
+    cmd = [sys.executable, str(HERE / "moss_patch.py"), str(FT / script)] + [str(o) for o in opts]
+    print("$", " ".join(cmd), flush=True)
+    tail.clear()
+    proc = subprocess.Popen(cmd, cwd=FT.parent.parent, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env={**os.environ, **(env_extra or {})})
+    last = 0.0
+    for raw in proc.stdout:
+        for line in re.split(r"[\r\n]+", raw):
+            if not line.strip():
+                continue
+            print(line, flush=True)
+            tail.append(line.strip()[:300])
+            del tail[:-12]
+            m = STEP.search(line)
+            if m and time.time() - last > 1:
+                last = time.time()
+                save(epoch=int(m[1]) + 1, step=int(m[2]), total=int(m[3]), loss=None if m[4] in ("nan", "inf") else float(m[4]), eta=m[5])
+    if proc.wait() != 0:
+        raise RuntimeError("\n".join(tail[-8:]) or f"{script} завершился с ошибкой")
+
+
+def main():
+    save(stage="готовлю список фраз")
+    clips = [c for c in json.loads((SET / "clips.json").read_text(encoding="utf-8"))["clips"] if not c.get("skip") and c.get("text", "").strip()]
+    if len(clips) < 20:
+        raise RuntimeError(f"в наборе всего {len(clips)} фраз с текстом - нужно хотя бы 20 (лучше 100 и больше)")
+    ref = reference(clips)
+    raw, coded = OUT / "train_raw.jsonl", OUT / "train_with_codes.jsonl"
+    raw.write_text("".join(json.dumps({"audio": str(SET / c["file"]), "text": c["text"], "language": lang_of(c["text"]), "ref_audio": str(ref)}, ensure_ascii=False) + "\n" for c in clips), encoding="utf-8")
+    save(stage="превращаю звук фраз в коды модели", clips=len(clips))
+    run("prepare_data.py", ["--model-path", MODEL, "--codec-path", CODEC, "--codec-weight-dtype", "fp32", "--codec-compute-dtype", "bf16", "--device", "auto", "--batch-size", 4,
+                            "--input-jsonl", raw, "--output-jsonl", coded])
+    save(stage="обучаю модель")
+    run("sft.py", ["--model-path", MODEL, "--codec-path", CODEC, "--codec-weight-dtype", "fp32", "--codec-compute-dtype", "bf16", "--train-jsonl", coded, "--output-dir", OUT,
+                   "--per-device-batch-size", 1, "--gradient-accumulation-steps", 8 if len(clips) >= 400 else 4, "--learning-rate", args.lr, "--warmup-ratio", 0, "--lr-scheduler-type", "constant",
+                   "--num-epochs", args.epochs, "--mixed-precision", "bf16", "--channelwise-loss-weight", "1,32", "--gradient-checkpointing", "--skip-nonfinite-batches"],
+        {"PITHY_FREEZE": FREEZE[args.depth]})
+    if (OUT / f"checkpoint-epoch-{args.epochs}").exists():  # «последняя» - копия модели последней эпохи: вторые ~9 ГБ не нужны
+        shutil.rmtree(OUT / "checkpoint-last", ignore_errors=True)
+    save(state="done", stage="готово", ref=ref.stem, step=state["total"])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:
+        print(f"ОШИБКА: {e!r}", flush=True)
+        save(state="fail", error=str(e)[-1500:])
+        sys.exit(1)
