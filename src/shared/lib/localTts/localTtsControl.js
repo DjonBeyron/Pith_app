@@ -4,7 +4,7 @@ import { localTtsUrl } from '../localTtsApi.js'
 import { ttsLog } from './localTtsLog.js'
 
 export const LAUNCHER_URL = 'http://127.0.0.1:8764'
-export const LAUNCHER_NEED = 10 // версия пускателя в текущем установщике (VERSION в tools/local-tts/launcher.py; сверяется тестом архива): на ПК старше — вкладка зовёт обновить
+export const LAUNCHER_NEED = 11 // версия пускателя в текущем установщике (VERSION в tools/local-tts/launcher.py; сверяется тестом архива): на ПК старше — вкладка зовёт обновить
 export const MAX_VOICE_FILE = 300 * 1024 * 1024 // запись целиком читается в память сервера — пятичасовой файл сначала обрежьте до чистого куска
 
 async function call(base, path, { method = 'GET', body = null, raw = null, timeout = 8000, quiet = false } = {}) {
@@ -31,6 +31,8 @@ export const deleteLocalVoice = code => call(localTtsUrl(), `/voices/${encodeURI
 /** Поправить название / текст образца пресета */
 export const editLocalVoice = (code, patch) => call(localTtsUrl(), `/voices/${encodeURIComponent(code)}`, { method: 'PUT', body: patch })
 export const designLocalVoice = ({ title, instruct, count = 3 }) => call(localTtsUrl(), '/design', { method: 'POST', body: { title, instruct, count } })
+/** Модель разбирает образец голоса сразу → { took } секунд; старый сервер этого не умеет — null (разберёт при первой реплике) */
+export const warmLocalVoice = code => call(localTtsUrl(), `/voices/${encodeURIComponent(code)}/warm`, { method: 'POST', timeout: 300000 }).catch(e => { if (/404|405/.test(e.message)) return null; throw e })
 export const QUERY_TEXT_MAX = 300 // длинный текст образца в адресе запроса сервер отвергает (кириллица в адресе раздувается вшестеро) — остаток дописывается следом
 /** Запись → пресет: кусок [start, start + seconds]; text пустой — сервер распознает сам. Длинный текст: в запросе его начало, целиком — правкой пресета сразу после создания */
 export async function createLocalVoice(file, { title, text = '', start = 0, seconds = 18 }) {

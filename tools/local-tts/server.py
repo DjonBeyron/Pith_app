@@ -111,6 +111,25 @@ async def create_voice(request: Request, title: str, text: str = "", start: floa
     return info
 
 
+@app.post("/voices/{code}/warm")
+def warm_voice(code: str):
+    """Модель разбирает образец голоса сразу (а не при первой реплике): так видно, что образец ей подходит, и первая реплика не ждёт."""
+    code = re.sub(r"[^a-z0-9_-]", "", code)
+    t0 = time.time()
+    try:
+        with gpu:
+            engine.forget(code)
+            engine.prompt(code)
+    except FileNotFoundError:
+        raise HTTPException(404, "нет такого голоса")
+    except Exception as e:
+        print(f"[голос] модель не разобрала образец {code}: {e!r}")
+        raise HTTPException(500, f"модель не смогла разобрать образец: {e}")
+    took = round(time.time() - t0, 2)
+    print(f"[голос] образец {code} разобран моделью за {took} c")
+    return {"ok": True, "took": took}
+
+
 class Edit(BaseModel):
     title: str | None = None
     text: str | None = None
