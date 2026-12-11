@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { bundleZip, BUNDLE_FILES, BUNDLE_LAUNCHER } from './localTtsBundle.js'
+import { LAUNCHER_NEED } from '../../../shared/lib/localTts/localTtsControl.js'
 import { crc32 } from '../../../shared/lib/zipStore.js'
 
 describe('установщик озвучки на ПК (архив из вкладки)', () => {
@@ -10,7 +11,7 @@ describe('установщик озвучки на ПК (архив из вкл�
     expect([...BUNDLE_FILES['install.bat']].every(c => c.charCodeAt(0) < 128)).toBe(true) // батник только латиницей: кириллица в .bat на части Windows ломает разбор
     expect(BUNDLE_FILES['install.py']).toContain('launcher.py')
     expect(BUNDLE_FILES['server.py']).toContain('import presets')
-    expect(BUNDLE_LAUNCHER).toBeGreaterThan(0)
+    expect(BUNDLE_LAUNCHER).toBe(LAUNCHER_NEED) // подняли VERSION в launcher.py — поднимите и LAUNCHER_NEED: по нему вкладка зовёт обновить установщик
   })
   it('zip корректный: подписи, число файлов, имена с папкой', () => {
     const z = bundleZip(); const v = new DataView(z.buffer)

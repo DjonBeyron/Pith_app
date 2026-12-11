@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import useLocalTts from './useLocalTts.js'
+import { LAUNCHER_NEED } from '../../../shared/lib/localTts/localTtsControl.js'
 import LocalTtsServer from './LocalTtsServer.jsx'
 import LocalTtsVoices from './LocalTtsVoices.jsx'
 import LocalTtsTrain from './LocalTtsTrain.jsx'
@@ -14,7 +15,7 @@ const PAGES = [['server', 'Сервер'], ['voices', 'Голоса'], ['train',
 // «Сервер» (чем озвучивать, установить / запустить, лог), «Голоса» (пресеты; кто Пит, кто Мия), «Обучение» (голос из своей записи), «Придумать голос» (Мия и по описанию), «Проба».
 // Пока сервер не работает, открыт только «Сервер». Работает в Chrome на компьютере, где стоит пускатель (tools/local-tts/install.bat — один раз).
 export default function AdminLocalTtsTab() {
-  const { st, offline, why, voices, job, refresh } = useLocalTts()
+  const { st, offline, why, voices, job, make, refresh } = useLocalTts()
   const on = st?.server === 'on'
   const [page, setPage] = useState('server')
   const at = on ? page : 'server'
@@ -27,11 +28,12 @@ export default function AdminLocalTtsTab() {
           </button>
         ))}
       </nav>
+      {st?.launcher != null && st.launcher < LAUNCHER_NEED && <p className="lttOff" role="alert" data-testid="ltt-old">На ПК старая версия озвучки ({st.launcher}, нужна {LAUNCHER_NEED}): новое (яркость и громкость в «Пробе», этапы создания голоса) там не работает. Откройте «Сервер» → «Скачать установщик (zip)», распакуйте поверх прежней папки и запустите install.bat.</p>}
       {at === 'server' && <LocalTtsServer st={st} offline={offline} why={why} refresh={refresh} />}
       {at === 'server' && !on && st && <p className="aspHint">Голоса, обучение и проба откроются, когда сервер заработает.</p>}
       {at === 'voices' && <LocalTtsVoices voices={voices} refresh={refresh} />}
       {at === 'voices' && voices.length === 0 && <div className="aspRow"><button type="button" className="aspChip" onClick={() => setPage('train')}>Обучить на своей записи</button><button type="button" className="aspChip" onClick={() => setPage('design')}>Придумать голос</button></div>}
-      {at === 'train' && <LocalTtsTrain refresh={refresh} />}
+      {at === 'train' && <LocalTtsTrain make={make} refresh={refresh} onVoices={() => setPage('voices')} />}
       {at === 'design' && <LocalTtsDesign job={job} refresh={refresh} />}
       {at === 'try' && (voices.length > 0 ? <LocalTtsTry voices={voices} /> : <p className="aspHint">Сначала создайте голос — в «Обучении» или в «Придумать голос».</p>)}
     </div>

@@ -30,6 +30,16 @@ describe('озвучка на ПК: пускатель, пресеты, лог',
     expect(decodeURIComponent(got.url)).toContain('title=Пит&text=&start=12&seconds=20')
     await expect(createLocalVoice({ size: MAX_VOICE_FILE + 1 }, { title: 'x' })).rejects.toThrow(/300 МБ/)
   })
+  it('длинный текст образца: в адресе только начало, целиком — правкой пресета следом (длинный адрес сервер отвергает)', async () => {
+    const calls = []
+    vi.stubGlobal('fetch', async (url, o) => { calls.push({ url, method: o.method, body: o.body }); return { ok: true, json: async () => ({ code: 'pit', title: 'Пит', text: 'целиком' }) } })
+    const text = 'слово '.repeat(200).trim()
+    const v = await createLocalVoice(new File(['x'], 'a.wav'), { title: 'Пит', text })
+    expect(calls.length).toBe(2)
+    expect(calls[0].url.length).toBeLessThan(2500)
+    expect(calls[1].method).toBe('PUT'); expect(calls[1].url).toContain('/voices/pit'); expect(JSON.parse(calls[1].body)).toEqual({ text })
+    expect(v.text).toBe('целиком')
+  })
   it('причины «нет связи»: телефон; запрет Chrome на локальную сеть; пускатель не поставлен', async () => {
     expect((await diagnoseLocal({ userAgent: 'iPhone Safari/1' }, { protocol: 'https:' }))[0]).toMatch(/телефон/)
     const denied = { userAgent: 'Chrome/142', permissions: { query: async () => ({ state: 'denied' }) } }

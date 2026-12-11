@@ -9,15 +9,16 @@ export default function useLocalTts() {
   const [why, setWhy] = useState([])
   const [voices, setVoices] = useState([])
   const [job, setJob] = useState(null)      // «придумать голос» на сервере
+  const [make, setMake] = useState(null)    // «голос из записи»: ход создания на сервере (этапы)
   const live = useRef(true)
   const refresh = useCallback(async () => {
     try {
       const s = await launcherStatus()
       if (!live.current) return
       setSt(s); setOffline(false)
-      if (s.server === 'on') { const v = await listLocalVoices().catch(() => null); if (v && live.current) { setVoices(v.voices ?? []); setJob(v.job?.state && v.job.state !== 'idle' ? v.job : null) } }
+      if (s.server === 'on') { const v = await listLocalVoices().catch(() => null); if (v && live.current) { setVoices(v.voices ?? []); setJob(v.job?.state && v.job.state !== 'idle' ? v.job : null); setMake(v.make?.state === 'run' ? v.make : null) } }
     } catch { if (!live.current) return; setSt(null); setOffline(true); diagnoseLocal().then(w => live.current && setWhy(w)) }
   }, [])
   useEffect(() => { live.current = true; const first = setTimeout(refresh, 0); const t = setInterval(refresh, 2000); return () => { live.current = false; clearTimeout(first); clearInterval(t) } }, [refresh])
-  return { st, offline, why, voices, job, refresh }
+  return { st, offline, why, voices, job, make, refresh }
 }

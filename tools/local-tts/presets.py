@@ -85,21 +85,25 @@ def save_voice(samples: np.ndarray, sr: int, title: str, text: str, source: str,
     return meta(code)
 
 
-def voice_from_file(data: bytes, title: str, text: str = "", start: float = 0, seconds: float = 18) -> dict:
-    """Запись (wav / mp3 / flac / ogg) -> пресет. Берём кусок [start, start + seconds], моно."""
+def voice_from_file(data: bytes, title: str, text: str = "", start: float = 0, seconds: float = 18, stage=lambda n, text: None) -> dict:
+    """Запись (wav / mp3 / flac / ogg) -> пресет. Берём кусок [start, start + seconds], моно. stage(n, text) - сообщить этап (для полосы хода во вкладке)."""
+    stage(1, "разбираю файл записи")
     try:
         samples, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
     except Exception:
-        raise ValueError("файл не читается: нужен wav, mp3, flac или ogg")
+        raise ValueError("файл не читается: нужен wav, mp3, flac или ogg (m4a / aac из телефона сначала сохраните как mp3 или wav)")
+    stage(2, "вырезаю кусок")
     mono = samples.mean(axis=1)
     cut = mono[int(start * sr):int((start + max(seconds, 3)) * sr)]  # длину задаёт вкладка (по длине выбранной записи); потолка 30 с больше нет
     if len(cut) < 3 * sr:
-        raise ValueError("в выбранном куске меньше 3 секунд звука")
+        raise ValueError(f"в выбранном куске меньше 3 секунд звука (в записи {len(mono) / sr:.0f} с, кусок с {start:.0f}-й секунды)")
     info = save_voice(cut, sr, title, text.strip(), "запись")
     if not info["text"]:  # текст не дали - распознаём сами
+        stage(3, "распознаю текст образца (в первый раз скачивается модель распознавания, ~0,5 ГБ)")
         heard = transcribe(VOICES / f"{info['code']}.wav")
         (VOICES / f"{info['code']}.txt").write_text(heard, encoding="utf-8")
         info = meta(info["code"])
+    stage(4, "готово")
     return info
 
 

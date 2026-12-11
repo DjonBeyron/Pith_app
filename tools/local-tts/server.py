@@ -12,6 +12,7 @@ import time
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
@@ -37,6 +38,7 @@ except TypeError:  # старая Starlette такого параметра не
 engine = None
 gpu = threading.Lock()  # видеокарта одна: реплики и «придумать голос» идут по очереди
 job = {"state": "idle"}  # «придумать голос»: { state: run|done|fail, done, total, text, error, codes }
+make = {"state": "idle"}  # «голос из записи»: { state: run|done|fail, done, total, text, error } - ход создания для полосы во вкладке
 
 
 @app.middleware("http")
@@ -75,7 +77,7 @@ def health():
 
 @app.get("/voices")
 def get_voices():
-    return {"voices": voices.list_voices(), "job": job}
+    return {"voices": voices.list_voices(), "job": job, "make": make}
 
 
 @app.get("/voices/{code}/audio")
@@ -88,11 +90,23 @@ def voice_audio(code: str):
 
 @app.post("/voices")
 async def create_voice(request: Request, title: str, text: str = "", start: float = 0, seconds: float = 18):
-    """Тело запроса - сам файл записи. Текст образца не прислали - распознаётся автоматически."""
+    """Тело запроса - сам файл записи. Текст образца не прислали - распознаётся автоматически. Ход работы - в make (GET /voices): вкладка показывает честную полосу."""
+    if make.get("state") == "run":
+        raise HTTPException(409, "уже создаю голос - дождитесь")
+    make.clear()
+    make.update(state="run", done=0, total=4, text="принимаю файл записи", error="")
     try:
-        info = voices.voice_from_file(await request.body(), title.strip() or "Голос", text, start, seconds)
+        body = await request.body()
+        # разбор файла и распознавание текста - в отдельном потоке: сервер в это время отвечает вкладке (ход работы, список голосов)
+        info = await run_in_threadpool(voices.voice_from_file, body, title.strip() or "Голос", text, start, seconds, lambda n, t: make.update(done=n - 1, text=t))
     except ValueError as e:
+        make.update(state="fail", error=str(e))
         raise HTTPException(400, str(e))
+    except Exception as e:
+        print(f"[голос] ОШИБКА: {e!r}")
+        make.update(state="fail", error=str(e))
+        raise HTTPException(500, f"не получилось создать голос: {e}")
+    make.update(state="done", done=4, text="готово")
     print(f"[голос] создан «{info['title']}» ({info['code']}), {info['seconds']} c, текст: {info['text'][:80]}")
     return info
 

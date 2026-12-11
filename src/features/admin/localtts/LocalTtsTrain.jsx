@@ -2,10 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createLocalVoice } from '../../../shared/lib/localTts/localTtsControl.js'
 import { audioDuration, fitCut, clock, LONG_CUT } from './voiceCut.js'
 import TrainTips from './LocalTtsTrainTips.jsx'
+import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
+import { ttsLog } from '../../../shared/lib/localTts/localTtsLog.js'
 
 // «Озвучка ПК» → «Обучение»: голос из своей записи, по шагам. 1 — файл (тут же плеер: послушать и найти чистый кусок); 2 — какой кусок взять: длина сама встаёт по длине записи
 // (владелец 2026-12-11: «почему ограничение в 30 сек, сделай чтобы подхватывалось с длины аудио выбранного»), «с текущего места плеера» ставит начало; 3 — название и текст куска.
-export default function LocalTtsTrain({ refresh }) {
+// Ход создания — честный: этапы сообщает сам сервер (make: «разбираю файл», «вырезаю кусок», «распознаю текст»…), вкладка опрашивает его чаще, пока голос создаётся; старый сервер этапов не знает — видно только время.
+export default function LocalTtsTrain({ make = null, refresh, onVoices = null }) {
   const [file, setFile] = useState(null)
   const [total, setTotal] = useState(null) // длительность записи, с (null — не узнали)
   const [title, setTitle] = useState('')
@@ -14,7 +17,9 @@ export default function LocalTtsTrain({ refresh }) {
   const [seconds, setSeconds] = useState(18)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
+  const [bad, setBad] = useState(false)
   const player = useRef(null)
+  useEffect(() => { if (!busy) return undefined; const t = setInterval(refresh, 700); return () => clearInterval(t) }, [busy, refresh]) // пока создаётся — этапы с сервера чаще
   const url = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file])
   useEffect(() => () => { if (url) URL.revokeObjectURL(url) }, [url])
   const pick = async f => {
@@ -30,9 +35,11 @@ export default function LocalTtsTrain({ refresh }) {
   const cut = (s, len) => { const c = fitCut(s, len, total); setStart(c.start); setSeconds(c.seconds) }
   const fromPlayer = () => cut(player.current?.currentTime ?? 0, null)
   const toPlayer = () => { const t = player.current?.currentTime ?? 0; if (t > start) cut(start, t - start) }
-  const make = async () => {
-    setBusy(true); setMsg('')
-    try { const v = await createLocalVoice(file, { title: title.trim(), text, start, seconds }); setMsg(`Голос «${v.title}» создан (образец ${v.seconds} с) — он уже в «Голосах». Текст образца: «${v.text || 'не распознан — будет только тембр'}»`); refresh() } catch (e) { setMsg(`Не получилось: ${e.message}`) }
+  const create = async () => {
+    setBusy(true); setMsg(''); setBad(false)
+    ttsLog(`[голос] создаю «${title.trim()}»: файл ${file.name}, ${(file.size / 1048576).toFixed(1)} МБ, с ${start} с, длина ${seconds} с, текст ${text.trim().length} зн.`)
+    try { const v = await createLocalVoice(file, { title: title.trim(), text, start, seconds }); setMsg(`Голос «${v.title}» создан (образец ${v.seconds} с) — он уже в «Голосах». Текст образца: «${v.text || 'не распознан — будет только тембр'}»`); refresh() }
+    catch (e) { ttsLog(`[голос] не получилось: ${e.message}`); setBad(true); setMsg(`Голос не создан: ${e.offline ? 'сервер не ответил (упал или перезапускается — посмотрите страницу «Сервер» и её журнал)' : e.message}`) }
     setBusy(false)
   }
   return (
@@ -63,9 +70,10 @@ export default function LocalTtsTrain({ refresh }) {
       <div className="lttStep"><b>3</b><div>
         <label className="aspLabel">Название пресета<input className="aspInput" value={title} onChange={e => setTitle(e.target.value)} placeholder="Пит — спокойный" /></label>
         <label className="aspLabel">Что сказано в этом куске — слово в слово (можно не заполнять: распознается само, потом поправите у пресета)<textarea className="aspInput" rows={2} value={text} onChange={e => setText(e.target.value)} /></label>
-        <div className="aspRow"><button type="button" className="aspSay" disabled={busy || !file || !title.trim()} onClick={make} data-testid="ltt-make">{busy ? 'Создаю голос…' : 'Создать голос'}</button></div>
+        <div className="aspRow"><button type="button" className="aspSay" disabled={busy || !file || !title.trim()} onClick={create} data-testid="ltt-make">{busy ? 'Создаю голос…' : 'Создать голос'}</button></div>
       </div></div>
-      {msg && <p className="aspHint" role="status">{msg}</p>}
+      {busy && <ProgressLine done={make?.done ?? 0} total={make?.total ?? 4} text={make?.text ?? 'отправляю запись и жду сервер'} unit="шагов" />}
+      {msg && <p className={bad ? 'aspHint aspBad' : 'lttDone'} role={bad ? 'alert' : 'status'} data-testid="ltt-make-msg">{bad ? '' : '✓ '}{msg}{!bad && onVoices && <> <button type="button" className="lttLink" onClick={onVoices}>Открыть «Голоса»</button></>}</p>}
     </section>
   )
 }

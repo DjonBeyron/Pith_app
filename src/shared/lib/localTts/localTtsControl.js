@@ -4,6 +4,7 @@ import { localTtsUrl } from '../localTtsApi.js'
 import { ttsLog } from './localTtsLog.js'
 
 export const LAUNCHER_URL = 'http://127.0.0.1:8764'
+export const LAUNCHER_NEED = 10 // версия пускателя в текущем установщике (VERSION в tools/local-tts/launcher.py; сверяется тестом архива): на ПК старше — вкладка зовёт обновить
 export const MAX_VOICE_FILE = 300 * 1024 * 1024 // запись целиком читается в память сервера — пятичасовой файл сначала обрежьте до чистого куска
 
 async function call(base, path, { method = 'GET', body = null, raw = null, timeout = 8000, quiet = false } = {}) {
@@ -30,11 +31,15 @@ export const deleteLocalVoice = code => call(localTtsUrl(), `/voices/${encodeURI
 /** Поправить название / текст образца пресета */
 export const editLocalVoice = (code, patch) => call(localTtsUrl(), `/voices/${encodeURIComponent(code)}`, { method: 'PUT', body: patch })
 export const designLocalVoice = ({ title, instruct, count = 3 }) => call(localTtsUrl(), '/design', { method: 'POST', body: { title, instruct, count } })
-/** Запись → пресет: кусок [start, start + seconds]; text пустой — сервер распознает сам */
-export function createLocalVoice(file, { title, text = '', start = 0, seconds = 18 }) {
-  if (file.size > MAX_VOICE_FILE) return Promise.reject(new Error('файл больше 300 МБ — вырежьте из записи чистый кусок на 20–60 секунд и загрузите его'))
-  const q = new URLSearchParams({ title, text, start: String(start), seconds: String(seconds) })
-  return call(localTtsUrl(), `/voices?${q}`, { method: 'POST', raw: file, timeout: 180000 })
+export const QUERY_TEXT_MAX = 300 // длинный текст образца в адресе запроса сервер отвергает (кириллица в адресе раздувается вшестеро) — остаток дописывается следом
+/** Запись → пресет: кусок [start, start + seconds]; text пустой — сервер распознает сам. Длинный текст: в запросе его начало, целиком — правкой пресета сразу после создания */
+export async function createLocalVoice(file, { title, text = '', start = 0, seconds = 18 }) {
+  if (file.size > MAX_VOICE_FILE) throw new Error('файл больше 300 МБ — вырежьте из записи чистый кусок на 20–60 секунд и загрузите его')
+  const full = text.trim()
+  const q = new URLSearchParams({ title, text: full.slice(0, QUERY_TEXT_MAX), start: String(start), seconds: String(seconds) })
+  const info = await call(localTtsUrl(), `/voices?${q}`, { method: 'POST', raw: file, timeout: 600000 })
+  if (full.length <= QUERY_TEXT_MAX) return info
+  try { return await editLocalVoice(info.code, { text: full }) } catch (e) { throw new Error(`голос «${info.title}» создан, но текст образца записался не целиком (${e.message}) — поправьте его у пресета в «Голосах»`) }
 }
 
 /** Почему страница не достучалась до ПК — подсказки для человека (и в лог) */
