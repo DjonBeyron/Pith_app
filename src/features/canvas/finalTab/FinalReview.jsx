@@ -26,7 +26,6 @@ export default function FinalReview({ dialog, voice, onChange }) {
   }).filter(Boolean), [dialog, choices])
 
   const show = visit => id => { setSel(`${visit}:${id}`); canvas.current?.show(visit, id) }
-  const edit = visit => id => { setSel(`${visit}:${id}`); canvas.current?.edit(visit, id) }
   const on = visit => id => (sel === `${visit}:${id}` ? ' is-on' : '')
   const say = turnId => o => `say:${turnId}:${o.intentId}`
   const pick = (visit, i, turnId) => o => { setChoices(c => ({ ...c, [visit]: pickChoice(c[visit], i, o.key) })); if (o.intentId) show(visit)(say(turnId)(o)) }
@@ -50,8 +49,8 @@ export default function FinalReview({ dialog, voice, onChange }) {
               const note = at => setNoteAt({ ...at, visit, turn: at.who === 'mia' && at.kind !== 'ask' && prev ? prev.turnId : s.turnId, path: path.steps.slice(0, i).map(x => x.options.find(o => o.key === x.chosen)?.text ?? '') })
               return (
                 <div key={i} className="drvTurn" data-testid={`review-turn-${s.turnId}`}>
-                  <MiaLines lines={s.mia} num={num.get(s.turnId)} askId={ask} reactId={reactId} on={on(visit)} onShow={show(visit)} onEdit={edit(visit)} onNote={note} noted={store.has} />
-                  <Options step={s} on={on(visit)} say={say(s.turnId)} onEdit={edit(visit)} onPick={pick(visit, i, s.turnId)} onNote={note} noted={store.has} />
+                  <MiaLines lines={s.mia} num={num.get(s.turnId)} askId={ask} reactId={reactId} on={on(visit)} onShow={show(visit)} onNote={note} noted={store.has} />
+                  <Options step={s} on={on(visit)} say={say(s.turnId)} onPick={pick(visit, i, s.turnId)} onNote={note} noted={store.has} />
                 </div>
               )
             })}

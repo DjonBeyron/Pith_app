@@ -77,9 +77,8 @@
 .drvRow { min-width: 0; }
 .drvRow > .drvTurn { margin-bottom: 14px; }
 
-/* Замечания к репликам (v3.3.503): 💬 в углу реплики Мии и у выбранного ответа; с замечанием — горит */
-.drvNote { position: absolute; top: 6px; right: -22px; border: 0; background: none; padding: 0 2px; font-size: 12px; line-height: 1; opacity: 0.35; cursor: pointer; filter: grayscale(1); }
-.drvMsg:hover .drvNote, .drvNote.has-note, .drvOptNote.has-note { opacity: 1; filter: none; }
-.drvOptNote { margin-left: 6px; opacity: 0.5; filter: grayscale(1); }
+/* Замечания к репликам: ✎ в углу реплики Мии и у выбранного ответа открывает окно замечания; с замечанием — горит жёлтым и виден всегда */
+.drvPen.has-note { opacity: 1; border-color: #ffd257; color: #ffd257; }
+.drvOptPen.has-note { color: #ffd257; }
 .drvReset.has-note { border-color: #ffd257; color: #ffd257; }
 .fnNoteRu { margin-top: 2px; font-size: 12px; opacity: 0.65; }

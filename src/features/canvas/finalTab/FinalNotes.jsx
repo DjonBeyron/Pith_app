@@ -22,7 +22,7 @@ export default function FinalNotes({ dialog, store, at, onAt, open, onOpen, onCh
           <div ref={boxRef} style={style} className="rvwNtBox rvwNtWide" data-testid="final-notes" onMouseDown={e => { e.stopPropagation(); onBoxMouseDown(e) }}>
             <div className="rvwNtHead" title="Тащи за шапку; двойной клик — в центр" onMouseDown={onHeadMouseDown} onDoubleClick={reset}><b>Замечания ({notes.length})</b><button type="button" className="rvwBtn" onClick={() => onOpen(false)}>Закрыть</button></div>
             <div className="rvwNtList rvwNtScroll">
-              {!notes.length && <div className="rvwEmpty">Пока пусто. Нажми 💬 у реплики Мии или у выбранного ответа в ленте</div>}
+              {!notes.length && <div className="rvwEmpty">Пока пусто. Нажми ✎ в углу реплики Мии или у выбранного ответа в ленте</div>}
               {notes.map(n => (
                 <div key={n.id} className="rvwNtItem">
                   <div className="rvwNtLink">{n.ref ? `${n.visit === 2 ? 'Визит 2 · ' : ''}ход «${n.turn}» · ${n.who === 'you' ? 'ответ ученика' : 'Мия'}` : 'Общее замечание'}</div>
