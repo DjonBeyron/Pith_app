@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import FinalCanvas from './FinalCanvas.jsx'
 import { MiaLines, Options } from './ReviewStep.jsx'
+import FinalNotes from './FinalNotes.jsx'
+import { useFinalNotes } from './useFinalNotes.js'
 import DialogGaps from '../../dialog/review/DialogGaps.jsx'
 import { orderTurns, visitPart } from '../../dialog/canvas/finalParts.js'
 import { buildPath, pickChoice, visitAsDialog } from '../../dialog/review/reviewPath.js'
@@ -13,6 +15,8 @@ export default function FinalReview({ dialog, voice, onChange }) {
   const canvas = useRef(null)
   const [sel, setSel] = useState(null) // «визит:id ноды» выбранного сообщения
   const [choices, setChoices] = useState({ 1: {}, 2: {} }) // выбор владельца по визитам: шаг → ключ варианта
+  const store = useFinalNotes(dialog?.id) // замечания владельца к репликам (как в «Разборе урока»): копятся и уходят в GitHub — «читай лог»
+  const [noteAt, setNoteAt] = useState(null), [notesOpen, setNotesOpen] = useState(false)
   const [gapsOff, setGapsOff] = useState(() => { try { return localStorage.getItem(GAPS_KEY) === '1' } catch { return false } })
   const toggleGaps = () => setGapsOff(v => { try { localStorage.setItem(GAPS_KEY, v ? '0' : '1') } catch { /* нет хранилища */ } return !v })
   const visits = useMemo(() => [1, 2].map(visit => {
@@ -32,6 +36,7 @@ export default function FinalReview({ dialog, voice, onChange }) {
       <div className="drvFeed" data-testid="dialog-review">
         <div className="drvRow drvRow--head">
           <p className="drvColTitle">Сцена: Мия и ученик</p>
+          <button type="button" className={`drvReset${store.notes.length ? ' has-note' : ''}`} data-testid="review-notes" onClick={() => setNotesOpen(true)}>💬 Замечания ({store.notes.length})</button>
           <button type="button" className="drvReset" data-testid="review-reset" onClick={() => setChoices({ 1: {}, 2: {} })}>↺ Сбросить выбор</button>
         </div>
         {visits.map(({ visit, num, path }) => (
@@ -42,10 +47,11 @@ export default function FinalReview({ dialog, voice, onChange }) {
               const prevOpt = prev?.options.find(o => o.key === prev.chosen)
               const reactId = prevOpt?.intentId ? say(prev.turnId)(prevOpt) : null
               const ask = `ask:${s.turnId}`
+              const note = at => setNoteAt({ ...at, visit, turn: at.who === 'mia' && at.kind !== 'ask' && prev ? prev.turnId : s.turnId, path: path.steps.slice(0, i).map(x => x.options.find(o => o.key === x.chosen)?.text ?? '') })
               return (
                 <div key={i} className="drvTurn" data-testid={`review-turn-${s.turnId}`}>
-                  <MiaLines lines={s.mia} num={num.get(s.turnId)} askId={ask} reactId={reactId} on={on(visit)} onShow={show(visit)} onEdit={edit(visit)} />
-                  <Options step={s} on={on(visit)} say={say(s.turnId)} onEdit={edit(visit)} onPick={pick(visit, i, s.turnId)} />
+                  <MiaLines lines={s.mia} num={num.get(s.turnId)} askId={ask} reactId={reactId} on={on(visit)} onShow={show(visit)} onEdit={edit(visit)} onNote={note} noted={store.has} />
+                  <Options step={s} on={on(visit)} say={say(s.turnId)} onEdit={edit(visit)} onPick={pick(visit, i, s.turnId)} onNote={note} noted={store.has} />
                 </div>
               )
             })}
@@ -54,6 +60,7 @@ export default function FinalReview({ dialog, voice, onChange }) {
           </div>
         ))}
       </div>
+      <FinalNotes dialog={dialog} store={store} at={noteAt} onAt={setNoteAt} open={notesOpen} onOpen={setNotesOpen} />
       <div className="drvMid"><FinalCanvas ref={canvas} dialog={dialog} onChange={onChange} /></div>
       <div className="drvSide">
         <button type="button" className="drvSideToggle" onClick={toggleGaps} title={gapsOff ? 'Развернуть «Чего не хватает»' : 'Свернуть — холсту больше места'} data-testid="review-gaps-toggle">{gapsOff ? '‹' : 'Свернуть ›'}</button>
