@@ -60,7 +60,7 @@ export default function FinalReview({ dialog, voice, onChange }) {
           </div>
         ))}
       </div>
-      <FinalNotes dialog={dialog} store={store} at={noteAt} onAt={setNoteAt} open={notesOpen} onOpen={setNotesOpen} />
+      <FinalNotes dialog={dialog} store={store} at={noteAt} onAt={setNoteAt} open={notesOpen} onOpen={setNotesOpen} onChange={onChange} />
       <div className="drvMid"><FinalCanvas ref={canvas} dialog={dialog} onChange={onChange} /></div>
       <div className="drvSide">
         <button type="button" className="drvSideToggle" onClick={toggleGaps} title={gapsOff ? 'Развернуть «Чего не хватает»' : 'Свернуть — холсту больше места'} data-testid="review-gaps-toggle">{gapsOff ? '‹' : 'Свернуть ›'}</button>

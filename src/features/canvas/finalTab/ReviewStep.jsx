@@ -10,7 +10,7 @@ export function MiaLines({ lines, num, askId, reactId, on, onShow, onEdit, onNot
     return (
       <div key={i} className={`drvMsg drvMsg--mia${isAsk ? '' : ' drvMsg--re'}${on(id)}`} onClick={e => { e.stopPropagation(); onShow(id) }}>
         {isAsk && onEdit && pen('Править в отдельном окне', () => onEdit(id))}
-        {onNote && id && <button type="button" className={`drvNote${noted?.(id, l.text) ? ' has-note' : ''}`} title="Замечание к этой реплике" aria-label="Замечание" onClick={e => { e.stopPropagation(); onNote({ ref: id, who: 'mia', kind: l.kind, quote: l.text }) }}>💬</button>}
+        {onNote && id && <button type="button" className={`drvNote${noted?.(id, l.text) ? ' has-note' : ''}`} title="Замечание к этой реплике" aria-label="Замечание" onClick={e => { e.stopPropagation(); onNote({ ref: id, who: 'mia', kind: l.kind, quote: l.text, ru: linesOf(l)[0]?.ru ?? l.ru ?? '' }) }}>💬</button>}
         {isAsk && num != null && i === 0 && <em>#{num}</em>}
         <span>{l.text}</span><small>{linesOf(l)[0]?.ru ?? l.ru ?? ''}</small>
       </div>

@@ -14,7 +14,17 @@ export function saveFinalNotes(id, notes, store = globalThis.localStorage) {
 
 let seq = 0
 /** Новое замечание. at — { visit, ref ('ask:<ход>' | 'say:<ход>:<ответ>' | null — общее), turn, who: 'mia' | 'you', kind, quote, path: [выбранные до этого ответы] } */
-export const makeNote = (at, template, text) => ({ id: `fn-${Date.now().toString(36)}-${(seq++).toString(36)}`, ...(at ?? { ref: null }), template: template || '', text: String(text ?? '').trim() })
+export function makeNote(at, template, text, after = null) {
+  const { ru, ...rest } = at ?? { ref: null }
+  const edit = after && at?.ref ? { before: { text: at.quote ?? '', ru: ru ?? '' }, after, quote: after.text || at.quote } : {} // правка «до → после»: цитата — уже новая реплика (по ней горит 💬)
+  return { id: `fn-${Date.now().toString(36)}-${(seq++).toString(36)}`, ...rest, ...edit, template: template || '', text: String(text ?? '').trim() }
+}
+
+/** Правка реплики Мии из окна замечания: во всех ходах (и втором визите, и боковых репликах) реплика с текстом quote получает новый текст и перевод. Диалог не мутируется */
+export function patchLine(dialog, quote, after) {
+  const walk = v => (Array.isArray(v) ? v.map(walk) : v && typeof v === 'object' ? (v.text === quote && typeof v.text === 'string' ? { ...v, text: after.text, ...(after.ru ? { ru: after.ru } : {}) } : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]))) : v)
+  return { ...dialog, turns: walk(dialog.turns ?? []), ...(dialog.side ? { side: walk(dialog.side) } : {}), ...(dialog.revisit ? { revisit: walk(dialog.revisit) } : {}) }
+}
 
 const whereOf = n => (n.ref ? `${n.visit === 2 ? 'визит 2, ' : ''}ход «${n.turn ?? '?'}», ${n.who === 'you' ? 'ответ ученика' : `Мия (${n.kind ?? 'реплика'})`}` : 'общее')
 
@@ -22,14 +32,14 @@ const whereOf = n => (n.ref ? `${n.visit === 2 ? 'визит 2, ' : ''}ход «
 export function buildFinalNotes({ dialog, notes }) {
   return {
     format: FINAL_NOTES_FORMAT, version: 1, id: dialog?.id ?? null, title: dialog?.title ?? '',
-    hint: 'notes: замечания владельца из «Разбора» финала. ref — нода холста (ask:<ход> — вопрос Мии, say:<ход>:<ответ> — ответ ученика и реакция на него), quote — реплика, к которой замечание, path — ответы ученика, выбранные в разборе до этого места. Замечание про этот диалог — править dialog; общего характера — свод правил финала (finalRules.js).',
-    notes: notes.map((n, i) => ({ order: i + 1, where: whereOf(n), ref: n.ref ?? null, visit: n.visit ?? 1, quote: n.quote ?? '', path: n.path ?? [], template: n.template || '', comment: n.text || '' })),
+    hint: 'notes: замечания владельца из «Разбора» финала. ref — нода холста (ask:<ход> — вопрос Мии, say:<ход>:<ответ> — ответ ученика и реакция на него), quote — реплика, к которой замечание (как она сейчас); before / after — владелец сам поправил реплику в окне замечания (у реплик Мии правка уже внесена в dialog, у ответов ученика — нет, её нужно внести вместе с шаблоном say), path — ответы ученика, выбранные в разборе до этого места. Замечание про этот диалог — править dialog; общего характера — свод правил финала (finalRules.js).',
+    notes: notes.map((n, i) => ({ order: i + 1, where: whereOf(n), ref: n.ref ?? null, visit: n.visit ?? 1, quote: n.quote ?? '', path: n.path ?? [], ...(n.after ? { before: n.before, after: n.after, changed: true } : {}), template: n.template || '', comment: n.text || '' })),
     dialog: dialog ?? null,
   }
 }
 
 /** Комментарий к отправке: шапка `[финал <id>, разбор]` и замечания строками — читается без открытия файла */
 export function notesComment(dialog, notes, extra = '') {
-  const lines = notes.map((n, i) => `${i + 1}. ${whereOf(n)}${n.quote ? ` — «${n.quote}»` : ''}: ${[n.template, n.text].filter(Boolean).join(': ')}`)
+  const lines = notes.map((n, i) => `${i + 1}. ${whereOf(n)}${n.quote ? ` — «${n.after ? `${n.before.text} → ` : ''}${n.quote}»` : ''}: ${[n.template, n.text].filter(Boolean).join(': ')}`)
   return [`[финал ${dialog?.id ?? ''}, разбор] замечаний: ${notes.length}`, ...lines, extra.trim()].filter(Boolean).join('\n')
 }

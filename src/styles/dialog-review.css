@@ -65,7 +65,7 @@
 .drvRow--head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .drvReset { border: 1px solid #2a2d35; background: #14171c; color: #b6fe3b; border-radius: 8px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .drvReset:hover { border-color: #b6fe3b; }
-.drvOpts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
+.drvOpts { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; max-width: 100%; } /* варианты ответа — столбиком (владелец 2026-12-11) */
 .drvOpt { position: relative; max-width: 100%; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--drv-c, #4a5064); background: transparent; color: #aeb4c2; font: inherit; font-size: 12.5px; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
 .drvOpt:hover { background: var(--drv-bg, #1a1d24); }
 .drvOpt.is-chosen { background: var(--drv-bg, #1f232b); color: #fff; font-weight: 600; }
@@ -82,3 +82,4 @@
 .drvMsg:hover .drvNote, .drvNote.has-note, .drvOptNote.has-note { opacity: 1; filter: none; }
 .drvOptNote { margin-left: 6px; opacity: 0.5; filter: grayscale(1); }
 .drvReset.has-note { border-color: #ffd257; color: #ffd257; }
+.fnNoteRu { margin-top: 2px; font-size: 12px; opacity: 0.65; }

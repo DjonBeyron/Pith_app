@@ -6,7 +6,7 @@ export function useFinalNotes(dialogId) {
   const [notes, setNotes] = useState(() => loadFinalNotes(dialogId))
   useEffect(() => { setNotes(loadFinalNotes(dialogId)) }, [dialogId]) // eslint-disable-line react-hooks/set-state-in-effect
   const put = useCallback(fn => setNotes(l => { const n = fn(l); saveFinalNotes(dialogId, n); return n }), [dialogId])
-  const add = useCallback((at, template, text) => put(l => [...l, makeNote(at, template, text)]), [put])
+  const add = useCallback((at, template, text, after = null) => put(l => [...l, makeNote(at, template, text, after)]), [put])
   const remove = useCallback(id => put(l => l.filter(n => n.id !== id)), [put])
   const clear = useCallback(() => put(() => []), [put])
   const has = useCallback((ref, quote) => notes.some(n => n.ref === ref && n.quote === quote), [notes])

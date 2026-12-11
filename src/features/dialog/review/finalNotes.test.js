@@ -25,3 +25,19 @@ describe('замечания «Разбора» финала', () => {
     expect(c.split('\n')).toEqual(['[финал mikafe, разбор] замечаний: 1', '1. визит 2, ход «tea», Мия (ask) — «Tea?»: проще', 'и ещё слово'])
   })
 })
+
+describe('правка реплики из окна замечания', () => {
+  it('makeNote с правкой хранит «до» и «после», цитата — новая реплика; в файле changed', () => {
+    const n = makeNote({ visit: 1, ref: 'ask:size', turn: 'size', who: 'mia', kind: 'ask', quote: 'Small or large?', ru: 'Маленькую или большую?' }, 'Правка без комментария', '', { text: 'Small? Or large?', ru: 'Маленькую? Или большую?' })
+    expect(n.before).toEqual({ text: 'Small or large?', ru: 'Маленькую или большую?' }); expect(n.quote).toBe('Small? Or large?'); expect(n.ru).toBeUndefined()
+    expect(buildFinalNotes({ dialog: D, notes: [n] }).notes[0]).toMatchObject({ changed: true, before: n.before, after: n.after })
+    expect(notesComment(D, [n])).toContain('«Small or large? → Small? Or large?»')
+  })
+  it('patchLine меняет реплику везде, где она есть, и не трогает исходный диалог', async () => {
+    const { patchLine } = await import('./finalNotes.js')
+    const d = { id: 'x', turns: [{ id: 'a', ask: [{ text: 'Hi!', ru: 'Привет!' }], intents: [{ id: 'i', ideal: 'Hi!', react: [{ text: 'Sure!', ru: 'Конечно!' }] }] }], side: { again: [{ text: 'Sure!', ru: 'Конечно!' }] } }
+    const p = patchLine(d, 'Sure!', { text: 'Of course!', ru: 'Разумеется!' })
+    expect(p.turns[0].intents[0].react[0]).toEqual({ text: 'Of course!', ru: 'Разумеется!' }); expect(p.side.again[0].text).toBe('Of course!')
+    expect(p.turns[0].ask[0].text).toBe('Hi!'); expect(p.turns[0].intents[0].ideal).toBe('Hi!'); expect(d.turns[0].intents[0].react[0].text).toBe('Sure!')
+  })
+})

@@ -1,21 +1,22 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import NoteDialog from '../review/NoteDialog.jsx'
+import FinalNoteDialog from './FinalNoteDialog.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDragWindow } from '../review/useDragWindow.js'
-import { buildFinalNotes, notesComment } from '../../dialog/review/finalNotes.js'
+import { buildFinalNotes, notesComment, patchLine } from '../../dialog/review/finalNotes.js'
 
 // Окно «Замечания» финала — как окно замечаний «Разбора урока» (те же стили rvwNt*): список, удалить, общее замечание, отправка в GitHub (ветка logs) — дальше владелец пишет «читай лог».
 // at — к чему сейчас пишется замечание (объект места или 'general'); список открыт, когда open.
-export default function FinalNotes({ dialog, store, at, onAt, open, onOpen }) {
+export default function FinalNotes({ dialog, store, at, onAt, open, onOpen, onChange = null }) {
   const { notes, add, remove, clear } = store
   const [msg, setMsg] = useState('')
   const { boxRef, style, onHeadMouseDown, onBoxMouseDown, reset } = useDragWindow('pithy-final-win:notes')
   const send = (comment, opts) => sendLogs({ comment: notesComment(dialog, notes, comment), ...opts, journal: { name: `pithy-final-notes-${dialog?.id ?? 'empty'}.json`, text: JSON.stringify(buildFinalNotes({ dialog, notes }), null, 2) }, debugLines: [], last: null })
   return (
     <>
-      {at && <NoteDialog title={at === 'general' ? 'Общее замечание к финалу' : `Замечание: ${at.who === 'you' ? 'ответ ученика' : 'Мия'} — «${at.quote}»`} onSave={(t, x) => { add(at === 'general' ? null : at, t, x); onAt(null) }} onClose={() => onAt(null)} />}
+      {at && <FinalNoteDialog at={at === 'general' ? null : at} existing={at === 'general' ? [] : store.notes.filter(n => n.ref === at.ref && n.quote === at.quote)} onRemove={remove}
+        onSave={(t, x, after) => { add(at === 'general' ? null : at, t, x, after); if (after && at.who === 'mia') onChange?.(patchLine(dialog, at.quote, after)) }} onClose={() => onAt(null)} />}
       {open && createPortal(
         <div className="rvwNtBack" onMouseDown={e => e.stopPropagation()}>
           <div ref={boxRef} style={style} className="rvwNtBox rvwNtWide" data-testid="final-notes" onMouseDown={e => { e.stopPropagation(); onBoxMouseDown(e) }}>
@@ -25,7 +26,7 @@ export default function FinalNotes({ dialog, store, at, onAt, open, onOpen }) {
               {notes.map(n => (
                 <div key={n.id} className="rvwNtItem">
                   <div className="rvwNtLink">{n.ref ? `${n.visit === 2 ? 'Визит 2 · ' : ''}ход «${n.turn}» · ${n.who === 'you' ? 'ответ ученика' : 'Мия'}` : 'Общее замечание'}</div>
-                  {n.quote && <div className="rvwNtQuote">{n.quote}</div>}
+                  {n.after ? <><div className="rvwNtQuote"><b>До:</b> {n.before.text}</div><div className="rvwNtQuote"><b>После:</b> {n.after.text}</div></> : n.quote && <div className="rvwNtQuote">{n.quote}</div>}
                   <div className="rvwNtRow"><span>{n.template && <i>{n.template}{n.text ? ': ' : ''}</i>}{n.text}</span><button type="button" className="rvwBtn" onClick={() => remove(n.id)}>Удалить</button></div>
                 </div>
               ))}
