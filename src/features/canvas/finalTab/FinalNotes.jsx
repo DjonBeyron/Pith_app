@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import FinalNoteDialog from './FinalNoteDialog.jsx'
+import { sendFinalNotes } from './useFinalNotes.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
-import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDragWindow } from '../review/useDragWindow.js'
-import { buildFinalNotes, notesComment, patchLine } from '../../dialog/review/finalNotes.js'
+import { patchLine } from '../../dialog/review/finalNotes.js'
 
 // Окно «Замечания» финала — как окно замечаний «Разбора урока» (те же стили rvwNt*): список, удалить, общее замечание, отправка в GitHub (ветка logs) — дальше владелец пишет «читай лог».
 // at — к чему сейчас пишется замечание (объект места или 'general'); список открыт, когда open.
@@ -12,7 +12,7 @@ export default function FinalNotes({ dialog, store, at, onAt, open, onOpen, onCh
   const { notes, add, remove, clear } = store
   const [msg, setMsg] = useState('')
   const { boxRef, style, onHeadMouseDown, onBoxMouseDown, reset } = useDragWindow('pithy-final-win:notes')
-  const send = (comment, opts) => sendLogs({ comment: notesComment(dialog, notes, comment), ...opts, journal: { name: `pithy-final-notes-${dialog?.id ?? 'empty'}.json`, text: JSON.stringify(buildFinalNotes({ dialog, notes }), null, 2) }, debugLines: [], last: null })
+  const send = sendFinalNotes(dialog, notes)
   return (
     <>
       {at && <FinalNoteDialog at={at === 'general' ? null : at} existing={at === 'general' ? [] : store.notes.filter(n => n.ref === at.ref && n.quote === at.quote)} onRemove={remove}

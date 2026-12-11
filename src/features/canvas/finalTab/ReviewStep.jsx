@@ -2,12 +2,12 @@ import { linesOf } from '../../dialog/engine/dialogLines.js'
 
 /** Реплики Мии подряд (слева, с переводом). id — какую ноду холста открывает клик; вопрос хода (kind ask) ещё и правится пером */
 // ✎ в углу реплики и у выбранного ответа открывает окно ЗАМЕЧАНИЯ («До / После» + комментарий) — как в «Разборе урока» (владелец 2026-12-11); сама нода правится на холсте (клик по реплике ставит холст на неё)
-export function MiaLines({ lines, num, askId, reactId, on, onShow, onNote = null, noted = null }) {
+export function MiaLines({ lines, num, askId, reactId, on, onShow, onNote = null, noted = null, onPlay = null }) {
   return lines.map((l, i) => {
     const isAsk = l.kind === 'ask' || !reactId
     const id = isAsk ? askId : reactId
     return (
-      <div key={i} className={`drvMsg drvMsg--mia${isAsk ? '' : ' drvMsg--re'}${on(id)}`} onClick={e => { e.stopPropagation(); onShow(id) }}>
+      <div key={i} className={`drvMsg drvMsg--mia${isAsk ? '' : ' drvMsg--re'}${on(id)}`} onClick={e => { e.stopPropagation(); onPlay?.(l.text); onShow(id) }}>
         {onNote && id && <button type="button" className={`drvPen${noted?.(id, l.text) ? ' has-note' : ''}`} title="Замечание или правка этой реплики" aria-label="Замечание" onClick={e => { e.stopPropagation(); onNote({ ref: id, who: 'mia', kind: l.kind, quote: l.text, ru: linesOf(l)[0]?.ru ?? l.ru ?? '' }) }}>✎</button>}
         {isAsk && num != null && i === 0 && <em>#{num}</em>}
         <span>{l.text}</span><small>{linesOf(l)[0]?.ru ?? l.ru ?? ''}</small>
