@@ -1,14 +1,12 @@
 // Озвучка финала-диалога через ElevenLabs: реплики Мии — голосом Мии (второй аккаунт, как в игре «Встряхнём память»: pitrace/mia/miaVoice.js, голос выбирается
-// в админке «Голос Мии»), подсказки Пита («тизеры» и подсказки по ступеням) — голосом Пита (основной аккаунт). Файл → R2 → длительность; в карту кладётся
+// в админке «Голос Мии»), чат Пита (кружок, голосовые) — голосом Пита (основной аккаунт). Файл → R2 → длительность; в карту кладётся
 // { url, duration, words (тайминги слов для рта), text, who } по ключу — тексту реплики без регистра и лишних пробелов (voiceKey). Карта лежит в диалоге:
 // dialog.voice — едет вместе с уроком (script.pitDialog), экран берёт аудио по тексту реплики (audioOf), так что реплики режиссёра, которых нет в JSON
-// (автоподсказки, реплики по умолчанию), озвучиваются тем же путём. В озвучку идёт ТОЛЬКО то, что говорят вслух: «___» (дырка подсказки) убирается.
-import { TEASE, teaseOf, hintChunk, MAX_LEVEL } from './engine/dialogHints.js'
+// (реплики по умолчанию), озвучиваются тем же путём. В озвучку идёт ТОЛЬКО то, что говорят вслух: «___» убирается.
 import { linesOf } from './engine/dialogLines.js'
 import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
 import { timingsFromTts } from '../scene/v2/sceneVoice.js'
 import { miaVoice } from '../pitrace/mia/miaVoice.js'
-import { PIT_GREETING, pitHello, pitPoke } from './dialogDefaults.js'
 import { chatVoiceLines } from './ui/dialogChatText.js'
 import { voiceKey, spokenText } from './dialogVoiceKey.js'
 import { lessonVoiceLines } from './lesson/lessonScript.js'
@@ -26,17 +24,11 @@ export function collectVoiceLines(dialog) {
   for (const turn of [...(dialog?.turns ?? []), ...(dialog?.revisit?.turns ?? [])]) { // и реплики второго визита (dialog.revisit): озвучка одна на диалог
     MIA_FIELDS.forEach(f => addAll(turn[f], 'mia'))
     for (const it of turn.intents ?? []) INTENT_FIELDS.forEach(f => addAll(it[f], 'mia'))
-    for (let level = 1; level <= MAX_LEVEL; level++) add(hintChunk(turn, level), 'pit') // что Пит говорит подсказкой (начало / фраза без конца / образец)
   }
   Object.values(dialog?.side ?? {}).forEach(v => addAll(v, 'mia'))
   Object.values(SIDE_REACT).forEach(t => add(t, 'mia'))
   Object.values(FALLBACK_LINES).forEach(t => add(t, 'mia'))
-  Object.values(TEASE).flat().forEach(t => add(t, 'pit'))
-  Object.values(teaseOf(dialog?.pit?.tease)).flat().forEach(t => add(t, 'pit')) // свои подколки диалога
   for (const m of dialog?.revisit?.intro ?? []) { if (m?.kind === 'circle') (m.lines ?? []).forEach(t => add(t, 'pit')); else if (m?.kind === 'voice') add(m.text, 'pit') } // чат перед вторым визитом
-  add(PIT_GREETING, 'pit')
-  add(pitHello(dialog), 'pit') // приветствие в мини-чате сцены
-  add(pitPoke(dialog), 'pit') // «не тыкай пальцем»: тап по картинке варианта
   chatVoiceLines(dialog).forEach(t => add(t, 'pit')) // чат до и после сцены: кружок Пита, голосовые, голосовое заключение
   lessonVoiceLines(dialog).forEach(l => { if (!out.has(l.key)) out.set(l.key, l) }) // «урок с Питом» перед кафе: свои ключи (lessonKey) — английские фразы кафе там говорит Пит
   return [...out.values()]

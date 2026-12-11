@@ -1,7 +1,7 @@
 import {
   MessageSquare, Mic, PlayCircle, Video, Image, Smile,
   Info, Pin, SpellCheck, Layers, Images, UserPlus, Table2, SmilePlus, Link2, Smartphone,
-  PenLine, Keyboard, Speech, Cat, DoorOpen, MessageCircleQuestion, MessageCircleReply, MessageCircleWarning, LifeBuoy, ClipboardCheck,
+  PenLine, Keyboard, Speech, Cat, DoorOpen, MessageCircleQuestion, MessageCircleReply, MessageCircleWarning, ClipboardCheck,
 } from 'lucide-react'
 
 // Справочник типов нод канваса (вынесен из NodeTypeSelect.jsx: react-refresh
@@ -39,7 +39,6 @@ export const DIALOG_NODE_TYPES = [
   { value: 'dlg_ask',   label: 'Мия спрашивает',           icon: MessageCircleQuestion,  color: '#5b8def', group: 'dialog' },
   { value: 'dlg_say',   label: 'Ответ ученика',            icon: MessageCircleReply,     color: '#3fbf7f', group: 'dialog' },
   { value: 'dlg_mia',   label: 'Мия: если ответа нет или он не понят', icon: MessageCircleWarning,  color: '#e2605c', group: 'dialog' },
-  { value: 'dlg_pit',   label: 'Пит в мини-чате',          icon: LifeBuoy,               color: '#35c2c9', group: 'dialog' },
   { value: 'dlg_outro', label: 'Разбор Пита после сцены',  icon: ClipboardCheck,         color: '#b6fe3b', group: 'dialog' },
 ]
 // Что можно поставить на холст финала: сообщения чата Пита (те же ноды, что в уроке) и ноды сцены
@@ -55,7 +54,7 @@ export const TYPE_SHORT = {
   word_choice: 'Слово', phrase_assembly: 'Фраза', fill_blanks: 'Пропуски', type_word: 'Печать', say_phrase: 'Речь', table: 'Таблица',
   photo_choice: 'Фото-выбор', registration: 'Регистрация',
   lesson_ref: 'Ссылка', rotate_phone: 'Поверни',
-  dlg_go: 'В сцену', dlg_ask: 'Мия', dlg_say: 'Ответ', dlg_mia: 'Если не так', dlg_pit: 'Пит', dlg_outro: 'Разбор',
+  dlg_go: 'В сцену', dlg_ask: 'Мия', dlg_say: 'Ответ', dlg_mia: 'Если не так', dlg_outro: 'Разбор',
 }
 
 // true для первого элемента новой группы (кроме самой первой) — используется

@@ -1,19 +1,13 @@
 import { useMemo, useRef, useState } from 'react'
 import FinalCanvas from './FinalCanvas.jsx'
 import DialogGaps from '../../dialog/review/DialogGaps.jsx'
-import { orderTurns, visitPart, toneOf, plainAnswer, turnEvents } from '../../dialog/canvas/finalParts.js'
-import { turnTarget } from '../../dialog/engine/dialogHints.js'
-import { pitHello } from '../../dialog/dialogDefaults.js'
+import { orderTurns, visitPart, toneOf, plainAnswer } from '../../dialog/canvas/finalParts.js'
 import { linesOf, asList } from '../../dialog/engine/dialogLines.js'
 import '../../../styles/dialog-review.css'
 
 const first = list => linesOf(list)[0] ?? { text: '', ru: '' }
 const GAPS_KEY = 'pithy-final-gaps-off'
-// Какая нода холста стоит за сообщением Пита: ступень подсказки — своя нода чата, у хода без целевой фразы — одна нода «Пит в мини-чате»
-const pitNodeId = (turn, ev) => (!turnTarget(turn) ? `pit:${turn.id}` : `help:${turn.id}:${ev === 'model' ? 3 : ev.slice(4)}`)
-
-// «Разбор» финала — как «Разбор урока»: слева лента сцены, как её увидит ученик (реплики Мии слева, его ответы справа, номера те же, что на холсте), и вторая колонка «Пит»:
-// мини-чат идёт параллельно сцене, напротив каждого хода (зона) видно, какую помощь Пит даст на этом участке. В середине — НАСТОЯЩИЙ холст финала (FinalCanvas): нажал на
+// «Разбор» финала — как «Разбор урока»: слева лента сцены, как её увидит ученик (реплики Мии слева, его ответы справа, номера те же, что на холсте). В середине — НАСТОЯЩИЙ холст финала (FinalCanvas): нажал на
 // сообщение — холст встаёт на его ноду и раскрывает её, править можно прямо в ней. «✎» у сообщения открывает ту же ноду отдельным окном. Справа — чего не хватает (сворачивается).
 export default function FinalReview({ dialog, voice, onChange }) {
   const canvas = useRef(null)
@@ -28,8 +22,7 @@ export default function FinalReview({ dialog, voice, onChange }) {
   return (
     <div className={`drv${gapsOff ? ' drv--gapsOff' : ''}`}>
       <div className="drvFeed" data-testid="dialog-review">
-        <div className="drvRow drvRow--head"><p className="drvColTitle">Сцена: Мия и ученик</p><p className="drvColTitle drvColTitle--pit">Мини-чат Пита (открыт всю сцену)</p></div>
-        <div className="drvRow"><div /><div className="drvPit"><p className="drvPitMsg"><i>Пит, в начале сцены</i>{pitHello(dialog)}</p></div></div>
+        <div className="drvRow drvRow--head"><p className="drvColTitle">Сцена: Мия и ученик</p></div>
         {feed.map((o, i) => (
           <div key={`${o.visit}:${o.turn.id}`} className="drvRow" data-testid={`review-turn-${o.turn.id}`}>
             {o.visit === 2 && feed[i - 1]?.visit !== 2 && <p className="drvDivider" data-testid="dr-revisit">Второй визит (через два дня)</p>}
@@ -44,14 +37,6 @@ export default function FinalReview({ dialog, voice, onChange }) {
               </div>
               )
             })}
-            </div>
-            <div className="drvPit" data-testid={`review-pit-${o.turn.id}`}>
-              <p className="drvPitTitle">Помощь в ходе #{o.num}</p>
-              {turnEvents(o.turn, dialog).filter(e => e.who === 'pit').map(e => {
-                const text = e.ev.startsWith('help') && o.turn.hintKinds?.[Number(e.ev.slice(4)) - 1] === 'text'
-                const id = pitNodeId(o.turn, e.ev)
-                return <p key={e.ev} className={`drvPitMsg${on(o, id)}`} onClick={pick(o, id)}>{pen(o, id)}<i>{e.when} · {e.text ? (text ? 'текст' : 'голосовое') : 'подбадривает'}</i>{e.ru}{e.text && <b>{e.text}</b>}<small>{e.then}</small></p>
-              })}
             </div>
           </div>
         ))}

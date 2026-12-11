@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import CanvasBoard from '../CanvasBoard.jsx'
-import FinalPitForm from './FinalPitForm.jsx'
 import FinalNodeWindow from './FinalNodeWindow.jsx'
 import { TextField } from './FinalFields.jsx'
 import { NodeTypeListContext } from '../NodeTypeListContext.js'
@@ -83,7 +82,6 @@ export default function FinalCanvas({ dialog, onChange, ref }) {
               <TextField label="Перевод фразы" value={dialog.target?.ru} onChange={v => outside(patchMeta(dialog, visit, { ru: v }))} />
               <TextField area label={visit === 2 ? 'Задание второго визита (Пит говорит перед сценой)' : 'Задание (Пит говорит перед сценой)'} value={part.brief} onChange={v => outside(patchMeta(dialog, visit, { brief: v }))} />
             </div>
-            <FinalPitForm dialog={dialog} onChange={outside} />
           </aside>
         )}
       </div>

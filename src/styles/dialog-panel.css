@@ -19,10 +19,8 @@
 .dlgBtn:disabled { opacity: 0.4; }
 .dlgBtn--slow { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
 .dlgBtn--slow svg { flex: none; color: #b6fe3b; }
-.dlgBtn--pit { border-color: #ffd257; color: #ffd257; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .dlgBtn--type { width: 40px; height: 40px; max-width: none; padding: 0; display: inline-flex; align-items: center; justify-content: center; } /* кнопка-иконка (клавиатура / микрофон): зона нажатия 40×40, справа внизу, на круг не заходит */
 .dlgBtn--type[aria-pressed='true'] { border-color: #b6fe3b; color: #b6fe3b; }
-.dlgBtnAva { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex: none; }
 .dlgListener { position: absolute; inset: 0; }
 /* Два слоя на одном месте: круг-микрофон и окно ввода текстом — плавно заменяют друг друга (opacity), высота панели и всё над ней стоят на месте */
 .dlgLayer { position: absolute; inset: 0; transition: opacity 0.28s ease; }

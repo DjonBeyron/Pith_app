@@ -19,16 +19,6 @@ export function setIntro(dialog, visit, list) {
 /** Подпись кнопки перехода из чата в сцену; пустая — стандартная */
 export function patchGo(dialog, label) { const d = clone(dialog); d.scene ??= {}; if (String(label ?? '').trim()) d.scene.go = label; else delete d.scene.go; return d }
 
-/** Мини-чат Пита в сцене: приветствие (hello) и подколки перед подсказкой по ступеням (tease: { 1, 2, 3, pick } — списки строк); пустое — стандартное */
-export function patchPit(dialog, { hello, tease } = {}) {
-  const d = clone(dialog)
-  d.pit ??= {}
-  if (hello != null) { if (hello.trim()) d.pit.hello = hello; else delete d.pit.hello }
-  if (tease) { d.pit.tease = { ...(d.pit.tease ?? {}) }; for (const [k, v] of Object.entries(tease)) { const list = (v ?? []).map(x => String(x).trim()).filter(Boolean); if (list.length) d.pit.tease[k] = list; else delete d.pit.tease[k] } if (!Object.keys(d.pit.tease).length) delete d.pit.tease }
-  if (!Object.keys(d.pit).length) delete d.pit
-  return d
-}
-
 /** Заготовка разбора после кафе; пустая — стандартная */
 export function patchOutro(dialog, key, text) {
   const d = clone(dialog)

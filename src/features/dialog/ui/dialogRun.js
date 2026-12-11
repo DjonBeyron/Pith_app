@@ -58,16 +58,3 @@ export function onIdle(r, dialog) {
   if (runPhase(r) !== 'listening' || r.game.nudged?.[r.game.turnId]) return r
   return { ...r, game: idleNudge(r.game, dialog).state }
 }
-
-/**
- * История чата с Питом за весь диалог: реплики Пита (подколка, подсказка) слева и просьбы ученика о помощи («Пит, помоги» кнопкой или голосом) справа.
- * @returns {{ side: 'pit' | 'me', text: string, kind?: string }[]}
- */
-export function helpHistory(log) {
-  const out = []
-  for (const l of log) {
-    if (l.who === 'coach') out.push({ side: 'pit', text: l.text, kind: l.kind, ...(l.silent ? { silent: true } : {}) })
-    else if (l.who === 'you' && (l.kind === 'help' || (l.kind === 'side' && l.intent === 'help'))) out.push({ side: 'me', text: 'Пит, помоги', kind: 'help' })
-  }
-  return out
-}

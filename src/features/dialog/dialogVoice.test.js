@@ -13,15 +13,9 @@ describe('collectVoiceLines', () => {
     expect(mia).toContain('Take your time.')                                     // реакция на боковой ответ
     expect(mia).toContain('Of course.')
   })
-  it('реплики Пита: подколки по ступеням и подсказки (начало / фраза без дырки / образец)', () => {
+  it('подсказок Пита нет: ни подколок, ни ступеней, ни приветствия', () => {
     const pit = lines.filter(l => l.who === 'pit').map(l => l.text)
-    expect(pit).toContain('Уже подсказка? Ладно, ладно, начни с')
-    expect(pit).toContain("I'm trying")
-    expect(pit).toContain("I'm trying to please")            // «___» не говорим
-    expect(pit).toContain("I'm trying to please both")
-  })
-  it('приветствие Пита в мини-чате тоже озвучивается', () => {
-    expect(lines.find(l => l.text === 'Нужна помощь? Пиши мне')).toMatchObject({ who: 'pit' })
+    for (const t of ['Уже подсказка? Ладно, ладно, начни с', "I'm trying", "I'm trying to please ___", "I'm trying to please both", 'Нужна помощь? Пиши мне', 'Не тыкай пальцем']) expect(pit).not.toContain(t)
   })
   it('без повторов и без дырок', () => {
     const keys = lines.map(l => l.key)
@@ -67,7 +61,7 @@ describe('voiceDialog', () => {
     const r = await voiceDialog({ dialog: tiny, voice: {}, ...deps, only: null })
     const calls = deps.speak.mock.calls
     expect(calls.find(c => c[0] === 'Hello!')[1]).toMatchObject({ account: 'mia' })
-    expect(calls.find(c => c[0] === 'Уже подсказка? Ладно, ладно, начни с')).toHaveLength(1) // без голоса — основной
+    expect(calls.find(c => c[0] === 'Нужна помощь? Пиши мне')).toBeUndefined() // приветствие Пита больше не озвучивается
     expect(r.voice['hello!']).toMatchObject({ url: 'https://media.example.com/a.mp3', duration: 1.5, who: 'mia' })
     expect(r.voice['hello!'].words[0]).toMatchObject({ word: 'hi' })
     const again = mk()

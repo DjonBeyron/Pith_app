@@ -3,8 +3,7 @@ import { Keyboard, Mic } from 'lucide-react'
 import BackButton from '../../../shared/ui/BackButton.jsx'
 import DialogMia from './DialogMia.jsx'
 import DialogListener from './DialogListener.jsx'
-import { pitHello, pitPoke, PIT_WORD_TIP, PIT_SORRY_TIP } from '../dialogDefaults.js'
-import PitSheet from './PitSheet.jsx'
+import PitTask from './PitTask.jsx'
 import PitToasts from './PitToasts.jsx'
 import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
@@ -21,7 +20,6 @@ import { useDialogRun } from './useDialogRun.js'
 import { useKeyboardInset } from './useKeyboardInset.js'
 import { useSceneFit } from './useSceneFit.js'
 import { useIdleHint, IDLE_MS } from './useIdleHint.js'
-import { helpHistory } from './dialogRun.js'
 import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { startLagWatch, sceneWhat } from './dialogLag.js'
 import { turnOf } from '../engine/dialogDirector.js'
@@ -34,7 +32,7 @@ import '../../../styles/dialog-pit.css'
 import '../../../styles/dialog-panel.css'
 
 // Экран финала-диалога: сцена с Мией на весь экран (Мия за барной стойкой: над стойкой её голова и ошейник, глаза — на оси экрана, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
-// под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита (мини-чат с историей помощи). Снизу панель ПОВЕРХ сцены: микрофон,
+// под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита и его просьба (PitTask: подсказок и чата в сцене нет). Снизу панель ПОВЕРХ сцены: микрофон,
 // и круглая кнопка-иконка «Ответить текстом» (клавиатура; в режиме ввода — микрофон «назад к голосу») (кнопки «Ещё раз» нет с v3.3.484: повтор просят голосом — «Sorry?», Пит напоминает об этом после долгого молчания). Панель низкая: круг-микрофон наполовину за нижним краем экрана, кнопки мелкие по бокам внизу; выезжает один раз и остаётся навсегда.
 // ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой на облачке) — перевод пишет Пит пузырём у аватара; варианты ответа встают столбиком слева от Мии после молчания IDLE_MS, заминки или тапа по Питу — два, без перевода (она выходит из-под стойки сразу правее оси экрана); сообщения Пита (перевод, «нажми на слово») всплывают пузырями слева от его аватара, через несколько
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
@@ -49,19 +47,16 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   useSceneFit(rootRef, panelRef) // сдвиг и масштаб сцены по размерам экрана и панели: голова и ошейник Мии над панелью
   const logged = useRef(0)
   const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
-  const [sheet, setSheet] = useState(false) // окно чата с Питом: открывается на помощь по просьбе (кнопкой или голосом) и по тапу на аватар, закрывается на ответе ученика
+  const [sheet, setSheet] = useState(false) // просьба Пита открыта тапом по его аватару; ответ ученика её прячет
   const [typing, setTyping] = useState(false) // режим «ответить текстом»
   const [micKey, setMicKey] = useState(0) // растёт, когда запись выключили повторным тапом: слушатель пересоздаётся (микрофон гаснет, ответа нет)
-  const [hello, setHello] = useState(true) // приветствие Пита у аватара: висит несколько секунд, до первого ответа / открытия чата / первой подсказки
-  const [notes, setNotes] = useState([]) // сообщения Пита не из режиссёра (подсказки-варианты, «нажми на слово», «не тыкай пальцем»): всплывают у аватара и лежат в его чате; at — после какой записи истории
-  const helps = useMemo(() => helpHistory(run.log), [run.log])
-  const history = useMemo(() => { const out = []; for (let i = 0; i <= helps.length; i++) { for (const n of notes) if (n.at === i) out.push({ side: 'pit', text: n.text, kind: n.kind }); if (i < helps.length) out.push(helps[i]) } return out }, [helps, notes])
-  // again — перевод слова: повторный тап показывает его снова (кроме тапа подряд по тому же слову)
-  const note = useCallback((texts, kind, again = false) => { setHello(false); setNotes(list => { const at = helps.length, fresh = texts.filter(t => (again ? list.at(-1)?.text !== t : !list.some(n => n.at === at && n.text === t))); return fresh.length ? [...list, ...fresh.map((text, i) => ({ id: `${list.length + i}`, at, text, kind }))] : list }) }, [helps.length])
-  useEffect(() => { if (helps.length > 0) setSheet(true) }, [helps.length]) // eslint-disable-line react-hooks/set-state-in-effect
+  const [hello, setHello] = useState(true) // просьба Пита в начале сцены: висит несколько секунд под его аватаром, до первого ответа
+  const [notes, setNotes] = useState([]) // переводы слов и реплик Мии (тап по слову): всплывают у аватара Пита и гаснут (PitToasts). Подсказок Пита в сцене нет (владелец 2026-12-11)
+  const note = useCallback(text => setNotes(list => (list.at(-1)?.text === text ? list : [...list, { id: `${list.length}`, text }])), []) // тап подряд по тому же слову — не дублируем
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
-  // Ответ ученика сворачивает чат Пита — кроме случая, когда Пит как раз ответил на этот ответ (образец после трёх неудач): тогда окно открыто, чтобы подсказку увидели
-  useEffect(() => { const i = run.log.findLastIndex(l => l.who === 'you'); setSheet(i >= 0 && run.log.slice(i + 1).some(l => l.who === 'coach')); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
+  useEffect(() => { setSheet(false); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
+  const coachAt = phase === 'speaking' && line?.who === 'coach' ? run.idx : -1, lineDone = run.lineDone
+  useEffect(() => { if (coachAt >= 0) lineDone(coachAt) }, [coachAt, lineDone]) // реплики Пита из режиссёра (старые подсказки) в сцене не показываются: очередь идёт дальше
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? dialog.scene.brief.ru : null // режим частей: просьба Пита — плашкой сверху в начале сцены (пару секунд), потом прячется в аватар; в его окне закреплена
   const [goneAt, setGoneAt] = useState(-1) // реплика Мии, на которую ученик так и не ответил (автозапись прошла в тишине, микрофон погас): Мия убегает за край, пока микрофон не включат снова
   const [rung, setRung] = useState(false) // звонок на стойке нажат: до него кафе пустое, Мия под стойкой (владелец 2026-12-04)
@@ -119,14 +114,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const heardFn = run.heard
   const onHeard = useCallback(t => { setKept(String(t ?? '')); heardFn(t) }, [heardFn])
   const onBusy = useCallback(b => { busy.current = b }, [])
-  const [tipped, setTipped] = useState(false) // про перевод слова уже сказано (или им уже пользуются)
-  const wordTip = () => { if (!tipped) { setTipped(true); dlog('ui', 'молчание: Пит подсказывает про перевод слова'); note([PIT_WORD_TIP], 'tip') } }
-  const first = run.turnId === dialog.start && !tipped
-  const [sorry, setSorry] = useState(false) // про «Sorry?» Пит напоминает один раз за сцену
-  const sorryTip = () => { if (!sorry) { setSorry(true); dlog('ui', 'молчание: Пит напоминает про «Sorry?»'); note([PIT_SORRY_TIP], 'tip') } }
-  const SORRY_MS = IDLE_MS * 2 + 1500
-  useIdleHint({ listening: listening && !sheet, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: first ? [[IDLE_MS, wordTip], [SORRY_MS, run.hint], [SORRY_MS + IDLE_MS + 1500, sorryTip]] : [[IDLE_MS, run.hint], [SORRY_MS, sorryTip]] })
-  const poke = id => { dlog('ui', `тап по картинке «${id}» — Пит: не тыкай пальцем`); note([pitPoke(dialog)], 'poke') }
+  useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[IDLE_MS, run.hint]] }) // долгое молчание без попытки — варианты ответа
   // Тап по слову Мии (в облачке или в открытой истории её реплик) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
   // Берётся БЛИЖАЙШЕЕ к пальцу слово; слова нет в словарике, тап по облачку мимо слов или включён режим «вся фраза» (настройки ⚙) — перевод реплики целиком. Бесплатно.
   // Облачко лежит под слоем сцены — попадание (и в кнопку истории на облачке) считаем по рамкам.
@@ -144,11 +132,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     const word = tok?.el.textContent?.trim().replace(/[.,!?]+$/, '') ?? '', ru = word && !trLine ? glossOf(dialog, word) : ''
     const text = ru ? `${word} — ${ru}` : whole
     if (!text) return
-    setTipped(true) // переводом уже пользуются — подсказка «нажми на слово» не нужна
     dlog('ui', ru ? `тап по слову «${word}» — перевод от Пита` : 'тап по реплике Мии — перевод фразы от Пита')
-    note([text], 'tr', true)
+    note(text)
   }
-  const coach = phase === 'speaking' && line?.who === 'coach' ? line : null
   const closeDown = e => {
     const r = e.currentTarget.getBoundingClientRect()
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
@@ -171,12 +157,11 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
           <AdminAnswers turn={turn} />
         </div>
       )}
-      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} onPoke={poke} />
+      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} />
       <PitToasts notes={notes} hideKey={answers} />
-      <PitSheet open={sheet} onToggle={() => { dlog('ui', `чат с Питом: ${sheet ? 'свернут' : 'открыт'}`); setSheet(o => !o); setHello(false); if (!sheet) run.hint() }} history={history} canAsk={listening} onHelp={run.help}
-        speaking={coach} voice={dialog.voice} srcOf={srcOf} at={run.idx} onEnded={run.lineDone} greeting={hello} hello={pitHello(dialog)} task={task} />
+      <PitTask task={task} up={hello} open={sheet} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
-        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={!sheet && autoAt !== run.npcKey} onAuto={onAuto} />}
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
         {kept && !listening && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
         <div className="dlgActions">
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">

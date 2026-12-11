@@ -50,16 +50,11 @@ describe('buildReview: «Микафе»', () => {
     expect(a.total).toBe(4)
     expect(answersOf({ say: 'i like **' }).open).toBe(true)
   })
-  it('подсказки по ступеням с пометкой «авто» и озвучкой', () => {
+  it('подсказок Пита в разборе нет, стандартные реплики Мии с переводом', () => {
     const r = buildReview(MIKAFE, {})
-    const taste = r.turns.find(t => t.id === 'both')
-    expect(taste.hints.map(h => h.text)).toEqual(["I'm trying", "I'm trying to please ___", "I'm trying to please both"])
-    expect(taste.hints.every(h => !h.manual)).toBe(true)
-  })
-  it('стандартные реплики Мии с переводом; подколки Пита по-русски (перевод не нужен)', () => {
-    const r = buildReview(MIKAFE, {})
+    expect(r.turns.every(t => !('hints' in t))).toBe(true)
+    expect('pit' in r).toBe(false)
     expect(r.defaults.every(l => l.ru)).toBe(true)
-    expect(r.pit.flatMap(g => g.rows).every(l => /[а-яё]/i.test(l.text))).toBe(true)
   })
   it('lineRow: ключ озвучки по тексту', () => {
     expect(lineRow({ text: 'Hi!', ru: 'Привет!' }, 'mia', { 'hi!': { url: 'u' } })).toMatchObject({ voiced: true, ru: 'Привет!' })

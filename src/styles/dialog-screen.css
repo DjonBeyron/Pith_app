@@ -25,7 +25,7 @@
 /* Кнопки админа (лог, «что сказать»): мелкие, столбиком ПОД «назад»; абсолютные — ничего не занимают и не сдвигают; ученик их не видит */
 .dlgAdmin { position: absolute; z-index: 999; top: calc(env(safe-area-inset-top) + 52px); left: calc(env(safe-area-inset-left) + 14px); display: flex; flex-direction: column; gap: 6px; }
 .dlgAdmin .dlgLogBtn, .dlgAdmin .dlgAdminBtn { width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.75; }
-@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgSheet, .dlgStar, .dlgStar.is-on { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgPanel, .dlgStar, .dlgStar.is-on { transition: none; animation: none; } }
 /* Админский тест: экран поверх всего */
 .dlgOverlay { position: fixed; inset: 0; z-index: 900; background: #0e1016; }
 /* Финал модуля = диалог: экран на весь экран поверх всего (карточка запуска — z 500); чат вокруг сцены — dialog-chat.css */

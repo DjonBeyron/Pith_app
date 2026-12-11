@@ -1,12 +1,11 @@
-// Модель «Разбора» финала-диалога (админ, без говорения): все ходы, реплики Мии с переводом, допустимые ответы, реакции, подсказки Пита, стандартные реплики — и ЧЁТКИЙ список,
+// Модель «Разбора» финала-диалога (админ, без говорения): все ходы, реплики Мии с переводом, допустимые ответы, реакции, стандартные реплики — и ЧЁТКИЙ список,
 // чего не хватает: нет перевода, нет озвучки, нет картинки хода, замечания линтера. Чистые функции, без React.
 import { linesOf, asList } from '../engine/dialogLines.js'
 import { expandPattern } from '../engine/dialogPattern.js'
-import { hintChunk, MAX_LEVEL } from '../engine/dialogHints.js'
 import { validateDialog, nextIds } from '../engine/dialogModel.js'
 import { voiceKey, spokenText, collectVoiceLines } from '../dialogVoice.js'
 import { chatVoiceLines } from '../ui/dialogChatText.js'
-import { ruOfDefault, defaultMiaLines, defaultPitLines, PIT_GREETING, pitPoke } from '../dialogDefaults.js'
+import { ruOfDefault, defaultMiaLines } from '../dialogDefaults.js'
 
 const MAX_ANSWERS = 8
 export const FIELD_NAMES = { ask: 'вопрос', rephrase: 'перефраз', reprompt: 'переспрос', choices: 'варианты', giveUp: 'идём дальше', react: 'реакция', recast: 'повтор верно', nearRecast: 'почти верно' }
@@ -40,7 +39,7 @@ export function answersOf(intent) {
 
 /**
  * @param dialog JSON pit-dialog; voice — карта озвучки (по умолчанию dialog.voice)
- * @returns {{ turns, defaults, pit, gaps, summary, problems }}
+ * @returns {{ turns, defaults, gaps, summary, problems }}
  */
 export function buildReview(dialog, voice = dialog?.voice ?? {}) {
   const turns = [...(dialog?.turns ?? []).map(t => [t, 1]), ...(dialog?.revisit?.turns ?? []).map(t => [t, 2])].map(([t, visit]) => ({ // visit 2 — ходы второго визита (dialog.revisit)
@@ -51,14 +50,9 @@ export function buildReview(dialog, voice = dialog?.voice ?? {}) {
       ideal: it.ideal ?? null, ...(({ patterns, shown, total, open }) => ({ patterns, shown, total, open }))(answersOf(it)), fillers: it.fillers ?? [],
       react: rows(it.react, 'mia', voice), recast: rows(it.recast, 'mia', voice), nearPrompt: rows(it.nearPrompt, 'mia', voice), nearRecast: rows(it.nearRecast, 'mia', voice), next: nextLabel(it.next ?? t.next),
     })),
-    hints: Array.from({ length: MAX_LEVEL }, (_, i) => {
-      const text = hintChunk(t, i + 1)
-      return { level: i + 1, text, manual: !!t.hints?.[i], voiced: !text || !!voice[voiceKey(spokenText(text))]?.url }
-    }),
     outs: nextIds(t),
   }))
   const defaults = [...Object.values(dialog?.side ?? {}).flatMap(v => rows(v, 'mia', voice)), ...defaultMiaLines().map(l => lineRow(l, 'mia', voice))] // боковые реплики диалога (side) + стандартные
-  const pit = [{ level: 'hello', rows: [lineRow({ text: PIT_GREETING }, 'pit', voice)] }, { level: 'poke', rows: [lineRow({ text: pitPoke(dialog) }, 'pit', voice)] }, ...Object.entries(defaultPitLines()).map(([k, list]) => ({ level: k, rows: list.map(l => lineRow(l, 'pit', voice)) }))]
   const chat = chatVoiceLines(dialog).map(t => lineRow({ text: t }, 'pit', voice)) // чат Пита до и после сцены: кружок, голосовые, голосовые заключения
   const gaps = { noRu: [], noVoice: [], noVisual: [], problems: [] }
   const where = (turnId, field) => (field === 'chat' ? 'чат Пита (до / после сцены)' : turnId ? `ход «${turnId}», ${FIELD_NAMES[field] ?? field}` : 'стандартная реплика')
@@ -72,9 +66,7 @@ export function buildReview(dialog, voice = dialog?.voice ?? {}) {
     if (!t.visual) gaps.noVisual.push(t.id)
   }
   check(defaults, null, 'default')
-  pit.forEach(g => check(g.rows, null, 'pit'))
   check(chat, null, 'chat')
-  for (const t of turns) t.hints.filter(h => h.text && !h.voiced).forEach(h => gaps.noVoice.push({ where: `ход «${t.id}», подсказка ${h.level}`, text: h.text, who: 'pit' }))
   gaps.problems = validateDialog(dialog)
   const lines = collectVoiceLines(dialog)
   const uniqNoVoice = new Set(gaps.noVoice.map(g => voiceKey(spokenText(g.text))))
@@ -83,5 +75,5 @@ export function buildReview(dialog, voice = dialog?.voice ?? {}) {
     errors: gaps.problems.filter(p => p.level === 'error').length, warns: gaps.problems.filter(p => p.level === 'warn').length,
   }
   summary.ready = !summary.noRu && !summary.noVoice && !summary.noVisual && !summary.errors
-  return { turns, defaults, pit, chat, gaps, summary }
+  return { turns, defaults, chat, gaps, summary }
 }

@@ -119,7 +119,7 @@ function CanvasNode({
             </span>
           )}
         </div>
-        {(node.type.startsWith('dlg_') || node.help) && <DlgMiniNote node={node} />}
+        {node.type.startsWith('dlg_') && <DlgMiniNote node={node} />}
       </div>
     )
   }

@@ -4,9 +4,8 @@
 //    (та же лестница, что у режиссёра dialogDirector.js: rephrase → reprompt → Мия выбирает сама / варианты → образец Пита);
 //  • чат с Питом ПОСЛЕ кафе: шаги разбора и их варианты по статистике (outroMessages). Чистые функции, без React.
 import { asList, linesOf } from '../engine/dialogLines.js'
-import { hintChunk, MAX_LEVEL, teaseOf, turnTarget } from '../engine/dialogHints.js'
 import { isGoalTurn, FALLBACK_LINES } from '../engine/dialogDirector.js'
-import { ruOfDefault, pitHello } from '../dialogDefaults.js'
+import { ruOfDefault } from '../dialogDefaults.js'
 import { introMessages, goLabel, outroText } from '../ui/dialogChatText.js'
 import { visitDialog } from '../revisit/dialogRevisit.js'
 
@@ -54,9 +53,8 @@ const firstLine = (list, fallback) => linesOf(list)[0] ?? (fallback ? { text: fa
  * События хода — настоящие реплики, которые прозвучат, если ответ не по сценарию. По одной записи на событие:
  * { ev, who: 'mia'|'pit', when (когда случается), text, ru, then (что дальше), field (какое поле хода/ответа правит), intentId?, pickId?, own (текст задан автором, а не стандартный) }
  */
-export function turnEvents(turn, dialog = null) {
+export function turnEvents(turn) {
   const goal = isGoalTurn(turn)
-  const tease = teaseOf(dialog?.pit?.tease)
   const moving = (turn.intents ?? []).filter(i => !i.retry)
   const picked = moving.find(i => i.id === turn.pickIntent) ?? moving.find(i => i.target) ?? moving[0]
   const near = (turn.intents ?? []).find(i => i.nearPrompt || i.nearRecast) ?? (goal ? (turn.intents ?? []).find(i => i.target || i.transfer) : null)
@@ -72,22 +70,16 @@ export function turnEvents(turn, dialog = null) {
       out.push(mia('nearRecast', 'Почти верно, 2-й раз', firstLine(near.nearRecast) ?? firstLine(turn.choices) ?? firstLine(turn.reprompt) ?? firstLine(turn.ask), 'Мия сама произносит верную форму и ждёт', 'nearRecast', { intentId: near.id, own: linesOf(near.nearRecast).length > 0 }))
     }
     out.push(mia('choices', 'Ответ не понят, 2-й раз', firstLine(turn.choices) ?? firstLine(turn.reprompt) ?? firstLine(turn.ask), 'ждёт ответ ещё раз', 'choices', { own: linesOf(turn.choices).length > 0 }))
-    const model = hintChunk(turn, MAX_LEVEL)
-    out.push(model
-      ? { ev: 'model', who: 'pit', when: 'Не вышло, 3-й раз', text: model, ru: tease[MAX_LEVEL][0], then: 'Пит сам даёт образец в мини-чате (огонёк), сцена идёт дальше', field: 'hints' }
-      : mia('giveUp', 'Не вышло, 3-й раз', firstLine(turn.giveUp, FALLBACK_LINES.giveup), 'сцена идёт дальше', 'giveUp', { own: linesOf(turn.giveUp).length > 0 }))
+    out.push(mia('giveUp', 'Не вышло, 3-й раз', firstLine(turn.giveUp, FALLBACK_LINES.giveup), 'сцена идёт дальше', 'giveUp', { own: linesOf(turn.giveUp).length > 0 }))
   }
-  if (turnTarget(turn)) {
-    for (let level = 1; level <= MAX_LEVEL; level++) out.push({ ev: `help${level}`, who: 'pit', when: `Зовёт Пита, ${level}-й раз`, text: hintChunk(turn, level), ru: tease[level][0], then: level === 1 ? 'мини-чат Пита: минус огонёк, Мия ждёт ответ' : 'мини-чат Пита: бесплатно, Мия ждёт ответ', field: 'hints', own: !!turn.hints?.[level - 1] })
-  } else out.push({ ev: 'helpPick', who: 'pit', when: 'Зовёт Пита', text: '', ru: tease.pick[0], then: `мини-чат Пита, потом Мия называет варианты: «${(firstLine(turn.choices) ?? firstLine(turn.ask))?.text ?? ''}»`, field: 'choices' })
   return out
 }
 
-/** Чат с Питом до кафе для визита: сообщения как у ученика ([{ id, kind: 'text'|'voice'|'circle'|'rules', text?, lines? }]), подпись кнопки, приветствие мини-чата. own — сообщения заданы автором */
+/** Чат с Питом до кафе для визита: сообщения как у ученика ([{ id, kind: 'text'|'voice'|'circle'|'rules', text?, lines? }]), подпись кнопки. own — сообщения заданы автором */
 export function chatBefore(dialog, visit = 1) {
   const view = visit === 2 ? visitDialog(dialog, 2) ?? { ...dialog, visit: 2 } : dialog
   const own = visit === 2 ? (dialog?.revisit?.intro ?? []).length > 0 : (dialog?.intro ?? []).length > 0
-  return { messages: introMessages(view), own, go: goLabel(dialog), hello: pitHello(dialog) }
+  return { messages: introMessages(view), own, go: goLabel(dialog) }
 }
 
 /** Шаги разбора Пита после кафе: у каждого шага варианты по статистике — { key (ключ dialog.outro), when (когда звучит), text, own }. voice — шаг звучит голосовым */

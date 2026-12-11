@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { initialRun, runPhase, advance, onHeard, onHelp, onRepeat, helpHistory } from './dialogRun.js'
+import { initialRun, runPhase, advance, onHeard, onHelp, onRepeat } from './dialogRun.js'
 import { dialogSayData, dialogVerdict } from './dialogSayData.js'
 import { miaScene } from './miaScene.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
@@ -83,26 +83,5 @@ describe('miaScene', () => {
     expect(s.timeline).toHaveLength(1)
     expect(s.timeline[0]).toMatchObject({ who: 'a', text: 'Hello!', translation: 'Привет!' })
     expect(s.options.display).toBe('text')
-  })
-})
-
-describe('helpHistory: чат с Питом за весь диалог', () => {
-  it('просьбы ученика справа, реплики Пита слева, история не обнуляется ответами', () => {
-    let r = speakAll(initialRun(MIKAFE))
-    for (const a of ['a pizza please', 'large', 'both']) r = speakAll(onHeard(r, MIKAFE, a))
-    r = speakAll(onHelp(r, MIKAFE))
-    r = speakAll(onHelp(r, MIKAFE))
-    expect(helpHistory(r.log).map(m => `${m.side}:${m.kind}`)).toEqual(['me:help', 'pit:tease', 'pit:hint', 'me:help', 'pit:tease', 'pit:hint'])
-    r = speakAll(onHeard(r, MIKAFE, "I'm trying to please both"))
-    expect(helpHistory(r.log)).toHaveLength(6)
-  })
-  it('«Pit help» голосом тоже попадает в историю как просьба', () => {
-    let r = speakAll(initialRun(MIKAFE))
-    r = speakAll(onHeard(r, MIKAFE, 'Pit help'))
-    expect(helpHistory(r.log)[0]).toEqual({ side: 'me', text: 'Пит, помоги', kind: 'help' })
-    expect(helpHistory(r.log).some(m => m.side === 'pit')).toBe(true)
-  })
-  it('без помощи история пуста', () => {
-    expect(helpHistory(initialRun(MIKAFE).log)).toEqual([])
   })
 })

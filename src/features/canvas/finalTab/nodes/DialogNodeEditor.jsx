@@ -29,7 +29,6 @@ export default function DialogNodeEditor({ node, onUpdate, updateTypeData, chang
       {node.type === 'dlg_go' && (<>
         <p className="dlgHint">Кнопка под последним сообщением Пита. По нажатию чат сворачивается и открывается сцена; после сцены ученик возвращается в этот же чат.</p>
         <Txt label="Подпись кнопки" value={d.label} placeholder={d.labelAuto} onChange={v => set({ label: v })} />
-        <Txt label="Первое сообщение Пита в мини-чате сцены" value={d.hello} placeholder={d.helloAuto} onChange={v => set({ hello: v })} />
         {trig()}
       </>)}
       {node.type === 'dlg_ask' && (<>
@@ -47,7 +46,7 @@ export default function DialogNodeEditor({ node, onUpdate, updateTypeData, chang
         <Txt label="Имя ответа (латиницей)" value={d.id} placeholder="pizza" onChange={v => set({ id: v.replace(/[^a-z0-9_-]/gi, '') })} />
         <Txt area rows={3} label="Что принимаем (шаблон на строку)" value={d.say} placeholder="(a)? pizza (please)?" onChange={v => set({ say: v })} />
         <p className="dlgHint">(слово)? — необязательное, a|b — любое из двух, ** — слово из списка ниже.</p>
-        <Txt label="Образцовый ответ (его подсказывает Пит)" value={d.ideal} onChange={v => set({ ideal: v })} />
+        <Txt label="Образцовый ответ" value={d.ideal} onChange={v => set({ ideal: v })} />
         <Txt label="Слова вместо ** (через запятую)" value={d.fillers} onChange={v => set({ fillers: v })} />
         {FLAGS.map(([k, t]) => <Check key={k} label={t} checked={d[k]} onChange={on => flag(k, on)} />)}
         <Lines label="Мия отвечает" lines={d.react} onChange={v => set({ react: v })} />
@@ -60,13 +59,6 @@ export default function DialogNodeEditor({ node, onUpdate, updateTypeData, chang
         <Lines label="Мия говорит" lines={d.lines} onChange={v => set({ lines: v, auto: false })} />
         {trig()}
       </>)}
-      {node.type === 'dlg_pit' && (d.noTarget ? (<>
-        <p className="dlgHint">У хода нет «правильной фразы»: Пит в мини-чате подбадривает, а Мия называет варианты.</p>
-        <Lines label="Мия называет варианты" lines={d.choices} onChange={v => set({ choices: v })} />
-      </>) : (<>
-        <p className="dlgHint">Мини-чат открыт рядом со сценой. Каждая просьба о помощи даёт следующую ступень; ответы Пита остаются в истории мини-чата. Пусто — Пит соберёт сам из образцового ответа.</p>
-        {[0, 1, 2].map(i => <Txt key={i} label={['Ступень 1: начало фразы', 'Ступень 2: фраза с пропуском', 'Ступень 3: образец целиком'][i]} value={d.hints?.[i]} placeholder={d.hintsAuto?.[i]} onChange={v => set({ hints: [0, 1, 2].map(k => (k === i ? v : d.hints?.[k] ?? '')) })} />)}
-      </>))}
       {node.type === 'dlg_outro' && (<>
         <p className="dlgHint">{d.title || 'Сообщение Пита в чате после сцены'}{d.voice ? ' · голосовое' : ''}. Пусто — стандартный текст.</p>
         {(d.variants ?? []).map(v => (v.key

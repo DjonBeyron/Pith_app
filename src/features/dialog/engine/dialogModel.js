@@ -130,7 +130,6 @@ export function validateDialog(d) {
     if (goal && !parts && linesOf(t.ask).some(l => isChoiceQuestion(l.text))) p.push(warn(`${at}.ask`, 'целевой ход задан вопросом-выбором: на него естественно ответить одним словом, фраза не понадобится — спроси «почему» или «что ты пытаешься сделать»'))
     if (t.must && !(t.intents ?? []).some(it => !it.retry)) p.push(err(`${at}.must`, 'обязательный ход без ответа, ведущего дальше, — сцену не пройти'))
     if (t.pickIntent && !(t.intents ?? []).some(it => it.id === t.pickIntent)) p.push(err(`${at}.pickIntent`, `ответа «${t.pickIntent}» в ходе нет`))
-    ;(t.hints ?? []).forEach((h, hi) => { if (CYRILLIC.test(String(h?.text ?? h))) p.push(err(`${at}.hints[${hi}]`, 'русский в подсказке')) })
     ;(t.intents ?? []).forEach((it, ii) => {
       const ip = `${at}.intents[${ii}]`
       if (!it.id) p.push(err(ip, 'у интента нет id'))

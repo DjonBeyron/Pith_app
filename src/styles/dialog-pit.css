@@ -1,5 +1,4 @@
-/* Чат с Питом на экране финала-диалога (PitSheet.jsx, AdminAnswers.jsx): аватар в правом верхнем углу, приветствие у аватара, окно-копия чата приложения, подсказка админу.
-   Открытие/закрытие окон — СТАНДАРТ приложения (PROJECT.md → «Стандарт анимаций окон»): popSpringIn (pop-spring.css) и hudPopOut + hudPopFlood (hud-pop-out.css), как у окна энергии в худе. */
+/* Пит в сцене финала-диалога (PitTask.jsx): аватар в правом верхнем углу и его просьба; ниже — подсказка админу (AdminAnswers.jsx) */
 .dlgPit { position: absolute; z-index: 5; top: calc(env(safe-area-inset-top) + 8px); right: 12px; }
 /* Аватар Пита (владелец 2026-12-03): голова в кружке, а УШИ выходят за кружок (картинка обрезана по кругу только снизу); зелёная точка «онлайн» — снаружи кружка, в стороне от лица */
 .dlgPitBtn { position: relative; scale: 0.85; transform-origin: 100% 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; }
@@ -7,24 +6,6 @@
 .dlgPitHead { position: absolute; left: -8px; top: -14px; width: 60px; height: 58px; clip-path: path('M0 0 H60 V36 H50 A20 20 0 0 1 10 36 H0 Z'); pointer-events: none; }
 .dlgPitHead img { display: block; position: absolute; left: 3px; top: 3px; width: 54px; height: 54px; user-select: none; }
 .dlgPitDot { position: absolute; right: -4px; bottom: 0; width: 6px; height: 6px; border-radius: 50%; background: #b6fe3b; border: 1px solid #0e1016; box-sizing: content-box; }
-/* «Нужна помощь? Просто напиши мне!» — сообщение Пита, висит у аватара в начале сцены (пружинка от угла аватара) */
-.dlgPitHello {
-  position: absolute; top: 6px; right: 54px; width: max-content; max-width: min(230px, calc(100vw - 210px)); margin: 0; padding: 8px 12px; border-radius: 18px 4px 18px 18px;
-  background: #1a1d22; color: #e0e0e0; font-size: 14px; line-height: 1.4; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  --pop-dy: -10px; transform-origin: top right; animation: popSpringIn 0.45s backwards; pointer-events: none; /* слева от аватара: не закрывает картинки вариантов */
-}
-.dlgSheet {
-  position: absolute; z-index: 6; left: 10px; right: 10px; top: calc(env(safe-area-inset-top) + 60px); max-height: 46%; display: flex; flex-direction: column;
-  border-radius: 18px; background: #0e1013; border: 1px solid #252830; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); overflow: hidden;
-  color: #e0e0e0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --pop-dy: -10px; transform-origin: top right; animation: popSpringIn 0.45s backwards;
-}
-.dlgSheet--out { pointer-events: none; animation: hudPopOut 0.34s cubic-bezier(0.55, 0, 0.45, 1) forwards; }
-.dlgSheet--out::after { content: ''; position: absolute; inset: 0; border-radius: 18px; background: #14171c; opacity: 0; animation: hudPopFlood 0.34s cubic-bezier(0.55, 0, 0.45, 1) forwards; }
-.dlgSheetBar { min-height: 46px; }
-.dlgSheetX { margin-left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: #8a90a2; font-size: 15px; touch-action: manipulation; }
-.dlgSheetFeed { min-height: 70px; }
-.dlgSheetFoot { padding: 8px 12px 12px; display: flex; border-top: 1px solid #252830; background: #1a1d22; }
 /* Подсказка админу: мини-кнопка «✓» и карточка «что сказать» поверх интерфейса */
 .dlgAdminBtn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid #b6fe3b; background: rgba(14, 16, 22, 0.7); color: #b6fe3b; font-size: 15px; font-weight: 800; touch-action: manipulation; flex: none; }
 .dlgAdminCard {
@@ -34,7 +15,7 @@
 .dlgAdminCard p { margin: 6px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
 .dlgAdminCard i { font-style: normal; font-size: 12px; color: #8a90a2; margin-right: 2px; }
 .dlgAdminCard code { background: #232634; border-radius: 6px; padding: 1px 7px; color: #b6fe3b; }
-@media (prefers-reduced-motion: reduce) { .dlgSheet, .dlgPitHello, .dlgAdminCard { animation: popFadeIn 0.2s ease-out backwards; } .dlgSheet--out { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgAdminCard { animation: popFadeIn 0.2s ease-out backwards; } }
 /* Просьба Пита (владелец 2026-12-11): плашка сверху в начале сцены, через несколько секунд сжимается в аватар (transform-origin — его угол); в окне Пита закреплена первой строкой */
 .dlgPitTask {
   position: absolute; top: 50px; right: 0; width: max-content; max-width: min(290px, calc(100vw - 84px)); margin: 0; padding: 8px 12px 9px; border-radius: 16px 4px 16px 16px;
@@ -42,6 +23,5 @@
   transform-origin: calc(100% - 20px) -28px; transform: scale(0.1); opacity: 0; transition: transform 0.32s cubic-bezier(0.55, 0, 0.45, 1), opacity 0.24s linear;
 }
 .dlgPitTask.is-up { transform: none; opacity: 1; transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.16s linear; }
-.dlgPitTask b, .dlgSheetTask b { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ff9f43; }
-.dlgSheetTask { margin: 0; padding: 8px 14px 9px; border-bottom: 1px solid #252830; background: #17130c; color: #e8eaee; font-size: 13.5px; line-height: 1.35; }
+.dlgPitTask b { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ff9f43; }
 @media (prefers-reduced-motion: reduce) { .dlgPitTask, .dlgPitTask.is-up { transition: opacity 0.2s linear; transform: none; } }

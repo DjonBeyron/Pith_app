@@ -1,7 +1,6 @@
-// Русские переводы стандартных реплик Мии (их задаёт не автор, а движок; подколки Пита уже по-русски, перевода не требуют): нужны «Разбору» (админу виден перевод каждой
-// реплики), в плеере ученику не показываются. Тексты — те же константы, что у режиссёра и подсказок (dialogDirector.SIDE_REACT / FALLBACK_LINES, dialogHints.TEASE).
+// Русские переводы стандартных реплик Мии (их задаёт не автор, а движок): нужны «Разбору» (админу виден перевод каждой
+// реплики), в плеере ученику не показываются. Тексты — те же константы, что у режиссёра (dialogDirector.SIDE_REACT / FALLBACK_LINES).
 import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
-import { TEASE } from './engine/dialogHints.js'
 
 /** Первое сообщение Пита в мини-чате сцены (висит у аватара в начале и открывает историю): «если нужна помощь — пиши» */
 export const PIT_GREETING = 'Нужна помощь? Пиши мне'
@@ -32,5 +31,3 @@ export const ruOfDefault = text => RU[String(text ?? '').trim()] ?? null
 /** Все стандартные реплики Мии: [{ text, ru }] */
 export const defaultMiaLines = () => [...Object.values(SIDE_REACT), ...Object.values(FALLBACK_LINES)].map(text => ({ text, ru: ruOfDefault(text) }))
 
-/** Подколки Пита по ступеням: { 1: [{ text, ru }], 2: …, 3: …, pick: … } */
-export const defaultPitLines = () => Object.fromEntries(Object.entries(TEASE).map(([k, list]) => [k, list.map(text => ({ text, ru: ruOfDefault(text) }))]))
