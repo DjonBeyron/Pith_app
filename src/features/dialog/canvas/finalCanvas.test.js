@@ -204,3 +204,20 @@ describe('холст финала: правки', () => {
     expect(patchMeta(MIKAFE, 1, { brief: 'Пицца', title: 'Кафе' })).toMatchObject({ title: 'Кафе', scene: { brief: { ru: 'Пицца' } } })
   })
 })
+
+describe('образец в режиме частей: холст показывает скрипт как есть и ничего не теряет', () => {
+  it('ходы → ноды → диалог: обязательные ходы, fresh, pick хода с целью сохраняются; у обязательного хода только два переспроса', async () => {
+    const { MIKAFE_PARTS: P } = await import('../engine/mikafeParts.js')
+    const { dialogToNodes: toNodes } = await import('./finalNodes.js')
+    const { nodesToDialog: toDialog } = await import('./finalNodesCompile.js')
+    const made = toNodes(P, 1), nodes = made.nodes ?? made
+    const ids = nodes.map(n => n.id)
+    for (const t of P.turns) { expect(ids).toContain(`ask:${t.id}`); for (const it of t.intents) expect(ids).toContain(`say:${t.id}:${it.id}`) }
+    expect(ids.filter(i => i.startsWith('mia:salad:'))).toEqual(expect.arrayContaining(['mia:salad:reprompt', 'mia:salad:rephrase'])); expect(ids.filter(i => i.startsWith('mia:salad:'))).toHaveLength(2)
+    const back = toDialog(P, 1, nodes)
+    const turn = id => back.turns.find(t => t.id === id)
+    expect(back.turns.map(t => t.id)).toEqual(P.turns.map(t => t.id))
+    expect(turn('salad').must).toBe(true); expect(turn('salad').intents[0].fresh).toBe(true); expect(turn('salad').intents[0].also).toEqual(P.turns.find(t => t.id === 'salad').intents[0].also)
+    expect(turn('taste').pick).toEqual(P.turns.find(t => t.id === 'taste').pick); expect(turn('taste').pickIntent).toBe('both')
+  })
+})

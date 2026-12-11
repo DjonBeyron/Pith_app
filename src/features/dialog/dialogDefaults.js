@@ -23,6 +23,7 @@ const RU = {
   'No worries, let us move on.': 'Ничего страшного, пойдём дальше.',
   'Almost! Can you say that again?': 'Почти! Можешь сказать ещё раз?',
   'Okay, let me choose for you.': 'Ладно, я выберу за тебя.',
+  'You said that! Another reason?': 'Это вы уже говорили! Другая причина?',
 }
 
 /** Перевод стандартной реплики движка или null */

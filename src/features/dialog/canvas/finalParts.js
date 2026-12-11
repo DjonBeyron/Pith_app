@@ -5,6 +5,7 @@
 //  • чат с Питом ПОСЛЕ кафе: шаги разбора и их варианты по статистике (outroMessages). Чистые функции, без React.
 import { asList, linesOf } from '../engine/dialogLines.js'
 import { isGoalTurn, FALLBACK_LINES } from '../engine/dialogDirector.js'
+import { isParts } from '../engine/dialogParts.js'
 import { ruOfDefault } from '../dialogDefaults.js'
 import { introMessages, goLabel, outroText } from '../ui/dialogChatText.js'
 import { visitDialog } from '../revisit/dialogRevisit.js'
@@ -53,12 +54,17 @@ const firstLine = (list, fallback) => linesOf(list)[0] ?? (fallback ? { text: fa
  * События хода — настоящие реплики, которые прозвучат, если ответ не по сценарию. По одной записи на событие:
  * { ev, who: 'mia'|'pit', when (когда случается), text, ru, then (что дальше), field (какое поле хода/ответа правит), intentId?, pickId?, own (текст задан автором, а не стандартный) }
  */
-export function turnEvents(turn) {
-  const goal = isGoalTurn(turn)
+export function turnEvents(turn, dialog = null) {
+  const mia = (ev, when, line, then, field, extra = {}) => ({ ev, who: 'mia', when, text: line?.text ?? '', ru: line?.ru ?? '', then, field, ...extra })
+  // Обязательный ход (must): Мия не выбирает сама и не идёт дальше — переспрашивает по очереди, пока не прозвучит ведущий ответ. Других событий у него нет (v3.3.502: холст показывает то, что реально происходит)
+  if (turn.must) return [
+    mia('reprompt', 'Молчит или ответ не понят (1-й, 3-й… раз)', firstLine(turn.reprompt) ?? firstLine(turn.ask), 'остаётся в ходе: ждёт ответ', 'reprompt', { own: linesOf(turn.reprompt).length > 0 }),
+    mia('rephrase', 'Молчит или ответ не понят (2-й, 4-й… раз)', firstLine(turn.rephrase) ?? firstLine(turn.reprompt) ?? firstLine(turn.ask), 'остаётся в ходе: ждёт ответ', 'rephrase', { own: linesOf(turn.rephrase).length > 0 }),
+  ]
+  const goal = isGoalTurn(turn) && !isParts(dialog) // режим частей: и на ходе с целью Мия после второго непонятного ответа выбирает сама (pick), образца и «почти верно» нет
   const moving = (turn.intents ?? []).filter(i => !i.retry)
   const picked = moving.find(i => i.id === turn.pickIntent) ?? moving.find(i => i.target) ?? moving[0]
   const near = (turn.intents ?? []).find(i => i.nearPrompt || i.nearRecast) ?? (goal ? (turn.intents ?? []).find(i => i.target || i.transfer) : null)
-  const mia = (ev, when, line, then, field, extra = {}) => ({ ev, who: 'mia', when, text: line?.text ?? '', ru: line?.ru ?? '', then, field, ...extra })
   const out = [
     mia('rephrase', 'Молчит или говорит «sorry?»', firstLine(turn.rephrase) ?? firstLine(turn.ask), 'ждёт ответ ещё раз, бесплатно', 'rephrase', { own: linesOf(turn.rephrase).length > 0 }),
     mia('reprompt', 'Ответ не понят, 1-й раз', firstLine(turn.reprompt, FALLBACK_LINES.reprompt), 'ждёт ответ ещё раз', 'reprompt', { own: linesOf(turn.reprompt).length > 0 }),

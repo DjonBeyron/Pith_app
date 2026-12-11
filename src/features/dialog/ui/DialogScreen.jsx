@@ -105,7 +105,11 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   if (listening && !panelUp) setPanelUp(true)
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): включаются после заминки, долгого молчания или тапа по Питу (run.nudged); до этого слева пусто — ученик пробует сам
   const parts = isParts(dialog)
-  const options = useMemo(() => (run.nudged && turn ? nudgeOptions(turn, parts, dialog.lesson)?.items ?? null : null), [run.nudged, turn, parts, dialog.lesson])
+  const options = useMemo(() => {
+    const all = run.nudged && turn ? nudgeOptions(turn, parts, dialog.lesson)?.items ?? null : null
+    const fresh = all && run.said?.length ? all.filter(o => !run.said.some(f => o.text.toLowerCase().includes(f))) : all // уже сказанную причину Мия второй раз не примет — среди вариантов её нет
+    return fresh?.length ? fresh : all
+  }, [run.nudged, run.said, turn, parts, dialog.lesson])
   const side = panelUp && !!(options?.length || (turn?.visual?.items?.length && (!parts || run.nudged)))
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты

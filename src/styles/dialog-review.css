@@ -60,3 +60,19 @@
   .drvFeed, .drvRight { overflow: visible; border-right: 0; border-bottom: 1px solid #22252c; flex: none; }
   .drvMid { flex: none; height: 80dvh; }
 }
+
+/* Варианты ответа ученика на шаге разбора: компактные чипы, переносятся, выбранный подсвечен */
+.drvRow--head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.drvReset { border: 1px solid #2a2d35; background: #14171c; color: #b6fe3b; border-radius: 8px; padding: 3px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.drvReset:hover { border-color: #b6fe3b; }
+.drvOpts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 100%; }
+.drvOpt { position: relative; max-width: 100%; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--drv-c, #4a5064); background: transparent; color: #aeb4c2; font: inherit; font-size: 12.5px; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+.drvOpt:hover { background: var(--drv-bg, #1a1d24); }
+.drvOpt.is-chosen { background: var(--drv-bg, #1f232b); color: #fff; font-weight: 600; }
+.drvOpt.is-on { outline: 2px solid #b6fe3b; }
+.drvOptPen { margin-right: 6px; color: #b6fe3b; font-size: 11px; }
+.drvTone--gray { --drv-c: #4a5064; --drv-bg: #1f232b; }
+.drvEnd { margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: #6a6f78; }
+.drvEnd--max { color: #ffd75f; }
+.drvRow { min-width: 0; }
+.drvRow > .drvTurn { margin-bottom: 14px; }

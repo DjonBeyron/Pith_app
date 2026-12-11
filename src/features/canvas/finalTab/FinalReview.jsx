@@ -1,43 +1,56 @@
 import { useMemo, useRef, useState } from 'react'
 import FinalCanvas from './FinalCanvas.jsx'
+import { MiaLines, Options } from './ReviewStep.jsx'
 import DialogGaps from '../../dialog/review/DialogGaps.jsx'
-import { orderTurns, visitPart, toneOf, plainAnswer } from '../../dialog/canvas/finalParts.js'
-import { linesOf, asList } from '../../dialog/engine/dialogLines.js'
+import { orderTurns, visitPart } from '../../dialog/canvas/finalParts.js'
+import { buildPath, pickChoice, visitAsDialog } from '../../dialog/review/reviewPath.js'
 import '../../../styles/dialog-review.css'
 
-const first = list => linesOf(list)[0] ?? { text: '', ru: '' }
 const GAPS_KEY = 'pithy-final-gaps-off'
-// «Разбор» финала — как «Разбор урока»: слева лента сцены, как её увидит ученик (реплики Мии слева, его ответы справа, номера те же, что на холсте). В середине — НАСТОЯЩИЙ холст финала (FinalCanvas): нажал на
-// сообщение — холст встаёт на его ноду и раскрывает её, править можно прямо в ней. «✎» у сообщения открывает ту же ноду отдельным окном. Справа — чего не хватает (сворачивается).
+// «Разбор» финала — как «Разбор урока»: слева сцена, которую проигрывает настоящий движок. На каждом ходе вопрос Мии и ряд вариантов ответа ученика; выбрал вариант — лента ниже перестраивается (реакция Мии, возвраты
+// «Why not?», обязательные ходы, молчание, непонятное). Номера ходов те же, что на холсте. В середине — НАСТОЯЩИЙ холст финала (FinalCanvas): нажал на реплику — холст встаёт на её ноду, «✎» открывает её окном. Справа — чего не хватает.
 export default function FinalReview({ dialog, voice, onChange }) {
   const canvas = useRef(null)
-  const [sel, setSel] = useState(null) // id ноды выбранного сообщения
+  const [sel, setSel] = useState(null) // «визит:id ноды» выбранного сообщения
+  const [choices, setChoices] = useState({ 1: {}, 2: {} }) // выбор владельца по визитам: шаг → ключ варианта
   const [gapsOff, setGapsOff] = useState(() => { try { return localStorage.getItem(GAPS_KEY) === '1' } catch { return false } })
   const toggleGaps = () => setGapsOff(v => { try { localStorage.setItem(GAPS_KEY, v ? '0' : '1') } catch { /* нет хранилища */ } return !v })
-  const feed = useMemo(() => [1, 2].flatMap(visit => orderTurns(visitPart(dialog, visit)).map(o => ({ ...o, visit }))), [dialog])
-  const pick = (o, id) => e => { e.stopPropagation(); setSel(`${o.visit}:${id}`); canvas.current?.show(o.visit, id) }
-  const on = (o, id) => (sel === `${o.visit}:${id}` ? ' is-on' : '')
-  const pen = (o, id) => <button type="button" className="drvPen" title="Править в отдельном окне" aria-label="Править в отдельном окне" onClick={e => { e.stopPropagation(); setSel(`${o.visit}:${id}`); canvas.current?.edit(o.visit, id) }}>✎</button>
+  const visits = useMemo(() => [1, 2].map(visit => {
+    const part = visitPart(dialog, visit)
+    const d = visit === 1 ? { ...dialog, start: part.start, turns: part.turns } : visitAsDialog(dialog, part)
+    return d ? { visit, num: new Map(orderTurns(part).map(o => [o.turn.id, o.num])), path: buildPath(d, choices[visit]) } : null
+  }).filter(Boolean), [dialog, choices])
+
+  const show = visit => id => { setSel(`${visit}:${id}`); canvas.current?.show(visit, id) }
+  const edit = visit => id => { setSel(`${visit}:${id}`); canvas.current?.edit(visit, id) }
+  const on = visit => id => (sel === `${visit}:${id}` ? ' is-on' : '')
+  const say = turnId => o => `say:${turnId}:${o.intentId}`
+  const pick = (visit, i, turnId) => o => { setChoices(c => ({ ...c, [visit]: pickChoice(c[visit], i, o.key) })); if (o.intentId) show(visit)(say(turnId)(o)) }
 
   return (
     <div className={`drv${gapsOff ? ' drv--gapsOff' : ''}`}>
       <div className="drvFeed" data-testid="dialog-review">
-        <div className="drvRow drvRow--head"><p className="drvColTitle">Сцена: Мия и ученик</p></div>
-        {feed.map((o, i) => (
-          <div key={`${o.visit}:${o.turn.id}`} className="drvRow" data-testid={`review-turn-${o.turn.id}`}>
-            {o.visit === 2 && feed[i - 1]?.visit !== 2 && <p className="drvDivider" data-testid="dr-revisit">Второй визит (через два дня)</p>}
-            <div className="drvTurn">
-            <div className={`drvMsg drvMsg--mia${on(o, `ask:${o.turn.id}`)}`} onClick={pick(o, `ask:${o.turn.id}`)}>{pen(o, `ask:${o.turn.id}`)}<em>#{o.num}</em><span>{first(o.turn.ask).text}</span><small>{first(o.turn.ask).ru}</small></div>
-            {(o.turn.intents ?? []).map((it, k) => {
-              const id = `say:${o.turn.id}:${it.id}`
+        <div className="drvRow drvRow--head">
+          <p className="drvColTitle">Сцена: Мия и ученик</p>
+          <button type="button" className="drvReset" data-testid="review-reset" onClick={() => setChoices({ 1: {}, 2: {} })}>↺ Сбросить выбор</button>
+        </div>
+        {visits.map(({ visit, num, path }) => (
+          <div key={visit} className="drvRow">
+            {visit === 2 && <p className="drvDivider" data-testid="dr-revisit">Второй визит (через два дня)</p>}
+            {path.steps.map((s, i) => {
+              const prev = path.steps[i - 1]
+              const prevOpt = prev?.options.find(o => o.key === prev.chosen)
+              const reactId = prevOpt?.intentId ? say(prev.turnId)(prevOpt) : null
+              const ask = `ask:${s.turnId}`
               return (
-              <div key={it.id} className={`drvAnswer${on(o, id)}`} onClick={pick(o, id)}>
-                <div className={`drvMsg drvMsg--me drvTone--${toneOf(it)}`}>{pen(o, id)}<em>#{o.num}.{k + 1}</em><span>{it.ideal ?? (plainAnswer(asList(it.say)[0]) || asList(it.say)[0])}</span></div>
-                <div className="drvMsg drvMsg--mia drvMsg--re"><span>{first(it.react).text || '—'}</span><small>{first(it.react).ru}</small></div>
-              </div>
+                <div key={i} className="drvTurn" data-testid={`review-turn-${s.turnId}`}>
+                  <MiaLines lines={s.mia} num={num.get(s.turnId)} askId={ask} reactId={reactId} on={on(visit)} onShow={show(visit)} onEdit={edit(visit)} />
+                  <Options step={s} on={on(visit)} say={say(s.turnId)} onEdit={edit(visit)} onPick={pick(visit, i, s.turnId)} />
+                </div>
               )
             })}
-            </div>
+            {path.tail.length > 0 && <div className="drvTurn"><MiaLines lines={path.tail} reactId={(() => { const l = path.steps.at(-1); const o = l?.options.find(x => x.key === l.chosen); return o?.intentId ? say(l.turnId)(o) : null })()} askId={null} on={on(visit)} onShow={show(visit)} /></div>}
+            <p className={`drvEnd drvEnd--${path.end}`}>{path.end === 'done' ? 'конец сцены' : 'дальше сцена не идёт (обязательный ход)'}</p>
           </div>
         ))}
       </div>

@@ -8,6 +8,7 @@
 // Состояние — обычный JSON (хранится в плеере/можно сохранить); каждая операция возвращает НОВОЕ состояние.
 // Чистые функции, без React.
 import { judgeTurn } from './dialogJudge.js'
+import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { requestHelp, lightsInfo, turnTarget, MAX_LEVEL } from './dialogHints.js'
 import { pickLine } from './dialogLines.js'
 import { nudgeOptions } from './dialogNudge.js'
@@ -18,7 +19,7 @@ export const MAX_ATTEMPTS = 3 // неудач подряд в ходе, посл
 
 /** Реплики Мии по умолчанию (когда автор не задал свои): реакции на боковые ответы, «не расслышала», «идём дальше». Их тоже надо озвучить (dialogVoice.js) */
 export const SIDE_REACT = { yes: 'Great!', no: 'No problem.', unsure: 'Take your time.', thanks: 'You are welcome!' }
-export const FALLBACK_LINES = { reprompt: 'Sorry, I did not catch that.', giveup: 'No worries, let us move on.', nearPrompt: 'Almost! Can you say that again?', softpick: 'Okay, let me choose for you.' }
+export const FALLBACK_LINES = { reprompt: 'Sorry, I did not catch that.', giveup: 'No worries, let us move on.', nearPrompt: 'Almost! Can you say that again?', softpick: 'Okay, let me choose for you.', again: 'You said that! Another reason?' }
 export const HEARD_MAX = 60 // сколько знаков услышанного (непонятого) ответа пишем в журнал для автора
 /** Ход с целью: в нём звучит целевая фраза модуля или её перенос */
 export const isGoalTurn = turn => (turn?.intents ?? []).some(i => i.target || i.transfer)
@@ -96,8 +97,16 @@ function giveModel(s, out, dialog, turn) {
   enter(s, out, dialog, resolveNext(exitIntent(turn)?.next ?? turn.next, s))
 }
 
+/** Какая подстановка (intent.fillers) прозвучала в ответе: «no thanks i'm trying to save money» → 'save money'; не нашлась — null */
+export const fillerOf = (it, heard) => { const t = ` ${tokenize(heard).join(' ')} `; return (it.fillers ?? []).find(f => t.includes(` ${tokenize(f).join(' ')} `)) ?? null }
+
 function onIntent(s, out, dialog, turn, j) {
   const it = j.intent
+  if (it.fresh) { // ответ «каждый раз новое» (владелец 2026-12-11: настойчивая Мия не принимает одну причину дважды): повтор — «You said that!», остаёмся в ходе
+    const f = fillerOf(it, j.heard)
+    if (f && (s.said ??= []).includes(f)) { speak(s, out, 'npc', 'echo', dialog.side?.again ?? FALLBACK_LINES.again, 'side:again'); return void nudge(s, turn) }
+    if (f) s.said.push(f)
+  }
   if (it.retry) { speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`); if (turn.must) nudge(s, turn); return } // остаёмся в ходе: мягко ведём к цели
   if (it.counter) s.counters[it.counter] = (s.counters[it.counter] ?? 0) + 1
   const omitted = j.articleOmitted ?? []

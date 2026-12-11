@@ -3,6 +3,7 @@
 // ноды «Мия спрашивает»; реплика Мии на событие — нода, в которую ведёт выход события. Не подключённая нода в диалог не попадает. Положение нод сохраняется в dialog.canvas. Чистые функции.
 import { applyPatch } from './finalEdit.js'
 import { isGoalTurn } from '../engine/dialogDirector.js'
+import { isParts } from '../engine/dialogParts.js'
 import { introList } from './finalChatEdit.js'
 import { dataOf, isChatNode, cleanLines, EVENT_FIELD, RULES_NOTE } from './finalNodeModel.js'
 
@@ -87,7 +88,7 @@ export function nodesToDialog(base, visit, nodes, zones = null) {
     const main = intents.find(x => x.next !== undefined)?.next
     for (const x of intents) if (x.next !== undefined && !same(x.next, main)) x.it.next = x.next
     const turn = { ...(ad.raw ?? {}), id, intents: intents.map(x => x.it) }
-    const goal = isGoalTurn(turn)
+    const goal = isGoalTurn(turn) && !isParts(d)
     const miss2 = thenOf(a, 'dlg_miss2')
     const pickTo = miss2?.type === 'dlg_mia' ? thenOf(miss2, 'dlg_pickto') : null
     const pickId = sayId.get(pickTo?.id) ?? null, moving = turn.intents.filter(i => !i.retry), autoPick = (moving.find(i => i.target) ?? moving[0])?.id // без pickIntent Мия и так выберет этот ответ
