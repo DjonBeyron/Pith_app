@@ -9,7 +9,7 @@ describe('локальная озвучка', () => {
     vi.stubGlobal('fetch', async (url, opts) => { calls.push([url, JSON.parse(opts.body)]); return { ok: true, json: async () => ({ audioBase64: btoa('abc'), contentType: 'audio/mpeg', wordTimings: [] }) } })
     const r = await generateSpeechLocal('Hi!', { account: 'mia' })
     await generateSpeechLocal('Привет')
-    expect(calls[0]).toEqual(['http://127.0.0.1:8765/tts', { text: 'Hi!', voice: 'mia', timings: true }])
+    expect(calls[0]).toEqual(['http://127.0.0.1:8765/tts', { text: 'Hi!', voice: 'mia', timings: true, bright: 0, loud: true }])
     expect(calls[1][1].voice).toBe('pit')
     expect(r.file.type).toBe('audio/mpeg')
     expect(r.wordTimings).toEqual([])

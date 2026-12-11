@@ -18,6 +18,7 @@ from pydantic import BaseModel
 import align
 import presets as voices
 from engine import DESIGN_MODEL, VOICES, Engine, encode, lang_of, load_kwargs
+from polish import clean_style, polish
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--model", default="1.7B", choices=["1.7B", "0.6B"])
@@ -52,6 +53,12 @@ class Say(BaseModel):
     text: str
     voice: str = "pit"
     timings: bool = True
+    temperature: float | None = None   # живость интонации (у модели 0.9): выше - разнообразнее и рискованнее, ниже - ровнее
+    top_p: float | None = None
+    top_k: int | None = None
+    repetition_penalty: float | None = None
+    bright: float = 0.0                # подъём верхних частот, дБ (polish.py)
+    loud: bool = True                  # выровнять громкость по пику
 
 
 class Design(BaseModel):
@@ -156,12 +163,13 @@ def tts(say: Say):
     t0 = time.time()
     try:
         with gpu:
-            samples, sr = engine.speak(text, say.voice)
+            samples, sr = engine.speak(text, say.voice, clean_style(say.temperature, say.top_p, say.top_k, say.repetition_penalty))
     except FileNotFoundError as e:
         raise HTTPException(404, str(e))
     except Exception as e:
         print(f"[tts] ОШИБКА {say.voice}: {e!r}")
         raise HTTPException(500, f"модель не справилась: {e}")
+    samples = polish(samples, sr, say.bright, say.loud)
     data, ctype = encode(samples, sr)
     exact = align.words_of(samples, sr, text) if say.timings else None  # точные тайминги (выравнивание по тексту); нет - распознаватель, как раньше
     words = exact or (voices.words_of(samples, sr, lang_of(text)) if say.timings else [])

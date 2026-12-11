@@ -1,6 +1,7 @@
 // Локальная озвучка (владелец 2026-12-04, вкладка «Озвучка ПК» — 2026-12-07): вместо ElevenLabs — сервер на компьютере админа (tools/local-tts, модель Qwen3-TTS на своей видеокарте).
 // Ответ сервера той же формы, что у функции tts-elevenlabs, поэтому generateSpeech (ttsApi.js) сам уходит сюда, когда выбрано «Мой ПК» — так озвучка с ПК работает в любом редакторе.
 // Работает в Chrome на том же компьютере, где запущен сервер (страница https → http://127.0.0.1 разрешено; Safari не пустит).
+import { cleanStyle, styleBody } from './localTts/voiceStyle.js'
 import { ttsLog } from './localTts/localTtsLog.js'
 import { offerStart } from './localTts/localTtsOffer.js'
 
@@ -20,7 +21,7 @@ export function setTtsProvider(p) { try { localStorage.setItem(PROVIDER_KEY, p =
 export function localTtsCfg() {
   let o = null
   try { o = JSON.parse(read(CFG_KEY, 'null')) } catch { /* битая запись — по умолчанию */ }
-  return { pit: o?.pit || 'pit', mia: o?.mia || 'mia', model: o?.model === '0.6B' ? '0.6B' : '1.7B', timings: o?.timings !== false }
+  return { pit: o?.pit || 'pit', mia: o?.mia || 'mia', model: o?.model === '0.6B' ? '0.6B' : '1.7B', timings: o?.timings !== false, style: { pit: cleanStyle(o?.style?.pit), mia: cleanStyle(o?.style?.mia) } } // style — «как звучит» у Пита и у Мии (voiceStyle.js; сохраняется из «Пробы»)
 }
 export function setLocalTtsCfg(patch) { const next = { ...localTtsCfg(), ...patch }; try { localStorage.setItem(CFG_KEY, JSON.stringify(next)) } catch { /* приватный режим */ } return next }
 
@@ -40,8 +41,9 @@ export async function localTtsHealth() {
 export async function generateSpeechLocal(text, voice = null) {
   const cfg = localTtsCfg()
   const code = voice?.localVoice || (voice?.account === 'mia' ? cfg.mia : cfg.pit)
+  const style = cleanStyle(voice?.style ?? cfg.style[voice?.account === 'mia' ? 'mia' : 'pit']) // проба шлёт свои настройки; редакторы — сохранённые для роли
   const t0 = Date.now()
-  const post = () => fetch(`${localTtsUrl()}/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice: code, timings: cfg.timings }) })
+  const post = () => fetch(`${localTtsUrl()}/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice: code, timings: cfg.timings, ...styleBody(style) }) })
   let res
   try { res = await post() } catch (e) {
     ttsLog(`[tts] ${code} «${text.slice(0, 60)}»: нет связи с сервером (${e?.message ?? e})`)

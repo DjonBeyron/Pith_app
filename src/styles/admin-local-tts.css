@@ -20,3 +20,17 @@
 .lttStep { display: flex; gap: 10px; padding: 10px; border: 1px solid #23262d; border-radius: 10px; background: #0f1115; }
 .lttStep > b { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #b6fe3b; color: #111; font-size: 12px; }
 .lttStep > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+/* «Обучение»: сворачиваемый блок «Что влияет на результат» */
+.lttTipsBox { border: 1px solid #23262d; border-radius: 10px; background: #0f1115; padding: 8px 12px; font-size: 13px; color: #c9ced8; }
+.lttTipsBox summary { cursor: pointer; font-weight: 600; color: #b6fe3b; }
+.lttTipsBox dl { margin: 8px 0 2px; display: flex; flex-direction: column; gap: 8px; }
+.lttTipsBox dt { font-weight: 600; color: #e0e0e0; }
+.lttTipsBox dd { margin: 2px 0 0; color: #9aa3b2; line-height: 1.4; }
+/* «Проба» → «Как звучит»: ползунки */
+.lttStyle { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid #23262d; border-radius: 10px; background: #0f1115; }
+.lttRange { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #e0e0e0; }
+.lttRange span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.lttRange i { font-style: normal; font-size: 12px; color: #8a92a0; }
+.lttRange input { width: 100%; max-width: 420px; accent-color: #b6fe3b; }
+.lttCheck { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #c9ced8; }
+.lttLink { border: 0; background: none; padding: 0; color: #b6fe3b; font: inherit; text-decoration: underline; cursor: pointer; }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createLocalVoice } from '../../../shared/lib/localTts/localTtsControl.js'
 import { audioDuration, fitCut, clock, LONG_CUT } from './voiceCut.js'
+import TrainTips from './LocalTtsTrainTips.jsx'
 
 // «Озвучка ПК» → «Обучение»: голос из своей записи, по шагам. 1 — файл (тут же плеер: послушать и найти чистый кусок); 2 — какой кусок взять: длина сама встаёт по длине записи
 // (владелец 2026-12-11: «почему ограничение в 30 сек, сделай чтобы подхватывалось с длины аудио выбранного»), «с текущего места плеера» ставит начало; 3 — название и текст куска.
@@ -38,6 +39,7 @@ export default function LocalTtsTrain({ refresh }) {
     <section className="aspBlock" data-testid="ltt-new">
       <h3 className="aspH">Обучение: голос из своей записи</h3>
       <p className="aspHint">Модель перенимает голос по образцу за секунды — долгой тренировки нет. Сделайте 3–4 пресета из разных кусков и сравните в «Пробе»: похожесть сильно зависит от куска.</p>
+      <TrainTips />
 
       <div className="lttStep"><b>1</b><div>
         <label className="aspLabel">Файл записи (wav, mp3, flac, ogg)<input type="file" accept="audio/*,.wav,.mp3,.flac,.ogg" onChange={e => pick(e.target.files?.[0] ?? null)} data-testid="ltt-file" /></label>

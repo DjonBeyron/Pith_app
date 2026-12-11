@@ -45,13 +45,13 @@ describe('озвучка на ПК: пускатель, пресеты, лог',
     expect(on.text).toMatch(/Готово: cuda/)
   })
   it('выбрано «Мой ПК» — generateSpeech любого редактора уходит на ПК с голосом из настроек вкладки', async () => {
-    store({ pithy_tts_provider_v1: 'local', pithy_local_tts_cfg_v1: JSON.stringify({ pit: 'pit-calm', mia: 'mia-2', timings: false }) })
+    store({ pithy_tts_provider_v1: 'local', pithy_local_tts_cfg_v1: JSON.stringify({ pit: 'pit-calm', mia: 'mia-2', timings: false, style: { pit: { temperature: 1.1, bright: 3 } } }) })
     const sent = []
     vi.stubGlobal('fetch', async (url, o) => { sent.push([url, JSON.parse(o.body)]); return { ok: true, json: async () => ({ audioBase64: btoa('a'), contentType: 'audio/mpeg', wordTimings: [{ w: 'Hi', t: 0, e: 0.3 }] }) } })
     const r = await generateSpeech('Hi')
     await generateSpeech('Hello', { account: 'mia', voiceId: 'eleven-id' })
     expect(sent.map(s => s[1].voice)).toEqual(['pit-calm', 'mia-2'])
-    expect(sent[0]).toEqual(['http://127.0.0.1:8765/tts', { text: 'Hi', voice: 'pit-calm', timings: false }])
+    expect(sent[0]).toEqual(['http://127.0.0.1:8765/tts', { text: 'Hi', voice: 'pit-calm', timings: false, temperature: 1.1, bright: 3, loud: true }])
     expect(r.wordTimings).toHaveLength(1)
   })
 })

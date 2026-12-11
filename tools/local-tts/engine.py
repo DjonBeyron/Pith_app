@@ -59,9 +59,9 @@ class Engine:
     def forget(self, voice: str):
         self.prompts.pop(voice, None)
 
-    def speak(self, text: str, voice: str):
-        """-> (numpy float32 моно, частота)"""
-        wavs, sr = self.model.generate_voice_clone(text=text, language=lang_of(text), voice_clone_prompt=self.prompt(voice))
+    def speak(self, text: str, voice: str, style: dict | None = None):
+        """-> (numpy float32 моно, частота). style - параметры генерации (temperature, top_p, top_k, repetition_penalty); пусто - как у модели"""
+        wavs, sr = self.model.generate_voice_clone(text=text, language=lang_of(text), voice_clone_prompt=self.prompt(voice), **(style or {}))
         return np.asarray(wavs[0], dtype=np.float32), int(sr)
 
 
@@ -71,7 +71,7 @@ def encode(samples: np.ndarray, sr: int):
     try:
         import lameenc
         enc = lameenc.Encoder()
-        enc.set_bit_rate(96); enc.set_in_sample_rate(sr); enc.set_channels(1); enc.set_quality(2)
+        enc.set_bit_rate(128); enc.set_in_sample_rate(sr); enc.set_channels(1); enc.set_quality(2)
         return bytes(enc.encode(pcm) + enc.flush()), "audio/mpeg"
     except Exception:
         buf = io.BytesIO()
