@@ -65,7 +65,7 @@ def pack(words: list) -> list:
     return [(c[0][0], c[-1][1], " ".join(x[2] for x in c).strip()) for c in out if c[-1][1] - c[0][0] >= MIN_S]
 
 
-def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda done, total, text: None) -> dict:
+def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda done, total, text, **sub: None) -> dict:
     """Запись (wav / mp3 / flac / ogg) -> фразы в набор name (дописываются к уже имеющимся)."""
     name = clean(name)
     stage(0, 3, "разбираю файл записи")
@@ -81,7 +81,10 @@ def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda
     sf.write(tmp, mono, sr)
     try:
         segments, _ = asr().transcribe(str(tmp), word_timestamps=True, vad_filter=True, language=lang or None)
-        words = [(w.start, w.end, w.word.strip()) for s in segments for w in (s.words or []) if w.word.strip()]
+        words, whole = [], len(mono) / sr
+        for s in segments:  # распознавание идёт по ходу перебора: конец очередного куска = сколько записи уже разобрано
+            words += [(w.start, w.end, w.word.strip()) for w in (s.words or []) if w.word.strip()]
+            stage(1, 3, "распознаю речь", have=round(min(s.end, whole)), total=round(whole))
     finally:
         tmp.unlink(missing_ok=True)
     stage(2, 3, "режу на фразы")

@@ -167,7 +167,7 @@ async def add_recording(request: Request, name: str, src: str = "запись", 
 
     def work():
         with gpu:
-            return data.add_recording(name, body, src, lang if lang in ("ru", "en") else "", lambda done, total, text: cut.update(done=done, total=total, text=text))
+            return data.add_recording(name, body, src, lang if lang in ("ru", "en") else "", lambda done, total, text, **sub: cut.update(done=done, total=total, text=text, sub=sub or None))
     try:
         info = await run_in_threadpool(work)
     except ValueError as e:
@@ -177,7 +177,7 @@ async def add_recording(request: Request, name: str, src: str = "запись", 
         print(f"[набор] ОШИБКА: {e!r}")
         cut.update(state="fail", error=str(e))
         raise HTTPException(500, f"не получилось разобрать запись: {e}")
-    cut.update(state="done", done=3, text="готово")
+    cut.update(state="done", done=3, text="готово", sub=None)
     return info
 
 

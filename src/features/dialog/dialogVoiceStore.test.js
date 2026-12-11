@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { voiceKeyOf, loadDialogVoice, saveDialogVoice } from './dialogVoiceStore.js'
+import { voiceKeyOf, trashKeyOf, loadDialogVoice, saveDialogVoice, loadVoiceTrash, addToVoiceTrash } from './dialogVoiceStore.js'
 
 describe('dialogVoiceStore', () => {
   const d = { id: 'mikafe-pizza' }
@@ -14,5 +14,16 @@ describe('dialogVoiceStore', () => {
     const save = vi.fn(async () => {})
     await saveDialogVoice(d, { a: 1 }, save)
     expect(save).toHaveBeenCalledWith('pit_dialog_voice_mikafe-pizza', { a: 1 })
+  })
+  it('корзина: свой ключ, дописывается без повторов', async () => {
+    expect(trashKeyOf(d)).toBe('pit_dialog_voice_old_mikafe-pizza')
+    expect(await loadVoiceTrash(d, async () => 'мусор')).toEqual([])
+    const save = vi.fn(async () => {})
+    const next = await addToVoiceTrash(d, ['b', 'c', 'c', ''], { get: async () => ['a', 'b'], save })
+    expect(next).toEqual(['a', 'b', 'c'])
+    expect(save).toHaveBeenCalledWith('pit_dialog_voice_old_mikafe-pizza', ['a', 'b', 'c'])
+    save.mockClear()
+    await addToVoiceTrash(d, ['a'], { get: async () => ['a'], save })
+    expect(save).not.toHaveBeenCalled()
   })
 })

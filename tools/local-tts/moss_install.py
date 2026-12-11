@@ -8,7 +8,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from moss_ctl import CODEC, HERE, MODEL, REPO_SHA, SETUP, WIN, api, env, paths, state, stop
+from moss_ctl import CODEC, HERE, MODEL, REPO_SHA, SETUP, WIN, api, dir_size, env, model_bytes, paths, slow, state, stop
 
 UV_URL = "https://github.com/astral-sh/uv/releases/latest/download/" + ("uv-x86_64-pc-windows-msvc.zip" if WIN else "uv-x86_64-unknown-linux-gnu.tar.gz")
 
@@ -24,8 +24,14 @@ def get_uv(h: Path):
     if p["uv"].exists():
         return
     try:
+        got = {"have": 0, "total": None, "label": "Скачиваю установщик пакетов"}
+        state["meter"] = lambda: got
         with urllib.request.urlopen(UV_URL, timeout=60) as r:
-            blob = r.read()
+            got["total"], parts = int(r.headers.get("Content-Length") or 0) or None, []
+            while chunk := r.read(262144):
+                parts.append(chunk)
+                got["have"] += len(chunk)
+            blob = b"".join(parts)
         p["uv"].parent.mkdir(parents=True, exist_ok=True)
         if WIN:
             with zipfile.ZipFile(io.BytesIO(blob)) as z:
@@ -56,22 +62,29 @@ def get_repo(h: Path):
     if mark.exists() and mark.read_text().strip() == REPO_SHA and p["repo"].exists():
         return
     shutil.rmtree(h / "repo", ignore_errors=True)
+    got = {"have": 0, "total": len(REPO_FILES), "label": "Скачиваю код MOSS-TTS", "unit": "файлов"}
+    state["meter"] = lambda: got
     for rel in REPO_FILES:
         with urllib.request.urlopen(f"https://raw.githubusercontent.com/OpenMOSS/MOSS-TTS/{REPO_SHA}/moss_tts_local_v1.5/{rel}", timeout=60) as r:
             out = p["repo"] / rel
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(r.read())
+        got["have"] += 1
     mark.write_text(REPO_SHA)
 
 
 def packages(h: Path):
     p, gpu, req = paths(h), shutil.which("nvidia-smi") is not None, HERE / "moss_requirements.txt"
+    # установщик пакетов процентов не сообщает и общий размер заранее неизвестен - показываем, сколько уже записано на диск (это растёт по-настоящему)
+    size, base = slow(lambda: dir_size(h / "venv") + dir_size(h / "uv-cache")), dir_size(h / "venv") + dir_size(h / "uv-cache")
+    state["meter"] = lambda: {"have": max(0, size() - base), "total": None, "label": "Пакеты: скачано и записано на диск"}
     if p["uv"].exists():
         return run([p["uv"], "pip", "install", "--python", p["py"], "--torch-backend", "cu128" if gpu else "cpu", "-r", req], "moss-установка", h)
     run([p["py"], "-m", "pip", "install", "-r", req] + (["--extra-index-url", "https://download.pytorch.org/whl/cu128"] if gpu else []), "moss-установка", h)
 
 
 def get_models(h: Path):
+    state["meter"] = lambda: model_bytes(h)
     run([paths(h)["py"], "-c", f"from huggingface_hub import snapshot_download as d\nfor r in ({MODEL!r}, {CODEC!r}):\n    print('скачиваю', r, flush=True); d(r)"], "moss-установка", h)
 
 
@@ -92,6 +105,7 @@ def install(h: Path):
             (h / d).mkdir(parents=True, exist_ok=True)
         for i, (text, fn) in enumerate(STEPS):
             job.update(step=i, text=text)
+            state["meter"] = None
             api["log"](f"[moss-установка] шаг {i + 1}/{len(STEPS)}: {text}")
             fn(h)
         paths(h)["done"].write_text(json.dumps({"setup": SETUP, "home": str(h), "at": time.strftime("%Y-%m-%d %H:%M")}), encoding="utf-8")
@@ -99,3 +113,4 @@ def install(h: Path):
     except Exception as e:
         job.update(state="fail", error=f"шаг «{job['text']}»: {e}")
         api["log"](f"[moss-установка] ОШИБКА: {e!r}")
+    state["meter"] = None

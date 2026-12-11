@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { generateSpeech, getElevenLabsQuota } from '../../../shared/lib/ttsApi.js'
-import { localTtsHealth, ttsProvider, missingRoles, noVoiceText } from '../../../shared/lib/localTtsApi.js'
+import { localTtsHealth, ttsEngine, setTtsEngine, TTS_ENGINE_NAMES, missingRoles, noVoiceText } from '../../../shared/lib/localTtsApi.js'
+import TtsPick from '../../../shared/ui/TtsPick.jsx'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import { uploadToR2 } from '../../../shared/lib/r2.js'
 import { probeAudioDuration } from '../../../shared/lib/audioUtils.js'
 import { loadMiaVoice, miaVoiceChosen } from '../../pitrace/mia/miaVoice.js'
-import { voiceDialog, voiceStats, collectVoiceLines } from '../../dialog/dialogVoice.js'
+import { voiceDialog, voiceStats, voiceBySummary, collectVoiceLines } from '../../dialog/dialogVoice.js'
 import DialogVoiceLines from './DialogVoiceLines.jsx'
 import '../../../styles/admin-speech.css'
 import '../../../styles/dialog-voice-lines.css'
-import { saveDialogVoice } from '../../dialog/dialogVoiceStore.js'
+import { saveDialogVoice, loadVoiceTrash, addToVoiceTrash } from '../../dialog/dialogVoiceStore.js'
 
 // «Озвучить Микафе» (Админ → «Голос» → тест финала-диалога): реплики Мии — голосом Мии (второй аккаунт ElevenLabs, тот же голос и ключи, что в игре «Встряхни
 // память»; выбрать голос можно в блоке «Голос Мии»), подсказки Пита — голосом Пита. Файл → R2 → карта озвучки лежит в настройках приложения
@@ -21,14 +22,17 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
   const [failed, setFailed] = useState({})
   const [quota, setQuota] = useState({})
   const [info, setInfo] = useState('')
-  const provider = ttsProvider() // чем озвучивать — выбирается в Админка → «Озвучка ПК»; generateSpeech сам уходит на ПК
+  const [engine, setEngine] = useState(ttsEngine) // чем озвучивать: 'eleven' | 'qwen' | 'moss' — выбор на этом устройстве (тот же, что в Админка → «Озвучка ПК»); generateSpeech сам уходит на ПК
   const [local, setLocal] = useState('')
+  const [trash, setTrash] = useState([])  // адреса прежних файлов «к удалению» (удалятся с сервера при записи диалога в урок)
+  useEffect(() => { let live = true; loadVoiceTrash(dialog).then(t => live && setTrash(t)); return () => { live = false } }, [dialog?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (provider !== 'local') return undefined
+    if (engine === 'eleven') return undefined
     let live = true
     localTtsHealth().then(h => { if (!live) return; const miss = missingRoles(h.voices ?? []); setLocal(miss.length ? `⚠ ${miss.map(noVoiceText).join('; ')}` : `✓ сервер работает: ${h.engine}, ${h.device === 'cuda' ? 'видеокарта' : 'процессор (медленно)'}`) }).catch(e => live && setLocal(`⚠ ${e.message}`))
     return () => { live = false }
-  }, [provider])
+  }, [engine])
+  const by = useMemo(() => voiceBySummary(dialog, voice), [dialog, voice])
   const stats = useMemo(() => voiceStats(dialog, voice), [dialog, voice])
   const total = useMemo(() => collectVoiceLines(dialog).length, [dialog])
   const exactN = useMemo(() => collectVoiceLines(dialog).filter(l => l.who === 'mia' && voice?.[l.key]?.url && voice[l.key].exact).length, [dialog, voice])
@@ -44,8 +48,11 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
     try {
       if (only !== 'pit') await loadMiaVoice() // голос Мии, выбранный в админке (иначе — из секрета аккаунта Мии)
       const r = await voiceDialog({
-        dialog, voice: extra.voice ?? voice, only, force: !!extra.force, keys: extra.keys ?? null, speak: generateSpeech, upload: uploadToR2, probe: probeAudioDuration, onStep: (text, done, total) => setStep({ text, done, total }),
-        onSave: async map => { await saveDialogVoice(dialog, map); onVoice(map) },
+        dialog, voice: extra.voice ?? voice, only, force: !!extra.force, by: ttsEngine(), keys: extra.keys ?? null, speak: generateSpeech, upload: uploadToR2, probe: probeAudioDuration, onStep: (text, done, total) => setStep({ text, done, total }),
+        onSave: async (map, replaced) => { // сначала прежние файлы в корзину (не потерять адрес при сбое), потом карта
+          if (replaced.length) setTrash(await addToVoiceTrash(dialog, replaced))
+          await saveDialogVoice(dialog, map); onVoice(map)
+        },
       })
       onVoice(r.voice); setFailed(r.failed)
       setInfo(r.done ? `Озвучено реплик: ${r.done}` : Object.keys(r.failed).length ? '' : 'Всё уже озвучено')
@@ -53,8 +60,8 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
     setBusy(''); setStep(null); refreshQuota()
   }
   async function reset() {
-    if (!window.confirm('Сбросить всю озвучку «Микафе»? Файлы останутся в хранилище, но диалог перестанет на них ссылаться.')) return
-    try { await saveDialogVoice(dialog, {}); onVoice({}); setInfo('Озвучка сброшена') } catch (e) { setInfo(`Не получилось: ${e?.message ?? e}`) }
+    if (!window.confirm('Сбросить всю озвучку «Микафе»? Диалог перестанет на неё ссылаться, а сами файлы удалятся с сервера при следующей записи диалога в урок.')) return
+    try { setTrash(await addToVoiceTrash(dialog, Object.values(voice ?? {}).map(v => v?.url))); await saveDialogVoice(dialog, {}); onVoice({}); setInfo('Озвучка сброшена') } catch (e) { setInfo(`Не получилось: ${e?.message ?? e}`) }
   }
   const left = q => (q ? `осталось ${Math.max(0, q.limit - q.used)} символов из ${q.limit}` : '…')
   const errs = Object.entries(failed)
@@ -65,8 +72,14 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
         <b>Озвучка.</b> Мия (её голос{miaVoiceChosen()?.name ? `: ${miaVoiceChosen().name}` : ''}): {stats.mia.done} из {stats.mia.total}; Пит: {stats.pit.done} из {stats.pit.total}. Осталось озвучить ≈ {stats.chars} символов.
         Точные тайминги рта: {exactN} из {stats.mia.done} озвученных реплик Мии (остальные — рот по громкости; переозвучьте, чтобы стали точными). ElevenLabs Мии — {left(quota.mia)}; Пита — {left(quota.pit)}.
       </p>
-      <p className="aspHint" data-testid="dialog-voice-provider">Чем озвучивать: <b>{provider === 'local' ? 'Мой ПК' : 'ElevenLabs'}</b> (меняется в Админка → «Озвучка ПК»){provider === 'local' && !local ? ' · проверяю сервер…' : ''}</p>
-      {provider === 'local' && local && <p className={local.startsWith('⚠') ? 'aspHint aspBad' : 'aspHint'} role="status" data-testid="dialog-voice-local">{local}</p>}
+      <div className="aspRow" data-testid="dialog-voice-provider">
+        <span className="aspHint">Чем озвучивать:</span>
+        <TtsPick at={engine} onPick={id => { setTtsEngine(id); setLocal(''); setEngine(id) }} />
+        {engine !== 'eleven' && !local && <span className="aspHint">проверяю сервер…</span>}
+      </div>
+      {engine !== 'eleven' && local && <p className={local.startsWith('⚠') ? 'aspHint aspBad' : 'aspHint'} role="status" data-testid="dialog-voice-local">{TTS_ENGINE_NAMES[engine]}: {local}</p>}
+      {stats.mia.done + stats.pit.done > 0 && <p className="aspHint" data-testid="dialog-voice-by">Озвучено: {[['moss', 'MOSS'], ['qwen', 'Квин'], ['eleven', 'ElevenLabs'], ['old', 'раньше']].filter(([k]) => by[k]).map(([k, n]) => `${n} — ${by[k]}`).join(', ')}. Кнопка «Переозвучить всё» заменит всё выбранным сейчас движком.</p>}
+      {trash.length > 0 && <p className="aspHint" data-testid="dialog-voice-trash">Прежних файлов к удалению: {trash.length} — удалятся с сервера, когда запишете диалог в урок.</p>}
       <div className="aspRow">
         <button type="button" className={sceneMiss ? 'aspSay' : 'aspChip'} disabled={lock || !sceneMiss} onClick={() => run(null)} data-testid="dialog-voice-all">{lock ? 'Озвучиваю…' : `🎙 Озвучить всё недостающее (${sceneMiss})`}</button>
         <button type="button" className="aspChip" disabled={lock} onClick={() => run(null, { force: true })}>⟳ Переозвучить всё ({total})</button>

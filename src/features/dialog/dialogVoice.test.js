@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { voiceKey, spokenText, collectVoiceLines, voiceStats, withVoice, voiceDialog } from './dialogVoice.js'
+import { voiceKey, spokenText, collectVoiceLines, voiceStats, voiceBySummary, withVoice, voiceDialog } from './dialogVoice.js'
 import { MIKAFE } from './engine/mikafeSample.js'
 
 describe('collectVoiceLines', () => {
@@ -90,5 +90,26 @@ describe('voiceDialog', () => {
     expect(seen.length).toBeGreaterThan(1)
     expect(new Set(seen).size).toBe(seen.length); expect(seen).not.toContain(r.voice)
     expect(Object.keys(seen[0]).length).toBe(1); expect(Object.keys(r.voice).length).toBe(seen.length)
+  })
+  it('by пишется в запись; сводка считает движки, записи без by — «раньше»', async () => {
+    const dialog = { turns: [{ id: 'a', ask: [{ text: 'One.' }, { text: 'Two.' }], intents: [] }] }
+    const deps = mk()
+    const r = await voiceDialog({ dialog, voice: {}, ...deps, only: 'mia', by: 'moss' })
+    expect(Object.values(r.voice).every(v => v.by === 'moss')).toBe(true)
+    const mixed = { ...r.voice, 'two.': { ...r.voice['two.'], by: undefined } }
+    expect(voiceBySummary(dialog, mixed)).toEqual({ eleven: 0, qwen: 0, moss: Object.keys(r.voice).length - 1, old: 1 })
+  })
+  it('replaced: старые url только у переозвученных, onSave получает накопленный список', async () => {
+    const dialog = { turns: [{ id: 'a', ask: [{ text: 'One.' }, { text: 'Two.' }], intents: [] }] }
+    const voice = { 'one.': { url: 'https://r2/old1.mp3', who: 'mia' } }
+    const deps = mk()
+    const seen = []
+    const r = await voiceDialog({ dialog, voice, ...deps, only: 'mia', onSave: (m, rep) => seen.push(rep) }) // без force: one. не трогаем, two. нового не заменяет
+    expect(r.replaced).toEqual([])
+    const r2 = await voiceDialog({ dialog, voice, ...deps, only: 'mia', force: true, keys: ['one.'], onSave: (m, rep) => seen.push(rep) })
+    expect(r2.replaced).toEqual(['https://r2/old1.mp3'])
+    expect(seen.at(-1)).toEqual(['https://r2/old1.mp3'])
+    const same = await voiceDialog({ dialog, voice: r2.voice, ...deps, only: 'mia', force: true, keys: ['one.'] }) // новый url тот же — заменённого нет
+    expect(same.replaced).toEqual([])
   })
 })

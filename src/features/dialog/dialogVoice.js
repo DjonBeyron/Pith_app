@@ -41,6 +41,13 @@ export function voiceStats(dialog, voice = {}) {
   return { mia: stat('mia'), pit: stat('pit'), chars: lines.filter(x => !voice[x.key]?.url).reduce((n, x) => n + x.text.length, 0) }
 }
 
+/** Чем озвучено уже готовое: { eleven, qwen, moss, old } — old: записи без поля by (озвучены раньше) */
+export function voiceBySummary(dialog, voice = {}) {
+  const out = { eleven: 0, qwen: 0, moss: 0, old: 0 }
+  for (const l of collectVoiceLines(dialog)) { const v = voice[l.key]; if (!v?.url) continue; out[v.by in out && v.by !== 'old' ? v.by : 'old']++ }
+  return out
+}
+
 /** Реплика с озвучкой из карты: { ...line, audio, words, duration } (нет озвучки — как была) */
 export function withVoice(line, voice) {
   const hit = line ? voice?.[voiceKey(line.text)] : null
@@ -53,11 +60,13 @@ export const miaVoiceSpec = () => miaVoice() // тот же голос и та �
 /**
  * Озвучить недостающие реплики (нет url в карте). Последовательно; ошибка одной реплики не останавливает остальные.
  * speak(text, voice) → { file, wordTimings }; upload(file) → url; probe(blobUrl) → секунды; onStep(text) — какая озвучивается; onSave(map) — записать карту после каждой удачной
- * (чтобы сбой на середине не терял уже озвученное). → { voice: новая карта, done, failed: { key: сообщение } }
+ * (чтобы сбой на середине не терял уже озвученное): onSave(карта, replaced) — replaced = адреса прежних файлов переозвученных реплик за весь прогон (в «корзину» на удаление).
+ * by — чем озвучено ('eleven' | 'qwen' | 'moss'), пишется в запись карты. → { voice: новая карта, done, failed: { key: сообщение }, replaced: [url, …] }
  */
-export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, onStep = () => {}, onSave = null, only = null, force = false, keys = null }) { // force — переозвучить и уже озвученное (заменить); keys — только эти реплики
+export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, onStep = () => {}, onSave = null, only = null, force = false, keys = null, by = null }) { // force — переозвучить и уже озвученное (заменить); keys — только эти реплики
   const map = { ...voice }
   const failed = {}
+  const replaced = []
   let done = 0
   const todo = collectVoiceLines(dialog).filter(l => (force || !map[l.key]?.url) && (!only || only === l.who) && (!keys || keys.includes(l.key)))
   let at = 0
@@ -68,13 +77,15 @@ export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, on
       const { file, wordTimings, exact } = who === 'mia' ? await speak(say || text, miaVoiceSpec()) : await speak(say || text)
       const blob = URL.createObjectURL(file)
       const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
+      const prev = map[key]?.url
       const timed = timingsFromTts(wordTimings, duration)
-      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(say ? { say, mouth: timed } : {}), ...(exact && timed.length ? { exact: true } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
+      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(say ? { say, mouth: timed } : {}), ...(exact && timed.length ? { exact: true } : {}), ...(by ? { by } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
+      if (prev && prev !== url && !replaced.includes(prev)) replaced.push(prev)
       done++
-      await onSave?.({ ...map }) // КОПИЯ: карта дополняется на месте, а экран кладёт её в состояние — тот же объект React считает «ничего не изменилось», и счётчик озвученного застывал после первой реплики (владелец 2026-12-10: «озвучивает не все»)
+      await onSave?.({ ...map }, [...replaced]) // КОПИЯ: карта дополняется на месте, а экран кладёт её в состояние — тот же объект React считает «ничего не изменилось», и счётчик озвученного застывал после первой реплики (владелец 2026-12-10: «озвучивает не все»)
     } catch (e) { failed[key] = e?.message || String(e) }
   }
-  return { voice: { ...map }, done, failed }
+  return { voice: { ...map }, done, failed, replaced }
 }
 
 /** «Как сказать» реплики (свой текст для диктора) или '' */

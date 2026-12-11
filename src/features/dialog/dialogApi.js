@@ -3,6 +3,7 @@
 // После записи диалог ПЕРЕЧИТЫВАЕТСЯ с сервера и сверяется с отправленным (как «Сохранено и проверено» у обычного урока): не совпало — ошибка, а не тихий «успех».
 import { supabase } from '../../shared/api/supabase.js'
 import { dbg } from '../../shared/lib/debug.js'
+import { purgeVoiceTrash } from './dialogVoiceTrash.js'
 
 /** Отпечаток диалога: JSON с ключами по алфавиту (сервер хранит jsonb и порядок ключей не бережёт) */
 export const dialogPrint = d => (d ? JSON.stringify(d, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(n => [n, v[n]])) : v)) : '')
@@ -27,4 +28,5 @@ export async function savePitDialog(lessonId, dialog) {
   const back = await readPitDialog(lessonId)
   if (dialogPrint(back) !== dialogPrint(dialog)) { dbg('[DB WARN] pitDialog verify mismatch', lessonId); throw new Error('Записал, но сервер вернул другое — запись не подтвердилась, попробуйте ещё раз') }
   dbg('[DB OK] pitDialog saved and verified', lessonId)
+  if (dialog) await purgeVoiceTrash(dialog) // запись подтверждена: прежние файлы озвучки, которых нет в записанной карте, удаляем с сервера (не бросает)
 }

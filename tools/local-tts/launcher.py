@@ -17,18 +17,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import launcher_update
 import moss_ctl
 
 HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 12
+PORT, SERVER_PORT, VERSION = 8764, 8765, 13
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
-state = {"proc": None, "model": "1.7B", "job": None, "started": 0.0, "last": []}  # last - последние строки сервера (в /status: видно, почему упал)
+state = {"proc": None, "model": "1.7B", "job": None, "started": 0.0, "last": [], "meter": None}  # last - последние строки сервера (в /status: видно, почему упал)
 lock = threading.Lock()
 
 
@@ -167,7 +168,9 @@ def install():
               [VENV_PY, "-m", "pip", "install", "torch", "torchaudio"] + (["--index-url", "https://download.pytorch.org/whl/cu128"] if gpu else [])),
              ("ставлю модель озвучки и сервер", [VENV_PY, "-m", "pip", "install", "-r", "requirements.txt"])]
     job = state["job"] = {"kind": "install", "state": "run", "step": 0, "total": len(steps), "text": "", "error": ""}
+    size = moss_ctl.slow(lambda: moss_ctl.dir_size(HERE / "venv"))  # сколько уже записано на диск: pip процентов не сообщает, а это - честная цифра
     try:
+        state["meter"] = lambda: {"have": size(), "total": None, "label": "Установлено на диск"}
         stop()
         for i, (text, cmd) in enumerate(steps):
             job.update(step=i, text=text)
@@ -178,14 +181,37 @@ def install():
     except Exception as e:
         job.update(state="fail", error=str(e))
         log(f"[установка] ОШИБКА: {e}")
+    state["meter"] = None
+
+
+def update(body):
+    """Обновление программы из вкладки: новые файлы -> проверка -> замена -> перезапуск (launcher_update.py). Что работало - новый пускатель запустит снова."""
+    if (state["job"] and state["job"]["state"] == "run") or (moss_ctl.state["job"] and moss_ctl.state["job"]["state"] == "run"):
+        raise RuntimeError("идёт установка - дождитесь её конца")
+    if moss_ctl.training():
+        raise RuntimeError("идёт дообучение - обновление остановило бы его; дождитесь конца")
+    launcher_update.apply(HERE, body.get("files"), log)
+    again = (["--qwen", state["model"]] if state["proc"] and state["proc"].poll() is None else []) + (["--moss", moss_ctl.cfg().get("moss_model", "") or "-"] if moss_ctl.state["proc"] and moss_ctl.state["proc"].poll() is None else [])
+    launcher_update.restart(HERE, again, lambda: (stop(), moss_ctl.stop()), log)
+
+
+def resume(argv):
+    """После обновления: запустить серверы, которые работали до него."""
+    for flag, run in (("--qwen", start), ("--moss", lambda m: moss_ctl.start("" if m == "-" else m))):
+        if flag in argv:
+            try:
+                run(argv[argv.index(flag) + 1])
+            except Exception as e:
+                log(f"[обновление] сервер {flag[2:]} снова запустить не удалось: {e}")
 
 
 def status():
     st, h = server_state()
+    busy = state["job"] and state["job"]["state"] == "run" and state.get("meter")
     return {"launcher": VERSION, "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
             "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": state["job"],
             "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"],
-            "download": download_progress(state["model"]) if st == "starting" else None, "moss": moss_ctl.status()}
+            "download": download_progress(state["model"]) if st == "starting" else moss_ctl.metered(state, state["meter"]) if busy else None, "moss": moss_ctl.status()}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -222,7 +248,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin", "")
         path = urlparse(self.path).path
         # команды MOSS пишут на диск в указанную папку и запускают оттуда программы - их принимаем только с адресов самого Pithy (прод и превью проекта), а не с любого pith*.vercel.app
-        if origin and not (moss_ctl.ORIGIN if path.startswith("/moss/") else ORIGIN).match(origin):
+        if origin and not (moss_ctl.ORIGIN if path.startswith("/moss/") or path == "/update" else ORIGIN).match(origin):
             return self.reply(403, {"error": "этому сайту командовать нельзя"})
         size = int(self.headers.get("Content-Length") or 0)
         body = json.loads(self.rfile.read(size) or b"{}") if size else {}
@@ -239,6 +265,8 @@ class Handler(BaseHTTPRequestHandler):
                     stop()
                 elif path.startswith("/moss/"):
                     moss_ctl.command(path[6:], body)
+                elif path == "/update":
+                    update(body)
                 else:
                     return self.reply(404, {"error": "нет такой команды"})
             self.reply(200, status())
@@ -251,9 +279,17 @@ if __name__ == "__main__":
         LOG.write_text(tail(2000) + "\n", encoding="utf-8")
     log(f"[пускатель] запущен, версия {VERSION}, Python {sys.version.split()[0]}")
     moss_ctl.bind(spawn=spawn, log=log, stop_qwen=stop, base_python=base_python, repo_total=repo_total)
-    try:
-        httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-        (HERE / "launcher.pid").write_text(str(__import__("os").getpid()))  # по нему install.py останавливает прежний пускатель при обновлении
-        httpd.serve_forever()
-    except OSError as e:
-        log(f"[пускатель] порт {PORT} занят (пускатель уже запущен?): {e}")
+    httpd = None
+    for _ in range(30):  # после обновления из вкладки прежний пускатель ещё секунду держит порт
+        try:
+            httpd = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+            break
+        except OSError as e:
+            err = e
+            time.sleep(0.5)
+    if httpd is None:
+        log(f"[пускатель] порт {PORT} занят (пускатель уже запущен?): {err}")
+        sys.exit(1)
+    (HERE / "launcher.pid").write_text(str(__import__("os").getpid()))  # по нему install.py останавливает прежний пускатель при обновлении
+    resume(sys.argv)
+    httpd.serve_forever()

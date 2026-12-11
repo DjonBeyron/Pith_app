@@ -22,6 +22,10 @@ export const localTtsUrl = (eng = 'qwen') => (eng === 'moss' ? MOSS_TTS_DEFAULT 
 /** 'eleven' | 'local' — чем озвучивать (выбор админа на этом устройстве) */
 export const ttsProvider = () => (read(PROVIDER_KEY, 'eleven') === 'local' ? 'local' : 'eleven')
 export function setTtsProvider(p) { try { localStorage.setItem(PROVIDER_KEY, p === 'local' ? 'local' : 'eleven') } catch { /* приватный режим */ } }
+/** Единый выбор «чем озвучивать»: 'eleven' | 'qwen' | 'moss' (провайдер + движок ПК вместе) */
+export const ttsEngine = () => (ttsProvider() === 'local' ? localEngine() : 'eleven')
+export function setTtsEngine(id) { setTtsProvider(id === 'eleven' ? 'eleven' : 'local'); if (id !== 'eleven') setLocalEngine(id) }
+export const TTS_ENGINE_NAMES = { eleven: 'ElevenLabs', qwen: 'Мой ПК · Квин', moss: 'Мой ПК · MOSS' }
 
 /** Настройки движка во вкладке «Озвучка ПК»: какой пресет голоса у Пита и у Мии, какая модель запускается, считать ли тайминги слов */
 export function localTtsCfg(eng = 'qwen') {

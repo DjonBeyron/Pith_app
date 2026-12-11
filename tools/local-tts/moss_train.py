@@ -30,6 +30,7 @@ FREEZE = {"light": "0.75", "medium": "0.5", "full": "0"}  # какая доля 
 STEP = re.compile(r"epoch=(\d+) step=(\d+)/(\d+) loss=([\d.]+|nan|inf).*?eta=(\S+)")
 state = {"state": "run", "stage": "", "step": 0, "total": 0, "epoch": 0, "epochs": args.epochs, "loss": None, "eta": "", "error": "", "started": time.strftime("%Y-%m-%d %H:%M"),
          "dataset": args.dataset, "depth": args.depth, "clips": 0}
+TQDM = re.compile(r"(\d+)/(\d+) \[")  # полоса tqdm у подготовки данных: «12/30 [00:41<...»
 tail = []
 
 
@@ -72,9 +73,13 @@ def run(script: str, opts: list, env_extra=None):
             tail.append(line.strip()[:300])
             del tail[:-12]
             m = STEP.search(line)
+            q = None if m else TQDM.search(line)
             if m and time.time() - last > 1:
                 last = time.time()
-                save(epoch=int(m[1]) + 1, step=int(m[2]), total=int(m[3]), loss=None if m[4] in ("nan", "inf") else float(m[4]), eta=m[5])
+                save(epoch=int(m[1]) + 1, step=int(m[2]), total=int(m[3]), loss=None if m[4] in ("nan", "inf") else float(m[4]), eta=m[5], unit="шагов обучения")
+            elif q and script == "prepare_data.py" and time.time() - last > 1:
+                last = time.time()
+                save(step=int(q[1]), total=int(q[2]), unit="пачек фраз")
     if proc.wait() != 0:
         raise RuntimeError("\n".join(tail[-8:]) or f"{script} завершился с ошибкой")
 
@@ -90,7 +95,7 @@ def main():
     save(stage="превращаю звук фраз в коды модели", clips=len(clips))
     run("prepare_data.py", ["--model-path", MODEL, "--codec-path", CODEC, "--codec-weight-dtype", "fp32", "--codec-compute-dtype", "bf16", "--device", "auto", "--batch-size", 4,
                             "--input-jsonl", raw, "--output-jsonl", coded])
-    save(stage="обучаю модель")
+    save(stage="обучаю модель", step=0, total=0)
     run("sft.py", ["--model-path", MODEL, "--codec-path", CODEC, "--codec-weight-dtype", "fp32", "--codec-compute-dtype", "bf16", "--train-jsonl", coded, "--output-dir", OUT,
                    "--per-device-batch-size", 1, "--gradient-accumulation-steps", 8 if len(clips) >= 400 else 4, "--learning-rate", args.lr, "--warmup-ratio", 0, "--lr-scheduler-type", "constant",
                    "--num-epochs", args.epochs, "--mixed-precision", "bf16", "--channelwise-loss-weight", "1,32", "--gradient-checkpointing", "--skip-nonfinite-batches"],

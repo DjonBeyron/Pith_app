@@ -35,7 +35,7 @@ export default function MossSetup({ m, refresh }) {
         {m.home && <span className="aspHint">Сейчас: <code>{m.home}</code>{m.installed ? ' — установлено' : ' — не установлено'}{m.free_gb != null ? ` · свободно ${m.free_gb} ГБ` : ''}</span>}
       </div>
       {tight && <p className="aspHint aspBad" role="alert">На диске мало места: установка занимает около 25 ГБ, каждая дообученная модель — ещё около 9 ГБ.</p>}
-      {busy && <ProgressLine done={m.job.step} total={m.job.total} text={m.job.text} unit="шагов установки" />}
+      {busy && <ProgressLine done={m.job.step} total={m.job.total} text={m.job.text} unit="шагов установки" eta={false} />}
       {busy && m.download && <LocalTtsDownloadBar d={m.download} />}
       {m.job?.state === 'fail' && <p className="aspHint aspBad" role="alert" data-testid="moss-fail">Установка не удалась — {m.job.error}. Нажмите «Показать журнал» или отправьте лог и напишите «читай». Повторная установка продолжит с уже скачанного.</p>}
       <details className="lttTipsBox"><summary>Что ставится и как перенести на другой компьютер</summary>

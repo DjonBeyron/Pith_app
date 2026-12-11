@@ -44,7 +44,7 @@ export default function MossTrain({ m, sets, voices, refresh }) {
       {t && (
         <div className={t.state === 'fail' ? 'lttOff' : 'mossRun'} role="status" data-testid="moss-train-run">
           <p><b>Модель «{t.name}»</b>: {t.state === 'done' ? 'обучение закончено' : t.state === 'fail' ? 'обучение остановилось' : `${t.stage || 'идёт'}…`}{t.clips ? ` · фраз ${t.clips}` : ''}{t.epoch ? ` · эпоха ${t.epoch} из ${t.epochs}` : ''}{t.loss != null ? ` · ошибка модели ${t.loss} (чем меньше, тем лучше)` : ''}{run && t.eta ? ` · осталось ≈ ${t.eta}` : ''}</p>
-          {run && t.total > 0 && <ProgressLine done={t.step} total={t.total} text={t.stage} unit="шагов обучения" />}
+          {run && t.total > 0 && <ProgressLine done={t.step} total={t.total} text={t.stage} unit={t.unit || 'шагов обучения'} eta={false} />}
           {t.state === 'fail' && <pre className="lttLog">{t.error}</pre>}
           {t.state === 'done' && <p>Выберите модель ниже, нажмите «Включить» и послушайте в «Пробе» с набором «Для дообученной». Сравните эпохи между собой и с базовой моделью.</p>}
           {run && <button type="button" className="aspChip" onClick={() => window.confirm('Остановить обучение? Уже сохранённые эпохи останутся.') && cmd('train-stop', {}, 'Останавливаю')} data-testid="moss-train-stop">Остановить обучение</button>}

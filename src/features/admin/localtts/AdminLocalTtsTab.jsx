@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import useLocalTts from './useLocalTts.js'
-import { LAUNCHER_NEED } from '../../../shared/lib/localTts/localTtsControl.js'
 import { localEngine } from '../../../shared/lib/localTtsApi.js'
+import LocalTtsUpdate from './LocalTtsUpdate.jsx'
 import LocalTtsProvider from './LocalTtsProvider.jsx'
 import LocalTtsQwen from './LocalTtsQwen.jsx'
 import MossTab from './moss/MossTab.jsx'
@@ -27,7 +27,7 @@ export default function AdminLocalTtsTab() {
           </button>
         ))}
       </nav>
-      {st?.launcher != null && st.launcher < LAUNCHER_NEED && <p className="lttOff" role="alert" data-testid="ltt-old">На ПК старая версия программы озвучки ({st.launcher}, нужна {LAUNCHER_NEED}): новое (движок MOSS, разбор образца сразу) там не работает. Откройте «Квин» → «Сервер» → «Скачать установщик (zip)», распакуйте поверх прежней папки и запустите install.bat. Голоса и настройки сохранятся.</p>}
+      <LocalTtsUpdate have={st?.launcher ?? null} refresh={tts.refresh} />
       {eng === 'qwen' ? <LocalTtsQwen {...tts} /> : <MossTab st={st} offline={tts.offline} refresh={tts.refresh} />}
     </div>
   )

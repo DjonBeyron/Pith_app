@@ -28,7 +28,7 @@ MODEL, CODEC = "OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5", "OpenMOSS-Team/M
 ORIGIN = re.compile(r"^(https://(pithy-app|pith-app-[\w-]+-djonbeyrons-projects)\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-state = {"proc": None, "started": 0.0, "last": [], "job": None, "train": None, "train_name": "", "dl": None, "speed": 0}
+state = {"proc": None, "started": 0.0, "last": [], "job": None, "train": None, "train_name": "", "meter": None}
 api = {}  # что даёт пускатель: spawn, log, stop_qwen, base_python, repo_total
 
 
@@ -146,8 +146,46 @@ def progress(h: Path):
     return {**p, "name": name}
 
 
+def dir_size(path: Path) -> int:
+    """Сколько байт в папке (со всеми вложенными)."""
+    total, todo = 0, [path]
+    while todo:
+        try:
+            for e in __import__("os").scandir(todo.pop()):
+                if e.is_dir(follow_symlinks=False):
+                    todo.append(e.path)
+                elif e.is_file(follow_symlinks=False):
+                    total += e.stat(follow_symlinks=False).st_size
+        except OSError:
+            pass
+    return total
+
+
+def slow(fn, every=3.0):
+    """Дорогой замер (обход большой папки) - не чаще раза в every секунд, между замерами - прежнее значение."""
+    box = {"at": 0.0, "v": 0}
+
+    def get():
+        if time.time() - box["at"] > every:
+            box.update(v=fn(), at=time.time())
+        return box["v"]
+    return get
+
+
+def metered(st: dict, meter):
+    """Ход текущего шага для полосы во вкладке: meter() -> { have, total (None - неизвестно), label, unit? }; скорость дописывается по разнице за последние секунды."""
+    if not meter:
+        return None
+    m = dict(meter())
+    prev, now = st.get("m_prev"), time.time()
+    if not prev or prev[2] != m.get("label") or now - prev[1] > 3:
+        st["m_speed"] = max(0, (m["have"] - prev[0]) / (now - prev[1])) if prev and prev[2] == m.get("label") else 0
+        st["m_prev"] = (m["have"], now, m.get("label"))
+    return {**m, "speed": round(st.get("m_speed") or 0) if m.get("unit", "bytes") == "bytes" else 0}
+
+
 def folder_gb(path: Path) -> float:
-    return round(sum(f.stat().st_size for f in path.rglob("*") if f.is_file()) / 1e9, 1)
+    return round(dir_size(path) / 1e9, 1)
 
 
 def models(h: Path) -> list:
@@ -169,20 +207,14 @@ def datasets(h: Path) -> list:
     return out
 
 
-def download(h: Path):
-    """Сколько байт модели уже на диске (ход шага «скачиваю модель»): { have, total, speed }."""
+def model_bytes(h: Path) -> dict:
+    """Сколько байт модели уже на диске и сколько всего (шаг «скачиваю модель»); размер на Hugging Face узнать не удалось - total None."""
     have, total, known = 0, 0, True
     for repo in (MODEL, CODEC):
-        folder = h / "hf" / "hub" / ("models--" + repo.replace("/", "--")) / "blobs"
-        if folder.exists():
-            have += sum(f.stat().st_size for f in folder.iterdir() if f.is_file())
+        have += dir_size(h / "hf" / "hub" / ("models--" + repo.replace("/", "--")) / "blobs")
         t = api["repo_total"](repo)
         known, total = known and bool(t), total + (t or 0)
-    prev, now = state["dl"], time.time()
-    if not prev or now - prev[1] > 3:
-        state["speed"] = max(0, (have - prev[0]) / (now - prev[1])) if prev else 0
-        state["dl"] = (have, now)
-    return {"have": have, "total": total if known else None, "speed": round(state["speed"])}
+    return {"have": have, "total": total if known else None, "label": "Скачиваю модель"}
 
 
 def free_gb(path: Path):
@@ -200,8 +232,7 @@ def status() -> dict:
            "seconds": round(time.time() - state["started"]) if proc else 0, "exit": proc.poll() if proc else None, "last": state["last"], "job": job, "model": cfg().get("moss_model", ""),
            "training": training()}
     if h:
-        loading = job and job["state"] == "run" and "модель" in job["text"]
-        out.update(free_gb=free_gb(h), models=models(h), datasets=datasets(h), train=progress(h), download=download(h) if loading else None)
+        out.update(free_gb=free_gb(h), models=models(h), datasets=datasets(h), train=progress(h), download=metered(state, state["meter"]) if job and job["state"] == "run" else None)
     return out
 
 

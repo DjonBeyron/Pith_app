@@ -1,5 +1,6 @@
 import { SET_LABEL } from './voicePlan.js'
 import VoiceAllFacts from './VoiceAllFacts.jsx'
+import { ttsEngine, TTS_ENGINE_NAMES } from '../../../../shared/lib/localTtsApi.js'
 
 // Диалог «Озвучить всё» внутри окна сборщика (не confirm()): до запуска — выбор наборов
 // (Текст / Перевод) и расчёт (VoiceAllFacts); во время прогона — полоса и «реплика i из n»
@@ -17,7 +18,7 @@ export default function VoiceAllDialog({ all, quota, names, onStart, onStop, onC
   return (
     <div className="scbVoiceDlgWrap" role="presentation">
       <div className="scbVoiceDlg" role="dialog" aria-modal="true" aria-labelledby="scb-voice-all-h">
-        <h2 id="scb-voice-all-h" className="scbH">Озвучить всё (ElevenLabs)</h2>
+        <h2 id="scb-voice-all-h" className="scbH">Озвучить всё ({TTS_ENGINE_NAMES[ttsEngine()]})</h2>
 
         {phase === 'confirm' && (
           <>

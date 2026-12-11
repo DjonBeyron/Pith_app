@@ -13,7 +13,7 @@ export default function LocalTtsDownload({ have = null }) {
   return (
     <div className="aspRow" data-testid="ltt-download">
       <button type="button" className={have == null || old ? 'aspSay' : 'aspChip'} onClick={get} data-testid="ltt-download-btn">⬇ Скачать установщик (zip)</button>
-      {old && <span className="aspHint aspBad" role="alert">На компьютере старая версия программы. Скачайте архив, распакуйте поверх прежней папки и запустите install.bat ещё раз.</span>}
+      {old && <span className="aspHint aspBad" role="alert">На компьютере старая версия программы — обновите её в плашке вверху вкладки.</span>}
       {msg && <span className="aspHint" role="status">{msg}</span>}
     </div>
   )
