@@ -1,9 +1,10 @@
 import { getCatLines, saveCatLines } from '../../../shared/api/catLinesApi.js'
 import { normalizeLines, linesToSave } from '../../player/modules/rotate-phone/wordLaneCatLines.js'
-import { uploadToR2 } from '../../../shared/lib/r2.js'
+import { uploadToR2, deleteFromR2 } from '../../../shared/lib/r2.js'
 import { probeAudioDuration } from '../../../shared/lib/audioUtils.js'
 import { editedLine } from './raceLineText.js'
 import { dictorText } from '../../rehearsal/tts/ttsText.js'
+import { dropReplaced, usedUrls } from '../../rehearsal/voiceReplaced.js'
 
 // Действия над одной репликой Пита / Мии сверх правки текста (raceLineText.saveLineText) и озвучки (rehearsalVoice.voicePitLines) — для карточки реплики на «Таймлайне игры» (features/timeline/timelineLineApi.js).
 // Пишут в те же настройки app_settings.rotate_cat_lines тем же способом, что таблица «Озвучка Пита»: прочитать свежие → normalizeLines → поменять одну запись → linesToSave → saveCatLines. Формат настроек не меняется.
@@ -29,10 +30,11 @@ export async function markMouth(src, text, { align = alignAudio, onStep = () => 
 }
 
 /** Свой файл озвучки реплики id. → свежие реплики (normalizeLines). Нет реплики / файл не читается как звук — ошибка. onStep(текст) — ход; onAlign(итог разметки рта) — перед записью */
-export async function setLineFile(id, file, { load = fresh, save = saveCatLines, upload = uploadToR2, probe = probeAudioDuration, align = alignAudio, onStep = step => tell({ id, step }), onAlign = result => tell({ id, result }) } = {}) {
+export async function setLineFile(id, file, { load = fresh, save = saveCatLines, upload = uploadToR2, probe = probeAudioDuration, align = alignAudio, remove = deleteFromR2, onStep = step => tell({ id, step }), onAlign = result => tell({ id, result }) } = {}) {
   if (!file) throw new Error('файл не выбран')
   const lines = normalizeLines(await load())
   if (!lines[id]) throw new Error(`нет реплики ${id}`)
+  const was = lines[id].url // прежний файл стирается после записи (voiceReplaced.js)
   const blob = URL.createObjectURL(file)
   let url, duration, mouth
   onStep('загружаю файл…')
@@ -41,7 +43,9 @@ export async function setLineFile(id, file, { load = fresh, save = saveCatLines,
   onAlign(mouth)
   lines[id] = { ...lines[id], url, duration, words: mouth.words?.length ? mouth.words : null, said: lines[id].text, saidTts: dictorText(id, lines[id]) } // saidTts: свой файл записан по нынешнему тексту диктора — «можно переозвучить с интонацией» у него не горит
   onStep('сохраняю…')
-  await save(linesToSave(lines))
+  const saved = linesToSave(lines)
+  await save(saved)
+  await dropReplaced([was], usedUrls(saved), remove)
   return lines
 }
 

@@ -7,7 +7,7 @@ import ScTip from './ScTip.jsx'
 
 // Статус озвучки запасного слова в библиотеке word_audio (под полями слова в VarRow): слово подставляется в шаблонную реплику
 // готовым файлом из библиотеки; нет файла — вся реплика прочитается синтезом устройства. «Озвучить слово» — тот же админский путь,
-// что у меню 🔊 «Озвучить слова» в канвасе (generateWordAudio: ElevenLabs стандартным голосом проекта → R2 → строка word_audio).
+// что у меню 🔊 «Озвучить слова» в канвасе (generateWordAudio: выбранный движок → R2 → строка word_audio).
 // Кэш библиотеки — wordAudioApi (на сессию); пока список не загружен, кнопка неактивна (иначе частичный кэш).
 export default function VarWordAudio({ text, lock = false, generate = generateWordAudio }) {
   const [lib, setLib] = useState(() => cachedWordAudio())
@@ -31,7 +31,7 @@ export default function VarWordAudio({ text, lock = false, generate = generateWo
     <p className={has ? 'scbSub scbVarWord' : 'scbSub scbVarWord scbVarWordMiss'} data-state={has ? 'ok' : 'missing'}>
       {has ? <>Слово «{word}» озвучено в библиотеке.</> : <>Слово «{word}» не озвучено в библиотеке: реплика целиком прозвучит синтезом устройства.</>}
       {!has && (
-        <button type="button" className="fsBtn fsBtnSmall" onClick={run} disabled={busy || lock || !lib} title="Озвучить слово через ElevenLabs и добавить в библиотеку озвучки слов">
+        <button type="button" className="fsBtn fsBtnSmall" onClick={run} disabled={busy || lock || !lib} title="Озвучить слово выбранным движком и добавить в библиотеку озвучки слов">
           <Mic size={13} /> {busy ? 'Озвучиваю…' : 'Озвучить слово'}
         </button>
       )}

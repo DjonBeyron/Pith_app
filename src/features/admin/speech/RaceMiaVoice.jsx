@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import PolishSettings from './PolishSettings.jsx'
 import MiaVoicePicker from './MiaVoicePicker.jsx'
+import VoiceEnginePick, { spendNote } from './VoiceEnginePick.jsx'
 import RaceVoiceRow from './RaceVoiceRow.jsx'
 import { getElevenLabsQuota } from '../../../shared/lib/ttsApi.js'
 import { voiceCount, missingRows, voiceable, unvoicedFirst, missingNote } from './raceVoiceTable.js'
@@ -12,7 +13,7 @@ import { MIA_MANNERS, readMiaManner, writeMiaManner } from '../../pitrace/mia/mi
 export default function RaceMiaVoice({ rows, t, off, open, onToggle, deps, confirm = q => globalThis.confirm?.(q) ?? false }) {
   const missing = missingRows(rows), count = voiceCount(rows)
   const hers = rows.filter(r => isMiaLine(r.id) && voiceable(r)) // реплики самой Мии (mia_*): после смены голоса их надо озвучить заново, реплики Пита (pit_*) голосом Мии не говорятся
-  const revoice = () => { if (confirm(`Переозвучить ${hers.length} реплик Мии новым голосом (заменит прежнюю озвучку, тратит символы второго аккаунта ElevenLabs)?`)) t.voice(hers) }
+  const revoice = () => { if (confirm(`Переозвучить ${hers.length} реплик Мии новым голосом (заменит прежнюю озвучку, прежние файлы удалятся${spendNote() && ', тратит символы второго аккаунта ElevenLabs'})?`)) t.voice(hers) }
   const [manner, setManner] = useState(readMiaManner) // манера Мии: набор настроек голоса (pitrace/mia/miaVoice.MIA_MANNERS); действует на следующую озвучку
   const [quota, setQuota] = useState('') // остаток символов второго аккаунта ElevenLabs (голос Мии)
   const checkQuota = () => { setQuota('смотрю…'); (deps?.quota ?? getElevenLabsQuota)('mia').then(q => setQuota(`осталось ${(q.limit - q.used).toLocaleString('ru-RU')} из ${q.limit.toLocaleString('ru-RU')} символов`), e => setQuota(`не получилось: ${e?.message ?? e}`)) }
@@ -24,6 +25,7 @@ export default function RaceMiaVoice({ rows, t, off, open, onToggle, deps, confi
         {missing.length > 0 && <span className="aspErr" role="status" data-testid="rv-mia-missing">{missingNote(rows)}</span>}
         <button type="button" className="aspChip" disabled={off || !missing.length} onClick={() => t.voice(missing)} data-testid="rv-voice-mia">Озвучить Мию{missing.length ? ` (${missing.length})` : ''}</button>
         <button type="button" className="aspChip" disabled={off || !hers.length} onClick={revoice} data-testid="rv-revoice-mia">Переозвучить Мию ({hers.length})</button>
+        <VoiceEnginePick />
         <button type="button" className="aspChip" onClick={checkQuota} data-testid="rv-mia-quota-btn">Остаток аккаунта Мии</button>
         {quota && <span className="rhpHint" data-testid="rv-mia-quota">{quota}</span>}
       </div>

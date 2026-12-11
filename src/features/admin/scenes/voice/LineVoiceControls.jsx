@@ -52,7 +52,7 @@ export default function LineVoiceControls({ index: i, line, character, voice = n
             </button>
           )}
           {!hasAudio && (
-            <button type="button" className="fsBtn fsBtnSmall" onClick={() => voice.voiceLine(i, opts)} disabled={!canVoice} title={`Сгенерировать озвучку (${SET_LABEL[set].toLowerCase()}) через ElevenLabs`}>
+            <button type="button" className="fsBtn fsBtnSmall" onClick={() => voice.voiceLine(i, opts)} disabled={!canVoice} title={`Сгенерировать озвучку (${SET_LABEL[set].toLowerCase()}) выбранным движком`}>
               <Mic size={13} /> {status === 'error' ? 'Повторить' : 'Озвучить'}
             </button>
           )}

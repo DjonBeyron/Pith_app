@@ -1,7 +1,8 @@
 import { supabase } from '../../shared/api/supabase.js'
 import { dbg } from '../../shared/lib/debug.js'
 import { generateSpeech } from '../../shared/lib/ttsApi.js'
-import { uploadToR2 } from '../../shared/lib/r2.js'
+import { uploadToR2, deleteFromR2 } from '../../shared/lib/r2.js'
+import { dropReplaced, usedUrls } from '../rehearsal/voiceReplaced.js'
 import { probeAudioDuration } from '../../shared/lib/audioUtils.js'
 import { normText } from '../player/modules/rotate-phone/wordLaneRecipe.js'
 
@@ -45,12 +46,13 @@ export function phraseEntry(map, text) {
 export const phraseItem = phrase => (phrase?.url ? [{ key: 'rh2_phrase', url: phrase.url }] : [])
 
 /** Озвучить фразу и записать в хранилище. Зависимости подставляются в тестах. → запись { url, duration, words } */
-export async function voicePhrase(text, { speak = generateSpeech, upload = uploadToR2, probe = probeAudioDuration, load = getPhrases, save = savePhrases } = {}) {
+export async function voicePhrase(text, { speak = generateSpeech, upload = uploadToR2, probe = probeAudioDuration, load = getPhrases, save = savePhrases, remove = deleteFromR2 } = {}) {
   const { file, wordTimings } = await speak(text)
   const blob = URL.createObjectURL(file)
   const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
   const words = wordTimings?.length ? wordTimings : []
-  const map = { ...(await load(true)), [phraseKey(text)]: { text, url, duration, words } }
+  const old = await load(true), map = { ...old, [phraseKey(text)]: { text, url, duration, words } }
   await save(map)
+  await dropReplaced([old[phraseKey(text)]?.url], usedUrls(map), remove) // прежний файл фразы — после записи нового
   return { url, duration, words }
 }

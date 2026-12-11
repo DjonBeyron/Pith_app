@@ -46,7 +46,7 @@ export default function VoiceAllFacts({ plan, sets, quota, onSets }) {
               </li>
             )
           })}
-          <li>Итого: <b>{plan.items.length}</b> {plural(plan.items.length, 'запись', 'записи', 'записей')}{reuse > 0 && <>, из них <b>{reuse}</b> — из кэша без вызова API (та же фраза тем же голосом, в любом наборе)</>}; вызовов ElevenLabs: <b>{plan.generate}</b>, символов в квоту: <b>{fmt(plan.chars)}</b></li>
+          <li>Итого: <b>{plan.items.length}</b> {plural(plan.items.length, 'запись', 'записи', 'записей')}{reuse > 0 && <>, из них <b>{reuse}</b> — из кэша без вызова API (та же фраза тем же голосом, в любом наборе)</>}; вызовов озвучки: <b>{plan.generate}</b>, символов в квоту: <b>{fmt(plan.chars)}</b></li>
           <li>
             Остаток квоты: {q.known ? <b className={q.enough ? 'scOk' : 'scBad'}>{fmt(q.remaining)} симв.</b> : <span className="scbSub">неизвестен (функция квоты недоступна)</span>}
             {q.known && !q.enough && <span className="scbVoiceErr"> — не хватит: часть реплик вернётся с ошибкой</span>}

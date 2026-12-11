@@ -3,6 +3,7 @@ import { buildBatchPlan, scopeOf } from './batchGenPlan.js'
 import { generateSpeech } from '../../../shared/lib/ttsApi.js'
 import { generateImage } from '../../../shared/lib/imageGenApi.js'
 import { buildAutoTimeline } from '../table-editor/autoTimeline.js'
+import { makeReleaser } from './fileRelease.js'
 import { analyzeWaveform, probeAudioDuration } from '../../../shared/lib/audioUtils.js'
 
 const DEFAULT_CROP = { x: 0, y: 0, scale: 1 }
@@ -14,8 +15,11 @@ const DEFAULT_CROP = { x: 0, y: 0, scale: 1 }
 // Cloudflare не любят всплеск параллельных запросов, и только так честно
 // считается ETA — по среднему времени уже обработанных элементов.
 // scope — строки списка сломанных нод («⚡ Озвучить и сгенерировать заново»): план только по ним, см. batchGenPlan.js
-export function useBatchGenerate(boardApiRef, pickFile, scope = null) {
+// removeFile — onRemoveLessonFile канваса: у «Переозвучить всё» старый файл помечается к удалению и стирается из R2 при «Сохранить» (useLessonFiles.syncToServer) — до сохранения ученик играет по старому url
+export function useBatchGenerate(boardApiRef, pickFile, scope = null, removeFile = null) {
   const [plan, setPlan] = useState(null) // null — ещё не строили план
+  const [redoPlan, setRedoPlan] = useState(null) // «переозвучить всё»: все озвучиваемые ноды, и озвученные тоже
+  const [mode, setMode] = useState('fill') // 'fill' | 'redo' — какой план идёт в работу
   const [running, setRunning] = useState(false)
   const [results, setResults] = useState([]) // { seq, kind, status: 'done'|'error', message? }
   const [etaMs, setEtaMs] = useState(null)
@@ -24,14 +28,20 @@ export function useBatchGenerate(boardApiRef, pickFile, scope = null) {
   const refreshPlan = useCallback(() => {
     const nodes = boardApiRef.current?.getNodes() ?? []
     setPlan(buildBatchPlan(nodes, scopeOf(scope)))
+    setRedoPlan(scope ? null : buildBatchPlan(nodes, null, { redo: true }))
+    setMode('fill')
     setResults([])
     setEtaMs(null)
   }, [boardApiRef, scope])
 
   const cancel = useCallback(() => { cancelRef.current = true }, [])
 
-  const start = useCallback(async () => {
-    if (!plan || running) return
+  const start = useCallback(async (redo = false) => {
+    const run = redo ? redoPlan : plan
+    if (!run || running) return
+    if (redo) setMode('redo')
+    const nodes0 = boardApiRef.current?.getNodes() ?? []
+    const release = makeReleaser(nodes0, run.items)
     cancelRef.current = false
     setRunning(true)
 
@@ -51,6 +61,8 @@ export function useBatchGenerate(boardApiRef, pickFile, scope = null) {
           ? { ...data, file_id: fileId, waveformData, wordTimings, duration, sendToChat: true, ...buildAutoTimeline({ cells: data.table?.cells, wordTimings, duration }) }
           : { ...data, file_id: fileId, waveformData, wordTimings, duration }
       ))
+      // Новый файл уже в ноде — прежний помечаем к удалению (сотрётся при сохранении урока); сбой не роняет озвучку
+      try { const old = release(item, fileId); if (old) removeFile?.(old) } catch (e) { console.warn('[BatchGenerate] release old file failed', e) }
     }
 
     async function runPhoto(item) {
@@ -74,9 +86,9 @@ export function useBatchGenerate(boardApiRef, pickFile, scope = null) {
     }
 
     const durations = []
-    for (let i = 0; i < plan.items.length; i++) {
+    for (let i = 0; i < run.items.length; i++) {
       if (cancelRef.current) break
-      const item = plan.items[i]
+      const item = run.items[i]
       const t0 = Date.now()
       try {
         if (item.kind === 'audio') await runAudio(item)
@@ -88,11 +100,11 @@ export function useBatchGenerate(boardApiRef, pickFile, scope = null) {
       }
       durations.push(Date.now() - t0)
       const avg = durations.reduce((a, b) => a + b, 0) / durations.length
-      const remaining = plan.items.length - (i + 1)
+      const remaining = run.items.length - (i + 1)
       setEtaMs(remaining > 0 ? Math.round(avg * remaining) : 0)
     }
     setRunning(false)
-  }, [plan, running, pickFile, boardApiRef])
+  }, [plan, redoPlan, running, pickFile, removeFile, boardApiRef])
 
-  return { plan, refreshPlan, running, results, etaMs, start, cancel }
+  return { plan: mode === 'redo' ? redoPlan : plan, redoPlan, refreshPlan, running, results, etaMs, start, cancel }
 }

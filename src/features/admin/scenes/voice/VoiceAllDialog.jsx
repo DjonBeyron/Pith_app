@@ -1,13 +1,13 @@
 import { SET_LABEL } from './voicePlan.js'
 import VoiceAllFacts from './VoiceAllFacts.jsx'
-import { ttsEngine, TTS_ENGINE_NAMES } from '../../../../shared/lib/localTtsApi.js'
+import VoiceAllMode from './VoiceAllMode.jsx'
 
 // Диалог «Озвучить всё» внутри окна сборщика (не confirm()): до запуска — выбор наборов
-// (Текст / Перевод) и расчёт (VoiceAllFacts); во время прогона — полоса и «реплика i из n»
+// (Текст / Перевод), режим и движок (VoiceAllMode) и расчёт (VoiceAllFacts); во время прогона — полоса и «реплика i из n»
 // с набором и кнопкой «Остановить»; в конце — итог (сколько ок, какие нет и почему).
 // all — состояние из useSceneVoice/useVoiceAll: { phase, plan, sets, current, progress, result }.
 
-export default function VoiceAllDialog({ all, quota, names, onStart, onStop, onClose, onSets = () => {} }) {
+export default function VoiceAllDialog({ all, quota, names, onStart, onStop, onClose, onSets = () => {}, onForce = () => {} }) {
   if (!all) return null
   const { phase, plan, progress, result, current } = all
   const sets = all.sets ?? ['original']
@@ -18,13 +18,14 @@ export default function VoiceAllDialog({ all, quota, names, onStart, onStop, onC
   return (
     <div className="scbVoiceDlgWrap" role="presentation">
       <div className="scbVoiceDlg" role="dialog" aria-modal="true" aria-labelledby="scb-voice-all-h">
-        <h2 id="scb-voice-all-h" className="scbH">Озвучить всё ({TTS_ENGINE_NAMES[ttsEngine()]})</h2>
+        <h2 id="scb-voice-all-h" className="scbH">Озвучить всё</h2>
 
         {phase === 'confirm' && (
           <>
+            <VoiceAllMode force={all.force} onForce={onForce} />
             <VoiceAllFacts plan={plan} sets={sets} quota={quota} onSets={onSets} />
             <div className="fsBtnBox" style={{ gap: 6 }}>
-              {plan.items.length > 0 && <button type="button" className="fsBtn fsBtnPrimary" onClick={onStart}>Озвучить {plan.items.length}</button>}
+              {plan.items.length > 0 && <button type="button" className="fsBtn fsBtnPrimary" onClick={onStart}>{all.force ? 'Переозвучить' : 'Озвучить'} {plan.items.length}</button>}
               <button type="button" className="fsBtn" onClick={onClose}>{plan.items.length ? 'Отмена' : 'Закрыть'}</button>
             </div>
           </>

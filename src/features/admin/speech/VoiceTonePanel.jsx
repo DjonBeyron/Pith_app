@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ttsEngine } from '../../../shared/lib/localTtsApi.js'
 import { toneSummary } from './voiceAudit.js'
 import { toneRows, missingRows } from './raceVoiceTable.js'
 import { contextOn, setContextOn } from '../../rehearsal/tts/ttsContext.js'
@@ -19,7 +20,7 @@ export default function VoiceTonePanel({ t, off, confirm = q => globalThis.confi
   const all = [...t.groups.lines, ...t.groups.pitMia, ...t.groups.mia]
   const tone = toneRows(all), miss = missingRows(all), rows = [...miss, ...tone]
   const note = t.loaded ? toneSummary(t.audit) : null
-  const redo = () => { if (confirm(`Озвучить с интонацией ${rows.length} реплик Пита и Мии: переозвучить ${tone.length}${miss.length ? `, недостающих ${miss.length}` : ''} (заменит прежнюю озвучку; дублей на реплику ${takes} — расход символов ElevenLabs ×${takes})?`)) t.voice(rows) }
+  const redo = () => { if (confirm(`Озвучить с интонацией ${rows.length} реплик Пита и Мии: переозвучить ${tone.length}${miss.length ? `, недостающих ${miss.length}` : ''} (заменит прежнюю озвучку; дублей на реплику ${takes} ${ttsEngine() === 'eleven' ? ` — расход символов ElevenLabs ×${takes}` : ''})?`)) t.voice(rows) }
   return (
     <div className="rvAudit" data-testid="rv-tone">
       {note && <span className="rvNote" role="status" data-testid="rv-tone-note">{note} </span>}

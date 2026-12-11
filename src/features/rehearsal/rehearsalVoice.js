@@ -1,5 +1,6 @@
 import { generateSpeech } from '../../shared/lib/ttsApi.js'
-import { uploadToR2 } from '../../shared/lib/r2.js'
+import { uploadToR2, deleteFromR2 } from '../../shared/lib/r2.js'
+import { dropReplaced, usedUrls } from './voiceReplaced.js'
 import { bestTake, pitVoice } from '../../shared/lib/tts/voiceTakes.js'
 import { probeAudioDuration } from '../../shared/lib/audioUtils.js'
 import { getCatLines, saveCatLines } from '../../shared/api/catLinesApi.js'
@@ -28,9 +29,10 @@ export function pitVoiceCount(lines, list = REHEARSAL_LINES) {
  * Озвучить недостающие реплики и записать в настройки приложения; onStep(id) — какая озвучивается. → число озвученных. Зависимости подставляются в тестах.
  * Реплика не получилась (ElevenLabs, R2, нет прав админа) — то, что успело озвучиться до неё, всё равно записывается, а ошибка уходит наверх.
  */
-export async function voiceMissingPitLines({ list = REHEARSAL_LINES, onStep = () => {}, speak = generateSpeech, upload = uploadToR2, probe = probeAudioDuration, load = () => getCatLines({ fresh: true }), save = saveCatLines, loadVoice = loadMiaVoice, context } = {}) {
+export async function voiceMissingPitLines({ list = REHEARSAL_LINES, onStep = () => {}, speak = generateSpeech, upload = uploadToR2, probe = probeAudioDuration, load = () => getCatLines({ fresh: true }), save = saveCatLines, loadVoice = loadMiaVoice, context, remove = deleteFromR2 } = {}) {
   const lines = normalizeLines(await load())
   const todo = missingPitLines(lines, list)
+  const before = todo.map(d => lines[d.id]?.url) // устаревшая озвучка (текст в коде поменялся) заменяется — её файл стираем после записи
   if (todo.some(d => isMiaLine(d.id))) await loadVoice() // голос Мии, выбранный в админке
   let done = 0
   try {
@@ -40,7 +42,7 @@ export async function voiceMissingPitLines({ list = REHEARSAL_LINES, onStep = ()
       done++
     }
   } finally {
-    if (done) await save(linesToSave(lines))
+    if (done) { const saved = linesToSave(lines); await save(saved); await dropReplaced(before, usedUrls(saved), remove) }
   }
   return done
 }
@@ -61,9 +63,10 @@ export const qcNote = qc => (qc?.checked && qc.problems.length ? `проверк
  * Переозвучить выбранные реплики (ids) их текущим текстом, даже если они уже озвучены (таблица «Озвучка Пита», admin/speech/useRaceVoiceTable.js). Реплики с {word} и неизвестные id пропускаются.
  * Ошибка одной реплики не останавливает остальные: → { done, failed: { id: текст ошибки }, weak: { id: что нашла автопроверка } }; удавшиеся записываются в настройки одним сохранением.
  */
-export async function voicePitLines({ ids = [], onStep = () => {}, speak = generateSpeech, upload = uploadToR2, probe = probeAudioDuration, load = () => getCatLines({ fresh: true }), save = saveCatLines, loadVoice = loadMiaVoice, context } = {}) { // context: true / false — контекст соседних реплик (по умолчанию — выключатель админки, ttsContext.contextOn); fresh: перед озвучкой читаем настройки с сервера (кэш сессии мог устареть)
+export async function voicePitLines({ ids = [], onStep = () => {}, speak = generateSpeech, upload = uploadToR2, probe = probeAudioDuration, load = () => getCatLines({ fresh: true }), save = saveCatLines, loadVoice = loadMiaVoice, context, remove = deleteFromR2 } = {}) { // context: true / false — контекст соседних реплик (по умолчанию — выключатель админки, ttsContext.contextOn); fresh: перед озвучкой читаем настройки с сервера (кэш сессии мог устареть)
   const lines = normalizeLines(await load())
   if (ids.some(isMiaLine)) await loadVoice() // голос Мии, выбранный в админке
+  const before = ids.map(id => lines[id]?.url) // прежние файлы: стираются после записи новых, если адрес сменился и на файл больше никто не ссылается (voiceReplaced.js)
   const failed = {}, weak = {} // weak — озвучено, но автопроверка нашла проблемы даже у лучшего дубля: послушать вручную
   let done = 0
   for (const id of ids) {
@@ -72,7 +75,7 @@ export async function voicePitLines({ ids = [], onStep = () => {}, speak = gener
     onStep(id)
     try { const r = await voiceOne(lines[id], text, { speak, upload, probe }, id, contextOf(id, lines, context)); lines[id] = r.line; done++; if (qcNote(r.qc)) weak[id] = qcNote(r.qc) } catch (e) { failed[id] = e?.message || String(e) }
   }
-  if (done) await save(linesToSave(lines))
+  if (done) { const saved = linesToSave(lines); await save(saved); await dropReplaced(before, usedUrls(saved), remove) }
   return { done, failed, weak }
 }
 

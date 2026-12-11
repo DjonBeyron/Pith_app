@@ -22,7 +22,7 @@ describe('VarWordAudio', () => {
     const html = renderToStaticMarkup(<VarWordAudio text="a sandwich" />)
     expect(html).toContain('не озвучено в библиотеке')
     expect(html).toContain('синтезом устройства')
-    expect(html).toMatch(/<button[^>]*title="Озвучить слово через ElevenLabs[^>]*>/)
+    expect(html).toMatch(/<button[^>]*title="Озвучить слово выбранным движком[^>]*>/)
     expect(html).not.toMatch(/<button[^>]*disabled[^>]*Озвучить слово/)
     cache = null
     expect(renderToStaticMarkup(<VarWordAudio text="a sandwich" />)).toMatch(/<button[^>]*disabled=""[^>]*title="Озвучить слово/)

@@ -148,10 +148,10 @@ export function useSceneVoice(draft, deps = defaultDeps, { quotaFn = getElevenLa
     } finally { setPreviewBusy(null) }
   }, [previewBusy, deps, refreshQuota])
 
-  const { all, openAll, setSets, startAll, stopAll, closeAll } = allApi
+  const { all, openAll, setSets, setForce, startAll, stopAll, closeAll } = allApi
   return useMemo(() => ({
     lines, all, quota, busy, playing, previewBusy,
     voiceLine, removeLineAudio, playLine, previewVoice, voiceSegments, removeSegmentsAudio, playUrl,
-    openAll, setSets, startAll, stopAll, closeAll, refreshQuota, ...envApi,
-  }), [lines, all, quota, busy, playing, previewBusy, voiceLine, removeLineAudio, playLine, previewVoice, voiceSegments, removeSegmentsAudio, playUrl, openAll, setSets, startAll, stopAll, closeAll, refreshQuota, envApi])
+    openAll, setSets, setForce, startAll, stopAll, closeAll, refreshQuota, ...envApi,
+  }), [lines, all, quota, busy, playing, previewBusy, voiceLine, removeLineAudio, playLine, previewVoice, voiceSegments, removeSegmentsAudio, playUrl, openAll, setSets, setForce, startAll, stopAll, closeAll, refreshQuota, envApi])
 }

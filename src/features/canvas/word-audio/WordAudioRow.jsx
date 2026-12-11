@@ -21,7 +21,7 @@ export default function WordAudioRow({
       </span>
       <span className="warBtns">
         {has && <button className="warBtn" title="Прослушать" onClick={() => onPlay(row.url)}>▶</button>}
-        <button className="warBtn" title={has ? 'Перегенерировать через ElevenLabs' : 'Озвучить через ElevenLabs'}
+        <button className="warBtn" title={has ? 'Перегенерировать выбранным движком' : 'Озвучить выбранным движком'}
           disabled={disabled} onClick={() => onGenerate(item)}>🔊</button>
         <button className="warBtn" title="Загрузить свой файл" disabled={disabled}
           onClick={() => onUpload(item)}>📎</button>

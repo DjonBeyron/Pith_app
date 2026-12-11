@@ -10,7 +10,8 @@ import { useSegmentApplier } from './voiceSegments.js'
 // если выключены оба). Пока идёт прогон, индексы плана привязаны к позициям реплик — окно не
 // закрыть, реплики не переставить (busy у useSceneVoice).
 export function useVoiceAll({ sceneRef, deps, actions, setLine, refreshQuota }) {
-  const [all, setAll] = useState(null) // null | { phase, plan, sets, current?, progress?, result? }
+  const [all, setAll] = useState(null) // null | { phase, plan, sets, force, current?, progress?, result? }
+  const patchedRef = useRef(new Map()) // индекс реплики → поля, уже записанные в этом прогоне (sceneRef обновляется после перерисовки)
   const stopRef = useRef(false)
   const segApply = useSegmentApplier(sceneRef, actions, deps)
 
@@ -20,14 +21,16 @@ export function useVoiceAll({ sceneRef, deps, actions, setLine, refreshQuota }) 
     return sets.length ? sets : ['original']
   }, [sceneRef])
 
-  const openAll = useCallback((sets = null) => {
+  const openAll = useCallback((sets = null, force = false) => {
     const chosen = Array.isArray(sets) && sets.length ? sets : defaultSets()
-    setAll({ phase: 'confirm', sets: chosen, plan: planVoiceAll(sceneRef.current, chosen) })
+    setAll({ phase: 'confirm', sets: chosen, force, plan: planVoiceAll(sceneRef.current, chosen, { force }) })
     refreshQuota()
   }, [sceneRef, defaultSets, refreshQuota])
 
   // Смена набора в диалоге до запуска — план пересчитывается
-  const setSets = useCallback(sets => setAll(a => (a?.phase === 'confirm' && sets.length ? { ...a, sets, plan: planVoiceAll(sceneRef.current, sets) } : a)), [sceneRef])
+  const setSets = useCallback(sets => setAll(a => (a?.phase === 'confirm' && sets.length ? { ...a, sets, plan: planVoiceAll(sceneRef.current, sets, { force: !!a.force }) } : a)), [sceneRef])
+  // «Только недостающее» / «Переозвучить всё заново» — до запуска, план пересчитывается
+  const setForce = useCallback(force => setAll(a => (a?.phase === 'confirm' ? { ...a, force, plan: planVoiceAll(sceneRef.current, a.sets, { force }) } : a)), [sceneRef])
   const stopAll = useCallback(() => { stopRef.current = true }, [])
   const closeAll = useCallback(() => setAll(a => (a?.phase === 'running' ? a : null)), [])
 
@@ -36,6 +39,7 @@ export function useVoiceAll({ sceneRef, deps, actions, setLine, refreshQuota }) 
     if (!plan || all.phase !== 'confirm' || !plan.items.length) return
     stopRef.current = false
     segApply.reset()
+    patchedRef.current.clear()
     setAll(a => ({ ...a, phase: 'running', current: null, progress: { done: 0, total: plan.items.length, ok: 0, failed: [] } }))
     const result = await runVoicePlan(plan, {
       generate: item => {
@@ -49,8 +53,10 @@ export function useVoiceAll({ sceneRef, deps, actions, setLine, refreshQuota }) 
         const urlKey = set === 'translation' ? 'translationAudioUrl' : 'audioUrl'
         const old = tl[i]?.[urlKey]
         actions.updateLine(i, patch)
+        patchedRef.current.set(i, { ...patchedRef.current.get(i), ...patch })
         setLine(i, null, set)
-        if (old && old !== patch[urlKey]) removeOrphan(tl, old, i, deps, set)
+        // сцена в sceneRef ещё без записанного в этом прогоне — подмешиваем, иначе общий старый файл не удалится
+        if (old && old !== patch[urlKey]) removeOrphan(tl.map((l, n) => (patchedRef.current.has(n) ? { ...l, ...patchedRef.current.get(n) } : l)), old, i, deps, set)
       },
       onProgress: p => setAll(a => ({
         ...a, current: null,
@@ -62,5 +68,5 @@ export function useVoiceAll({ sceneRef, deps, actions, setLine, refreshQuota }) 
     refreshQuota()
   }, [all, deps, actions, setLine, refreshQuota, sceneRef, segApply])
 
-  return { all, openAll, setSets, startAll, stopAll, closeAll, running: all?.phase === 'running' }
+  return { all, openAll, setSets, setForce, startAll, stopAll, closeAll, running: all?.phase === 'running' }
 }

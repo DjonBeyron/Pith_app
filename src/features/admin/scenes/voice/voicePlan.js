@@ -58,16 +58,18 @@ const patchOfSegment = seg => {
   return patch
 }
 
+// force — «Переозвучить всё»: в план идут ВСЕ реплики/части с текстом выбранных наборов (готовые тоже), кэш готовых файлов не
+// используется; одинаковые фразы внутри плана всё равно озвучиваются один раз.
 // → { items: [{ index, set, seg?, text, hash, who, reuseFrom, reuseSet, reuseData }], generate, chars, ready, total,
 //     sets, bySet: { [set]: { total, withText, ready, items, generate, chars, parts } } }
 // seg — индекс части реплики-шаблона (нет у обычных пунктов); reuseData — готовый patch части (кэш по hash);
 // withText/ready считаются в единицах «реплика или часть шаблона», parts — сколько из них части шаблонов.
 // total/ready — по первому набору (совместимость с прежним планом только по оригиналу)
-export function planVoiceAll(scene, sets = ['original']) {
+export function planVoiceAll(scene, sets = ['original'], { force = false } = {}) {
   const tl = Array.isArray(scene?.timeline) ? scene.timeline : []
   const chars = scene?.characters ?? {}
   const readyByHash = new Map() // hash → { index, set, patch? } любого набора с актуальным файлом
-  for (const set of Object.keys(AUDIO_SETS)) {
+  for (const set of force ? [] : Object.keys(AUDIO_SETS)) { // force: готовых нет — кэш по hash не берём, всё заново
     tl.forEach((l, i) => {
       if (set === 'original' && hasVarParts(l?.text)) {
         for (const p of segmentParts(l, chars[l?.who]).parts) if (p.state === 'ready' && !readyByHash.has(p.hash)) readyByHash.set(p.hash, { index: i, set, patch: patchOfSegment(p.seg) })
@@ -93,14 +95,14 @@ export function planVoiceAll(scene, sets = ['original']) {
       if (set === 'original' && hasVarParts(l?.text)) {
         for (const p of segmentParts(l, chars[l?.who]).parts) {
           withText += 1; parts += 1
-          if (p.state !== 'ready') push(i, l, p.text, p.hash, { seg: p.k })
+          if (force || p.state !== 'ready') push(i, l, p.text, p.hash, { seg: p.k })
         }
         return
       }
       const text = setText(set, l)
       if (!text) return
       withText += 1
-      if (setState(set, l, chars[l?.who], scene) === 'ready') return
+      if (!force && setState(set, l, chars[l?.who], scene) === 'ready') return
       push(i, l, text, audioHash(text, setSpec(set, chars[l?.who], scene)))
     })
     const gen = own.filter(x => x.reuseFrom === null)

@@ -1,6 +1,8 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useBatchGenerate } from './useBatchGenerate.js'
+import TtsPick from '../../../shared/ui/TtsPick.jsx'
+import { ttsEngine, setTtsEngine, TTS_ENGINE_NAMES } from '../../../shared/lib/localTtsApi.js'
 
 const KIND_LABEL = { audio: 'аудио', photo: 'фото' }
 
@@ -19,8 +21,15 @@ function formatEta(ms) {
 // оценку оставшегося времени и живой список результатов.
 // scope — строки списка сломанных нод (BrokenNodesBadge → «⚡ Озвучить и сгенерировать заново»): план только по ним, остальные ноды
 // не трогаем; ссылки у сломанных нод не сбрасываются заранее — закрыл окно без «Начать» → всё как было, список сломанных на месте
-export default function BatchGeneratePanel({ boardApiRef, pickFile, onClose, scope = null }) {
-  const { plan, refreshPlan, running, results, etaMs, start, cancel } = useBatchGenerate(boardApiRef, pickFile, scope)
+export default function BatchGeneratePanel({ boardApiRef, pickFile, removeFile, onClose, scope = null }) {
+  const { plan, redoPlan, refreshPlan, running, results, etaMs, start, cancel } = useBatchGenerate(boardApiRef, pickFile, scope, removeFile)
+  const [engine, setEngine] = useState(ttsEngine) // чем озвучивать: тот же выбор, что в «Админка → Озвучка ПК»; generateSpeech сам уходит на этот движок
+  const redoTotal = redoPlan?.items.length ?? 0
+
+  function startRedo() {
+    if (!window.confirm(`Переозвучить ВСЕ реплики урока заново (${redoTotal}) — ${TTS_ENGINE_NAMES[engine]}?\n\nПрежняя озвучка заменится новой; старые файлы сотрутся с сервера при сохранении урока.`)) return
+    start(true)
+  }
 
   useEffect(() => { refreshPlan() }, [refreshPlan])
 
@@ -67,6 +76,13 @@ export default function BatchGeneratePanel({ boardApiRef, pickFile, onClose, sco
               </ul>
             )}
 
+            {!running && results.length === 0 && !scope && redoTotal > 0 && (
+              <div className="bgpSummary">
+                <TtsPick at={engine} onPick={id => { setTtsEngine(id); setEngine(id) }} />
+                <button className="lioBtn" onClick={startRedo}>⟳ Переозвучить всё ({redoTotal})</button>
+              </div>
+            )}
+
             {total === 0 ? (
               <div className="lioHint">{scope ? 'Из сломанных нод заново сделать нечего — см. причины выше.' : 'Генерировать нечего — либо все файлы уже на месте, либо не хватает текста/промпта (см. предупреждения выше).'}</div>
             ) : (
@@ -101,7 +117,7 @@ export default function BatchGeneratePanel({ boardApiRef, pickFile, onClose, sco
                   </span>
                   {running && <button className="lioBtn" onClick={cancel}>Остановить</button>}
                   {!running && doneCount === 0 && (
-                    <button className="lioBtn lioBtnPrimary" onClick={start}>Начать генерацию</button>
+                    <button className="lioBtn lioBtnPrimary" onClick={() => start(false)}>{plan.audioTotal && !plan.photoTotal ? 'Озвучить недостающее' : 'Начать генерацию'}</button>
                   )}
                 </div>
               </>

@@ -61,7 +61,7 @@ describe('блок «Тест игры»', () => {
   it('озвучка — тот же путь, что у уроков: generateWordAudio (ElevenLabs → R2 → word_audio) по ключу wordKey; блок вставлен в «Голос»', () => {
     const src = read('./GameTestBlock.jsx')
     expect(src).toContain("import { generateWordAudio } from '../../../shared/lib/wordAudio/wordAudioGenerate.js'")
-    expect(src).toContain('generate(r.key, r.text)')
+    expect(src).toContain('runWordBatch(list, {')
     expect(src).toContain('listWordAudio()')
     const tab = read('./AdminSpeechTab.jsx')
     expect(tab).toContain("import GameTestBlock from './GameTestBlock.jsx'")

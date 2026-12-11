@@ -25,22 +25,22 @@ const forced = (scope, node, photoId = null) => {
   return !!f && (f === 'all' || (photoId != null && f.has(photoId)))
 }
 
-function auditAudio(node, scope) {
+function auditAudio(node, scope, redo) {
   const d = node.typeData?.audio ?? {}
-  if (d.file_id && !forced(scope, node)) return null
+  if (d.file_id && !redo && !forced(scope, node)) return null
   const text = (d.text ?? '').trim()
-  if (!text) return { skip: { seq: node.seq, type: 'audio', reason: 'нет текста' } }
-  return { item: { key: node.id, nodeId: node.id, seq: node.seq, kind: 'audio', text } }
+  if (!text) return d.file_id && redo ? null : { skip: { seq: node.seq, type: 'audio', reason: 'нет текста' } }
+  return { item: { key: node.id, nodeId: node.id, seq: node.seq, kind: 'audio', text, ...(redo ? { replace: true, oldFileId: d.file_id ?? null } : {}) } }
 }
 
 // Авто-таблица (dictator) со сценарием озвучки, но без записи: озвучка + автомонтаж по таймингам слов
-function auditTable(node, scope) {
+function auditTable(node, scope, redo) {
   const d = node.typeData?.table ?? {}
   if (d.mode !== 'dictator') return scope?.has(node.id) ? { skip: { seq: node.seq, type: 'table', reason: 'не авто-таблица: озвучка только у режима «диктор»' } } : null
-  if (d.file_id && !forced(scope, node)) return null
+  if (d.file_id && !redo && !forced(scope, node)) return null
   const text = (d.script ?? '').trim()
   if (!text) return scope?.has(node.id) ? { skip: { seq: node.seq, type: 'table', reason: 'нет сценария озвучки' } } : null
-  return { item: { key: node.id, nodeId: node.id, seq: node.seq, kind: 'audio', isTable: true, text } }
+  return { item: { key: node.id, nodeId: node.id, seq: node.seq, kind: 'audio', isTable: true, text, ...(redo ? { replace: true, oldFileId: d.file_id ?? null } : {}) } }
 }
 
 function auditImageNode(node, scope) {
@@ -70,20 +70,23 @@ function auditPhotoChoice(node, scope) {
   return { items, skipped }
 }
 
-export function buildBatchPlan(nodes, scope = null) {
+// redo — «⟳ Переозвучить всё»: ВСЕ озвучиваемые ноды (audio и авто-таблица), в том числе уже озвученные; у элемента oldFileId — файл, который заменится (удаление — fileRelease.js); фото в этом режиме не трогаем
+export function buildBatchPlan(nodes, scope = null, { redo = false } = {}) {
   const items = []
   const skipped = []
 
   for (const node of [...nodes].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0))) {
     if (scope && !scope.has(node.id)) continue
     if (node.type === 'audio') {
-      const r = auditAudio(node, scope)
+      const r = auditAudio(node, scope, redo)
       if (r?.item) items.push(r.item)
       if (r?.skip) skipped.push(r.skip)
     } else if (node.type === 'table') {
-      const r = auditTable(node, scope)
+      const r = auditTable(node, scope, redo)
       if (r?.item) items.push(r.item)
       if (r?.skip) skipped.push(r.skip)
+    } else if (redo) {
+      continue
     } else if (node.type === 'photo' || node.type === 'sticker') {
       const r = auditImageNode(node, scope)
       if (r?.item) items.push(r.item)

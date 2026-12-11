@@ -145,7 +145,7 @@ export default function BuilderWindow({ onClose: onCloseProp, initialScene = nul
         )}
         <VoiceAllDialog
           all={voice.all} quota={voice.quota} names={{ a: draft.scene.characters.a.name, b: draft.scene.characters.b?.name }}
-          onStart={voice.startAll} onStop={voice.stopAll} onClose={voice.closeAll} onSets={voice.setSets}
+          onStart={voice.startAll} onStop={voice.stopAll} onClose={voice.closeAll} onSets={voice.setSets} onForce={voice.setForce}
         />
       </PanelCtx.Provider>
     </div>

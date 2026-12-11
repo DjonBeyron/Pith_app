@@ -38,7 +38,7 @@ export default function SegmentVoiceControls({ index: i, line, character, voice 
       {voice && st.state !== 'empty' && (
         <span className="scbVoiceBtns">
           {!all && (
-            <button type="button" className={st.state === 'stale' ? 'fsBtn fsBtnSmall fsBtnPrimary' : 'fsBtn fsBtnSmall'} onClick={() => voice.voiceSegments(i)} disabled={lock} title="Озвучить неозвученные и устаревшие части через ElevenLabs">
+            <button type="button" className={st.state === 'stale' ? 'fsBtn fsBtnSmall fsBtnPrimary' : 'fsBtn fsBtnSmall'} onClick={() => voice.voiceSegments(i)} disabled={lock} title="Озвучить неозвученные и устаревшие части выбранным движком">
               <Mic size={13} /> {status === 'error' ? 'Повторить' : 'Озвучить части'}
             </button>
           )}

@@ -2,6 +2,9 @@ import { useState, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useWordAudioLibrary } from './useWordAudioLibrary.js'
 import WordAudioRow from './WordAudioRow.jsx'
+import TtsPick from '../../../shared/ui/TtsPick.jsx'
+import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
+import { ttsEngine, setTtsEngine } from '../../../shared/lib/localTtsApi.js'
 import { isAutoWordAudio, setAutoWordAudio } from './autoWordAudio.js'
 
 const TABS = [
@@ -13,13 +16,14 @@ const TABS = [
 // Меню 🔊 «Озвучка слов» (кнопка в шапке канваса, WordAudioButton.jsx).
 // Библиотека живёт отдельно от уроков (PROJECT.md, «Озвучка слов»): здесь
 // видно, каких слов из уроков в базе нет, и они озвучиваются одной кнопкой
-// (ElevenLabs, по очереди) или файлом по одному. Вкладки: слова открытого
+// (выбранным движком, по очереди) или файлом по одному. Вкладки: слова открытого
 // урока, слова всех уроков (с указанием, где встречается), вся база с поиском.
 export default function WordAudioPanel({ lessonId, onClose }) {
   const L = useWordAudioLibrary(lessonId)
   const [tab,   setTab]   = useState('lesson')
   const [query, setQuery] = useState('')
   const [auto,  setAuto]  = useState(isAutoWordAudio)
+  const [engine, setEngine] = useState(ttsEngine) // чем озвучивать: ElevenLabs / ПК — выбор на этом устройстве
   const fileRef   = useRef(null)
   const uploadFor = useRef(null)   // { key, text } — для какого слова выбирают файл
   const playerRef = useRef(null)
@@ -38,6 +42,10 @@ export default function WordAudioPanel({ lessonId, onClose }) {
 
   const missing = items.filter(it => !L.lib?.get(it.key))
 
+  function regenAll() {
+    if (!items.length || !window.confirm(`Переозвучить ВСЕ слова (${items.length}) заново? Прежняя озвучка будет заменена, старые файлы удалены с сервера.`)) return
+    L.generateMany(items)
+  }
   function play(url) {
     playerRef.current?.pause()
     const a = new Audio(url)
@@ -63,7 +71,7 @@ export default function WordAudioPanel({ lessonId, onClose }) {
           <span className="bgpTitle">🔊 Озвучка слов</span>
           <span className="lioMeta">
             {L.lib ? `в базе: ${L.lib.size}` : 'база…'}
-            {quotaLeft != null && ` · ElevenLabs: ${quotaLeft.toLocaleString('ru-RU')} символов`}
+            {quotaLeft != null && engine === 'eleven' && ` · ElevenLabs: ${quotaLeft.toLocaleString('ru-RU')} символов`}
           </span>
           <button className="lioClose" onClick={onClose}>×</button>
         </div>
@@ -89,21 +97,30 @@ export default function WordAudioPanel({ lessonId, onClose }) {
           )}
           {L.busy ? (
             <>
-              <span className="lioMeta">озвучиваю «{L.busy.key}» · {L.busy.done}/{L.busy.total}</span>
               <button className="lioBtn" onClick={L.cancel}>Остановить</button>
             </>
-          ) : missing.length > 0 && (
-            <button className="lioBtn lioBtnPrimary" onClick={() => L.generateMany(missing)}>
-              Озвучить недостающие ({missing.length})
-            </button>
+          ) : (
+            <>
+              {missing.length > 0 && (
+                <button className="lioBtn lioBtnPrimary" onClick={() => L.generateMany(missing)}>
+                  Озвучить недостающие ({missing.length})
+                </button>
+              )}
+              {items.length > 0 && (
+                <button className="lioBtn" onClick={regenAll} title="Все слова вкладки заново выбранным движком; прежние файлы удаляются">
+                  ⟳ Переозвучить всё ({items.length})
+                </button>
+              )}
+            </>
           )}
         </div>
 
-        {L.busy && (
-          <div className="bgpProgressBar">
-            <div className="bgpProgressFill" style={{ width: `${(L.busy.done / L.busy.total) * 100}%` }} />
-          </div>
-        )}
+        <div className="bgpSummary">
+          <span className="lioMeta">Чем озвучивать:</span>
+          <TtsPick at={engine} onPick={id => { setTtsEngine(id); setEngine(id) }} />
+        </div>
+
+        {L.busy && <ProgressLine done={L.busy.done} total={L.busy.total} text={L.busy.key} unit="слов" />}
 
         {items.length === 0 ? (
           <div className="lioHint">

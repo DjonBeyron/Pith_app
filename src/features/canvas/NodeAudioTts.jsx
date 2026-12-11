@@ -2,8 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { analyzeWaveform, probeAudioDuration } from '../../shared/lib/audioUtils.js'
 import { generateSpeech, getElevenLabsQuota } from '../../shared/lib/ttsApi.js'
 import { StatusTag } from './NodeAudioPicker.jsx'
+import { ttsEngine, TTS_ENGINE_NAMES } from '../../shared/lib/localTtsApi.js'
 
-// Кнопка «Озвучить»: генерирует mp3 из текста ноды через ElevenLabs и
+// Кнопка «Озвучить»: генерирует mp3 из текста ноды выбранным движком и
 // заводит его в ноду ровно так же, как ручную загрузку файла (onPick) —
 // дальше файл живёт по общим правилам: локальный кэш → синк урока → R2.
 // Раз аудио генерируется из уже известного текста, ElevenLabs сразу отдаёт
@@ -62,11 +63,11 @@ export default function NodeAudioTts({ fileId, text = '', onPick, onAnalyzed, on
         className="nodeAudioTtsBtn"
         onClick={handleGenerate}
         disabled={!text.trim() || status === 'loading'}
-        title="Сгенерировать голосовое из текста выше через ElevenLabs"
+        title={`Сгенерировать голосовое из текста выше (${TTS_ENGINE_NAMES[ttsEngine()]})`}
       >
         🔊 Озвучить
       </button>
-      <StatusTag label="ElevenLabs" status={status} />
+      <StatusTag label={TTS_ENGINE_NAMES[ttsEngine()]} status={status} />
       {remaining != null && (
         <span className="nodeAudioTtsQuota">осталось {remaining.toLocaleString('ru-RU')} симв.</span>
       )}

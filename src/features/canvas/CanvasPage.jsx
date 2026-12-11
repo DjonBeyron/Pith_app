@@ -299,6 +299,7 @@ export default function CanvasPage({ lessonId, moduleLessons = [], module = null
         <BatchGeneratePanel
           boardApiRef={boardApiRef}
           pickFile={pickFile}
+          removeFile={removeFile}
           scope={showBatchGen.scope ?? null}
           onClose={() => setShowBatchGen(false)}
         />

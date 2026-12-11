@@ -4,7 +4,9 @@ import { getCatLines } from '../../../shared/api/catLinesApi.js'
 import { normalizeLines } from '../../player/modules/rotate-phone/wordLaneCatLines.js'
 import { FIXTURES, FIXTURE_IDS } from '../../rehearsal/rehearsalFixtures.js'
 import { parsePlanJson, textRows, fixtureJson } from '../../rehearsal/rehearsalTestForm.js'
-import { pitVoiceCount, voiceMissingPitLines, voiceMissingTexts } from '../../rehearsal/rehearsalVoice.js'
+import { pitVoiceCount, voiceMissingPitLines, voicePitLines, voiceMissingTexts } from '../../rehearsal/rehearsalVoice.js'
+import { REHEARSAL_LINES } from '../../rehearsal/rehearsalLines.js'
+import VoiceEnginePick, { spendNote } from './VoiceEnginePick.jsx'
 
 // «Тест игры» → «Репетиция (симуляция)» (CONCEPT_REHEARSAL.md): та же игра, но сценарий «Репетиция с Питом» по плану — фикстура на выбор и JSON плана, который можно править (он запоминается в браузере админа).
 // «Озвучить» — озвучка всех кусков, слов и двойников плана в библиотеку слов (как у кусков в обычном тесте) и реплик Пита (настройки приложения, как в редакторе ноды). «Запустить репетицию» — тот же RotatePhoneModule
@@ -33,6 +35,14 @@ export default function GameTestRehearsal({ form, onChange, lib, generate }) {
     setVoicing(''); setErrors(failed); setRev(n => n + 1)
   }
 
+  async function voiceAll() { // «переозвучить всё заново»: слова плана и ВСЕ реплики репетиции; прежние файлы стираются после записи новых (rehearsalVoice, wordAudioApi)
+    const sure = globalThis.confirm?.(`Переозвучить заново всё: ${rows.filter(r => r.key).length} слов и кусков плана и ${count.total} реплик Пита (прежняя озвучка удалится${spendNote()})?`) ?? false
+    if (!sure) return
+    const { failed } = await voiceMissingTexts(rows.map(r => ({ ...r, has: false })), generate, setVoicing)
+    try { const r = await voicePitLines({ ids: REHEARSAL_LINES.map(d => d.id), onStep: setVoicing }); const bad = Object.keys(r.failed); if (bad.length) failed.pit = `не озвучилось: ${bad.join(', ')} — ${r.failed[bad[0]]}` } catch (e) { failed.pit = e?.message || String(e) }
+    setVoicing(''); setErrors(failed); setRev(n => n + 1)
+  }
+
   return (
     <>
       <label className="aspLabel">Фикстура
@@ -55,6 +65,8 @@ export default function GameTestRehearsal({ form, onChange, lib, generate }) {
       </ul>
       <div className="aspRow">
         <button type="button" className="aspChip" onClick={voice} disabled={!!voicing || playing || (!missing.length && count.done === count.total) || !lib || !plan} data-testid="rh-test-voice">{voicing ? 'Озвучиваю…' : missing.length || count.done < count.total ? `Озвучить (${missing.length}${count.done < count.total ? ` + реплики ${count.total - count.done}` : ''})` : 'Всё озвучено'}</button>
+        <button type="button" className="aspChip" onClick={voiceAll} disabled={!!voicing || playing || !lib || !plan} data-testid="rh-test-voice-all">Переозвучить всё заново</button>
+        <VoiceEnginePick />
         <button type="button" className="aspSay" onClick={() => startRef.current?.()} disabled={!plan || playing || status.busy || !status.ready} data-testid="rh-test-start">{runs > 0 ? 'Ещё раз' : 'Запустить репетицию'}</button>
       </div>
       {plan && <RotatePhoneModule key={rev} node={node} bare forceDebug startRef={startRef} onStatus={setStatus} onDone={onDone} />}

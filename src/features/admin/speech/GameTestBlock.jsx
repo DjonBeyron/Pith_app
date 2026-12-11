@@ -2,12 +2,16 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import RotatePhoneModule from '../../player/modules/rotate-phone/RotatePhoneModule.jsx'
 import { listWordAudio, cachedWordAudio, subscribeWordAudio } from '../../../shared/lib/wordAudio/wordAudioApi.js'
 import { generateWordAudio } from '../../../shared/lib/wordAudio/wordAudioGenerate.js'
+import { runWordBatch } from '../../../shared/lib/wordAudio/wordAudioBatch.js'
+import TtsPick from '../../../shared/ui/TtsPick.jsx'
+import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
+import { ttsEngine, setTtsEngine } from '../../../shared/lib/localTtsApi.js'
 import { loadTestForm, saveTestForm, chunkRows } from './gameTestRows.js'
 import GameTestRehearsal from './GameTestRehearsal.jsx'
 import { loadRehearsalForm, saveRehearsalForm, subscribeRehearsalForm } from '../../rehearsal/rehearsalTestForm.js'
 
 // Админ → «Голос»: «Тест игры» — быстрый запуск «Повтори за диктором» без урока, чтобы отлаживать анимацию и звук. Фраза с кусками через «|» и перевод (по умолчанию «I'm | trying | to learn»);
-// «Озвучить» — озвучка кусков в общую библиотеку слов тем же путём, что у уроков (generateWordAudio: ElevenLabs → R2 → word_audio, ключ wordKey), у каждого куска видно «есть / нет озвучки»;
+// «Озвучить» — озвучка кусков в общую библиотеку слов тем же путём, что у уроков (generateWordAudio: выбранный движок → R2 → word_audio, ключ wordKey), у каждого куска видно «есть / нет озвучки»;
 // «Запустить игру» — синтетическая нода rotate_phone, игра на весь экран. Тап по кнопке — жест (микрофон, звук, полный экран — ровно как «Начать» в уроке): кнопка вызывает start() модуля через startRef.
 // HUD настроек (⚙) и «Скачать отладку» включены всегда (forceDebug). Результаты нигде не пишутся, XP не начисляется. После игры кнопка превращается в «Ещё раз».
 // Переключатель «Нода (как сейчас)» / «Репетиция (симуляция)»: второй режим — сценарий «Репетиция с Питом» по плану-фикстуре (GameTestRehearsal.jsx, CONCEPT_REHEARSAL.md); режим запоминается в браузере админа.
@@ -17,6 +21,8 @@ export default function GameTestBlock({ generate = generateWordAudio }) {
   const changeR = patch => { const next = { ...rform, ...patch }; setRform(next); saveRehearsalForm(next) } // сохранение оповещает «Шлифовку репетиции» (общая форма: фикстура и JSON плана)
   const [lib, setLib] = useState(() => cachedWordAudio())
   const [voicing, setVoicing] = useState('')   // ключ куска, который озвучивается сейчас
+  const [engine, setEngine] = useState(ttsEngine) // ElevenLabs / ПК — выбор на этом устройстве
+  const [step, setStep] = useState(null)       // { text, done, total } — идёт массовая озвучка
   const [errors, setErrors] = useState({})     // ключ → текст ошибки
   const [status, setStatus] = useState({ phase: 'wait', busy: false, ready: false, problem: '' })
   const [runs, setRuns] = useState(0)
@@ -32,13 +38,15 @@ export default function GameTestBlock({ generate = generateWordAudio }) {
   const missing = rows.filter(r => r.key && !r.has)
   const playing = status.phase === 'game'
 
-  async function voice() {
-    const failed = {}
-    for (const r of missing) {
-      setVoicing(r.key)
-      try { await generate(r.key, r.text) } catch (e) { failed[r.key] = e?.message || String(e) }
-    }
-    setVoicing('')
+  // force — «Переозвучить всё»: и готовые куски заново (прежний файл стирается после записи нового, см. saveWordAudio)
+  async function voice(force = false) {
+    const list = (force ? rows.filter(r => r.key) : missing).map(r => ({ key: r.key, text: r.text }))
+    if (force && !window.confirm(`Переозвучить все куски (${list.length}) заново? Прежняя озвучка будет заменена.`)) return
+    const { failed } = await runWordBatch(list, {
+      generate,
+      onStep: (key, done, total) => { setVoicing(key); setStep({ text: key, done, total }) },
+    })
+    setVoicing(''); setStep(null)
     setErrors(failed)
   }
 
@@ -82,9 +90,12 @@ export default function GameTestBlock({ generate = generateWordAudio }) {
         {!rows.length && <li>Введите фразу: куски через «|»</li>}
       </ul>
       <div className="aspRow">
-        <button type="button" className="aspChip" onClick={voice} disabled={!!voicing || !missing.length || !lib} data-testid="game-test-voice">{voicing ? 'Озвучиваю…' : missing.length ? `Озвучить (${missing.length})` : 'Всё озвучено'}</button>
+        <button type="button" className="aspChip" onClick={() => voice()} disabled={!!voicing || !missing.length || !lib} data-testid="game-test-voice">{voicing ? 'Озвучиваю…' : missing.length ? `Озвучить (${missing.length})` : 'Всё озвучено'}</button>
+        <button type="button" className="aspChip" onClick={() => voice(true)} disabled={!!voicing || !rows.some(r => r.key) || !lib} data-testid="game-test-revoice">⟳ Переозвучить всё ({rows.filter(r => r.key).length})</button>
+        <TtsPick at={engine} onPick={id => { setTtsEngine(id); setEngine(id) }} />
         <button type="button" className="aspSay" onClick={() => startRef.current?.()} disabled={!rows.length || playing || status.busy || !status.ready} data-testid="game-test-start">{runs > 0 ? 'Ещё раз' : 'Запустить игру'}</button>
       </div>
+      {step && <ProgressLine done={step.done} total={step.total} text={step.text} unit="кусков" />}
       <RotatePhoneModule node={node} bare forceDebug startRef={startRef} onStatus={setStatus} onDone={onDone} />
       <p className="aspHint">Куски без озвучки прозвучат голосом системы. Игра открывается на весь экран; в углу кнопка ⚙ (настройки на лету, «Скачать отладку», «Перезапустить ступень»). Результаты не сохраняются, XP не начисляется. Распознавание только Vosk: если модели нет, появится уведомление о загрузке.</p>
     </section>
