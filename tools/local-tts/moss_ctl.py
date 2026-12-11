@@ -73,6 +73,15 @@ def installed(h) -> bool:
         return False
 
 
+def stale(h) -> bool:
+    """Здесь уже ставили, но набором шагов прежней версии программы: вкладка сама повторит установку (данные сохраняются, скачанное берётся из папки)."""
+    try:
+        mark = json.loads(paths(h)["done"].read_text(encoding="utf-8"))
+        return mark.get("home") == str(h) and mark.get("setup") != SETUP
+    except Exception:
+        return False
+
+
 def health():
     try:
         with DIRECT.open(f"http://127.0.0.1:{PORT}/health", timeout=1.5) as r:
@@ -228,7 +237,7 @@ def status() -> dict:
     h, job, proc = home(), state["job"], state["proc"]
     hl = health()
     server = "on" if hl else "off" if proc is None else "starting" if proc.poll() is None else "crashed"
-    out = {"home": str(h) if h else "", "suggest": str(Path.home().anchor or "/") + "pithy-moss", "installed": bool(h and installed(h)), "port": PORT, "server": server, "health": hl,
+    out = {"home": str(h) if h else "", "suggest": str(HERE / "moss"), "stale": bool(h and stale(h)), "installed": bool(h and installed(h)), "port": PORT, "server": server, "health": hl,
            "seconds": round(time.time() - state["started"]) if proc else 0, "exit": proc.poll() if proc else None, "last": state["last"], "job": job, "model": cfg().get("moss_model", ""),
            "training": training()}
     if h:

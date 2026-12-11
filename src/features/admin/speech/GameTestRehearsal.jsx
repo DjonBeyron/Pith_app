@@ -6,7 +6,8 @@ import { FIXTURES, FIXTURE_IDS } from '../../rehearsal/rehearsalFixtures.js'
 import { parsePlanJson, textRows, fixtureJson } from '../../rehearsal/rehearsalTestForm.js'
 import { pitVoiceCount, voiceMissingPitLines, voicePitLines, voiceMissingTexts } from '../../rehearsal/rehearsalVoice.js'
 import { REHEARSAL_LINES } from '../../rehearsal/rehearsalLines.js'
-import VoiceEnginePick, { spendNote } from './VoiceEnginePick.jsx'
+import VoiceEnginePick from './VoiceEnginePick.jsx'
+import { spendNote } from './raceVoiceTable.js'
 
 // «Тест игры» → «Репетиция (симуляция)» (CONCEPT_REHEARSAL.md): та же игра, но сценарий «Репетиция с Питом» по плану — фикстура на выбор и JSON плана, который можно править (он запоминается в браузере админа).
 // «Озвучить» — озвучка всех кусков, слов и двойников плана в библиотеку слов (как у кусков в обычном тесте) и реплик Пита (настройки приложения, как в редакторе ноды). «Запустить репетицию» — тот же RotatePhoneModule

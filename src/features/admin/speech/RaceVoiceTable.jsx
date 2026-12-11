@@ -1,11 +1,11 @@
 import PolishSettings from './PolishSettings.jsx'
 import RaceMiaVoice from './RaceMiaVoice.jsx'
 import RaceVoiceRow from './RaceVoiceRow.jsx'
-import VoiceEnginePick, { spendNote } from './VoiceEnginePick.jsx'
+import VoiceEnginePick from './VoiceEnginePick.jsx'
 import VoiceAuditPanel from './VoiceAuditPanel.jsx'
 import VoiceTonePanel from './VoiceTonePanel.jsx'
 import useRaceVoiceTable from './useRaceVoiceTable.js'
-import { voiceCount, missingRows, voiceable, unvoicedFirst, missingNote } from './raceVoiceTable.js'
+import { voiceCount, missingRows, voiceable, unvoicedFirst, missingNote, spendNote } from './raceVoiceTable.js'
 
 // Админ → «Голос» → «Встряхнём память» → «Озвучка Пита»: фразы плана целиком (английская фраза одной записью, game2_phrases), все реплики игры (каталог raceLines.js), смыслы и ситуации фраз текущего плана и (свёрнуто) переводы слов — текст, статус озвучки, переозвучка.
 // Реплики Мии (mia_*, boss_mia_*) — отдельный сворачиваемый блок рядом, «Озвучка Мии» (RaceMiaVoice.jsx, miaOpen / onMiaToggle), на тех же данных; реплики Пита в эпизоде и финале (pit_*, boss_pit_*) — здесь, его голосом (v3.3.240). Сворачивается (open / onToggle ведёт блок через usePolishOpen, по умолчанию свёрнуто). Сверху — «озвучено N из M», «Озвучить недостающие» и «Переозвучить все» (второе — по ВСЕМ репликам Пита и Мии, с подтверждением: прежние файлы стираются из R2 после записи новых; движок выбирается рядом — ElevenLabs или ПК).

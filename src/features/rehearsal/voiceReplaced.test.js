@@ -29,7 +29,7 @@ describe('удаление прежней озвучки', () => {
     await expect(voicePitLines({ ids: [A.id], ...mk({ lines: { [A.id]: { text: A.text, url: 'old/a.mp3' } } }, { save: async () => { throw new Error('rls') } }) })).rejects.toThrow('rls')
     expect(calls).toEqual([])
     n = 0
-    const bad = mk({ lines: { [A.id]: { text: A.text, url: 'old/a.mp3' }, [B.id]: { text: B.text, url: 'old/b.mp3' } } }, { remove: async () => { throw new Error('r2') }, upload: async f => { if (++n === 1) throw new Error('boom'); return 'new/ok.mp3' } })
+    const bad = mk({ lines: { [A.id]: { text: A.text, url: 'old/a.mp3' }, [B.id]: { text: B.text, url: 'old/b.mp3' } } }, { remove: async () => { throw new Error('r2') }, upload: async () => { if (++n === 1) throw new Error('boom'); return 'new/ok.mp3' } })
     const r = await voicePitLines({ ids: [A.id, B.id], ...bad })
     expect(r.done).toBe(1); expect(r.failed[A.id]).toBe('boom')
   })

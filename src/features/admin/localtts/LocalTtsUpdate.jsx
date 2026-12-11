@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LAUNCHER_NEED } from '../../../shared/lib/localTts/localTtsControl.js'
 import { updateLauncher, UPDATE_FROM } from '../../../shared/lib/localTts/launcherUpdate.js'
 import { ttsLog } from '../../../shared/lib/localTts/localTtsLog.js'
@@ -9,22 +9,25 @@ const load = () => import('./localTtsBundle.js').then(m => ({ files: m.BUNDLE_FI
 
 // Плашка «на ПК старая версия программы озвучки». Пускатель с версии UPDATE_FROM обновляется одной кнопкой прямо отсюда (файлы шлёт вкладка, он заменяет их и перезапускается сам —
 // launcherUpdate.js); более старый этого не умеет — ему в последний раз нужен архив и install.bat. Голоса, окружения и модели обновление не трогает.
-export default function LocalTtsUpdate({ have, refresh }) {
+export default function LocalTtsUpdate({ have, idle = false, refresh }) {
   const [step, setStep] = useState(null) // { done, total, text }
   const [msg, setMsg] = useState('')
-  if (have == null || (have >= LAUNCHER_NEED && !msg)) return null
-  const auto = have >= UPDATE_FROM
   const run = async () => {
     setMsg(''); ttsLog(`[обновление] с версии ${have} на ${LAUNCHER_NEED}`)
     try { await updateLauncher({ load, onStep: (done, total, text) => setStep({ done, total, text }) }); setMsg(`Готово: на компьютере версия ${LAUNCHER_NEED}. Серверы озвучки, которые работали, запускаются снова.`); ttsLog('[обновление] готово') }
     catch (e) { ttsLog(`[обновление] не получилось: ${e.message}`); setMsg(`Не получилось: ${e.offline ? 'нет связи с программой на компьютере' : e.message}`) }
     setStep(null); refresh()
   }
+  const auto = have != null && have >= UPDATE_FROM && have < LAUNCHER_NEED
+  const tried = useRef(false)
+  // приложение обновилось, а на ПК прежняя программа — обновляем её сами, без кнопки (один раз за открытие вкладки; не во время установки и дообучения)
+  useEffect(() => { if (auto && idle && !tried.current) { tried.current = true; run() } })
+  if (have == null || (have >= LAUNCHER_NEED && !msg)) return null
   if (have >= LAUNCHER_NEED) return <p className="lttDone" role="status" data-testid="ltt-updated">{msg}</p>
   return (
     <div className="lttOff" role="alert" data-testid="ltt-old">
       <p><b>На ПК старая версия программы озвучки</b> ({have}, нужна {LAUNCHER_NEED}): новое там не работает. Голоса, модели и настройки при обновлении сохраняются.</p>
-      {auto && <div className="aspRow"><button type="button" className="aspSay" disabled={!!step} onClick={run} data-testid="ltt-update">{step ? 'Обновляю…' : 'Обновить программу на ПК'}</button><span className="aspHint">Скачивать и запускать ничего не нужно — всё сделается отсюда, секунд за десять.</span></div>}
+      {auto && <div className="aspRow"><button type="button" className="aspSay" disabled={!!step} onClick={run} data-testid="ltt-update">{step ? 'Обновляю…' : 'Обновить ещё раз'}</button><span className="aspHint">Программа на ПК обновляется сама при обновлении приложения — скачивать и запускать ничего не нужно.</span></div>}
       {!auto && <><p>Эта версия ещё не умеет обновляться из браузера — <b>в последний раз</b> вручную: скачайте архив, распакуйте поверх прежней папки и запустите <code>install.bat</code>. Дальше обновления ставятся кнопкой прямо здесь.</p><LocalTtsDownload /></>}
       {step && <ProgressLine done={step.done} total={step.total} text={step.text} unit="шагов" eta={false} />}
       {msg && <p role="status" data-testid="ltt-update-msg">{msg}</p>}

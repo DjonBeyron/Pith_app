@@ -2,6 +2,7 @@ import { useState } from 'react'
 import useLocalTts from './useLocalTts.js'
 import { localEngine } from '../../../shared/lib/localTtsApi.js'
 import LocalTtsUpdate from './LocalTtsUpdate.jsx'
+import useLocalTtsAuto from './useLocalTtsAuto.js'
 import LocalTtsProvider from './LocalTtsProvider.jsx'
 import LocalTtsQwen from './LocalTtsQwen.jsx'
 import MossTab from './moss/MossTab.jsx'
@@ -17,6 +18,7 @@ export default function AdminLocalTtsTab() {
   const tts = useLocalTts()
   const { st } = tts
   const [eng, setEng] = useState(localEngine)
+  const auto = useLocalTtsAuto(st, tts.refresh)
   return (
     <div className="lttWrap" data-testid="admin-local-tts">
       <LocalTtsProvider onPick={id => id !== 'eleven' && setEng(id)} />
@@ -27,7 +29,8 @@ export default function AdminLocalTtsTab() {
           </button>
         ))}
       </nav>
-      <LocalTtsUpdate have={st?.launcher ?? null} refresh={tts.refresh} />
+      <LocalTtsUpdate have={st?.launcher ?? null} idle={!!st && st.job?.state !== 'run' && st.moss?.job?.state !== 'run' && !st.moss?.training} refresh={tts.refresh} />
+      {auto && <p className="aspHint" role="status" data-testid="ltt-auto">{auto}</p>}
       {eng === 'qwen' ? <LocalTtsQwen {...tts} /> : <MossTab st={st} offline={tts.offline} refresh={tts.refresh} />}
     </div>
   )

@@ -5,7 +5,7 @@ import MossTune from './MossTune.jsx'
 import LocalTtsVoices from '../LocalTtsVoices.jsx'
 import LocalTtsTrain from '../LocalTtsTrain.jsx'
 import LocalTtsTry from '../LocalTtsTry.jsx'
-import LocalTtsDownload from '../LocalTtsDownload.jsx'
+import LocalTtsInstall from '../LocalTtsInstall.jsx'
 import '../../../../styles/admin-moss.css'
 
 const PAGES = [['setup', 'Установка и сервер'], ['voices', 'Голоса'], ['clone', 'Обучение по образцу'], ['tune', 'Дообучение модели'], ['try', 'Проба']]
@@ -20,7 +20,7 @@ export default function MossTab({ st, offline, refresh }) {
   const [page, setPage] = useState('setup')
   const open = id => id === 'setup' || (id === 'tune' ? !!m?.installed : on)
   const at = open(page) ? page : 'setup'
-  if (offline) return <div className="lttOff" role="alert"><p><b>Нет связи с программой на компьютере.</b> Скачайте установщик, распакуйте в любую папку и запустите <code>install.bat</code> — подробности в подвкладке «Квин» → «Сервер». После этого MOSS ставится отсюда, из браузера.</p><LocalTtsDownload /></div>
+  if (offline) return <div className="lttOff" role="alert"><p><b>Нет связи с программой на компьютере.</b> Если она ещё не установлена — поставьте её отсюда: выберите папку, и программа, а за ней и MOSS с моделью, установятся туда.</p><LocalTtsInstall eng="moss" /><p>Нужен Python 3.12 (python.org, при установке отметьте «Add python.exe to PATH»).</p></div>
   if (st && !m) return <p className="aspHint" data-testid="moss-old">Движок MOSS появится после обновления программы на ПК (сообщение выше).</p>
   if (!m) return <p className="aspHint">Проверяю связь с компьютером…</p>
   return (

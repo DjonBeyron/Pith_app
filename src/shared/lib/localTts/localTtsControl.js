@@ -4,7 +4,7 @@ import { localTtsUrl } from '../localTtsApi.js'
 import { ttsLog } from './localTtsLog.js'
 
 export const LAUNCHER_URL = 'http://127.0.0.1:8764'
-export const LAUNCHER_NEED = 13 // версия пускателя в текущем установщике (VERSION в tools/local-tts/launcher.py; сверяется тестом архива): на ПК старше — вкладка зовёт обновить
+export const LAUNCHER_NEED = 14 // версия пускателя в текущем установщике (VERSION в tools/local-tts/launcher.py; сверяется тестом архива): на ПК старше — вкладка зовёт обновить
 export const MAX_VOICE_FILE = 300 * 1024 * 1024 // запись целиком читается в память сервера — пятичасовой файл сначала обрежьте до чистого куска
 
 export async function call(base, path, { method = 'GET', body = null, raw = null, timeout = 8000, quiet = false } = {}) {

@@ -14,6 +14,3 @@ export default function VoiceEnginePick({ onPick = () => {} }) {
     </span>
   )
 }
-
-/** Пометка для confirm: расход символов бывает только у ElevenLabs; с ПК — пусто */
-export const spendNote = (engine = ttsEngine()) => (engine === 'eleven' ? ', тратит символы ElevenLabs' : '')

@@ -24,7 +24,7 @@ HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 13
+PORT, SERVER_PORT, VERSION = 8764, 8765, 14
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
@@ -208,7 +208,7 @@ def resume(argv):
 def status():
     st, h = server_state()
     busy = state["job"] and state["job"]["state"] == "run" and state.get("meter")
-    return {"launcher": VERSION, "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
+    return {"launcher": VERSION, "here": str(HERE), "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
             "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": state["job"],
             "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"],
             "download": download_progress(state["model"]) if st == "starting" else moss_ctl.metered(state, state["meter"]) if busy else None, "moss": moss_ctl.status()}

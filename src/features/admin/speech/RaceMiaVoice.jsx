@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import PolishSettings from './PolishSettings.jsx'
 import MiaVoicePicker from './MiaVoicePicker.jsx'
-import VoiceEnginePick, { spendNote } from './VoiceEnginePick.jsx'
+import VoiceEnginePick from './VoiceEnginePick.jsx'
 import RaceVoiceRow from './RaceVoiceRow.jsx'
 import { getElevenLabsQuota } from '../../../shared/lib/ttsApi.js'
-import { voiceCount, missingRows, voiceable, unvoicedFirst, missingNote } from './raceVoiceTable.js'
+import { voiceCount, missingRows, voiceable, unvoicedFirst, missingNote, spendNote } from './raceVoiceTable.js'
 import { isMiaLine } from '../../pitrace/mia/miaLines.js'
 import { MIA_MANNERS, readMiaManner, writeMiaManner } from '../../pitrace/mia/miaVoice.js'
 

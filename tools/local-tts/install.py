@@ -19,6 +19,11 @@ WIN = sys.platform == "win32"
 
 def say(text):
     print(text, flush=True)
+    try:  # то же - в install.log: вкладка читает его из папки и прикладывает к логу для GitHub, фотографировать окно не нужно
+        with (HERE / "install.log").open("a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
+    except OSError:
+        pass
 
 
 def pythonw() -> str:
@@ -103,7 +108,7 @@ def install():
     say(f"НЕ ПОЛУЧИЛОСЬ: пускатель не отвечает ({last_error}). Последние строки его журнала:")
     log = HERE / "launcher.log"
     say("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[-15:]) if log.exists() else "(журнала нет - программа не стартовала; возможно, её блокирует антивирус)")
-    say("Сфотографируйте это окно и пришлите.")
+    say("Вернитесь во вкладку «Озвучка ПК», нажмите «Лог озвучки в GitHub» и напишите «читай» - этот текст уйдёт вместе с логом.")
     return 1
 
 

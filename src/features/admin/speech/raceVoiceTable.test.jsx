@@ -98,6 +98,11 @@ describe('таблица и блок', () => {
     expect(h.match(/data-testid="rv-row-/g)).toHaveLength(ALL); expect(h.match(/data-testid="rv-voice"/g)).toHaveLength(ALL) // реплики Мии — отдельный блок «Озвучка Мии» (v3.3.233), в таблице Пита их нет
     expect(h).toContain('value="новый текст"'); expect(h).toContain('>Переозвучить<'); expect(h).toContain('>Озвучить<')
   })
+  it('рядом с кнопками — выбор движка озвучки (ElevenLabs / ПК); «Переозвучить все» берёт и реплики Мии', () => {
+    const h = html()
+    expect(h).toContain('data-testid="rv-engine"'); expect(h).toContain('data-testid="ltt-pick-eleven"'); expect(h).toContain('data-testid="ltt-pick-moss"')
+    expect(readFileSync(new URL('./RaceVoiceTable.jsx', import.meta.url), 'utf8')).toContain('...t.groups.mia].filter(voiceable)')
+  })
   it('свёрнута по умолчанию: только заголовок «Озвучка Пита» и сводка', () => {
     const h = html({ open: false })
     expect(h).toContain('Озвучка Пита'); expect(h).toContain('aria-expanded="false"'); expect(h).toContain(`озвучено 1 из ${ALL}`); expect(h).not.toContain('rv-row-')

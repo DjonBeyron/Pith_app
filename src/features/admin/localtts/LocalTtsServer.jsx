@@ -6,6 +6,7 @@ import { localTtsCfg, setLocalTtsCfg } from '../../../shared/lib/localTtsApi.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import LocalTtsDownload from './LocalTtsDownload.jsx'
+import LocalTtsInstall from './LocalTtsInstall.jsx'
 import LocalTtsDownloadBar from './LocalTtsDownloadBar.jsx'
 
 const STATE = { off: 'выключен', starting: 'запускается…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
@@ -31,14 +32,9 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
       <h3 className="aspH">Сервер на этом компьютере</h3>
       {offline && (
         <div className="lttOff" role="alert">
-          <p><b>Нет связи с программой на компьютере.</b> Сделайте один раз:</p>
-          <ol>
-            <li>Скачайте установщик кнопкой ниже и распакуйте архив в любую папку.</li>
-            <li>Запустите в ней <code>install.bat</code>. Окно напишет шаги и в конце — «ГОТОВО: пускатель работает». Если написано другое — пришлите фото окна.</li>
-            <li>Вернитесь сюда: вместо этого сообщения <b>в этом же блоке</b> появятся кнопки «Установить» и «Запустить».</li>
-          </ol>
+          <p><b>Нет связи с программой на компьютере.</b> Если она ещё не установлена — поставьте её отсюда:</p>
+          <LocalTtsInstall eng="qwen" />
           <p>Нужен Python 3.12 (python.org, при установке отметьте «Add python.exe to PATH»).</p>
-          <LocalTtsDownload />
           {why.length > 0 && <ul>{why.map(w => <li key={w}>{w}</li>)}</ul>}
           <button type="button" className="aspChip" onClick={refresh}>Проверить связь</button>
         </div>

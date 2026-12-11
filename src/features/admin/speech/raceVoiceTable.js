@@ -1,3 +1,4 @@
+import { ttsEngine } from '../../../shared/lib/localTtsApi.js'
 import { transKey, transTexts } from '../../pitrace/raceTrans.js'
 import { meaningRows } from './racePhraseMeaning.js'
 import { phrasesOf } from '../../pitrace/racePhraseData.js'
@@ -76,3 +77,6 @@ export const durLabel = s => (s > 0 ? `${(Math.round(s * 10) / 10).toString().re
 
 /** Строки эпизода «Мия» (mia/miaLines.js): те же строки реплик, с пометкой, чьим голосом озвучиваются (Мия — второй аккаунт ElevenLabs, Пит — обычный голос) */
 export const miaRows = (list, lines, audit = null) => lineRows(list, lines, audit).map((r, i) => ({ ...r, label: list[i].who === 'mia' ? 'Мия · второй аккаунт ElevenLabs (голос — секрет ELEVENLABS_VOICE_ID_MIA)' : 'Пит · обычный голос' }))
+
+/** Пометка для confirm массовой озвучки: расход символов бывает только у ElevenLabs; с ПК — пусто */
+export const spendNote = (engine = ttsEngine()) => (engine === 'eleven' ? ', тратит символы ElevenLabs' : '')
