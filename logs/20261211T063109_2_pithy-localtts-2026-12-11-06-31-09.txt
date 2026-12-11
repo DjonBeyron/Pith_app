@@ -1,0 +1,34 @@
+Pithy — лог озвучки на ПК, v3.3.512, 2026-12-11T06:31:09.205Z
+Браузер: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 YaBrowser/26.11.0.0 Safari/537.36
+Страница: https://pith-app-git-claude-cool-euler-bb396v-djonbeyrons-projects.vercel.app
+Чем озвучивать: local; настройки: {"pit":"voice","mia":"voice-3","model":"1.7B","timings":true,"style":{"pit":{"temperature":0.9,"top_p":1,"bright":0,"loud":true},"mia":{"temperature":0.9,"top_p":1,"bright":0,"loud":true}}}
+Пускатель: {"launcher":10,"installed":true,"python":"3.14.4","gpu":true,"server":"on","model":"1.7B","seconds":76,"health":{"ok":true,"engine":"Qwen3-TTS 1.7B","device":"cuda","voices":["voice-1-2","voice-1","voice-2-2","voice-2-3","voice-2","voice-3","voice-4","voice-5","voice"],"busy":false},"job":null,"exit":null,"last":["Загружаю Qwen3-TTS 1.7B (первый запуск скачивает модель, несколько ГБ)...","********","Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.","********","\"sox\" �� ���� ����७��� ��� ���譥�","��������, �ᯮ��塞�� �ணࠬ��� ��� ������ 䠩���.","SoX could not be found!","If you do not have SoX, proceed here:","- - - http://sox.sourceforge.net/ - - -","If you do (or think that you should) have SoX, double-check your","path variables.","Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]","Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 3276.80it/s]","Готово: cuda; голоса: Мия 1, Мия 1, Пробы на пита2, Мия 2, Мия 3, Пробы на пита, Пробы на пита, Пробы на пита","[голос] создан «Пробы на пита2» (voice-2-3), 76.4 c, текст: Встряхнет память, я говорю слова а ты переводишь вслух. отличное произношение. з"],"download":null}
+
+== Запросы страницы ==
+06:29:54.515 POST /start: ок
+06:30:30.045 [голос] создаю «Пробы на пита2»: файл Пробы на пита2.wav, 12.9 МБ, с 0 с, длина 76.4 с, текст 1101 зн.
+06:30:30.108 POST /voices?title=%D0%9F%D1%80%D0%BE%D0%B1%D1%8B+%D0%BD%D0%B0+%D0%BF%D0%B8%D1%82%D0%B02&text=%D0%92%D1%81%D1%82%D1%80%D1%8F%D1%85%D0%BD%D0%B5%D1%82+%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D1%8C%2C+%D1%8F+%D0%B3%D0%BE%D0%B2%D0%BE%D1%80%D1%8E+%D1%81%D0%BB%D0%BE%D0%B2%D0%B0+%D0%B0+%D1%82%D1%8B+%D0%BF%D0%B5%D1%80%D0%B5%D0%B2%D0%BE%D0%B4%D0%B8%D1%88%D1%8C+%D0%B2%D1%81%D0%BB%D1%83%D1%85.+%D0%BE%D1%82%D0%BB%D0%B8%D1%87%D0%BD%D0%BE%D0%B5+%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%BD%D0%BE%D1%88%D0%B5%D0%BD%D0%B8%D0%B5.+%D0%B7%D0%B2%D1%83%D1%87%D0%B8%D1%82+%D0%BE%D1%87%D0%B5%D0%BD%D1%8C+%D1%85%D0%BE%D1%80%D0%BE%D1%88%D0%BE.+%D0%B2%D0%BE%D1%82+%D1%8D%D1%82%D0%BE+%D0%B4%D0%B0%2C+%D1%87%D0%B8%D1%81%D1%82%D0%BE.+%D0%B7%D0%B2%D1%83%D1%87%D0%B8%D1%88%D1%8C+%D0%BA%D0%B0%D0%BA+%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%2C+%D0%BD%D1%83+%D0%BF%D0%BE%D1%87%D1%82%D0%B8.+%D1%82%D0%B5%D0%BF%D0%B5%D1%80%D1%8C+%D0%BD%D0%B0%D0%BE%D0%B1%D0%BE%D1%80%D0%BE%D1%82%2C+%D1%81%D0%B5%D0%BA%D1%83%D0%BD%D0%B4%D1%83%2C+%D0%BF%D0%B5%D1%80%D0%B5%D0%BA%D0%BB%D1%8E%D1%87%D0%B0%D1%8E%D1%81%D1%8C+%D0%BD%D0%B0+%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9.+%D0%BE%D1%82%D0%BB%D0%B8%D1%87%D0%BD%D0%BE.%0A%D0%9A%D0%BE%D0%BD%D0%B2%D0%B5%D0%B9%D0%B5%D1%80+%D1%81%D0%B8%D1%82%D1%83%D0%B0%D1%86%D0%B8%D0%B9%2C+%D0%BF%D0%BE%D0%B4%D0%B1%D0%B5%D1%80%D0%B8+%D1%84%D1%80%D0%B0%D0%B7%D1%83+%D0%BA+%D0%BE%D0%BF%D0%B8%D1%81%D0%B0%D0%BD%D0%B8%D1%8E.+%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D0%BE%D0%B5+%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C%2C+%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B8.+%D0%B8+%D1%82%D0%B0%D0%BA+%D0%B4%D0%BE+%D0%BA%D0%BE%D0%BD%D1%86%D0%B0.+%D1%82%D0%B5%D0%BF%D0%B5&start=0&seconds=76.4: ок
+06:30:30.124 PUT /voices/voice-2-3: ок
+
+== Журнал на ПК: сервер и пускатель ==
+16:28:58 [пускатель] запущен, версия 10, Python 3.14.4
+16:29:52 [пускатель] сервер остановлен
+16:29:52 [сервер] $ C:\PITH\Development\pithy-local-tts\venv\Scripts\python.exe server.py --model 1.7B --port 8765
+16:29:54 [сервер] Загружаю Qwen3-TTS 1.7B (первый запуск скачивает модель, несколько ГБ)...
+16:29:56 [сервер] ********
+16:29:56 [сервер] Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+16:29:56 [сервер] ********
+16:29:56 [сервер] "sox" �� ���� ����७��� ��� ���譥�
+16:29:56 [сервер] ��������, �ᯮ��塞�� �ணࠬ��� ��� ������ 䠩���.
+16:29:56 [сервер] SoX could not be found!
+16:29:56 [сервер]     If you do not have SoX, proceed here:
+16:29:56 [сервер]      - - - http://sox.sourceforge.net/ - - -
+16:29:56 [сервер]     If you do (or think that you should) have SoX, double-check your
+16:29:56 [сервер]     path variables.
+16:30:00 [сервер] Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]
+16:30:00 [сервер] Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 3276.80it/s]
+16:30:07 [сервер] Готово: cuda; голоса: Мия 1, Мия 1, Пробы на пита2, Мия 2, Мия 3, Пробы на пита, Пробы на пита, Пробы на пита
+16:30:30 [сервер] [голос] создан «Пробы на пита2» (voice-2-3), 76.4 c, текст: Встряхнет память, я говорю слова а ты переводишь вслух. отличное произношение. з
+
+== Журнал на ПК: установка (хвост) ==
+(пусто)
