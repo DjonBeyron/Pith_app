@@ -11,3 +11,12 @@
 .lttNum { width: 110px; }
 .lttWrap textarea.aspInput { resize: vertical; }
 .lttTips { margin: 0; padding-left: 18px; }
+/* Разделы вкладки — страницы (чипы сверху), шаги обучения — блоки с номером */
+.lttNav { display: flex; flex-wrap: wrap; gap: 6px; }
+.lttNav .aspChip { display: inline-flex; align-items: center; gap: 6px; }
+.lttNav .aspChip:disabled { opacity: 0.4; }
+.lttDot { width: 7px; height: 7px; border-radius: 50%; background: #c0553a; }
+.lttDot[data-on] { background: #b6fe3b; }
+.lttStep { display: flex; gap: 10px; padding: 10px; border: 1px solid #23262d; border-radius: 10px; background: #0f1115; }
+.lttStep > b { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #b6fe3b; color: #111; font-size: 12px; }
+.lttStep > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }

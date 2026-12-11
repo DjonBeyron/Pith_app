@@ -92,7 +92,7 @@ def voice_from_file(data: bytes, title: str, text: str = "", start: float = 0, s
     except Exception:
         raise ValueError("файл не читается: нужен wav, mp3, flac или ogg")
     mono = samples.mean(axis=1)
-    cut = mono[int(start * sr):int((start + min(max(seconds, 3), 30)) * sr)]
+    cut = mono[int(start * sr):int((start + max(seconds, 3)) * sr)]  # длину задаёт вкладка (по длине выбранной записи); потолка 30 с больше нет
     if len(cut) < 3 * sr:
         raise ValueError("в выбранном куске меньше 3 секунд звука")
     info = save_voice(cut, sr, title, text.strip(), "запись")
