@@ -35,8 +35,7 @@ export function createSpeechController({
   // сегментов, конец через segmentSilenceMs тишины или «Стоп»
   maxAlternatives = 3, configure = null, segmentSilenceMs = SEGMENT_SILENCE_MS,
   // Стратегия перезапуска на момент тапа: id 'S1'…'S5' / 'M' или объект (speechRestart.js). По умолчанию S1 — как раньше (без ожидания end и пауз)
-  getRestart = () => 'S1',
-  getSilenceMs = () => LISTEN_SILENCE_MS, // тишина без речи / между репликами: у финала-диалога дольше (useSayPhrase ← data.silenceMs)
+  getRestart = () => 'S1', getSilenceMs = () => LISTEN_SILENCE_MS, // тишина без речи / между репликами: у финала-диалога дольше (useSayPhrase ← data.silenceMs)
   // Аудиосессия iOS (speechAudioSession.js): audioSession — обёртка navigator.audioSession (null — выключено); getAudioSessionType() — тип на время записи вне стратегий
   // S6/S7 (модуль: флаг админа); sounds — { before(at) → {text, ago}, during(at) → text } из soundLog.js: поля audioBefore/audioDuring в журнал
   audioSession = null, getAudioSessionType = () => null, sounds = null,

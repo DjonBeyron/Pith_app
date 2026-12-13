@@ -42,6 +42,7 @@ const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Da
 // lessonId — проходимый урок: только для say_attempt (засчитанная попытка: прошла/не прошла, каким движком); null — не пишем
 export function useSayPhrase({ data, onEvent, perm = sayPermission, lessonId = null, mic = null }) { // mic — готовый поток игры (финал-диалог, dialogSound.js); null — свой микрофон
   const [s, dispatch] = useReducer(sayReducer, perm, p => initialSayState(p.decide()))
+  const silenceMs = data?.silenceMs // только финал-диалог (одно значение на всё время его слушателя); у остальных undefined
   const [, bumpAccess] = useReducer(n => n + 1, 0) // перерисовка после ответа Permissions API (он асинхронный): вид круга считается из perm.access() при рендере
   const [voice] = useState(createVoiceLevel)
   const [real] = useState(() => createBrowserRealLevel(st => { if (st !== 'off') dispatch({ type: 'realStatus', status: realLevelLabel(true, st) }) }))
@@ -57,7 +58,7 @@ export function useSayPhrase({ data, onEvent, perm = sayPermission, lessonId = n
       endOnFinal: 'abort', // после финального результата гасим движок abort(), а не stop(): без системного «хвоста» распознавания
       audioSession: createAudioSession(), // navigator.audioSession: сброс при «глухом» повторе; на время записи — по админскому флагу pithy_say_audiosession_v1 (по умолчанию включён)
       getAudioSessionType: () => sayAudioSessionType(),
-      getSilenceMs: () => dataRef.current?.silenceMs, // финал-диалог ждёт тишину дольше; у остальных поля нет — прежние 8 с
+      getSilenceMs: () => silenceMs, // финал-диалог ждёт тишину дольше; у остальных поля нет — прежние 8 с
       getRestart: () => 'M', // новый экземпляр — только после end прошлого + RESTART_COOLDOWN_MS (iOS: второй запуск сразу после первого бывает «глухим»); тап в это окно встаёт в очередь
     }),
     onView: view => dispatch({ type: 'view', view }),

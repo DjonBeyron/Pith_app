@@ -12,6 +12,7 @@ import { autoPopupWanted } from '../../../shared/lib/speech/sayAutoPopup.js'
 import { dialogSayData } from './dialogSayData.js'
 import { isIOSNavigator } from '../../../shared/lib/iosDetect.js'
 import { dlog } from './dialogLog.js'
+import { micCue } from './micCue.js'
 
 const TAP_SEEN = 'pithy_dlg_mic_tapped_v1' // микрофоном финала уже пользовались: надпись «Нажмите, чтобы говорить» больше не показываем НИКОГДА (владелец 2026-12-04)
 const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } catch { return false } }
@@ -52,8 +53,9 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
     if (before === sp.phase) return
     if (sp.phase === 'run' && before === 'explain') tapAt.current = Date.now() // запись пошла с кнопки попапа, а не с круга
     const cur = spRef.current
-    dlog('mic', { phase: `${before}→${sp.phase}`, engine: cur.engine, ...(cur.errorCode ? { error: cur.errorCode } : {}), ...(cur.fallbackReason ? { fallback: cur.fallbackReason } : {}), ...(before === 'run' ? { ms: Date.now() - tapAt.current, heard: cur.verdict?.heard ?? '' } : {}) })
-    if (sp.phase === 'run') onStart?.() // запись пошла (тапом или сама)
+    dlog('mic', { phase: `${before}→${sp.phase}`, engine: cur.engine, ...(cur.errorCode ? { error: cur.errorCode } : {}), ...(cur.fallbackReason ? { fallback: cur.fallbackReason } : {}), ...(before === 'run' ? { ms: Date.now() - tapAt.current, heard: cur.verdict?.heard ?? '', by: cur.view?.raw?.stopBy ?? cur.view?.error ?? undefined } : {}) }) // by — что остановило запись: auto / full / max / silence / manual (Vosk) или код системного движка (silence…)
+    if (sp.phase === 'run') { micCue('on'); onStart?.() } // запись пошла (тапом или сама): сигнал «включился»
+    if (before === 'run') micCue('off') // любой выход из записи: услышал, тишина, сбой
     if (before !== 'run') return
     if (sp.phase !== 'passed' && sp.phase !== 'failed') return
     const heard = cur.verdict?.heard ?? ''
@@ -72,10 +74,10 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
     }, AUTO_MS)
     return () => clearTimeout(t)
   }, [canAuto, onAuto])
-  useEffect(() => { if (!listening && sp.phase === 'run' && onCancel) { dlog('mic', { off: 'очередь ушла от ученика — запись выключена' }); onCancel() } }, [listening, sp.phase, onCancel])
+  useEffect(() => { if (!listening && sp.phase === 'run' && onCancel) { dlog('mic', { off: 'очередь ушла от ученика — запись выключена' }); micCue('off'); onCancel() } }, [listening, sp.phase, onCancel])
   // Повторный тап по микрофону во время записи ВЫКЛЮЧАЕТ его (владелец 2026-12-01): запись гасится без ответа и без штрафа — экран пересоздаёт слушатель (onCancel), микрофон снова готов. Защита от двойного тапа — 400 мс.
   const tap = () => {
-    if (sp.phase === 'run' && onCancel && Date.now() - tapAt.current > 400) { dlog('mic', { cancel: true, ms: Date.now() - tapAt.current }); onCancel(); return }
+    if (sp.phase === 'run' && onCancel && Date.now() - tapAt.current > 400) { dlog('mic', { cancel: true, ms: Date.now() - tapAt.current }); micCue('off'); onCancel(); return }
     autoRun.current = false; tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic()
   }
   const [typed, setTyped] = useState('')
