@@ -57,6 +57,7 @@ export function useSayPhrase({ data, onEvent, perm = sayPermission, lessonId = n
       endOnFinal: 'abort', // после финального результата гасим движок abort(), а не stop(): без системного «хвоста» распознавания
       audioSession: createAudioSession(), // navigator.audioSession: сброс при «глухом» повторе; на время записи — по админскому флагу pithy_say_audiosession_v1 (по умолчанию включён)
       getAudioSessionType: () => sayAudioSessionType(),
+      getSilenceMs: () => dataRef.current?.silenceMs, // финал-диалог ждёт тишину дольше; у остальных поля нет — прежние 8 с
       getRestart: () => 'M', // новый экземпляр — только после end прошлого + RESTART_COOLDOWN_MS (iOS: второй запуск сразу после первого бывает «глухим»); тап в это окно встаёт в очередь
     }),
     onView: view => dispatch({ type: 'view', view }),

@@ -54,7 +54,7 @@ export function afterSpeechMs({ resultMs, audioStartMs, words }) {
   return Math.max(0, Math.round(resultMs - audioStartMs - end * 1000))
 }
 
-export const STOP_BY = { endpoint: 'движок сам', auto: 'авто-стоп', full: 'фраза сказана целиком', manual: 'кнопка «Стоп»', max: 'потолок записи' }
+export const STOP_BY = { endpoint: 'движок сам', auto: 'авто-стоп', full: 'фраза сказана целиком', manual: 'кнопка «Стоп»', max: 'потолок записи', silence: 'тишина (не заговорили)' }
 
 /** Медиана и максимум по числам (пустые/не числа отбрасываем). n = 0 → { n: 0 } */
 export function summarize(list) {

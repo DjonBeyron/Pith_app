@@ -1,0 +1,12 @@
+/* Подсказки хода «конструкция и её продолжения» (ui/DialogOptLinks.jsx, владелец 2026-12-13): начало («I'm trying to…») стоит у левого края со сдвигом, продолжения — у правого;
+   от центра начала к левому краю каждого продолжения — полупрозрачный пунктир, как связи нод в канвасе. Слой линий под пилюлями, появляется после них; меняется только opacity. */
+.dlgSide--tree { align-items: stretch; }
+.dlgSide--tree .dlgOpt { align-self: center; }
+.dlgSide--tree .dlgOpt--stem { align-self: flex-start; margin-left: 14px; }
+.dlgSide--tree .dlgOpt--branch { align-self: flex-end; margin-left: 0; margin-right: 6px; max-width: calc(100% - 56px); }
+.dlgLinks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; opacity: 0; }
+.dlgLinks path { fill: none; stroke: #b6fe3b; stroke-width: 1.5; stroke-dasharray: 6 4; stroke-linecap: round; opacity: 0.45; }
+.dlgSide.is-on .dlgLinks { animation: dlgLinksIn 0.3s ease-out calc(0.3s + var(--n, 3) * 0.26s) both; } /* после того, как выехала последняя пилюля */
+.dlgSide.is-out .dlgLinks { opacity: 0; }
+@keyframes dlgLinksIn { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dlgSide.is-on .dlgLinks { animation: none; opacity: 1; } }

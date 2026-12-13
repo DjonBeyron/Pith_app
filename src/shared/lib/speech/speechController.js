@@ -36,6 +36,7 @@ export function createSpeechController({
   maxAlternatives = 3, configure = null, segmentSilenceMs = SEGMENT_SILENCE_MS,
   // Стратегия перезапуска на момент тапа: id 'S1'…'S5' / 'M' или объект (speechRestart.js). По умолчанию S1 — как раньше (без ожидания end и пауз)
   getRestart = () => 'S1',
+  getSilenceMs = () => LISTEN_SILENCE_MS, // тишина без речи / между репликами: у финала-диалога дольше (useSayPhrase ← data.silenceMs)
   // Аудиосессия iOS (speechAudioSession.js): audioSession — обёртка navigator.audioSession (null — выключено); getAudioSessionType() — тип на время записи вне стратегий
   // S6/S7 (модуль: флаг админа); sounds — { before(at) → {text, ago}, during(at) → text } из soundLog.js: поля audioBefore/audioDuring в журнал
   audioSession = null, getAudioSessionType = () => null, sounds = null,
@@ -128,7 +129,7 @@ export function createSpeechController({
       if (a.deafTimer || !wantsDeafTimer({ hot: prevHot, retries: run.deafRetries, msAudio: a.msAudio, retry })) return
       a.deafTimer = setTimeout(() => { if (live() && a.msSound == null && a.msResult == null) conclude(a, 'deaf') }, DEAF_WINDOW_MS)
     }
-    const arm = () => { clearTimeout(a.silenceTimer); a.silenceTimer = setTimeout(() => conclude(a, 'silence'), LISTEN_SILENCE_MS) }
+    const arm = () => { clearTimeout(a.silenceTimer); a.silenceTimer = setTimeout(() => conclude(a, 'silence'), getSilenceMs() || LISTEN_SILENCE_MS) }
     const enterAudio = () => { // реальное начало прослушивания: диалог разрешения позади
       if (a.audio) return
       a.audio = true; clearTimeout(a.permTimer)

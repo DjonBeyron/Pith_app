@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from 'react'
 // Текст подсказки виден сразу целиком (владелец 2026-12-10: «сразу должен быть напечатан»), печати по буквам нет.
 import { iconFor, isPrice, labelOf } from './dialogIcons.js'
+import DialogOptLinks from './DialogOptLinks.jsx'
 
 const REVEAL_MS = 7000 // сказанное в репетиции само: английский в подсказке открывается сам после такой паузы (или по тапу)
 
@@ -29,8 +30,10 @@ function DialogVisual({ visual = null, options = null, visible, onPoke = null })
   const [keep, setKeep] = useState({ id: '', cards: [], price: null }) // что показано сейчас (или лопается)
   if (visible && cards.length && keep.id !== id) setKeep({ id, cards, price })
   if (!keep.cards.length) return null
+  const tree = keep.cards.some(c => c.stem) && keep.cards.some(c => c.branch) // конструкция с продолжениями: начало слева, продолжения справа, между ними пунктир (DialogOptLinks)
   return (
-    <div className={`dlgSide${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={keep.cards.length} style={{ '--n': keep.cards.length }} data-testid="dialog-options" key={keep.id}>
+    <div className={`dlgSide${tree ? ' dlgSide--tree' : ''}${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={keep.cards.length} style={{ '--n': keep.cards.length }} data-testid="dialog-options" key={keep.id}>
+      {tree && <DialogOptLinks id={keep.id} />}
       {keep.price && <span className="dlgSidePrice">${keep.price}</span>}
       {keep.cards.map((c, i) => <OptCard key={`${c.icon ?? ''}-${c.text}`} c={c} i={i} onPoke={onPoke} />)}
     </div>

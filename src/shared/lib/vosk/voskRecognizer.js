@@ -74,7 +74,8 @@ export function createVoskRecognizer({
     if (!live(a)) return
     const mc = a.open ? 0 : minConf // открытый словарь: уверенность слов не отсекаем (ученик говорит своё)
     const r = cleanResult({ text, words: stats?.words, minConf: mc, tailWord: a.tailWord })
-    const raw = buildRaw({ rawText: text, stats, cleaned: r, partial: a.text, minConf: mc, tailWord: a.tailWord, tailMinConf: VOSK_TAIL_MIN_CONF })
+    const built = buildRaw({ rawText: text, stats, cleaned: r, partial: a.text, minConf: mc, tailWord: a.tailWord, tailMinConf: VOSK_TAIL_MIN_CONF })
+    const raw = a.why && built.stopBy === 'manual' ? { ...built, stopBy: a.why } : built // «тишина» (таймер «не заговорили») отличаем от тапа
     const t = since(a)
     const tStop = stats?.afterStopMs != null ? Math.max(0, t - stats.afterStopMs) : t
     dispose(a, true)
@@ -94,7 +95,7 @@ export function createVoskRecognizer({
         if (!live(a)) return
         clearTimer(a.guard)
         a.listening = true
-        a.silence = setTimer(() => requestStop(a), SAY_SILENCE_MS)
+        a.silence = setTimer(() => { a.why = 'silence'; requestStop(a) }, a.silenceMs) // a.why — для журнала: итог после этого таймера иначе выглядел бы «manual»
         push({ status: 'listening', phase: 'audio', notice: null })
       },
       onLevel: rms => { if (live(a)) level?.push(rms) },
@@ -119,7 +120,7 @@ export function createVoskRecognizer({
     /** Вызывать прямо в обработчике тапа. data — readSayData шага (грамматика); reference и lang фиксируются на заход; record — копить звук для голосового ответа */
     start({ reference, lang, data, record = false }) {
       cancel()
-      const a = { id: ++seq, t0: perfNow(), done: false, listening: false, stopping: false, wantStop: false, handle: null, tailWord: '', hist: [], text: '', guard: 0, silence: 0, force: 0 }
+      const a = { id: ++seq, silenceMs: data?.silenceMs ?? SAY_SILENCE_MS, t0: perfNow(), done: false, listening: false, stopping: false, wantStop: false, handle: null, tailWord: '', hist: [], text: '', guard: 0, silence: 0, force: 0 }
       cur = a
       view = { ...emptyView, runNo: ++runNo, reference, lang, at: now(), attempt: 1, attemptId: a.id }
       push({ status: 'starting', phase: 'permission', notice: null })
@@ -133,10 +134,10 @@ export function createVoskRecognizer({
         const g = open ? { json: null, phrases: [] } : buildSayGrammar(data ?? { phrase: reference })
         a.tailWord = g.phrases[0]?.split(' ').at(-1) ?? ''
         const isComplete = open ? (data.pattern ? text => matchPattern(data.pattern, text).passed : () => false) : sayCompleteCheck(data ?? { phrase: reference })
-        // data.autoStopMs / data.completeMs — свои паузы остановки у шага (финал-диалог: короткие ответы, 2,5 с ждать незачем); без них — паузы «Сказать фразу»
+        // data.autoStopMs / completeMs / silenceMs / maxMs — свои паузы остановки у шага (финал-диалог, dialogSayData.js); без них — паузы «Сказать фразу»
         const stream = getStream(), gain = stream ? getGain() : null
         p = listen(model, g.json, callbacks(a), {
-          autoStopMs: data?.autoStopMs ?? SAY_AUTOSTOP_MS, completeMs: data?.completeMs ?? SAY_FULL_MS, maxMs: SAY_MAX_MS, session: getSession(), chunk: SAY_CHUNK,
+          autoStopMs: data?.autoStopMs ?? SAY_AUTOSTOP_MS, completeMs: data?.completeMs ?? SAY_FULL_MS, maxMs: data?.maxMs ?? SAY_MAX_MS, session: getSession(), chunk: SAY_CHUNK,
           gate: true, cleanPartial, isComplete, record: !!record, ...(stream ? { stream } : {}), ...(gain > 1 ? { gain } : {}),
         })
       } catch (e) { p = Promise.reject(e) }

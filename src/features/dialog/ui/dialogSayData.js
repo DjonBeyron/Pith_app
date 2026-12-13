@@ -6,9 +6,14 @@
 import { turnGrammar } from '../engine/dialogGrammar.js'
 
 // Паузы остановки записи для коротких реплик диалога (по умолчанию «Сказать фразу» ждёт 2,5 с: рассчитано на медленную речь с паузами). По логу с iPhone (v3.3.409)
-// после речи итог приходил за 2,5–3 с: услышанное, не совпавшее со словарём, ждало полные 2,5 с. Здесь: текст не меняется 1,3 с — стоп; фраза из словаря услышана целиком — 0,45 с.
-export const DIALOG_AUTOSTOP_MS = 1300
-export const DIALOG_FULL_MS = 450
+// после речи итог приходил за 2,5–3 с, поэтому паузы были 1,3 с / 0,45 с. Просьба владельца 2026-12-13: «говорю долго или замолчал подумать — таймер обрубает», поэтому:
+//  • текст не менялся 2,5 с — стоп (было 1,3 с: пауза «подумать» не обрывает); фраза из словаря услышана целиком — 0,8 с (было 0,45 с);
+//  • «так и не заговорили» — 15 с (было 8 с, SAY_SILENCE_MS у «Сказать фразы»); потолок записи 90 с вместо 20 с (SAY_MAX_MS): он лишь страхует от вечной записи, а пока ученик не заговорил, раньше сработает таймер тишины.
+// Системное распознавание: тишина (speechController, LISTEN_SILENCE_MS) — те же 15 с через silenceMs; конец речи по паузе там решает сам браузер.
+export const DIALOG_AUTOSTOP_MS = 2500
+export const DIALOG_FULL_MS = 800
+export const DIALOG_SILENCE_MS = 15000
+export const DIALOG_MAX_MS = 90000
 
 const clean = list => (Array.isArray(list) ? list : []).map(h => String(h ?? '').replace(/\[unk\]/gi, ' ').replace(/\s+/g, ' ').trim())
 
@@ -30,5 +35,6 @@ export function dialogSayData(turn) {
     phrase: closed ? grammar[0] : '', grammar: closed ? grammar : [], open: !closed, pattern: '', translation: '', keywords: [],
     threshold: 70, passRatio: 0.7, lang: 'en-US', listenAudio: false, strict: false, voiceReply: false, hintsOn: false,
     hintSilence: '', hintMismatch: '', hintPartial: '', judge: dialogVerdict, autoStopMs: DIALOG_AUTOSTOP_MS, completeMs: DIALOG_FULL_MS,
+    silenceMs: DIALOG_SILENCE_MS, maxMs: DIALOG_MAX_MS,
   }
 }
