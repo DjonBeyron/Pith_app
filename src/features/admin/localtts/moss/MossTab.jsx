@@ -20,7 +20,7 @@ export default function MossTab({ st, offline, refresh }) {
   const [page, setPage] = useState('setup')
   const open = id => id === 'setup' || (id === 'tune' ? !!m?.installed : on)
   const at = open(page) ? page : 'setup'
-  if (offline) return <div className="lttOff" role="alert"><p><b>Нет связи с программой на компьютере.</b> Если она ещё не установлена — поставьте её отсюда: выберите папку, и программа, а за ней и MOSS с моделью, установятся туда.</p><LocalTtsInstall eng="moss" /><p>Нужен Python 3.12 (python.org, при установке отметьте «Add python.exe to PATH»).</p></div>
+  if (offline) return <div className="lttOff" role="alert"><p><b>Нет связи с программой на компьютере.</b> Если она ещё не установлена — поставьте её отсюда: выберите папку, и программа, а за ней и MOSS с моделью, установятся туда.</p><LocalTtsInstall eng="moss" /><p>Python ставить не нужно: если его нет, install.bat сам скачает свой в эту же папку.</p></div>
   if (st && !m) return <p className="aspHint" data-testid="moss-old">Движок MOSS появится после обновления программы на ПК (сообщение выше).</p>
   if (!m) return <p className="aspHint">Проверяю связь с компьютером…</p>
   return (

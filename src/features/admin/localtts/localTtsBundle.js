@@ -23,7 +23,8 @@ import readme from '../../../../tools/local-tts/README.md?raw'
 import { zipStore } from '../../../shared/lib/zipStore.js'
 
 export const BUNDLE_DIR = 'pithy-local-tts'
-export const BUNDLE_FILES = { 'install.bat': installBat, 'install.py': installPy, 'uninstall.bat': uninstallBat, 'launcher.py': launcher, 'launcher_update.py': launcherUpdate, 'server.py': server, 'engine.py': engine, 'presets.py': presets, 'align.py': align, 'polish.py': polish, 'requirements.txt': requirements, 'README.md': readme,
+const crlf = t => t.replace(/\r?\n/g, '\r\n') // батники — с переводами строк Windows: с «\n» cmd может не найти метку goto
+export const BUNDLE_FILES = { 'install.bat': crlf(installBat), 'install.py': installPy, 'uninstall.bat': crlf(uninstallBat), 'launcher.py': launcher, 'launcher_update.py': launcherUpdate, 'server.py': server, 'engine.py': engine, 'presets.py': presets, 'align.py': align, 'polish.py': polish, 'requirements.txt': requirements, 'README.md': readme,
   // MOSS-TTS, второй движок: часть пускателя (moss_ctl, moss_install), сервер и дообучение (запускаются из окружения в папке MOSS)
   'moss_ctl.py': mossCtl, 'moss_install.py': mossInstall, 'moss_server.py': mossServer, 'moss_engine.py': mossEngine, 'moss_data.py': mossData, 'moss_train.py': mossTrain, 'moss_patch.py': mossPatch, 'moss_requirements.txt': mossRequirements }
 /** Версия пускателя в этом архиве (строка VERSION в launcher.py): вкладка сравнивает её с работающим на ПК и зовёт обновиться */

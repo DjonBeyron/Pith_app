@@ -34,7 +34,7 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
         <div className="lttOff" role="alert">
           <p><b>Нет связи с программой на компьютере.</b> Если она ещё не установлена — поставьте её отсюда:</p>
           <LocalTtsInstall eng="qwen" />
-          <p>Нужен Python 3.12 (python.org, при установке отметьте «Add python.exe to PATH»).</p>
+          <p>Python ставить не нужно: если его нет, install.bat сам скачает свой в эту же папку.</p>
           {why.length > 0 && <ul>{why.map(w => <li key={w}>{w}</li>)}</ul>}
           <button type="button" className="aspChip" onClick={refresh}>Проверить связь</button>
         </div>

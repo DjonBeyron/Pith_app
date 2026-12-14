@@ -11,6 +11,8 @@ describe('установщик озвучки на ПК (архив из вкл�
     expect(BUNDLE_FILES['install.bat']).toContain('install.py')
     expect([...BUNDLE_FILES['install.bat']].every(c => c.charCodeAt(0) < 128)).toBe(true) // батник только латиницей: кириллица в .bat на части Windows ломает разбор
     expect(BUNDLE_FILES['install.py']).toContain('launcher.py')
+    expect(BUNDLE_FILES['install.bat']).toContain('python install 3.12') // Python нет — батник ставит свой сам, а не просит человека
+    expect(BUNDLE_FILES['install.bat'].split('\r\n').length).toBeGreaterThan(20); expect(BUNDLE_FILES['install.bat'].replace(/\r\n/g, '')).not.toContain('\n')
     expect(BUNDLE_FILES['server.py']).toContain('import presets')
     expect(BUNDLE_FILES['launcher.py']).toContain('import moss_ctl') // пускатель без модуля MOSS не стартует — он обязан быть в архиве
     expect(BUNDLE_FILES['launcher.py']).toContain('import launcher_update')
