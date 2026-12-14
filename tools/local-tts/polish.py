@@ -27,7 +27,7 @@ def polish(samples: np.ndarray, sr: int, bright: float = 0.0, loud: bool = True)
     return x.astype(np.float32)
 
 
-def squeeze(samples: np.ndarray, sr: int, max_pause: float = 0.45, floor_db: float = -42.0):
+def squeeze(samples: np.ndarray, sr: int, max_pause: float = 0.3, floor_db: float = -38.0):
     """Паузы длиннее max_pause секунд сжимает до max_pause (серединка тишины вырезается, края сшиваются плавно); тишину в начале и конце - до 0,15 с.
     -> (звук, сколько секунд убрано). Модель клонирования копирует манеру образца: в образце с длинными паузами между дублями она и сама тянет паузы у знаков препинания."""
     x = np.asarray(samples, dtype=np.float32)

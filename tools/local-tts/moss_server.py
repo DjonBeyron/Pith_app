@@ -69,7 +69,7 @@ class Say(BaseModel):
     top_k: int | None = None
     repetition_penalty: float | None = None
     bright: float = 0.0
-    pause: float = 0.45  # паузы длиннее - сжимаются до этой длины (polish.squeeze); 0 - не трогать
+    pause: float = 0.3  # паузы длиннее - сжимаются до этой длины (polish.squeeze); 0 - не трогать
     loud: bool = True
 
 
@@ -232,7 +232,7 @@ def tts(say: Say):
     exact = align.words_of(samples, sr, text) if say.timings else None
     words = exact or (voices.words_of(samples, sr, lang_of(text)) if say.timings else [])
     took = time.time() - t0
-    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c (модель {t1 - t0:.1f} c, обработка и тайминги {time.time() - t1:.1f} c; из пауз убрано {cut_s:.1f} c), слов с таймингом {len(words)}: {text[:60]}")
+    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c (модель {t1 - t0:.1f} c, обработка и тайминги {time.time() - t1:.1f} c; из пауз убрано {cut_s:.1f} c при пороге {say.pause} c; живость {say.temperature or 1.7}, разброс {say.top_p or 0.8}), слов с таймингом {len(words)}: {text[:60]}")
     return {"audioBase64": base64.b64encode(blob).decode(), "contentType": ctype, "wordTimings": words, "timingsBy": "align" if exact else "whisper", "voiceId": f"moss:{say.voice}",
             "seconds": round(len(samples) / sr, 2), "took": round(took, 2)}
 

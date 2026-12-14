@@ -44,8 +44,8 @@ describe('MOSS — второй движок озвучки на ПК', () => {
     expect(localTtsCfg('moss').pit).toBe('moss-pit'); expect(localTtsCfg().pit).toBe('qwen-pit')
     expect(cleanStyle(null, 'moss')).toEqual(STYLE.moss.def)
     expect(cleanStyle({ temperature: 0.3 }, 'moss').temperature).toBe(0.8) // у MOSS живость ниже 0.8 не ставится
-    expect(styleBody(STYLE.moss.def, 'moss')).toEqual({ bright: 0, loud: true })
-    expect(styleBody({ temperature: 1.2, top_p: 1 }, 'moss')).toEqual({ temperature: 1.2, top_p: 1, bright: 0, loud: true })
+    expect(styleBody(STYLE.moss.def, 'moss')).toEqual({ bright: 0, loud: true, pause: 0.3 })
+    expect(styleBody({ temperature: 1.2, top_p: 1 }, 'moss')).toEqual({ temperature: 1.2, top_p: 1, bright: 0, loud: true, pause: 0.3 })
   })
   it('редакторы озвучивают выбранным движком: MOSS — на его сервер, его голосом и его настройками', async () => {
     setLocalEngine('moss'); setLocalTtsCfg({ mia: 'mia48', style: { pit: {}, mia: { temperature: 1.2 } } }, 'moss')
