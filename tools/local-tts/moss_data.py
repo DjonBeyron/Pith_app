@@ -93,7 +93,7 @@ def pack(words: list) -> list:
     return [(c[0][0], c[-1][1], " ".join(x[2] for x in c).strip()) for c in out if c[-1][1] - c[0][0] >= MIN_S]
 
 
-def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda done, total, text, **sub: None) -> dict:
+def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda done, total, text, /, **sub: None) -> dict:
     """Запись (wav / mp3 / flac / ogg) -> фразы в набор name (дописываются к уже имеющимся)."""
     name = clean(name)
     stage(0, 3, "разбираю файл записи")

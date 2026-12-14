@@ -167,7 +167,7 @@ async def add_recording(request: Request, name: str, src: str = "запись", 
     cut.update(state="run", done=0, total=3, text="принимаю файл записи", error="", at=time.time())
     body = await request.body()
 
-    def stage(done, total, text, **sub):  # at - когда начался текущий этап: вкладка показывает, сколько он уже идёт
+    def stage(done, total, text, /, **sub):  # «/»: в sub тоже приходит total (сколько секунд записи всего) - без него вызов падал «multiple values for argument total»; at - когда начался текущий этап: вкладка показывает, сколько он уже идёт
         cut.update(done=done, total=total, text=text, sub=sub or None, **({} if cut.get("text") == text else {"at": time.time()}))
 
     def work():
