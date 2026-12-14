@@ -139,7 +139,8 @@ def train(body: dict):
     api["stop_qwen"]()  # видеокарта нужна обучению целиком
     cmd = [paths(h)["py"], HERE / "moss_train.py", "--home", h, "--dataset", body.get("dataset", ""), "--name", name, "--epochs", int(body.get("epochs") or 3),
            "--lr", float(body.get("lr") or 2e-5), "--depth", body.get("depth") or "medium", "--ref", body.get("ref") or ""]
-    state["train_name"] = name
+    state["train_name"], state["train_seen"] = name, None
+    (h / "data" / "models" / name / "progress.json").unlink(missing_ok=True)  # ход прошлого обучения с тем же именем
     state["train"] = api["spawn"](cmd, "moss-обучение", cwd=HERE, env=env(h))
 
 
@@ -149,9 +150,11 @@ def progress(h: Path):
     if not name:
         return None
     try:
-        p = json.loads((h / "data" / "models" / name / "progress.json").read_text(encoding="utf-8"))
-    except Exception:
-        p = {"state": "run", "stage": "запускаю"}
+        p = state["train_seen"] = json.loads((h / "data" / "models" / name / "progress.json").read_text(encoding="utf-8"))
+    except Exception:  # файла ещё нет или его в этот миг переписывают - показываем прошлое прочитанное, а не «запускаю» (полоса мигала)
+        p = dict(state.get("train_seen") or {"state": "run", "stage": "запускаю"})
+    if p.get("at") and p.get("state") == "run":
+        p = {**p, "sec": round(time.time() - p["at"])}
     if p.get("state") == "run" and not training():
         p.update(state="fail", error=p.get("error") or "обучение остановлено или процесс завершился - смотрите журнал")
     return {**p, "name": name}

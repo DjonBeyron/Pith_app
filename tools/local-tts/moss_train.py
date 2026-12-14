@@ -35,9 +35,20 @@ tail = []
 
 
 def save(**patch):
+    """Ход в progress.json. Пишем во временный файл и подменяем: пускатель читает файл раз в секунду и не должен застать его наполовину записанным (полоса во вкладке мигала).
+    at - когда начался текущий этап (вкладка показывает, сколько он идёт)."""
+    if patch.get("stage") and patch["stage"] != state.get("stage"):
+        patch["at"] = time.time()
     state.update(patch)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "progress.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    tmp = OUT / "progress.tmp"
+    tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    for _ in range(5):
+        try:
+            tmp.replace(OUT / "progress.json")
+            return
+        except OSError:  # Windows: файл в этот миг читает пускатель
+            time.sleep(0.05)
 
 
 def lang_of(text: str) -> str:
@@ -57,7 +68,7 @@ def reference(clips: list) -> Path:
     return VOICES / f"{code}.wav"
 
 
-def run(script: str, opts: list, env_extra=None):
+def run(script: str, opts: list, env_extra=None, batches=0, work=""):
     """Скрипт MOSS через moss_patch.py (звук читается без FFmpeg; заморозка слоёв). Строки хода обучения разбираются в progress.json."""
     import os
     cmd = [sys.executable, str(HERE / "moss_patch.py"), str(FT / script)] + [str(o) for o in opts]
@@ -76,10 +87,10 @@ def run(script: str, opts: list, env_extra=None):
             q = None if m else TQDM.search(line)
             if m and time.time() - last > 1:
                 last = time.time()
-                save(epoch=int(m[1]) + 1, step=int(m[2]), total=int(m[3]), loss=None if m[4] in ("nan", "inf") else float(m[4]), eta=m[5], unit="шагов обучения")
-            elif q and script == "prepare_data.py" and time.time() - last > 1:
+                save(stage=work, epoch=int(m[1]) + 1, step=int(m[2]), total=int(m[3]), loss=None if m[4] in ("nan", "inf") else float(m[4]), eta=m[5], unit="шагов обучения")
+            elif q and batches and int(q[2]) == batches and time.time() - last > 1:  # только полоса самих фраз: у загрузки весов и файлов модели свои «N/M» - их за ход не считаем
                 last = time.time()
-                save(step=int(q[1]), total=int(q[2]), unit="пачек фраз")
+                save(stage=work, step=int(q[1]), total=batches, unit="пачек фраз")
     if proc.wait() != 0:
         raise RuntimeError("\n".join(tail[-8:]) or f"{script} завершился с ошибкой")
 
@@ -92,14 +103,14 @@ def main():
     ref = reference(clips)
     raw, coded = OUT / "train_raw.jsonl", OUT / "train_with_codes.jsonl"
     raw.write_text("".join(json.dumps({"audio": str(SET / c["file"]), "text": c["text"], "language": lang_of(c["text"]), "ref_audio": str(ref)}, ensure_ascii=False) + "\n" for c in clips), encoding="utf-8")
-    save(stage="превращаю звук фраз в коды модели", clips=len(clips))
+    save(stage="загружаю кодек звука (этап без счётчика)", clips=len(clips), step=0, total=0)
     run("prepare_data.py", ["--model-path", MODEL, "--codec-path", CODEC, "--codec-weight-dtype", "fp32", "--codec-compute-dtype", "bf16", "--device", "auto", "--batch-size", 4,
-                            "--input-jsonl", raw, "--output-jsonl", coded])
-    save(stage="обучаю модель", step=0, total=0)
+                            "--input-jsonl", raw, "--output-jsonl", coded], batches=-(-len(clips) // 4), work="превращаю звук фраз в коды модели")
+    save(stage="загружаю модель в видеокарту для обучения (этап без счётчика)", step=0, total=0)
     run("sft.py", ["--model-path", MODEL, "--codec-path", CODEC, "--codec-weight-dtype", "fp32", "--codec-compute-dtype", "bf16", "--train-jsonl", coded, "--output-dir", OUT,
                    "--per-device-batch-size", 1, "--gradient-accumulation-steps", 8 if len(clips) >= 400 else 4, "--learning-rate", args.lr, "--warmup-ratio", 0, "--lr-scheduler-type", "constant",
                    "--num-epochs", args.epochs, "--mixed-precision", "bf16", "--channelwise-loss-weight", "1,32", "--gradient-checkpointing", "--skip-nonfinite-batches"],
-        {"PITHY_FREEZE": FREEZE[args.depth]})
+        {"PITHY_FREEZE": FREEZE[args.depth]}, work="обучаю модель")
     if (OUT / f"checkpoint-epoch-{args.epochs}").exists():  # «последняя» - копия модели последней эпохи: вторые ~9 ГБ не нужны
         shutil.rmtree(OUT / "checkpoint-last", ignore_errors=True)
     save(state="done", stage="готово", ref=ref.stem, step=state["total"])

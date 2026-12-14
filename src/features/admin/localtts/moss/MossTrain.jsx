@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { mossCmd, slug, setVerdict } from '../../../../shared/lib/localTts/mossControl.js'
 import ProgressLine from '../../../../shared/ui/ProgressLine.jsx'
+import MossTrainHelp from './MossTrainHelp.jsx'
 
 const DEPTH = [
   ['light', 'Лёгкое', 'учится верхняя четверть сети — быстрее всего и меньше всего памяти'],
@@ -27,6 +28,7 @@ export default function MossTrain({ m, sets, voices, refresh }) {
   return (
     <section className="aspBlock" data-testid="moss-train">
       <h3 className="aspH">3. Обучение</h3>
+      <MossTrainHelp />
       {!run && <>
         <div className="aspRow">
           <label className="aspLabel">Набор фраз<select className="aspInput" value={pick} onChange={e => setSet(e.target.value)} data-testid="moss-train-set">{sets.length === 0 && <option value="">нет наборов</option>}{sets.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}</select></label>
@@ -44,7 +46,8 @@ export default function MossTrain({ m, sets, voices, refresh }) {
       {t && (
         <div className={t.state === 'fail' ? 'lttOff' : 'mossRun'} role="status" data-testid="moss-train-run">
           <p><b>Модель «{t.name}»</b>: {t.state === 'done' ? 'обучение закончено' : t.state === 'fail' ? 'обучение остановилось' : `${t.stage || 'идёт'}…`}{t.clips ? ` · фраз ${t.clips}` : ''}{t.epoch ? ` · эпоха ${t.epoch} из ${t.epochs}` : ''}{t.loss != null ? ` · ошибка модели ${t.loss} (чем меньше, тем лучше)` : ''}{run && t.eta ? ` · осталось ≈ ${t.eta}` : ''}</p>
-          {run && t.total > 0 && <ProgressLine done={t.step} total={t.total} text={t.stage} unit={t.unit || 'шагов обучения'} eta={false} />}
+          {run && t.total > 0 && <ProgressLine done={t.step} total={t.total} text={t.stage} stepSec={t.sec} unit={t.unit || 'шагов обучения'} eta={false} />}
+          {run && !(t.total > 0) && <p className="aspHint" data-testid="moss-train-wait">Сейчас: «{t.stage || 'запускаю'}»{t.sec != null ? ` — идёт ${Math.floor(t.sec / 60)}:${String(t.sec % 60).padStart(2, '0')}` : ''}. Полосы у этого этапа нет: считать в нём нечего, он длится от десятков секунд до пары минут.</p>}
           {t.state === 'fail' && <pre className="lttLog">{t.error}</pre>}
           {t.state === 'done' && <p>Выберите модель ниже, нажмите «Включить» и послушайте в «Пробе» с набором «Для дообученной». Сравните эпохи между собой и с базовой моделью.</p>}
           {run && <button type="button" className="aspChip" onClick={() => window.confirm('Остановить обучение? Уже сохранённые эпохи останутся.') && cmd('train-stop', {}, 'Останавливаю')} data-testid="moss-train-stop">Остановить обучение</button>}
