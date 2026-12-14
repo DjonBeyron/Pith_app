@@ -156,16 +156,17 @@ def progress(h: Path):
     return {**p, "name": name}
 
 
-def dir_size(path: Path) -> int:
-    """Сколько байт в папке (со всеми вложенными)."""
-    total, todo = 0, [path]
+def dir_size(path: Path, live=False) -> int:
+    """Сколько байт в папке (со всеми вложенными). live - спрашивать размер у самого файла, а не из оглавления папки: Windows обновляет оглавление, только когда файл закрыт,
+    и у файла, который сейчас скачивается, там стоит 0 (лог владельца 2026-12-14: полоса «0 МБ» и ложное «нет движения» при идущем скачивании). Дороже - только для папок загрузок."""
+    os, total, todo = __import__("os"), 0, [path]
     while todo:
         try:
-            for e in __import__("os").scandir(todo.pop()):
+            for e in os.scandir(todo.pop()):
                 if e.is_dir(follow_symlinks=False):
                     todo.append(e.path)
                 elif e.is_file(follow_symlinks=False):
-                    total += e.stat(follow_symlinks=False).st_size
+                    total += os.stat(e.path).st_size if live else e.stat(follow_symlinks=False).st_size
         except OSError:
             pass
     return total
@@ -227,7 +228,7 @@ def datasets(h: Path) -> list:
 
 def model_bytes(h: Path) -> dict:
     """Сколько байт модели уже на диске и сколько всего (шаг «скачиваю модель»); размер на Hugging Face узнать не удалось - total None."""
-    have, total, known = dir_size(h / "hf"), 0, True  # вся папка hf: ускоренный способ (Xet) пишет сначала в свой кэш, а не в папку модели - иначе полоса стоит на нуле
+    have, total, known = dir_size(h / "hf", True), 0, True  # вся папка hf: ускоренный способ (Xet) пишет сначала в свой кэш, а не в папку модели - иначе полоса стоит на нуле
     for repo in (MODEL, CODEC):
         t = api["repo_total"](repo)
         known, total = known and bool(t), total + (t or 0)

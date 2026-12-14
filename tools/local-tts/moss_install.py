@@ -60,7 +60,7 @@ def get_uv(h: Path):
 
 def make_venv(h: Path):
     p = paths(h)
-    size, base = slow(lambda: dir_size(h / "python") + dir_size(h / "venv"), 2), dir_size(h / "python") + dir_size(h / "venv")
+    size, base = slow(lambda: dir_size(h / "python", True) + dir_size(h / "venv"), 2), dir_size(h / "python", True) + dir_size(h / "venv")
     state["meter"] = lambda: {"have": max(0, size() - base), "total": None, "label": "Python: скачано и записано на диск"}
     if p["uv"].exists():
         return run([p["uv"], "venv", "--python", "3.12", "--clear", h / "venv"], "moss-установка", h)
@@ -92,21 +92,21 @@ def get_repo(h: Path):
 def packages(h: Path):
     p, gpu, req = paths(h), shutil.which("nvidia-smi") is not None, HERE / "moss_requirements.txt"
     # установщик пакетов процентов не сообщает и общий размер заранее неизвестен - показываем, сколько уже записано на диск (это растёт по-настоящему)
-    size, base = slow(lambda: dir_size(h / "venv") + dir_size(h / "uv-cache")), dir_size(h / "venv") + dir_size(h / "uv-cache")
+    size, base = slow(lambda: dir_size(h / "venv") + dir_size(h / "uv-cache", True)), dir_size(h / "venv") + dir_size(h / "uv-cache", True)
     state["meter"] = lambda: {"have": max(0, size() - base), "total": None, "label": "Пакеты: скачано и записано на диск"}
     if p["uv"].exists():
         return run([p["uv"], "pip", "install", "--python", p["py"], "--torch-backend", "cu128" if gpu else "cpu", "-r", req], "moss-установка", h)
     run([p["py"], "-m", "pip", "install", "-r", req] + (["--extra-index-url", "https://download.pytorch.org/whl/cu128"] if gpu else []), "moss-установка", h)
 
 
-STUCK = 240  # секунд без единого нового байта на диске - скачивание модели считаем зависшим
+STUCK = 420  # секунд без единого нового байта на диске - скачивание модели считаем зависшим
 
 
 def get_models(h: Path):
     """Модель (17 ГБ) качается с продолжением. Сначала - тем же ускоренным способом Xet, каким начато: он подхватывает уже скачанные гигабайты из своей папки (hf/xet).
     Зависло (за STUCK секунд на диск не пришло ни байта) - останавливаем и пробуем снова; после двух зависаний Xet - обычный HTTPS (недокачанные Xet-ом файлы он продолжить
     не может - они пишутся не подряд, - поэтому их начинает заново; целиком скачанные файлы остаются)."""
-    size = lambda: dir_size(h / "hf")  # noqa: E731
+    size = lambda: dir_size(h / "hf", True)  # noqa: E731
     code = f"from huggingface_hub import snapshot_download as d\nfor r in ({MODEL!r}, {CODEC!r}):\n    print('скачиваю', r, flush=True); d(r, max_workers=4)"
     for n in range(4):
         plain = n >= 2
