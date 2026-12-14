@@ -1,0 +1,497 @@
+Pithy — лог озвучки на ПК, v3.3.527, 2026-12-14T05:38:23.455Z
+Браузер: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36
+Страница: https://pith-app-git-claude-cool-euler-bb396v-djonbeyrons-projects.vercel.app
+Чем озвучивать: local, движок на ПК: moss; настройки Квина: {"pit":"pit","mia":"mia","model":"1.7B","timings":true,"style":{"pit":{"temperature":0.9,"top_p":1,"bright":0,"loud":true},"mia":{"temperature":0.9,"top_p":1,"bright":0,"loud":true}}}; настройки MOSS: {"pit":"voice","mia":"mia","model":"1.7B","timings":true,"style":{"pit":{"temperature":1.7,"top_p":0.8,"bright":0,"loud":true,"pause":0.3},"mia":{"temperature":1.7,"top_p":0.8,"bright":0,"loud":true,"pause":0.3}}}
+Пускатель: {"launcher":23,"idle_stop":20,"here":"D:\\Theak\\VOICE_PITH_MODEL","installed":false,"python":"3.12.16","gpu":true,"server":"off","model":"1.7B","seconds":0,"health":null,"job":null,"exit":null,"last":[],"boot":null,"download":null,"moss":{"home":"D:\\Theak\\VOICE_PITH_MODEL\\moss","suggest":"D:\\Theak\\VOICE_PITH_MODEL\\moss","stale":false,"installed":true,"port":8766,"server":"on","health":{"ok":true,"engine":"MOSS-TTS v1.5 (4 млрд)","device":"cuda","voices":["voice"],"busy":false,"model":""},"seconds":362,"exit":null,"last":["@этап 1/4 загружаю библиотеки (PyTorch и остальное)","Загружаю MOSS-TTS v1.5 (базовая)...","@этап 2/4 загружаю кодек звука","Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.","Loading weights:   0%|          | 0/2094 [00:00<?, ?it/s]","@этап 3/4 загружаю модель в видеокарту (читаю с диска около 9 ГБ)","Loading weights:   0%|          | 0/438 [00:00<?, ?it/s]","@этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)","Loading weights:   0%|          | 0/212 [00:00<?, ?it/s]","Wav2Vec2ForCTC LOAD REPORT from: facebook/wav2vec2-base-960h","Key                        | Status  |","---------------------------+---------+-","wav2vec2.masked_spec_embed | MISSING |","Notes:","- MISSING\t:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.","[align] модель выравнивания готова","Готово: cuda, звук 48000 Гц; голоса: Пробы на пита","Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).","[moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.8 c, модель 11.7 c, разбор 0.4 c -> звук 4.1 c; потолок 19 c (234 кадров, 12.5 кадр/с)","[tts] voice Russian 4.1 c звука за 28.0 c (модель 25.5 c, обработка и тайминги 2.5 c; из пауз убрано 0.0 c при пороге 0.3 c; живость 1.7, разброс 0.8), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p","[moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.8 c, модель 15.1 c, разбор 0.5 c -> звук 10.7 c; потолок 19 c (234 кадров, 12.5 кадр/с)","[tts] voice Russian 5.3 c звука за 18.9 c (модель 16.4 c, обработка и тайминги 2.5 c; из пауз убрано 5.5 c при пороге 0.3 c; живость 1.2, разброс 0.8), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p"],"job":null,"model":"","training":false,"boot":null,"free_gb":187,"models":[],"datasets":[],"train":null,"download":null}}
+
+== Запросы страницы ==
+05:32:19.261 [обновление] с версии 22 на 23
+05:32:19.886 POST /update: ок
+05:32:21.305 [обновление] готово
+05:36:55.618 [tts] voice «Привет! Сегодня закажем пиццу. I would like a large pizza, p»: 4.08 с звука за 27.96 с, слов с таймингом 11
+05:37:23.704 [tts] voice «Привет! Сегодня закажем пиццу. I would like a large pizza, p»: 5.26 с звука за 18.89 с, слов с таймингом 11
+
+== Журнал на ПК: сервер и пускатель ==
+20:42:46 [moss-сервер] Loading weights:  84%|████████▎ | 366/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  84%|████████▍ | 367/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  84%|████████▍ | 367/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  84%|████████▍ | 368/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  84%|████████▍ | 368/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  84%|████████▍ | 369/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  84%|████████▍ | 369/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  84%|████████▍ | 370/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  84%|████████▍ | 370/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  85%|████████▍ | 371/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  85%|████████▍ | 371/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.29.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  85%|████████▍ | 372/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  85%|████████▍ | 372/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  85%|████████▌ | 373/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  85%|████████▌ | 373/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  85%|████████▌ | 374/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  85%|████████▌ | 374/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  86%|████████▌ | 375/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  86%|████████▌ | 375/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  86%|████████▌ | 376/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  86%|████████▌ | 376/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  86%|████████▌ | 377/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  86%|████████▌ | 377/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  86%|████████▋ | 378/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  86%|████████▋ | 378/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 379/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 379/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 380/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 380/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 381/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 381/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 382/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 382/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.30.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 383/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  87%|████████▋ | 383/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  88%|████████▊ | 384/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  88%|████████▊ | 384/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  88%|████████▊ | 385/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  88%|████████▊ | 385/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  88%|████████▊ | 386/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  88%|████████▊ | 386/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  88%|████████▊ | 387/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  88%|████████▊ | 387/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▊ | 388/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▊ | 388/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 389/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 389/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 390/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 390/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 391/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 391/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 392/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 392/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|████████▉ | 393/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|████████▉ | 393/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|████████▉ | 394/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|████████▉ | 394/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|█████████ | 395/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|█████████ | 395/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|█████████ | 396/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|█████████ | 396/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 397/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 397/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 398/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 398/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 399/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 399/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████▏| 400/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████▏| 400/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 401/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 401/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 402/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 402/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 403/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 403/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 404/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 404/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 405/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 405/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 406/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 406/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 407/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 407/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 408/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 408/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 409/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 409/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▎| 410/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▎| 410/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 411/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 411/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 412/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 412/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 413/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 413/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 414/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 414/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 415/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 415/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 416/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 416/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▌| 417/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▌| 417/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▌| 418/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▌| 418/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 419/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 419/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 420/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 420/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 421/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 421/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▋| 422/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▋| 422/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 423/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 423/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 424/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 424/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 425/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 425/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 426/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 426/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 427/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 427/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 428/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 428/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 429/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 429/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 430/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 430/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 431/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 431/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▊| 432/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▊| 432/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 433/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 433/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 434/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 434/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 435/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 435/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|█████████▉| 436/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|█████████▉| 436/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|█████████▉| 437/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|█████████▉| 437/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|██████████| 438/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.norm.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|██████████| 438/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.norm.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|██████████| 438/438 [00:00<00:00, 3721.87it/s, Materializing param=transformer.norm.weight]
+20:42:52 [moss-сервер] Готово: cuda, звук 48000 Гц; голоса: пока нет
+20:43:32 [moss-сервер] [голос] создан «Пробы на пита» (voice), 150.9 c
+20:43:48 [moss-сервер] Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).
+20:46:14 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+20:46:14 [moss-сервер] [tts] voice Russian 4.0 c звука за 129.6 c, слов с таймингом 0: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+20:46:32 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+20:46:32 [moss-сервер] [tts] voice Russian 6.5 c звука за 10.1 c, слов с таймингом 0: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+20:47:52 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+20:47:52 [moss-сервер] [tts] voice Russian 7.0 c звука за 11.2 c, слов с таймингом 0: да, это оно, а как сказать я был дома?
+20:52:00 [обновление] заменено файлов: 20 (прежние - в update-prev)
+20:52:01 [пускатель] сервер остановлен
+20:52:01 [обновление] перезапускаюсь --moss -
+20:52:01 [пускатель] запущен, версия 21, Python 3.12.16
+20:52:01 [moss-сервер] $ D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe D:\Theak\VOICE_PITH_MODEL\moss_server.py --home D:\Theak\VOICE_PITH_MODEL\moss --port 8766 --model
+20:52:02 [moss-сервер] @этап 1/4 загружаю библиотеки (PyTorch и остальное)
+20:52:03 [moss-сервер] Загружаю MOSS-TTS v1.5 (базовая)...
+20:52:06 [moss-сервер] @этап 2/4 загружаю кодек звука
+20:52:08 [moss-сервер] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+20:52:20 [moss-сервер] Loading weights:   0%|          | 0/2094 [00:00<?, ?it/s]
+20:52:26 [moss-сервер] @этап 3/4 загружаю модель в видеокарту (читаю с диска около 9 ГБ)
+20:52:29 [moss-сервер] Loading weights:   0%|          | 0/438 [00:00<?, ?it/s]
+20:52:35 [moss-сервер] @этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)
+20:53:37 [moss-сервер] Loading weights:   0%|          | 0/212 [00:00<?, ?it/s]
+20:53:37 [moss-сервер] Wav2Vec2ForCTC LOAD REPORT from: facebook/wav2vec2-base-960h
+20:53:37 [moss-сервер] Key                        | Status  |
+20:53:37 [moss-сервер] ---------------------------+---------+-
+20:53:37 [moss-сервер] wav2vec2.masked_spec_embed | MISSING |
+20:53:37 [moss-сервер] Notes:
+20:53:37 [moss-сервер] - MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+20:53:37 [moss-сервер] [align] модель выравнивания готова
+20:53:39 [moss-сервер] Готово: cuda, звук 48000 Гц; голоса: Пробы на пита
+20:54:12 [moss-сервер] Exception in callback _ProactorBasePipeTransport._call_connection_lost(None)
+20:54:12 [moss-сервер] handle: <Handle _ProactorBasePipeTransport._call_connection_lost(None)>
+20:54:12 [moss-сервер] Traceback (most recent call last):
+20:54:12 [moss-сервер]   File "D:\Theak\VOICE_PITH_MODEL\moss\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\events.py", line 88, in _run
+20:54:12 [moss-сервер]     self._context.run(self._callback, *self._args)
+20:54:12 [moss-сервер]   File "D:\Theak\VOICE_PITH_MODEL\moss\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\proactor_events.py", line 165, in _call_connection_lost
+20:54:12 [moss-сервер]     self._sock.shutdown(socket.SHUT_RDWR)
+20:54:12 [moss-сервер] ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+20:54:17 [moss-сервер] Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).
+20:54:47 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.6 c, модель 16.4 c, разбор 0.7 c -> звук 11.1 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+20:54:47 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+20:54:47 [moss-сервер] [tts] voice Russian 11.1 c звука за 35.4 c (модель 35.2 c, обработка и тайминги 0.2 c), слов с таймингом 0: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:23:45 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.9 c, модель 10.3 c, разбор 0.3 c -> звук 7.4 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:23:46 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+21:23:46 [moss-сервер] [tts] voice Russian 7.4 c звука за 11.6 c (модель 11.5 c, обработка и тайминги 0.1 c), слов с таймингом 0: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:24:53 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.8 c, модель 26.1 c, разбор 0.8 c -> звук 18.7 c; потолок 19 c (234 кадров, 12.5 кадр/с) - УПЁРЛАСЬ В ПОТОЛОК
+21:24:53 [moss-сервер] [moss] модель не остановилась сама - озвучиваю ещё раз
+21:24:55 [обновление] заменено файлов: 20 (прежние - в update-prev)
+21:24:56 [пускатель] сервер остановлен
+21:24:56 [обновление] перезапускаюсь --moss -
+21:24:57 [пускатель] запущен, версия 22, Python 3.12.16
+21:24:57 [moss-сервер] $ D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe D:\Theak\VOICE_PITH_MODEL\moss_server.py --home D:\Theak\VOICE_PITH_MODEL\moss --port 8766 --model
+21:24:57 [moss-сервер] @этап 1/4 загружаю библиотеки (PyTorch и остальное)
+21:24:59 [moss-сервер] Загружаю MOSS-TTS v1.5 (базовая)...
+21:25:02 [moss-сервер] @этап 2/4 загружаю кодек звука
+21:25:03 [moss-сервер] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+21:25:16 [moss-сервер] Loading weights:   0%|          | 0/2094 [00:00<?, ?it/s]
+21:25:22 [moss-сервер] @этап 3/4 загружаю модель в видеокарту (читаю с диска около 9 ГБ)
+21:25:24 [moss-сервер] Loading weights:   0%|          | 0/438 [00:00<?, ?it/s]
+21:25:30 [moss-сервер] @этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)
+21:25:32 [moss-сервер] Loading weights:   0%|          | 0/212 [00:00<?, ?it/s]
+21:25:33 [moss-сервер] Wav2Vec2ForCTC LOAD REPORT from: facebook/wav2vec2-base-960h
+21:25:33 [moss-сервер] Key                        | Status  |
+21:25:33 [moss-сервер] ---------------------------+---------+-
+21:25:33 [moss-сервер] wav2vec2.masked_spec_embed | MISSING |
+21:25:33 [moss-сервер] Notes:
+21:25:33 [moss-сервер] - MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+21:25:33 [moss-сервер] [align] модель выравнивания готова
+21:25:34 [moss-сервер] Готово: cuda, звук 48000 Гц; голоса: Пробы на пита
+21:25:38 [moss-сервер] Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).
+21:26:07 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.9 c, модель 12.2 c, разбор 0.4 c -> звук 7.8 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:26:10 [moss-сервер] [tts] voice Russian 5.8 c звука за 33.3 c (модель 30.2 c, обработка и тайминги 3.1 c; из пауз убрано 2.0 c), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:26:55 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.7 c, модель 9.2 c, разбор 0.3 c -> звук 6.6 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:26:57 [moss-сервер] [tts] voice Russian 5.0 c звука за 12.6 c (модель 10.2 c, обработка и тайминги 2.5 c; из пауз убрано 1.6 c), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:27:22 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.9 c, модель 14.6 c, разбор 0.5 c -> звук 10.5 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:27:24 [moss-сервер] [tts] voice Russian 5.5 c звука за 18.5 c (модель 16.0 c, обработка и тайминги 2.5 c; из пауз убрано 5.0 c), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:32:19 [обновление] заменено файлов: 20 (прежние - в update-prev)
+21:32:20 [пускатель] сервер остановлен
+21:32:20 [обновление] перезапускаюсь --moss -
+21:32:21 [пускатель] запущен, версия 23, Python 3.12.16
+21:32:21 [moss-сервер] $ D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe D:\Theak\VOICE_PITH_MODEL\moss_server.py --home D:\Theak\VOICE_PITH_MODEL\moss --port 8766 --model
+21:32:21 [moss-сервер] @этап 1/4 загружаю библиотеки (PyTorch и остальное)
+21:32:23 [moss-сервер] Загружаю MOSS-TTS v1.5 (базовая)...
+21:32:26 [moss-сервер] @этап 2/4 загружаю кодек звука
+21:32:27 [moss-сервер] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+21:32:41 [moss-сервер] Loading weights:   0%|          | 0/2094 [00:00<?, ?it/s]
+21:32:46 [moss-сервер] @этап 3/4 загружаю модель в видеокарту (читаю с диска около 9 ГБ)
+21:32:49 [moss-сервер] Loading weights:   0%|          | 0/438 [00:00<?, ?it/s]
+21:32:55 [moss-сервер] @этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)
+21:32:57 [moss-сервер] Loading weights:   0%|          | 0/212 [00:00<?, ?it/s]
+21:32:57 [moss-сервер] Wav2Vec2ForCTC LOAD REPORT from: facebook/wav2vec2-base-960h
+21:32:57 [moss-сервер] Key                        | Status  |
+21:32:57 [moss-сервер] ---------------------------+---------+-
+21:32:57 [moss-сервер] wav2vec2.masked_spec_embed | MISSING |
+21:32:57 [moss-сервер] Notes:
+21:32:57 [moss-сервер] - MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+21:32:57 [moss-сервер] [align] модель выравнивания готова
+21:32:59 [moss-сервер] Готово: cuda, звук 48000 Гц; голоса: Пробы на пита
+21:36:28 [moss-сервер] Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).
+21:36:53 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.8 c, модель 11.7 c, разбор 0.4 c -> звук 4.1 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:36:55 [moss-сервер] [tts] voice Russian 4.1 c звука за 28.0 c (модель 25.5 c, обработка и тайминги 2.5 c; из пауз убрано 0.0 c при пороге 0.3 c; живость 1.7, разброс 0.8), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:37:21 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.8 c, модель 15.1 c, разбор 0.5 c -> звук 10.7 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:37:23 [moss-сервер] [tts] voice Russian 5.3 c звука за 18.9 c (модель 16.4 c, обработка и тайминги 2.5 c; из пауз убрано 5.5 c при пороге 0.3 c; живость 1.2, разброс 0.8), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+
+== Журнал на ПК: установка (хвост) ==
+(пусто)
+
+== Из папки программы: install.log (хвост) ==
+2026-12-13 18:36:54 Python 3.12.16 (D:\Theak\VOICE_PITH_MODEL\python\cpython-3.12-windows-x86_64-none\python.exe)
+2026-12-13 18:36:54 1/3 Останавливаю прежний пускатель (если был)...
+2026-12-13 18:36:55 2/3 Добавляю пускатель в автозапуск Windows...
+2026-12-13 18:36:55 3/3 Запускаю пускатель...
+2026-12-13 18:37:38 
+2026-12-13 18:37:38 НЕ ПОЛУЧИЛОСЬ: пускатель не отвечает (TimeoutError('timed out')). Последние строки его журнала:
+2026-12-13 18:37:38 18:36:56 [пускатель] запущен, версия 14, Python 3.12.16
+2026-12-13 18:37:38 Вернитесь во вкладку «Озвучка ПК», нажмите «Лог озвучки в GitHub» и напишите «читай» - этот текст уйдёт вместе с логом.
+2026-12-13 18:43:38 Python 3.12.16 (D:\Theak\VOICE_PITH_MODEL\python\cpython-3.12-windows-x86_64-none\python.exe)
+2026-12-13 18:43:38 1/3 Останавливаю прежний пускатель (если был)...
+2026-12-13 18:43:39 2/3 Добавляю пускатель в автозапуск Windows...
+2026-12-13 18:43:39 3/3 Запускаю пускатель...
+2026-12-13 18:43:40 
+2026-12-13 18:43:40 ГОТОВО: пускатель работает (версия 15).
+2026-12-13 18:43:40 Теперь откройте Pithy в Chrome на этом компьютере: Админка - вкладка «Озвучка ПК».
+2026-12-13 18:43:40 Там появятся кнопки «Установить» и «Запустить». Это окно можно закрыть.
+2026-12-13 18:43:40 Если Chrome спросит про доступ к устройствам в локальной сети - разрешите.
+2026-12-13 19:34:15 Python 3.12.16 (D:\Theak\VOICE_PITH_MODEL\python\cpython-3.12-windows-x86_64-none\python.exe)
+2026-12-13 19:34:15 1/3 Останавливаю прежний пускатель (если был)...
+2026-12-13 19:34:17 2/3 Добавляю пускатель в автозапуск Windows...
+2026-12-13 19:34:17 3/3 Запускаю пускатель...
+2026-12-13 19:34:17 
+2026-12-13 19:34:17 ГОТОВО: пускатель работает (версия 15).
+2026-12-13 19:34:17 Теперь откройте Pithy в Chrome на этом компьютере: Админка - вкладка «Озвучка ПК».
+2026-12-13 19:34:17 Там появятся кнопки «Установить» и «Запустить». Это окно можно закрыть.
+2026-12-13 19:34:17 Если Chrome спросит про доступ к устройствам в локальной сети - разрешите.
+
+
+== Из папки программы: launcher.log (хвост) ==
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 392/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  89%|████████▉ | 392/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|████████▉ | 393/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|████████▉ | 393/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.31.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|████████▉ | 394/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|████████▉ | 394/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|█████████ | 395/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|█████████ | 395/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|█████████ | 396/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  90%|█████████ | 396/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 397/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 397/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 398/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 398/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 399/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████ | 399/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████▏| 400/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  91%|█████████▏| 400/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 401/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 401/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 402/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 402/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 403/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 403/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 404/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 404/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.32.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 405/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  92%|█████████▏| 405/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 406/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 406/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 407/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 407/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 408/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 408/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 409/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  93%|█████████▎| 409/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▎| 410/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▎| 410/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 411/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 411/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 412/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 412/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 413/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  94%|█████████▍| 413/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 414/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 414/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 415/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 415/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.33.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 416/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▍| 416/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▌| 417/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▌| 417/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▌| 418/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  95%|█████████▌| 418/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 419/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 419/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 420/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 420/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 421/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▌| 421/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▋| 422/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  96%|█████████▋| 422/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 423/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 423/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 424/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 424/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 425/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 425/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 426/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 426/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.34.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 427/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  97%|█████████▋| 427/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.input_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 428/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 428/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.down_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 429/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 429/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.gate_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 430/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 430/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.mlp.up_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 431/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  98%|█████████▊| 431/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.post_attention_layernorm.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▊| 432/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▊| 432/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.k_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 433/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 433/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.k_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 434/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 434/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.o_proj.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 435/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights:  99%|█████████▉| 435/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.q_norm.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|█████████▉| 436/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|█████████▉| 436/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.q_proj.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|█████████▉| 437/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|█████████▉| 437/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.layers.35.self_attn.v_proj.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|██████████| 438/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.norm.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|██████████| 438/438 [00:00<00:00, 3625.21it/s, Materializing param=transformer.norm.weight]
+20:42:46 [moss-сервер] Loading weights: 100%|██████████| 438/438 [00:00<00:00, 3721.87it/s, Materializing param=transformer.norm.weight]
+20:42:52 [moss-сервер] Готово: cuda, звук 48000 Гц; голоса: пока нет
+20:43:32 [moss-сервер] [голос] создан «Пробы на пита» (voice), 150.9 c
+20:43:48 [moss-сервер] Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).
+20:46:14 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+20:46:14 [moss-сервер] [tts] voice Russian 4.0 c звука за 129.6 c, слов с таймингом 0: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+20:46:32 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+20:46:32 [moss-сервер] [tts] voice Russian 6.5 c звука за 10.1 c, слов с таймингом 0: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+20:47:52 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+20:47:52 [moss-сервер] [tts] voice Russian 7.0 c звука за 11.2 c, слов с таймингом 0: да, это оно, а как сказать я был дома?
+20:52:00 [обновление] заменено файлов: 20 (прежние - в update-prev)
+20:52:01 [пускатель] сервер остановлен
+20:52:01 [обновление] перезапускаюсь --moss -
+20:52:01 [пускатель] запущен, версия 21, Python 3.12.16
+20:52:01 [moss-сервер] $ D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe D:\Theak\VOICE_PITH_MODEL\moss_server.py --home D:\Theak\VOICE_PITH_MODEL\moss --port 8766 --model
+20:52:02 [moss-сервер] @этап 1/4 загружаю библиотеки (PyTorch и остальное)
+20:52:03 [moss-сервер] Загружаю MOSS-TTS v1.5 (базовая)...
+20:52:06 [moss-сервер] @этап 2/4 загружаю кодек звука
+20:52:08 [moss-сервер] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+20:52:20 [moss-сервер] Loading weights:   0%|          | 0/2094 [00:00<?, ?it/s]
+20:52:26 [moss-сервер] @этап 3/4 загружаю модель в видеокарту (читаю с диска около 9 ГБ)
+20:52:29 [moss-сервер] Loading weights:   0%|          | 0/438 [00:00<?, ?it/s]
+20:52:35 [moss-сервер] @этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)
+20:53:37 [moss-сервер] Loading weights:   0%|          | 0/212 [00:00<?, ?it/s]
+20:53:37 [moss-сервер] Wav2Vec2ForCTC LOAD REPORT from: facebook/wav2vec2-base-960h
+20:53:37 [moss-сервер] Key                        | Status  |
+20:53:37 [moss-сервер] ---------------------------+---------+-
+20:53:37 [moss-сервер] wav2vec2.masked_spec_embed | MISSING |
+20:53:37 [moss-сервер] Notes:
+20:53:37 [moss-сервер] - MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+20:53:37 [moss-сервер] [align] модель выравнивания готова
+20:53:39 [moss-сервер] Готово: cuda, звук 48000 Гц; голоса: Пробы на пита
+20:54:12 [moss-сервер] Exception in callback _ProactorBasePipeTransport._call_connection_lost(None)
+20:54:12 [moss-сервер] handle: <Handle _ProactorBasePipeTransport._call_connection_lost(None)>
+20:54:12 [moss-сервер] Traceback (most recent call last):
+20:54:12 [moss-сервер]   File "D:\Theak\VOICE_PITH_MODEL\moss\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\events.py", line 88, in _run
+20:54:12 [moss-сервер]     self._context.run(self._callback, *self._args)
+20:54:12 [moss-сервер]   File "D:\Theak\VOICE_PITH_MODEL\moss\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\proactor_events.py", line 165, in _call_connection_lost
+20:54:12 [moss-сервер]     self._sock.shutdown(socket.SHUT_RDWR)
+20:54:12 [moss-сервер] ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+20:54:17 [moss-сервер] Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).
+20:54:47 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.6 c, модель 16.4 c, разбор 0.7 c -> звук 11.1 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+20:54:47 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+20:54:47 [moss-сервер] [tts] voice Russian 11.1 c звука за 35.4 c (модель 35.2 c, обработка и тайминги 0.2 c), слов с таймингом 0: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:23:45 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.9 c, модель 10.3 c, разбор 0.3 c -> звук 7.4 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:23:46 [moss-сервер] [whisper] тайминги не получились: open() got an unexpected keyword argument 'metadata_errors'
+21:23:46 [moss-сервер] [tts] voice Russian 7.4 c звука за 11.6 c (модель 11.5 c, обработка и тайминги 0.1 c), слов с таймингом 0: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:24:53 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.8 c, модель 26.1 c, разбор 0.8 c -> звук 18.7 c; потолок 19 c (234 кадров, 12.5 кадр/с) - УПЁРЛАСЬ В ПОТОЛОК
+21:24:53 [moss-сервер] [moss] модель не остановилась сама - озвучиваю ещё раз
+21:24:55 [обновление] заменено файлов: 20 (прежние - в update-prev)
+21:24:56 [пускатель] сервер остановлен
+21:24:56 [обновление] перезапускаюсь --moss -
+21:24:57 [пускатель] запущен, версия 22, Python 3.12.16
+21:24:57 [moss-сервер] $ D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe D:\Theak\VOICE_PITH_MODEL\moss_server.py --home D:\Theak\VOICE_PITH_MODEL\moss --port 8766 --model
+21:24:57 [moss-сервер] @этап 1/4 загружаю библиотеки (PyTorch и остальное)
+21:24:59 [moss-сервер] Загружаю MOSS-TTS v1.5 (базовая)...
+21:25:02 [moss-сервер] @этап 2/4 загружаю кодек звука
+21:25:03 [moss-сервер] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+21:25:16 [moss-сервер] Loading weights:   0%|          | 0/2094 [00:00<?, ?it/s]
+21:25:22 [moss-сервер] @этап 3/4 загружаю модель в видеокарту (читаю с диска около 9 ГБ)
+21:25:24 [moss-сервер] Loading weights:   0%|          | 0/438 [00:00<?, ?it/s]
+21:25:30 [moss-сервер] @этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)
+21:25:32 [moss-сервер] Loading weights:   0%|          | 0/212 [00:00<?, ?it/s]
+21:25:33 [moss-сервер] Wav2Vec2ForCTC LOAD REPORT from: facebook/wav2vec2-base-960h
+21:25:33 [moss-сервер] Key                        | Status  |
+21:25:33 [moss-сервер] ---------------------------+---------+-
+21:25:33 [moss-сервер] wav2vec2.masked_spec_embed | MISSING |
+21:25:33 [moss-сервер] Notes:
+21:25:33 [moss-сервер] - MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+21:25:33 [moss-сервер] [align] модель выравнивания готова
+21:25:34 [moss-сервер] Готово: cuda, звук 48000 Гц; голоса: Пробы на пита
+21:25:38 [moss-сервер] Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).
+21:26:07 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.9 c, модель 12.2 c, разбор 0.4 c -> звук 7.8 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:26:10 [moss-сервер] [tts] voice Russian 5.8 c звука за 33.3 c (модель 30.2 c, обработка и тайминги 3.1 c; из пауз убрано 2.0 c), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:26:55 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.7 c, модель 9.2 c, разбор 0.3 c -> звук 6.6 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:26:57 [moss-сервер] [tts] voice Russian 5.0 c звука за 12.6 c (модель 10.2 c, обработка и тайминги 2.5 c; из пауз убрано 1.6 c), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:27:22 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.9 c, модель 14.6 c, разбор 0.5 c -> звук 10.5 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:27:24 [moss-сервер] [tts] voice Russian 5.5 c звука за 18.5 c (модель 16.0 c, обработка и тайминги 2.5 c; из пауз убрано 5.0 c), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:32:19 [обновление] заменено файлов: 20 (прежние - в update-prev)
+21:32:20 [пускатель] сервер остановлен
+21:32:20 [обновление] перезапускаюсь --moss -
+21:32:21 [пускатель] запущен, версия 23, Python 3.12.16
+21:32:21 [moss-сервер] $ D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe D:\Theak\VOICE_PITH_MODEL\moss_server.py --home D:\Theak\VOICE_PITH_MODEL\moss --port 8766 --model
+21:32:21 [moss-сервер] @этап 1/4 загружаю библиотеки (PyTorch и остальное)
+21:32:23 [moss-сервер] Загружаю MOSS-TTS v1.5 (базовая)...
+21:32:26 [moss-сервер] @этап 2/4 загружаю кодек звука
+21:32:27 [moss-сервер] Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+21:32:41 [moss-сервер] Loading weights:   0%|          | 0/2094 [00:00<?, ?it/s]
+21:32:46 [moss-сервер] @этап 3/4 загружаю модель в видеокарту (читаю с диска около 9 ГБ)
+21:32:49 [moss-сервер] Loading weights:   0%|          | 0/438 [00:00<?, ?it/s]
+21:32:55 [moss-сервер] @этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)
+21:32:57 [moss-сервер] Loading weights:   0%|          | 0/212 [00:00<?, ?it/s]
+21:32:57 [moss-сервер] Wav2Vec2ForCTC LOAD REPORT from: facebook/wav2vec2-base-960h
+21:32:57 [moss-сервер] Key                        | Status  |
+21:32:57 [moss-сервер] ---------------------------+---------+-
+21:32:57 [moss-сервер] wav2vec2.masked_spec_embed | MISSING |
+21:32:57 [moss-сервер] Notes:
+21:32:57 [moss-сервер] - MISSING	:those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+21:32:57 [moss-сервер] [align] модель выравнивания готова
+21:32:59 [moss-сервер] Готово: cuda, звук 48000 Гц; голоса: Пробы на пита
+21:36:28 [moss-сервер] Falling back to SDPA because flash_attention_2 is unavailable for device=cuda:0 dtype=torch.bfloat16 (HAS_FLASH_ATTN=False).
+21:36:53 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.8 c, модель 11.7 c, разбор 0.4 c -> звук 4.1 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:36:55 [moss-сервер] [tts] voice Russian 4.1 c звука за 28.0 c (модель 25.5 c, обработка и тайминги 2.5 c; из пауз убрано 0.0 c при пороге 0.3 c; живость 1.7, разброс 0.8), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
+21:37:21 [moss-сервер] [moss] попытка 1: вход 1967 кадров (образец + текст 66 зн.), подготовка 0.8 c, модель 15.1 c, разбор 0.5 c -> звук 10.7 c; потолок 19 c (234 кадров, 12.5 кадр/с)
+21:37:23 [moss-сервер] [tts] voice Russian 5.3 c звука за 18.9 c (модель 16.4 c, обработка и тайминги 2.5 c; из пауз убрано 5.5 c при пороге 0.3 c; живость 1.2, разброс 0.8), слов с таймингом 11: Привет! Сегодня закажем пиццу. I would like a large pizza, p
