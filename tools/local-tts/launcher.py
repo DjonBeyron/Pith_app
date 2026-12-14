@@ -24,12 +24,12 @@ HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 20
+PORT, SERVER_PORT, VERSION = 8764, 8765, 21
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
-state = {"proc": None, "model": "1.7B", "job": None, "started": 0.0, "last": [], "meter": None}  # last - последние строки сервера (в /status: видно, почему упал)
+state = {"proc": None, "model": "1.7B", "job": None, "started": 0.0, "last": [], "meter": None, "boot": {}}  # last - последние строки сервера (в /status: видно, почему упал)
 lock = threading.Lock()
 
 
@@ -44,21 +44,24 @@ def tail(n: int) -> str:
     return "\n".join(LOG.read_text(encoding="utf-8", errors="replace").splitlines()[-n:])
 
 
-def pump(proc, tag, keep):
+def pump(proc, tag, keep, boot=None):
     for raw in proc.stdout:
         for part in re.split(r"[\r\n]+", raw):  # прогресс скачивания модели пишется через \r
-            if part.strip():
+            m = re.match(r"@этап (\d+)/(\d+) (.*)", part.strip())
+            if m and boot is not None:  # сервер сообщает этап запуска - вкладка показывает честную полосу «шаг N из M»
+                boot.update(step=int(m[1]), total=int(m[2]), text=m[3], at=time.time(), base=None)
+            if part.strip() and "Materializing param" not in part:  # сотни строк «Loading weights» за долю секунды журнал только забивают
                 log(f"[{tag}] {part}")
                 if keep is not None:  # последние строки процесса: по ним вкладка показывает, почему он упал
                     keep.append(part.strip()[:300])
                     del keep[:-25]
 
 
-def spawn(cmd, tag, cwd=HERE, env=None, keep=None):
+def spawn(cmd, tag, cwd=HERE, env=None, keep=None, boot=None):
     log(f"[{tag}] $ {' '.join(map(str, cmd))}")
     proc = subprocess.Popen(list(map(str, cmd)), cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
                             creationflags=NO_WINDOW, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1", **(env or {})})
-    threading.Thread(target=pump, args=(proc, tag, keep), daemon=True).start()
+    threading.Thread(target=pump, args=(proc, tag, keep, boot), daemon=True).start()
     return proc
 
 
@@ -165,7 +168,8 @@ def start(model):
     state["model"] = model if model in ("1.7B", "0.6B") else "1.7B"
     state["started"] = time.time()
     state["last"] = []
-    state["proc"] = spawn([VENV_PY, "server.py", "--model", state["model"], "--port", str(SERVER_PORT)], "сервер", keep=state["last"])
+    state["boot"].clear()
+    state["proc"] = spawn([VENV_PY, "server.py", "--model", state["model"], "--port", str(SERVER_PORT)], "сервер", keep=state["last"], boot=state["boot"])
 
 
 def install():
@@ -219,7 +223,7 @@ def status():
     busy = state["job"] and state["job"]["state"] == "run" and state.get("meter")
     return {"launcher": VERSION, "here": str(HERE), "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
             "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": moss_ctl.timed(state["job"]),
-            "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"],
+            "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"], "boot": moss_ctl.booting(state["boot"]) if st == "starting" else None,
             "download": download_progress(state["model"]) if st == "starting" else moss_ctl.metered(state, state["meter"]) if busy else None, "moss": moss_ctl.status()}
 
 

@@ -13,6 +13,8 @@ export default function LocalTtsTry({ voices, eng = 'qwen' }) {
   const [cfg, setCfg] = useState(() => localTtsCfg(eng))
   const [style, setStyle] = useState(() => cleanStyle(localTtsCfg(eng).style.pit, eng))
   const [busy, setBusy] = useState(false)
+  const [sec, setSec] = useState(0)
+  useEffect(() => { if (!busy) return undefined; const t0 = Date.now(); const t = setInterval(() => setSec(Math.round((Date.now() - t0) / 1000)), 1000); return () => { clearInterval(t); setSec(0) } }, [busy])
   const [out, setOut] = useState(null) // { url, info } | { error }
   const [msg, setMsg] = useState('')
   useEffect(() => () => { if (out?.url) URL.revokeObjectURL(out.url) }, [out])
@@ -31,7 +33,7 @@ export default function LocalTtsTry({ voices, eng = 'qwen' }) {
       <label className="aspLabel">Фраза (русская или английская)<textarea className="aspInput" rows={2} value={text} onChange={e => setText(e.target.value)} /></label>
       <div className="aspRow">
         <select className="aspInput" value={pick} onChange={e => setCode(e.target.value)} aria-label="Голос">{voices.map(v => <option key={v.code} value={v.code}>{v.title}</option>)}</select>
-        <button type="button" className="aspSay" disabled={busy || !pick || !text.trim()} onClick={say} data-testid="ltt-say">{busy ? 'Озвучиваю…' : 'Сказать'}</button>
+        <button type="button" className="aspSay" disabled={busy || !pick || !text.trim()} onClick={say} data-testid="ltt-say">{busy ? `Озвучиваю… ${sec} с` : 'Сказать'}</button>
       </div>
       {out?.url && <><audio controls autoPlay src={out.url} /><p className="aspHint">{out.info}</p></>}
       {out?.error && <p className="aspHint aspBad" role="alert">{out.error}</p>}

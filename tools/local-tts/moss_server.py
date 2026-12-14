@@ -23,6 +23,7 @@ ap.add_argument("--home", required=True)
 ap.add_argument("--port", type=int, default=8766)
 ap.add_argument("--model", default="")
 args = ap.parse_args()
+print("@этап 1/4 загружаю библиотеки (PyTorch и остальное)", flush=True)
 os.environ.setdefault("PITHY_MOSS_HOME", args.home)
 os.environ.setdefault("PITHY_VOICES", str(Path(args.home) / "data" / "voices"))
 
@@ -223,12 +224,13 @@ def tts(say: Say):
     except Exception as e:
         print(f"[tts] ОШИБКА {say.voice}: {e!r}")
         raise HTTPException(500, f"модель не справилась: {e}")
+    t1 = time.time()
     samples = polish(samples, sr, say.bright, say.loud)
     blob, ctype = encode(samples, sr)
     exact = align.words_of(samples, sr, text) if say.timings else None
     words = exact or (voices.words_of(samples, sr, lang_of(text)) if say.timings else [])
     took = time.time() - t0
-    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c, слов с таймингом {len(words)}: {text[:60]}")
+    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c (модель {t1 - t0:.1f} c, обработка и тайминги {time.time() - t1:.1f} c), слов с таймингом {len(words)}: {text[:60]}")
     return {"audioBase64": base64.b64encode(blob).decode(), "contentType": ctype, "wordTimings": words, "timingsBy": "align" if exact else "whisper", "voiceId": f"moss:{say.voice}",
             "seconds": round(len(samples) / sr, 2), "took": round(took, 2)}
 
@@ -237,5 +239,8 @@ if __name__ == "__main__":
     model = str(Path(args.home) / "data" / "models" / args.model) if args.model else ""
     print(f"Загружаю MOSS-TTS v1.5 {'(дообученная: ' + args.model + ')' if model else '(базовая)'}...")
     engine = Engine(model)
+    print("@этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)", flush=True)
+    align._load()  # заранее, а не на первой реплике: иначе первая озвучка молча ждёт скачивания (лог владельца 2026-12-14)
+    voices.whisper()
     print(f"Готово: {engine.device}, звук {engine.sr} Гц; голоса: {', '.join(v['title'] for v in voices.list_voices()) or 'пока нет'}")
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")

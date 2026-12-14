@@ -5,6 +5,7 @@ import { sendLocalTtsLog } from '../../../../shared/lib/localTts/localTtsReport.
 import SendLogButton from '../../../../shared/ui/SendLogButton.jsx'
 import ProgressLine from '../../../../shared/ui/ProgressLine.jsx'
 import LocalTtsDownloadBar from '../LocalTtsDownloadBar.jsx'
+import LocalTtsBoot from '../LocalTtsBoot.jsx'
 
 const STATE = { off: 'выключен', starting: 'запускается (модель грузится в видеокарту, до пары минут)…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
 
@@ -50,6 +51,7 @@ export default function MossSetup({ m, refresh }) {
 
       <h3 className="aspH">Сервер MOSS</h3>
       <p className="aspHint" role="status" data-testid="moss-state">Состояние: <b className={m.server === 'on' ? 'aspOk' : m.server === 'crashed' ? 'aspBad' : ''}>{STATE[m.server]}</b>{m.server === 'starting' ? ` · ${m.seconds} с` : ''}{m.health ? ` · ${m.health.engine}, ${m.health.device === 'cuda' ? 'видеокарта' : 'процессор (очень медленно)'}` : ''}{m.training ? ' · идёт дообучение — сервер включится после него' : ''}</p>
+      {m.server === 'starting' && <LocalTtsBoot boot={m.boot} seconds={m.seconds} />}
       {m.installed && <div className="aspRow">
         <span className="aspHint">Какая модель говорит:</span>
         <select className="aspInput" value={m.model} disabled={busy || m.training} onChange={e => cmd('start', { model: e.target.value }, 'Запускаю сервер с выбранной моделью')} aria-label="Модель" data-testid="moss-model">

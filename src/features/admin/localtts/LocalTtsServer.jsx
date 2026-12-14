@@ -8,6 +8,7 @@ import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import LocalTtsDownload from './LocalTtsDownload.jsx'
 import LocalTtsInstall from './LocalTtsInstall.jsx'
 import LocalTtsDownloadBar from './LocalTtsDownloadBar.jsx'
+import LocalTtsBoot from './LocalTtsBoot.jsx'
 
 const STATE = { off: 'выключен', starting: 'запускается…', on: 'работает', crashed: 'упал при запуске — смотрите журнал' }
 
@@ -47,6 +48,7 @@ export default function LocalTtsServer({ st, offline, why, refresh }) {
             {st.health ? ` · ${st.health.engine}, ${st.health.device === 'cuda' ? 'видеокарта' : 'процессор (медленно)'}` : ''}
             {st.installed ? '' : ' · не установлено'}{st.gpu || st.health ? '' : ' · видеокарта NVIDIA не найдена (будет работать на процессоре, медленно)'}
           </p>
+          {st.server === 'starting' && <LocalTtsBoot boot={st.boot} seconds={st.seconds} />}
           {st.server === 'starting' && downloading && <LocalTtsDownloadBar d={st.download} />}
           <div className="aspRow">
             <span className="aspHint">Модель:</span>

@@ -28,7 +28,7 @@ MODEL, CODEC = "OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5", "OpenMOSS-Team/M
 ORIGIN = re.compile(r"^(https://(pithy-app|pith-app-[\w-]+-djonbeyrons-projects)\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
-state = {"proc": None, "started": 0.0, "last": [], "job": None, "train": None, "train_name": "", "meter": None}
+state = {"proc": None, "started": 0.0, "last": [], "job": None, "train": None, "train_name": "", "meter": None, "boot": {}}
 api = {}  # что даёт пускатель: spawn, log, stop_qwen, base_python, repo_total
 
 
@@ -121,7 +121,8 @@ def start(model: str = ""):
     stop()
     save_cfg(moss_model=model)
     state.update(started=time.time(), last=[])
-    state["proc"] = api["spawn"]([paths(h)["py"], HERE / "moss_server.py", "--home", h, "--port", PORT, "--model", model], "moss-сервер", cwd=HERE, env=env(h), keep=state["last"])
+    state["boot"].clear()
+    state["proc"] = api["spawn"]([paths(h)["py"], HERE / "moss_server.py", "--home", h, "--port", PORT, "--model", model], "moss-сервер", cwd=HERE, env=env(h), keep=state["last"], boot=state["boot"])
 
 
 def training() -> bool:
@@ -188,6 +189,19 @@ def timed(job):
     return {**job, "sec": round(time.time() - job["at"])} if job and job.get("at") and job["state"] == "run" else job
 
 
+def booting(boot: dict, hub: Path = None):
+    """Этап запуска сервера для вкладки: { step, total, text, sec } (+ got - сколько байт скачано за этот этап, если этап что-то скачивает); сервер этапов ещё не сообщал - None."""
+    if not boot.get("total"):
+        return None
+    out = {"step": boot["step"], "total": boot["total"], "text": boot["text"], "sec": round(time.time() - boot["at"])}
+    if hub:
+        cur = dir_size(hub, True)
+        if boot.get("base") is None:
+            boot["base"] = cur
+        out["got"] = max(0, cur - boot["base"])
+    return out
+
+
 def metered(st: dict, meter):
     """Ход текущего шага для полосы во вкладке: meter() -> { have, total (None - неизвестно), label, unit? }; скорость дописывается по разнице за последние секунды."""
     if not meter:
@@ -249,7 +263,7 @@ def status() -> dict:
     server = "on" if hl else "off" if proc is None else "starting" if proc.poll() is None else "crashed"
     out = {"home": str(h) if h else "", "suggest": str(HERE / "moss"), "stale": bool(h and stale(h)), "installed": bool(h and installed(h)), "port": PORT, "server": server, "health": hl,
            "seconds": round(time.time() - state["started"]) if proc else 0, "exit": proc.poll() if proc else None, "last": state["last"], "job": timed(job), "model": cfg().get("moss_model", ""),
-           "training": training()}
+           "training": training(), "boot": booting(state["boot"], h / "hf" / "hub" if h else None) if server == "starting" else None}
     if h:
         out.update(free_gb=free_gb(h), models=models(h), datasets=datasets(h), train=progress(h), download=metered(state, state["meter"]) if job and job["state"] == "run" else None)
     return out
