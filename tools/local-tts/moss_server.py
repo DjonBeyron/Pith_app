@@ -155,7 +155,7 @@ def remove_voice(code: str):
 
 @app.get("/datasets")
 def get_sets():
-    return {"sets": data.list_sets(), "cut": cut}
+    return {"sets": data.list_sets(), "cut": {**cut, "sec": round(time.time() - cut["at"])} if cut.get("state") == "run" and cut.get("at") else cut}
 
 
 @app.post("/datasets")
@@ -164,12 +164,15 @@ async def add_recording(request: Request, name: str, src: str = "запись", 
     if cut.get("state") == "run":
         raise HTTPException(409, "уже разбираю запись - дождитесь")
     cut.clear()
-    cut.update(state="run", done=0, total=3, text="принимаю файл записи", error="")
+    cut.update(state="run", done=0, total=3, text="принимаю файл записи", error="", at=time.time())
     body = await request.body()
+
+    def stage(done, total, text, **sub):  # at - когда начался текущий этап: вкладка показывает, сколько он уже идёт
+        cut.update(done=done, total=total, text=text, sub=sub or None, **({} if cut.get("text") == text else {"at": time.time()}))
 
     def work():
         with gpu:
-            return data.add_recording(name, body, src, lang if lang in ("ru", "en") else "", lambda done, total, text, **sub: cut.update(done=done, total=total, text=text, sub=sub or None))
+            return data.add_recording(name, body, src, lang if lang in ("ru", "en") else "", stage)
     try:
         info = await run_in_threadpool(work)
     except ValueError as e:

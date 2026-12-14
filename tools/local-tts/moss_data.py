@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import time
 from pathlib import Path
 
 import numpy as np
@@ -101,6 +102,8 @@ def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda
     except Exception:
         raise ValueError("файл не читается: нужен wav, mp3, flac или ogg")
     mono = samples.mean(axis=1)
+    t0 = time.time()
+    print(f"[набор] «{name}»: запись {len(mono) / sr:.0f} c, готовлю распознавание речи", flush=True)
     stage(1, 3, "готовлю распознавание речи")
     folder = ROOT / name
     folder.mkdir(parents=True, exist_ok=True)
@@ -109,6 +112,8 @@ def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda
     try:
         was = asr_bytes()
         model = asr(lambda have: have > was and stage(1, 3, "скачиваю модель распознавания речи (один раз, ~1,6 ГБ)", have=have, total=None, label="Модель распознавания: скачано"))
+        print(f"[набор] модель распознавания готова за {time.time() - t0:.1f} c (на диске {asr_bytes() // 1048576} МБ, было {was // 1048576} МБ)", flush=True)
+        t1 = time.time()
         stage(1, 3, f"распознаю речь: {len(mono) / sr / 60:.1f} мин записи")
         segments, _ = model.transcribe(to16k(mono, sr), word_timestamps=True, vad_filter=True, language=lang or None)
         words, whole = [], len(mono) / sr
@@ -117,6 +122,7 @@ def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda
             stage(1, 3, "распознаю речь", have=round(min(s.end, whole)), total=round(whole))
     finally:
         tmp.unlink(missing_ok=True)
+    print(f"[набор] речь распознана за {time.time() - t1:.1f} c, слов {len(words)}", flush=True)
     stage(2, 3, "режу на фразы")
     ds = read(name)
     n = max([int(c["id"]) for c in ds["clips"]] or [0])

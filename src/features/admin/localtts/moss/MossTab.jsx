@@ -17,7 +17,8 @@ export default function MossTab({ st, offline, refresh }) {
   const m = st?.moss
   const on = m?.server === 'on'
   const moss = useMoss(on)
-  const [page, setPage] = useState('setup')
+  const [page, setPageRaw] = useState(() => { try { return sessionStorage.getItem('pithy_moss_page') || 'setup' } catch { return 'setup' } }) // ушли на другую вкладку и вернулись — остаёмся на том же разделе
+  const setPage = id => { setPageRaw(id); try { sessionStorage.setItem('pithy_moss_page', id) } catch { /* приватный режим */ } }
   const open = id => id === 'setup' || (id === 'tune' ? !!m?.installed : on)
   const at = open(page) ? page : 'setup'
   if (offline) return <div className="lttOff" role="alert"><p><b>Нет связи с программой на компьютере.</b> Если она ещё не установлена — поставьте её отсюда: выберите папку, и программа, а за ней и MOSS с моделью, установятся туда.</p><LocalTtsInstall eng="moss" /><p>Python ставить не нужно: если его нет, install.bat сам скачает свой в эту же папку.</p></div>

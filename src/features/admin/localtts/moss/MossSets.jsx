@@ -20,6 +20,7 @@ export default function MossSets({ on, sets, cut, refresh, open, onOpen }) {
     catch (e) { ttsLog(`[набор] не получилось: ${e.message}`); setBad(true); setMsg(`Не получилось: ${e.offline ? 'сервер не ответил (посмотрите «Установка и сервер» → журнал)' : e.message}`) }
     setBusy(false); refresh()
   }
+  const run = busy || cut?.state === 'run' // разбор идёт на сервере: ушли на другую вкладку и вернулись — ход берём у сервера, а не из памяти этой страницы
   const drop = async s => { if (!window.confirm(`Удалить набор «${s.name}» со всеми фразами?`)) return; try { await deleteSet(s.name); if (open === s.name) onOpen(''); refresh() } catch (e) { setBad(true); setMsg(`Не получилось: ${e.message}`) } }
   return (
     <section className="aspBlock" data-testid="moss-sets">
@@ -39,10 +40,11 @@ export default function MossSets({ on, sets, cut, refresh, open, onOpen }) {
           <label className="aspLabel">Язык записи<select className="aspInput" value={lang} onChange={e => setLang(e.target.value)}><option value="">определить самому</option><option value="ru">русский</option><option value="en">английский</option></select></label>
         </div>
         <label className="aspLabel">Запись голоса: wav, mp3, flac, ogg — хоть час целиком<input type="file" accept="audio/*,.wav,.mp3,.flac,.ogg" onChange={e => setFile(e.target.files?.[0] ?? null)} data-testid="moss-set-file" /></label>
-        <div className="aspRow"><button type="button" className="aspSay" disabled={busy || !file || !slug(name)} onClick={add} data-testid="moss-set-add">{busy ? 'Разбираю запись…' : 'Разобрать на фразы'}</button><span className="aspHint">Фразы допишутся в набор «{slug(name) || '…'}»: можно загрузить несколько записей по очереди.</span></div>
+        <div className="aspRow"><button type="button" className="aspSay" disabled={run || !file || !slug(name)} onClick={add} data-testid="moss-set-add">{run ? 'Разбираю запись…' : 'Разобрать на фразы'}</button><span className="aspHint">Фразы допишутся в набор «{slug(name) || '…'}»: можно загрузить несколько записей по очереди.</span></div>
       </div></div>}
-      {busy && <ProgressLine done={cut?.done ?? 0} total={cut?.total ?? 3} text={cut?.text ?? 'отправляю запись на сервер'} unit="шагов" eta={false} />}
-      {busy && cut?.sub && <LocalTtsDownloadBar d={cut.sub.label ? cut.sub : { ...cut.sub, label: 'Распознано записи', unit: 'sec' }} />}
+      {run && <ProgressLine done={cut?.done ?? 0} total={cut?.total ?? 3} text={cut?.text ?? 'отправляю запись на сервер'} stepSec={cut?.sec} unit="шагов" eta={false} />}
+      {run && cut?.sub && <LocalTtsDownloadBar d={cut.sub.label ? cut.sub : { ...cut.sub, label: 'Распознано записи', unit: 'sec' }} />}
+      {!busy && !msg && cut?.state === 'fail' && <p className="aspHint aspBad" role="alert">Разбор записи не получился: {cut.error}</p>}
       {msg && <p className={bad ? 'aspHint aspBad' : 'lttDone'} role={bad ? 'alert' : 'status'} data-testid="moss-set-msg">{msg}</p>}
     </section>
   )
