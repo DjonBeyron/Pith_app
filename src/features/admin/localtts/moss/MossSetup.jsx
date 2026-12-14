@@ -32,6 +32,7 @@ export default function MossSetup({ m, refresh }) {
         <input className="aspInput" value={home} onChange={e => setHome(e.target.value)} placeholder="D:\pithy-moss" disabled={busy} data-testid="moss-home" /></label>
       <div className="aspRow">
         <button type="button" className={m.installed ? 'aspChip' : 'aspSay'} disabled={busy || !home.trim() || m.training} onClick={() => cmd('install', { home: home.trim() }, 'Запускаю установку')} data-testid="moss-install">{m.installed && home.trim() === m.home ? 'Переустановить (данные сохранятся)' : 'Установить в эту папку'}</button>
+        {busy && <button type="button" className="aspChip" onClick={() => cmd('install-stop', {}, 'Останавливаю установку')} data-testid="moss-install-stop">Остановить установку</button>}
         {m.home && <span className="aspHint">Сейчас: <code>{m.home}</code>{m.installed ? ' — установлено' : ' — не установлено'}{m.free_gb != null ? ` · свободно ${m.free_gb} ГБ` : ''}</span>}
       </div>
       {tight && <p className="aspHint aspBad" role="alert">На диске мало места: установка занимает около 25 ГБ, каждая дообученная модель — ещё около 9 ГБ.</p>}

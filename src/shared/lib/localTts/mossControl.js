@@ -6,7 +6,7 @@ import { call, LAUNCHER_URL } from './localTtsControl.js'
 const url = () => localTtsUrl('moss')
 export const MAX_SET_FILE = 2 * 1024 * 1024 * 1024 // длинная запись читается в память сервера целиком
 
-/** Команда пускателю про MOSS: 'home' | 'install' ({ home }) · 'start' | 'restart' ({ model }) · 'stop' · 'train' ({ dataset, name, epochs, lr, depth, ref }) · 'train-stop' · 'model-delete' ({ path }) */
+/** Команда пускателю про MOSS: 'home' | 'install' ({ home }) · 'start' | 'restart' ({ model }) · 'stop' · 'train' ({ dataset, name, epochs, lr, depth, ref }) · 'install-stop' · 'train-stop' · 'model-delete' ({ path }) */
 export const mossCmd = (cmd, body = {}) => call(LAUNCHER_URL, `/moss/${cmd}`, { method: 'POST', body })
 
 /** → { sets: [{ name, clips, all, seconds }], cut: ход разбора записи } */

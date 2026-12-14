@@ -8,13 +8,27 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from moss_ctl import CODEC, HERE, MODEL, REPO_SHA, SETUP, WIN, api, dir_size, env, model_bytes, paths, slow, state, stop
+from moss_ctl import CODEC, HERE, MODEL, REPO_SHA, SETUP, WIN, api, dir_size, env, kill, model_bytes, paths, slow, state, stop
 
 UV_URL = "https://github.com/astral-sh/uv/releases/latest/download/" + ("uv-x86_64-pc-windows-msvc.zip" if WIN else "uv-x86_64-unknown-linux-gnu.tar.gz")
 
 
-def run(cmd, tag, h, cwd=None):
-    if api["spawn"](cmd, tag, cwd=cwd or h, env=env(h)).wait() != 0:
+def run(cmd, tag, h, cwd=None, extra=None, stuck=None):
+    """Команда шага. stuck = (замер, секунд): замер не растёт столько секунд - команда зависла, останавливаем её и говорим об этом (вернётся "stuck")."""
+    proc = state["jp"] = api["spawn"](cmd, tag, cwd=cwd or h, env={**env(h), **(extra or {})})
+    seen, at = -1, time.time()
+    while proc.poll() is None:
+        time.sleep(1)
+        if stuck and time.time() - at > 5:
+            now = stuck[0]()
+            if now != seen:
+                seen, at = now, time.time()
+            elif time.time() - at > stuck[1]:
+                kill(proc)
+                return "stuck"
+    if state.get("cancel"):
+        raise RuntimeError("остановлено по вашей просьбе")
+    if proc.returncode != 0:
         raise RuntimeError("команда завершилась с ошибкой - смотрите журнал")
 
 
@@ -83,9 +97,22 @@ def packages(h: Path):
     run([p["py"], "-m", "pip", "install", "-r", req] + (["--extra-index-url", "https://download.pytorch.org/whl/cu128"] if gpu else []), "moss-установка", h)
 
 
+STUCK = 240  # секунд без единого нового байта на диске - скачивание модели считаем зависшим
+
+
 def get_models(h: Path):
-    state["meter"] = lambda: model_bytes(h)
-    run([paths(h)["py"], "-c", f"from huggingface_hub import snapshot_download as d\nfor r in ({MODEL!r}, {CODEC!r}):\n    print('скачиваю', r, flush=True); d(r)"], "moss-установка", h)
+    """Модель (17 ГБ) качается с продолжением: зависло (за STUCK секунд на диск не пришло ни байта) - останавливаем и пробуем снова другим способом, скачанное остаётся.
+    Способы чередуются: обычный HTTPS (файл растёт на глазах - полоса честная) и ускоренный Xet (у части сетей он молча стоит - так было в логе владельца 2026-12-14)."""
+    size = lambda: dir_size(h / "hf")  # noqa: E731
+    code = f"from huggingface_hub import snapshot_download as d\nfor r in ({MODEL!r}, {CODEC!r}):\n    print('скачиваю', r, flush=True); d(r, max_workers=4)"
+    for n in range(4):
+        plain = n % 2 == 0
+        state["meter"] = lambda: {**model_bytes(h), "label": "Скачиваю модель" + (f" (попытка {n + 1})" if n else "")}
+        api["log"](f"[moss-установка] модель: попытка {n + 1} из 4, способ - {'обычный HTTPS' if plain else 'Xet'}; на диске уже {size() // 1048576} МБ")
+        if run([paths(h)["py"], "-c", code], "moss-установка", h, extra={"HF_HUB_DISABLE_XET": "1"} if plain else None, stuck=(size, STUCK)) != "stuck":
+            return
+        api["log"](f"[moss-установка] за {STUCK // 60} мин на диск не пришло ни байта - останавливаю и пробую снова (скачанное остаётся)")
+    raise RuntimeError("модель не скачивается: связь с хранилищем Hugging Face стоит (4 попытки). Включите VPN или другую сеть и нажмите «Установить» снова - продолжит с уже скачанного")
 
 
 def check(h: Path):
@@ -99,11 +126,14 @@ STEPS = [("скачиваю установщик пакетов (uv)", get_uv), 
 
 def install(h: Path):
     job = state["job"] = {"state": "run", "step": 0, "total": len(STEPS), "text": "", "error": ""}
+    state["cancel"] = False
     try:
         stop()
         for d in ("data/voices", "data/datasets", "data/models", "hf"):
             (h / d).mkdir(parents=True, exist_ok=True)
         for i, (text, fn) in enumerate(STEPS):
+            if state.get("cancel"):
+                raise RuntimeError("остановлено по вашей просьбе")
             job.update(step=i, text=text)
             state["meter"] = None
             api["log"](f"[moss-установка] шаг {i + 1}/{len(STEPS)}: {text}")

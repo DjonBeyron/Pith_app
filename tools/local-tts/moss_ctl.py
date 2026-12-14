@@ -61,7 +61,8 @@ def paths(h: Path) -> dict:
 
 def env(h: Path) -> dict:
     return {"HF_HOME": str(h / "hf"), "HF_HUB_DISABLE_SYMLINKS_WARNING": "1", "UV_CACHE_DIR": str(h / "uv-cache"), "UV_PYTHON_INSTALL_DIR": str(h / "python"),
-            "PITHY_MOSS_HOME": str(h), "PITHY_VOICES": str(h / "data" / "voices"), "PYTHONUTF8": "1", "TOKENIZERS_PARALLELISM": "false"}
+            "PITHY_MOSS_HOME": str(h), "PITHY_VOICES": str(h / "data" / "voices"), "PYTHONUTF8": "1", "TOKENIZERS_PARALLELISM": "false",
+            "HF_HUB_DOWNLOAD_TIMEOUT": "60", "HF_HUB_ETAG_TIMEOUT": "60"}
 
 
 def installed(h) -> bool:
@@ -218,12 +219,11 @@ def datasets(h: Path) -> list:
 
 def model_bytes(h: Path) -> dict:
     """Сколько байт модели уже на диске и сколько всего (шаг «скачиваю модель»); размер на Hugging Face узнать не удалось - total None."""
-    have, total, known = 0, 0, True
+    have, total, known = dir_size(h / "hf"), 0, True  # вся папка hf: ускоренный способ (Xet) пишет сначала в свой кэш, а не в папку модели - иначе полоса стоит на нуле
     for repo in (MODEL, CODEC):
-        have += dir_size(h / "hf" / "hub" / ("models--" + repo.replace("/", "--")) / "blobs")
         t = api["repo_total"](repo)
         known, total = known and bool(t), total + (t or 0)
-    return {"have": have, "total": total if known else None, "label": "Скачиваю модель"}
+    return {"have": min(have, total) if known else have, "total": total if known else None, "label": "Скачиваю модель"}
 
 
 def free_gb(path: Path):
@@ -262,6 +262,9 @@ def command(name: str, body: dict):
         start(str(body.get("model") if body.get("model") is not None else cfg().get("moss_model", "")))
     elif name == "stop":
         stop()
+    elif name == "install-stop":  # зависшую установку можно снять из вкладки; скачанное остаётся, повторная установка продолжит
+        state["cancel"] = True
+        kill(state.get("jp"))
     elif name == "train":
         train(body)
     elif name == "train-stop":
