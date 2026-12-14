@@ -1,0 +1,245 @@
+Pithy — лог озвучки на ПК, v3.3.519, 2026-12-14T03:21:49.638Z
+Браузер: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36
+Страница: https://pith-app-git-claude-cool-euler-bb396v-djonbeyrons-projects.vercel.app
+Чем озвучивать: local, движок на ПК: moss; настройки Квина: {"pit":"pit","mia":"mia","model":"1.7B","timings":true,"style":{"pit":{"temperature":0.9,"top_p":1,"bright":0,"loud":true},"mia":{"temperature":0.9,"top_p":1,"bright":0,"loud":true}}}; настройки MOSS: {"pit":"pit","mia":"mia","model":"1.7B","timings":true,"style":{"pit":{"temperature":1.7,"top_p":0.8,"bright":0,"loud":true},"mia":{"temperature":1.7,"top_p":0.8,"bright":0,"loud":true}}}
+Пускатель: {"launcher":15,"here":"D:\\Theak\\VOICE_PITH_MODEL","installed":false,"python":"3.12.16","gpu":true,"server":"off","model":"1.7B","seconds":0,"health":null,"job":null,"exit":null,"last":[],"download":null,"moss":{"home":"D:\\Theak\\VOICE_PITH_MODEL\\moss","suggest":"D:\\Theak\\VOICE_PITH_MODEL\\moss","stale":false,"installed":false,"port":8766,"server":"off","health":null,"seconds":0,"exit":null,"last":[],"job":{"state":"run","step":4,"total":6,"text":"скачиваю модель MOSS-TTS и кодек звука","error":""},"model":"","training":false,"free_gb":199,"models":[],"datasets":[],"train":null,"download":{"have":0,"total":17615117619,"label":"Скачиваю модель","speed":0}}}
+
+== Запросы страницы ==
+02:43:20.555 [установка из вкладки] в папку «VOICE_PITH_MODEL» записано файлов: 20; дальше — MOSS
+02:43:41.759 [само] moss: установка (продолжение установки из вкладки)
+02:43:41.965 POST /moss/install: ок
+
+== Журнал на ПК: сервер и пускатель ==
+18:36:56 [пускатель] запущен, версия 14, Python 3.12.16
+18:43:40 [пускатель] запущен, версия 15, Python 3.12.16
+for r in ('OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5', 'OpenMOSS-Team/MOSS-Audio-Tokenizer-v2'):
+    print('скачиваю', r, flush=True); d(r)
+
+== Журнал на ПК: установка (хвост) ==
+18:55:41 [moss-установка]  + librosa==0.11.0
+18:55:41 [moss-установка]  + llvmlite==0.50.0
+18:55:41 [moss-установка]  + markdown-it-py==4.3.0
+18:55:41 [moss-установка]  + markupsafe==3.0.4
+18:55:41 [moss-установка]  + mdurl==0.1.2
+18:55:41 [moss-установка]  + mpmath==1.3.0
+18:55:41 [moss-установка]  + msgpack==1.2.4
+18:55:41 [moss-установка]  + narwhals==2.31.0
+18:55:41 [moss-установка]  + networkx==3.7
+18:55:41 [moss-установка]  + numba==0.68.1
+18:55:41 [moss-установка]  + numpy==2.1.0
+18:55:41 [moss-установка]  + onnxruntime==1.32.0
+18:55:41 [moss-установка]  + opentelemetry-api==1.46.1
+18:55:41 [moss-установка]  + orjson==3.11.4
+18:55:41 [moss-установка]  + packaging==26.4
+18:55:41 [moss-установка]  + platformdirs==4.14.10
+18:55:41 [moss-установка]  + pooch==1.9.0
+18:55:41 [moss-установка]  + protobuf==7.37.0
+18:55:41 [moss-установка]  + psutil==7.2.2
+18:55:41 [moss-установка]  + pycparser==3.12
+18:55:41 [moss-установка]  + pydantic==2.14.4
+18:55:41 [moss-установка]  + pydantic-core==2.50.5
+18:55:41 [moss-установка]  + pygments==2.21.0
+18:55:41 [moss-установка]  + pyyaml==6.0.3
+18:55:41 [moss-установка]  + regex==2026.12.10
+18:55:41 [moss-установка]  + requests==2.34.2
+18:55:41 [moss-установка]  + rich==15.0.0
+18:55:41 [moss-установка]  + safetensors==0.6.2
+18:55:41 [moss-установка]  + scikit-learn==1.10.0
+18:55:41 [moss-установка]  + scipy==1.16.2
+18:55:41 [moss-установка]  + setuptools==84.2.1
+18:55:41 [moss-установка]  + shellingham==1.5.4
+18:55:41 [moss-установка]  + soundfile==0.14.0
+18:55:41 [moss-установка]  + soxr==1.2.0
+18:55:41 [moss-установка]  + starlette==1.10.0
+18:55:41 [moss-установка]  + sympy==1.14.0
+18:55:41 [moss-установка]  + threadpoolctl==3.8.0
+18:55:41 [moss-установка]  + tiktoken==0.12.0
+18:55:41 [moss-установка]  + tokenizers==0.22.2
+18:55:41 [moss-установка]  + torch==2.9.1+cu128
+18:55:41 [moss-установка]  + torchaudio==2.9.1+cu128
+18:55:41 [moss-установка]  + tqdm==4.67.1
+18:55:41 [moss-установка]  + transformers==5.0.0
+18:55:41 [moss-установка]  + typer==0.29.3
+18:55:41 [moss-установка]  + typer-slim==0.24.0
+18:55:41 [moss-установка]  + typing-extensions==4.16.0
+18:55:41 [moss-установка]  + typing-inspection==0.4.5
+18:55:41 [moss-установка]  + urllib3==2.8.0
+18:55:41 [moss-установка]  + uvicorn==0.56.0
+18:55:41 [moss-установка] шаг 5/6: скачиваю модель MOSS-TTS и кодек звука
+18:55:41 [moss-установка] $ D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe -c from huggingface_hub import snapshot_download as d
+18:56:05 [moss-установка] скачиваю OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5
+18:56:07 [moss-установка] Fetching 18 files:   0%|          | 0/18 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+18:56:08 [moss-установка] Fetching 18 files:   6%|▌         | 1/18 [00:00<00:14,  1.17it/s]
+18:56:09 [moss-установка] Fetching 18 files:  11%|█         | 2/18 [00:01<00:13,  1.22it/s]
+18:56:09 [moss-установка] Fetching 18 files:  33%|███▎      | 6/18 [00:01<00:02,  4.58it/s]
+18:56:09 [moss-установка] Fetching 18 files:  44%|████▍     | 8/18 [00:02<00:02,  3.73it/s]
+18:56:10 [moss-установка] Fetching 18 files:  61%|██████    | 11/18 [00:02<00:01,  5.88it/s]
+18:56:11 [moss-установка] Fetching 18 files:  78%|███████▊  | 14/18 [00:03<00:00,  5.41it/s]
+18:56:17 [moss-установка] Fetching 18 files:  89%|████████▉ | 16/18 [00:04<00:00,  3.58it/s]
+
+== Из папки программы: install.log (хвост) ==
+2026-12-13 18:36:54 Python 3.12.16 (D:\Theak\VOICE_PITH_MODEL\python\cpython-3.12-windows-x86_64-none\python.exe)
+2026-12-13 18:36:54 1/3 Останавливаю прежний пускатель (если был)...
+2026-12-13 18:36:55 2/3 Добавляю пускатель в автозапуск Windows...
+2026-12-13 18:36:55 3/3 Запускаю пускатель...
+2026-12-13 18:37:38 
+2026-12-13 18:37:38 НЕ ПОЛУЧИЛОСЬ: пускатель не отвечает (TimeoutError('timed out')). Последние строки его журнала:
+2026-12-13 18:37:38 18:36:56 [пускатель] запущен, версия 14, Python 3.12.16
+2026-12-13 18:37:38 Вернитесь во вкладку «Озвучка ПК», нажмите «Лог озвучки в GitHub» и напишите «читай» - этот текст уйдёт вместе с логом.
+2026-12-13 18:43:38 Python 3.12.16 (D:\Theak\VOICE_PITH_MODEL\python\cpython-3.12-windows-x86_64-none\python.exe)
+2026-12-13 18:43:38 1/3 Останавливаю прежний пускатель (если был)...
+2026-12-13 18:43:39 2/3 Добавляю пускатель в автозапуск Windows...
+2026-12-13 18:43:39 3/3 Запускаю пускатель...
+2026-12-13 18:43:40 
+2026-12-13 18:43:40 ГОТОВО: пускатель работает (версия 15).
+2026-12-13 18:43:40 Теперь откройте Pithy в Chrome на этом компьютере: Админка - вкладка «Озвучка ПК».
+2026-12-13 18:43:40 Там появятся кнопки «Установить» и «Запустить». Это окно можно закрыть.
+2026-12-13 18:43:40 Если Chrome спросит про доступ к устройствам в локальной сети - разрешите.
+
+
+== Из папки программы: launcher.log (хвост) ==
+18:36:56 [пускатель] запущен, версия 14, Python 3.12.16
+18:43:40 [пускатель] запущен, версия 15, Python 3.12.16
+18:43:41 [moss-установка] шаг 1/6: скачиваю установщик пакетов (uv)
+18:43:49 [moss-установка] шаг 2/6: создаю окружение Python 3.12
+18:43:49 [moss-установка] $ D:\Theak\VOICE_PITH_MODEL\moss\uv\uv.exe venv --python 3.12 --clear D:\Theak\VOICE_PITH_MODEL\moss\venv
+18:43:53 [moss-установка] Downloading cpython-3.12.16-windows-x86_64-none (download) (21.4MiB)
+18:44:03 [moss-установка]  Downloaded cpython-3.12.16-windows-x86_64-none (download)
+18:44:26 [moss-установка] Using CPython 3.12.16
+18:44:26 [moss-установка] Creating virtual environment at: venv
+18:44:26 [moss-установка] Activate with: venv\Scripts\activate
+18:44:26 [moss-установка] шаг 3/6: скачиваю код MOSS-TTS
+18:44:41 [moss-установка] шаг 4/6: ставлю PyTorch и пакеты нужных версий (несколько ГБ)
+18:44:41 [moss-установка] $ D:\Theak\VOICE_PITH_MODEL\moss\uv\uv.exe pip install --python D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe --torch-backend cu128 -r D:\Theak\VOICE_PITH_MODEL\moss_requirements.txt
+18:44:42 [moss-установка] Using Python 3.12.16 environment at: venv
+18:44:48 [moss-установка] Resolved 79 packages in 6.32s
+18:44:49 [moss-установка] Downloading torch (2.7GiB)
+18:44:49 [moss-установка] Downloading pygments (1.2MiB)
+18:44:49 [moss-установка] Downloading networkx (2.0MiB)
+18:44:49 [moss-установка] Downloading pydantic-core (2.2MiB)
+18:44:49 [moss-установка] Downloading hf-xet (4.0MiB)
+18:44:49 [moss-установка] Downloading av (28.7MiB)
+18:44:49 [moss-установка] Downloading transformers (9.7MiB)
+18:44:49 [moss-установка] Downloading numba (2.7MiB)
+18:44:49 [moss-установка] Downloading scipy (36.8MiB)
+18:44:49 [moss-установка] Downloading numpy (12.0MiB)
+18:44:49 [moss-установка] Downloading faster-whisper (1.1MiB)
+18:44:49 [moss-установка] Downloading ctranslate2 (22.0MiB)
+18:44:49 [moss-установка] Downloading tokenizers (2.6MiB)
+18:44:49 [moss-установка] Downloading scikit-learn (8.2MiB)
+18:44:49 [moss-установка] Downloading sympy (6.0MiB)
+18:44:49 [moss-установка] Downloading onnxruntime (15.9MiB)
+18:44:49 [moss-установка] Downloading llvmlite (39.9MiB)
+18:44:52 [moss-установка] Downloading torchaudio (2.1MiB)
+18:44:55 [moss-установка]  Downloaded torchaudio
+18:44:56 [moss-установка]  Downloaded faster-whisper
+18:44:56 [moss-установка]  Downloaded pygments
+18:44:59 [moss-установка]  Downloaded networkx
+18:44:59 [moss-установка]  Downloaded pydantic-core
+18:45:00 [moss-установка]  Downloaded tokenizers
+18:45:01 [moss-установка]  Downloaded numba
+18:45:04 [moss-установка]  Downloaded hf-xet
+18:45:09 [moss-установка]  Downloaded sympy
+18:45:14 [moss-установка]  Downloaded scikit-learn
+18:45:15 [moss-установка]  Downloaded transformers
+18:45:18 [moss-установка]  Downloaded numpy
+18:45:23 [moss-установка]  Downloaded onnxruntime
+18:45:29 [moss-установка]  Downloaded ctranslate2
+18:45:35 [moss-установка]  Downloaded av
+18:45:39 [moss-установка]  Downloaded scipy
+18:45:40 [moss-установка]  Downloaded llvmlite
+18:55:31 [moss-установка]  Downloaded torch
+18:55:31 [moss-установка] Prepared 79 packages in 10m 42s
+18:55:41 [moss-установка] Installed 79 packages in 10.17s
+18:55:41 [moss-установка]  + accelerate==1.16.0
+18:55:41 [moss-установка]  + annotated-doc==0.0.7
+18:55:41 [moss-установка]  + annotated-types==0.8.0
+18:55:41 [moss-установка]  + anyio==4.16.0
+18:55:41 [moss-установка]  + audioread==3.1.0
+18:55:41 [moss-установка]  + av==19.1.0
+18:55:41 [moss-установка]  + certifi==2026.11.20
+18:55:41 [moss-установка]  + cffi==2.1.1
+18:55:41 [moss-установка]  + charset-normalizer==3.5.3
+18:55:41 [moss-установка]  + click==8.5.1
+18:55:41 [moss-установка]  + cloudpickle==3.1.3
+18:55:41 [moss-установка]  + colorama==0.4.6
+18:55:41 [moss-установка]  + ctranslate2==4.9.3
+18:55:41 [moss-установка]  + decorator==5.3.2
+18:55:41 [moss-установка]  + einops==0.8.1
+18:55:41 [moss-установка]  + fastapi==0.168.0
+18:55:41 [moss-установка]  + faster-whisper==1.2.1
+18:55:41 [moss-установка]  + filelock==4.5.3
+18:55:41 [moss-установка]  + flatbuffers==26.12.11
+18:55:41 [moss-установка]  + fsspec==2026.9.0
+18:55:41 [moss-установка]  + h11==0.16.0
+18:55:41 [moss-установка]  + hf-xet==1.8.2
+18:55:41 [moss-установка]  + httpcore==1.0.9
+18:55:41 [moss-установка]  + httpx==0.29.0
+18:55:41 [moss-установка]  + huggingface-hub==1.33.0
+18:55:41 [moss-установка]  + idna==3.22
+18:55:41 [moss-установка]  + jinja2==3.1.6
+18:55:41 [moss-установка]  + joblib==1.6.0
+18:55:41 [moss-установка]  + lameenc==1.9.0
+18:55:41 [moss-установка]  + lazy-loader==0.6
+18:55:41 [moss-установка]  + librosa==0.11.0
+18:55:41 [moss-установка]  + llvmlite==0.50.0
+18:55:41 [moss-установка]  + markdown-it-py==4.3.0
+18:55:41 [moss-установка]  + markupsafe==3.0.4
+18:55:41 [moss-установка]  + mdurl==0.1.2
+18:55:41 [moss-установка]  + mpmath==1.3.0
+18:55:41 [moss-установка]  + msgpack==1.2.4
+18:55:41 [moss-установка]  + narwhals==2.31.0
+18:55:41 [moss-установка]  + networkx==3.7
+18:55:41 [moss-установка]  + numba==0.68.1
+18:55:41 [moss-установка]  + numpy==2.1.0
+18:55:41 [moss-установка]  + onnxruntime==1.32.0
+18:55:41 [moss-установка]  + opentelemetry-api==1.46.1
+18:55:41 [moss-установка]  + orjson==3.11.4
+18:55:41 [moss-установка]  + packaging==26.4
+18:55:41 [moss-установка]  + platformdirs==4.14.10
+18:55:41 [moss-установка]  + pooch==1.9.0
+18:55:41 [moss-установка]  + protobuf==7.37.0
+18:55:41 [moss-установка]  + psutil==7.2.2
+18:55:41 [moss-установка]  + pycparser==3.12
+18:55:41 [moss-установка]  + pydantic==2.14.4
+18:55:41 [moss-установка]  + pydantic-core==2.50.5
+18:55:41 [moss-установка]  + pygments==2.21.0
+18:55:41 [moss-установка]  + pyyaml==6.0.3
+18:55:41 [moss-установка]  + regex==2026.12.10
+18:55:41 [moss-установка]  + requests==2.34.2
+18:55:41 [moss-установка]  + rich==15.0.0
+18:55:41 [moss-установка]  + safetensors==0.6.2
+18:55:41 [moss-установка]  + scikit-learn==1.10.0
+18:55:41 [moss-установка]  + scipy==1.16.2
+18:55:41 [moss-установка]  + setuptools==84.2.1
+18:55:41 [moss-установка]  + shellingham==1.5.4
+18:55:41 [moss-установка]  + soundfile==0.14.0
+18:55:41 [moss-установка]  + soxr==1.2.0
+18:55:41 [moss-установка]  + starlette==1.10.0
+18:55:41 [moss-установка]  + sympy==1.14.0
+18:55:41 [moss-установка]  + threadpoolctl==3.8.0
+18:55:41 [moss-установка]  + tiktoken==0.12.0
+18:55:41 [moss-установка]  + tokenizers==0.22.2
+18:55:41 [moss-установка]  + torch==2.9.1+cu128
+18:55:41 [moss-установка]  + torchaudio==2.9.1+cu128
+18:55:41 [moss-установка]  + tqdm==4.67.1
+18:55:41 [moss-установка]  + transformers==5.0.0
+18:55:41 [moss-установка]  + typer==0.29.3
+18:55:41 [moss-установка]  + typer-slim==0.24.0
+18:55:41 [moss-установка]  + typing-extensions==4.16.0
+18:55:41 [moss-установка]  + typing-inspection==0.4.5
+18:55:41 [moss-установка]  + urllib3==2.8.0
+18:55:41 [moss-установка]  + uvicorn==0.56.0
+18:55:41 [moss-установка] шаг 5/6: скачиваю модель MOSS-TTS и кодек звука
+18:55:41 [moss-установка] $ D:\Theak\VOICE_PITH_MODEL\moss\venv\Scripts\python.exe -c from huggingface_hub import snapshot_download as d
+for r in ('OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5', 'OpenMOSS-Team/MOSS-Audio-Tokenizer-v2'):
+    print('скачиваю', r, flush=True); d(r)
+18:56:05 [moss-установка] скачиваю OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5
+18:56:07 [moss-установка] Fetching 18 files:   0%|          | 0/18 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+18:56:08 [moss-установка] Fetching 18 files:   6%|▌         | 1/18 [00:00<00:14,  1.17it/s]
+18:56:09 [moss-установка] Fetching 18 files:  11%|█         | 2/18 [00:01<00:13,  1.22it/s]
+18:56:09 [moss-установка] Fetching 18 files:  33%|███▎      | 6/18 [00:01<00:02,  4.58it/s]
+18:56:09 [moss-установка] Fetching 18 files:  44%|████▍     | 8/18 [00:02<00:02,  3.73it/s]
+18:56:10 [moss-установка] Fetching 18 files:  61%|██████    | 11/18 [00:02<00:01,  5.88it/s]
+18:56:11 [moss-установка] Fetching 18 files:  78%|███████▊  | 14/18 [00:03<00:00,  5.41it/s]
+18:56:17 [moss-установка] Fetching 18 files:  89%|████████▉ | 16/18 [00:04<00:00,  3.58it/s]
