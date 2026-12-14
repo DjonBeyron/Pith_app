@@ -32,6 +32,7 @@ export default function MossTab({ st, offline, refresh }) {
           </button>
         ))}
       </nav>
+      {m.installed && !on && !m.training && <p className="aspHint" role="status" data-testid="moss-need-server">«Голоса», «Обучение по образцу» и «Проба» откроются, когда сервер MOSS работает{m.server === 'starting' ? ' — он запускается, подождите до пары минут.' : ' — нажмите «Запустить» ниже, в блоке «Сервер MOSS».'}</p>}
       {at === 'setup' && <MossSetup m={m} refresh={refresh} />}
       {at === 'voices' && <LocalTtsVoices voices={moss.voices} refresh={moss.refresh} eng="moss" />}
       {at === 'voices' && moss.voices.length === 0 && <div className="aspRow"><button type="button" className="aspChip" onClick={() => setPage('clone')}>Сделать голос из своей записи</button></div>}

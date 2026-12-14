@@ -8,7 +8,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from moss_ctl import CODEC, HERE, MODEL, REPO_SHA, SETUP, WIN, api, dir_size, env, kill, model_bytes, paths, slow, state, stop
+from moss_ctl import CODEC, HERE, cfg, MODEL, REPO_SHA, SETUP, WIN, api, dir_size, env, kill, model_bytes, paths, slow, start, state, stop
 
 UV_URL = "https://github.com/astral-sh/uv/releases/latest/download/" + ("uv-x86_64-pc-windows-msvc.zip" if WIN else "uv-x86_64-unknown-linux-gnu.tar.gz")
 
@@ -146,6 +146,7 @@ def install(h: Path):
             fn(h)
         paths(h)["done"].write_text(json.dumps({"setup": SETUP, "home": str(h), "at": time.strftime("%Y-%m-%d %H:%M")}), encoding="utf-8")
         job.update(step=len(STEPS), state="done", text="установлено")
+        start(cfg().get("moss_model", ""))  # сразу запускаем сервер: без него закрыты «Голоса», «Обучение по образцу» и «Проба», а владелец не обязан знать, что его надо включить отдельно
     except Exception as e:
         job.update(state="fail", error=f"шаг «{job['text']}»: {e}")
         api["log"](f"[moss-установка] ОШИБКА: {e!r}")
