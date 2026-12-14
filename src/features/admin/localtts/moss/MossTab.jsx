@@ -2,13 +2,14 @@ import { useState } from 'react'
 import useMoss from './useMoss.js'
 import MossSetup from './MossSetup.jsx'
 import MossTune from './MossTune.jsx'
+import MossDesign from './MossDesign.jsx'
 import LocalTtsVoices from '../LocalTtsVoices.jsx'
 import LocalTtsTrain from '../LocalTtsTrain.jsx'
 import LocalTtsTry from '../LocalTtsTry.jsx'
 import LocalTtsInstall from '../LocalTtsInstall.jsx'
 import '../../../../styles/admin-moss.css'
 
-const PAGES = [['setup', 'Установка и сервер'], ['voices', 'Голоса'], ['clone', 'Обучение по образцу'], ['tune', 'Дообучение модели'], ['try', 'Проба']]
+const PAGES = [['setup', 'Установка и сервер'], ['voices', 'Голоса'], ['clone', 'Обучение по образцу'], ['design', 'Придумать голос'], ['tune', 'Дообучение модели'], ['try', 'Проба']]
 
 // «Озвучка ПК» → подвкладка «MOSS» (MOSS-TTS v1.5, 4 млрд параметров, звук 48 кГц; владелец 2026-12-11). Страницы: «Установка и сервер» (папка → всё ставится само), «Голоса» (пресеты, кто Пит и кто Мия),
 // «Обучение по образцу» (простое: голос из куска записи, модель не меняется), «Дообучение модели» (настоящее: модель учится на часе фраз), «Проба».
@@ -33,11 +34,12 @@ export default function MossTab({ st, offline, refresh }) {
           </button>
         ))}
       </nav>
-      {m.installed && !on && !m.training && <p className="aspHint" role="status" data-testid="moss-need-server">«Голоса», «Обучение по образцу» и «Проба» откроются, когда сервер MOSS работает{m.server === 'starting' ? ' — он запускается, подождите до пары минут.' : ' — нажмите «Запустить» ниже, в блоке «Сервер MOSS».'}</p>}
+      {m.installed && !on && !m.training && <p className="aspHint" role="status" data-testid="moss-need-server">«Голоса», «Обучение по образцу», «Придумать голос» и «Проба» откроются, когда сервер MOSS работает{m.server === 'starting' ? ' — он запускается, подождите до пары минут.' : ' — нажмите «Запустить» ниже, в блоке «Сервер MOSS».'}</p>}
       {at === 'setup' && <MossSetup m={m} refresh={refresh} idleStop={st?.idle_stop ?? 20} />}
       {at === 'voices' && <LocalTtsVoices voices={moss.voices} refresh={moss.refresh} eng="moss" />}
       {at === 'voices' && moss.voices.length === 0 && <div className="aspRow"><button type="button" className="aspChip" onClick={() => setPage('clone')}>Сделать голос из своей записи</button></div>}
       {at === 'clone' && <LocalTtsTrain make={moss.make} refresh={moss.refresh} onVoices={() => setPage('voices')} eng="moss" />}
+      {at === 'design' && <MossDesign job={moss.job} voices={moss.voices} refresh={moss.refresh} tuned={!!m.model} />}
       {at === 'tune' && <MossTune m={m} moss={moss} refresh={refresh} />}
       {at === 'try' && (moss.voices.length > 0 ? <LocalTtsTry voices={moss.voices} eng="moss" /> : <p className="aspHint">Сначала создайте голос — в «Обучении по образцу».</p>)}
     </>

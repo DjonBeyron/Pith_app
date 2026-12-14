@@ -29,6 +29,7 @@ os.environ.setdefault("PITHY_VOICES", str(Path(args.home) / "data" / "voices"))
 
 import align  # noqa: E402  (после переменных окружения: от них зависит, где лежат голоса)
 import moss_data as data  # noqa: E402
+import moss_design  # noqa: E402
 import presets as voices  # noqa: E402
 from engine import VOICES, encode  # noqa: E402
 from moss_ctl import ORIGIN  # noqa: E402
@@ -83,6 +84,9 @@ class ClipEdit(BaseModel):
     skip: bool | None = None
 
 
+moss_design.attach(app, lambda: engine, gpu, voices, squeeze, polish)  # POST /design - «придумать голос» без записи
+
+
 @app.get("/health")
 def health():
     tuned = Path(engine.name).parent.name + "/" + Path(engine.name).name if args.model else ""
@@ -92,7 +96,7 @@ def health():
 
 @app.get("/voices")
 def get_voices():
-    return {"voices": voices.list_voices(), "job": {"state": "idle"}, "make": make}
+    return {"voices": voices.list_voices(), "job": moss_design.job, "make": make}
 
 
 @app.get("/voices/{code}/audio")

@@ -64,8 +64,9 @@ class Engine:
         except Exception as e:
             print(f"[moss] прогрев не получился (не страшно): {e!r}", flush=True)
 
-    def speak(self, text: str, voice: str, style: dict | None = None):
-        """-> (numpy float32 моно, частота 48000). style - параметры генерации (audio_temperature, audio_top_p, ...); пусто - как у модели.
+    def speak(self, text: str, voice: str | None, style: dict | None = None, instruction: str | None = None):
+        """-> (numpy float32 моно, частота 48000). voice None - без образца: модель говорит новым случайным голосом (moss_design.py), instruction - описание голоса подсказкой.
+        style - параметры генерации (audio_temperature, audio_top_p, ...); пусто - как у модели.
         Потолок длины - по тексту: модель иногда «не останавливается» и говорит до общего потолка (минуты счёта; жалоба владельца 2026-12-14 «то быстро, то 5 минут») -
         тогда пробуем ещё раз. Каждая попытка пишется в журнал: сколько ушло на подготовку образца и на саму модель."""
         with torch.no_grad():
@@ -74,7 +75,7 @@ class Engine:
             cap = min(4096, int(cap_s * rate))
             for attempt in (1, 2):
                 t0 = time.time()
-                msg = self.processor.build_user_message(text=text, reference=[self.sample(voice)], language=lang_of(text))
+                msg = self.processor.build_user_message(text=text, language=lang_of(text), **({"reference": [self.sample(voice)]} if voice else {}), **({"instruction": instruction} if instruction else {}))
                 batch = self.processor([[msg]], mode="generation")
                 t1, box, done = time.time(), {}, threading.Event()
                 threading.Thread(target=gpu_load, args=(done, box), daemon=True).start()

@@ -9,6 +9,9 @@ export const MAX_SET_FILE = 2 * 1024 * 1024 * 1024 // длинная запис�
 /** Команда пускателю про MOSS: 'home' | 'install' ({ home }) · 'start' | 'restart' ({ model }) · 'stop' · 'train' ({ dataset, name, epochs, lr, depth, ref }) · 'install-stop' · 'train-stop' · 'model-delete' ({ path }) */
 export const mossCmd = (cmd, body = {}) => call(LAUNCHER_URL, `/moss/${cmd}`, { method: 'POST', body })
 
+/** «Придумать голос» без записи: { title, instruct, sample, count, temperature, top_p, top_k, pitch: 'high'|'low'|'any' } → ход в voices.job (GET /voices) */
+export const designMossVoice = body => call(url(), '/design', { method: 'POST', body })
+
 /** → { sets: [{ name, clips, all, seconds }], cut: ход разбора записи } */
 export const listSets = () => call(url(), '/datasets', { quiet: true })
 /** → { name, clips: [{ id, file, seconds, text, skip, src }] } */
