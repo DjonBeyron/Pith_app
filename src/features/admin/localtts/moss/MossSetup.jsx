@@ -12,7 +12,7 @@ const STATE = { off: 'выключен', starting: 'запускается (мо
 // MOSS → «Установка и сервер»: владелец указывает папку и жмёт «Установить» — пускатель сам ставит туда всё (установщик пакетов, Python 3.12, PyTorch и пакеты нужных версий, код и модель MOSS-TTS)
 // и показывает честный ход по шагам. В этой же папке лежат данные (голоса, наборы фраз, дообученные модели): переустановка их не трогает, а на другой ПК папка переносится копированием.
 // Ниже — сервер: запустить / остановить и какая модель говорит (базовая или одна из дообученных).
-export default function MossSetup({ m, refresh }) {
+export default function MossSetup({ m, refresh, idleStop = 20 }) {
   const [home, setHome] = useState(m.home || m.suggest)
   const [msg, setMsg] = useState('')
   const [log, setLog] = useState('')
@@ -66,6 +66,7 @@ export default function MossSetup({ m, refresh }) {
         <button type="button" className="aspChip" onClick={() => setShowLog(v => !v)}>{showLog ? 'Скрыть журнал' : 'Показать журнал с ПК'}</button>
         <SendLogButton label="📤 Лог озвучки в GitHub" send={sendLocalTtsLog} onResult={setMsg} />
       </div>
+      {m.server === 'on' && <p className="aspHint" data-testid="ltt-idle-hint">Модель занимает видеокарту, пока сервер работает. «Остановить» освобождает её сразу. Закрыли вкладку — сервер сам выключится через {idleStop} минут без озвучки.</p>}
       {!m.installed && !busy && <p className="aspHint">Сервер запустится после установки.</p>}
       {m.server === 'crashed' && <div className="lttOff" role="alert" data-testid="moss-crash"><p><b>Сервер MOSS не запустился</b>{m.exit != null ? ` (код ${m.exit})` : ''}. Последние строки:</p><pre className="lttLog">{m.last?.length ? m.last.join('\n') : 'нет строк — нажмите «Показать журнал с ПК»'}</pre><p>Нажмите «📤 Лог озвучки в GitHub» и напишите «читай».</p></div>}
       {msg && <p className="aspHint" role="status" data-testid="moss-msg">{msg}</p>}

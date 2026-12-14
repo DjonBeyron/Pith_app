@@ -13,6 +13,8 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+from presets import to16k
+
 ROOT = Path(os.environ.get("PITHY_MOSS_HOME") or ".") / "data" / "datasets"
 MIN_S, GOOD_S, MAX_S, PAUSE_S = 1.5, 3.0, 12.0, 0.35
 _asr = None
@@ -108,7 +110,7 @@ def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda
         was = asr_bytes()
         model = asr(lambda have: have > was and stage(1, 3, "скачиваю модель распознавания речи (один раз, ~1,6 ГБ)", have=have, total=None, label="Модель распознавания: скачано"))
         stage(1, 3, f"распознаю речь: {len(mono) / sr / 60:.1f} мин записи")
-        segments, _ = model.transcribe(str(tmp), word_timestamps=True, vad_filter=True, language=lang or None)
+        segments, _ = model.transcribe(to16k(mono, sr), word_timestamps=True, vad_filter=True, language=lang or None)
         words, whole = [], len(mono) / sr
         for s in segments:  # распознавание идёт по ходу перебора: конец очередного куска = сколько записи уже разобрано
             words += [(w.start, w.end, w.word.strip()) for w in (s.words or []) if w.word.strip()]

@@ -29,7 +29,7 @@ export default function AdminLocalTtsTab() {
           </button>
         ))}
       </nav>
-      <LocalTtsUpdate have={st?.launcher ?? null} idle={!!st && st.job?.state !== 'run' && st.moss?.job?.state !== 'run' && !st.moss?.training} refresh={tts.refresh} />
+      <LocalTtsUpdate have={st?.launcher ?? null} idle={!!st && st.job?.state !== 'run' && st.moss?.job?.state !== 'run' && !st.moss?.training} serving={!!st && [st.server, st.moss?.server].some(s => s === 'on' || s === 'starting')} refresh={tts.refresh} />
       {auto && <p className="aspHint" role="status" data-testid="ltt-auto">{auto}</p>}
       {eng === 'qwen' ? <LocalTtsQwen {...tts} /> : <MossTab st={st} offline={tts.offline} refresh={tts.refresh} />}
     </div>

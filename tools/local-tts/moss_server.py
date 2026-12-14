@@ -33,7 +33,7 @@ import presets as voices  # noqa: E402
 from engine import VOICES, encode  # noqa: E402
 from moss_ctl import ORIGIN  # noqa: E402
 from moss_engine import Engine, lang_of  # noqa: E402
-from polish import polish  # noqa: E402
+from polish import polish, squeeze  # noqa: E402
 
 app = FastAPI()
 try:
@@ -69,6 +69,7 @@ class Say(BaseModel):
     top_k: int | None = None
     repetition_penalty: float | None = None
     bright: float = 0.0
+    pause: float = 0.45  # паузы длиннее - сжимаются до этой длины (polish.squeeze); 0 - не трогать
     loud: bool = True
 
 
@@ -225,12 +226,13 @@ def tts(say: Say):
         print(f"[tts] ОШИБКА {say.voice}: {e!r}")
         raise HTTPException(500, f"модель не справилась: {e}")
     t1 = time.time()
+    samples, cut_s = squeeze(samples, sr, say.pause) if say.pause > 0 else (samples, 0.0)
     samples = polish(samples, sr, say.bright, say.loud)
     blob, ctype = encode(samples, sr)
     exact = align.words_of(samples, sr, text) if say.timings else None
     words = exact or (voices.words_of(samples, sr, lang_of(text)) if say.timings else [])
     took = time.time() - t0
-    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c (модель {t1 - t0:.1f} c, обработка и тайминги {time.time() - t1:.1f} c), слов с таймингом {len(words)}: {text[:60]}")
+    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c (модель {t1 - t0:.1f} c, обработка и тайминги {time.time() - t1:.1f} c; из пауз убрано {cut_s:.1f} c), слов с таймингом {len(words)}: {text[:60]}")
     return {"audioBase64": base64.b64encode(blob).decode(), "contentType": ctype, "wordTimings": words, "timingsBy": "align" if exact else "whisper", "voiceId": f"moss:{say.voice}",
             "seconds": round(len(samples) / sr, 2), "took": round(took, 2)}
 

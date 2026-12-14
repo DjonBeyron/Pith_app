@@ -27,6 +27,41 @@ def polish(samples: np.ndarray, sr: int, bright: float = 0.0, loud: bool = True)
     return x.astype(np.float32)
 
 
+def squeeze(samples: np.ndarray, sr: int, max_pause: float = 0.45, floor_db: float = -42.0):
+    """Паузы длиннее max_pause секунд сжимает до max_pause (серединка тишины вырезается, края сшиваются плавно); тишину в начале и конце - до 0,15 с.
+    -> (звук, сколько секунд убрано). Модель клонирования копирует манеру образца: в образце с длинными паузами между дублями она и сама тянет паузы у знаков препинания."""
+    x = np.asarray(samples, dtype=np.float32)
+    hop = int(sr * 0.02)
+    n = len(x) // hop
+    if n < 10 or max_pause <= 0:
+        return x, 0.0
+    rms = np.sqrt(np.mean(x[:n * hop].reshape(n, hop) ** 2, axis=1) + 1e-12)
+    quiet = rms < max(float(rms.max()), 1e-6) * 10 ** (floor_db / 20)
+    out, i, fade = [], 0, int(sr * 0.01)
+    while i < n:
+        j = i
+        while j < n and quiet[j] == quiet[i]:
+            j += 1
+        a, b = i * hop, (len(x) if j == n else j * hop)
+        keep = int(sr * (0.15 if i == 0 or j == n else max_pause))
+        if quiet[i] and b - a > keep + 2 * fade:
+            head, tail_ = x[a:a + keep // 2].copy(), x[b - (keep - keep // 2):b].copy()
+            if i == 0:
+                head = head[:0]
+                tail_ = x[b - keep:b].copy()
+            elif j == n:
+                head, tail_ = x[a:a + keep].copy(), tail_[:0]
+            if len(head) > fade and len(tail_) > fade:
+                head[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
+                tail_[:fade] *= np.linspace(0, 1, fade, dtype=np.float32)
+            out += [head, tail_]
+        else:
+            out.append(x[a:b])
+        i = j
+    y = np.concatenate(out) if out else x
+    return y.astype(np.float32), (len(x) - len(y)) / sr
+
+
 def clean_style(temperature=None, top_p=None, top_k=None, repetition_penalty=None) -> dict:
     """Параметры генерации в безопасных пределах; None - как у модели по умолчанию."""
     out = {}

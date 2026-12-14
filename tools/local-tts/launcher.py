@@ -24,12 +24,13 @@ HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 21
+PORT, SERVER_PORT, VERSION = 8764, 8765, 22
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
-state = {"proc": None, "model": "1.7B", "job": None, "started": 0.0, "last": [], "meter": None, "boot": {}}  # last - последние строки сервера (в /status: видно, почему упал)
+IDLE_STOP = 20 * 60  # секунд без обращений вкладки и без озвучки - серверы выключаются сами: закрытый браузер не держит модель в видеокарте (владелец 2026-12-14)
+state = {"seen": time.time(), "proc": None, "model": "1.7B", "job": None, "started": 0.0, "last": [], "meter": None, "boot": {}}  # last - последние строки сервера (в /status: видно, почему упал)
 lock = threading.Lock()
 
 
@@ -134,6 +135,12 @@ def watch():
     while True:
         state["hl"] = health() if state["proc"] else None
         moss_ctl.state["hl"] = moss_ctl.health() if moss_ctl.state["proc"] else None
+        if (state["hl"] or {}).get("busy") or (moss_ctl.state["hl"] or {}).get("busy") or moss_ctl.training():
+            state["seen"] = time.time()  # идёт озвучка или дообучение - сервер нужен
+        if (state["proc"] or moss_ctl.state["proc"]) and time.time() - state["seen"] > IDLE_STOP:
+            log(f"[пускатель] {IDLE_STOP // 60} минут никто не обращался (вкладка закрыта, озвучки нет) - выключаю серверы озвучки, видеокарта свободна")
+            stop()
+            moss_ctl.stop()
         time.sleep(1)
 
 
@@ -221,7 +228,7 @@ def resume(argv):
 def status():
     st, h = server_state()
     busy = state["job"] and state["job"]["state"] == "run" and state.get("meter")
-    return {"launcher": VERSION, "here": str(HERE), "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
+    return {"launcher": VERSION, "idle_stop": IDLE_STOP // 60, "here": str(HERE), "installed": DONE.exists(), "python": sys.version.split()[0], "gpu": shutil.which("nvidia-smi") is not None,
             "server": st, "model": state["model"], "seconds": round(time.time() - state["started"]) if state["proc"] else 0, "health": h, "job": moss_ctl.timed(state["job"]),
             "exit": state["proc"].poll() if state["proc"] else None, "last": state["last"], "boot": moss_ctl.booting(state["boot"]) if st == "starting" else None,
             "download": download_progress(state["model"]) if st == "starting" else moss_ctl.metered(state, state["meter"]) if busy else None, "moss": moss_ctl.status()}
@@ -251,6 +258,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
+        state["seen"] = time.time()  # вкладка открыта и спрашивает состояние - сервер не выключаем
         if url.path == "/status":
             return self.reply(200, status())
         if url.path == "/log":
@@ -260,6 +268,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         origin = self.headers.get("Origin", "")
         path = urlparse(self.path).path
+        state["seen"] = time.time()
         # команды MOSS пишут на диск в указанную папку и запускают оттуда программы - их принимаем только с адресов самого Pithy (прод и превью проекта), а не с любого pith*.vercel.app
         if origin and not (moss_ctl.ORIGIN if path.startswith("/moss/") or path == "/update" else ORIGIN).match(origin):
             return self.reply(403, {"error": "этому сайту командовать нельзя"})

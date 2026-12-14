@@ -28,16 +28,30 @@ def whisper():
     return _whisper or None
 
 
+def to16k(samples: np.ndarray, sr: int) -> np.ndarray:
+    """Звук -> моно 16 кГц float32, как ждёт распознаватель. Отдаём ему готовый массив, а не файл: разбор файла (PyAV) в свежих версиях падает
+    «open() got an unexpected keyword argument 'metadata_errors'» (лог владельца 2026-12-14: тайминги слов не получались ни у одной реплики)."""
+    x = np.asarray(samples, dtype=np.float32)
+    x = x.mean(axis=1) if x.ndim == 2 else x
+    if sr == 16000:
+        return x
+    try:
+        from math import gcd
+        from scipy.signal import resample_poly
+        g = gcd(16000, int(sr))
+        return resample_poly(x, 16000 // g, int(sr) // g).astype(np.float32)
+    except Exception:
+        n = int(len(x) * 16000 / sr)
+        return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x).astype(np.float32)
+
+
 def words_of(samples: np.ndarray, sr: int, language: str) -> list:
     """Тайминги слов готовой реплики - той же формы, что у ElevenLabs: [{ w, t, e }] в секундах. Не вышло - пустой список."""
     model = whisper()
     if not model:
         return []
     try:
-        buf = io.BytesIO()
-        sf.write(buf, samples, sr, format="WAV")
-        buf.seek(0)
-        segments, _ = model.transcribe(buf, word_timestamps=True, language="ru" if language == "Russian" else "en")
+        segments, _ = model.transcribe(to16k(samples, sr), word_timestamps=True, language="ru" if language == "Russian" else "en")
         return [{"w": w.word.strip(), "t": round(w.start, 3), "e": round(w.end, 3)} for s in segments for w in s.words if w.word.strip()]
     except Exception as e:
         print(f"[whisper] тайминги не получились: {e}")
