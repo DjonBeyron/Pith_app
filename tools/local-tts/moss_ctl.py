@@ -197,9 +197,9 @@ def metered(st: dict, meter):
     if not prev or prev[2] != m.get("label") or now - prev[1] > 3:
         st["m_speed"] = max(0, (m["have"] - prev[0]) / (now - prev[1])) if prev and prev[2] == m.get("label") else 0
         st["m_prev"] = (m["have"], now, m.get("label"))
-    seen = st.get("m_seen")
-    if not seen or seen[0] != m["have"] or seen[2] != m.get("label"):
-        seen = st["m_seen"] = (m["have"], now, m.get("label"))
+    seen, pulse = st.get("m_seen"), m.pop("pulse", m["have"])  # pulse - любое движение на диске (шире, чем have): по нему считаем «нет движения»
+    if not seen or seen[0] != pulse or seen[2] != m.get("label"):
+        seen = st["m_seen"] = (pulse, now, m.get("label"))
     return {**m, "idle": round(now - seen[1]), "speed": round(st.get("m_speed") or 0) if m.get("unit", "bytes") == "bytes" else 0}
 
 
@@ -228,11 +228,12 @@ def datasets(h: Path) -> list:
 
 def model_bytes(h: Path) -> dict:
     """Сколько байт модели уже на диске и сколько всего (шаг «скачиваю модель»); размер на Hugging Face узнать не удалось - total None."""
-    have, total, known = dir_size(h / "hf", True), 0, True  # вся папка hf: ускоренный способ (Xet) пишет сначала в свой кэш, а не в папку модели - иначе полоса стоит на нуле
+    have, total, known = 0, 0, True  # только файлы самой модели (размер - у файла, не из оглавления): служебный кэш Xet в полосу не идёт, иначе она раньше времени показывает 100%
     for repo in (MODEL, CODEC):
+        have += dir_size(h / "hf" / "hub" / ("models--" + repo.replace("/", "--")) / "blobs", True)
         t = api["repo_total"](repo)
         known, total = known and bool(t), total + (t or 0)
-    return {"have": min(have, total) if known else have, "total": total if known else None, "label": "Скачиваю модель"}
+    return {"have": min(have, total) if known else have, "total": total if known else None, "label": "Скачиваю модель", "pulse": dir_size(h / "hf", True)}
 
 
 def free_gb(path: Path):

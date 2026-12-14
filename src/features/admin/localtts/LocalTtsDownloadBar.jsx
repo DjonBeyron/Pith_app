@@ -14,7 +14,7 @@ export default function LocalTtsDownloadBar({ d }) {
   return (
     <div className="prgLine" data-testid="ltt-dl-bar">
       {d.total ? <div className="prgBar"><span style={{ width: `${Math.min(100, (d.have / d.total) * 100)}%` }} /></div> : null}
-      <p className="prgText">{full && !d.label ? 'Модель скачана — загружаю в видеокарту…' : `${label}: ${num(d.have)}${d.total ? ` из ${num(d.total)}` : ''}${d.unit && d.unit !== 'sec' ? ` ${d.unit}` : ''}${d.total ? ` (${Math.floor((d.have / d.total) * 100)}%)` : ''}${d.speed > 0 ? ` · ${(d.speed / 1e6).toFixed(1)} МБ/с` : ''}${left}`}{d.idle >= 30 && !full ? <b className="aspBad" data-testid="ltt-dl-idle"> · нет движения {mmss(d.idle)}</b> : null}</p>
+      <p className="prgText">{full && !d.label ? 'Модель скачана — загружаю в видеокарту…' : full && !d.unit ? `${label}: всё скачано (${num(d.total)}) — проверяю и раскладываю файлы…` : `${label}: ${num(d.have)}${d.total ? ` из ${num(d.total)}` : ''}${d.unit && d.unit !== 'sec' ? ` ${d.unit}` : ''}${d.total ? ` (${Math.floor((d.have / d.total) * 100)}%)` : ''}${d.speed > 0 ? ` · ${(d.speed / 1e6).toFixed(1)} МБ/с` : ''}${left}`}{d.idle >= 30 && !full ? <b className="aspBad" data-testid="ltt-dl-idle"> · нет движения {mmss(d.idle)}</b> : null}</p>
     </div>
   )
 }
