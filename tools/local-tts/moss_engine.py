@@ -32,10 +32,10 @@ class Engine:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         dtype = torch.bfloat16 if self.device == "cuda" else torch.float32
         attn = "flash_attention_2" if self.device == "cuda" and importlib.util.find_spec("flash_attn") else "sdpa" if self.device == "cuda" else "eager"
-        print("@этап 2/4 загружаю кодек звука", flush=True)
+        print("@этап 2/5 загружаю кодек звука", flush=True)
         self.processor = AutoProcessor.from_pretrained(self.name, trust_remote_code=True, codec_weight_dtype="fp32", codec_compute_dtype="bf16" if self.device == "cuda" else "fp32")
         self.processor.audio_tokenizer = self.processor.audio_tokenizer.to(self.device)
-        print("@этап 3/4 загружаю модель в видеокарту (читаю с диска около 9 ГБ)", flush=True)
+        print("@этап 3/5 загружаю модель в видеокарту (читаю с диска около 9 ГБ)", flush=True)
         self.model = AutoModel.from_pretrained(self.name, trust_remote_code=True, dtype=dtype, attn_implementation=attn).to(self.device)
         self.model.eval()
         self.sr = int(self.processor.model_config.sampling_rate)
@@ -50,6 +50,19 @@ class Engine:
         """Модель разбирает образец (кодек превращает звук в свои коды): сразу видно, годится ли запись."""
         with torch.no_grad():
             self.processor.encode_audios_from_path(self.sample(voice))
+
+    def prime(self, voice: str | None):
+        """Прогрев при запуске: первая генерация после загрузки идёт вдвое медленнее (видеокарта готовит свои ядра; журнал 2026-12-14: 9 кадр/с против 20) -
+        пусть это будет короткая пробная фраза, а не первая реплика владельца. Не получилось - не беда, сервер работает."""
+        try:
+            t = time.time()
+            with torch.no_grad():
+                msg = self.processor.build_user_message(text="Hello there.", language="English", **({"reference": [self.sample(voice)]} if voice else {}))
+                batch = self.processor([[msg]], mode="generation")
+                self.model.generate(input_ids=batch["input_ids"].to(self.device), attention_mask=batch["attention_mask"].to(self.device), max_new_tokens=30, do_sample=True, **STYLE)
+            print(f"[moss] прогрев: {time.time() - t:.1f} c", flush=True)
+        except Exception as e:
+            print(f"[moss] прогрев не получился (не страшно): {e!r}", flush=True)
 
     def speak(self, text: str, voice: str, style: dict | None = None):
         """-> (numpy float32 моно, частота 48000). style - параметры генерации (audio_temperature, audio_top_p, ...); пусто - как у модели.
