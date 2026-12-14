@@ -18,7 +18,33 @@ MIN_S, GOOD_S, MAX_S, PAUSE_S = 1.5, 3.0, 12.0, 0.35
 _asr = None
 
 
-def asr():
+def asr_bytes() -> int:
+    """Сколько байт модели распознавания уже на диске (она скачивается при первом разборе записи)."""
+    hub = Path(os.environ.get("HF_HOME") or Path.home() / ".cache" / "huggingface") / "hub"
+    return sum(f.stat().st_size for d in hub.glob("models--*faster-whisper-large-v3-turbo*") for f in d.rglob("*") if f.is_file() and not f.is_symlink())
+
+
+def asr(tick=lambda have: None):
+    global _asr
+    if _asr is None:
+        import threading
+        done = threading.Event()
+
+        def watch():  # пока модель готовится - раз в секунду сообщаем, сколько её уже на диске: при первом разборе это скачивание ~1,6 ГБ
+            while not done.wait(1):
+                try:
+                    tick(asr_bytes())
+                except Exception:
+                    pass
+        threading.Thread(target=watch, daemon=True).start()
+        try:
+            _load()
+        finally:
+            done.set()
+    return _asr
+
+
+def _load():
     global _asr
     if _asr is None:
         from faster_whisper import WhisperModel
@@ -33,7 +59,6 @@ def asr():
                 print(f"[набор] распознавание на {device} не запустилось: {e}")
         if _asr is None:
             raise RuntimeError("распознавание речи не запустилось - смотрите журнал")
-    return _asr
 
 
 def clean(name: str) -> str:
@@ -74,13 +99,16 @@ def add_recording(name: str, data: bytes, src: str, lang: str = "", stage=lambda
     except Exception:
         raise ValueError("файл не читается: нужен wav, mp3, flac или ogg")
     mono = samples.mean(axis=1)
-    stage(1, 3, f"распознаю речь: {len(mono) / sr / 60:.1f} мин записи (в первый раз скачивается модель распознавания, ~1,6 ГБ)")
+    stage(1, 3, "готовлю распознавание речи")
     folder = ROOT / name
     folder.mkdir(parents=True, exist_ok=True)
     tmp = folder / "_whole.wav"
     sf.write(tmp, mono, sr)
     try:
-        segments, _ = asr().transcribe(str(tmp), word_timestamps=True, vad_filter=True, language=lang or None)
+        was = asr_bytes()
+        model = asr(lambda have: have > was and stage(1, 3, "скачиваю модель распознавания речи (один раз, ~1,6 ГБ)", have=have, total=None, label="Модель распознавания: скачано"))
+        stage(1, 3, f"распознаю речь: {len(mono) / sr / 60:.1f} мин записи")
+        segments, _ = model.transcribe(str(tmp), word_timestamps=True, vad_filter=True, language=lang or None)
         words, whole = [], len(mono) / sr
         for s in segments:  # распознавание идёт по ходу перебора: конец очередного куска = сколько записи уже разобрано
             words += [(w.start, w.end, w.word.strip()) for w in (s.words or []) if w.word.strip()]

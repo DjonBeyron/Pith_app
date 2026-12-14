@@ -182,6 +182,11 @@ def slow(fn, every=3.0):
     return get
 
 
+def timed(job):
+    """Задача установки для вкладки: + sec - сколько секунд идёт текущий шаг (видно, что шаг не завис, даже когда считать внутри него нечего)."""
+    return {**job, "sec": round(time.time() - job["at"])} if job and job.get("at") and job["state"] == "run" else job
+
+
 def metered(st: dict, meter):
     """Ход текущего шага для полосы во вкладке: meter() -> { have, total (None - неизвестно), label, unit? }; скорость дописывается по разнице за последние секунды."""
     if not meter:
@@ -191,7 +196,10 @@ def metered(st: dict, meter):
     if not prev or prev[2] != m.get("label") or now - prev[1] > 3:
         st["m_speed"] = max(0, (m["have"] - prev[0]) / (now - prev[1])) if prev and prev[2] == m.get("label") else 0
         st["m_prev"] = (m["have"], now, m.get("label"))
-    return {**m, "speed": round(st.get("m_speed") or 0) if m.get("unit", "bytes") == "bytes" else 0}
+    seen = st.get("m_seen")
+    if not seen or seen[0] != m["have"] or seen[2] != m.get("label"):
+        seen = st["m_seen"] = (m["have"], now, m.get("label"))
+    return {**m, "idle": round(now - seen[1]), "speed": round(st.get("m_speed") or 0) if m.get("unit", "bytes") == "bytes" else 0}
 
 
 def folder_gb(path: Path) -> float:
@@ -238,7 +246,7 @@ def status() -> dict:
     hl = state.get("hl") if proc else None  # проверяет фоновый поток пускателя (launcher.watch): ответ вкладке не ждёт сеть
     server = "on" if hl else "off" if proc is None else "starting" if proc.poll() is None else "crashed"
     out = {"home": str(h) if h else "", "suggest": str(HERE / "moss"), "stale": bool(h and stale(h)), "installed": bool(h and installed(h)), "port": PORT, "server": server, "health": hl,
-           "seconds": round(time.time() - state["started"]) if proc else 0, "exit": proc.poll() if proc else None, "last": state["last"], "job": job, "model": cfg().get("moss_model", ""),
+           "seconds": round(time.time() - state["started"]) if proc else 0, "exit": proc.poll() if proc else None, "last": state["last"], "job": timed(job), "model": cfg().get("moss_model", ""),
            "training": training()}
     if h:
         out.update(free_gb=free_gb(h), models=models(h), datasets=datasets(h), train=progress(h), download=metered(state, state["meter"]) if job and job["state"] == "run" else None)

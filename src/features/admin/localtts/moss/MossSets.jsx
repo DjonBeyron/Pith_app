@@ -42,7 +42,7 @@ export default function MossSets({ on, sets, cut, refresh, open, onOpen }) {
         <div className="aspRow"><button type="button" className="aspSay" disabled={busy || !file || !slug(name)} onClick={add} data-testid="moss-set-add">{busy ? 'Разбираю запись…' : 'Разобрать на фразы'}</button><span className="aspHint">Фразы допишутся в набор «{slug(name) || '…'}»: можно загрузить несколько записей по очереди.</span></div>
       </div></div>}
       {busy && <ProgressLine done={cut?.done ?? 0} total={cut?.total ?? 3} text={cut?.text ?? 'отправляю запись на сервер'} unit="шагов" eta={false} />}
-      {busy && cut?.sub && <LocalTtsDownloadBar d={{ ...cut.sub, label: 'Распознано записи', unit: 'sec' }} />}
+      {busy && cut?.sub && <LocalTtsDownloadBar d={cut.sub.label ? cut.sub : { ...cut.sub, label: 'Распознано записи', unit: 'sec' }} />}
       {msg && <p className={bad ? 'aspHint aspBad' : 'lttDone'} role={bad ? 'alert' : 'status'} data-testid="moss-set-msg">{msg}</p>}
     </section>
   )

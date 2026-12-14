@@ -60,6 +60,8 @@ def get_uv(h: Path):
 
 def make_venv(h: Path):
     p = paths(h)
+    size, base = slow(lambda: dir_size(h / "python") + dir_size(h / "venv"), 2), dir_size(h / "python") + dir_size(h / "venv")
+    state["meter"] = lambda: {"have": max(0, size() - base), "total": None, "label": "Python: скачано и записано на диск"}
     if p["uv"].exists():
         return run([p["uv"], "venv", "--python", "3.12", "--clear", h / "venv"], "moss-установка", h)
     run(api["base_python"]() + ["-m", "venv", "--clear", str(h / "venv")], "moss-установка", h)
@@ -101,14 +103,18 @@ STUCK = 240  # секунд без единого нового байта на �
 
 
 def get_models(h: Path):
-    """Модель (17 ГБ) качается с продолжением: зависло (за STUCK секунд на диск не пришло ни байта) - останавливаем и пробуем снова другим способом, скачанное остаётся.
-    Способы чередуются: обычный HTTPS (файл растёт на глазах - полоса честная) и ускоренный Xet (у части сетей он молча стоит - так было в логе владельца 2026-12-14)."""
+    """Модель (17 ГБ) качается с продолжением. Сначала - тем же ускоренным способом Xet, каким начато: он подхватывает уже скачанные гигабайты из своей папки (hf/xet).
+    Зависло (за STUCK секунд на диск не пришло ни байта) - останавливаем и пробуем снова; после двух зависаний Xet - обычный HTTPS (недокачанные Xet-ом файлы он продолжить
+    не может - они пишутся не подряд, - поэтому их начинает заново; целиком скачанные файлы остаются)."""
     size = lambda: dir_size(h / "hf")  # noqa: E731
     code = f"from huggingface_hub import snapshot_download as d\nfor r in ({MODEL!r}, {CODEC!r}):\n    print('скачиваю', r, flush=True); d(r, max_workers=4)"
     for n in range(4):
-        plain = n % 2 == 0
+        plain = n >= 2
+        if n == 2:
+            for f in (h / "hf" / "hub").rglob("*.incomplete"):
+                f.unlink(missing_ok=True)
         state["meter"] = lambda: {**model_bytes(h), "label": "Скачиваю модель" + (f" (попытка {n + 1})" if n else "")}
-        api["log"](f"[moss-установка] модель: попытка {n + 1} из 4, способ - {'обычный HTTPS' if plain else 'Xet'}; на диске уже {size() // 1048576} МБ")
+        api["log"](f"[moss-установка] модель: попытка {n + 1} из 4, способ - {'обычный HTTPS' if plain else 'Xet'}; в папке загрузок уже {size() // 1048576} МБ")
         if run([paths(h)["py"], "-c", code], "moss-установка", h, extra={"HF_HUB_DISABLE_XET": "1"} if plain else None, stuck=(size, STUCK)) != "stuck":
             return
         api["log"](f"[moss-установка] за {STUCK // 60} мин на диск не пришло ни байта - останавливаю и пробую снова (скачанное остаётся)")
@@ -134,7 +140,7 @@ def install(h: Path):
         for i, (text, fn) in enumerate(STEPS):
             if state.get("cancel"):
                 raise RuntimeError("остановлено по вашей просьбе")
-            job.update(step=i, text=text)
+            job.update(step=i, text=text, at=time.time())
             state["meter"] = None
             api["log"](f"[moss-установка] шаг {i + 1}/{len(STEPS)}: {text}")
             fn(h)
