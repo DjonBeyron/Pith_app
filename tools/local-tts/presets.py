@@ -111,6 +111,13 @@ def voice_from_file(data: bytes, title: str, text: str = "", start: float = 0, s
     cut = mono[int(start * sr):int((start + max(seconds, 3)) * sr)]  # длину задаёт вкладка (по длине выбранной записи); потолка 30 с больше нет
     if len(cut) < 3 * sr:
         raise ValueError(f"в выбранном куске меньше 3 секунд звука (в записи {len(mono) / sr:.0f} с, кусок с {start:.0f}-й секунды)")
+    try:  # паузы между дублями в образце модель копирует в свою речь («втыкается» у знаков препинания, владелец 2026-12-14) - сжимаем их до 0,4 с ещё в образце
+        from polish import squeeze
+        cut, gone = squeeze(cut, sr, 0.4)
+        if gone >= 0.5:
+            print(f"[голос] из образца убрано {gone:.1f} c пауз, осталось {len(cut) / sr:.1f} c")
+    except Exception as e:
+        print(f"[голос] паузы в образце сжать не удалось: {e!r}")
     info = save_voice(cut, sr, title, text.strip(), "запись")
     if not info["text"]:  # текст не дали - распознаём сами
         stage(3, "распознаю текст образца (в первый раз скачивается модель распознавания, ~0,5 ГБ)")
