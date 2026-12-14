@@ -5,15 +5,17 @@ model - пусто (базовая модель с Hugging Face) или путь
 """
 import importlib.util
 import re
+import threading
 import time
 
 import numpy as np
 import torch
 
 import moss_patch
-from engine import VOICES
+from engine import VOICES, gpu_load
 
 BASE = "OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5"
+FPS = 12.5  # кадров кода в секунде звука (измерено на ПК владельца 2026-12-14; раньше мерили на образце при первой реплике - это стоило ей 14 секунд)
 STYLE = {"audio_temperature": 1.7, "audio_top_p": 0.8, "audio_top_k": 25, "audio_repetition_penalty": 1.0}  # как в примерах MOSS-TTS
 
 
@@ -37,7 +39,6 @@ class Engine:
         self.model = AutoModel.from_pretrained(self.name, trust_remote_code=True, dtype=dtype, attn_implementation=attn).to(self.device)
         self.model.eval()
         self.sr = int(self.processor.model_config.sampling_rate)
-        self._fps = {}
 
     def sample(self, voice: str) -> str:
         wav = VOICES / f"{voice}.wav"
@@ -50,36 +51,25 @@ class Engine:
         with torch.no_grad():
             self.processor.encode_audios_from_path(self.sample(voice))
 
-    def fps(self, voice: str) -> float:
-        """Сколько кадров кода в секунде звука - меряем на образце голоса (кадры кодека / длина записи), один раз на голос. Не вышло - 12,5 (так у кодека MOSS)."""
-        if voice not in self._fps:
-            try:
-                import soundfile as sf
-                codes = self.processor.encode_audios_from_path(self.sample(voice))
-                codes = codes[0] if isinstance(codes, (list, tuple)) else codes
-                rate = max(codes.shape) / sf.info(self.sample(voice)).duration
-                self._fps[voice] = rate if 5 <= rate <= 100 else 12.5
-            except Exception as e:
-                print(f"[moss] частоту кадров измерить не удалось ({e!r}) - считаю 12,5")
-                self._fps[voice] = 12.5
-        return self._fps[voice]
-
     def speak(self, text: str, voice: str, style: dict | None = None):
         """-> (numpy float32 моно, частота 48000). style - параметры генерации (audio_temperature, audio_top_p, ...); пусто - как у модели.
         Потолок длины - по тексту: модель иногда «не останавливается» и говорит до общего потолка (минуты счёта; жалоба владельца 2026-12-14 «то быстро, то 5 минут») -
         тогда пробуем ещё раз. Каждая попытка пишется в журнал: сколько ушло на подготовку образца и на саму модель."""
         with torch.no_grad():
-            rate = self.fps(voice)
+            rate = FPS
             cap_s = max(8.0, len(text) / 12 * 2.5 + 5)  # медленная речь ~12 знаков в секунду, запас в 2,5 раза
             cap = min(4096, int(cap_s * rate))
             for attempt in (1, 2):
                 t0 = time.time()
                 msg = self.processor.build_user_message(text=text, reference=[self.sample(voice)], language=lang_of(text))
                 batch = self.processor([[msg]], mode="generation")
-                t1 = time.time()
+                t1, box, done = time.time(), {}, threading.Event()
+                threading.Thread(target=gpu_load, args=(done, box), daemon=True).start()
                 out = self.model.generate(input_ids=batch["input_ids"].to(self.device), attention_mask=batch["attention_mask"].to(self.device), max_new_tokens=cap, do_sample=True,
                                           **{**STYLE, **(style or {})})
                 t2 = time.time()
+                done.set()
+                util = box.get("util") or []
                 message = self.processor.decode(out)[0]
                 if message is None:
                     raise RuntimeError("модель не вернула звук")
@@ -87,7 +77,7 @@ class Engine:
                 audio = np.ascontiguousarray(audio.mean(axis=0) if audio.ndim == 2 else audio, dtype=np.float32)
                 secs, full = len(audio) / self.sr, len(audio) / self.sr >= cap / rate * 0.93
                 print(f"[moss] попытка {attempt}: вход {batch['input_ids'].shape[1]} кадров (образец + текст {len(text)} зн.), подготовка {t1 - t0:.1f} c, модель {t2 - t1:.1f} c, "
-                      f"разбор {time.time() - t2:.1f} c -> звук {secs:.1f} c; потолок {cap / rate:.0f} c ({cap} кадров, {rate:.1f} кадр/с){' - УПЁРЛАСЬ В ПОТОЛОК' if full else ''}", flush=True)
+                      f"разбор {time.time() - t2:.1f} c -> звук {secs:.1f} c; скорость {secs * rate / max(t2 - t1, 0.01):.1f} кадр/с, видеокарта занята на {round(sum(util) / len(util)) if util else '?'}% (замеров {len(util)}); потолок {cap / rate:.0f} c{' - УПЁРЛАСЬ В ПОТОЛОК' if full else ''}", flush=True)
                 if not full:
                     break
                 if attempt == 1:

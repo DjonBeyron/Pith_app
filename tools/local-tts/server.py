@@ -214,6 +214,7 @@ def tts(say: Say):
 
 if __name__ == "__main__":
     print(f"Загружаю Qwen3-TTS {args.model} (первый запуск скачивает модель, несколько ГБ)...")
+    __import__("engine").full_speed()
     print("@этап 1/2 загружаю модель в видеокарту (в первый раз она скачивается)", flush=True)
     engine = Engine(args.model)
     print("@этап 2/2 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)", flush=True)

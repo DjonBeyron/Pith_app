@@ -240,6 +240,7 @@ def tts(say: Say):
 if __name__ == "__main__":
     model = str(Path(args.home) / "data" / "models" / args.model) if args.model else ""
     print(f"Загружаю MOSS-TTS v1.5 {'(дообученная: ' + args.model + ')' if model else '(базовая)'}...")
+    __import__("engine").full_speed()
     engine = Engine(model)
     print("@этап 4/4 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)", flush=True)
     align._load()  # заранее, а не на первой реплике: иначе первая озвучка молча ждёт скачивания (лог владельца 2026-12-14)

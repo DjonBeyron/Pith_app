@@ -16,6 +16,44 @@ MODELS = {"1.7B": "Qwen/Qwen3-TTS-12Hz-1.7B-Base", "0.6B": "Qwen/Qwen3-TTS-12Hz-
 DESIGN_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
 
 
+def full_speed():
+    """Windows считает программу без окна «фоновой»: режет ей скорость (режим эффективности) и на процессорах с быстрыми и экономными ядрами сажает на экономные.
+    Озвучка же упирается в скорость одного ядра (сотни мелких шагов модели в секунду), поэтому на мощной видеокарте выходит медленно (владелец 2026-12-14: RTX 5090 медленнее,
+    чем RTX 3070 Ti на другом ПК). Отказываемся от ограничения и поднимаем приоритет. Печатает, на чём работаем - это уходит в лог."""
+    import os
+    import platform
+    note = "не Windows"
+    if os.name == "nt":
+        try:
+            import ctypes
+            k = ctypes.windll.kernel32
+            k.GetCurrentProcess.restype = ctypes.c_void_p
+            h = ctypes.c_void_p(k.GetCurrentProcess())
+
+            class Throttle(ctypes.Structure):
+                _fields_ = [("Version", ctypes.c_ulong), ("ControlMask", ctypes.c_ulong), ("StateMask", ctypes.c_ulong)]
+            st = Throttle(1, 1, 0)  # управляем «скоростью исполнения», состояние 0 = не ограничивать
+            a = k.SetProcessInformation(h, 4, ctypes.byref(st), ctypes.sizeof(st))
+            b = k.SetPriorityClass(h, 0x8000)  # выше обычного
+            note = f"режим эффективности снят: {'да' if a else 'нет'}, приоритет выше обычного: {'да' if b else 'нет'}"
+        except Exception as e:
+            note = f"не удалось ({e!r})"
+    gpu = f"{torch.cuda.get_device_name(0)}, {torch.cuda.get_device_properties(0).total_memory / 2**30:.0f} ГБ, CUDA {torch.version.cuda}" if torch.cuda.is_available() else "нет"
+    print(f"[система] процессор: {platform.processor() or platform.machine()}, потоков {os.cpu_count()}; torch {torch.__version__}, потоков torch {torch.get_num_threads()}; видеокарта: {gpu}; {note}", flush=True)
+
+
+def gpu_load(stop, box):
+    """Пока идёт озвучка, раз в секунду спрашивает у nvidia-smi загрузку видеокарты -> box['util'] (список процентов). Мало процентов - упираемся в процессор, а не в видеокарту."""
+    import subprocess
+    while not stop.wait(1):
+        try:
+            out = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"], capture_output=True, text=True, timeout=5,
+                                 creationflags=0x08000000 if __import__("os").name == "nt" else 0).stdout
+            box.setdefault("util", []).append(int(out.split()[0]))
+        except Exception:
+            return
+
+
 def lang_of(text: str) -> str:
     return "Russian" if re.search("[а-яА-ЯёЁ]", text) else "English"
 
