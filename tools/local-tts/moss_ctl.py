@@ -104,7 +104,7 @@ def kill(proc):
 
 def stop():
     kill(state["proc"])
-    state["proc"] = None
+    state["proc"] = state["hl"] = None
 
 
 def need(h):
@@ -235,7 +235,7 @@ def free_gb(path: Path):
 
 def status() -> dict:
     h, job, proc = home(), state["job"], state["proc"]
-    hl = health()
+    hl = state.get("hl") if proc else None  # проверяет фоновый поток пускателя (launcher.watch): ответ вкладке не ждёт сеть
     server = "on" if hl else "off" if proc is None else "starting" if proc.poll() is None else "crashed"
     out = {"home": str(h) if h else "", "suggest": str(HERE / "moss"), "stale": bool(h and stale(h)), "installed": bool(h and installed(h)), "port": PORT, "server": server, "health": hl,
            "seconds": round(time.time() - state["started"]) if proc else 0, "exit": proc.poll() if proc else None, "last": state["last"], "job": job, "model": cfg().get("moss_model", ""),

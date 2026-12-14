@@ -24,7 +24,7 @@ HERE = Path(__file__).parent
 VENV_PY = HERE / "venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 DONE = HERE / "venv" / ".pithy-installed"
 LOG = HERE / "launcher.log"
-PORT, SERVER_PORT, VERSION = 8764, 8765, 14
+PORT, SERVER_PORT, VERSION = 8764, 8765, 15
 # Кому можно командовать: сайт Pithy (прод и тестовые адреса Vercel) и локальная разработка. Чужой сайт команду не пройдёт.
 ORIGIN = re.compile(r"^(https://pith[\w-]*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?)$")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
@@ -125,9 +125,18 @@ def health():
         return None
 
 
+def watch():
+    """Фоновая проверка «жив ли сервер» (оба движка), раз в секунду, и только когда сервер запускали. Сам запрос к выключенному серверу на Windows длится до двух секунд -
+    если делать его внутри ответа вкладке, ответ не укладывается в её ожидание и она пишет «нет связи» (так и было: установка сообщала «пускатель не отвечает»)."""
+    while True:
+        state["hl"] = health() if state["proc"] else None
+        moss_ctl.state["hl"] = moss_ctl.health() if moss_ctl.state["proc"] else None
+        time.sleep(1)
+
+
 def server_state():
     proc = state["proc"]
-    h = health()
+    h = state.get("hl") if proc else None
     if h:
         return "on", h
     if proc is None:
@@ -145,7 +154,7 @@ def stop():
             proc.wait(10)
         except Exception:
             proc.kill()
-    state["proc"] = None
+    state["proc"] = state["hl"] = None
     log("[пускатель] сервер остановлен")
 
 
@@ -291,5 +300,6 @@ if __name__ == "__main__":
         log(f"[пускатель] порт {PORT} занят (пускатель уже запущен?): {err}")
         sys.exit(1)
     (HERE / "launcher.pid").write_text(str(__import__("os").getpid()))  # по нему install.py останавливает прежний пускатель при обновлении
+    threading.Thread(target=watch, daemon=True).start()
     resume(sys.argv)
     httpd.serve_forever()

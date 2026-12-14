@@ -39,7 +39,7 @@ last_error = ""
 def alive():
     global last_error
     try:
-        with DIRECT.open(URL, timeout=1.5) as r:
+        with DIRECT.open(URL, timeout=5) as r:
             return json.loads(r.read())
     except Exception as e:
         last_error = repr(e)

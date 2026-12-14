@@ -19,7 +19,8 @@ echo Python 3.12 not found - downloading own copy into this folder. This is done
 echo [1/2] package tool, about 20 MB...
 if not exist uv mkdir uv
 curl -L --fail --progress-bar -o "uv\uv.zip" "%UVZIP%"
-if errorlevel 1 powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -Uri '%UVZIP%' -OutFile 'uv\uv.zip'"
+if not exist "uv\uv.zip" echo curl failed - trying another way, please wait...
+if not exist "uv\uv.zip" powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -Uri '%UVZIP%' -OutFile 'uv\uv.zip'"
 if not exist "uv\uv.zip" goto nonet
 tar -xf "uv\uv.zip" -C uv 2>nul
 if not exist "uv\uv.exe" powershell -NoProfile -ExecutionPolicy Bypass -Command "Expand-Archive -Force 'uv\uv.zip' 'uv'"
