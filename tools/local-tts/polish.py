@@ -3,6 +3,9 @@
 Модель отдаёт звук 24 кГц - выше 12 кГц в нём ничего нет, поэтому рядом с оригиналом (44-48 кГц) голос кажется приглушённым.
 Вернуть несуществующие частоты нельзя, но можно приподнять верх (3-12 кГц) и выровнять громкость по пику.
 """
+import difflib
+import re
+
 import numpy as np
 
 SHELF_HZ = 3500   # откуда начинается подъём верхних частот
@@ -60,6 +63,42 @@ def squeeze(samples: np.ndarray, sr: int, max_pause: float = 0.3, floor_db: floa
         i = j
     y = np.concatenate(out) if out else x
     return y.astype(np.float32), (len(x) - len(y)) / sr
+
+
+def _norm(word: str) -> str:
+    return re.sub(r"[^a-zа-яё0-9]", "", str(word).lower())
+
+
+def trim_tail(samples: np.ndarray, sr: int, text: str, heard: list):
+    """Обрезает «бормотание» после текста: модель иногда не останавливается и после реплики говорит случайные слоги (жалоба владельца 2026-12-15, финал, «I'm trying to please both»).
+    heard - что расслышал распознаватель: [{ w, t, e }]. Находим в нём последнее слово текста и режем звук в самом тихом месте сразу за ним.
+    -> (звук, сколько секунд убрано, лишние слова строкой). Не уверены, где конец текста, - ничего не трогаем."""
+    x = np.asarray(samples, dtype=np.float32)
+    want = [w for w in map(_norm, text.split()) if w]
+    got = [(_norm(h.get("w", "")), h) for h in heard or []]
+    got = [g for g in got if g[0]]
+    if not want or not got:
+        return x, 0.0, ""
+    pos, last, last_k, hit = 0, -1, -1, 0
+    for k, w in enumerate(want):
+        for i in range(pos, min(pos + 4, len(got))):
+            if got[i][0] == w or difflib.SequenceMatcher(None, got[i][0], w).ratio() >= 0.7:
+                pos, last, last_k, hit = i + 1, i, k, hit + 1
+                break
+    miss = len(want) - 1 - last_k  # сколько слов текста в конце не узнано: одно простим (распознаватель мог ослышаться) - считаем им следующее услышанное
+    if hit < max(1, 0.6 * len(want)) or miss > 1 or last + miss >= len(got):
+        return x, 0.0, ""
+    end = last + miss
+    stop = float(got[end][1].get("e") or 0)
+    if stop <= 0 or len(x) / sr - stop < 0.8:
+        return x, 0.0, ""
+    lim = min(stop + 0.6, float(got[end + 1][1].get("t") or stop) if end + 1 < len(got) else stop + 0.6)
+    hop, a = int(sr * 0.02), int((stop + 0.04) * sr)
+    n = max(0, (int(lim * sr) - a) // hop)
+    cut = a + (int(np.argmin([np.mean(x[a + i * hop:a + (i + 1) * hop] ** 2) for i in range(n)])) * hop + hop // 2 if n else 0)
+    y, fade = x[:cut].copy(), min(int(sr * 0.04), cut)
+    y[-fade:] *= np.linspace(1, 0, fade, dtype=np.float32)
+    return y, (len(x) - len(y)) / sr, " ".join(g[1].get("w", "") for g in got[end + 1:])
 
 
 def clean_style(temperature=None, top_p=None, top_k=None, repetition_penalty=None) -> dict:

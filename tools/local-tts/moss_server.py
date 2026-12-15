@@ -34,7 +34,7 @@ import presets as voices  # noqa: E402
 from engine import VOICES, encode  # noqa: E402
 from moss_ctl import ORIGIN  # noqa: E402
 from moss_engine import Engine, lang_of  # noqa: E402
-from polish import polish, squeeze  # noqa: E402
+from polish import polish, squeeze, trim_tail  # noqa: E402
 
 app = FastAPI()
 try:
@@ -234,10 +234,14 @@ def tts(say: Say):
         raise HTTPException(500, f"модель не справилась: {e}")
     t1 = time.time()
     samples, cut_s = squeeze(samples, sr, say.pause) if say.pause > 0 else (samples, 0.0)
+    heard = voices.words_of(samples, sr, lang_of(text))  # слушаем готовое: не наговорила ли модель лишнего после текста
+    samples, tail_s, extra = trim_tail(samples, sr, text, heard)
+    if tail_s:
+        print(f"[tts] после текста модель наговорила лишнее - отрезано {tail_s:.1f} c: «{extra[:80] or 'звуки без слов'}»", flush=True)
     samples = polish(samples, sr, say.bright, say.loud)
     blob, ctype = encode(samples, sr)
     exact = align.words_of(samples, sr, text) if say.timings else None
-    words = exact or (voices.words_of(samples, sr, lang_of(text)) if say.timings else [])
+    words = exact or ([w for w in heard if w["e"] <= len(samples) / sr + 0.05] if say.timings else [])
     took = time.time() - t0
     print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c (модель {t1 - t0:.1f} c, обработка и тайминги {time.time() - t1:.1f} c; из пауз убрано {cut_s:.1f} c при пороге {say.pause} c; живость {say.temperature or 1.7}, разброс {say.top_p or 0.8}), слов с таймингом {len(words)}: {text[:60]}")
     return {"audioBase64": base64.b64encode(blob).decode(), "contentType": ctype, "wordTimings": words, "timingsBy": "align" if exact else "whisper", "voiceId": f"moss:{say.voice}",
