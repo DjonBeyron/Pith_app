@@ -37,10 +37,10 @@ export default function MossTab({ st, offline, refresh }) {
       </nav>
       {m.installed && !on && !m.training && <p className="aspHint" role="status" data-testid="moss-need-server">«Голоса», «Обучение по образцу», «Придумать голос» и «Проба» откроются, когда сервер MOSS работает{m.server === 'starting' ? ' — он запускается, подождите до пары минут.' : ' — нажмите «Запустить» ниже, в блоке «Сервер MOSS».'}</p>}
       {at === 'setup' && <MossSetup m={m} refresh={refresh} idleStop={st?.idle_stop ?? 20} />}
-      {at === 'voices' && <LocalTtsVoices voices={moss.voices} refresh={moss.refresh} eng="moss" extra={v => <MossVoiceModel voice={v} models={m.models ?? []} main={m.model} load={moss.load} refresh={moss.refresh} />} />}
+      {at === 'voices' && <LocalTtsVoices voices={moss.voices} roles={moss.roles} refresh={moss.refresh} eng="moss" extra={v => <MossVoiceModel voice={v} models={m.models ?? []} main={m.model} load={moss.load} refresh={moss.refresh} />} />}
       {at === 'voices' && moss.voices.length === 0 && <div className="aspRow"><button type="button" className="aspChip" onClick={() => setPage('clone')}>Сделать голос из своей записи</button></div>}
       {at === 'clone' && <LocalTtsTrain make={moss.make} refresh={moss.refresh} onVoices={() => setPage('voices')} eng="moss" />}
-      {at === 'design' && <MossDesign job={moss.job} voices={moss.voices} refresh={moss.refresh} tuned={!!m.model} />}
+      {at === 'design' && <MossDesign job={moss.job} voices={moss.voices} roles={moss.roles} refresh={moss.refresh} tuned={!!m.model} />}
       {at === 'tune' && <MossTune m={m} moss={moss} refresh={refresh} />}
       {at === 'try' && (moss.voices.length > 0 ? <LocalTtsTry voices={moss.voices} eng="moss" /> : <p className="aspHint">Сначала создайте голос — в «Обучении по образцу».</p>)}
     </>

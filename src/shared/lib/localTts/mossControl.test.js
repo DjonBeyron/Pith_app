@@ -1,11 +1,34 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { slug, mins, setVerdict, mossCmd, addRecording, MAX_SET_FILE } from './mossControl.js'
+import { slug, mins, setVerdict, mossCmd, addRecording, MAX_SET_FILE, syncMossRoles } from './mossControl.js'
 import { cleanStyle, styleBody, STYLE } from './voiceStyle.js'
 import { localTtsCfg, setLocalTtsCfg, localTtsUrl, localEngine, setLocalEngine, generateSpeechLocal } from '../localTtsApi.js'
 
 // В тестах хранилища браузера нет — простая замена: настройки движков лежат в нём
 beforeEach(() => { const m = new Map(); vi.stubGlobal('localStorage', { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }) })
 afterEach(() => vi.unstubAllGlobals())
+
+describe('MOSS — кто какой голос хранится на ПК', () => {
+  const voices = [{ code: 'voice-2' }, { code: 'voice-5' }]
+  it('на ПК записан голос Мии — браузер берёт его оттуда, даже если у него записан другой', () => {
+    setLocalTtsCfg({ mia: 'voice-5' }, 'moss')
+    expect(syncMossRoles({ mia: 'voice-2' }, voices, () => { throw new Error('не должно звать') })).toEqual({ mia: 'voice-2' })
+    expect(localTtsCfg('moss').mia).toBe('voice-2')
+  })
+  it('на ПК пусто, а в браузере выбран существующий голос — выбор дописывается на ПК', () => {
+    setLocalTtsCfg({ mia: 'voice-5' }, 'moss')
+    const push = vi.fn()
+    expect(syncMossRoles({}, voices, push)).toEqual({})
+    expect(push).toHaveBeenCalledWith('mia', 'voice-5')
+  })
+  it('старый сервер (ролей не знает) и голос, которого уже нет, — ничего не трогаем', () => {
+    setLocalTtsCfg({ mia: 'voice-5' }, 'moss')
+    const push = vi.fn()
+    expect(syncMossRoles(undefined, voices, push)).toEqual({})
+    expect(syncMossRoles({ mia: 'gone' }, [{ code: 'x' }], push)).toEqual({})
+    expect(push).not.toHaveBeenCalled()
+    expect(localTtsCfg('moss').mia).toBe('voice-5')
+  })
+})
 
 describe('MOSS — второй движок озвучки на ПК', () => {
   it('имя набора и модели — только латиница, цифры и дефис (это имя папки на диске)', () => {

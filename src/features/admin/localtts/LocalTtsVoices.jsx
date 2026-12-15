@@ -2,19 +2,25 @@ import { useEffect, useState } from 'react'
 import LocalTtsVoiceText from './LocalTtsVoiceText.jsx'
 import { deleteLocalVoice, voiceSampleUrl } from '../../../shared/lib/localTts/localTtsControl.js'
 import { localTtsCfg, setLocalTtsCfg } from '../../../shared/lib/localTtsApi.js'
+import { setMossRole } from '../../../shared/lib/localTts/mossControl.js'
 
 // Вкладка «Озвучка ПК» → «Голоса»: пресеты с названиями (у Квина лежат на ПК в tools/local-tts/voices, у MOSS — в его папке данных). У каждого — образец, «Пит» / «Мия» (кем этот голос говорит в редакторах), удалить.
 // eng — движок ('qwen' | 'moss'): у каждого свои пресеты и свои роли. MOSS текст образца не нужен — его поле не показываем.
 // extra(v) — добавка под пресетом от движка (у MOSS — какой моделью говорит голос).
-export default function LocalTtsVoices({ voices, refresh, eng = 'qwen', extra = null }) {
-  const [cfg, setCfg] = useState(() => localTtsCfg(eng))
+export default function LocalTtsVoices({ voices, refresh, eng = 'qwen', extra = null, roles = null }) {
+  // roles — у MOSS выбор «кто какой голос» хранится на ПК (не теряется при смене браузера); он главнее записи в браузере
+  const [own0, setCfg] = useState(() => localTtsCfg(eng))
+  const cfg = roles ? { ...own0, ...roles } : own0
   const [msg, setMsg] = useState('')
-  const role = (who, code) => setCfg(setLocalTtsCfg({ [who]: code }, eng))
+  const role = async (who, code) => {
+    setCfg(setLocalTtsCfg({ [who]: code }, eng))
+    if (eng === 'moss') try { await setMossRole(who, code); refresh() } catch (e) { setMsg(`Не получилось записать выбор на компьютер: ${e.message}`) }
+  }
   // Единственный голос из своей записи, а Питу пресет не назначен — назначаем сами (владелец 2026-12-07: озвучил финал, все реплики упали «нет голоса pit»)
   useEffect(() => {
     const own = voices.filter(v => v.source === 'запись')
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (own.length === 1 && !voices.some(v => v.code === cfg.pit)) setCfg(setLocalTtsCfg({ pit: own[0].code }, eng))
+    if (own.length === 1 && !voices.some(v => v.code === cfg.pit)) setCfg(setLocalTtsCfg({ pit: own[0].code }, eng)) // у MOSS выбор следом сам запишется на ПК (syncMossRoles)
     const made = voices.filter(v => v.source.startsWith('придуман')) // так же единственный придуманный голос становится голосом Мии
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (made.length === 1 && !voices.some(v => v.code === cfg.mia)) setCfg(setLocalTtsCfg({ mia: made[0].code }, eng))
@@ -34,7 +40,7 @@ export default function LocalTtsVoices({ voices, refresh, eng = 'qwen', extra = 
           <div className="aspRow">
             <button type="button" className={cfg.pit === v.code ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => role('pit', v.code)}>Голос Пита</button>
             <button type="button" className={cfg.mia === v.code ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => role('mia', v.code)}>Голос Мии</button>
-            <button type="button" className="aspChip" onClick={() => drop(v)}>Удалить</button>
+            <button type="button" className="aspChip" disabled={eng === 'moss' && (cfg.pit === v.code || cfg.mia === v.code)} title={eng === 'moss' && (cfg.pit === v.code || cfg.mia === v.code) ? 'Это голос персонажа — сначала назначьте ему другой' : undefined} onClick={() => drop(v)}>Удалить</button>
           </div>
         </div>
       ))}

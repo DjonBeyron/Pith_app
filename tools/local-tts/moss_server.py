@@ -79,6 +79,7 @@ class Say(BaseModel):
 class Edit(BaseModel):
     title: str | None = None
     text: str | None = None
+    role: str | None = None  # "pit" | "mia" - сделать этот голос голосом персонажа (хранится на ПК, voices/roles.json)
     model: str | None = None  # какой моделью говорит голос: "" - запущенной, "base" - стандартной, "<имя>/checkpoint-..." - дообученной
 
 
@@ -99,7 +100,7 @@ def health():
 
 @app.get("/voices")
 def get_voices():
-    return {"voices": voices.list_voices(), "job": moss_design.job, "make": make, "load": pool.load if pool else None}
+    return {"voices": voices.list_voices(), "roles": voices.roles(), "job": moss_design.job, "make": make, "load": pool.load if pool else None}
 
 
 @app.get("/voices/{code}/audio")
@@ -152,6 +153,8 @@ def edit_voice(code: str, e: Edit):
         if e.model is not None and not re.fullmatch(r"(base|[a-z0-9_-]+/checkpoint-[a-z0-9-]+)?", e.model):
             raise HTTPException(400, "нет такой модели")
         info = voices.edit_voice(code_of(code), e.title, e.text, e.model)
+        if e.role:
+            voices.set_role(e.role, code_of(code))
         if e.model is not None:  # новую модель грузим сразу, не дожидаясь первой реплики
             threading.Thread(target=pool.preload, args=(gpu,), daemon=True).start()
         return info
@@ -161,7 +164,10 @@ def edit_voice(code: str, e: Edit):
 
 @app.delete("/voices/{code}")
 def remove_voice(code: str):
-    voices.delete_voice(code_of(code))
+    try:
+        voices.delete_voice(code_of(code))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
     return {"ok": True}
 
 

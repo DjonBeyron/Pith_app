@@ -1,7 +1,7 @@
 // MOSS-TTS (второй движок озвучки на ПК, владелец 2026-12-11): команды пускателю (tools/local-tts/moss_ctl.py — папка, установка, запуск, дообучение, удаление модели)
 // и наборы фраз для дообучения на сервере MOSS (порт 8766, moss_data.py). Пресеты голосов и /tts у MOSS те же, что у Квина, — ими занимается localTtsControl.js с eng = 'moss'.
-import { localTtsUrl } from '../localTtsApi.js'
-import { call, LAUNCHER_URL } from './localTtsControl.js'
+import { localTtsUrl, localTtsCfg, setLocalTtsCfg } from '../localTtsApi.js'
+import { call, LAUNCHER_URL, editLocalVoice } from './localTtsControl.js'
 
 const url = () => localTtsUrl('moss')
 export const MAX_SET_FILE = 2 * 1024 * 1024 * 1024 // длинная запись читается в память сервера целиком
@@ -11,6 +11,20 @@ export const mossCmd = (cmd, body = {}) => call(LAUNCHER_URL, `/moss/${cmd}`, { 
 
 /** «Придумать голос» без записи: { title, instruct, sample, count, temperature, top_p, top_k, pitch: 'high'|'low'|'any' } → ход в voices.job (GET /voices) */
 export const designMossVoice = body => call(url(), '/design', { method: 'POST', body })
+
+/** Сделать голос code голосом Пита / Мии: выбор хранится на ПК (voices/roles.json) с копией образца — не теряется при смене браузера или адреса сайта */
+export const setMossRole = (who, code) => editLocalVoice(code, { role: who }, 'moss')
+/** Сверка «кто какой голос»: записано на ПК — браузер берёт оттуда; на ПК пусто, а в браузере выбран существующий голос — дописываем на ПК (выбор, сделанный до v3.3.537).
+ * roles — ответ сервера (undefined у старого сервера), voices — пресеты. → что изменилось в браузере ({} — ничего) */
+export function syncMossRoles(roles, voices, push = setMossRole) {
+  if (!roles) return {}
+  const cfg = localTtsCfg('moss'), has = c => voices.some(v => v.code === c), patch = {}
+  for (const who of ['pit', 'mia']) {
+    if (has(roles[who])) { if (cfg[who] !== roles[who]) patch[who] = roles[who] } else if (has(cfg[who])) Promise.resolve(push(who, cfg[who])).catch(() => {})
+  }
+  if (Object.keys(patch).length) setLocalTtsCfg(patch, 'moss')
+  return patch
+}
 
 /** → { sets: [{ name, clips, all, seconds }], cut: ход разбора записи } */
 export const listSets = () => call(url(), '/datasets', { quiet: true })

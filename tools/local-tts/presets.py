@@ -5,6 +5,7 @@
 import io
 import json
 import re
+import shutil
 import time
 
 import numpy as np
@@ -141,6 +142,34 @@ def edit_voice(code: str, title=None, text=None, model=None) -> dict:
     return meta(code)
 
 
+def roles() -> dict:
+    """Кто какой голос: { "pit": код, "mia": код }. Лежит на ПК (voices/roles.json), а не в браузере: выбор не теряется при смене браузера или адреса сайта."""
+    try:
+        return {k: v for k, v in json.loads((VOICES / "roles.json").read_text(encoding="utf-8")).items() if k in ("pit", "mia") and isinstance(v, str)}
+    except Exception:
+        return {}
+
+
+def set_role(who: str, code: str) -> dict:
+    """Назначить голос Питу / Мии. Копия образца кладётся в voices/_roles/ (владелец 2026-12-15: «я уже терял последний выбранный голос»): её не трогает ни вкладка, ни генерация вариантов."""
+    if who not in ("pit", "mia") or not (VOICES / f"{code}.wav").exists():
+        raise FileNotFoundError(code)
+    keep = VOICES / "_roles"
+    keep.mkdir(exist_ok=True)
+    for ext in ("wav", "txt", "json"):
+        if (VOICES / f"{code}.{ext}").exists():
+            shutil.copy2(VOICES / f"{code}.{ext}", keep / f"{who}-{code}.{ext}")
+    now = {**roles(), who: code}
+    tmp = VOICES / "roles.tmp"
+    tmp.write_text(json.dumps(now, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(VOICES / "roles.json")  # запись целиком или никак: оборванная запись не испортит файл
+    print(f"[голоса] {'Пит' if who == 'pit' else 'Мия'} теперь говорит голосом «{code}» (копия образца - voices/_roles/{who}-{code}.wav)", flush=True)
+    return now
+
+
 def delete_voice(code: str):
+    who = [k for k, v in roles().items() if v == code]
+    if who:  # голос Пита / Мии удалить нельзя: сначала назначьте персонажу другой
+        raise PermissionError("это голос " + " и ".join("Пита" if k == "pit" else "Мии" for k in who) + " - сначала назначьте персонажу другой голос")
     for ext in ("wav", "txt", "json"):
         (VOICES / f"{code}.{ext}").unlink(missing_ok=True)

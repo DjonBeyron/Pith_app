@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { designMossVoice } from '../../../../shared/lib/localTts/mossControl.js'
+import { designMossVoice, setMossRole } from '../../../../shared/lib/localTts/mossControl.js'
 import { deleteLocalVoice, voiceSampleUrl } from '../../../../shared/lib/localTts/localTtsControl.js'
 import { localTtsCfg, setLocalTtsCfg } from '../../../../shared/lib/localTtsApi.js'
 import ProgressLine from '../../../../shared/ui/ProgressLine.jsx'
@@ -18,9 +18,13 @@ const PITCH = [['high', 'Высокий (женский)'], ['low', 'Низки�
 
 // MOSS → «Придумать голос»: голос без записи и без дообучения (владелец 2026-12-14: «пафосный, но мягкий» голос Мии). Модель говорит пробную фразу без образца — каждый раз новым голосом;
 // владелец меняет описание, фразу, живость, разброс, число вариантов и высоту, слушает варианты и одной кнопкой делает понравившийся голосом Мии. Ход «вариант N из M» приходит с сервера (job).
-export default function MossDesign({ job, voices, refresh, tuned }) {
+// roles — кто какой голос, как записано на ПК: голос Мии хранится там (с копией образца), новые варианты его не трогают, удалить его нельзя.
+export default function MossDesign({ job, voices, roles, refresh, tuned }) {
   const [f, setF] = useState({ title: 'Мия', instruct: IDEAS[0][1], sample: 'Hi! Welcome to Mikafe. A pizza for you? We have cheese and pepperoni. Small or large? Anything else, or is that all for today?', count: 4, temperature: 1.7, top_p: 0.8, pitch: 'high' })
-  const [mia, setMia] = useState(() => localTtsCfg('moss').mia)
+  const [mine, setMia] = useState(() => localTtsCfg('moss').mia)
+  const mia = roles?.mia ?? mine
+  const now = voices.find(v => v.code === mia)
+  const pick = async v => { setMsg(''); setMia(setLocalTtsCfg({ mia: v.code }, 'moss').mia); try { await setMossRole('mia', v.code); refresh() } catch (e) { setMsg(`Не получилось записать выбор на компьютер: ${e.message}`) } }
   const [msg, setMsg] = useState('')
   const set = patch => setF(v => ({ ...v, ...patch }))
   const running = job?.state === 'run'
@@ -46,14 +50,15 @@ export default function MossDesign({ job, voices, refresh, tuned }) {
       {running && <ProgressLine done={job.done ?? 0} total={job.total ?? f.count} text={job.text} unit="вариантов" />}
       {job?.state === 'fail' && <p className="aspHint aspBad" role="alert">Не получилось придумать: {job.error}</p>}
       {msg && <p className="aspHint aspBad" role="alert">{msg}</p>}
+      <p className="aspHint" role="status" data-testid="moss-design-mia">{now ? `Сейчас голос Мии — «${now.title}». Он записан на компьютере, новые варианты его не меняют, удалить его нельзя, пока не назначите Мии другой.` : 'Голос Мии пока не выбран.'}</p>
       {made.length > 0 && <h3 className="aspH">Варианты последнего запуска</h3>}
       {made.map(v => (
         <div key={v.code} className="lttVoice" data-testid={`moss-design-${v.code}`}>
           <div className="lttVoiceHead"><b>{v.title}</b><span className="aspHint">{v.source}, {v.seconds} с</span></div>
           <audio controls preload="none" src={voiceSampleUrl(v.code, 'moss')} />
           <div className="aspRow">
-            <button type="button" className={mia === v.code ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => setMia(setLocalTtsCfg({ mia: v.code }, 'moss').mia)}>{mia === v.code ? 'Это голос Мии' : 'Сделать голосом Мии'}</button>
-            <button type="button" className="aspChip" onClick={() => drop(v)}>Удалить</button>
+            <button type="button" className={mia === v.code ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => pick(v)}>{mia === v.code ? 'Это голос Мии' : 'Сделать голосом Мии'}</button>
+            <button type="button" className="aspChip" disabled={mia === v.code} onClick={() => drop(v)}>Удалить</button>
           </div>
         </div>
       ))}
