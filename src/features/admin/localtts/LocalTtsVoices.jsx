@@ -5,7 +5,8 @@ import { localTtsCfg, setLocalTtsCfg } from '../../../shared/lib/localTtsApi.js'
 
 // Вкладка «Озвучка ПК» → «Голоса»: пресеты с названиями (у Квина лежат на ПК в tools/local-tts/voices, у MOSS — в его папке данных). У каждого — образец, «Пит» / «Мия» (кем этот голос говорит в редакторах), удалить.
 // eng — движок ('qwen' | 'moss'): у каждого свои пресеты и свои роли. MOSS текст образца не нужен — его поле не показываем.
-export default function LocalTtsVoices({ voices, refresh, eng = 'qwen' }) {
+// extra(v) — добавка под пресетом от движка (у MOSS — какой моделью говорит голос).
+export default function LocalTtsVoices({ voices, refresh, eng = 'qwen', extra = null }) {
   const [cfg, setCfg] = useState(() => localTtsCfg(eng))
   const [msg, setMsg] = useState('')
   const role = (who, code) => setCfg(setLocalTtsCfg({ [who]: code }, eng))
@@ -29,6 +30,7 @@ export default function LocalTtsVoices({ voices, refresh, eng = 'qwen' }) {
           <div className="lttVoiceHead"><b>{v.title}</b><span className="aspHint">{v.source}, образец {v.seconds} с{v.text || eng === 'moss' ? '' : ' · без текста образца (только тембр)'}</span></div>
           <audio controls preload="none" src={voiceSampleUrl(v.code, eng)} />
           {eng === 'qwen' && <LocalTtsVoiceText voice={v} refresh={refresh} />}
+          {extra?.(v)}
           <div className="aspRow">
             <button type="button" className={cfg.pit === v.code ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => role('pit', v.code)}>Голос Пита</button>
             <button type="button" className={cfg.mia === v.code ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => role('mia', v.code)}>Голос Мии</button>

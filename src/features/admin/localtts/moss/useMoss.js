@@ -10,14 +10,15 @@ export default function useMoss(on) {
   const [job, setJob] = useState(null) // ход «придумать голос»
   const [sets, setSets] = useState(null) // null — сервер не спрашивали
   const [cut, setCut] = useState(null)
+  const [load, setLoad] = useState(null) // догрузка второй модели (у голоса выбрана не та, что запущена)
   const live = useRef(true)
   const refresh = useCallback(async () => {
     if (!on) return
     const [v, d] = await Promise.all([listLocalVoices('moss').catch(() => null), listSets().catch(() => null)])
     if (!live.current) return
-    if (v) { setVoices(v.voices ?? []); setMake(v.make?.state === 'run' ? v.make : null); setJob(v.job?.state && v.job.state !== 'idle' ? v.job : null) }
+    if (v) { setVoices(v.voices ?? []); setMake(v.make?.state === 'run' ? v.make : null); setJob(v.job?.state && v.job.state !== 'idle' ? v.job : null); setLoad(v.load?.state && v.load.state !== 'idle' ? v.load : null) }
     if (d) { setSets(d.sets ?? []); setCut(d.cut?.state && d.cut.state !== 'idle' ? d.cut : null) }
   }, [on])
   useEffect(() => { live.current = true; const first = setTimeout(refresh, 0); const t = setInterval(refresh, 2000); return () => { live.current = false; clearTimeout(first); clearInterval(t) } }, [refresh])
-  return { voices, make, job, sets, cut, refresh }
+  return { voices, make, job, load, sets, cut, refresh }
 }

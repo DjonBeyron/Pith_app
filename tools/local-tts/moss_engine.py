@@ -24,7 +24,8 @@ def lang_of(text: str) -> str:
 
 
 class Engine:
-    def __init__(self, model: str = ""):
+    def __init__(self, model: str = "", processor=None, stage: bool = True):
+        """processor - уже загруженный кодек другой модели (он у всех один, moss_pool.py); stage - печатать этапы запуска для полосы хода."""
         from transformers import AutoModel, AutoProcessor
         moss_patch.apply()
         torch.backends.cuda.enable_cudnn_sdp(False)  # как в примерах MOSS-TTS: этот вариант внимания на части связок CUDA / PyTorch сломан
@@ -32,10 +33,13 @@ class Engine:
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
         dtype = torch.bfloat16 if self.device == "cuda" else torch.float32
         attn = "flash_attention_2" if self.device == "cuda" and importlib.util.find_spec("flash_attn") else "sdpa" if self.device == "cuda" else "eager"
-        print("@этап 2/5 загружаю кодек звука", flush=True)
-        self.processor = AutoProcessor.from_pretrained(self.name, trust_remote_code=True, codec_weight_dtype="fp32", codec_compute_dtype="bf16" if self.device == "cuda" else "fp32")
-        self.processor.audio_tokenizer = self.processor.audio_tokenizer.to(self.device)
-        print("@этап 3/5 загружаю модель в видеокарту (читаю с диска около 9 ГБ)", flush=True)
+        if stage:
+            print("@этап 2/5 загружаю кодек звука", flush=True)
+        self.processor = processor or AutoProcessor.from_pretrained(self.name, trust_remote_code=True, codec_weight_dtype="fp32", codec_compute_dtype="bf16" if self.device == "cuda" else "fp32")
+        if processor is None:
+            self.processor.audio_tokenizer = self.processor.audio_tokenizer.to(self.device)
+        if stage:
+            print("@этап 3/5 загружаю модель в видеокарту (читаю с диска около 9 ГБ)", flush=True)
         self.model = AutoModel.from_pretrained(self.name, trust_remote_code=True, dtype=dtype, attn_implementation=attn).to(self.device)
         self.model.eval()
         self.sr = int(self.processor.model_config.sampling_rate)

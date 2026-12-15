@@ -33,7 +33,8 @@ import moss_design  # noqa: E402
 import presets as voices  # noqa: E402
 from engine import VOICES, encode  # noqa: E402
 from moss_ctl import ORIGIN  # noqa: E402
-from moss_engine import Engine, lang_of  # noqa: E402
+from moss_engine import BASE, Engine, lang_of  # noqa: E402
+from moss_pool import Pool  # noqa: E402
 from polish import polish, squeeze, trim_tail  # noqa: E402
 
 app = FastAPI()
@@ -45,6 +46,7 @@ except TypeError:  # старая Starlette параметра allow_private_net
     app.middleware_stack = None
     app.add_middleware(CORSMiddleware, allow_origin_regex=ORIGIN.pattern, allow_methods=["*"], allow_headers=["*"])
 engine = None
+pool = None  # модели в памяти: основная и те, что выбраны у голосов (moss_pool.py)
 gpu = threading.Lock()
 make = {"state": "idle"}  # «голос из записи»
 cut = {"state": "idle"}   # «запись -> набор фраз»
@@ -77,6 +79,7 @@ class Say(BaseModel):
 class Edit(BaseModel):
     title: str | None = None
     text: str | None = None
+    model: str | None = None  # какой моделью говорит голос: "" - запущенной, "base" - стандартной, "<имя>/checkpoint-..." - дообученной
 
 
 class ClipEdit(BaseModel):
@@ -84,19 +87,19 @@ class ClipEdit(BaseModel):
     skip: bool | None = None
 
 
-moss_design.attach(app, lambda: engine, gpu, voices, squeeze, polish)  # POST /design - «придумать голос» без записи
+moss_design.attach(app, lambda: (pool.extra.get("") if pool else None) or engine, gpu, voices, squeeze, polish)  # POST /design - «придумать голос» без записи
 
 
 @app.get("/health")
 def health():
     tuned = Path(engine.name).parent.name + "/" + Path(engine.name).name if args.model else ""
     return {"ok": True, "engine": "MOSS-TTS v1.5 (4 млрд)" + (f", дообучена: {tuned}" if tuned else ""), "device": engine.device, "voices": [v["code"] for v in voices.list_voices()],
-            "busy": gpu.locked(), "model": tuned}
+            "busy": gpu.locked(), "model": tuned, "models": pool.loaded() if pool else []}
 
 
 @app.get("/voices")
 def get_voices():
-    return {"voices": voices.list_voices(), "job": moss_design.job, "make": make}
+    return {"voices": voices.list_voices(), "job": moss_design.job, "make": make, "load": pool.load if pool else None}
 
 
 @app.get("/voices/{code}/audio")
@@ -146,7 +149,12 @@ def warm_voice(code: str):
 @app.put("/voices/{code}")
 def edit_voice(code: str, e: Edit):
     try:
-        return voices.edit_voice(code_of(code), e.title, e.text)
+        if e.model is not None and not re.fullmatch(r"(base|[a-z0-9_-]+/checkpoint-[a-z0-9-]+)?", e.model):
+            raise HTTPException(400, "нет такой модели")
+        info = voices.edit_voice(code_of(code), e.title, e.text, e.model)
+        if e.model is not None:  # новую модель грузим сразу, не дожидаясь первой реплики
+            threading.Thread(target=pool.preload, args=(gpu,), daemon=True).start()
+        return info
     except FileNotFoundError:
         raise HTTPException(404, "нет такого голоса")
 
@@ -225,8 +233,9 @@ def tts(say: Say):
     style = {k: v for k, v in {"audio_temperature": say.temperature, "audio_top_p": say.top_p, "audio_top_k": say.top_k, "audio_repetition_penalty": say.repetition_penalty}.items() if v is not None}
     t0 = time.time()
     try:
+        speaker = pool.get(say.voice, gpu)
         with gpu:
-            samples, sr = engine.speak(text, say.voice, style)
+            samples, sr = speaker.speak(text, say.voice, style)
     except FileNotFoundError as e:
         raise HTTPException(404, str(e))
     except Exception as e:
@@ -243,7 +252,7 @@ def tts(say: Say):
     exact = align.words_of(samples, sr, text) if say.timings else None
     words = exact or ([w for w in heard if w["e"] <= len(samples) / sr + 0.05] if say.timings else [])
     took = time.time() - t0
-    print(f"[tts] {say.voice} {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c (модель {t1 - t0:.1f} c, обработка и тайминги {time.time() - t1:.1f} c; из пауз убрано {cut_s:.1f} c при пороге {say.pause} c; живость {say.temperature or 1.7}, разброс {say.top_p or 0.8}), слов с таймингом {len(words)}: {text[:60]}")
+    print(f"[tts] {say.voice} ({'дообученная' if speaker.name != BASE else 'стандартная'} модель) {lang_of(text)} {len(samples) / sr:.1f} c звука за {took:.1f} c (модель {t1 - t0:.1f} c, обработка и тайминги {time.time() - t1:.1f} c; из пауз убрано {cut_s:.1f} c при пороге {say.pause} c; живость {say.temperature or 1.7}, разброс {say.top_p or 0.8}), слов с таймингом {len(words)}: {text[:60]}")
     return {"audioBase64": base64.b64encode(blob).decode(), "contentType": ctype, "wordTimings": words, "timingsBy": "align" if exact else "whisper", "voiceId": f"moss:{say.voice}",
             "seconds": round(len(samples) / sr, 2), "took": round(took, 2)}
 
@@ -253,6 +262,8 @@ if __name__ == "__main__":
     print(f"Загружаю MOSS-TTS v1.5 {'(дообученная: ' + args.model + ')' if model else '(базовая)'}...")
     __import__("engine").full_speed()
     engine = Engine(model)
+    pool = Pool(args.home, args.model, engine)
+    pool.preload(gpu)  # модели, выбранные у голосов (у Мии - стандартная, у Пита - своя), - в память сразу
     print("@этап 4/5 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)", flush=True)
     align._load()  # заранее, а не на первой реплике: иначе первая озвучка молча ждёт скачивания (лог владельца 2026-12-14)
     voices.whisper()

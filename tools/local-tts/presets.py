@@ -72,7 +72,7 @@ def meta(code: str) -> dict:
     txt = VOICES / f"{code}.txt"
     text = txt.read_text(encoding="utf-8").strip() if txt.exists() else ""
     return {"code": code, "title": info.get("title") or code, "seconds": round(sf.info(str(wav)).duration, 1), "text": text,
-            "source": info.get("source", "файл"), "created": info.get("created", "")}
+            "source": info.get("source", "файл"), "created": info.get("created", ""), "model": info.get("model", "")}
 
 
 def list_voices() -> list:
@@ -128,15 +128,16 @@ def voice_from_file(data: bytes, title: str, text: str = "", start: float = 0, s
     return info
 
 
-def edit_voice(code: str, title=None, text=None) -> dict:
+def edit_voice(code: str, title=None, text=None, model=None) -> dict:
+    """model (только MOSS, moss_pool.py) - какой моделью говорит голос: "" - той, что запущена, "base" - стандартной, иначе путь дообученной."""
     if not (VOICES / f"{code}.wav").exists():
         raise FileNotFoundError(code)
     if text is not None:
         (VOICES / f"{code}.txt").write_text(text.strip(), encoding="utf-8")
-    if title:
+    if title or model is not None:
         js = VOICES / f"{code}.json"
         info = json.loads(js.read_text(encoding="utf-8")) if js.exists() else {}
-        js.write_text(json.dumps({**info, "title": title.strip()}, ensure_ascii=False), encoding="utf-8")
+        js.write_text(json.dumps({**info, **({"title": title.strip()} if title else {}), **({"model": model} if model is not None else {})}, ensure_ascii=False), encoding="utf-8")
     return meta(code)
 
 
