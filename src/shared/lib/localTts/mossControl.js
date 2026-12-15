@@ -32,6 +32,8 @@ export const listSets = () => call(url(), '/datasets', { quiet: true })
 export const getSet = name => call(url(), `/datasets/${encodeURIComponent(name)}`, { quiet: true })
 export const clipUrl = (name, id) => `${url()}/datasets/${encodeURIComponent(name)}/${id}/audio`
 export const editClip = (name, id, patch) => call(url(), `/datasets/${encodeURIComponent(name)}/${id}`, { method: 'PUT', body: patch })
+/** Удалить фразы пачкой: { src } — все из одного загруженного файла, { skipped: true } — все отмеченные «не брать» → сводка набора + gone (сколько удалено) */
+export const dropClips = (name, body) => call(url(), `/datasets/${encodeURIComponent(name)}/drop`, { method: 'POST', body })
 export const deleteSet = name => call(url(), `/datasets/${encodeURIComponent(name)}`, { method: 'DELETE' })
 /** Длинная запись → фразы с текстом в набор name (дописываются); lang: '' — язык определится сам, 'ru' | 'en' */
 export function addRecording(file, { name, lang = '' }) {

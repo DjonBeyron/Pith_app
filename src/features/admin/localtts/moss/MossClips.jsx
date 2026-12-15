@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getSet, editClip, clipUrl, mins } from '../../../../shared/lib/localTts/mossControl.js'
+import MossClipsBulk from './MossClipsBulk.jsx'
 
 const PAGE = 15
 
@@ -10,7 +11,8 @@ export default function MossClips({ name, refresh }) {
   const [page, setPage] = useState(0)
   const [odd, setOdd] = useState(false)
   const [msg, setMsg] = useState('')
-  useEffect(() => { let live = true; getSet(name).then(d => live && setClips(d.clips ?? [])).catch(e => live && setMsg(`Не получилось открыть набор: ${e.message}`)); return () => { live = false } }, [name])
+  const [rev, setRev] = useState(0) // после удаления пачкой список перечитывается с сервера
+  useEffect(() => { let live = true; getSet(name).then(d => live && setClips(d.clips ?? [])).catch(e => live && setMsg(`Не получилось открыть набор: ${e.message}`)); return () => { live = false } }, [name, rev])
   if (!clips) return <section className="aspBlock"><p className="aspHint">{msg || 'Открываю набор…'}</p></section>
   const patch = async (c, p) => {
     setClips(list => list.map(x => (x.id === c.id ? { ...x, ...p } : x)))
@@ -29,6 +31,7 @@ export default function MossClips({ name, refresh }) {
         <span className="aspHint">стр. {at + 1} из {pages}</span>
         <button type="button" className="aspChip" disabled={at >= pages - 1} onClick={() => setPage(at + 1)}>→</button>
       </div>
+      <MossClipsBulk name={name} clips={clips} onDone={() => { setPage(0); setRev(n => n + 1); refresh() }} />
       {shown.slice(at * PAGE, at * PAGE + PAGE).map(c => (
         <div key={c.id} className={c.skip ? 'mossClip mossClipOff' : 'mossClip'} data-testid={`moss-clip-${c.id}`}>
           <div className="mossClipHead"><b>{c.id}</b><span className="aspHint">{c.seconds} с</span><audio controls preload="none" src={clipUrl(name, c.id)} />

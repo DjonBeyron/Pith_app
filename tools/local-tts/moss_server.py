@@ -83,6 +83,11 @@ class Edit(BaseModel):
     model: str | None = None  # какой моделью говорит голос: "" - запущенной, "base" - стандартной, "<имя>/checkpoint-..." - дообученной
 
 
+class ClipDrop(BaseModel):
+    src: str | None = None  # удалить все фразы из этого загруженного файла
+    skipped: bool = False   # удалить все отмеченные «не брать»
+
+
 class ClipEdit(BaseModel):
     text: str | None = None
     skip: bool | None = None
@@ -223,6 +228,15 @@ def edit_clip(name: str, clip: str, e: ClipEdit):
         return data.edit_clip(data.clean(name), clip, e.text, e.skip)
     except FileNotFoundError:
         raise HTTPException(404, "нет такой фразы")
+
+
+@app.post("/datasets/{name}/drop")
+def drop_clips(name: str, d: ClipDrop):
+    if d.src is None and not d.skipped:
+        raise HTTPException(400, "не сказано, что удалять")
+    if not (data.ROOT / data.clean(name) / "clips.json").exists():
+        raise HTTPException(404, "нет такого набора")
+    return data.drop_clips(data.clean(name), d.src, d.skipped)
 
 
 @app.delete("/datasets/{name}")

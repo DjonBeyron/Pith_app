@@ -22,6 +22,11 @@ export default function MossSets({ on, sets, cut, refresh, open, onOpen }) {
   }
   const run = busy || cut?.state === 'run' // разбор идёт на сервере: ушли на другую вкладку и вернулись — ход берём у сервера, а не из памяти этой страницы
   const drop = async s => { if (!window.confirm(`Удалить набор «${s.name}» со всеми фразами?`)) return; try { await deleteSet(s.name); if (open === s.name) onOpen(''); refresh() } catch (e) { setBad(true); setMsg(`Не получилось: ${e.message}`) } }
+  const wipe = async () => {
+    if (!window.confirm(`Удалить ВСЕ наборы (${sets.length}) со всеми фразами? Вернуть будет нельзя — только загрузить записи заново.`)) return
+    try { for (const s of sets) await deleteSet(s.name); onOpen(''); setBad(false); setMsg('Все наборы удалены.') } catch (e) { setBad(true); setMsg(`Не получилось: ${e.message}`) }
+    refresh()
+  }
   return (
     <section className="aspBlock" data-testid="moss-sets">
       <h3 className="aspH">1. Набор фраз</h3>
@@ -33,6 +38,7 @@ export default function MossSets({ on, sets, cut, refresh, open, onOpen }) {
           {on && <button type="button" className="aspChip" onClick={() => drop(s)}>Удалить</button>}
         </div>
       ) })}
+      {on && sets.length > 0 && <div className="aspRow"><button type="button" className="aspChip" disabled={run} onClick={wipe} data-testid="moss-sets-wipe">Удалить все наборы</button><span className="aspHint">Очистить всё разом. Часть фраз (один файл или отмеченные «не брать») удаляется в «Проверить фразы».</span></div>}
       {!on && <p className="aspHint">Чтобы загружать записи и проверять фразы, включите сервер MOSS («Установка и сервер» → «Запустить»).</p>}
       {on && <div className="lttStep"><b>+</b><div>
         <div className="aspRow">

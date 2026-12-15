@@ -163,5 +163,17 @@ def edit_clip(name: str, clip_id: str, text=None, skip=None) -> dict:
     return clip
 
 
+def drop_clips(name: str, src=None, skipped: bool = False) -> dict:
+    """Удалить фразы пачкой: все из одного загруженного файла (src) и / или все отмеченные «не брать». Звук фраз стирается с диска. -> сводка набора."""
+    ds = read(name)
+    gone = [c for c in ds["clips"] if (src is not None and c.get("src", "") == src) or (skipped and c.get("skip"))]
+    for c in gone:
+        (ROOT / name / c["file"]).unlink(missing_ok=True)
+    ds["clips"] = [c for c in ds["clips"] if c not in gone]
+    write(name, ds)
+    print(f"[набор] {name}: удалено фраз {len(gone)}, осталось {len(ds['clips'])}", flush=True)
+    return {**summary(name), "gone": len(gone)}
+
+
 def delete_set(name: str):
     shutil.rmtree(ROOT / clean(name), ignore_errors=True)
