@@ -58,6 +58,11 @@ def freeze_hook():
 if __name__ == "__main__":
     apply()
     freeze_hook()
+    try:  # обучение - тоже программа без окна: Windows режет ей скорость и сажает на экономные ядра (как было с озвучкой)
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        __import__("engine").full_speed()
+    except Exception as e:
+        print(f"[pithy] полную скорость процессора включить не удалось: {e!r}", flush=True)
     script = sys.argv[1]
     sys.argv = sys.argv[1:]
     sys.path.insert(0, os.path.dirname(os.path.abspath(script)))

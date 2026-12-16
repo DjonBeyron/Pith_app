@@ -6,7 +6,7 @@ import MossTrainHelp from './MossTrainHelp.jsx'
 const DEPTH = [
   ['light', 'Лёгкое', 'учится верхняя четверть сети — быстрее всего и меньше всего памяти'],
   ['medium', 'Среднее', 'учится верхняя половина сети — рекомендуем для видеокарты на 24–32 ГБ'],
-  ['full', 'Полное', 'учится вся сеть, как в инструкции MOSS-TTS; в 32 ГБ видеопамяти может не поместиться — тогда упадёт или пойдёт очень медленно'],
+  ['full', 'Полное', 'учится вся сеть, как в инструкции MOSS-TTS; нужно от 44 ГБ видеопамяти. На карте меньше (в том числе на 32 ГБ) обучение само пойдёт как «Среднее»: иначе оно идёт в десятки раз медленнее'],
 ]
 
 // «Дообучение» → шаг 3 «Обучение»: набор, имя модели, число эпох, глубина. «Начать» — пускатель выключает серверы озвучки (видеокарта нужна целиком) и запускает обучение;
@@ -48,6 +48,8 @@ export default function MossTrain({ m, sets, voices, refresh }) {
           <p><b>Модель «{t.name}»</b>: {t.state === 'done' ? 'обучение закончено' : t.state === 'fail' ? 'обучение остановилось' : `${t.stage || 'идёт'}…`}{t.clips ? ` · фраз ${t.clips}` : ''}{t.epoch ? ` · эпоха ${t.epoch} из ${t.epochs}` : ''}{t.loss != null ? ` · ошибка модели ${t.loss} (чем меньше, тем лучше)` : ''}{run && t.eta ? ` · осталось ≈ ${t.eta}` : ''}</p>
           {run && t.total > 0 && <ProgressLine done={t.step} total={t.total} text={t.stage} stepSec={t.sec} unit={t.unit || 'шагов обучения'} eta={false} />}
           {run && !(t.total > 0) && <p className="aspHint" data-testid="moss-train-wait">Сейчас: «{t.stage || 'запускаю'}»{t.sec != null ? ` — идёт ${Math.floor(t.sec / 60)}:${String(t.sec % 60).padStart(2, '0')}` : ''}. Полосы у этого этапа нет: считать в нём нечего, он длится от десятков секунд до пары минут.</p>}
+          {t.note && <p className="aspHint" data-testid="moss-train-note">{t.note}.</p>}
+          {run && t.vram && <p className={t.tight ? 'aspHint aspBad' : 'aspHint'} role={t.tight ? 'alert' : undefined} data-testid="moss-train-vram">Видеопамять: занято {t.vram[0]} из {t.vram[1]} ГБ{t.step_s ? ` · шаг обучения ${t.step_s} с` : ''}{t.tight ? ' — память переполнена, обучение идёт во много раз медленнее. Остановите и выберите глубину меньше.' : ''}</p>}
           {t.state === 'fail' && <pre className="lttLog">{t.error}</pre>}
           {t.state === 'done' && <p>Выберите модель ниже, нажмите «Включить» и послушайте в «Пробе» с набором «Для дообученной». Сравните эпохи между собой и с базовой моделью.</p>}
           {run && <button type="button" className="aspChip" onClick={() => window.confirm('Остановить обучение? Уже сохранённые эпохи останутся.') && cmd('train-stop', {}, 'Останавливаю')} data-testid="moss-train-stop">Остановить обучение</button>}
