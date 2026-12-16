@@ -32,9 +32,10 @@ export const listSets = () => call(url(), '/datasets', { quiet: true })
 export const getSet = name => call(url(), `/datasets/${encodeURIComponent(name)}`, { quiet: true })
 export const clipUrl = (name, id) => `${url()}/datasets/${encodeURIComponent(name)}/${id}/audio`
 export const editClip = (name, id, patch) => call(url(), `/datasets/${encodeURIComponent(name)}/${id}`, { method: 'PUT', body: patch })
-/** Удалить фразы пачкой: { src } — все из одного загруженного файла, { skipped: true } — все отмеченные «не брать» → сводка набора + gone (сколько удалено) */
+/** Удалить фразы пачкой: { src } — все из одного загруженного файла, { skipped: true } — все отмеченные «не брать», { latin: true } — все с латинскими буквами (английские слова) → сводка набора + gone (сколько удалено) */
 export const dropClips = (name, body) => call(url(), `/datasets/${encodeURIComponent(name)}/drop`, { method: 'POST', body })
-export const deleteSet = name => call(url(), `/datasets/${encodeURIComponent(name)}`, { method: 'DELETE' })
+/** Удалить набор целиком — через пускатель: работает и когда сервер MOSS выключен (после обучения) */
+export const deleteSet = name => mossCmd('set-delete', { name })
 /** Длинная запись → фразы с текстом в набор name (дописываются); lang: '' — язык определится сам, 'ru' | 'en' */
 export function addRecording(file, { name, lang = '' }) {
   if (file.size > MAX_SET_FILE) throw new Error('файл больше 2 ГБ — разделите запись на части и загрузите по очереди в один набор')

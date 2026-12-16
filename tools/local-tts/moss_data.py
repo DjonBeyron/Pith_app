@@ -163,10 +163,11 @@ def edit_clip(name: str, clip_id: str, text=None, skip=None) -> dict:
     return clip
 
 
-def drop_clips(name: str, src=None, skipped: bool = False) -> dict:
-    """Удалить фразы пачкой: все из одного загруженного файла (src) и / или все отмеченные «не брать». Звук фраз стирается с диска. -> сводка набора."""
+def drop_clips(name: str, src=None, skipped: bool = False, latin: bool = False) -> dict:
+    """Удалить фразы пачкой: все из одного загруженного файла (src) и / или все отмеченные «не брать», и / или все с латинскими буквами в тексте
+    (владелец 2026-12-16: английские вставки в русском наборе дали дообученной модели акцент). Звук фраз стирается с диска. -> сводка набора."""
     ds = read(name)
-    gone = [c for c in ds["clips"] if (src is not None and c.get("src", "") == src) or (skipped and c.get("skip"))]
+    gone = [c for c in ds["clips"] if (src is not None and c.get("src", "") == src) or (skipped and c.get("skip")) or (latin and re.search("[A-Za-z]", c.get("text", "")))]
     for c in gone:
         (ROOT / name / c["file"]).unlink(missing_ok=True)
     ds["clips"] = [c for c in ds["clips"] if c not in gone]

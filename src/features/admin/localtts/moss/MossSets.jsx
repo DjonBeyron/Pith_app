@@ -35,10 +35,10 @@ export default function MossSets({ on, sets, cut, refresh, open, onOpen }) {
         <div key={s.name} className="mossRow">
           <b>{s.name}</b><span className={v.ok ? 'aspHint' : 'aspHint aspBad'}>{v.text}</span>
           {on && <button type="button" className={open === s.name ? 'aspChip aspChipOn' : 'aspChip'} onClick={() => onOpen(open === s.name ? '' : s.name)} data-testid={`moss-set-${s.name}`}>Проверить фразы</button>}
-          {on && <button type="button" className="aspChip" onClick={() => drop(s)}>Удалить</button>}
+          <button type="button" className="aspChip" disabled={run} onClick={() => drop(s)} data-testid={`moss-set-del-${s.name}`}>Удалить набор</button>
         </div>
       ) })}
-      {on && sets.length > 0 && <div className="aspRow"><button type="button" className="aspChip" disabled={run} onClick={wipe} data-testid="moss-sets-wipe">Удалить все наборы</button><span className="aspHint">Очистить всё разом. Часть фраз (один файл или отмеченные «не брать») удаляется в «Проверить фразы».</span></div>}
+      {sets.length > 0 && <div className="aspRow"><button type="button" className="aspChip" disabled={run} onClick={wipe} data-testid="moss-sets-wipe">Удалить все наборы</button><span className="aspHint">Очистить всё разом. Часть фраз (один файл или отмеченные «не брать») удаляется в «Проверить фразы».</span></div>}
       {!on && <p className="aspHint">Чтобы загружать записи и проверять фразы, включите сервер MOSS («Установка и сервер» → «Запустить»).</p>}
       {on && <div className="lttStep"><b>+</b><div>
         <div className="aspRow">

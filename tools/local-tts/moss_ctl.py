@@ -303,5 +303,12 @@ def command(name: str, body: dict):
         if cfg().get("moss_model", "").startswith(rel) and state["proc"]:
             raise RuntimeError("эта модель сейчас запущена - сначала остановите сервер или включите другую")
         shutil.rmtree(h / "data" / "models" / rel)
+    elif name == "set-delete":  # удалить набор фраз - работает и при выключенном сервере MOSS (после обучения он выключен, а кнопки удаления раньше были только при включённом)
+        h, rel = home(), str(body.get("name") or "")
+        if not h or not re.fullmatch(r"[a-z0-9_-]+", rel):
+            raise RuntimeError("нет такого набора")
+        if state["train"] and state["train"].poll() is None:
+            raise RuntimeError("идёт обучение - набор сейчас трогать нельзя")
+        shutil.rmtree(h / "data" / "datasets" / rel, ignore_errors=True)
     else:
         raise RuntimeError("нет такой команды")

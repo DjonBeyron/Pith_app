@@ -92,6 +92,7 @@ class Edit(BaseModel):
 class ClipDrop(BaseModel):
     src: str | None = None  # удалить все фразы из этого загруженного файла
     skipped: bool = False   # удалить все отмеченные «не брать»
+    latin: bool = False     # удалить все фразы с латинскими буквами (английские слова)
 
 
 class ClipEdit(BaseModel):
@@ -238,11 +239,11 @@ def edit_clip(name: str, clip: str, e: ClipEdit):
 
 @app.post("/datasets/{name}/drop")
 def drop_clips(name: str, d: ClipDrop):
-    if d.src is None and not d.skipped:
+    if d.src is None and not d.skipped and not d.latin:
         raise HTTPException(400, "не сказано, что удалять")
     if not (data.ROOT / data.clean(name) / "clips.json").exists():
         raise HTTPException(404, "нет такого набора")
-    return data.drop_clips(data.clean(name), d.src, d.skipped)
+    return data.drop_clips(data.clean(name), d.src, d.skipped, d.latin)
 
 
 @app.delete("/datasets/{name}")
