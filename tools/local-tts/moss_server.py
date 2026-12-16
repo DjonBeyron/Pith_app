@@ -24,6 +24,12 @@ ap.add_argument("--port", type=int, default=8766)
 ap.add_argument("--model", default="")
 args = ap.parse_args()
 print("@этап 1/5 загружаю библиотеки (PyTorch и остальное)", flush=True)
+T0 = time.time()
+__import__("disk_probe").report(Path(args.home) / "hf" / "hub")
+# Всё нужное уже скачано (отметку ставит прошлый удачный запуск) - не ходим в интернет за проверкой обновлений: при медленной связи с Hugging Face каждая проверка ждёт секунды.
+OFFLINE_OK = Path(args.home) / "offline-ok"
+if OFFLINE_OK.exists():
+    os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ.setdefault("PITHY_MOSS_HOME", args.home)
 os.environ.setdefault("PITHY_VOICES", str(Path(args.home) / "data" / "voices"))
 
@@ -280,8 +286,17 @@ def tts(say: Say):
 if __name__ == "__main__":
     model = str(Path(args.home) / "data" / "models" / args.model) if args.model else ""
     print(f"Загружаю MOSS-TTS v1.5 {'(дообученная: ' + args.model + ')' if model else '(базовая)'}...")
+    print(f"[запуск] библиотеки загружены за {time.time() - T0:.0f} c{' (без обращений в интернет)' if OFFLINE_OK.exists() else ''}", flush=True)
     __import__("engine").full_speed()
-    engine = Engine(model)
+    try:
+        t = time.time()
+        engine = Engine(model)
+        print(f"[запуск] кодек и модель загружены за {time.time() - t:.0f} c", flush=True)
+    except Exception:
+        if OFFLINE_OK.exists():  # чего-то не оказалось на диске - следующий запуск пойдёт с интернетом и докачает
+            OFFLINE_OK.unlink(missing_ok=True)
+            print("[запуск] без интернета загрузить не получилось - нажмите «Запустить» ещё раз: недостающее докачается", flush=True)
+        raise
     pool = Pool(args.home, args.model, engine)
     pool.preload(gpu)  # модели, выбранные у голосов (у Мии - стандартная, у Пита - своя), - в память сразу
     print("@этап 4/5 готовлю модели таймингов слов (в первый раз скачиваются, около 0,9 ГБ)", flush=True)
@@ -290,4 +305,10 @@ if __name__ == "__main__":
     print("@этап 5/5 прогреваю модель (короткая пробная фраза, чтобы первая реплика не была медленной)", flush=True)
     engine.prime(next((v["code"] for v in voices.list_voices()), None))
     print(f"Готово: {engine.device}, звук {engine.sr} Гц; голоса: {', '.join(v['title'] for v in voices.list_voices()) or 'пока нет'}")
+    try:
+        OFFLINE_OK.write_text("ok", encoding="utf-8")
+        __import__("huggingface_hub").constants.HF_HUB_OFFLINE = False  # дальше интернет снова можно: модель распознавания для наборов скачивается при первом разборе записи
+    except Exception as e:
+        print(f"[запуск] отметку «всё скачано» поставить не удалось: {e!r}", flush=True)
+    print(f"[запуск] весь запуск занял {time.time() - T0:.0f} c", flush=True)
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
