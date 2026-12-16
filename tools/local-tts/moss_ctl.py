@@ -119,6 +119,9 @@ def start(model: str = ""):
     if training():
         raise RuntimeError("идёт дообучение - видеокарта занята; дождитесь конца или остановите его")
     stop()
+    if model and not (h / "data" / "models" / model / "config.json").exists():  # выбранную дообученную модель удалили (журнал владельца 2026-12-16: сервер падал на запуске) - берём стандартную
+        api["log"](f"[moss] дообученной модели «{model}» больше нет на диске - запускаю стандартную")
+        model = ""
     save_cfg(moss_model=model)
     state.update(started=time.time(), last=[])
     state["boot"].clear()
@@ -303,6 +306,8 @@ def command(name: str, body: dict):
         if cfg().get("moss_model", "").startswith(rel) and state["proc"]:
             raise RuntimeError("эта модель сейчас запущена - сначала остановите сервер или включите другую")
         shutil.rmtree(h / "data" / "models" / rel)
+        if cfg().get("moss_model", "").startswith(rel):  # удалили ту, что выбрана для запуска, - дальше запускается стандартная
+            save_cfg(moss_model="")
     elif name == "set-delete":  # удалить набор фраз - работает и при выключенном сервере MOSS (после обучения он выключен, а кнопки удаления раньше были только при включённом)
         h, rel = home(), str(body.get("name") or "")
         if not h or not re.fullmatch(r"[a-z0-9_-]+", rel):
