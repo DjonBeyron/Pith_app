@@ -149,9 +149,9 @@ describe('переспрос как у живого человека', () => {
 })
 
 describe('просьба Пита и вариативность', () => {
-  it('просьба — scene.brief, Пит говорит её в кружке перед кафе', () => {
+  it('просьба — scene.brief (плашка «Пит просит» в сцене); своего кружка у образца нет — идёт стандартный', () => {
     expect(D.scene.brief.ru).toMatch(/обе/); expect(D.scene.brief.ru).toMatch(/стараюсь экономить/)
-    expect(D.intro[0].lines.join(' ')).toMatch(/просьба.*обе.*стараюсь экономить/)
+    expect(D.intro).toBeUndefined()
   })
   it('другой seed — другие вопросы Мии', () => {
     const a = beginDialog(D), b = beginDialog(D, { seed: 1 })

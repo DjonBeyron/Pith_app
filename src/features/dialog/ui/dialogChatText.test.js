@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { introMessages, outroMessages, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE } from './dialogChatText.js'
+import { introMessages, outroMessages, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, INTRO_ASK } from './dialogChatText.js'
 import { buildStats } from './dialogStats.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
 
@@ -34,7 +34,19 @@ describe('introMessages: диалог перед кафе', () => {
   it('голосовые строки чата: кружок, голосовые и три заключения', () => {
     const lines = chatVoiceLines(MIKAFE)
     for (const v of Object.values(OUTRO_VOICE)) expect(lines).toContain(v)
-    expect(lines).toContain('привет, это Пит')
+    expect(lines).toContain(INTRO_LINES[0])
+  })
+  it('кружок начинается не с приветствия, а с похвалы за модуль (это его конец), дальше — нужда и задача', () => {
+    expect(m[0].lines).toEqual(INTRO_LINES)
+    expect(INTRO_LINES.join(' ')).not.toMatch(/привет/i)
+    expect(INTRO_LINES[0]).toMatch(/модуль почти позади/)
+  })
+  it('есть репетиция — кружок зовёт на неё, следом короткий вопрос текстом (выбор — панелью внизу)', () => {
+    const withLesson = introMessages({ ...MIKAFE, lesson: { steps: [{ pills: [{ en: 'Hi', ru: 'привет' }] }] } })
+    expect(withLesson.map(x => x.kind)).toEqual(['circle', 'text'])
+    expect(withLesson[0].lines.at(-1)).toBe(INTRO_REHEARSE)
+    expect(withLesson[1].text).toBe(INTRO_ASK)
+    expect(INTRO_ASK.length).toBeLessThanOrEqual(40)
   })
 })
 

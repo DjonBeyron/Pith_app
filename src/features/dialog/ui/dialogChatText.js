@@ -7,9 +7,13 @@
 // После кафе (v3.3.482): кружок «вернулись» → «картинка»-итог (report) → одна строка текстом → голосовое. Виды сообщений: report { data } (итог-инфографика) | go { title, text } (карточка перехода в сцену) | text { text, tone? } | voice { text } (голосовое, текст — расшифровка) | circle { lines: [text] } (видео-кружок Пита) | rules (картинка-схема правил).
 import { ticketLine } from './dialogResultText.js'
 import { turnLabel } from './dialogStats.js'
+import { lessonOf } from '../lesson/lessonScript.js'
 
 /** Подпись перехода в сцену: своя (scene.go), для кафе — «Отправиться в <название>», иначе запасная */
 export const goLabel = dialog => dialog?.scene?.go || (dialog?.scene?.place === 'cafe' ? `Отправиться в ${dialog.title || 'кафе'}` : 'Начать сценку')
+
+/** Надпись полноэкранного перехода в сцену: «Отправляемся в Микафе» */
+export const departLabel = dialog => (dialog?.scene?.place === 'cafe' ? `Отправляемся в ${dialog.title || 'кафе'}` : goLabel(dialog))
 
 /** Сообщение-карточка перехода в сцену (в чате, в виде ссылки на урок; владелец 2026-12-03): заголовок — куда идём, подпись — задание по-русски */
 export const goMessage = dialog => ({ id: 'go', kind: 'go', title: goLabel(dialog), text: dialog?.scene?.brief?.ru ?? '' })
@@ -23,6 +27,11 @@ export const OUTRO_VOICE = {
 
 const custom = list => list.map((m, i) => (typeof m === 'string' ? { id: `i${i}`, kind: 'text', text: m } : { id: `i${i}`, kind: 'text', ...m }))
 
+/** Кружок Пита перед сценой (минимум две реплики) и вопрос текстом после него */
+export const INTRO_LINES = ['модуль почти позади, круто справляешься', 'захотелось пиццы? давай попробуем заказать её на английском, как в жизни']
+export const INTRO_REHEARSE = 'можем сначала немного порепетировать'
+export const INTRO_ASK = 'порепетируем или сразу в кафе?'
+
 /** Сообщения до сцены. Свои сообщения автора: dialog.intro (первый визит) и dialog.visitIntro (второй визит — приходит из dialog.revisit.intro, см. revisit/dialogRevisit.js) */
 export function introMessages(dialog) {
   if (dialog?.visit > 1) {
@@ -33,9 +42,11 @@ export function introMessages(dialog) {
       { id: 'help', kind: 'text', text: 'если что-то не выходит, нажми на мою иконку сверху, я подскажу' },
     ]
   }
-  if (Array.isArray(dialog?.intro) && dialog.intro.length) return custom(dialog.intro)
-  // Только видео-кружок (владелец 2026-12-03: «в начале слишком много текста»): Пит здоровается голосом, а задание написано на карточке перехода в сцену (goMessage) — она идёт следом
-  return [{ id: 'hi', kind: 'circle', lines: ['привет, это Пит', 'модуль почти позади, осталось закрепить фразу на деле'] }]
+  const ask = lessonOf(dialog) ? [{ id: 'ask', kind: 'text', text: INTRO_ASK }] : [] // есть репетиция — Пит коротко спрашивает текстом, выбор — панелью внизу
+  if (Array.isArray(dialog?.intro) && dialog.intro.length) return [...custom(dialog.intro), ...ask]
+  // Кружок без приветствия — это конец модуля (владелец 2026-12-17): похвала → нужда («захотелось пиццы») → задача; есть репетиция — зовёт на неё и следом коротко спрашивает текстом,
+  // а выбор «порепетировать / сразу в кафе» — панелью внизу (PitDialogFinal). Раньше (2026-12-03) был только кружок-приветствие, а задание — на карточке перехода в сцену (goMessage) — она идёт следом
+  return [{ id: 'hi', kind: 'circle', lines: [...INTRO_LINES, ...(ask.length ? [INTRO_REHEARSE] : [])] }, ...ask]
 }
 
 /** Все фразы Пита, которые звучат голосом в чате (кружок, голосовые, заключения): для озвучки и «Разбора» */
