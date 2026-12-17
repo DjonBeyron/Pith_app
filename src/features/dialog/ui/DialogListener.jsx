@@ -13,6 +13,7 @@ import { dialogSayData } from './dialogSayData.js'
 import { isIOSNavigator } from '../../../shared/lib/iosDetect.js'
 import { dlog } from './dialogLog.js'
 import { micCue } from './micCue.js'
+import DialogKeys from './DialogKeys.jsx'
 
 const TAP_SEEN = 'pithy_dlg_mic_tapped_v1' // микрофоном финала уже пользовались: надпись «Нажмите, чтобы говорить» больше не показываем НИКОГДА (владелец 2026-12-04)
 const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } catch { return false } }
@@ -25,11 +26,11 @@ const AUTO_MS = 650 // пауза перед автозапуском запис
 // слушатель на каждую попытку (key), поэтому счёт неудач «Сказать фразу» (три тишины подряд закрывают микрофон) тут не копится.
 // listening — ждём ответа (панель выехала): пока говорит Мия/Пит, круг заблокирован, попап разрешения не всплывает. Слушатель смонтирован всегда, чтобы панель
 // не «пустела» при уезде вниз. typing — режим «ответить текстом» (кнопка в нижней панели; владелец 2026-12-01): круг-микрофон ПЛАВНО заменяется окном ввода на том же месте, ничего не
-// поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно.
+// поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно. С v3.3.546 ввод — клавиатурой приложения (DialogKeys: горят буквы подсказок хода hints), системная клавиатура не вызывается.
 // АВТОМИКРОФОН (владелец 2026-12-03): Мия договорила — запись включается САМА (auto), если доступ к микрофону уже выдан и в этом запуске он уже работал по тапу; на iPhone — только когда
 // слушает Vosk (системное распознавание iOS без жеста не стартует и может записать «отказ»). Сбой движка (не «тишина») ответом тоже не считается — ни после автозапуска, ни после тапа. Автозапись, в которую ничего не сказали, ответом НЕ считается: микрофон просто гаснет (серый),
 // дальше — по тапу. Запись гасится и тогда, когда очередь ушла от ученика (заговорила Мия или Пит). Пока идёт запись, на месте надписи печатается то, что слышит распознавание (interim).
-function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null, onIgnore = null, onStart = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
+function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null, onIgnore = null, onStart = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
   const data = useMemo(() => dialogSayData(turn), [turn])
   const sp = useSayPhrase({ data, mic: dialogSound.mic }) // поток микрофона игры (без эхоподавления), открытый тапом по звонку
   const pop = useHudPopupExit(sp.phase === 'explain')
@@ -41,7 +42,8 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
   const [quiet] = useState(tapSeen) // слушатель пересоздаётся на каждую попытку — после первого же тапа надписи уже нет
   useEffect(() => { if (sp.phase === 'run') markTap() }, [sp.phase])
   const heardLive = sp.phase === 'run' ? String(sp.view?.interim ?? '').trim() : ''
-  useEffect(() => { onBusy?.(!!heardLive) }, [heardLive, onBusy])
+  const [typingNow, setTypingNow] = useState(false) // в строке клавиатуры уже есть текст
+  useEffect(() => { onBusy?.(!!heardLive || typingNow) }, [heardLive, typingNow, onBusy])
   const autoRun = useRef(false) // текущая запись включилась сама
   const was = useRef(sp.phase)
   const spRef = useRef(sp)
@@ -80,12 +82,8 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
     if (sp.phase === 'run' && onCancel && Date.now() - tapAt.current > 400) { dlog('mic', { cancel: true, ms: Date.now() - tapAt.current }); micCue('off'); onCancel(); return }
     autoRun.current = false; tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic()
   }
-  const [typed, setTyped] = useState('')
-  const inputRef = useRef(null)
-  useEffect(() => { if (typing && listening) inputRef.current?.focus({ preventScroll: true }) }, [typing, listening])
   useEffect(() => { if (typing && sp.phase === 'explain') sp.cancelExplain() }, [typing, sp.phase]) // eslint-disable-line react-hooks/exhaustive-deps -- выбрали ввод текстом: попап про микрофон не нужен
   const noMic = !!sp.fallbackReason
-  const submit = e => { e.preventDefault(); if (typed.trim()) { dlog('you', { typed: true }); onHeard(typed.trim()); setTyped('') } }
   return (
     <div className="dlgListener" data-no-unlock data-mode={typing ? 'type' : 'voice'} data-heard={heardLive ? '' : undefined} data-quiet={quiet && visualPhase === 'idle' && micState !== 'locked' && !sp.fallbackReason ? '' : undefined}>
       <div className="dlgLayer dlgLayer--voice" inert={typing || undefined}>
@@ -98,13 +96,7 @@ function DialogListener({ turn, onHeard, onCancel = null, onBusy = null, listeni
         </div>
         <p className="dlgHeard" aria-live="off" data-testid="dialog-heard">{heardLive.split(/\s+/).filter(Boolean).map((w, i) => <span key={i}>{w} </span>)}</p>
       </div>
-      <form className="dlgLayer dlgLayer--type" onSubmit={submit} inert={!typing || undefined} aria-label="Ответ текстом">
-        <p className="dlgTypeHint">{noMic ? 'Микрофона нет — напиши ответ' : 'Напиши ответ по-английски'}</p>
-        <div className="dlgType">
-          <input ref={inputRef} value={typed} onChange={e => setTyped(e.target.value)} placeholder={noMic ? 'Микрофона нет — напиши ответ…' : 'Your answer…'} aria-label="Ответ текстом" autoCapitalize="sentences" autoComplete="off" enterKeyHint="send" />
-          <button type="submit" disabled={!typed.trim()}>Ответить</button>
-        </div>
-      </form>
+      <DialogKeys hints={hints} on={typing && listening} onSend={t => { dlog('you', { typed: true }); onHeard(t) }} onBusy={setTypingNow} />
       {pop.shown && <SayMicPopup kind={sp.explainKind} closing={pop.closing} onConfirm={sp.confirmExplain} onCancel={sp.cancelExplain} />}
     </div>
   )

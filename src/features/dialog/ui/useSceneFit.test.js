@@ -1,15 +1,33 @@
 import { describe, it, expect } from 'vitest'
-import { fitOf, sideOf, KMAX, COLLAR, HEAD, COUNTER, TAIL, BUB_PX, LOWER, SIDE_MAX, SCENE_PANEL, SCENE_PANEL_NARROW, PANEL_PX, scenePanelOf } from './useSceneFit.js'
+import { fitOf, sideOf, KMAX, COLLAR, HEAD, COUNTER, TAIL, BUB_PX, SIDE_MAX, PENDANT_UP, GAP, KB_EXTRA, KMIN, dropOf, SCENE_PANEL, SCENE_PANEL_NARROW, PANEL_PX, scenePanelOf } from './useSceneFit.js'
 
 const at = (H, f, frac) => H / 2 + (frac - 0.5) * H * f.k + f.shift
 
 describe('fitOf: посадка сцены', () => {
-  it('ошейник Мии — чуть под краем столешницы стойки (ниже на 10 % видимой высоты)', () => {
+  it('ошейник Мии — чуть под краем столешницы стойки, но не глубже, чем до кулона', () => {
     for (const [H, P] of [[812, 265], [874, 270], [700, 260], [560, 265]]) {
       const f = fitOf(H, P)
-      expect(Math.abs(at(H, f, COLLAR) - (H - P - COUNTER - f.raise) - LOWER * HEAD * H * f.k)).toBeLessThan(2)
+      expect(Math.abs(at(H, f, COLLAR) - (H - P - COUNTER - f.raise) - dropOf(H, f.k))).toBeLessThan(2)
       expect(f.k).toBeLessThanOrEqual(KMAX)
     }
+  })
+  it('СТРОГО: кулон Мии целиком над столешницей с запасом — на любом экране и с клавиатурой', () => {
+    for (const H of [420, 480, 560, 568, 640, 667, 720, 812, 896, 1024, 1366]) for (const P of [SCENE_PANEL, SCENE_PANEL_NARROW, SCENE_PANEL + 34]) for (const extra of [0, KB_EXTRA]) {
+      const f = fitOf(H, P, extra)
+      expect(f.line - at(H, f, COLLAR - PENDANT_UP)).toBeGreaterThanOrEqual(GAP - 1) // низ кулона выше края столешницы
+      expect(f.line - at(H, f, COLLAR - PENDANT_UP)).toBeLessThan(0.02 * H * KMAX) // и не висит высоко: Мия именно «по кулон» за стойкой
+    }
+  })
+  it('клавиатура: сцена поднимается на рост панели, пока облачку хватает места; Мия при этом не мельчает на обычном телефоне', () => {
+    const a = fitOf(812, SCENE_PANEL), b = fitOf(812, SCENE_PANEL, KB_EXTRA)
+    expect(b.lift).toBe(KB_EXTRA)
+    expect(b.k).toBe(KMAX)
+    expect(a.line - b.line).toBeGreaterThan(40) // стойка с Мией выше
+    expect(a.line - b.line).toBeLessThanOrEqual(KB_EXTRA)
+    expect(fitOf(568, SCENE_PANEL_NARROW, KB_EXTRA).lift).toBe(0) // низкий экран: поднимать некуда — клавиатура закрывает только фасад стойки
+    expect(fitOf(667, SCENE_PANEL, KB_EXTRA).k).toBe(fitOf(667, SCENE_PANEL).k) // Мия от клавиатуры не мельчает
+    expect(KB_EXTRA + PANEL_PX).toBeLessThan(SCENE_PANEL) // панель с клавиатурой ниже столешницы: до Мии не достаёт даже без подъёма
+    for (const H of [600, 667, 740]) { const f = fitOf(H, SCENE_PANEL, KB_EXTRA); expect(f.k).toBeGreaterThanOrEqual(KMIN); expect(at(H, f, COLLAR - HEAD) - TAIL * f.k - BUB_PX + dropOf(H, f.k)).toBeGreaterThanOrEqual(56 - 1) }
   })
   it('обычный телефон (375×812 и выше): потолок масштаба (Мия на 20 % и ещё на 10 % меньше прежних 1,78)', () => {
     expect(fitOf(812, SCENE_PANEL).k).toBe(KMAX)
@@ -39,8 +57,8 @@ describe('fitOf: посадка сцены', () => {
     expect(568 - scenePanelOf(320) - COUNTER).toBe(247)
   })
   it('Мия стоит правее оси: 23 % ширины, но не больше SIDE_MAX', () => {
-    expect(sideOf(375)).toBe(86)
-    expect(sideOf(320)).toBe(74)
+    expect(sideOf(375)).toBe(82) // не 86: кулон не заходит за табличку «RING TO ORDER»
+    expect(sideOf(320)).toBe(54)
     expect(sideOf(900)).toBe(SIDE_MAX)
   })
 })

@@ -17,8 +17,7 @@ import DialogSettings, { readTrLine } from './DialogSettings.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDialogRun } from './useDialogRun.js'
-import { useKeyboardInset } from './useKeyboardInset.js'
-import { useSceneFit } from './useSceneFit.js'
+import { useSceneFit, KB_EXTRA } from './useSceneFit.js'
 import { useIdleHint, IDLE_MS } from './useIdleHint.js'
 import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { startLagWatch, sceneWhat } from './dialogLag.js'
@@ -43,18 +42,17 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const { phase, line, summary } = run
   const rootRef = useRef(null)
   const panelRef = useRef(null)
-  useKeyboardInset(rootRef)
-  useSceneFit(rootRef, panelRef) // сдвиг и масштаб сцены по размерам экрана и панели: голова и ошейник Мии над панелью
+  const [typing, setTyping] = useState(false) // режим «ответить текстом»: панель вырастает под клавиатуру приложения (DialogKeys) и остаётся такой, пока ученик сам не вернётся к микрофону (владелец 2026-12-17)
+  useSceneFit(rootRef, panelRef, typing ? KB_EXTRA : 0) // панель выросла — сцена поднимается; // сдвиг и масштаб сцены по размерам экрана и панели: голова и ошейник Мии над панелью
   const logged = useRef(0)
   const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
   const [sheet, setSheet] = useState(false) // просьба Пита открыта тапом по его аватару; ответ ученика её прячет
-  const [typing, setTyping] = useState(false) // режим «ответить текстом»
   const [micKey, setMicKey] = useState(0) // растёт, когда запись выключили повторным тапом: слушатель пересоздаётся (микрофон гаснет, ответа нет)
   const [hello, setHello] = useState(true) // просьба Пита в начале сцены: висит несколько секунд под его аватаром, до первого ответа
   const [notes, setNotes] = useState([]) // переводы слов и реплик Мии (тап по слову): всплывают у аватара Пита и гаснут (PitToasts). Подсказок Пита в сцене нет (владелец 2026-12-11)
   const note = useCallback(text => setNotes(list => (list.at(-1)?.text === text ? list : [...list, { id: `${list.length}`, text }])), []) // тап подряд по тому же слову — не дублируем
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
-  useEffect(() => { setSheet(false); setTyping(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
+  useEffect(() => { setSheet(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
   const coachAt = phase === 'speaking' && line?.who === 'coach' ? run.idx : -1, lineDone = run.lineDone
   useEffect(() => { if (coachAt >= 0) lineDone(coachAt) }, [coachAt, lineDone]) // реплики Пита из режиссёра (старые подсказки) в сцене не показываются: очередь идёт дальше
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? dialog.scene.brief.ru : null // режим частей: просьба Пита — плашкой сверху в начале сцены (пару секунд), потом прячется в аватар; в его окне закреплена
@@ -111,6 +109,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     const kept = fresh?.some(o => !o.stem) ? fresh : all // остались бы одни «I'm trying to…» без веток — показываем всё
     return kept ? [...kept.filter(o => !o.branch), ...kept.filter(o => o.branch).slice(0, BRANCH_MAX)] : kept
   }, [run.nudged, run.said, turn, parts, dialog.lesson])
+  const hints = useMemo(() => (turn ? nudgeOptions(turn, parts, dialog.lesson)?.items?.map(o => o.full ?? o.text) ?? null : null), [turn, parts, dialog.lesson]) // буквы всех подсказок хода горят на клавиатуре ответа текстом
   const side = panelUp && !!(options?.length || (turn?.visual?.items?.length && (!parts || run.nudged)))
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты
@@ -165,9 +164,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} />
       <PitToasts notes={notes} hideKey={answers} />
       <PitTask task={task} up={hello} open={sheet} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
-      <div className={`dlgPanel${panelUp ? ' is-up' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
-        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} listening={listening} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
-        {kept && !listening && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
+      <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
+        {kept && !listening && !typing && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
         <div className="dlgActions">
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">
             {typing ? <Mic size={20} aria-hidden="true" /> : <Keyboard size={20} aria-hidden="true" />}

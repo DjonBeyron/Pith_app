@@ -7,7 +7,9 @@
   /* Сцена поднята над панелью микрофона — снизу остаётся продолжение пола кафе (цвет пола и доски как в sprites/backgrounds.js), а не чёрная пустота */
   background: #6f5b4a repeating-linear-gradient(to bottom, transparent 0 54px, rgba(90, 72, 56, 0.6) 54px 56px);
 }
-.dlgScene .scn { width: 100%; height: 100%; aspect-ratio: auto; }
+.dlg { --dlg-kbx: 110px; } /* на столько вырастает панель в режиме «ответ текстом» = KB_EXTRA в useSceneFit.js */
+/* Слой Мии не шире H × 360/640 (--dlg-w, useSceneFit): сцена всегда вписана по высоте — на широком и низком экране Мия того же размера и на том же месте у стойки (владелец 2026-12-17: кулон виден всегда) */
+.dlgScene .scn { width: var(--dlg-w, 100%); height: 100%; aspect-ratio: auto; margin: 0 auto; overflow: visible; --dlg-gap: max(5.5cqw, calc(50cqw - var(--dlg-side, 0px) - 210px)); }
 /* Сцена НЕ двигается (панель микрофона лежит поверх неё): раз и навсегда ближе и выше — Мия и облачко видны над панелью, облачко не подрезается */
 .dlgScene .scn { transform: translate(var(--dlg-dx, 0px), var(--dlg-shift, -36%)) scale(var(--dlg-k, 1.14)); transform-origin: 50% 50%; } /* --dlg-shift / --dlg-k считает useSceneFit по высоте экрана и панели */
 .dlgTop {
@@ -35,12 +37,12 @@
 .dlgScene .scn-bubble { bottom: calc(27.3% + 10px); left: auto; translate: 0 0; max-width: calc((89cqw - 10px) / var(--dlg-k, 1.14)); font-size: calc(clamp(13px, 3.8cqw, 17px) / var(--dlg-k, 1.14) * 0.99); text-align: center; }
 /* Облачко внутри увеличенной сцены (размеры в единицах сцены — пересчитаны на k). Владелец 2026-12-09: на 10 % меньше (шрифт ×0,99 вместо ×1,1) и прижато вправо: правый край — на 11 % ширины экрана от края экрана
    (вдвое ближе, чем у первого сообщения по центру: там зазор был ≈ 22 % ширины облачка-«Hi!»), короткое облачко растёт влево; right пересчитан из экранных px через сдвиг --dlg-dx и масштаб k. Ширину по тексту задаёт DialogBubble (inline width), текст — по центру */
-.dlgScene .scn-bubble.dlgBubble { right: calc(50cqw - (50cqw - 5.5cqw - var(--dlg-dx, 0px)) / var(--dlg-k, 1.14)); } /* отступ от правого края экрана — 5,5 % (владелец 2026-12-10: вдвое меньше прежних 11 %) */
+.dlgScene .scn-bubble.dlgBubble { right: calc(var(--dlg-w, 100cqw) / 2 - (50cqw - var(--dlg-gap) - var(--dlg-dx, 0px)) / var(--dlg-k, 1.14)); } /* отступ от правого края экрана — 5,5 % (владелец 2026-12-10: вдвое меньше прежних 11 %) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { text-wrap: balance; }
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 /* Появление облачка (владелец 2026-12-10): выезжает из Мии снизу вверх кружком над её головой (там, где хвостик), потом растягивается влево и вправо, «как резина», до полной ширины.
    --tr — отступ хвостика от правого края (то же выражение, что у .scn-bubble__tail); кружок — обрезка clip-path шириной 44 px вокруг хвостика, хвостик не срезается (низ −12 px) */
-.dlgScene .scn-bubble.dlgBubble { --tr: clamp(10px, calc((44.5cqw - var(--dlg-side, 0px)) / var(--dlg-k, 1.14) - 11px), calc(100% - 32px)); }
+.dlgScene .scn-bubble.dlgBubble { --tr: clamp(10px, calc((50cqw - var(--dlg-gap) - var(--dlg-side, 0px)) / var(--dlg-k, 1.14) - 11px), calc(100% - 32px)); }
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: calc(100% - var(--tr) - 11px) 100%; animation: dlgBubRise 0.52s backwards; }
 @keyframes dlgBubRise {
   0% { opacity: 0; transform: translateY(46px) scale(0.55); clip-path: inset(-2px max(0px, calc(var(--tr) - 11px)) -12px calc(100% - var(--tr) - 33px) round 22px); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
@@ -131,7 +133,7 @@
 .dlg[data-mia='away'] .scn-bubble { visibility: hidden; }
 /* Ученик долго молчит, микрофон погас — Мия убегает за правый край (замах влево и рывок, как Пит при увороте в игре); микрофон включили снова — возвращается оттуда же (владелец 2026-12-10) */
 /* Едет весь слой сцены (Мия вместе с облачком — текст убегает с ней), одним свойством translate на композиторе: быстро и без рывков, темп — как нырок и выныривание Пита (word-lane-cat-dodge.css). Вернулась — облачко «выпрыгивает» следом */
-.dlgScene .scn { transition: translate 0.44s cubic-bezier(0.34, 1.45, 0.5, 1); }
+.dlgScene .scn { transition: translate 0.44s cubic-bezier(0.34, 1.45, 0.5, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); } /* transform — пересадка сцены, когда панель растёт под клавиатуру (useSceneFit) */
 .dlg[data-mia='gone'] .dlgScene .scn { translate: 105vw 0; transition: translate 0.26s cubic-bezier(0.5, 0, 0.75, 0.5); }
 .dlgScene .scn-bubble { transition: opacity 0.18s ease 0.4s, scale 0.34s cubic-bezier(0.34, 1.5, 0.5, 1) 0.4s; }
 .dlg[data-mia='gone'] .scn-bubble { opacity: 0; scale: 0.6; transition: opacity 0.1s ease 0.26s, scale 0s linear 0.3s; }

@@ -1,0 +1,16 @@
+/* Клавиатура ответа текстом в сцене финала (DialogKeys.jsx): слой нижней панели в режиме is-type — строка набранного с «отправить» и клавиатура приложения (TypeWordKeyboard,
+   стили клавиш — player/panels/type-word.css; здесь только размеры под панель: клавиши ниже, зазоры меньше). Высота слоя = 118 + --dlg-kbx (228 px) + safe-area. Только opacity/transform. */
+.dlgKeys { display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; max-width: 600px; margin: 0 auto; padding: 6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px); }
+.dlgKeysRow { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding-right: 50px; } /* справа — кнопка «микрофон» панели (40 px + зазоры) */
+.dlgKeysText { flex: 1; min-width: 0; height: 38px; box-sizing: border-box; margin: 0; padding: 0 12px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: #e8eaee; font-size: 16px; line-height: 36px; white-space: nowrap; overflow: hidden; display: flex; justify-content: flex-end; }
+.dlgKeysText span { flex: none; min-width: 100%; white-space: pre; } /* длинный ответ прижат к правому краю: виден его конец, как в поле ввода */
+.dlgKeysText[data-empty] { color: #7b8191; }
+.dlgKeysSend { flex: none; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: #b6fe3b; color: #101a08; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; transition: opacity 0.16s linear; }
+.dlgKeysSend:disabled { opacity: 0.4; }
+.dlgKeys .twKeyboard { flex: none; gap: 6px; }
+.dlgKeys .twKey { height: 38px; font-size: 18px; }
+.dlgPanel:not(.is-type) .dlgKeys { visibility: hidden; transition: opacity 0.28s ease, visibility 0s linear 0.28s; } /* в режиме голоса слой за краем экрана: клавиши не в дереве доступности и не ловят тапы */
+/* Кнопка «клавиатура / микрофон»: в режиме голоса — справа внизу панели, в режиме клавиатуры — справа в строке набранного (уезжает вверх одним transform) */
+.dlgActions { max-width: 600px; margin: 0 auto; box-sizing: border-box; } /* на широком экране кнопка — у края клавиатуры, а не у края окна */
+.dlgPanel.is-type .dlgActions { transform: translateY(-67px); }
+@media (prefers-reduced-motion: reduce) { .dlgActions { transition: none; } }
