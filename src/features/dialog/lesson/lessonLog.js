@@ -25,7 +25,7 @@ export function lessonJournal(at = new Date()) {
 export const lessonLogLines = () => lines.slice()
 
 /** Коротко о состоянии урока для журнала: что на экране */
-export const stateBrief = st => (st ? { belt: st.belt, lane: st.lane, phase: st.phase, at: st.at, quick: st.quick || undefined, picked: st.picked, pills: st.pills.map(p => `${p.en}${p.s ? ` [${p.s}]` : ''}`), old: st.old.length || undefined, top: st.top ? `${st.top.shown ?? ''}/${st.top.tokens?.length ?? ''}` : undefined, sub: st.sub ? 1 : undefined } : null)
+export const stateBrief = st => (st ? { belt: st.belt, lane: st.lane, phase: st.phase, at: st.at, fork: st.fork || undefined, quick: st.quick || undefined, picked: st.picked, pills: st.pills.map(p => `${p.en}${p.s ? ` [${p.s}]` : ''}`), old: st.old.length || undefined, top: st.top ? `${st.top.shown ?? ''}/${st.top.tokens?.length ?? ''}` : undefined, sub: st.sub ? 1 : undefined } : null)
 
 /** Что изменилось между двумя состояниями (ключи stateBrief) — одна строка журнала на перерисовку */
 export function stateDiff(a, b) {

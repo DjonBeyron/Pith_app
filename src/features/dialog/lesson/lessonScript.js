@@ -2,10 +2,13 @@
 // Шаг: { id, bridge: [рус. реплики Пита перед шагом], ask: { text, ru, rate?, hidden? (быстро и невнятно: сверху не печатается), silent? (голосом не звучит: только показать — сразу с переводом и ДО подводки) }, mean (смысл фразы голосом),
 //   pills: [{ en, ru }], lead (перед своим примером), pick (номер пилюли Пита), turn («теперь ты»), afterPick: { 'ответ ученика': реплика }, after: [рус. реплики после ответа],
 //   reply: { text, ru, mean?, rate? } (ответ бариста голосом Пита), keep (фраза сверху остаётся следующему шагу), quick (входит во второй проход), solo (без примера Пита: ученик сразу говорит сам) }.
-// tries — зачины Пита после касания пилюли («попробуй сказать», по кругу); quick: { intro, outro } — второй проход: вопрос кафе текстом, Пит сам не говорит.
+// tries — зачины Пита после касания пилюли («попробуй сказать», по кругу); quick: { ask, intro, outro } — второй проход: вопрос кафе текстом, Пит сам не говорит.
+// Перед вторым проходом — развилка (владелец 2026-12-17): Пит говорит ask, а пилюлями — выбор касанием: «Пройти ещё раз» (второй проход) или «Сразу в кафе» (репетиция кончается, сразу переход в кафе).
 // Смысл своей пилюли Пит говорит сам: «это значит, …» — метки по кругу (MARKS). Ключ озвучки — lessonKey(text): отдельно от реплик Мии с тем же текстом (их говорит Пит своим голосом).
 import { voiceKey, spokenText } from '../dialogVoiceKey.js'
 
+export const FORK = { ask: 'вот и весь разговор. пройдём его ещё раз, уже без моих объяснений, или сразу в кафе?', again: { en: 'Пройти ещё раз', ru: 'уже без объяснений' }, cafe: { en: 'Сразу в кафе', ru: 'заказать пиццу' } }
+const OLD_ASK = 'вот и весь разговор. а теперь пройдём его ещё раз, уже без моих объяснений' // прежнее начало второго прохода: в сохранённых уроках его заменяет развилка
 export const MARKS = ['это значит', 'это переводится как', 'по-русски это']
 export const lessonKey = text => voiceKey(`урок: ${spokenText(text)}`)
 const str = v => (typeof v === 'string' ? v.trim() : '')
@@ -24,7 +27,7 @@ export function lessonOf(dialog) {
     }
   }).filter(Boolean)
   if (!steps.length) return null
-  const q = raw.quick && steps.some(s => s.quick) ? { intro: list(raw.quick.intro), rate: raw.quick.rate > 0 ? raw.quick.rate : 1.15, outro: str(raw.quick.outro) } : null
+  const q = raw.quick && steps.some(s => s.quick) ? { ask: str(raw.quick.ask) || FORK.ask, intro: list(raw.quick.intro).filter(t => t !== OLD_ASK), rate: raw.quick.rate > 0 ? raw.quick.rate : 1.15, outro: str(raw.quick.outro) } : null
   return { intro: list(raw.intro), noTap: str(raw.noTap), tries: list(raw.tries), steps, quick: q }
 }
 
@@ -33,7 +36,7 @@ export const pillMean = (pill, n = 0) => (pill?.ru ? `${MARKS[n % MARKS.length]}
 
 /**
  * Урок → доли по порядку. Виды: say (рус. реплика Пита), ask (фраза кафе сверху + голос), mean (смысл: перевод под фразой + голос), pills (пилюли съезжают и встают),
- * demo (Пит говорит свою пилюлю), you (ход ученика), reply (ответ бариста сверху), leave (шаг кончился: фраза сверху убирается; пилюли уехали сразу после ответа), quick (ход быстрого прогона), end.
+ * demo (Пит говорит свою пилюлю), you (ход ученика), fork (развилка: ещё раз или в кафе), reply (ответ бариста сверху), leave (шаг кончился: фраза сверху убирается; пилюли уехали сразу после ответа), quick (ход быстрого прогона), end.
  */
 export function lessonBeats(lesson) {
   const out = []
@@ -53,6 +56,7 @@ export function lessonBeats(lesson) {
     out.push({ t: 'leave', step: s.id, keep: s.keep })
   })
   if (lesson.quick) {
+    out.push({ t: 'fork', text: lesson.quick.ask, pills: [{ ...FORK.again, go: 'again' }, { ...FORK.cafe, go: 'cafe' }] })
     lesson.quick.intro.forEach(t => say(t))
     lesson.steps.filter(s => s.quick && s.ask).forEach((s, k, all) => out.push({ t: 'quick', step: s.id, text: s.ask.text, ru: s.ask.ru, pills: s.pills, last: k === all.length - 1 }))
     say(lesson.quick.outro)
@@ -70,7 +74,7 @@ export function lessonVoiceLines(dialog) {
   add(lesson.noTap)
   lesson.tries.forEach(add) // «попробуй сказать» перед фразой выбранной пилюли
   for (const b of lessonBeats(lesson)) {
-    if (b.t === 'say' || b.t === 'mean' || b.t === 'reply') add(b.text)
+    if (b.t === 'say' || b.t === 'mean' || b.t === 'reply' || b.t === 'fork') add(b.text)
     if (b.t === 'ask' && !b.silent) add(b.text)
     if (b.t === 'demo') add(b.mean)
     if (b.t === 'pills') b.pills.forEach(p => add(p.en))

@@ -77,6 +77,18 @@ describe('ход урока', () => {
     expect(q.top.text).toBe('Hi! Welcome to Mikafe.') // второй проход: вопрос кафе текстом сверху…
     expect(r.said.filter(t => t === 'Hi! Welcome to Mikafe.')).toHaveLength(2) // …и звучит голосом Пита: в первом проходе и во втором
   })
+  it('развилка после первого прохода: пилюли-выбор касанием; «Сразу в кафе» — урок кончается с cafe, второго прохода нет', async () => {
+    const r = rig({ off: true, onShow: (s, run) => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(s.fork ? 1 : 0)) } })
+    const res = await r.run.start()
+    expect(res).toMatchObject({ done: true, cafe: true })
+    expect(r.states.some(s => s.quick)).toBe(false)
+    const f = r.states.find(s => s.fork && s.phase === 'you')
+    expect(f.pills.map(p => p.en)).toEqual(['Пройти ещё раз', 'Сразу в кафе'])
+    expect(r.said).toContain('вот и весь разговор. пройдём его ещё раз, уже без моих объяснений, или сразу в кафе?')
+    expect(r.said).not.toContain('Пройти ещё раз') // пилюли развилки Пит не произносит
+    const old = lessonOf({ lesson: { ...dialog.lesson, quick: { intro: ['вот и весь разговор. а теперь пройдём его ещё раз, уже без моих объяснений', 'дальше сам'] } } })
+    expect(old.quick).toMatchObject({ ask: expect.stringContaining('или сразу в кафе'), intro: ['дальше сам'] }) // сохранённый урок без ask: развилка стандартная, прежняя первая реплика не звучит дважды
+  })
   it('со слухом: касание → Пит говорит фразу → слушаем только её; слова заливают, фраза — принята', async () => {
     let step = 0
     const r = rig({ onShow: (s, run) => {

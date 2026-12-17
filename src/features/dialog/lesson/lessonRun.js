@@ -1,11 +1,11 @@
 // Ход репетиции с Питом: идёт по долям сценария (lessonScript.lessonBeats) и ведёт состояние экрана. Не React: экран даёт show(состояние), голос (lessonVoice), слух (lessonHear) и паузу sleep.
 // Состояние: { top: { text, ru, tokens, shown, hidden } | null — фраза кафе сверху (печатается в такт голосу), sub — реплика Пита текстом (только если у неё нет озвучки),
 //   pills: [{ en, ru, fill 0…1, s: '' | 'demo' | 'demo done' | 'lit' (выбрана: белая, «заряжается», Пит говорит) | 'lit ear' (микрофон включён: говори) | 'done' }],
-//   old — прошлые пилюли, пока уезжают вверх; belt — номер хода ленты (растёт на каждый: прошлые уезжают, новые приезжают — одним движением), lane: 'none' | 'in' | 'hold' | 'out', phase: 'talk' | 'you', picked, tapOnly (слуха нет: касание = ответ), quick, at / of — номер шага, dots: [0 | 1 | 2] — точки шагов (половина — первый проход, целая — второй) }.
+//   old — прошлые пилюли, пока уезжают вверх; belt — номер хода ленты (растёт на каждый: прошлые уезжают, новые приезжают — одним движением), lane: 'none' | 'in' | 'hold' | 'out', phase: 'talk' | 'you', picked, tapOnly (слуха нет: касание = ответ), fork (развилка после первого прохода: пилюли-выбор «ещё раз / в кафе», только касанием), quick, at / of — номер шага, dots: [0 | 1 | 2] — точки шагов (половина — первый проход, целая — второй) }.
 // Ход ученика в первом проходе: касание пилюли → Пит: «попробуй сказать» + фраза → слух включается сразу (HEAR_MS — только хвост его голоса), а пилюля «оживает» и звучит сигнал чуть позже (EAR_MS):
 // кто начал говорить раньше сигнала, того уже слышат (владелец 2026-12-10) → слова заливают пилюлю → засчитано → через DONE_MS пилюли уезжают (не висят над следующей репликой).
 // Во втором проходе Пит говорит только вопрос кафе; касание пилюли — он МОЛЧИТ, микрофон включён сразу; касание уха на пилюле (tap(i, true)) — сначала Пит произносит фразу, потом слух.
-// Говорит, не выбрав, — Пит просит сначала выбрать. Микрофон не запирает: не расслышали LISTEN_MS — Пит говорит фразу сам, ещё раз — ответ принят. tap(i, listen) / skip() зовёт экран. Итог start(): { done, picks }.
+// Говорит, не выбрав, — Пит просит сначала выбрать. Микрофон не запирает: не расслышали LISTEN_MS — Пит говорит фразу сам, ещё раз — ответ принят. tap(i, listen) / skip() зовёт экран. Итог start(): { done, picks, cafe? } (cafe — на развилке выбрано «в кафе»).
 import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
 
 export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, HEAR_MS = 110, EAR_MS = 230
@@ -13,7 +13,7 @@ const STOP = Symbol('stop')
 
 export function createLessonRun({ beats, noTap = '', tries = [], show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
-  let st = { top: null, sub: '', pills: [], old: [], belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
+  let st = { top: null, sub: '', pills: [], old: [], belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, strayAt = -Infinity, listenTimer = 0, tryN = 0
   const picks = {}
   const set = patch => { st = { ...st, ...patch }; if (!dead) show(st) }
@@ -56,6 +56,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
     const off = () => st.tapOnly || hear.isOff()
     clearListen()
     hear.mute(true)
+    if (st.fork) { set({ picked: i }); finish(i); return } // развилка: касание и есть ответ
     const silent = st.quick && !listen && !again
     if (silent && off()) { set({ picked: i }); finish(i); return }
     set({ picked: i, sub: '', pills: st.pills.map((p, k) => ({ ...p, s: k === i ? (silent ? 'lit ear' : 'lit') : '', fill: 0 })) })
@@ -86,7 +87,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
     return new Promise(done => {
       turn = { done, token: 0 }
       set({ phase: 'you', picked: -1, sub: '', pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) })
-      if (!hear.isOff()) { hear.arm(st.pills, -1); hear.mute(false) }
+      if (!st.fork && !hear.isOff()) { hear.arm(st.pills, -1); hear.mute(false) }
     })
   }
   const dot = (step, v) => { const k = steps.indexOf(step); set({ dots: st.dots.map((d, n) => (v === 2 ? (n <= k ? 2 : d) : n === k ? Math.max(d, v) : d)) }) }
@@ -111,6 +112,14 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
         await live(sleep(DONE_MS))
         await belt([], { picked: -1 }) // ответ засчитан — пилюли уезжают, не висят над следующей репликой (владелец 2026-12-10)
         await say(after)
+      } else if (b.t === 'fork') { // первый проход позади: Пит спрашивает, пилюли-выбор уже можно нажать (не дожидаясь конца его реплики)
+        await belt(b.pills.map(p => ({ ...p, fill: 0, s: '' })), { fork: true, top: null, sub: '', picked: -1 })
+        const turnDone = you()
+        say(b.text).catch(() => {})
+        const i = await live(turnDone)
+        await live(sleep(DONE_MS))
+        if (b.pills[i]?.go === 'cafe') { set({ sub: '', phase: 'talk' }); return { done: true, picks, cafe: true } }
+        await belt([], { picked: -1, fork: false })
       } else if (b.t === 'leave') set({ sub: '', ...(b.keep ? {} : { top: null }) })
       else if (b.t === 'quick') { // второй проход: вопрос кафе текстом и голосом Пита; ответ ученик говорит сам (ухо на пилюле — послушать)
         const mine = b.pills.findIndex(p => p.en === picks[b.step]), order = b.pills.map(p => ({ ...p }))
