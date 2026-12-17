@@ -7,10 +7,13 @@
 import { playGameBuffer, stopGameBuffers } from '../../../shared/lib/gameBufferPlay.js'
 import { peekGameCtx, webAudioOn } from '../../../shared/lib/gameAudioCtx.js'
 import { gameMicHold } from '../../../shared/lib/gameMicHold.js'
-import { normalizeBuffer } from '../../../shared/lib/audioLoudness.js'
+import { normalizeBuffer, CLEAN } from '../../../shared/lib/audioLoudness.js'
 import { stretchBuffer } from './voiceStretch.js'
 import { decodeBytes, MAX_BUFFER_S } from '../../player/modules/rotate-phone/wordLaneFetch.js'
 
+let clean = true // голоса без обработки игры (срез низов, сжатие): ставит dialogSound по выключателю ⚙; действует на буферы, декодированные после
+export const setVoiceClean = on => { clean = !!on }
+export const voiceClean = () => clean
 const ready = new Map()   // адрес → AudioBuffer
 const loading = new Map() // адрес → промис
 
@@ -18,7 +21,7 @@ export function loadVoiceBuffer(src, { bytes = s => fetch(s).then(r => r.arrayBu
   if (!src || !on()) return Promise.resolve(null)
   if (ready.has(src)) return Promise.resolve(ready.get(src))
   if (!loading.has(src)) {
-    loading.set(src, Promise.resolve(src).then(bytes).then(decode).then(a => (a && a.duration <= MAX_BUFFER_S ? (normalizeBuffer(a, 'финал'), a) : null)).catch(() => null)
+    loading.set(src, Promise.resolve(src).then(bytes).then(decode).then(a => (a && a.duration <= MAX_BUFFER_S ? (normalizeBuffer(a, 'финал', clean ? { p: CLEAN } : {}), a) : null)).catch(() => null)
       .then(a => { loading.delete(src); if (a) ready.set(src, a); return a }))
   }
   return loading.get(src)
@@ -98,7 +101,7 @@ export function createBufferAudio({ bufferOf = voiceBuffer, slowOf = slowVoiceBu
       return new Promise((res, rej) => {
         const start = () => {
           const ok = play(out, {
-            rate: 1, gain: muted ? 0 : 1,
+            rate: 1, gain: muted ? 0 : 1, clean,
             onStart: () => { if (my !== token) return; t0 = ctxTime(); playing = true; tick = setTick(() => fire('timeupdate'), 250); fire('playing'); res() },
             onEnd: () => { if (my !== token || !playing) return; halt(); pos = buf.duration; fire('ended') },
             onResult: r => { if (my === token && r?.play !== 'started') { halt(); rej(fail('NotAllowedError', r?.error ?? 'звук игры не запустился')) } },

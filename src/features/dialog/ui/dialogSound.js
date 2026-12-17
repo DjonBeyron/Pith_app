@@ -16,12 +16,12 @@ import { gameMicHold } from '../../../shared/lib/gameMicHold.js'
 import { setGameMounted } from '../../../shared/lib/gameAudioLife.js'
 import { getGameCtx, unlockGameCtx } from '../../../shared/lib/gameAudioCtx.js'
 import { stopGameBuffers } from '../../../shared/lib/gameBufferPlay.js'
-import { outputOf } from '../../../shared/lib/audioLoudness.js'
+import { outputOf, cleanOutputOf } from '../../../shared/lib/audioLoudness.js'
 import { setSceneAudioOverride } from '../../scene/v2/sceneAudioUnlock.js'
-import { createBufferAudio, loadVoiceBuffer, voiceBuffer, slowVoiceBuffer, dropVoiceBuffers } from './dialogBufferAudio.js'
+import { createBufferAudio, loadVoiceBuffer, voiceBuffer, slowVoiceBuffer, dropVoiceBuffers, setVoiceClean } from './dialogBufferAudio.js'
 import { dlog } from './dialogLog.js'
 
-export const SOUND_KEYS = { mic: 'pithy_dlg_game_mic_v1', loud: 'pithy_dlg_game_loud_v1' }
+export const SOUND_KEYS = { mic: 'pithy_dlg_game_mic_v1', loud: 'pithy_dlg_game_loud_v1', clean: 'pithy_dlg_voice_clean_v1' } // clean — голоса без обработки игры (владелец 2026-12-17: в репетиции звучали «пережатыми»)
 /** Включено по умолчанию; '0' — выключено админом */
 export const soundOn = (name, store = globalThis.localStorage) => { try { return store?.getItem(SOUND_KEYS[name]) !== '0' } catch { return true } }
 export const setSoundOn = (name, on, store = globalThis.localStorage) => { try { store?.setItem(SOUND_KEYS[name], on ? '1' : '0') } catch { /* нет хранилища */ } }
@@ -35,7 +35,7 @@ const gameStart = (opts = {}, deps = {}) => startGameAudio({ ...NO_WORDS, mic: t
 const GAME = {
   start: gameStart, restart: why => restartGameAudio({ voice: true, why, start: d => gameStart({}, d) }),
   end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) },
-  getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
+  getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, cleanOutputOf, setVoiceClean, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
   loadBuffer: loadVoiceBuffer, bufferOf: voiceBuffer, slowOf: slowVoiceBuffer, dropBuffers: dropVoiceBuffers, bufferAudio: createBufferAudio,
 }
 
@@ -59,7 +59,7 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
   }
   function route() { // свой <audio> → цепочка громкости (в жесте: элемент открывается тишиной)
     const ctx = deps.getGameCtx()
-    const out = ctx ? deps.outputOf(ctx, { kind: 'финал' }) : null
+    const out = ctx ? (isOn('clean') && deps.cleanOutputOf ? deps.cleanOutputOf(ctx) : deps.outputOf(ctx, { kind: 'финал' })) : null
     if (!ctx || !out || !doc || typeof ctx.createMediaElementSource !== 'function') return
     const el = doc.createElement('audio')
     el.setAttribute('playsinline', ''); el.preload = 'auto'; el.style.display = 'none'
@@ -78,13 +78,14 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
 
   return {
     /** Сцена открылась (жест не нужен): прогретая озвучка декодируется в буферы игры по одному файлу, чтобы не занимать кадры */
-    warm(srcs = []) { if (isOn('loud')) srcs.reduce((p, s) => p.then(() => deps.loadBuffer(s)), Promise.resolve()).then(() => log('sound', { buffers: srcs.filter(s => deps.bufferOf(s)).length, of: srcs.length })) },
+    warm(srcs = []) { deps.setVoiceClean?.(isOn('clean')); if (isOn('loud')) srcs.reduce((p, s) => p.then(() => deps.loadBuffer(s)), Promise.resolve()).then(() => log('sound', { buffers: srcs.filter(s => deps.bufferOf(s)).length, of: srcs.length })) },
     /** СИНХРОННО в тапе (звонок на стойке). srcs — адреса прогретой озвучки (blob): декодируются в буферы игры. → промис «звук готов» (не дольше READY_MAX_MS) */
     begin({ srcs = [] } = {}) {
       let run = null
+      deps.setVoiceClean?.(isOn('clean'))
       if (isOn('mic') && !mic) { mic = true; deps.setGameMounted(true); run = settle(deps.start(), 'start') } else deps.unlockGameCtx()
       if (isOn('loud') && !loud) { loud = true; fake = deps.bufferAudio(); srcs.reduce((p, s) => p.then(() => deps.loadBuffer(s)), Promise.resolve()); route(); // по одному, как при открытии сцены: сотня декодирований разом в тапе по звонку давала замирание 0,57 с (журнал lag) и рвала звук звонка; // loadBuffer — один раз на адрес: что уже декодировано при открытии сцены, не повторяется
-        log('sound', { loud: 'голоса буферами игры', files: srcs.length, slow: routed ? 'свой <audio> в цепочке' : 'общий <audio>' }) }
+        log('sound', { loud: 'голоса буферами игры', chain: isOn('clean') ? 'чистая (без обработки игры)' : 'цепочка громкости игры', files: srcs.length, slow: routed ? 'свой <audio> в цепочке' : 'общий <audio>' }) }
       if ((mic || loud) && !offVis && doc?.addEventListener) {
         const onVis = () => { if (doc.visibilityState === 'hidden') { stale = true; try { fake?.pause() } catch { /* уже стоит */ } } }
         doc.addEventListener('visibilitychange', onVis)

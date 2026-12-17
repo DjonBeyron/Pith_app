@@ -4,6 +4,7 @@ import WordLaneCat from '../../player/modules/rotate-phone/WordLaneCat.jsx'
 import { voskRuntime } from '../../../shared/lib/vosk/voskRuntime.js'
 import LessonPills from './LessonPills.jsx'
 import { pillTap, pillGo } from '../ui/bellSound.js'
+import { soundOn } from '../ui/dialogSound.js'
 import { lessonBeats } from './lessonScript.js'
 import { createLessonRun } from './lessonRun.js'
 import { createLessonVoice } from './lessonVoice.js'
@@ -27,7 +28,7 @@ const VOSK_WAIT_MS = 2500
 // admin — кнопка 📤: журнал репетиции (lessonLog.js: ходы ленты, анимации, кадры) в GitHub; dialogId — для пометки замечания.
 export default function PitLesson({ lesson, voice, srcOf = null, ready = null, admin = false, dialogId = '', onDone, onClose }) {
   const [st, setSt] = useState(null)
-  const cat = useRef(null), runRef = useRef(null), rootRef = useRef(null), prev = useRef(null)
+  const cat = useRef(null), wayRef = useRef(''), runRef = useRef(null), rootRef = useRef(null), prev = useRef(null)
   const beats = useMemo(() => lessonBeats(lesson), [lesson])
   const live = useRef({ voice, srcOf, onDone })
   useEffect(() => { live.current = { voice, srcOf, onDone } })
@@ -35,7 +36,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
     let dead = false
     const release = voskRuntime.acquire('lesson')
     const speech = createLessonVoice({
-      voice: live.current.voice, srcOf: u => live.current.srcOf?.(u),
+      voice: live.current.voice, srcOf: u => live.current.srcOf?.(u), onWay: (way, src) => { if (way !== wayRef.current) { wayRef.current = way; llog('sound', `голос: ${way === 'buffer' ? 'буфер' : way === 'slow' ? 'свой <audio>' : 'общий <audio>'}, ${soundOn('clean') ? 'без обработки' : 'цепочка игры'}, файл ${String(src).startsWith('blob:') ? 'прогрет' : 'по сети'}`) } },
       onMouth: lv => { const c = cat.current; if (!c) return; if (lv == null) { c.mouth(0); c.talking(false); c.look.lineEnd() } else { c.talking(true); c.mouth(lv) } },
     })
     llogReset({ dialog: dialogId, steps: lesson.steps?.length ?? 0, beats: beats.length, screen: `${globalThis.innerWidth}x${globalThis.innerHeight}`, dpr: globalThis.devicePixelRatio })

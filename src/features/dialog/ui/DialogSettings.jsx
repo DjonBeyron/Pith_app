@@ -10,7 +10,7 @@ function writeTrLine(on) { try { globalThis.localStorage?.setItem(KEY, on ? '1' 
 
 function DialogSettings({ trLine, onTrLine }) {
   const [open, setOpen] = useState(false)
-  const [snd, setSnd] = useState(() => ({ mic: soundOn('mic'), loud: soundOn('loud') })) // звук «как в игре» (dialogSound.js): действует со следующего открытия сцены
+  const [snd, setSnd] = useState(() => ({ mic: soundOn('mic'), loud: soundOn('loud'), clean: soundOn('clean') })) // звук «как в игре» (dialogSound.js): действует со следующего открытия сцены
   const [shift, setShift] = useState(mouthShift) // ручной сдвиг рта и печати относительно звука на этом устройстве, мс (действует сразу)
   const flip = name => e => { setSoundOn(name, e.target.checked); setSnd(v => ({ ...v, [name]: e.target.checked })) }
   return (
@@ -30,6 +30,10 @@ function DialogSettings({ trLine, onTrLine }) {
           <label className="dlgSetRow">
             <input type="checkbox" checked={snd.loud} onChange={flip('loud')} data-testid="dialog-set-gameloud" />
             <span>Громкость голосов как в игре</span>
+          </label>
+          <label className="dlgSetRow">
+            <input type="checkbox" checked={snd.clean} onChange={flip('clean')} data-testid="dialog-set-clean" />
+            <span>Голоса без обработки (чистый тембр; снять — громче, но «пережато»)</span>
           </label>
           <div className="dlgSetRow" data-testid="dialog-set-shift">
             <button type="button" className="dlgSetClose" onClick={() => setShift(setMouthShift(shift - 20))} aria-label="Рот раньше">−20</button>

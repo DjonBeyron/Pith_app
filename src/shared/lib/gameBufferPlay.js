@@ -6,7 +6,7 @@
 //    'ctx-stuck' (контекст не стал 'running' за RESUME_WAIT_MS: прерван / нет жеста — звук НЕ играет, onStart не будет), 'rejected' (исключение Web Audio).
 //  • stopGameBuffers() — оборвать всё, что играет (пауза, выход из игры).
 import { getGameCtx } from './gameAudioCtx.js'
-import { outputOf } from './audioLoudness.js' // общий выход: лимитер → мастер-gain → destination (громкость, v3.3.165)
+import { outputOf, cleanOutputOf } from './audioLoudness.js' // общий выход: лимитер → мастер-gain → destination (громкость, v3.3.165)
 
 export const RESUME_WAIT_MS = 300 // сколько ждём resume() контекста, который не 'running' (прервано iOS / ещё не открывали), прежде чем сдаться
 
@@ -21,7 +21,6 @@ function build(c, buffer, rate, gain) {
   const g = c.createGain()
   g.gain.value = gain
   src.connect(g)
-  g.connect(outputOf(c) ?? c.destination)
   return { src, g }
 }
 
@@ -31,7 +30,7 @@ function release(node) {
   try { node.g.disconnect() } catch { /* уже отключён */ }
 }
 
-export function playGameBuffer(buffer, { rate = 1, gain = 1, onStart = null, onResult = null, onEnd = null, now = () => performance.now(), waitMs = RESUME_WAIT_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+export function playGameBuffer(buffer, { rate = 1, gain = 1, clean = false, onStart = null, onResult = null, onEnd = null, now = () => performance.now(), waitMs = RESUME_WAIT_MS, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
   const c = buffer ? getGameCtx() : null
   if (!c) return false
   const t0 = now()
@@ -40,6 +39,7 @@ export function playGameBuffer(buffer, { rate = 1, gain = 1, onStart = null, onR
     let node
     try {
       node = build(c, buffer, rate > 0 ? rate : 1, Math.max(0, gain))
+      node.g.connect((clean ? cleanOutputOf(c) : outputOf(c)) ?? c.destination) // clean — мимо цепочки громкости игры (голоса финала-диалога)
       node.src.onended = () => { node.ended = true; release(node); try { onEnd?.() } catch { /* подписчик не должен ломать звук */ } }
       node.src.start(c.currentTime || 0)
     } catch (e) { if (node) release(node); report('rejected', { error: e?.name ?? String(e ?? 'error') }); return }
@@ -47,7 +47,7 @@ export function playGameBuffer(buffer, { rate = 1, gain = 1, onStart = null, onR
     started += 1
     try { onStart?.() } catch { /* рот кота не должен ломать звук */ }
     report('started')
-    notifyWatch(c, node, buffer, { rate, gain, onStart, onEnd })
+    notifyWatch(c, node, buffer, { rate, gain, clean, onStart, onEnd })
   }
   if (c.state === 'running') { begin(); return true }
   let settled = false

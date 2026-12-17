@@ -91,12 +91,12 @@ export const sessionType = () => { try { return globalThis.navigator?.audioSessi
 const done = new WeakSet()
 
 /** Нормализовать декодированный AudioBuffer НА МЕСТЕ (один раз на буфер). id — имя для журнала. → множитель (1 — не меняли) */
-export function normalizeBuffer(buffer, id = '', { log = pLog } = {}) {
+export function normalizeBuffer(buffer, id = '', { log = pLog, p = preset() } = {}) {
   if (!buffer || typeof buffer.getChannelData !== 'function' || done.has(buffer)) return 1
   done.add(buffer)
   const chs = Array.from({ length: buffer.numberOfChannels || 1 }, (_, c) => buffer.getChannelData(c))
   const lv = levelsOf(chs, buffer.sampleRate)
-  const g = gainFor(lv)
+  const g = gainFor(lv, p)
   if (g > 1) for (const ch of chs) for (let i = 0; i < ch.length; i++) ch[i] *= g
   try { log(`[audio] громкость: сессия ${sessionType()}, мастер-gain ${MASTER_GAIN}, нормализация ×${g.toFixed(2)} для «${id}» (peak ${fmtDb(lv.peak)} dBFS, RMS ${fmtDb(lv.rms)} dBFS)`) } catch { /* журнал не мешает звуку */ }
   return g
@@ -104,6 +104,25 @@ export function normalizeBuffer(buffer, id = '', { log = pLog } = {}) {
 
 /** Короткое имя звука для журнала: последняя часть адреса без параметров */
 export const idOfUrl = url => { const s = String(url ?? '').split('?')[0]; return decodeURIComponent(s.slice(s.lastIndexOf('/') + 1)) || s }
+
+// «Чистый» путь (финал-диалог, владелец 2026-12-17: «в репетиции голоса будто после обработки»): цепочка игры режет низы (500 Гц), сильно сжимает и поднимает 3 кГц —
+// это для слов игры на динамике телефона, а реплики Пита и Мии от неё звучат «пережатыми». Чистый путь: нормализация только по пику (CLEAN) и страховочный лимитер пиков — тембр как у файла.
+export const CLEAN = { maxGain: 4, peakDb: -1, rmsCeilDb: -16 }
+const cleanOuts = new WeakMap()
+export function cleanOutputOf(ctx) {
+  if (!ctx) return null
+  if (cleanOuts.has(ctx)) return cleanOuts.get(ctx)
+  let node = ctx.destination
+  try {
+    if (typeof ctx.createDynamicsCompressor === 'function') {
+      const lim = ctx.createDynamicsCompressor()
+      for (const [k, v] of Object.entries({ threshold: -1.5, ratio: 20, knee: 0, attack: 0.001, release: 0.08 })) { if (lim[k] && 'value' in lim[k]) lim[k].value = v }
+      lim.connect(ctx.destination); node = lim
+    }
+  } catch { node = ctx.destination }
+  cleanOuts.set(ctx, node)
+  return node
+}
 
 const outs = new WeakMap() // контекст → узел, к которому подключать звуки
 

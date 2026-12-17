@@ -14,7 +14,7 @@ const murmur = ms => 0.35 + 0.35 * Math.abs(Math.sin(ms / 90))
 export const wordLevel = (words, sec) => (words.some(w => sec >= w.start && sec < (w.end ?? w.start + 0.25)) ? murmur(sec * 1000) : 0)
 export const readMs = text => Math.min(6000, Math.max(900, String(text ?? '').length * 65))
 
-export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}, getEl = getSceneAudioElement, sound = dialogSound, envOf = voiceEnvOf, now = () => performance.now(), setTick = setInterval, clearTick = clearInterval } = {}) {
+export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}, onWay = null, getEl = getSceneAudioElement, sound = dialogSound, envOf = voiceEnvOf, now = () => performance.now(), setTick = setInterval, clearTick = clearInterval } = {}) {
   let cur = null // { finish }
   const hitOf = text => { const h = voice?.[lessonKey(text)]; return h?.url ? h : null }
   function stop() { cur?.finish(false) }
@@ -41,7 +41,8 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
     let clock = () => (now() - t0) * rate // нет файла: часы чтения
     if (src) {
       try {
-        sound.prepare(src, rate)
+        const way = sound.prepare(src, rate)
+        onWay?.(way, src)
         el = getEl()
         el.pause(); el.src = src; el.currentTime = 0; el.playbackRate = rate
         onEnd = () => me.finish(true)
