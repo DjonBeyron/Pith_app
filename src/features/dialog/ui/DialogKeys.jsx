@@ -31,7 +31,7 @@ function DialogKeys({ hints = null, on, onSend, onBusy }) {
   return (
     <div className="dlgLayer dlgLayer--type dlgKeys" inert={!on || undefined} aria-label="Ответ текстом" data-testid="dialog-keys">
       <div className="dlgKeysRow">
-        <p className="dlgKeysText" data-empty={typed ? undefined : ''} data-testid="dialog-typed" aria-live="off"><span>{typed || 'Your answer…'}</span></p>
+        <p className="dlgKeysText" data-empty={typed ? undefined : ''} data-testid="dialog-typed" aria-live="off"><span>{typed ? <>{typed}<em className={`dlgCaret${on ? ' is-on' : ''}`} aria-hidden="true" /></> : <><em className={`dlgCaret${on ? ' is-on' : ''}`} aria-hidden="true" /><u>Your answer…</u></>}</span></p>
         <button type="button" className="dlgKeysSend" disabled={!typed.trim()} onMouseDown={e => e.preventDefault()} onClick={send} aria-label="Ответить" data-testid="dialog-send"><ArrowUp size={20} strokeWidth={2.6} aria-hidden="true" /></button>
       </div>
       <TypeWordKeyboard model={model} disabled={!on} shift={needsShift(typed)} onKey={key} onBackspace={() => setTyped(removeLast)} />

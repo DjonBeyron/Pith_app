@@ -47,6 +47,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const logged = useRef(0)
   const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
   const [sheet, setSheet] = useState(false) // просьба Пита открыта тапом по его аватару; ответ ученика её прячет
+  const [logOpen, setLogOpen] = useState(false) // открыто окно комментария к логам (диктовка iPhone): микрофон сцены не включается сам и Мия не убегает
   const [micKey, setMicKey] = useState(0) // растёт, когда запись выключили повторным тапом: слушатель пересоздаётся (микрофон гаснет, ответа нет)
   const [hello, setHello] = useState(true) // просьба Пита в начале сцены: висит несколько секунд под его аватаром, до первого ответа
   const [notes, setNotes] = useState([]) // переводы слов и реплик Мии (тап по слову): всплывают у аватара Пита и гаснут (PitToasts). Подсказок Пита в сцене нет (владелец 2026-12-11)
@@ -98,7 +99,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const onIgnore = useCallback(() => { dlog('ui', 'молчание, микрофон погас — Мия убегает'); setGoneAt(run.npcKey) }, [run.npcKey])
   const onMicStart = useCallback(() => setGoneAt(-1), [])
   const turn = turnOf(dialog, run.turnId)
-  const mia = !rung ? 'away' : listening && goneAt === run.npcKey ? 'gone' : undefined // Мии нет (до звонка — под стойкой; убежала — за правым краем): звонок зовёт её
+  const mia = !rung ? 'away' : listening && goneAt === run.npcKey && !typing && !logOpen ? 'gone' : undefined // Мии нет (до звонка — под стойкой; убежала — за правым краем): звонок зовёт её
   const [panelUp, setPanelUp] = useState(false) // панель выезжает ОДИН раз — на первом ходу ученика — и остаётся до конца сцены (пока говорит Мия, круг в ней просто заблокирован: listening)
   if (listening && !panelUp) setPanelUp(true)
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): включаются после заминки, долгого молчания или тапа по Питу (run.nudged); до этого слева пусто — ученик пробует сам
@@ -127,7 +128,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     if (!box) return
     const far = r => Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom))
     const btn = root.querySelector('.dlgHistBtn')
-    if (btn && far(btn.getBoundingClientRect()) <= 8) { dlog('ui', `история реплик Мии: ${hist ? 'скрыта' : 'показана'}`); setHist(h => !h); return }
+    if (btn && far(btn.getBoundingClientRect()) <= 12) { dlog('ui', `история реплик Мии: ${hist ? 'скрыта' : 'показана'}`); setHist(h => !h); return }
     const tok = [...root.querySelectorAll('.dlgScene .dlgTok')].map(el => ({ el, d: far(el.getBoundingClientRect()) })).sort((x, y) => x.d - y.d)[0]
     const inBubble = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
     if (!inBubble && !(tok && tok.d <= 14)) return
@@ -156,7 +157,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (
         <div className="dlgAdmin">
-          <SendLogButton className="dlgLogBtn" label="📤" title="Лог сцены в GitHub" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => { dlog('ui', 'открыт попап отправки лога'); micOff() }} onClose={() => { dialogSound.reopen(); micOff() }} data-testid="dialog-send-log" />
+          <SendLogButton className="dlgLogBtn" label="📤" title="Лог сцены в GitHub" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => { dlog('ui', 'открыт попап отправки лога'); setLogOpen(true); micOff() }} onClose={() => { dlog('ui', 'попап лога закрыт — звук игры перезапущен'); setLogOpen(false); dialogSound.reopen(); micOff() }} data-testid="dialog-send-log" />
           <DialogSettings trLine={trLine} onTrLine={setTrLine} />
           <AdminAnswers turn={turn} />
         </div>
@@ -165,7 +166,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <PitToasts notes={notes} hideKey={answers} />
       <PitTask task={task} up={hello} open={sheet} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
-        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
         {kept && !listening && !typing && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
         <div className="dlgActions">
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">

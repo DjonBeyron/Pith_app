@@ -14,3 +14,10 @@
 .dlgActions { max-width: 600px; margin: 0 auto; box-sizing: border-box; } /* на широком экране кнопка — у края клавиатуры, а не у края окна */
 .dlgPanel.is-type .dlgActions { transform: translateY(-67px); }
 @media (prefers-reduced-motion: reduce) { .dlgActions { transition: none; } }
+/* Каретка в строке набранного (владелец 2026-12-17): поля ввода нет, мигает полоска сразу после текста; пусто — перед плейсхолдером. Мигает только opacity и только в активном слое */
+.dlgKeysText span { display: inline-flex; align-items: center; }
+.dlgKeysText u { text-decoration: none; }
+.dlgCaret { flex: none; width: 2px; height: 20px; margin: 0 1px; border-radius: 1px; background: #b6fe3b; opacity: 1; }
+.dlgCaret.is-on { animation: dlgCaretBlink 1.05s steps(1, end) infinite; }
+@keyframes dlgCaretBlink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dlgCaret.is-on { animation: none; } }

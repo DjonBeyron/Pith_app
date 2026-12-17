@@ -25,7 +25,7 @@ export function lessonJournal(at = new Date()) {
 export const lessonLogLines = () => lines.slice()
 
 /** Коротко о состоянии урока для журнала: что на экране */
-export const stateBrief = st => (st ? { belt: st.belt, lane: st.lane, phase: st.phase, at: st.at, fork: st.fork || undefined, quick: st.quick || undefined, picked: st.picked, pills: st.pills.map(p => `${p.en}${p.s ? ` [${p.s}]` : ''}`), old: st.old.length || undefined, top: st.top ? `${st.top.shown ?? ''}/${st.top.tokens?.length ?? ''}` : undefined, sub: st.sub ? 1 : undefined } : null)
+export const stateBrief = st => (st ? { belt: st.belt, lane: st.lane, phase: st.phase, at: st.at, fork: st.fork || undefined, quick: st.quick || undefined, picked: st.picked, pills: st.pills.map(p => `${p.en}${p.s ? ` [${p.s}]` : ''}`), old: st.old.length || undefined, oldTop: st.oldTop ? 1 : undefined, top: st.top ? `${st.top.shown ?? ''}/${st.top.tokens?.length ?? ''}` : undefined, sub: st.sub ? 1 : undefined } : null)
 
 /** Что изменилось между двумя состояниями (ключи stateBrief) — одна строка журнала на перерисовку */
 export function stateDiff(a, b) {
@@ -46,7 +46,7 @@ const r1 = n => Math.round(n * 10) / 10
 export function watchBelt(root, belt, { log = llog, raf = globalThis.requestAnimationFrame, caf = globalThis.cancelAnimationFrame, now = () => performance.now(), watchMs = BELT_WATCH_MS } = {}) {
   if (!root || typeof raf !== 'function') return () => {}
   const q = s => root.querySelector(s)
-  const parts = () => ({ threads: q('.plsnThreads'), old: q('.plsnPills--old'), neu: q('.plsnPills:not(.plsnPills--old)') })
+  const parts = () => ({ threads: q('.plsnThreads'), old: q('.plsnPills--old'), neu: q('.plsnPills:not(.plsnPills--old)'), topOld: q('.plsnTop--old'), topNew: q('.plsnTop--in') })
   const begin = now()
   const first = parts()
   log('belt', { n: belt, start: Object.fromEntries(Object.entries(first).map(([k, el]) => { const a = animOf(el); return [k, el ? (a ? { t: r1(a.currentTime ?? -1), state: a.playState, pills: el.querySelectorAll('.plsnPill').length } : 'нет анимации') : 'нет'] })) })
@@ -64,7 +64,7 @@ export function watchBelt(root, belt, { log = llog, raf = globalThis.requestAnim
     if (d > 32) over32 += 1
     if (d > 50) { over50 += 1; log('belt', { n: belt, slowFrame: Math.round(d), at: Math.round(t - begin) }) }
     const p = parts()
-    const times = [p.threads, p.old, p.neu].map(animOf).filter(a => a && a.playState === 'running').map(a => Number(a.currentTime ?? 0))
+    const times = [p.threads, p.old, p.neu, p.topOld, p.topNew].map(animOf).filter(a => a && a.playState === 'running').map(a => Number(a.currentTime ?? 0))
     if (times.length > 1) { const s = Math.max(...times) - Math.min(...times); if (s > spread) { spread = s; spreadAt = t - begin } }
     if (p.old && p.neu) { // прошлые и новые едут одной лентой: расстояние между ними по вертикали должно всё время быть 70 dvh
       const off = Math.abs((p.neu.getBoundingClientRect().top - p.old.getBoundingClientRect().top) - vh)

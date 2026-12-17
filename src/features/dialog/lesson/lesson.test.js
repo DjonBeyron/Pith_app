@@ -4,19 +4,21 @@ import { lessonOf, lessonBeats, lessonVoiceLines, lessonKey, pillMean } from './
 import { createLessonRun } from './lessonRun.js'
 import { createLessonHear, wordsOf } from './lessonHear.js'
 import { createLessonVoice } from './lessonVoice.js'
+import { splitKey } from './keyPhrase.js'
 import { collectVoiceLines, voiceKey } from '../dialogVoice.js'
 
 const dialog = { lesson: MIKAFE_LESSON, turns: [] }
 const tick = () => new Promise(r => setTimeout(r, 0))
 
-function rig({ off = false, onShow = () => {} } = {}) {
+function rig({ off = false, onShow = () => {}, now = null } = {}) {
+  let clock = 0
   const said = [], states = []
   const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
   const hearLog = []
   const out = { said, states, hearLog }
   const hear = { arm: (p, i) => { hearLog.push(['arm', i]); if (i >= 0) out.armedBeforeEar ??= !states.at(-1)?.pills.some(x => x.s === 'lit ear') }, mute: on => hearLog.push(['mute', on]), stop() {}, isOff: () => off }
   const lesson = lessonOf(dialog)
-  const run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, voice, hear, sleep: tick, show: s => { states.push(s); onShow(s, run) } })
+  const run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, voice, hear, sleep: tick, now: now ?? (() => (clock += 1000)), show: s => { states.push(s); onShow(s, run) } })
   return Object.assign(out, { run, lesson })
 }
 
@@ -166,5 +168,63 @@ describe('слух и голос урока', () => {
     expect(mouth.at(-1)).toBeNull()
     const q = v.say('ещё'); await tick(); v.stop()
     expect(await q).toBe(false)
+  })
+})
+
+describe('защита от частых касаний', () => {
+  const pick = (r, i) => r.run.state().pills[i]
+  async function until(r, fn) { for (let n = 0; n < 400 && !fn(r.run.state()); n += 1) await tick() }
+  it('повторные касания внутри офсета и по уже выбранной пилюле игнорируются, перезапуска фразы нет', async () => {
+    let t = 0
+    const r = rig({ now: () => t })
+    const res = r.run.start()
+    await until(r, s => s.phase === 'you' && s.picked < 0 && s.pills.length)
+    expect(r.run.tap(0)).toBe(true)
+    const spoken = r.said.length
+    expect(r.run.tap(0)).toBe(false) // тот же миг
+    expect(r.run.tap(1)).toBe(false) // другая пилюля, но офсет не вышел
+    t += 300
+    expect(r.run.tap(1)).toBe(false)
+    t += 500 // 800 мс от принятого: офсет вышел, но пилюля 0 выбрана и Пит ещё её произносит
+    await until(r, s => s.pills[0].s === 'lit')
+    expect(r.run.tap(0)).toBe(false)
+    expect(r.said.slice(spoken).filter(x => x === pick(r, 0).en).length).toBeLessThanOrEqual(1)
+    expect(r.run.tap(9)).toBe(false)
+    r.run.stop()
+    await res
+  })
+  it('после офсета касание другой пилюли принимается', async () => {
+    let t = 0
+    const r = rig({ now: () => t })
+    const res = r.run.start()
+    await until(r, s => s.phase === 'you' && s.picked < 0 && s.pills.length)
+    expect(r.run.tap(0)).toBe(true)
+    t += 701
+    expect(r.run.tap(1)).toBe(true)
+    expect(r.run.state().picked).toBe(1)
+    r.run.stop()
+    await res
+  })
+})
+
+describe('ключевая фраза в уроке', () => {
+  it('образец «Микафе» несёт ключ, урок без поля — пустой ключ', () => {
+    expect(lessonOf(dialog).key).toBe("I'm trying to")
+    expect(lessonOf({ lesson: { ...MIKAFE_LESSON, key: undefined } }).key).toBe('')
+  })
+  it('ключ реально встречается в пилюлях образца', () => {
+    const l = lessonOf(dialog)
+    expect(l.steps.flatMap(s => s.pills).filter(p => splitKey(p.en, l.key).some(c => c.key)).length).toBeGreaterThanOrEqual(9)
+  })
+})
+
+describe('фраза сверху уезжает с пилюлями', () => {
+  it('когда пилюли первого прохода уезжают, прошлая фраза сверху уезжает в oldTop; keep оставляет её', async () => {
+    const r = rig({ off: true, onShow: (s, run) => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(s.fork ? 1 : 0)) } })
+    await r.run.start()
+    const gone = r.states.find(s => s.oldTop && !s.pills.length)
+    expect(gone?.oldTop?.text).toBeTruthy()
+    expect(gone.top).toBe(null)
+    expect(r.states.at(-1).oldTop).toBe(null)
   })
 })

@@ -23,12 +23,21 @@ describe('«Микафе» для новичка', () => {
 
 describe('варианты ответа после первой заминки', () => {
   it('обычный ход — до двух ВЕРНЫХ ответов с переводом; целевая фраза — только начало; перенос — рамка', () => {
-    expect(nudgeOptions(turn('size'))).toEqual({ lead: 'можно сказать', items: [{ text: 'large', ru: 'большую' }, { text: 'small', ru: 'маленькую' }] })
+    expect(nudgeOptions(turn('size'))).toEqual({ lead: 'можно сказать', items: [{ text: 'large', ru: 'большую', tr: 'большую' }, { text: 'small', ru: 'маленькую', tr: 'маленькую' }] })
     expect(nudgeOptions(turn('order')).items.map(i => i.text)).toEqual(['a pizza please', 'yes'])
-    expect(nudgeOptions(turn('both'))).toEqual({ lead: 'начни так', items: [{ text: "I'm trying…", ru: '' }] })
-    expect(nudgeOptions(turn('why'))).toEqual({ lead: 'начни так', items: [{ text: "i'm trying to …", ru: 'я пытаюсь …' }] })
-    expect(nudgeOptions({ nudge: 'скажи hi', intents: [] }).items).toEqual([{ text: 'скажи hi', ru: '' }])
+    expect(nudgeOptions(turn('both'))).toEqual({ lead: 'начни так', items: [{ text: "I'm trying…", ru: '', tr: '' }] })
+    expect(nudgeOptions(turn('why'))).toEqual({ lead: 'начни так', items: [{ text: "i'm trying to …", ru: 'я пытаюсь …', tr: 'я пытаюсь …' }] })
+    expect(nudgeOptions({ nudge: 'скажи hi', intents: [] }).items).toEqual([{ text: 'скажи hi', ru: '', tr: '' }])
     expect(nudgeOptions({ intents: [{ id: 'x', say: 'no', retry: true }] })).toBe(null)
+  })
+  it('перевод — отдельным полем tr: в режиме частей ru пуст, а tr несёт перевод ответа (в том числе у also-форм и веток)', () => {
+    expect(nudgeOptions(turn('size')).items.map(i => i.tr)).toEqual(['большую', 'маленькую'])
+    const parts = nudgeOptions(turn('size'), true).items
+    expect(parts.every(i => i.ru === '')).toBe(true)
+    expect(parts.map(i => i.tr)).toEqual(turn('size').intents.filter(i => !i.retry && i.hint !== false).slice(0, 2).map(i => i.ru ?? ''))
+    const T = { id: 't', intents: [{ id: 'a', say: 'Hello', ru: 'привет', also: ['Hi', 'Hey'] }] }
+    expect(nudgeOptions(T, true).items.map(i => [i.text, i.ru, i.tr])).toEqual([['Hello', '', 'привет'], ['Hi', '', 'привет'], ['Hey', '', 'привет']])
+    expect(nudgeOptions({ nudge: 'скажи hi', intents: [] }).items[0].tr).toBe('')
   })
   it('ответы, которые Мия не принимает (retry), в варианты не попадают', () => {
     for (const t of D.turns) for (const it of nudgeOptions(t)?.items ?? []) expect(t.intents.filter(i => i.retry).map(i => i.ideal)).not.toContain(it.text)

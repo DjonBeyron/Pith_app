@@ -82,6 +82,7 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
     if (sp.phase === 'run' && onCancel && Date.now() - tapAt.current > 400) { dlog('mic', { cancel: true, ms: Date.now() - tapAt.current }); micCue('off'); onCancel(); return }
     autoRun.current = false; tapAt.current = Date.now(); dlog('mic', { tap: true, phase: sp.phase, state: micState, access: sp.access?.checked ? sp.access : 'не проверен' }); sp.tapMic()
   }
+  useEffect(() => { if (typing && sp.phase === 'run' && onCancel) { dlog('mic', { off: 'выбран ответ текстом — запись выключена' }); micCue('off'); onCancel() } }, [typing, sp.phase, onCancel]) // иначе автозапись дошла бы в тишине и Мия «убежала» бы от печатающего ученика (владелец 2026-12-17)
   useEffect(() => { if (typing && sp.phase === 'explain') sp.cancelExplain() }, [typing, sp.phase]) // eslint-disable-line react-hooks/exhaustive-deps -- выбрали ввод текстом: попап про микрофон не нужен
   const noMic = !!sp.fallbackReason
   return (

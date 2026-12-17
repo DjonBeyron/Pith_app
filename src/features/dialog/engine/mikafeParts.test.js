@@ -42,7 +42,7 @@ describe('опоры появляются не сразу', () => {
     expect(play(['hi', '']).state.nudged.order).toBe(true)
   })
   it('варианты — все ведущие дальше ответы целиком, с картинкой и без перевода; возвраты и скрытые (hint: false) не показываются', () => {
-    expect(nudgeOptions(turn('size'), true).items).toEqual([{ text: 'Large, please', ru: '', icon: 'large' }, { text: 'Small, please', ru: '', icon: 'small' }])
+    expect(nudgeOptions(turn('size'), true).items).toEqual([{ text: 'Large, please', ru: '', tr: expect.any(String), icon: 'large' }, { text: 'Small, please', ru: '', tr: expect.any(String), icon: 'small' }])
     expect(nudgeOptions(turn('order'), true).items.map(i => i.text)).toEqual(['A pizza, please', 'One pizza, please']) // те же формы ответа, что на репетиции (intent.also)
     expect(nudgeOptions(turn('hello'), true).items.map(i => i.text)).toEqual(['Hello', 'Hi', 'Hey'])
     expect(nudgeOptions(turn('bye'), true).items.map(i => i.text)).toEqual(['Thank you', 'Thanks', 'Bye'])

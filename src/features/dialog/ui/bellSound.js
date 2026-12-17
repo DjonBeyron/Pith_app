@@ -10,6 +10,8 @@ export const ringBell = o => tones(TONES, o)
 export const pillTap = o => tones(TAP, o)
 const GO = [[784, 0.14, 0.1], [1175, 0.16, 0.16, 0.08]] // «старт»: Пит договорил, микрофон включён — две ноты вверх
 export const pillGo = o => tones(GO, o)
+const WIN = [[1046, 0.13, 0.12], [1318, 0.13, 0.12, 0.07], [1568, 0.15, 0.24, 0.14]] // «засчитано»: три ноты вверх. Синтез на контексте игры, а не файл интерфейса: в аудиорежиме игры (микрофон открыт) <audio> на iPhone звучал через раз (владелец 2026-12-17)
+export const pillWin = o => tones(WIN, o)
 
 function tones(list, { gameCtx = getGameCtx, output = outputOf } = {}) {
   try {

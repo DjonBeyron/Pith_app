@@ -3,13 +3,13 @@ import { ChevronLeft } from 'lucide-react'
 import WordLaneCat from '../../player/modules/rotate-phone/WordLaneCat.jsx'
 import { voskRuntime } from '../../../shared/lib/vosk/voskRuntime.js'
 import LessonPills from './LessonPills.jsx'
-import { pillTap, pillGo } from '../ui/bellSound.js'
-import { soundOn } from '../ui/dialogSound.js'
+import LessonTop from './LessonTop.jsx'
+import { pillTap, pillGo, pillWin } from '../ui/bellSound.js'
+import { soundOn, dialogSound } from '../ui/dialogSound.js'
 import { lessonBeats } from './lessonScript.js'
 import { createLessonRun } from './lessonRun.js'
 import { createLessonVoice } from './lessonVoice.js'
 import { createLessonHear } from './lessonHear.js'
-import { playSound } from '../../../shared/lib/sounds.js'
 import { haptic } from '../../../shared/lib/haptics.js'
 import { pLog } from '../../../shared/lib/debug.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
@@ -59,7 +59,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
   const beltN = st?.belt ?? 0
   useEffect(() => (beltN ? watchBelt(rootRef.current, beltN) : undefined), [beltN]) // ход ленты: кадры и расхождение анимаций — в журнал
   const won = !st?.fork && st?.pills.some(p => p.s === 'done') ? `${st.at}-${st.quick ? 'q' : 's'}` : ''
-  useEffect(() => { if (!won) return; cat.current?.react('love', 1300, true); playSound('answer-correct', 'урок с Питом'); haptic(25) }, [won]) // фраза засчитана: Пит рад, звук и отдача
+  useEffect(() => { if (!won) return; cat.current?.react('love', 1300, true); pillWin(); haptic(25) }, [won]) // фраза засчитана: Пит рад, звук и отдача
   const you = st?.phase === 'you', ear = you && st.pills.some(p => p.s === 'lit ear'), earAt = ear ? st.picked : -1
   useEffect(() => { if (earAt >= 0) { haptic(18); pillGo() } }, [earAt]) // микрофон включился: пора говорить
   const close = () => onClose?.({ part: st ? st.dots.filter(Boolean).length / Math.max(1, st.of) : 0 })
@@ -69,16 +69,12 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
         <div className="plsnEdges" aria-hidden="true" />
         <div className="plsnThreads" key={st?.belt ?? 0} data-move={st?.belt ? '' : undefined} aria-hidden="true" />
         <button type="button" className="plsnBack" onClick={close} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
-        {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => llog('ui', 'открыт попап отправки журнала')} />}
+        {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => llog('ui', 'открыт попап отправки журнала')} onClose={() => { llog('ui', 'попап журнала закрыт — звук игры перезапущен'); dialogSound.reopen('комментарий к логам (репетиция)') }} />}
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-v={st.dots[i] || undefined} data-at={i === st.at - 1 ? '' : undefined} />)}</div>}
-        <div className="plsnTop" data-testid="lesson-top">
-          {st?.top && (st.top.hidden
-            ? <p className="plsnEn plsnEn--blur">· · ·</p>
-            : <p className="plsnEn">{st.top.tokens.map((w, i) => <span key={i} data-on={i < st.top.shown ? '' : undefined}>{w} </span>)}</p>)}
-          {st?.top?.ru && <p className="plsnRu">{st.top.ru}</p>}
-        </div>
+        {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} keyPhrase={lesson.key} old />}
+        <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} keyPhrase={lesson.key} enter={!!st?.topBelt} />
         {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" />}
-        {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly || st.fork} quick={st.quick} stepKey={`${st.at}-${st.fork ? 'f' : st.quick ? 'q' : 's'}`} onTap={(i, listen) => { haptic(12); if (!st.quick || listen || st.tapOnly) pillTap(); runRef.current?.tap(i, listen) }} />}
+        {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly || st.fork} quick={st.quick} stepKey={`${st.at}-${st.fork ? 'f' : st.quick ? 'q' : 's'}`} keyPhrase={lesson.key} onTap={(i, listen) => { if (!runRef.current?.tap(i, listen)) return; haptic(12); if (!st.quick || listen || st.tapOnly) pillTap() }} />}
         {st?.sub && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}
         <button type="button" className="plsnSkip" onClick={() => runRef.current?.skip()} aria-label="Пропустить реплику Пита" data-testid="lesson-skip" />
         <WordLaneCat apiRef={cat} />

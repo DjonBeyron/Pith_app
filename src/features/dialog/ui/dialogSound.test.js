@@ -36,6 +36,22 @@ describe('dialogSound — звук сцены финала от актуальн
     expect(t.sound.mic.getStream()).toBe('STREAM'); expect(t.sound.mic.getGain()).toBe(2)
   })
 
+  it('окно комментария закрыто после того, как распознаватель отпустил микрофон игры: звук игры всё равно перезапускается (владелец 2026-12-17: «звук всей игры пропал»)', async () => {
+    const t = setup()
+    t.sound.begin({ srcs: [] }); await flush()
+    t.sound.mic.release('системное распознавание')
+    t.calls.length = 0
+    t.sound.reopen('комментарий к логам')
+    expect(t.calls).toEqual(['mounted:true', 'restart:комментарий к логам'])
+    expect(t.sound.mic.getStream()).not.toBeNull()
+  })
+  it('сцена звук игры не запускала — закрытие окна комментария его и не запускает', () => {
+    const t = setup({ on: { mic: false, loud: false } })
+    t.sound.begin({ srcs: [] }); t.calls.length = 0
+    t.sound.reopen()
+    expect(t.calls).toEqual(['ctx.unlock'])
+  })
+
   it('реплика 1× с готовым буфером идёт буфером игры; замедленная — свой <audio> в цепочке; чужой адрес — общий <audio>', () => {
     const t = setup()
     t.sound.begin({ srcs: ['blob:a'] })

@@ -1,0 +1,15 @@
+/* Кнопка «перевод» у подсказок хода (DialogVisual, владелец 2026-12-17): появляется и уходит вместе со столбиком; тап плавно раскрывает под английской фразой каждой пилюли строку перевода
+   (grid-template-rows 0fr → 1fr: пилюля растёт по высоте). Справа от пилюль оставлено место под кнопку, чтобы она не лежала на тексте. */
+.dlgSide--hasTr { padding: 0 42px; box-sizing: border-box; }
+.dlgTrBtn { position: absolute; right: 0; bottom: 0; width: 32px; height: 32px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; background: rgba(20, 23, 29, 0.93); color: #ffd257; border: 1px solid rgba(255, 210, 87, 0.55); touch-action: manipulation; -webkit-tap-highlight-color: transparent; pointer-events: auto; opacity: 0; transition: background-color 0.2s ease, color 0.2s ease; }
+.dlgSide.is-on .dlgTrBtn { animation: dlgTrIn 0.25s ease-out 0.35s both; }
+.dlgSide.is-out .dlgTrBtn { animation: dlgTrOut 0.2s ease-in both; pointer-events: none; }
+.dlgSide.is-tr .dlgTrBtn { background: #ffd257; color: #14171d; }
+.dlgTrBtn:active { scale: 0.92; }
+@keyframes dlgTrIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dlgTrOut { from { opacity: 1; } to { opacity: 0; } }
+.dlgOptTr { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.28s ease, opacity 0.28s ease; }
+.dlgOptTr > span { display: block; min-height: 0; overflow: hidden; }
+.dlgSide.is-tr .dlgOptTr { grid-template-rows: 1fr; opacity: 1; }
+.dlgOptTr i { display: block; padding-top: 3px; margin-top: 0; color: #cfd4e0; }
+@media (prefers-reduced-motion: reduce) { .dlgOptTr, .dlgTrBtn { transition: none; } .dlgSide.is-on .dlgTrBtn { animation: none; opacity: 1; } .dlgSide.is-out .dlgTrBtn { animation: none; } }
