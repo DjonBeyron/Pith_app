@@ -95,6 +95,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
 
   const listening = phase === 'listening'
   const prev = useMemo(() => { const said = run.log.filter(l => l.who === 'npc').slice(0, Math.max(0, run.npcKey - 1)).filter((l, i, all) => l.text !== run.npc?.text && l.text !== all[i - 1]?.text); return said.slice(-3).map(l => ({ text: l.text, ru: l.ru ?? '' })) }, [run.log, run.npcKey, run.npc]) // до трёх прошлых реплик Мии — «история» над облачком
+  const ghost = useMemo(() => run.log.filter(l => l.who === 'npc').at(-2)?.text ?? '', [run.log]) // прошлая реплика Мии: её облачко «сдувается», пока Мия думает над ответом
   const [hist, setHist] = useState(false) // история реплик Мии открыта кнопкой на облачке (переключатель)
   const [trLine, setTrLine] = useState(readTrLine) // настройка: тап по слову даёт перевод всей фразы
   const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
@@ -156,7 +157,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={mia} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} ghost={mia ? '' : ghost} />}
       </div>
       <DialogCounter wait={!rung} call={mia === 'gone'} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
