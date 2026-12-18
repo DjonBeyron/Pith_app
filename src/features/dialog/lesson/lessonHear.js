@@ -6,10 +6,11 @@ import { phraseListen } from '../../pitrace/racePhraseListener.js'
 export const wordsOf = text => String(text ?? '').toLowerCase().split(/\s+/).map(t => t.replace(/^[^\p{L}\p{N}']+|[^\p{L}\p{N}']+$/gu, '')).filter(Boolean)
 
 export function createLessonHear({ listen = phraseListen, onWord = () => {}, onPhrase = () => {}, onStray = () => {}, onOff = () => {}, onLevel = () => {} } = {}) {
-  let l = null, muted = true, picked = -1, off = false
+  let l = null, muted = true, picked = -1, off = false, held = false, last = null
   const idx = key => Number(String(key).slice(1))
   function ensure(phrases) {
-    if (off) return
+    last = phrases
+    if (off || held) return
     if (l) { l.setPhrases(phrases); return }
     try {
       l = listen({
@@ -30,6 +31,8 @@ export function createLessonHear({ listen = phraseListen, onWord = () => {}, onP
     /** Пит говорит (true) / договорил (false): после его речи услышанное забывается */
     mute(on) { muted = !!on; if (!on) { try { l?.reset() } catch { /* слушателя нет */ } } },
     stop() { muted = true; try { l?.stop() } catch { /* уже стоит */ } l = null },
+    /** Окно комментария к логам (диктовка iPhone): слушатель остановлен, микрофон отпущен; закрыли — слушаем то же снова */
+    hold(on) { held = !!on; if (held) { try { l?.stop() } catch { /* уже стоит */ } l = null } else if (last && !off) ensure(last) },
     isOff: () => off,
   }
 }

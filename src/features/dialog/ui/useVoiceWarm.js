@@ -7,11 +7,13 @@ import { computeVoiceEnv, setVoiceEnv, dropVoiceEnv } from '../../../shared/lib/
 // Не вышло скачать (CORS, сеть) — файл играет по прямой ссылке, как раньше. blob-ссылки освобождаются при уходе. srcOf(url) → blob-ссылка | null.
 const PARALLEL = 4
 
-export function useVoiceWarm(voice) {
+export function useVoiceWarm(voice, first = null) { // first — адреса реплик репетиции в порядке урока: качаются сразу после реплик чата (журнал владельца 2026-12-18: реплика шла «по сети» и зависала)
   const map = useRef(new Map())
   const [done, setDone] = useState(0)
   useEffect(() => {
-    const urls = [...new Set(Object.values(voice ?? {}).filter(v => v?.url).sort((a, b) => (b.who === 'pit') - (a.who === 'pit')).map(v => v.url))].filter(u => !map.current.has(u)) // сначала Пит: его кружок звучит первым
+    const at = new Map((first ?? []).map((u, i) => [u, i]))
+    const rank = v => (at.has(v.url) ? 1 + at.get(v.url) / 1e4 : v.who === 'pit' ? 0 : 2) // чат Пита → репетиция по порядку → сцена
+    const urls = [...new Set(Object.values(voice ?? {}).filter(v => v?.url).sort((a, b) => rank(a) - rank(b)).map(v => v.url))].filter(u => !map.current.has(u)) // сначала Пит: его кружок звучит первым
     if (!urls.length) return undefined
     let live = true
     const t0 = Date.now()
@@ -32,7 +34,7 @@ export function useVoiceWarm(voice) {
     }
     Promise.all(Array.from({ length: Math.min(PARALLEL, urls.length) }, worker)).then(() => { if (live) dlog('warm', { files: map.current.size, of: urls.length, ms: Date.now() - t0 }) })
     return () => { live = false }
-  }, [voice])
+  }, [voice, first])
   useEffect(() => () => { map.current.forEach((u, url) => { URL.revokeObjectURL(u); dropVoiceEnv([url, u]) }); map.current.clear() }, [])
   const srcOf = useCallback(url => map.current.get(url) ?? null, [])
   return { srcOf, warmed: done }

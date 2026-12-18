@@ -28,7 +28,7 @@ const VOSK_WAIT_MS = 2500
 // admin — кнопка 📤: журнал репетиции (lessonLog.js: ходы ленты, анимации, кадры) в GitHub; dialogId — для пометки замечания.
 export default function PitLesson({ lesson, voice, srcOf = null, ready = null, admin = false, dialogId = '', onDone, onClose }) {
   const [st, setSt] = useState(null)
-  const cat = useRef(null), wayRef = useRef(''), runRef = useRef(null), rootRef = useRef(null), prev = useRef(null)
+  const cat = useRef(null), wayRef = useRef(''), runRef = useRef(null), rootRef = useRef(null), prev = useRef(null), hearRef = useRef(null), gate = useRef(null) // gate — пауза на время окна комментария: { p, go }
   const beats = useMemo(() => lessonBeats(lesson), [lesson])
   const live = useRef({ voice, srcOf, onDone })
   useEffect(() => { live.current = { voice, srcOf, onDone } })
@@ -42,11 +42,11 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
     llogReset({ dialog: dialogId, steps: lesson.steps?.length ?? 0, beats: beats.length, screen: `${globalThis.innerWidth}x${globalThis.innerHeight}`, dpr: globalThis.devicePixelRatio })
     const unAnims = watchAnims(rootRef.current)
     const unLag = startLagWatch({ log: llog, what: () => { const p = prev.current; return p ? `belt ${p.belt} ${p.lane} ${p.phase}` : '' } })
-    const voiced = { ...speech, say: async (text, o) => { llog('say', `▶ ${String(text).slice(0, 60)}`); const r = await speech.say(text, o); llog('say', `■ ${String(text).slice(0, 24)}`); return r } }
+    const voiced = { ...speech, say: async (text, o) => { if (gate.current) { await gate.current.p; if (dead) return false } llog('say', `▶ ${String(text).slice(0, 60)}`); const r = await speech.say(text, o); llog('say', `■ ${String(text).slice(0, 24)}`); return r } }
     let run = null
     const hear = createLessonHear({ onWord: (i, d) => run?.heard.word(i, d), onPhrase: i => run?.heard.phrase(i), onStray: (i, whole) => run?.heard.stray(i, whole), onOff: why => { pLog(`[lesson] слух выключен: ${why}`); run?.heard.off() } })
     run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, voice: voiced, hear, show: s => { if (dead) return; const d = stateDiff(prev.current, s); if (Object.keys(d).length) llog('st', d); prev.current = s; setSt(s) } })
-    runRef.current = run
+    runRef.current = run; hearRef.current = hear
     // Пит начинает говорить сразу, как запущен звук (владелец 2026-12-10: «долго молчит на старте») — слух проверяется рядом и урок не держит
     voskRuntime.whenSettled(VOSK_WAIT_MS).catch(() => null).then(vosk => {
       if (dead) return
@@ -54,7 +54,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
       if (vosk && vosk.ok === false && vosk.reason !== 'timeout') run.heard.off() // модели слуха нет совсем: касания (не успела прогреться — слушатель дождётся её сам)
     })
     Promise.resolve(ready).catch(() => null).then(() => (dead ? null : run.start())).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
-    return () => { dead = true; run.stop(); release(); unAnims(); unLag(); runRef.current = null }
+    return () => { dead = true; gate.current?.go(); gate.current = null; run.stop(); release(); unAnims(); unLag(); runRef.current = null }
   }, [beats, lesson.noTap, lesson.tries, lesson.steps, ready, dialogId])
   const beltN = st?.belt ?? 0
   useEffect(() => (beltN ? watchBelt(rootRef.current, beltN) : undefined), [beltN]) // ход ленты: кадры и расхождение анимаций — в журнал
@@ -69,7 +69,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
         <div className="plsnEdges" aria-hidden="true" />
         <div className="plsnThreads" key={st?.belt ?? 0} data-move={st?.belt ? '' : undefined} aria-hidden="true" />
         <button type="button" className="plsnBack" onClick={close} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
-        {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => { llog('ui', 'открыт попап отправки журнала — голоса заглушены'); dialogSound.hush(true) }} onClose={() => { llog('ui', 'попап журнала закрыт — звук игры перезапущен'); dialogSound.reopen('комментарий к логам (репетиция)') }} />}
+        {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => { llog('ui', 'открыт попап отправки журнала — репетиция на паузе, слух остановлен'); dialogSound.hush(true); hearRef.current?.hold(true); if (!gate.current) { let go = null; const pr = new Promise(r => { go = r }); gate.current = { p: pr, go } } }} onClose={() => { llog('ui', 'попап журнала закрыт — звук игры перезапущен'); Promise.resolve(dialogSound.reopen('комментарий к логам (репетиция)')).catch(() => null).then(() => { hearRef.current?.hold(false); gate.current?.go(); gate.current = null }) }} />}
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-v={st.dots[i] || undefined} data-at={i === st.at - 1 ? '' : undefined} />)}</div>}
         {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} keyPhrase={lesson.key} old />}
         <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} keyPhrase={lesson.key} enter={!!st?.topBelt} />

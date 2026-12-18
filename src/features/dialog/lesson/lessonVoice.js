@@ -8,6 +8,7 @@ import { dialogSound } from '../ui/dialogSound.js'
 import { lessonKey } from './lessonScript.js'
 
 export const TICK_MS = 40
+export const LOAD_MS = 4000 // сколько ждём начала звука (файл грузится по сети), прежде чем считать срок реплики
 export const TAIL_MS = 1500 // запас к длительности файла: «ended» не пришёл — идём дальше
 const murmur = ms => 0.35 + 0.35 * Math.abs(Math.sin(ms / 90))
 /** Рот по таймингам слов [{ start, end }] (с): внутри слова — открыт и «жуёт», между словами — закрыт */
@@ -29,7 +30,7 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
       if (cur !== me) return
       cur = null
       clearTick(timer)
-      if (el) { try { el.removeEventListener('ended', onEnd); el.removeEventListener('error', onEnd); if (!ok) el.pause(); el.playbackRate = 1 } catch { /* элемент уже убран */ } }
+      if (el) { try { el.removeEventListener('ended', onEnd); el.removeEventListener('error', onEnd); if (!ok || el.ended === false) el.pause(); el.playbackRate = 1 } catch { /* элемент уже убран */ } }
       onMouth(null)
       done(ok)
     }
@@ -51,14 +52,15 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
         clock = () => (el.currentTime || 0) * 1000
       } catch { el = null }
     }
-    let env = null
+    let env = null, began = el ? null : t0 // когда звук реально пошёл: файл по сети грузится — рот закрыт, срок реплики считается от начала звука (журнал владельца 2026-12-18: «рот открыт, завис, потом два голоса сразу»)
     const words = (hit?.mouth?.length ? hit.mouth : hit?.words) ?? []
     timer = setTick(() => {
       const ms = clock()
+      if (began == null && (ms > 0 || now() - t0 > LOAD_MS)) began = now()
       onTime?.(ms, total)
       env ??= src ? envOf(src) ?? envOf(hit.url) : null // огибающая считается при прогреве и может досчитаться уже во время реплики: ищем на каждом такте, пока не нашлась
-      onMouth(env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : words.length ? wordLevel(words, ms / 1000) : murmur(ms))
-      if ((now() - t0) * rate > total + (src ? TAIL_MS : 0)) me.finish(true)
+      onMouth(began == null ? 0 : env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : words.length ? wordLevel(words, ms / 1000) : murmur(ms))
+      if (began != null && (now() - began) * rate > total + (src ? TAIL_MS : 0)) me.finish(true)
     }, TICK_MS)
     return promise
   }

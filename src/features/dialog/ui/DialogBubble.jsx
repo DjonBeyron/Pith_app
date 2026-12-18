@@ -7,7 +7,7 @@ import { tokensOf, tokenStarts, shownAt } from './dialogTyping.js'
 // prev — до трёх прошлых реплик Мии [{ text }]: показываются ТОЛЬКО когда история открыта кнопкой-переключателем на углу облачка (hist; тап ловит экран по рамке кнопки): лежат над облачком
 // «уходящими вверх» (чем старше, тем мельче и тусклее, .dlgBubHist); слова в них тоже нажимаются (перевод даёт Пит).
 // Поэтому положение и вид как у штатного; штатное облачко сцены отключено (display 'none'). Лежит внутри .scn (children SceneRenderer).
-function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false, clock = null, over = false, next = false, ru = '', out = false }) { // clock() → секунда звука реплики сейчас | null: слова идут по часам самого звука (пауза, подвисание, медленный темп — без расхождения); over — реплика доиграла
+function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false, clock = null, over = false, next = false, ru = '', trOn = false, out = false }) { // clock() → секунда звука реплики сейчас | null: слова идут по часам самого звука (пауза, подвисание, медленный темп — без расхождения); over — реплика доиграла
   const tokens = useMemo(() => tokensOf(text), [text])
   const starts = useMemo(() => tokenStarts(tokens, words, duration), [tokens, words, duration])
   const [shown, setShown] = useState(0)
@@ -15,7 +15,8 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     if (!starts) { setShown(tokens.length); return undefined } // eslint-disable-line react-hooks/set-state-in-effect
     if (over) { setShown(tokens.length); return undefined }
     if (clock) { // по часам звука; опрос снимается, когда все слова на экране
-      const id = setInterval(() => { const t = clock(); if (t == null) return; const n = shownAt(starts, t * 1000); setShown(p => Math.max(p, n)); if (n >= starts.length) clearInterval(id) }, 50)
+      const id = setInterval(() => { const t = clock(), ms = t != null ? t * 1000 : startedAt != null ? (performance.now() - startedAt) * rate : null; if (ms == null) return; const n = shownAt(starts, ms); // часы звука молчат (реплика пошла запасным путём) — слова идут по времени от старта, а не ждут конца реплики (журнал владельца 2026-12-18)
+        setShown(p => Math.max(p, n)); if (n >= starts.length) clearInterval(id) }, 50)
       return () => clearInterval(id)
     }
     if (startedAt == null) return undefined
@@ -30,6 +31,12 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     const el = ref.current
     if (!el) return undefined
     const fit = () => {
+      // замер — в спокойном состоянии: анимации появления/скрытия идут через scale (в начале — ноль), рамки при этом нулевые. На время замера ставим их в кадр без искажения и возвращаем обратно
+      const anims = el.getAnimations?.() ?? [], at = anims.map(an => an.currentTime)
+      for (const an of anims) { try { an.currentTime = an.animationName === 'dlgBubDeflate' ? 0 : Math.max(0, an.effect.getComputedTiming().endTime - 1) } catch { /* не CSS-анимация */ } }
+      try { measure() } finally { anims.forEach((an, i) => { try { an.currentTime = at[i] } catch { /* уже снята */ } }) }
+    }
+    const measure = () => {
       el.style.width = ''
       const ow = el.offsetWidth, sc = ow ? el.getBoundingClientRect().width / ow : 0 // масштаб экрана к единицам сцены (сцена увеличена, облачко «пружинит»)
       if (!sc) return
@@ -38,6 +45,8 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
       if (!(r > l)) return
       const cs = getComputedStyle(el), pad = cs.boxSizing === 'border-box' ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0
       el.style.width = `${Math.ceil((r - l) / sc + pad) + 1}px`
+      const head = el.querySelector('.dlgBubProbe')?.offsetWidth ?? 0 // расстояние от правого края облачка до оси головы Мии
+      el.style.setProperty('--bub-shift', `${Math.max(0, Math.round(head - el.offsetWidth / 2))}px`) // короткая реплика — по центру над головой, а не у правого края (владелец 2026-12-18)
     }
     fit()
     window.addEventListener('resize', fit)
@@ -58,7 +67,8 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
       <div className="scn-bubble__text" aria-hidden="true">
         {tokens.map((t, i) => <span key={i} className={all || i < shown ? 'dlgTok is-on' : 'dlgTok'}>{t}{' '}</span>)}
       </div>
-      {ru && <div className="dlgBubTr" aria-hidden="true">{ru}</div>}
+      {ru && <div className={`dlgBubTr${trOn ? ' is-on' : ''}`} aria-hidden="true"><span>{ru}</span></div>}
+      <i className="dlgBubProbe" aria-hidden="true" />
       <span className="scn-bubble__tail" aria-hidden="true"><svg viewBox="0 0 26 16" preserveAspectRatio="none"><path d="M0 0 H26 C22 0 20.5 1.2 19 3.6 L14.8 13.6 C14 15.6 12 15.6 11.2 13.6 L7 3.6 C5.5 1.2 4 0 0 0 Z" fill="#fff" /></svg></span>
     </div>
   )

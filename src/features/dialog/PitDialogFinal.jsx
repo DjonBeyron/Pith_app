@@ -1,3 +1,4 @@
+import { playSound } from '../../shared/lib/sounds.js'
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import { installGameAudioLife } from '../../shared/lib/gameAudioLife.js'
 import DialogScreen from './ui/DialogScreen.jsx'
@@ -35,7 +36,8 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     return () => { live = false; clearTimeout(wait) }
   }, [given])
   const dialog = useMemo(() => ({ ...given, voice }), [given, voice])
-  const { srcOf } = useVoiceWarm(voice) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
+  const lessonUrls = useMemo(() => lessonVoiceLines(given).map(l => voice[l.key]?.url).filter(Boolean), [given, voice])
+  const { srcOf } = useVoiceWarm(voice, lessonUrls) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
   const [stage, setStage] = useState('intro') // intro → scene → outro
   const [result, setResult] = useState(null)  // { summary, log, reward } после сцены
   // Репетиция (lesson/) и путь в кафе (владелец 2026-12-17): после кружка и вопроса Пита — выбор панелью внизу. Карточек-ссылок в чате нет: «Порепетировать» — Пит выскакивает поверх чата,
@@ -60,7 +62,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     setLessonOn(null)
     say('text', LESSON_TEXT[res?.done ? 'done' : (res?.part ?? 0) >= PASS_PART ? 'enough' : 'quit'])
   }, [given.id, say])
-  const pick = useCallback(id => { say('me', id === 'lesson' ? LESSON_TEXT.pickLesson : LESSON_TEXT.pickCafe); if (id === 'lesson') startLesson(); else setPass('cafe') }, [say, startLesson])
+  const pick = useCallback(id => { playSound('answer-correct', 'финал: выбор пути'); say('me', id === 'lesson' ? LESSON_TEXT.pickLesson : LESSON_TEXT.pickCafe); if (id === 'lesson') startLesson(); else setPass('cafe') }, [say, startLesson])
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])
   const passEnd = useCallback(() => setPass(null), [])
   useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)

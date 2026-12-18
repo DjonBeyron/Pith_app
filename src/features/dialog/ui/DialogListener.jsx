@@ -1,3 +1,4 @@
+import { fixHomophones } from './dialogHeardFix.js'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import SayStage from '../../player/panels/say-phrase/SayStage.jsx'
 import SayMicPopup from '../../player/panels/say-phrase/SayMicPopup.jsx'
@@ -41,7 +42,7 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   useSayAutoPopup({ visible: listening, phase: sp.phase, open: sp.openExplain, wanted: autoPopupWanted({ visible: listening, phase: sp.phase, taps: sp.taps, micState: micTarget, decision: sp.perm.decide() }) })
   const [quiet] = useState(tapSeen) // слушатель пересоздаётся на каждую попытку — после первого же тапа надписи уже нет
   useEffect(() => { if (sp.phase === 'run') markTap() }, [sp.phase])
-  const heardLive = sp.phase === 'run' ? String(sp.view?.interim ?? '').trim() : ''
+  const heardLive = sp.phase === 'run' ? fixHomophones(String(sp.view?.interim ?? '').trim(), hints) : ''
   const [typingNow, setTypingNow] = useState(false) // в строке клавиатуры уже есть текст
   const recording = sp.phase === 'run'
   useEffect(() => { onBusy?.(!!heardLive || typingNow || recording) }, [heardLive, typingNow, recording, onBusy]) // идёт запись — подсказка ждёт её конца

@@ -42,7 +42,7 @@
 /* Появление облачка — «пружинка» popSpringIn (стандарт окон приложения, pop-spring.css); слова проявляются в такт голосу (DialogBubble): невидимые занимают место, размер не прыгает */
 /* Появление облачка (владелец 2026-12-10): выезжает из Мии снизу вверх кружком над её головой (там, где хвостик), потом растягивается влево и вправо, «как резина», до полной ширины.
    --tr — отступ хвостика от правого края (то же выражение, что у .scn-bubble__tail); кружок — обрезка clip-path шириной 44 px вокруг хвостика, хвостик не срезается (низ −12 px) */
-.dlgScene .scn-bubble.dlgBubble { --tr: clamp(10px, calc((50cqw - var(--dlg-gap) - var(--dlg-side, 0px)) / var(--dlg-k, 1.14) - 11px), calc(100% - 32px)); }
+.dlgScene .scn-bubble.dlgBubble { --tr: clamp(10px, calc((50cqw - var(--dlg-gap) - var(--dlg-side, 0px)) / var(--dlg-k, 1.14) - 11px - var(--bub-shift, 0px)), calc(100% - 32px)); margin-right: var(--bub-shift, 0px); } /* --bub-shift — сдвиг короткого облачка влево, чтобы оно стояло по центру над головой (DialogBubble) */
 /* Появление — «качнулась мягко», скрытие — «сдувается в хвостик» (владелец выбрал на стенде 2026-12-18): только transform, без прозрачности; раздувается из точки у хвостика */
 .dlgScene .scn--live .scn-bubble.dlgBubble { transform-origin: calc(100% - var(--tr) - 11px) 100%; animation: dlgBubSwing 0.5s backwards; }
 @keyframes dlgBubSwing {
@@ -145,8 +145,17 @@
 .dlg[data-mia='gone'] .dlgScene .scn { translate: 105vw 0; transition: translate 0.26s cubic-bezier(0.5, 0, 0.75, 0.5); }
 /* Уходит Мия всегда вправо, возвращается всегда из-под стойки (владелец 2026-12-18): убежав за край, она «ныряет» под стойку (без движения на экране), слой сцены встаёт на место мгновенно, и кот поднимается штатной пружиной */
 .dlg[data-mia='gone'] .scn-cat { translate: 0 230px; transition: translate 0s linear 0.3s; }
-.dlgScene .scn-bubble { transition: scale 0.4s cubic-bezier(0.22, 0.8, 0.3, 1) 1.05s; } /* облачко — когда Мия уже поднялась из-под стойки */
-.dlgBubTr { margin-top: 0.3em; padding-top: 0.3em; border-top: 1px solid rgba(255, 255, 255, 0.28); font-family: 'Comfortaa', sans-serif; font-size: 0.82em; font-weight: 500; line-height: 1.2; color: #e4dcff; text-wrap: balance; overflow-wrap: normal; word-break: keep-all; animation: popFadeIn 0.25s ease-out backwards; } /* перевод реплики Мии — вместе с переводом подсказок */
+.dlgScene .scn-bubble { transition: scale 0.4s cubic-bezier(0.22, 0.8, 0.3, 1) 1.3s; } /* облачко — только когда Мия уже вылезла из-под стойки */
+/* Возврат убежавшей Мии: по звонку сцена реплики создаётся заново (кот — новый элемент, перехода у него нет), поэтому подъём из-под стойки — анимацией с тем же ходом, что и переход (владелец 2026-12-18: «появляется резко») */
+.dlg[data-back='a'] .scn-cat { animation: dlgMiaUpA 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s backwards; }
+.dlg[data-back='b'] .scn-cat { animation: dlgMiaUpB 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s backwards; }
+@keyframes dlgMiaUpA { from { translate: 0 230px; } to { translate: 0 0; } }
+@keyframes dlgMiaUpB { from { translate: 0 230px; } to { translate: 0 0; } } /* облачко — когда Мия уже поднялась из-под стойки */
+.dlgBubTr { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease-out; font-family: 'Comfortaa', sans-serif; font-size: 0.82em; font-weight: 500; line-height: 1.2; color: #e4dcff; text-wrap: balance; overflow-wrap: normal; word-break: keep-all; } /* перевод реплики Мии — вместе с переводом подсказок; раскрывается и сворачивается плавно (как у подсказок), ширину облачко держит под перевод сразу — не скачет (владелец 2026-12-18) */
+.dlgBubTr.is-on { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease-out 0.1s; }
+.dlgBubTr > span { display: block; min-height: 0; overflow: hidden; }
+.dlgBubTr.is-on > span { margin-top: 0.3em; padding-top: 0.3em; border-top: 1px solid rgba(255, 255, 255, 0.28); }
+.dlgBubProbe { position: absolute; right: 0; top: 0; height: 0; width: calc((50cqw - var(--dlg-gap) - var(--dlg-side, 0px)) / var(--dlg-k, 1.14)); pointer-events: none; visibility: hidden; }
 .dlg[data-mia='gone'] .scn-bubble { scale: 0; transition: scale 0s linear 0.3s; }
 @media (prefers-reduced-motion: reduce) { .dlgBell.is-wait { animation: none; } .dlgScene .scn-cat { transition: none; } }
 .dlgSetCard { z-index: 8; }

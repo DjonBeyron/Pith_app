@@ -24,6 +24,7 @@ import { startLagWatch, sceneWhat } from './dialogLag.js'
 import { turnOf } from '../engine/dialogDirector.js'
 import { nudgeOptions, BRANCH_MAX } from '../engine/dialogNudge.js'
 import { isParts } from '../engine/dialogParts.js'
+import { fixHomophones } from './dialogHeardFix.js'
 import { glossOf } from '../engine/dialogGloss.js'
 import { withVoice } from '../dialogVoice.js'
 import '../../../styles/dialog-screen.css'
@@ -37,6 +38,7 @@ import '../../../styles/dialog-panel.css'
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
+const BACK_MS = 1400 // подъём Мии из-под стойки: 0,35 + 0,9 с и запас
 const POKE_TEXT = 'скажи это Мии вслух'
 
 export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = null, onDone, onClose }) {
@@ -67,15 +69,22 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [outAt, setOutAt] = useState(0)
   const [sound, setSound] = useState(false) // звук игры ответил на запуск: до этого Мия стоит молча
   const repeatRef = useRef(null); useEffect(() => { repeatRef.current = run.repeat })
+  const [back, setBack] = useState(0) // Мия возвращается из-под стойки: на BACK_MS корень помечен data-back (подъём кота анимацией), облачко прошлой реплики не показывается
+  const goneRef = useRef(false), backTimer = useRef(0), backN = useRef(0)
+  const ungone = useCallback(() => {
+    if (goneRef.current) { backN.current += 1; setBack(backN.current); clearTimeout(backTimer.current); backTimer.current = setTimeout(() => setBack(0), BACK_MS) }
+    setGoneAt(-1)
+  }, [])
+  useEffect(() => () => clearTimeout(backTimer.current), [])
   const ring = useCallback(() => {
     ringBell() // звонок звучит сразу, в самом тапе — до запуска звука игры (владелец 2026-12-10)
-    if (rung) { dlog('ui', 'звонок — Мия возвращается и повторяет реплику'); setGoneAt(-1); repeatRef.current?.(); return } // владелец 2026-12-18: вернулась по звонку — повторяет последнюю фразу
+    if (rung) { dlog('ui', 'звонок — Мия возвращается и повторяет реплику'); ungone(); repeatRef.current?.(); return } // владелец 2026-12-18: вернулась по звонку — повторяет последнюю фразу
     setHello(false)
     const ready = dialogSound.begin({ srcs: voiceSrcs() })
     dlog('ui', 'звонок на стойке — Мия выходит')
     setRung(true); setOutAt(performance.now()) // Мия выскакивает сразу, по самому тапу (журнал владельца 2026-12-10: запуск звука шёл 2,6 с, звонок «не срабатывал» — тапали второй раз); говорит — когда звук готов
     ready.then(() => setSound(true))
-  }, [voiceSrcs, rung])
+  }, [voiceSrcs, rung, ungone])
   useEffect(() => { dialogSound.warm(voiceSrcs()) }, [voiceSrcs])
   useEffect(() => startLagWatch({ what: () => sceneWhat(rootRef.current) }), []) // журнал лагов: медленные кадры и замирания с тем, что было на экране (dialogLag.js)
   useEffect(() => () => dialogSound.end(), [])
@@ -102,11 +111,12 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
   const micOff = useCallback(() => setMicKey(k => k + 1), [])
   const onIgnore = useCallback(() => { dlog('ui', 'молчание, микрофон погас — Мия убегает'); setGoneAt(run.npcKey) }, [run.npcKey])
-  const onMicStart = useCallback(() => setGoneAt(-1), [])
+  const onMicStart = ungone
   const [trShow, setTrShow] = useState(false) // перевод подсказок открыт: перевод виден и в облачке Мии, а убежавшая Мия возвращается (владелец 2026-12-18)
-  const onTr = useCallback(on => { setTrShow(on); if (on) setGoneAt(-1) }, [])
+  const onTr = useCallback(on => { setTrShow(on); if (on) ungone() }, [ungone])
   const turn = turnOf(dialog, run.turnId)
   const mia = !rung ? 'away' : listening && goneAt === run.npcKey && !typing && !logOpen ? 'gone' : undefined // Мии нет (до звонка — под стойкой; убежала — за правым краем): звонок зовёт её
+  useEffect(() => { goneRef.current = mia === 'gone' })
   const [panelUp, setPanelUp] = useState(false) // панель выезжает ОДИН раз — на первом ходу ученика — и остаётся до конца сцены (пока говорит Мия, круг в ней просто заблокирован: listening)
   if (listening && !panelUp) setPanelUp(true)
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): включаются после заминки, долгого молчания или тапа по Питу (run.nudged); до этого слева пусто — ученик пробует сам
@@ -124,7 +134,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const busy = useRef(false)
   const [kept, setKept] = useState('') // сказанное учеником остаётся на панели, пока Мия «думает» (владелец 2026-12-10: «мгновенно исчезает текст»), и гаснет само (CSS)
   const heardFn = run.heard
-  const onHeard = useCallback(t => { setKept(String(t ?? '')); heardFn(t) }, [heardFn])
+  const onHeard = useCallback(t => { const said = fixHomophones(t, hints); setKept(said); heardFn(said) }, [heardFn, hints]) // «high» вместо «hi» — показываем и засчитываем сказанное (dialogHeardFix.js)
   const onBusy = useCallback(b => { busy.current = b }, [])
   useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[IDLE_MS, run.hint]] }) // долгое молчание без попытки — варианты ответа
   // Тап по слову Мии (в облачке или в открытой истории её реплик) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
@@ -154,10 +164,10 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={mia} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
+    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={mia} data-back={back ? (back % 2 ? 'a' : 'b') : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} ghost={mia ? '' : ghost} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} ghost={mia || back ? '' : ghost} back={!!back} />}
       </div>
       <DialogCounter wait={!rung} call={mia === 'gone'} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}

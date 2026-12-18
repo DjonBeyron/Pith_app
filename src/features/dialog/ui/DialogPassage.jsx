@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import PitAvatar from '../../../shared/ui/PitAvatar.jsx'
 import '../../../styles/dialog-passage.css'
 
 const MIN_MS = { lesson: 950, cafe: 1500 } // сколько переход виден самое малое
 const OUT_MS = 420
 
 // Переход из чата финала (владелец 2026-12-17: карточек-ссылок в чате больше нет — выбрал, и сразу едем).
-// kind 'lesson' — Пит выскакивает прямо поверх чата, чат растворяется в темноту, из неё проявляется репетиция.
+// kind 'lesson' — чат растворяется в темноту, из неё проявляется репетиция.
 // kind 'cafe' — на весь экран «Отправляемся в Микафе» с короткой полосой загрузки; дальше сцена кафе с лёгким наездом (.dlgSceneIn).
 // ready — можно ли уже ехать (озвучка загружена): переход ждёт и своё малое время, и ready. onArrive — пора показать то, куда едем (под уходящим переходом);
 // onEnd — переход растворился, его можно убрать.
@@ -24,7 +23,7 @@ export default function DialogPassage({ kind, title = '', ready = true, onArrive
   return (
     <div className={`dlgPass dlgPass--${kind}${out ? ' is-out' : ''}`} role="status" data-testid={`dialog-pass-${kind}`}>
       {kind === 'lesson'
-        ? <div className="dlgPassPit"><PitAvatar size={104} /></div>
+        ? null // без лица Пита (владелец 2026-12-18): чат просто растворяется в темноту, из неё проявляется репетиция
         : (
           <div className="dlgPassBox">
             <p className="dlgPassTitle">{title}</p>
