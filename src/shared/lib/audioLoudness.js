@@ -108,7 +108,7 @@ export const idOfUrl = url => { const s = String(url ?? '').split('?')[0]; retur
 // «Чистый» путь (финал-диалог, владелец 2026-12-17: «в репетиции голоса будто после обработки»): цепочка игры режет низы (500 Гц), сильно сжимает и поднимает 3 кГц —
 // это для слов игры на динамике телефона, а реплики Пита и Мии от неё звучат «пережатыми». Чистый путь: нормализация только по пику (CLEAN) и страховочный лимитер пиков — тембр как у файла.
 export const CLEAN = { maxGain: 4, peakDb: -1, rmsCeilDb: -16 }
-const cleanOuts = new WeakMap()
+const cleanOuts = new WeakMap(), hushes = new WeakMap()
 export function cleanOutputOf(ctx) {
   if (!ctx) return null
   if (cleanOuts.has(ctx)) return cleanOuts.get(ctx)
@@ -117,11 +117,22 @@ export function cleanOutputOf(ctx) {
     if (typeof ctx.createDynamicsCompressor === 'function') {
       const lim = ctx.createDynamicsCompressor()
       for (const [k, v] of Object.entries({ threshold: -1.5, ratio: 20, knee: 0, attack: 0.001, release: 0.08 })) { if (lim[k] && 'value' in lim[k]) lim[k].value = v }
-      lim.connect(ctx.destination); node = lim
+      const g = typeof ctx.createGain === 'function' ? ctx.createGain() : null // «тише»: чистый путь глушится целиком (hushClean)
+      if (g) { lim.connect(g); g.connect(ctx.destination); hushes.set(ctx, g) } else lim.connect(ctx.destination)
+      node = lim
     }
   } catch { node = ctx.destination }
   cleanOuts.set(ctx, node)
   return node
+}
+/** Заглушить / вернуть голоса чистого пути (финал: открыто окно комментария к логам — iPhone переводит звук в громкий режим ради диктовки, голос Пита «орал»; владелец 2026-12-18). Игру не трогает */
+export function hushClean(ctx, on) {
+  if (!ctx) return false
+  cleanOutputOf(ctx)
+  const g = hushes.get(ctx)
+  if (!g?.gain) return false
+  g.gain.value = on ? 0 : 1
+  return true
 }
 
 const outs = new WeakMap() // контекст → узел, к которому подключать звуки

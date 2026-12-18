@@ -16,8 +16,8 @@ import { gameMicHold } from '../../../shared/lib/gameMicHold.js'
 import { setGameMounted } from '../../../shared/lib/gameAudioLife.js'
 import { getGameCtx, unlockGameCtx } from '../../../shared/lib/gameAudioCtx.js'
 import { stopGameBuffers } from '../../../shared/lib/gameBufferPlay.js'
-import { outputOf, cleanOutputOf } from '../../../shared/lib/audioLoudness.js'
-import { setSceneAudioOverride } from '../../scene/v2/sceneAudioUnlock.js'
+import { outputOf, cleanOutputOf, hushClean } from '../../../shared/lib/audioLoudness.js'
+import { setSceneAudioOverride, getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 import { createBufferAudio, loadVoiceBuffer, voiceBuffer, slowVoiceBuffer, dropVoiceBuffers, setVoiceClean } from './dialogBufferAudio.js'
 import { dlog } from './dialogLog.js'
 
@@ -35,7 +35,7 @@ const gameStart = (opts = {}, deps = {}) => startGameAudio({ ...NO_WORDS, mic: t
 const GAME = {
   start: gameStart, restart: why => restartGameAudio({ voice: true, why, start: d => gameStart({}, d) }),
   end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) },
-  getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, cleanOutputOf, setVoiceClean, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
+  getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, cleanOutputOf, hushClean, sceneEl: getSceneAudioElement, setVoiceClean, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
   loadBuffer: loadVoiceBuffer, bufferOf: voiceBuffer, slowOf: slowVoiceBuffer, dropBuffers: dropVoiceBuffers, bufferAudio: createBufferAudio,
 }
 
@@ -48,6 +48,13 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
   let stale = false   // страница уходила в фон: первое касание перезапустит звук
   let busy = null     // идущий запуск / перезапуск (распознаватель ждёт его поток)
   let offVis = null
+  let hushed = false  // открыто окно комментария к логам: голоса финала молчат
+  function hush(on) { // окно комментария отпускает микрофон и ставит сессию 'auto' — iPhone делает вывод громким; пока окно открыто, голоса финала заглушены (журнал владельца 2026-12-18: «Пит становится очень громким»)
+    hushed = !!on
+    try { deps.hushClean?.(deps.getGameCtx(), hushed) } catch { /* нет контекста */ }
+    for (const el of [routed?.el, (() => { try { return deps.sceneEl?.() } catch { return null } })()]) { try { if (el) el.muted = hushed } catch { /* элемента нет */ } }
+    log('sound', { hush: hushed ? 'голоса заглушены: окно комментария' : 'голоса возвращены' })
+  }
 
   function dropRouted(why) {
     if (!routed) return
@@ -102,8 +109,10 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
     },
     /** Окно комментария к логам закрыто (в тапе): оно отпускало микрофон игры и меняло тип аудиосессии ради диктовки iPhone — звук игры перезапускается, как её «Продолжить»
      *  (журнал владельца 2026-12-10: после диктовки Мия говорила громче, а микрофон не слышал) */
+    hush,
     reopen(why = 'комментарий к логам') { stale = false; if (began && !mic) { mic = true; deps.setGameMounted(true) } // журнал владельца 2026-12-17: после диктовки звук сцены пропал — пока окно было открыто, распознаватель отпустил микрофон игры, и перезапуск не шёл
-      if (mic) settle(deps.restart(why), 'restart'); else deps.unlockGameCtx() },
+      const back = () => { if (hushed) hush(false) } // голоса возвращаются уже в игровом режиме звука
+      if (mic) settle(deps.restart(why), 'restart').then(back, back); else { deps.unlockGameCtx(); back() } },
     /** Перед репликой: чем она прозвучит. src — адрес файла (blob прогрева), rate — темп. Буфер игры → свой <audio> в цепочке → общий <audio> сцен */
     prepare(src, rate = 1) {
       if (!loud) return 'audio'
@@ -126,6 +135,7 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
     /** Уход со сцены: голоса замолкают, звук игры закрыт её же порядком (окна речи, тип сессии, прогрев), дорожка микрофона выключена */
     end() {
       offVis?.(); offVis = null; stale = false; began = false
+      if (hushed) hush(false)
       deps.setSceneAudioOverride(null)
       try { fake?.pause() } catch { /* уже стоит */ }
       fake = null; dropRouted('сцена закрыта')

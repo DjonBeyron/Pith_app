@@ -4,6 +4,7 @@ import { Languages } from 'lucide-react'
 import { iconFor, isPrice, labelOf } from './dialogIcons.js'
 import DialogOptLinks from './DialogOptLinks.jsx'
 import { dlog } from './dialogLog.js'
+import { EMPTY_HINTS, syncHints } from './dialogHintsState.js'
 import '../../../styles/dialog-hints.css'
 
 const REVEAL_MS = 7000 // сказанное в репетиции само: английский в подсказке открывается сам после такой паузы (или по тапу)
@@ -25,23 +26,23 @@ function OptCard({ c, i, onPoke, trOn }) {
 // Что в пузырьке: картинка и английская фраза (перевод — только вне режима частей). options — варианты ответа хода (dialogNudge.nudgeOptions: в режиме частей видны с начала хода, иначе после заминки);
 // нет вариантов — одни картинки хода (turn.visual = { kind, items, labels?: false }; цена «38» — ценник). Это показ, не кнопки (отвечают голосом): тап «прожимает»
 // пузырёк, а ответом не считается — onPoke зовёт Пита («не тыкай пальцем — скажи ей»). Компонент один на сцену: прошлые пузырьки держит, пока они лопаются. Только opacity/transform.
-function DialogVisual({ visual = null, options = null, visible, onPoke = null }) {
+function DialogVisual({ visual = null, options = null, visible, onPoke = null, round = '' }) {
   const opts = options?.length ? options : null
   const cards = opts ?? (visual?.items ?? []).slice(0, 3).map(id => ({ icon: id, text: visual.labels === false || isPrice(id) ? '' : labelOf(id), ru: '' }))
   const price = opts ? (visual?.items ?? []).find(isPrice) ?? null : null // ценник хода (счёт) показываем и при вариантах-фразах
   const id = cards.map(c => `${c.icon ?? ''}-${c.text}`).join('|')
-  const [keep, setKeep] = useState({ id: '', cards: [], price: null }) // что показано сейчас (или лопается)
-  if (visible && cards.length && keep.id !== id) setKeep({ id, cards, price })
-  const [tr, setTr] = useState({ id: '', on: false }) // «перевод открыт» живёт, пока тот же набор подсказок; новый ход — свёрнут
-  if (!keep.cards.length) return null
-  const hasTr = keep.cards.some(c => c.tr && c.tr !== c.ru), trOn = hasTr && tr.id === keep.id && tr.on
-  const toggleTr = () => { dlog('ui', `перевод подсказок: ${trOn ? 'скрыт' : 'показан'}`); setTr({ id: keep.id, on: !trOn }) }
-  const tree = keep.cards.some(c => c.stem) && keep.cards.some(c => c.branch) // конструкция с продолжениями: начало слева, продолжения справа, между ними пунктир (DialogOptLinks)
+  const [keep, setKeep] = useState(EMPTY_HINTS) // что показано сейчас (или лопается) и открыт ли перевод — сбрасывается при каждом новом появлении (dialogHintsState.js)
+  const next = syncHints(keep, { visible, id, cards, price, round })
+  if (next !== keep) setKeep(next)
+  if (!next.cards.length) return null
+  const hasTr = next.cards.some(c => c.tr && c.tr !== c.ru), trOn = hasTr && next.trOn
+  const toggleTr = () => { dlog('ui', `перевод подсказок: ${trOn ? 'скрыт' : 'показан'}`); setKeep({ ...next, trOn: !trOn }) }
+  const tree = next.cards.some(c => c.stem) && next.cards.some(c => c.branch) // конструкция с продолжениями: начало слева, продолжения справа, между ними пунктир (DialogOptLinks)
   return (
-    <div className={`dlgSide${tree ? ' dlgSide--tree' : ''}${hasTr ? ' dlgSide--hasTr' : ''}${trOn ? ' is-tr' : ''}${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={keep.cards.length} style={{ '--n': keep.cards.length }} data-testid="dialog-options" key={keep.id}>
-      {tree && <DialogOptLinks id={keep.id} />}
-      {keep.price && <span className="dlgSidePrice">${keep.price}</span>}
-      {keep.cards.map((c, i) => <OptCard key={`${c.icon ?? ''}-${c.text}`} c={c} i={i} onPoke={onPoke} trOn={trOn} />)}
+    <div className={`dlgSide${tree ? ' dlgSide--tree' : ''}${hasTr ? ' dlgSide--hasTr' : ''}${trOn ? ' is-tr' : ''}${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={next.cards.length} style={{ '--n': next.cards.length }} data-testid="dialog-options" key={next.id}>
+      {tree && <DialogOptLinks id={next.id} />}
+      {next.price && <span className="dlgSidePrice">${next.price}</span>}
+      {next.cards.map((c, i) => <OptCard key={`${c.icon ?? ''}-${c.text}`} c={c} i={i} onPoke={onPoke} trOn={trOn} />)}
       {hasTr && <button type="button" className="dlgTrBtn" tabIndex={-1} data-popup-pass="" aria-label="Перевод подсказок" aria-pressed={trOn} data-testid="dialog-tr-btn" onClick={toggleTr}><Languages size={17} strokeWidth={2.2} aria-hidden="true" /></button>}
     </div>
   )

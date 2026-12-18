@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { nudgeOptions } from './dialogNudge.js'
+import { nudgeOptions, splitFrameTr } from './dialogNudge.js'
 import { glossOf, missingGloss, wordKey } from './dialogGloss.js'
 import { starsInfo } from './dialogStars.js'
 import { beginDialog, hear, askHelp, repeatAsk, summarize } from './dialogDirector.js'
@@ -89,3 +89,16 @@ describe('звёзды загораются за самостоятельные 
     expect(starsInfo(nudged.state, D).list[1]).toBe(true)
   })
 })
+
+describe('перевод конструкции с ветками', () => {
+  it('общее начало — у начала, у веток только продолжения', () => {
+    expect(splitFrameTr(['я стараюсь экономить', 'я стараюсь есть меньше сахара'])).toEqual({ stem: 'я стараюсь…', rest: ['… экономить', '… есть меньше сахара'] })
+    expect(splitFrameTr(['Я стараюсь экономить', 'я стараюсь питаться правильно', 'я стараюсь пить меньше кофе']).stem).toBe('Я стараюсь…')
+  })
+  it('нет общего начала или ветка совпадает с ним целиком — начало без перевода, у веток целые', () => {
+    expect(splitFrameTr(['мне нужно экономить', 'я стараюсь спать'])).toEqual({ stem: '', rest: ['мне нужно экономить', 'я стараюсь спать'] })
+    expect(splitFrameTr(['я стараюсь', 'я стараюсь спать'])).toEqual({ stem: '', rest: ['я стараюсь', 'я стараюсь спать'] })
+    expect(splitFrameTr(['', 'я стараюсь спать']).stem).toBe('')
+  })
+}
+)

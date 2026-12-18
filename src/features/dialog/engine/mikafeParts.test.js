@@ -159,3 +159,14 @@ describe('просьба Пита и вариативность', () => {
     expect(ask(a)).toBe('Small or large for you?'); expect(ask(b)).toBe('What size? Small or large?')
   })
 })
+
+describe('подсказки конструкции «I\'m trying to…» (переводы)', () => {
+  it('перевод начала — «я стараюсь…», у веток — только продолжение', () => {
+    const frame = D.turns.flatMap(t => { const o = nudgeOptions(t, true); return o?.items.some(i => i.stem) ? [o.items] : [] })[0]
+    expect(frame).toBeTruthy()
+    expect(frame[0].tr).toBe('я стараюсь…')
+    const br = frame.filter(i => i.branch)
+    expect(br.length).toBeGreaterThan(1)
+    for (const b of br) { expect(b.tr.startsWith('… ')).toBe(true); expect(b.tr).not.toContain('стараюсь') }
+  })
+})

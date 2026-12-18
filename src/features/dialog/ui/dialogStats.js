@@ -11,7 +11,7 @@ const pickSaid = list => { const keep = new Set([...list].sort((a, b) => b.split
 const isHelp = l => l.kind === 'help' || (l.kind === 'side' && l.intent === 'help')
 
 /**
- * @returns {{ said: string[], helps: number, helpTurns: string[], inexact: { turn: string, heard: string, missed: string[] }[], unclear: number, skipped: string[], omitted: string[],
+ * @returns {{ said: string[], helps: number, helpTurns: string[], inexact: { turn: string, heard: string, missed: string[] }[], unclear: number, skipped: string[], omitted: string[], gaps: { turn: string, heard: string, words: { w: string, miss: boolean }[] }[],
  *   goals: { target: null | number, transfer: null | number } }} goals — уровень помощи (0 — сам) или null (фраза не прозвучала)
  */
 export function buildStats(log = [], summary = {}, dialog = null) {
@@ -24,6 +24,7 @@ export function buildStats(log = [], summary = {}, dialog = null) {
     helps: helps.length,
     helpTurns: [...new Set(helps.map(h => h.turn))].map(lab),
     inexact: you.filter(l => l.kind === 'near').map(l => ({ turn: lab(l.turn), heard: l.text, missed: l.missed ?? [] })),
+    gaps: you.filter(l => l.gaps?.length).map(l => ({ turn: lab(l.turn), heard: l.text, words: l.gaps })), // что из эталонной фразы не прозвучало (по каждой реплике)
     unclear: you.filter(l => l.kind === 'none' || l.kind === 'silence').length,
     skipped: (summary.assisted ?? []).filter(a => a.forced).map(a => lab(a.turn)),
     omitted: [...new Set((summary.omitted ?? []).flatMap(o => o.words))],

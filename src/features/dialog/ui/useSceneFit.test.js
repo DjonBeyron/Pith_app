@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { fitOf, sideOf, KMAX, COLLAR, HEAD, COUNTER, TAIL, BUB_PX, SIDE_MAX, PENDANT_UP, GAP, KB_EXTRA, KMIN, dropOf, SCENE_PANEL, SCENE_PANEL_NARROW, PANEL_PX, scenePanelOf } from './useSceneFit.js'
+import { dxOf, fitOf, sideOf, KMAX, COLLAR, HEAD, COUNTER, TAIL, BUB_PX, SIDE_MAX, PENDANT_UP, GAP, KB_EXTRA, KMIN, dropOf, SCENE_PANEL, SCENE_PANEL_NARROW, PANEL_PX, scenePanelOf } from './useSceneFit.js'
 
 const at = (H, f, frac) => H / 2 + (frac - 0.5) * H * f.k + f.shift
 
@@ -60,5 +60,11 @@ describe('fitOf: посадка сцены', () => {
     expect(sideOf(375)).toBe(82) // не 86: кулон не заходит за табличку «RING TO ORDER»
     expect(sideOf(320)).toBe(54)
     expect(sideOf(900)).toBe(SIDE_MAX)
+  })
+  it('сдвиг под глаза Мии не зависит от того, доехала ли сцена: замер посреди анимации даёт тот же ответ (владелец 2026-12-18: «Мия наполовину за экраном»)', () => {
+    const e = 30, k = 1.28, axis = 201, side = 92 // глаза на 30 px сцены правее центра слоя
+    const want = dxOf({ eyesX: axis + 0 + 1 * e, axis, side, k, now: { tx: 0, k: 1 } })
+    expect(want).toBe(Math.round(side - e * k))
+    for (const now of [{ tx: 20, k: 1.1 }, { tx: want, k }, { tx: -40, k: 0.92 }]) expect(dxOf({ eyesX: axis + now.tx + now.k * e, axis, side, k, now })).toBe(want)
   })
 })

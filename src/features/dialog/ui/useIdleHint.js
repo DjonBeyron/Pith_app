@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
 
 // Ученик молчит и не трогает микрофон (журнал владельца v3.3.443: 160 секунд тишины — подсказки не было, она ждала попытки): через несколько секунд ожидания экран сам зовёт
-// подсказку. steps — [[мс от начала ожидания, функция]]; идёт запись (busyRef) — шаг пропускается. Отсчёт начинается заново на каждое ожидание ответа (key).
+// подсказку. steps — [[мс от начала ожидания, функция]]; идёт запись или ученик печатает (busyRef) — шаг ОТКЛАДЫВАЕТСЯ: проверяется снова каждые RETRY_MS и срабатывает, когда запись кончилась без ответа
+// (владелец 2026-12-18: «подсказки не должны появляться, если пользователь начал говорить»; раньше шаг в таком случае пропадал совсем). Отсчёт начинается заново на каждое ожидание ответа (key).
 export const IDLE_MS = 5000
+export const RETRY_MS = 1000
 
 export function useIdleHint({ listening, key, steps, busyRef }) {
   const stepsRef = useRef(steps)
@@ -10,7 +12,9 @@ export function useIdleHint({ listening, key, steps, busyRef }) {
   const count = steps.length
   useEffect(() => {
     if (!listening) return undefined
-    const timers = Array.from({ length: count }, (_, i) => setTimeout(() => { if (!busyRef.current) stepsRef.current[i]?.[1]?.() }, stepsRef.current[i][0]))
+    const timers = []
+    const arm = (i, ms) => { timers[i] = setTimeout(() => { if (busyRef.current) arm(i, RETRY_MS); else stepsRef.current[i]?.[1]?.() }, ms) }
+    for (let i = 0; i < count; i++) arm(i, stepsRef.current[i][0])
     return () => timers.forEach(clearTimeout)
   }, [listening, key, count, busyRef])
 }

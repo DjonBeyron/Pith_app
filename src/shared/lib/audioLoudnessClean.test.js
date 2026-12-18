@@ -1,15 +1,17 @@
 import { describe, it, expect } from 'vitest'
-import { cleanOutputOf, normalizeBuffer, gainFor, CLEAN, PRESETS } from './audioLoudness.js'
+import { cleanOutputOf, hushClean, normalizeBuffer, gainFor, CLEAN, PRESETS } from './audioLoudness.js'
 
-const ctxOf = () => { const made = []; const node = kind => { const n = { kind, to: null, connect(x) { n.to = x }, threshold: { value: 0 }, ratio: { value: 0 }, knee: { value: 0 }, attack: { value: 0 }, release: { value: 0 } }; made.push(n); return n }
+const ctxOf = () => { const made = []; const node = kind => { const n = { kind, to: null, connect(x) { n.to = x }, gain: { value: 1 }, threshold: { value: 0 }, ratio: { value: 0 }, knee: { value: 0 }, attack: { value: 0 }, release: { value: 0 } }; made.push(n); return n }
   return { made, destination: { kind: 'dest' }, createDynamicsCompressor: () => node('comp'), createBiquadFilter: () => node('eq'), createWaveShaper: () => node('shape'), createGain: () => node('gain') } }
 
 describe('чистый путь голосов финала', () => {
   it('выход — один страховочный лимитер прямо в destination: без среза низов, сжатия и «потолка»', () => {
     const ctx = ctxOf()
     const out = cleanOutputOf(ctx)
-    expect(ctx.made.map(n => n.kind)).toEqual(['comp'])
-    expect(out.to).toBe(ctx.destination)
+    expect(ctx.made.map(n => n.kind)).toEqual(['comp', 'gain']) // лимитер и единичное усиление-«тише» (hushClean): без среза низов и сжатия
+    expect(out.to).toBe(ctx.made[1]); expect(ctx.made[1].to).toBe(ctx.destination)
+    expect(hushClean(ctx, true)).toBe(true); expect(ctx.made[1].gain.value).toBe(0)
+    hushClean(ctx, false); expect(ctx.made[1].gain.value).toBe(1)
     expect(out.threshold.value).toBe(-1.5); expect(out.ratio.value).toBe(20)
     expect(cleanOutputOf(ctx)).toBe(out) // один на контекст
   })

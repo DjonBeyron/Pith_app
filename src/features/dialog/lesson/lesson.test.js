@@ -23,11 +23,15 @@ function rig({ off = false, onShow = () => {}, now = null } = {}) {
 }
 
 describe('сценарий урока', () => {
-  it('двенадцать шагов (пять — про «I am trying to»), восемь — во втором проходе, порядок долей шага', () => {
+  it('двенадцать шагов (пять — про «I am trying to»), одна волна: пример Пита только в первых двух шагах, порядок долей шага', () => {
     const l = lessonOf(dialog)
     expect(l.steps.map(s => s.id)).toEqual(['hello', 'order', 'size', 'sorry', 'taste', 'cake', 'frame', 'reason', 'refuse', 'drink', 'salad', 'bye'])
     const b = lessonBeats(l)
-    expect(b.filter(x => x.t === 'quick').map(x => x.text)).toEqual(['Hi! Welcome to Mikafe.', 'What can I get you?', 'Small or large for you?', 'Cheese or pepperoni?', 'Would you like some chocolate cake?', 'A cola then? Only one dollar!', 'A salad then? Very healthy!', 'Only the pizza then! See you soon!'])
+    expect(b.some(x => x.t === 'quick' || x.t === 'fork')).toBe(false) // второго прохода и развилки нет (владелец 2026-12-18)
+    expect(b.filter(x => x.t === 'demo').map(x => x.step)).toEqual(['hello', 'order'])
+    expect(b.filter(x => x.t === 'you').map(x => x.demo)).toEqual([1, 0, ...Array(10).fill(-1)])
+    expect(b.at(-2)).toMatchObject({ t: 'say', text: 'всё, ты готов. пошли за пиццей' })
+    expect(lessonOf({ lesson: { ...dialog.lesson, outro: '', quick: { outro: 'старое прощание' } } }).outro).toBe('старое прощание') // сохранённый урок прежнего вида
     const first = b.slice(1, 10).map(x => x.t)
     expect(first).toEqual(['say', 'ask', 'mean', 'pills', 'say', 'demo', 'say', 'you', 'leave'])
     expect(b.at(-1).t).toBe('end')
@@ -46,7 +50,7 @@ describe('сценарий урока', () => {
   })
   it('мелочи сценария', () => {
     const b = lessonBeats(lessonOf(dialog))
-    expect(b.filter(x => x.t === 'quick').at(-1).last).toBe(true)
+    expect(b.filter(x => x.t === 'say').map(x => x.text)).toContain('мне нужны обе, это both, пополам') // без примера Пита его просьба звучит словами
     expect(pillMean({ ru: 'привет' }, 1)).toBe('это переводится как, привет')
   })
   it('нет шагов — урока нет', () => { expect(lessonOf({})).toBeNull(); expect(lessonOf({ lesson: { steps: [{ pills: [] }] } })).toBeNull() })
@@ -69,60 +73,45 @@ describe('ход урока', () => {
     const r = rig({ off: true, onShow: (s, run) => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
     const res = await r.run.start()
     expect(res.done).toBe(true)
-    expect(res.picks).toMatchObject({ hello: 'Hello', cake: 'Yes, please', reason: "I'm trying to save money" })
-    expect(r.said).toContain('а если бы отказывался, сказал бы так') // выбрал «Yes, please»; в быстром прогоне свой прошлый ответ стоит в середине — касание первой пилюли берёт соседнюю
+    expect(res.picks).toMatchObject({ hello: 'Hi', cake: 'Yes, please', reason: "I'm trying to save money" })
     expect(r.said.at(-1)).toBe('всё, ты готов. пошли за пиццей')
     expect(r.states.at(-1).of).toBe(12)
-    expect(r.states.at(-1).dots).toEqual(Array(12).fill(2)) // точки шагов: после второго прохода — целые
-    expect(r.states.some(s => !s.quick && s.dots.join('') === '111000000000')).toBe(true) // в первом проходе — половинки
-    const q = r.states.find(s => s.quick && s.phase === 'you')
-    expect(q.top.text).toBe('Hi! Welcome to Mikafe.') // второй проход: вопрос кафе текстом сверху…
-    expect(r.said.filter(t => t === 'Hi! Welcome to Mikafe.')).toHaveLength(2) // …и звучит голосом Пита: в первом проходе и во втором
+    expect(r.states.at(-1).dots).toEqual(Array(12).fill(2))
+    expect(r.said.filter(t => t === 'Hi! Welcome to Mikafe.')).toHaveLength(1) // одна волна
+    expect(r.said.filter(t => t === 'Hello')).toHaveLength(1) // пример Пита
+    expect(r.said.filter(t => t === 'Large, please')).toHaveLength(0) // с третьего шага Пит свой пример не показывает
   })
-  it('развилка после первого прохода: пилюли-выбор касанием; «Сразу в кафе» — урок кончается с cafe, второго прохода нет', async () => {
-    const r = rig({ off: true, onShow: (s, run) => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(s.fork ? 1 : 0)) } })
-    const res = await r.run.start()
-    expect(res).toMatchObject({ done: true, cafe: true })
-    expect(r.states.some(s => s.quick)).toBe(false)
-    const f = r.states.find(s => s.fork && s.phase === 'you')
-    expect(f.pills.map(p => p.en)).toEqual(['Пройти ещё раз', 'Сразу в кафе'])
-    expect(r.said).toContain('вот и весь разговор. пройдём его ещё раз, уже без моих объяснений, или сразу в кафе?')
-    expect(r.said).not.toContain('Пройти ещё раз') // пилюли развилки Пит не произносит
-    const old = lessonOf({ lesson: { ...dialog.lesson, quick: { intro: ['вот и весь разговор. а теперь пройдём его ещё раз, уже без моих объяснений', 'дальше сам'] } } })
-    expect(old.quick).toMatchObject({ ask: expect.stringContaining('или сразу в кафе'), intro: ['дальше сам'] }) // сохранённый урок без ask: развилка стандартная, прежняя первая реплика не звучит дважды
+  it('пилюлю, которую Пит сам показал в этом шаге, после касания он не повторяет: микрофон сразу', async () => {
+    let step = 0
+    const r = rig({ onShow: (s, run) => {
+      if (s.phase !== 'you' || !s.pills.length) return
+      if (s.picked < 0 && step === 0) { step = 1; r.mark = r.said.length; queueMicrotask(() => run.tap(1)) } // «Hello» — пример Пита в первом шаге
+      else if (step === 1 && s.pills[1]?.s === 'lit ear') { step = 2; expect(r.said.length).toBe(r.mark); queueMicrotask(() => run.stop()) }
+    } })
+    await r.run.start()
+    expect(step).toBe(2)
+    expect(r.states.some(s => s.pills[1]?.s === 'lit')).toBe(false) // «заряжания» под голос Пита не было
   })
   it('со слухом: касание → Пит говорит фразу → слушаем только её; слова заливают, фраза — принята', async () => {
     let step = 0
     const r = rig({ onShow: (s, run) => {
       if (step === 2 && s.lane === 'out') { step = 3; expect(s.old.length).toBe(3); expect(s.pills).toEqual([]) } // засчитано — пилюли уезжают сразу, не ждут следующего шага
       if (s.phase !== 'you' || !s.pills.length) return
-      if (s.picked < 0 && step === 0) { step = 1; queueMicrotask(() => run.tap(1)) }
-      else if (step === 1 && s.pills[1]?.s === 'lit ear') { step = 2; queueMicrotask(() => { run.heard.word(0, false); expect(run.state().pills[1].fill).toBe(1); run.heard.phrase(1) }) }
+      if (s.picked < 0 && step === 0) { step = 1; queueMicrotask(() => run.tap(0)) }
+      else if (step === 1 && s.pills[0]?.s === 'lit ear') { step = 2; queueMicrotask(() => { run.heard.word(0, false); expect(run.state().pills[0].fill).toBe(1); run.heard.phrase(0) }) }
       else if (step === 3 && s.phase === 'you' && s.picked < 0) { step = 4; queueMicrotask(() => run.stop()) }
     } })
     const res = await r.run.start()
     expect(res.done).toBe(false)
     expect(step).toBe(4)
-    expect(res.picks.hello).toBe('Hello')
-    expect(r.hearLog).toContainEqual(['arm', 1])
-    expect(r.said.filter(t => t === 'Hello')).toHaveLength(2) // пример Пита и повтор по касанию
-    expect(r.said[r.said.lastIndexOf('Hello') - 1]).toBe('попробуй сказать') // после касания: «попробуй сказать» + фраза
-    const lit = r.states.findIndex(s => s.pills[1]?.s === 'lit'), ear = r.states.findIndex(s => s.pills[1]?.s === 'lit ear')
+    expect(res.picks.hello).toBe('Hi')
+    expect(r.hearLog).toContainEqual(['arm', 0])
+    expect(r.said.filter(t => t === 'Hi')).toHaveLength(1) // повтор по касанию: эту пилюлю Пит не показывал
+    expect(r.said[r.said.lastIndexOf('Hi') - 1]).toBe('попробуй сказать') // после касания: «попробуй сказать» + фраза
+    const lit = r.states.findIndex(s => s.pills[0]?.s === 'lit'), ear = r.states.findIndex(s => s.pills[0]?.s === 'lit ear')
     expect(lit).toBeGreaterThan(-1); expect(ear).toBeGreaterThan(lit) // сначала пилюля «заряжается» (говорит Пит), потом сигнал «говори»
-    expect(r.hearLog.findIndex(x => x[0] === 'arm' && x[1] === 1)).toBeGreaterThan(-1)
+    expect(r.hearLog.findIndex(x => x[0] === 'arm' && x[1] === 0)).toBeGreaterThan(-1)
     expect(r.armedBeforeEar).toBe(true) // слух принимает раньше сигнала: кто начал говорить чуть раньше, того уже слышат
-  })
-  it('второй проход: касание пилюли — Пит молчит, микрофон сразу; ухо — сначала Пит говорит фразу', async () => {
-    let mode = 0
-    const r = rig({ onShow: (s, run) => {
-      if (s.phase !== 'you' || !s.pills.length) return
-      if (!s.quick) { if (s.picked < 0) queueMicrotask(() => run.tap(0)); else if (s.pills[s.picked]?.s === 'lit ear') queueMicrotask(() => run.heard.phrase(s.picked)); return }
-      if (mode === 0 && s.picked < 0) { mode = 1; r.mark = r.said.length; queueMicrotask(() => run.tap(0)) }
-      else if (mode === 1 && s.pills[0]?.s === 'lit ear') { mode = 2; expect(r.said.length).toBe(r.mark); expect(s.pills.some(p => p.s === 'lit')).toBe(false); queueMicrotask(() => run.tap(1, true)) }
-      else if (mode === 2 && s.pills[1]?.s === 'lit ear') { mode = 3; expect(r.said.at(-1)).toBe(s.pills[1].en); queueMicrotask(() => run.stop()) }
-    } })
-    await r.run.start()
-    expect(mode).toBe(3)
   })
   it('говорит, не выбрав пилюлю, — Пит просит сначала выбрать', async () => {
     let did = false

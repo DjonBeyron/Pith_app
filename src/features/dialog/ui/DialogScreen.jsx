@@ -63,9 +63,11 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const voiceSrcs = useCallback(() => [...new Set(Object.values(dialog.voice ?? {}).map(v => v?.url).filter(Boolean))].map(u => srcOf?.(u)).filter(Boolean), [dialog.voice, srcOf])
   const [outAt, setOutAt] = useState(0)
   const [sound, setSound] = useState(false) // звук игры ответил на запуск: до этого Мия стоит молча
+  const repeatRef = useRef(null); useEffect(() => { repeatRef.current = run.repeat })
   const ring = useCallback(() => {
     ringBell() // звонок звучит сразу, в самом тапе — до запуска звука игры (владелец 2026-12-10)
-    if (rung) { dlog('ui', 'звонок — Мия возвращается'); setGoneAt(-1); return }
+    if (rung) { dlog('ui', 'звонок — Мия возвращается и повторяет реплику'); setGoneAt(-1); repeatRef.current?.(); return } // владелец 2026-12-18: вернулась по звонку — повторяет последнюю фразу
+    setHello(false)
     const ready = dialogSound.begin({ srcs: voiceSrcs() })
     dlog('ui', 'звонок на стойке — Мия выходит')
     setRung(true); setOutAt(performance.now()) // Мия выскакивает сразу, по самому тапу (журнал владельца 2026-12-10: запуск звука шёл 2,6 с, звонок «не срабатывал» — тапали второй раз); говорит — когда звук готов
@@ -74,7 +76,6 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   useEffect(() => { dialogSound.warm(voiceSrcs()) }, [voiceSrcs])
   useEffect(() => startLagWatch({ what: () => sceneWhat(rootRef.current) }), []) // журнал лагов: медленные кадры и замирания с тем, что было на экране (dialogLag.js)
   useEffect(() => () => dialogSound.end(), [])
-  useEffect(() => { if (!rung && !task) return undefined; const t = setTimeout(() => setHello(false), task ? 6000 : 8000); return () => clearTimeout(t) }, [task, rung])
   useEffect(() => { dlogReset({ id: dialog.id, seed, turns: dialog.turns.length, voiceLines: Object.keys(dialog.voice ?? {}).length }) }, [dialog, seed])
   useEffect(() => {
     for (const l of run.log.slice(logged.current)) dlog(l.who === 'you' ? 'you' : 'say', { who: l.who, kind: l.kind, text: l.text, ...(l.intent ? { intent: l.intent } : {}) })
@@ -157,12 +158,12 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (
         <div className="dlgAdmin">
-          <SendLogButton className="dlgLogBtn" label="📤" title="Лог сцены в GitHub" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => { dlog('ui', 'открыт попап отправки лога'); setLogOpen(true); micOff() }} onClose={() => { dlog('ui', 'попап лога закрыт — звук игры перезапущен'); setLogOpen(false); dialogSound.reopen(); micOff() }} data-testid="dialog-send-log" />
+          <SendLogButton className="dlgLogBtn" label="📤" title="Лог сцены в GitHub" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => { dlog('ui', 'открыт попап отправки лога'); dialogSound.hush(true); setLogOpen(true); micOff() }} onClose={() => { dlog('ui', 'попап лога закрыт — звук игры перезапущен'); setLogOpen(false); dialogSound.reopen(); micOff() }} data-testid="dialog-send-log" />
           <DialogSettings trLine={trLine} onTrLine={setTrLine} />
           <AdminAnswers turn={turn} />
         </div>
       )}
-      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} />
+      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} round={`${run.attempt}-${run.npcKey}`} />
       <PitToasts notes={notes} hideKey={answers} />
       <PitTask task={task} up={hello} open={sheet} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>

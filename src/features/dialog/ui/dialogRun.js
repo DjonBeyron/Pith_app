@@ -4,6 +4,7 @@
 //           npcKey (новая реплика Мии = новый ключ сцены), npcAt (какой idx у этой реплики), log (весь разговор для админа) }
 // Фазы: speaking — идёт очередь реплик (панель микрофона уехала вниз), listening — ждём ученика, done — диалог закончен.
 import { beginDialog, hear, askHelp, repeatAsk, idleNudge } from '../engine/dialogDirector.js'
+import { missedWords } from '../engine/dialogGaps.js'
 
 const isNpc = l => l?.who === 'npc'
 
@@ -38,7 +39,8 @@ export function advance(r, at) {
 export function onHeard(r, dialog, heard) {
   if (runPhase(r) !== 'listening') return r
   const g = hear(r.game, dialog, heard)
-  return applyGame(r, g, { who: 'you', kind: g.judge.kind, intent: g.judge.intent?.id ?? g.judge.side ?? null, text: heard || '(тишина)', turn: r.game.turnId, ...(g.judge.near ? { missed: g.judge.near.missed } : {}) })
+  const gaps = g.judge.kind === 'intent' || g.judge.kind === 'near' ? missedWords(g.judge.intent, heard) : null // слова эталона, которых не было в сказанном — для разбора Пита
+  return applyGame(r, g, { who: 'you', kind: g.judge.kind, intent: g.judge.intent?.id ?? g.judge.side ?? null, text: heard || '(тишина)', turn: r.game.turnId, ...(g.judge.near ? { missed: g.judge.near.missed } : {}), ...(gaps ? { gaps } : {}) })
 }
 
 /** «Пит, помоги» */

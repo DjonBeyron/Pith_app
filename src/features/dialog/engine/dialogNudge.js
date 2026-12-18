@@ -17,6 +17,18 @@ const alsoOf = (turn, it, lesson) => (Array.isArray(it.also) ? it.also : (lesson
 const item = (text, ru = '', icon = null, tr = ru) => ({ text, ru, tr, ...(icon ? { icon } : {}) })
 
 export const BRANCH_MAX = 3
+/** Перевод конструкции с ветками (владелец 2026-12-18): целые переводы веток («я стараюсь экономить», «я стараюсь есть меньше сахара») делятся по словам на общее начало («я стараюсь») и
+ *  продолжения («экономить», «есть меньше сахара»). Общего начала нет, или у какой-то ветки после него ничего не остаётся — начало без перевода, у веток целые переводы.
+ *  Возвращает { stem: 'я стараюсь…' | '', rest: ['… экономить', …] } (rest — по порядку входа). */
+export function splitFrameTr(full) {
+  const words = full.map(t => String(t ?? '').trim().split(/\s+/).filter(Boolean))
+  const whole = { stem: '', rest: words.map(w => w.join(' ')) }
+  if (words.length < 2 || words.some(w => !w.length)) return whole
+  let n = 0
+  while (words.every(w => w[n] && w[n].toLowerCase() === words[0][n].toLowerCase())) n++
+  if (!n || words.some(w => w.length <= n)) return whole
+  return { stem: `${words[0].slice(0, n).join(' ')}…`, rest: words.map(w => `… ${w.slice(n).join(' ')}`) }
+}
 /** Конструкция и её ветки (владелец 2026-12-11: «основную конструкцию показывать и разветвления»): несколько ответов хода начинаются одинаково («I'm trying to» + причина) — первой строкой начало
  *  («I'm trying to…», stem), ниже продолжения («… save money», branch; full — ответ целиком). Меньше двух таких ответов — null (обычные варианты) */
 export function frameOptions(open) {
@@ -25,7 +37,8 @@ export function frameOptions(open) {
   const cut = i => sampleOf(i).slice(0, sampleOf(i).length - i.fillers[0].length).trim()
   const stem = cut(list[0])
   if (!stem || list.some(i => low(cut(i)) !== low(stem))) return null
-  return [{ ...item(`${stem}…`, '', list[0].icon ?? null), stem: true }, ...list.map(i => ({ ...item(`… ${i.fillers[0]}`, '', null, i.ru ?? ''), branch: true, full: sampleOf(i) }))]
+  const tr = splitFrameTr(list.map(i => i.ru ?? '')) // перевод начала — у начала, перевод только продолжения — у ветки (целая фраза — intent.ru)
+  return [{ ...item(`${stem}…`, '', list[0].icon ?? null, tr.stem), stem: true }, ...list.map((i, k) => ({ ...item(`… ${i.fillers[0]}`, '', null, tr.rest[k]), branch: true, full: sampleOf(i) }))]
 }
 
 /** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru, icon? }] } или null (подсказывать нечего).

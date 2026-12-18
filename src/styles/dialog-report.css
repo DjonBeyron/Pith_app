@@ -26,3 +26,7 @@
 .dlgRepTicket { margin: 0; padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; background: rgba(255, 210, 87, 0.12); color: #ffd257; }
 .dlgRepTicket--muted { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.6); font-weight: 600; }
 .dlgRepSign { text-align: right; font-size: 11px; font-style: italic; color: rgba(255, 255, 255, 0.45); }
+/* «Не прозвучало»: эталонная фраза целиком, слова, которых не было в сказанном, — приглушены и подчёркнуты */
+.dlgRepGaps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
+.dlgRepGaps li { display: flex; flex-wrap: wrap; gap: 0 5px; }
+.dlgRepGap { background: none; color: rgba(255, 255, 255, 0.45); text-decoration: underline wavy #ff8a8a; text-underline-offset: 3px; }

@@ -69,7 +69,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
         <div className="plsnEdges" aria-hidden="true" />
         <div className="plsnThreads" key={st?.belt ?? 0} data-move={st?.belt ? '' : undefined} aria-hidden="true" />
         <button type="button" className="plsnBack" onClick={close} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
-        {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => llog('ui', 'открыт попап отправки журнала')} onClose={() => { llog('ui', 'попап журнала закрыт — звук игры перезапущен'); dialogSound.reopen('комментарий к логам (репетиция)') }} />}
+        {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => { llog('ui', 'открыт попап отправки журнала — голоса заглушены'); dialogSound.hush(true) }} onClose={() => { llog('ui', 'попап журнала закрыт — звук игры перезапущен'); dialogSound.reopen('комментарий к логам (репетиция)') }} />}
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-v={st.dots[i] || undefined} data-at={i === st.at - 1 ? '' : undefined} />)}</div>}
         {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} keyPhrase={lesson.key} old />}
         <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} keyPhrase={lesson.key} enter={!!st?.topBelt} />

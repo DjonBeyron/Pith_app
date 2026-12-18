@@ -114,3 +114,15 @@ describe('распознаватель глотает «I» в «I\'m»', () => 
     expect(judgeTurn(turn, 'no thanks am trying to save money').intent?.id).toBe('reason')
   })
 })
+
+describe('запинка в начале ответа', () => {
+  const turn = { intents: [{ id: 'pizza', say: ['(a|one)? pizza (please)?'], ideal: 'A pizza, please' }, { id: 't', target: true, say: ["i'm trying to save money"], ideal: "I'm trying to save money" }] }
+  it('«a one pizza please» — лишнее слово-запинка в начале ответ не ломает', async () => {
+    const { judgeTurn, dropLead } = await import('./dialogJudge.js')
+    expect(judgeTurn(turn, 'a one pizza please').kind).toBe('intent')
+    expect(judgeTurn(turn, 'uh pizza please').intent.id).toBe('pizza')
+    expect(judgeTurn(turn, "well, i'm trying to save money").intent.id).toBe('t')
+    expect(dropLead('pizza please')).toBeNull()
+    expect(judgeTurn(turn, 'a big salad').kind).not.toBe('intent')
+  })
+})

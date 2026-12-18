@@ -35,6 +35,13 @@ export function omittedArticles(ideal, heard) {
  *  одиночное «am» без «i» перед ним читаем как «i'm». Вторая попытка сверки — только если с услышанным как есть ничего не совпало */
 export const fixHeard = heard => String(heard ?? '').replace(/(^|[^a-z'])(?<!\bi )am\b/gi, (m, pre) => `${pre}i'm`)
 
+/** Запинка в начале («a one pizza please», «uh small please» — журнал владельца 2026-12-18: верный ответ не засчитан): услышанное без первого слова-запинки; не запинка — null */
+const LEAD = new Set(['a', 'uh', 'um', 'er', 'ah', 'oh', 'eh', 'hm', 'hmm', 'well', 'so', 'and', 'the'])
+export function dropLead(heard) {
+  const m = String(heard ?? '').trim().match(/^([a-z']+)[\s,.!?]+(\S.*)$/i)
+  return m && LEAD.has(m[1].toLowerCase()) ? m[2] : null
+}
+
 function matchIntent(intent, heard) {
   const exact = !!intent.target
   return asList(intent.say).some(src => matchPattern(src, heard, { exact }).passed)
@@ -63,6 +70,7 @@ export function judgeTurn(turn, heard) {
   if (!hasWords(text)) return { kind: 'silence', heard: text }
   let intent = (turn.intents ?? []).find(it => matchIntent(it, text))
   if (!intent) { const fixed = fixHeard(text); if (fixed !== text) intent = (turn.intents ?? []).find(it => matchIntent(it, fixed)) }
+  if (!intent) { const cut = dropLead(text); if (cut) intent = (turn.intents ?? []).find(it => matchIntent(it, cut)) ?? (fixHeard(cut) !== cut ? (turn.intents ?? []).find(it => matchIntent(it, fixHeard(cut))) : undefined) }
   if (intent) return { kind: 'intent', heard: text, intent, articleOmitted: omittedArticles(intent.ideal, text) }
   const side = sideKind(text)
   if (side) return { kind: 'side', heard: text, side }

@@ -20,6 +20,14 @@ function DialogReportCard({ data }) {
             <ul className="dlgRepSaid">{data.said.map(t => <li key={t}><Check size={13} />{t}</li>)}</ul>
           </section>
         )}
+        {data.gaps?.length > 0 && (
+          <section className="dlgRepBlock" data-testid="dialog-report-gaps">
+            <h5>Не прозвучало</h5>
+            <ul className="dlgRepGaps">{data.gaps.map((g, i) => (
+              <li key={i}>{g.words.map((x, j) => x.miss ? <mark key={j} className="dlgRepGap">{x.w}</mark> : <span key={j}>{x.w}</span>)}</li>
+            ))}</ul>
+          </section>
+        )}
         {data.goals.length > 0 && (
           <section className="dlgRepBlock">
             <h5>Главное из модуля</h5>

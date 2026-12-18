@@ -45,6 +45,15 @@ describe('dialogSound — звук сцены финала от актуальн
     expect(t.calls).toEqual(['mounted:true', 'restart:комментарий к логам'])
     expect(t.sound.mic.getStream()).not.toBeNull()
   })
+  it('окно комментария открыто — голоса финала заглушены; закрыто — возвращаются после перезапуска звука игры', async () => {
+    const t = setup(); const hushed = []
+    t.deps.hushClean = (_ctx, on) => hushed.push(on)
+    t.sound.begin({ srcs: [] }); await flush()
+    t.sound.hush(true)
+    expect(hushed).toEqual([true]); expect(t.el.muted).toBe(true)
+    t.sound.reopen(); await flush()
+    expect(hushed).toEqual([true, false]); expect(t.el.muted).toBe(false)
+  })
   it('сцена звук игры не запускала — закрытие окна комментария его и не запускает', () => {
     const t = setup({ on: { mic: false, loud: false } })
     t.sound.begin({ srcs: [] }); t.calls.length = 0

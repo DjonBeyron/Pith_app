@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildStats, turnLabel } from './dialogStats.js'
+import { reportData } from './dialogChatText.js'
 import { initialRun, runPhase, advance, onHeard, onHelp } from './dialogRun.js'
 import { summarize } from '../engine/dialogDirector.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
@@ -33,6 +34,19 @@ describe('buildStats: настоящая статистика', () => {
   })
   it('артикль, пропущенный в ответах', () => {
     expect(stats(play('pizza please')).omitted).toEqual(['a'])
+  })
+  it('пропущенные слова эталона доходят до статистики и до данных картинки Пита', () => {
+    const r = play('pizza please', 'large', 'both', "I'm trying to please both", 'cola', "no thanks trying save money", 'thank you')
+    const s = stats(r)
+    expect(s.gaps.map(g => g.heard)).toContain('pizza please')
+    const g = s.gaps.find(x => x.heard === 'pizza please')
+    expect(g.words.filter(x => x.miss).map(x => x.w)).toEqual(['a'])
+    const d = reportData({ stats: s, summary: summarize(r.game), dialog: MIKAFE })
+    expect(d.gaps.length).toBeGreaterThan(0)
+    expect(d.gaps[0].words.map(x => x.w).join(' ')).toBe('a pizza please')
+  })
+  it('сказано всё слова в слово — пропусков нет', () => {
+    expect(stats(play('a pizza please', 'large')).gaps).toEqual([])
   })
   it('подпись хода: своя (label) или по роли', () => {
     expect(turnLabel({ turns: [{ id: 'x', label: 'про друзей' }] }, 'x')).toBe('про друзей')

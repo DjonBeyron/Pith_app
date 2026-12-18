@@ -46,6 +46,14 @@ export function fitOf(H, P, extra = 0) {
   return { k, shift, raise, lift, line, cardsTop: Math.max(TOP_BAND - 8, Math.round(bubbleTop - CARDS_H)) }
 }
 
+/** Сдвиг сцены, при котором середина глаз Мии встанет на axis + side. Сцена может быть В ДВИЖЕНИИ (transform доезжает 0,38 с): now = { tx, k } — её сдвиг и масштаб сейчас.
+ *  Раньше новый сдвиг считался от записанного, а не от текущего: второй замер посреди анимации прибавлял поправку ещё раз — Мия уезжала за край экрана (журнал владельца 2026-12-18) */
+export function dxOf({ eyesX, axis, side, k, now }) {
+  const e = (eyesX - axis - now.tx) / (now.k || 1) // глаза относительно центра слоя, до масштаба
+  return Math.round(side - e * k)
+}
+const nowOf = scn => { try { const m = new DOMMatrixReadOnly(getComputedStyle(scn).transform); return { tx: m.m41, k: m.a || 1 } } catch { return { tx: 0, k: 1 } } }
+
 const FLIP = { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' } // как въезд панели (dialog-panel.css)
 const flip = (el, d) => { if (el?.animate && Math.abs(d) >= 1) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'translateY(0)' }], FLIP) }
 
@@ -74,7 +82,7 @@ export function useSceneFit(rootRef, panelRef, extra = 0) {
       was = { H, W, sceneP, realP }
       const eyes = root.querySelector('.cat-eyes')?.getBoundingClientRect(), box = root.getBoundingClientRect(), side = sideOf(box.width)
       root.style.setProperty('--dlg-side', `${side}px`)
-      if (eyes?.width) root.style.setProperty('--dlg-dx', `${Math.round((parseFloat(root.style.getPropertyValue('--dlg-dx')) || 0) + box.left + box.width / 2 + side - eyes.left - eyes.width / 2)}px`)
+      if (eyes?.width && root.dataset.mia !== 'gone') root.style.setProperty('--dlg-dx', `${dxOf({ eyesX: eyes.left + eyes.width / 2, axis: box.left + box.width / 2, side, k, now: nowOf(root.querySelector('.dlgScene .scn')) })}px`) // Мия убежала за край (translate) — не меряем
       else if (tries++ < 120) raf = requestAnimationFrame(apply) // спрайт Мии ещё не отрисован — глаза замерим следующим кадром (иначе Мия встала бы на ось и потом переехала)
     }
     applyRef.current = apply

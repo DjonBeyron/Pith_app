@@ -56,7 +56,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const endLesson = useCallback(res => {
     dialogSound.end()
     if (res?.done) saveLesson(given.id, res.picks)
-    if (res?.cafe) { say('me', LESSON_TEXT.pickCafe); setPass('cafe'); return } // развилка репетиции: сразу в кафе — репетиция стоит под переходом, пока он не закроет экран
+    if (res?.done) { setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     setLessonOn(null)
     say('text', LESSON_TEXT[res?.done ? 'done' : (res?.part ?? 0) >= PASS_PART ? 'enough' : 'quit'])
   }, [given.id, say])

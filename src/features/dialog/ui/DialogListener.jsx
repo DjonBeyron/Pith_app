@@ -43,7 +43,8 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   useEffect(() => { if (sp.phase === 'run') markTap() }, [sp.phase])
   const heardLive = sp.phase === 'run' ? String(sp.view?.interim ?? '').trim() : ''
   const [typingNow, setTypingNow] = useState(false) // в строке клавиатуры уже есть текст
-  useEffect(() => { onBusy?.(!!heardLive || typingNow) }, [heardLive, typingNow, onBusy])
+  const recording = sp.phase === 'run'
+  useEffect(() => { onBusy?.(!!heardLive || typingNow || recording) }, [heardLive, typingNow, recording, onBusy]) // идёт запись — подсказка ждёт её конца
   const autoRun = useRef(false) // текущая запись включилась сама
   const was = useRef(sp.phase)
   const spRef = useRef(sp)
