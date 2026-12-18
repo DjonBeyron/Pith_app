@@ -96,7 +96,7 @@ export function reportData({ stats, summary, reward = null, finalTicket = null, 
   if (main) goals.push({ label: main, state: stateOf(stats.goals.target) })
   if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) goals.push({ label: parts.length > 1 ? `${parts.at(-1)} …` : 'фраза в новой ситуации', state: stateOf(stats.goals.transfer) })
   const t = ticketLine(reward?.ticket ?? null, summary.lights.used, finalTicket)
-  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], gaps: (stats.gaps ?? []).slice(0, 4), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0, ticket: t }
+  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0, ticket: t }
 }
 
 /**

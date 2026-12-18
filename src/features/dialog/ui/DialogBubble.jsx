@@ -7,7 +7,7 @@ import { tokensOf, tokenStarts, shownAt } from './dialogTyping.js'
 // prev — до трёх прошлых реплик Мии [{ text }]: показываются ТОЛЬКО когда история открыта кнопкой-переключателем на углу облачка (hist; тап ловит экран по рамке кнопки): лежат над облачком
 // «уходящими вверх» (чем старше, тем мельче и тусклее, .dlgBubHist); слова в них тоже нажимаются (перевод даёт Пит).
 // Поэтому положение и вид как у штатного; штатное облачко сцены отключено (display 'none'). Лежит внутри .scn (children SceneRenderer).
-function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false, clock = null, over = false, next = false }) { // clock() → секунда звука реплики сейчас | null: слова идут по часам самого звука (пауза, подвисание, медленный темп — без расхождения); over — реплика доиграла
+function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false, clock = null, over = false, next = false, ru = '' }) { // clock() → секунда звука реплики сейчас | null: слова идут по часам самого звука (пауза, подвисание, медленный темп — без расхождения); over — реплика доиграла
   const tokens = useMemo(() => tokensOf(text), [text])
   const starts = useMemo(() => tokenStarts(tokens, words, duration), [tokens, words, duration])
   const [shown, setShown] = useState(0)
@@ -58,6 +58,7 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
       <div className="scn-bubble__text" aria-hidden="true">
         {tokens.map((t, i) => <span key={i} className={all || i < shown ? 'dlgTok is-on' : 'dlgTok'}>{t}{' '}</span>)}
       </div>
+      {ru && <div className="dlgBubTr" aria-hidden="true">{ru}</div>}
       <span className="scn-bubble__tail" aria-hidden="true"><svg viewBox="0 0 26 16" preserveAspectRatio="none"><path d="M0 0 H26 C22 0 20.5 1.2 19 3.6 L14.8 13.6 C14 15.6 12 15.6 11.2 13.6 L7 3.6 C5.5 1.2 4 0 0 0 Z" fill="#fff" /></svg></span>
     </div>
   )

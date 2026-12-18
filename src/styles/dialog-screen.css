@@ -133,9 +133,12 @@
 .dlg[data-mia='away'] .scn-bubble { visibility: hidden; }
 /* Ученик долго молчит, микрофон погас — Мия убегает за правый край (замах влево и рывок, как Пит при увороте в игре); микрофон включили снова — возвращается оттуда же (владелец 2026-12-10) */
 /* Едет весь слой сцены (Мия вместе с облачком — текст убегает с ней), одним свойством translate на композиторе: быстро и без рывков, темп — как нырок и выныривание Пита (word-lane-cat-dodge.css). Вернулась — облачко «выпрыгивает» следом */
-.dlgScene .scn { transition: translate 0.44s cubic-bezier(0.34, 1.45, 0.5, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); } /* transform — пересадка сцены, когда панель растёт под клавиатуру (useSceneFit) */
+.dlgScene .scn { transition: translate 0s, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1); } /* transform — пересадка сцены, когда панель растёт под клавиатуру (useSceneFit) */
 .dlg[data-mia='gone'] .dlgScene .scn { translate: 105vw 0; transition: translate 0.26s cubic-bezier(0.5, 0, 0.75, 0.5); }
-.dlgScene .scn-bubble { transition: opacity 0.18s ease 0.4s, scale 0.34s cubic-bezier(0.34, 1.5, 0.5, 1) 0.4s; }
+/* Уходит Мия всегда вправо, возвращается всегда из-под стойки (владелец 2026-12-18): убежав за край, она «ныряет» под стойку (без движения на экране), слой сцены встаёт на место мгновенно, и кот поднимается штатной пружиной */
+.dlg[data-mia='gone'] .scn-cat { translate: 0 230px; transition: translate 0s linear 0.3s; }
+.dlgScene .scn-bubble { transition: opacity 0.18s ease 1.05s, scale 0.34s cubic-bezier(0.34, 1.5, 0.5, 1) 1.05s; } /* облачко — когда Мия уже поднялась из-под стойки */
+.dlgBubTr { margin-top: 0.3em; padding-top: 0.3em; border-top: 1px solid rgba(255, 255, 255, 0.28); font-family: 'Comfortaa', sans-serif; font-size: 0.82em; font-weight: 500; line-height: 1.2; color: #e4dcff; text-wrap: balance; animation: popFadeIn 0.25s ease-out backwards; } /* перевод реплики Мии — вместе с переводом подсказок */
 .dlg[data-mia='gone'] .scn-bubble { opacity: 0; scale: 0.6; transition: opacity 0.1s ease 0.26s, scale 0s linear 0.3s; }
 @media (prefers-reduced-motion: reduce) { .dlgBell.is-wait { animation: none; } .dlgScene .scn-cat { transition: none; } }
 .dlgSetCard { z-index: 8; }

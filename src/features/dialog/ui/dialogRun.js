@@ -40,7 +40,7 @@ export function onHeard(r, dialog, heard) {
   if (runPhase(r) !== 'listening') return r
   const g = hear(r.game, dialog, heard)
   const gaps = g.judge.kind === 'intent' || g.judge.kind === 'near' ? missedWords(g.judge.intent, heard) : null // слова эталона, которых не было в сказанном — для разбора Пита
-  return applyGame(r, g, { who: 'you', kind: g.judge.kind, intent: g.judge.intent?.id ?? g.judge.side ?? null, text: heard || '(тишина)', turn: r.game.turnId, ...(g.judge.near ? { missed: g.judge.near.missed } : {}), ...(gaps ? { gaps } : {}) })
+  return applyGame(r, g, { who: 'you', kind: g.judge.kind, intent: g.judge.intent?.id ?? g.judge.side ?? null, text: heard || '(тишина)', turn: r.game.turnId, ...(g.judge.near ? { missed: g.judge.near.missed } : {}), ...(gaps ? { gaps } : {}), ...(g.judge.intent?.ru ? { ru: g.judge.intent.ru } : {}) })
 }
 
 /** «Пит, помоги» */

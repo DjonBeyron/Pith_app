@@ -10,7 +10,7 @@
 .dlgRepStars svg[data-on] { color: #ffd257; fill: #ffd257; }
 .dlgRepBlock h5 { margin: 0 0 5px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #bc82fa; }
 .dlgRepSaid { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 5px; }
-.dlgRepSaid li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: rgba(182, 254, 59, 0.12); border: 1px solid rgba(182, 254, 59, 0.35); font-size: 13px; font-weight: 600; color: #d9ff9a; }
+.dlgRepSaid li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 12px; background: rgba(182, 254, 59, 0.12); border: 1px solid rgba(182, 254, 59, 0.35); font-size: 13px; font-weight: 600; color: #d9ff9a; }
 .dlgRepTable { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .dlgRepTable th, .dlgRepTable td { padding: 6px 8px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: left; }
 .dlgRepTable th { font-weight: 800; background: rgba(255, 255, 255, 0.04); }
@@ -30,3 +30,6 @@
 .dlgRepGaps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }
 .dlgRepGaps li { display: flex; flex-wrap: wrap; gap: 0 5px; }
 .dlgRepGap { background: none; color: rgba(255, 255, 255, 0.45); text-decoration: underline wavy #ff8a8a; text-underline-offset: 3px; }
+.dlgRepSaid li > span { display: flex; flex-direction: column; }
+.dlgRepSaid li i, .dlgRepGaps li i { font-style: normal; font-size: 11.5px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
+.dlgRepGaps li i { flex-basis: 100%; }

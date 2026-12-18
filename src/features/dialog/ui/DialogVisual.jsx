@@ -26,7 +26,7 @@ function OptCard({ c, i, onPoke, trOn }) {
 // Что в пузырьке: картинка и английская фраза (перевод — только вне режима частей). options — варианты ответа хода (dialogNudge.nudgeOptions: в режиме частей видны с начала хода, иначе после заминки);
 // нет вариантов — одни картинки хода (turn.visual = { kind, items, labels?: false }; цена «38» — ценник). Это показ, не кнопки (отвечают голосом): тап «прожимает»
 // пузырёк, а ответом не считается — onPoke зовёт Пита («не тыкай пальцем — скажи ей»). Компонент один на сцену: прошлые пузырьки держит, пока они лопаются. Только opacity/transform.
-function DialogVisual({ visual = null, options = null, visible, onPoke = null, round = '' }) {
+function DialogVisual({ visual = null, options = null, visible, onPoke = null, round = '', onTr = null }) {
   const opts = options?.length ? options : null
   const cards = opts ?? (visual?.items ?? []).slice(0, 3).map(id => ({ icon: id, text: visual.labels === false || isPrice(id) ? '' : labelOf(id), ru: '' }))
   const price = opts ? (visual?.items ?? []).find(isPrice) ?? null : null // ценник хода (счёт) показываем и при вариантах-фразах
@@ -34,8 +34,9 @@ function DialogVisual({ visual = null, options = null, visible, onPoke = null, r
   const [keep, setKeep] = useState(EMPTY_HINTS) // что показано сейчас (или лопается) и открыт ли перевод — сбрасывается при каждом новом появлении (dialogHintsState.js)
   const next = syncHints(keep, { visible, id, cards, price, round })
   if (next !== keep) setKeep(next)
+  const hasTr = next.cards.some(c => c.tr && c.tr !== c.ru), trOn = hasTr && next.trOn && next.vis
+  useEffect(() => { onTr?.(trOn) }, [trOn, onTr]) // экран показывает перевод и в облачке Мии
   if (!next.cards.length) return null
-  const hasTr = next.cards.some(c => c.tr && c.tr !== c.ru), trOn = hasTr && next.trOn
   const toggleTr = () => { dlog('ui', `перевод подсказок: ${trOn ? 'скрыт' : 'показан'}`); setKeep({ ...next, trOn: !trOn }) }
   const tree = next.cards.some(c => c.stem) && next.cards.some(c => c.branch) // конструкция с продолжениями: начало слева, продолжения справа, между ними пунктир (DialogOptLinks)
   return (

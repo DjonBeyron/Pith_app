@@ -17,14 +17,14 @@ function DialogReportCard({ data }) {
         {data.said.length > 0 && (
           <section className="dlgRepBlock">
             <h5>Ты сказал в кафе</h5>
-            <ul className="dlgRepSaid">{data.said.map(t => <li key={t}><Check size={13} />{t}</li>)}</ul>
+            <ul className="dlgRepSaid">{data.said.map(t => <li key={t}><Check size={13} /><span>{t}{data.saidRu?.[t] && <i>{data.saidRu[t]}</i>}</span></li>)}</ul>
           </section>
         )}
         {data.gaps?.length > 0 && (
           <section className="dlgRepBlock" data-testid="dialog-report-gaps">
             <h5>Не прозвучало</h5>
             <ul className="dlgRepGaps">{data.gaps.map((g, i) => (
-              <li key={i}>{g.words.map((x, j) => x.miss ? <mark key={j} className="dlgRepGap">{x.w}</mark> : <span key={j}>{x.w}</span>)}</li>
+              <li key={i}>{g.words.map((x, j) => x.miss ? <mark key={j} className="dlgRepGap">{x.w}</mark> : <span key={j}>{x.w}</span>)}{g.ru && <i>{g.ru}</i>}</li>
             ))}</ul>
           </section>
         )}

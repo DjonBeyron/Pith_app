@@ -21,7 +21,7 @@ const THINK_MS = 1800 // пауза Мии перед ответом на ска
 const NEXT_MS = 280  // пауза между её репликами подряд
 const OUT_MS = 1300  // после звонка: Мия сначала выскакивает из-под стойки целиком (движение 0,35 + 0,9 с, dialog-screen.css) и только потом говорит
 
-function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = null, hist = false, hold = false, outAt = 0 }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
+function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = null, hist = false, hold = false, outAt = 0, tr = false }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
   const scene = useMemo(() => miaScene(line), [line])
   const apiRef = useRef(null)
   const [rate] = useState(() => (line?.slow ? Math.min(REPEAT_RATE, miaRate(getLevel())) : miaRate(getLevel()))) // темп Мии по уровню слуха ученика: при низком — чуть медленнее (miaRate.js)
@@ -66,7 +66,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
   }, [line, finish, rate, hold, srcOf, at])
   return (
     <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf}>
-      {said && <DialogBubble next={at > 0} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} />}
+      {said && <DialogBubble next={at > 0} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} ru={tr ? line?.ru ?? '' : ''} />}
     </SceneRenderer>
   )
 }

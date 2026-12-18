@@ -5,8 +5,6 @@ const ROLE_LABEL = { warmup: 'про заказ', choice: 'про выбор', t
 
 export const turnLabel = (dialog, id) => { const t = dialog?.turns?.find(x => x.id === id); return t?.label || ROLE_LABEL[t?.role] || 'в диалоге' }
 
-/** До четырёх фраз ученика для разбора: самые длинные (в них больше сказано), в том порядке, как звучали */
-const pickSaid = list => { const keep = new Set([...list].sort((a, b) => b.split(/\s+/).length - a.split(/\s+/).length).slice(0, 4)); return list.filter(t => keep.has(t)) }
 
 const isHelp = l => l.kind === 'help' || (l.kind === 'side' && l.intent === 'help')
 
@@ -20,11 +18,12 @@ export function buildStats(log = [], summary = {}, dialog = null) {
   const lab = id => turnLabel(dialog, id)
   const hit = role => { const h = (summary.targetHits ?? []).find(x => x.role === role); return h ? h.help : null }
   return {
-    said: pickSaid([...new Set(you.filter(l => l.kind === 'intent').map(l => l.text))]), // что Мия поняла — словами ученика: с этого Пит начинает разбор
+    said: [...new Set(you.filter(l => l.kind === 'intent').map(l => l.text))], // ВСЁ, что Мия поняла, — словами ученика (владелец 2026-12-18: «всё, что прозвучало»; раньше — четыре самые длинные фразы)
+    saidRu: Object.fromEntries(you.filter(l => l.kind === 'intent' && l.ru).map(l => [l.text, l.ru])), // перевод ответа (intent.ru) по сказанному тексту
     helps: helps.length,
     helpTurns: [...new Set(helps.map(h => h.turn))].map(lab),
     inexact: you.filter(l => l.kind === 'near').map(l => ({ turn: lab(l.turn), heard: l.text, missed: l.missed ?? [] })),
-    gaps: you.filter(l => l.gaps?.length).map(l => ({ turn: lab(l.turn), heard: l.text, words: l.gaps })), // что из эталонной фразы не прозвучало (по каждой реплике)
+    gaps: you.filter(l => l.gaps?.length).map(l => ({ turn: lab(l.turn), heard: l.text, words: l.gaps, ru: l.ru ?? '' })), // что из эталонной фразы не прозвучало (по каждой реплике)
     unclear: you.filter(l => l.kind === 'none' || l.kind === 'silence').length,
     skipped: (summary.assisted ?? []).filter(a => a.forced).map(a => lab(a.turn)),
     omitted: [...new Set((summary.omitted ?? []).flatMap(o => o.words))],
