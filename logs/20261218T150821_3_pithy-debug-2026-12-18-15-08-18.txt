@@ -1,0 +1,72 @@
+[00:55:29.982] [DB READ] curricula list
+[00:55:29.983] [DB READ] app_settings prompt_control
+[00:55:29.984] [DB READ] app_settings ui_sound_volume eq_sensitivity
+[00:55:29.984] [DB READ] app_settings feed_signals
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.985] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:29.994] [DB RPC] set_prompt_group
+[00:55:29.994] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:29.995] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:30.395] [RACE] гонок с датами: 1 → выбрана: «Новая гонка» 2026-10-09T14:00:00+00:00 — 2026-10-11T13:59:00+00:00
+[00:55:30.395] [RACE-POPUP] проверка: фаза ended | юзер: есть | итоги видел: false
+[00:55:30.404] [DB OK] curricula loaded 9 rows
+[00:55:30.688] [RATING] мои достижения: journey_start, level10, clean_final
+[00:55:31.293] [RATING] топ: 15 строк лидер: Eеуууу (8960 XP)
+[00:55:31.310] [RATING] моё место: 3 из 15
+[00:55:31.570] [DB READ] curricula list
+[00:55:31.570] [DB READ] app_settings game2_phrases
+[00:55:31.570] [DB READ] app_settings race_phrase_ru
+[00:55:31.570] [DB READ] app_settings race_phrase_scene
+[00:55:32.413] [RACE] моя запись в гонке: нет
+[00:55:32.413] [RACE] состояние: фаза ended, модули: нет
+[00:55:32.502] [RACE] моя запись в гонке: нет
+[00:55:32.502] [RACE-POPUP] итоги не показываем: не финишировал
+[00:55:32.502] [RACE-POPUP] анонс: неделя 2026-12-14 | модуль пройден: 2026-12-14 | анонс показан: — → нет
+[00:55:32.520] [STREAK] touch_daily_login → {"ok":true,"today":"2026-12-19","is_pro":true,"streak":1,"longest":190,"saved_by":null,"first_today":false,"pro_weekday_used":true,"has_freeze_charge":false,"auto_freeze_charges_left":0}
+[00:55:32.746] [DB OK] curricula loaded 9 rows
+[00:55:33.087] [DB READ] curricula list
+[00:55:33.087] [DB READ] app_settings rotate_cat_lines
+[00:55:33.395] [DB OK] curricula loaded 9 rows
+[00:55:49.799] [LS READ] lesson_ids for cb171683-4bfb-48f0-8486-f9a9decd5eef → 7 ids: ["b01e88f3-c54c-46c9-81a6-4bf9021d76dd","23ca0d0d-230a-4148-99ad-0218d7bd9d89","c171d573-7fa5-4d71-ae17-c5c5a908c111","c4a1cd3a-c6df-4ffe-aaa6-e3f4255b7e24","283919d0-7dab-4764-8507-b85e604cf670","56aca071-3907-429f-a96f-62eede9cb5e4","ba8b6fa5-73b7-47ab-980b-a6e2049052fe"]
+[00:55:49.802] [DB READ] curricula media cb171683-4bfb-48f0-8486-f9a9decd5eef
+[00:55:49.802] [FETCH] loading 7 lessons from DB: ["b01e88f3-c54c-46c9-81a6-4bf9021d76dd","23ca0d0d-230a-4148-99ad-0218d7bd9d89","c171d573-7fa5-4d71-ae17-c5c5a908c111","c4a1cd3a-c6df-4ffe-aaa6-e3f4255b7e24","283919d0-7dab-4764-8507-b85e604cf670","56aca071-3907-429f-a96f-62eede9cb5e4","ba8b6fa5-73b7-47ab-980b-a6e2049052fe"]
+[00:55:49.803] [AUTH] event: INITIAL_SESSION accuratekemper@gmail.com
+[00:55:49.803] [AUTH] restore: user accuratekemper@gmail.com
+[00:55:50.901] [FETCH OK] 7 lessons returned from DB
+[00:55:50.901] [FETCH] ordered result: ["b01e88 \"Старт\"","23ca0d \"I'm\"","c171d5 \"Trying\"","c4a1cd \"To\"","283919 \"Please\"","56aca0 \"Both\"","ba8b6f \"Финал\""]
+[00:55:50.922] [DB READ] app_settings teacher_default
+[00:55:50.922] [DB READ] lesson script ba8b6fa5-73b7-47ab-980b-a6e2049052fe
+[00:55:51.129] [STARS] с сервера: 3 уроков со звёздами
+[00:55:51.145] [DB OK] default teacher Пит без лого
+[00:55:51.505] [DB OK] lesson loaded ba8b6fa5-73b7-47ab-980b-a6e2049052fe 1 nodes
+[00:55:59.397] [ENERGY] start_lesson → ba8b6fa5-73b7-47ab-980b-a6e2049052fe {"ok":true,"energy":5}
+[00:55:59.447] [DB READ] app_settings pit_dialog_voice_mikafe-pizza
+[01:03:13.897] [STREAK] bump_streak_on_lesson → {"ok":true,"streak":2,"longest":190,"incremented":true,"prev_streak":1}
+[01:03:14.197] [TICKET] award(модуль cb171683-4bfb-48f0-8486-f9a9decd5eef , подсказок 0 ) → {"ok":false,"clean":true,"reason":"already"}
+[01:03:33.397] [LEGEND] приоритетов: 1 уже видел: true
+[01:03:33.406] [DB READ] curricula media cb171683-4bfb-48f0-8486-f9a9decd5eef
+[01:03:33.423] [STARS] с сервера: 3 уроков со звёздами
+[01:03:36.919] [DB READ] lesson script ba8b6fa5-73b7-47ab-980b-a6e2049052fe
+[01:03:38.614] [DB OK] lesson loaded ba8b6fa5-73b7-47ab-980b-a6e2049052fe 1 nodes
+[01:03:40.436] [DB READ] app_settings pit_dialog_voice_mikafe-pizza
+[01:03:41.942] [ENERGY] start_lesson → ba8b6fa5-73b7-47ab-980b-a6e2049052fe {"ok":true,"energy":5}
