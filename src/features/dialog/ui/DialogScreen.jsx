@@ -37,6 +37,8 @@ import '../../../styles/dialog-panel.css'
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
+const POKE_TEXT = 'скажи это Мии вслух'
+
 export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = null, onDone, onClose }) {
   const run = useDialogRun(dialog, { seed })
   const { phase, line, summary } = run
@@ -52,6 +54,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [hello, setHello] = useState(true) // просьба Пита в начале сцены: висит несколько секунд под его аватаром, до первого ответа
   const [notes, setNotes] = useState([]) // переводы слов и реплик Мии (тап по слову): всплывают у аватара Пита и гаснут (PitToasts). Подсказок Пита в сцене нет (владелец 2026-12-11)
   const note = useCallback(text => setNotes(list => (list.at(-1)?.text === text ? list : [...list, { id: `${list.length}`, text }])), []) // тап подряд по тому же слову — не дублируем
+  const poke = useCallback(() => { dlog('ui', 'тап по подсказке — Пит: скажи вслух'); setNotes(list => [...list, { id: `${list.length}`, text: POKE_TEXT }]) }, []) // подсказка — не кнопка: Пит объясняет, что делать (владелец 2026-12-18)
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
   useEffect(() => { setSheet(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
   const coachAt = phase === 'speaking' && line?.who === 'coach' ? run.idx : -1, lineDone = run.lineDone
@@ -165,7 +168,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
           <AdminAnswers turn={turn} />
         </div>
       )}
-      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} round={`${run.attempt}-${run.npcKey}`} onTr={onTr} />
+      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} round={`${run.attempt}-${run.npcKey}`} onTr={onTr} onPoke={poke} />
       <PitToasts notes={notes} hideKey={answers} />
       <PitTask task={task} up={hello} open={sheet} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>

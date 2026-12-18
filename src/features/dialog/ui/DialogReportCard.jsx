@@ -28,6 +28,12 @@ function DialogReportCard({ data }) {
             ))}</ul>
           </section>
         )}
+        {data.order?.length > 0 && (
+          <section className="dlgRepBlock" data-testid="dialog-report-order">
+            <h5>Порядок слов</h5>
+            <ul className="dlgRepGaps">{data.order.map((o, i) => <li key={i}><s>{o.heard}</s><span>→</span><b>{o.right}</b>{o.ru && <i>{o.ru}</i>}</li>)}</ul>
+          </section>
+        )}
         {data.goals.length > 0 && (
           <section className="dlgRepBlock">
             <h5>Главное из модуля</h5>

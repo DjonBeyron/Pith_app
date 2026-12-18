@@ -33,3 +33,5 @@
 .dlgRepSaid li > span { display: flex; flex-direction: column; }
 .dlgRepSaid li i, .dlgRepGaps li i { font-style: normal; font-size: 11.5px; font-weight: 500; color: rgba(255, 255, 255, 0.6); }
 .dlgRepGaps li i { flex-basis: 100%; }
+.dlgRepGaps li s { color: rgba(255, 255, 255, 0.5); text-decoration-color: #ff8a8a; }
+.dlgRepGaps li b { color: #d9ff9a; }

@@ -8,8 +8,8 @@
 .dlgTrBtn:active { scale: 0.92; }
 @keyframes dlgTrIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dlgTrOut { from { opacity: 1; } to { opacity: 0; } }
-.dlgOptTr { --tr-ease: cubic-bezier(0.22, 1, 0.36, 1); display: grid; grid-template-rows: 0fr; width: 0; min-width: 100%; opacity: 0; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.16s ease-out; } /* width 0 + min-width 100%: перевод не раздвигает пилюлю — ширину задаёт английская фраза, длинный перевод переносится (скачка ширины при раскрытии нет); сворачиваясь, текст гаснет раньше */
+.dlgOptTr { --tr-ease: cubic-bezier(0.22, 1, 0.36, 1); display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.16s ease-out; }
 .dlgOptTr > span { display: block; min-height: 0; overflow: hidden; }
 .dlgSide.is-tr .dlgOptTr { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.3s ease-out 0.12s; } /* рост высоты 0.45 с, текст проявляется чуть позже начала роста */
-.dlgOptTr i { display: block; padding-top: 3px; margin-top: 0; color: #cfd4e0; }
+.dlgOptTr i { display: block; padding-top: 3px; margin-top: 0; color: #cfd4e0; overflow-wrap: normal; word-break: keep-all; } /* перевод РАСШИРЯЕТ пилюлю (владелец 2026-12-18): одной строкой, пока пилюля помещается в ряд (max-width), иначе перенос по словам — никогда по буквам. Место под перевод пилюля держит сразу, поэтому при раскрытии ширина не скачет */
 @media (prefers-reduced-motion: reduce) { .dlgOptTr, .dlgTrBtn { transition: none; } .dlgSide.is-on .dlgTrBtn { animation: none; opacity: 1; } .dlgSide.is-out .dlgTrBtn { animation: none; } }

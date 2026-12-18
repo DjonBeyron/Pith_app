@@ -24,6 +24,7 @@ export function buildStats(log = [], summary = {}, dialog = null) {
     helpTurns: [...new Set(helps.map(h => h.turn))].map(lab),
     inexact: you.filter(l => l.kind === 'near').map(l => ({ turn: lab(l.turn), heard: l.text, missed: l.missed ?? [] })),
     gaps: you.filter(l => l.gaps?.length).map(l => ({ turn: lab(l.turn), heard: l.text, words: l.gaps, ru: l.ru ?? '' })), // что из эталонной фразы не прозвучало (по каждой реплике)
+    order: you.filter(l => l.order).map(l => ({ heard: l.text, right: l.order, ru: l.ru ?? '' })), // слова те же, порядок не тот: ответ принят, но в сводке показано, как надо (владелец 2026-12-18)
     unclear: you.filter(l => l.kind === 'none' || l.kind === 'silence').length,
     skipped: (summary.assisted ?? []).filter(a => a.forced).map(a => lab(a.turn)),
     omitted: [...new Set((summary.omitted ?? []).flatMap(o => o.words))],

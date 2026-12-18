@@ -34,7 +34,7 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
       const ow = el.offsetWidth, sc = ow ? el.getBoundingClientRect().width / ow : 0 // масштаб экрана к единицам сцены (сцена увеличена, облачко «пружинит»)
       if (!sc) return
       const range = document.createRange(); let l = Infinity, r = -Infinity
-      for (const n of el.querySelectorAll('.scn-bubble__text, .scn-bubble__name')) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width) { l = Math.min(l, q.left); r = Math.max(r, q.right) } }
+      for (const n of el.querySelectorAll('.scn-bubble__text, .scn-bubble__name, .dlgBubTr')) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width) { l = Math.min(l, q.left); r = Math.max(r, q.right) } }
       if (!(r > l)) return
       const cs = getComputedStyle(el), pad = cs.boxSizing === 'border-box' ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0
       el.style.width = `${Math.ceil((r - l) / sc + pad) + 1}px`
@@ -45,7 +45,7 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     const root = el.closest('.dlg'), mo = root && typeof MutationObserver !== 'undefined' ? new MutationObserver(fit) : null // шрифт облачка в единицах сцены зависит от --dlg-k (useSceneFit пишет его в style корня после монтажа и при смене размеров)
     mo?.observe(root, { attributes: true, attributeFilter: ['style'] })
     return () => { window.removeEventListener('resize', fit); mo?.disconnect() }
-  }, [text, name])
+  }, [text, name, ru]) // перевод расширяет облачко: одной строкой, пока влезает в max-width (владелец 2026-12-18)
   return (
     <div ref={ref} className={`scn-bubble scn-bubble--c dlgBubble${next ? ' dlgBubble--next' : ''}`} role="status" aria-live="polite" aria-label={text}>
       {prev?.length > 0 && <span className={`dlgHistBtn${hist ? ' is-on' : ''}`} aria-hidden="true" data-testid="dialog-hist-btn"><History strokeWidth={2.4} /></span>}

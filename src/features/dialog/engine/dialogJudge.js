@@ -42,6 +42,29 @@ export function dropLead(heard) {
   return m && LEAD.has(m[1].toLowerCase()) ? m[2] : null
 }
 
+/** Поправил себя на ходу («one a pizza please» — журнал владельца 2026-12-18: ответ не принят): услышанное без первых одного-двух слов, если остаётся хотя бы два слова */
+export function dropStarts(heard) {
+  const w = String(heard ?? '').trim().split(/\s+/)
+  return [1, 2].filter(n => w.length - n >= 2).map(n => w.slice(n).join(' '))
+}
+
+const SCRAMBLE_MAX = 6
+function* perms(a, n = a.length) {
+  if (n <= 1) { yield a.slice(); return }
+  for (let i = 0; i < n; i++) { yield* perms(a, n - 1); const k = n % 2 ? 0 : i;[a[k], a[n - 1]] = [a[n - 1], a[k]] }
+}
+/** Те же слова в другом порядке («please a pizza»; владелец 2026-12-18: «всё равно принимать, а в сводке сказать»): { intent, right — как надо } или null. До SCRAMBLE_MAX слов */
+export function scrambled(turn, heard) {
+  const w = tokenize(heard)
+  if (w.length < 2 || w.length > SCRAMBLE_MAX) return null
+  for (const p of perms(w)) {
+    const text = p.join(' ')
+    const intent = (turn.intents ?? []).find(it => matchIntent(it, text))
+    if (intent) { const key = x => tokenize(x).sort().join(' '); return { intent, right: intent.ideal && key(intent.ideal) === key(text) ? intent.ideal : text } }
+  }
+  return null
+}
+
 function matchIntent(intent, heard) {
   const exact = !!intent.target
   return asList(intent.say).some(src => matchPattern(src, heard, { exact }).passed)
@@ -74,6 +97,10 @@ export function judgeTurn(turn, heard) {
   if (intent) return { kind: 'intent', heard: text, intent, articleOmitted: omittedArticles(intent.ideal, text) }
   const side = sideKind(text)
   if (side) return { kind: 'side', heard: text, side }
+  const mix = scrambled(turn, text)
+  if (mix) return { kind: 'intent', heard: text, intent: mix.intent, articleOmitted: [], order: mix.right }
+  const find = t => (turn.intents ?? []).find(it => matchIntent(it, t))
+  for (const cut of dropStarts(text)) { const it = find(cut) ?? (fixHeard(cut) !== cut ? find(fixHeard(cut)) : undefined); if (it) return { kind: 'intent', heard: text, intent: it, articleOmitted: omittedArticles(it.ideal, text) } }
   const near = nearTarget(turn, text)
   if (near) return { kind: 'near', heard: text, intent: near.intent, near }
   return { kind: 'none', heard: text }

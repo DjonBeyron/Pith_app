@@ -126,3 +126,16 @@ describe('запинка в начале ответа', () => {
     expect(judgeTurn(turn, 'a big salad').kind).not.toBe('intent')
   })
 })
+
+describe('поправка на ходу и порядок слов (владелец 2026-12-18)', () => {
+  const turn = { intents: [{ id: 'pizza', say: ['(a|one) pizza (please)?'], ideal: 'A pizza, please' }] }
+  it('«one a pizza please» — принято: первое слово отброшено', () => {
+    expect(judgeTurn(turn, 'one a pizza please')).toMatchObject({ kind: 'intent', intent: { id: 'pizza' } })
+  })
+  it('те же слова в другом порядке — принято, order говорит, как надо', () => {
+    const r = judgeTurn(turn, 'please a pizza')
+    expect(r).toMatchObject({ kind: 'intent', order: 'A pizza, please' })
+    expect(judgeTurn(turn, 'a pizza please').order).toBeUndefined()
+    expect(judgeTurn(turn, 'banana please').kind).not.toBe('intent')
+  })
+})
