@@ -30,7 +30,7 @@ describe('сценарий урока', () => {
     expect(b.some(x => x.t === 'quick' || x.t === 'fork')).toBe(false) // второго прохода и развилки нет (владелец 2026-12-18)
     expect(b.filter(x => x.t === 'demo').map(x => x.step)).toEqual(['hello', 'order'])
     expect(b.filter(x => x.t === 'you').map(x => x.demo)).toEqual([1, 0, ...Array(10).fill(-1)])
-    expect(b.at(-2)).toMatchObject({ t: 'say', text: 'всё, ты готов. пошли за пиццей' })
+    expect(b.at(-2)).toMatchObject({ t: 'say', text: 'всё, можно идти. пошли за пиццей' })
     expect(lessonOf({ lesson: { ...dialog.lesson, outro: '', quick: { outro: 'старое прощание' } } }).outro).toBe('старое прощание') // сохранённый урок прежнего вида
     const first = b.slice(1, 10).map(x => x.t)
     expect(first).toEqual(['say', 'ask', 'mean', 'pills', 'say', 'demo', 'say', 'you', 'leave'])
@@ -74,7 +74,7 @@ describe('ход урока', () => {
     const res = await r.run.start()
     expect(res.done).toBe(true)
     expect(res.picks).toMatchObject({ hello: 'Hi', cake: 'Yes, please', reason: "I'm trying to save money" })
-    expect(r.said.at(-1)).toBe('всё, ты готов. пошли за пиццей')
+    expect(r.said.at(-1)).toBe('всё, можно идти. пошли за пиццей')
     expect(r.states.at(-1).of).toBe(12)
     expect(r.states.at(-1).dots).toEqual(Array(12).fill(2))
     expect(r.said.filter(t => t === 'Hi! Welcome to Mikafe.')).toHaveLength(1) // одна волна
