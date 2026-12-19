@@ -25,7 +25,7 @@ import { turnOf } from '../engine/dialogDirector.js'
 import { nudgeOptions, BRANCH_MAX } from '../engine/dialogNudge.js'
 import { isParts } from '../engine/dialogParts.js'
 import { briefSteps } from '../engine/dialogBrief.js'
-import { fixHomophones } from './dialogHeardFix.js'
+import { fixHomophones, capFirst } from './dialogHeardFix.js'
 import { glossOf } from '../engine/dialogGloss.js'
 import { withVoice } from '../dialogVoice.js'
 import '../../../styles/dialog-screen.css'
@@ -136,7 +136,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const busy = useRef(false)
   const [kept, setKept] = useState('') // сказанное учеником остаётся на панели, пока Мия «думает» (владелец 2026-12-10: «мгновенно исчезает текст»), и гаснет само (CSS)
   const heardFn = run.heard
-  const onHeard = useCallback(t => { const said = fixHomophones(t, hints); setKept(said); heardFn(said) }, [heardFn, hints]) // «high» вместо «hi» — показываем и засчитываем сказанное (dialogHeardFix.js)
+  const onHeard = useCallback(t => { const said = fixHomophones(t, hints); setKept(capFirst(said)); heardFn(said) }, [heardFn, hints]) // «high» вместо «hi» — показываем и засчитываем сказанное (dialogHeardFix.js)
   const onBusy = useCallback(b => { busy.current = b }, [])
   useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[IDLE_MS, run.hint]] }) // долгое молчание без попытки — варианты ответа
   // Тап по слову Мии (в облачке или в открытой истории её реплик) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).

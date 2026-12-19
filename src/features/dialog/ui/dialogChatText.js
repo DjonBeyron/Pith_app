@@ -6,7 +6,6 @@
 // После сцены разбор начинается с того, что ученик сказал САМ, дальше — фраза, перенос, ОДНО замечание на следующий раз, звёзды и награда. Оценок «плохо» и счёта ошибок нет.
 // После кафе (v3.3.482): кружок «вернулись» → «картинка»-итог (report) → одна строка текстом → голосовое. Виды сообщений: report { data } (итог-инфографика) | go { title, text } (карточка перехода в сцену) | text { text, tone? } | voice { text } (голосовое, текст — расшифровка) | circle { lines: [text] } (видео-кружок Пита) | rules (картинка-схема правил).
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
-import { ticketLine } from './dialogResultText.js'
 import { turnLabel } from './dialogStats.js'
 import { lessonOf } from '../lesson/lessonScript.js'
 
@@ -72,7 +71,7 @@ export const OUTRO_TEXT = {
   phraseHelped: 'фраза {фраза} прозвучала с моей подсказкой',
   phraseMissed: 'фраза {фраза} пока не прозвучала, загляни в кафе ещё раз, она уже близко',
   wishDone: 'и заказ ровно как я просил, спасибо тебе', // просьба Пита (dialog.wish) исполнена
-  wishMissed: 'заказ вышел не совсем как я просил, эх. но ты сам сделал заказ на английском, и это уже успех', // не исполнена: Пит грустит, но хвалит — сцену это не ломает (владелец 2026-12-11)
+  wishMissed: 'заказ вышел не совсем как я просил, эх. но заказ на английском сделан без меня, и это уже успех', // не исполнена: Пит грустит, но хвалит — сцену это не ломает (владелец 2026-12-11)
   ...OUTRO_VOICE,
   bye: 'ты молодец, до встречи', // вторая реплика кружка в конце (кружку нужно минимум две реплики)
 }
@@ -98,26 +97,25 @@ export function moduleWords(dialog, spoken = []) {
     .map(w => ({ w, used: tokenize(w).every(x => said.has(x)) }))
 }
 
-export function reportData({ stats, summary, reward = null, finalTicket = null, dialog = null }) {
+export function reportData({ stats, summary, reward = null, dialog = null }) {
   const parts = [...(dialog?.target?.parts ?? [])].sort((a, b) => a.length - b.length)
   const goals = []
   const main = parts[0] ?? dialog?.target?.phrase
   if (main) goals.push({ label: main, state: stateOf(stats.goals.target) })
   if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) goals.push({ label: parts.length > 1 ? `${parts.at(-1)} …` : 'фраза в новой ситуации', state: stateOf(stats.goals.transfer) })
-  const t = ticketLine(reward?.ticket ?? null, summary.lights.used, finalTicket)
-  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0, ticket: t }
+  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0 } // про билет в сводке не говорим вообще (владелец 2026-12-19)
 }
 
 /**
  * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-09): кружок «вернулись» → «картинка» с итогом (report) → ОДНА строка текстом
  * (замечание на следующий раз или слово о главной фразе) → заключение голосовым. Не шквал текста.
- * @param {{ stats: object, summary: object, reward?: object, finalTicket?: object, dialog?: object }} a
+ * @param {{ stats: object, summary: object, reward?: object, dialog?: object }} a
  */
-export function outroMessages({ stats, summary, reward = null, finalTicket = null, dialog = null }) {
+export function outroMessages({ stats, summary, reward = null, dialog = null }) {
   const say = (id, key, vars) => ({ id, kind: 'text', text: outroText(dialog, key, vars) })
   const times = n => `${n} ${plural(n, ['раз', 'раза', 'раз'])}`
   const out = [{ id: 'back', kind: 'voice', text: outroText(dialog, 'back') }, { // голосовое объясняет «картинку», которая придёт следом (владелец 2026-12-10)
-    id: 'report', kind: 'report', data: reportData({ stats, summary, reward, finalTicket, dialog }) }]
+    id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
   const wish = dialog?.wish?.intents ?? []
   if (wish.length) out.push(say('wish', (summary.got ?? []).some(id => wish.includes(id)) ? 'wishDone' : 'wishMissed')) // у Пита в сцене свой интерес: он первым делом говорит, принесли ли ему то, что он просил
   const parts = dialog?.target?.parts ?? []

@@ -66,14 +66,13 @@ describe('outroMessages: разбор по настоящей статистик
     expect(m.at(-1)).toEqual({ id: 'closing', kind: 'circle', lines: [OUTRO_VOICE.clean, 'ты молодец, до встречи'] })
     expect(text(m)).not.toMatch(/обращались|неточн|пропущен/) // счёта промахов в разборе нет
   })
-  it('«картинка»-итог: звёзды, что сказано, части фразы, счётчики, XP и билет — всё в одной карточке', () => {
+  it('«картинка»-итог: звёзды, что сказано, части фразы, счётчики, XP — всё в одной карточке; про билет ни слова', () => {
     const log = [{ who: 'you', kind: 'intent', text: 'a pizza please', turn: 'order' }, { who: 'you', kind: 'none', text: 'banana', turn: 'size' }, { who: 'you', kind: 'intent', text: 'large', turn: 'size' }, { who: 'you', kind: 'help', turn: 'size' }]
     const sum = summary({ stars: { count: 2, total: 3 }, targetHits: [{ role: 'target', help: 2 }] })
     const d = reportData({ stats: stats(log, sum), summary: sum, reward: { awarded: 12, ticket: { ok: true, clean: true } }, finalTicket: { moduleId: 'M' }, dialog: MIKAFE })
     expect(d).toMatchObject({ title: MIKAFE.title, stars: { count: 2, total: 3 }, said: ['a pizza please', 'large'], helps: 1, unclear: 1, xp: 12 })
     expect(d.goals.map(g => g.state)).toEqual(['helped', 'missed'])
-    expect(d.ticket.text).toMatch(/Чистый финал/)
-    expect(reportData({ stats: stats(), summary: summary(), dialog: MIKAFE }).ticket).toBeNull()
+    expect('ticket' in d).toBe(false) // про билет в сводке не говорим (владелец 2026-12-19)
   })
   it('замечание на следующий раз — ОДНО, самое важное; есть замечание — строки про фразу нет', () => {
     const log = [{ who: 'you', kind: 'near', text: 'x', missed: [], turn: 'both' }, { who: 'you', kind: 'none', turn: 'size' }]

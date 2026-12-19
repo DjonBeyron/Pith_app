@@ -4,7 +4,7 @@ import '../../../styles/dialog-report.css'
 
 // «Картинка» Пита в чате после кафе (владелец 2026-12-09): итог сцены одной инфографикой — будто Пит сам составил табличку и прислал снимком. По сути вёрстка, по виду — картинка
 // (скруглённая карточка без пузыря текста, «подпись» Пита внизу). Данные — dialogChatText.reportData: звёзды, что сказано, части фразы, счётчики, награда.
-const STATE = { self: { text: 'сам', Icon: Check }, helped: { text: 'с подсказкой', Icon: LifeBuoy }, missed: { text: 'пока нет', Icon: Minus } }
+const STATE = { self: { text: 'без подсказки', Icon: Check }, helped: { text: 'с подсказкой', Icon: LifeBuoy }, missed: { text: 'пока нет', Icon: Minus } }
 
 function DialogReportCard({ data }) {
   return (
@@ -16,7 +16,7 @@ function DialogReportCard({ data }) {
         </header>
         {data.said.length > 0 && (
           <section className="dlgRepBlock">
-            <h5>Ты сказал в кафе</h5>
+            <h5>Сказано в кафе</h5>
             <ul className="dlgRepSaid">{data.said.map(t => <li key={t}><Check size={13} /><span>{t}{data.saidRu?.[t] && <i>{data.saidRu[t]}</i>}</span></li>)}</ul>
           </section>
         )}
@@ -53,7 +53,6 @@ function DialogReportCard({ data }) {
           <span><b>{data.unclear}</b>переспросов</span>
           {data.xp > 0 && <span className="dlgRepXp"><b>+{data.xp}</b>XP</span>}
         </div>
-        {data.ticket && <p className={`dlgRepTicket dlgRepTicket--${data.ticket.tone}`}>🎟 {data.ticket.text}</p>}
         <figcaption className="dlgRepSign">составил Пит</figcaption>
       </figure>
     </div>

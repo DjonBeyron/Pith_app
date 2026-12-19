@@ -149,8 +149,9 @@
 .dlg[data-back='a'] .scn-cat { animation: dlgMiaUpA 0.585s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.23s backwards; }
 .dlg[data-back='b'] .scn-cat { animation: dlgMiaUpB 0.585s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.23s backwards; }
 /* Сперва Мия, потом облачко (владелец 2026-12-19): облачко вернувшейся Мии раздувается, когда её подъём пройден на 70 % (0,23 + 0,41 с). До этого его держит в нуле сама анимация (backwards) — и для перевода, и для звонка, и для микрофона */
-.dlg[data-back='a'] .dlgScene .scn--live .scn-bubble.dlgBubble { animation: dlgBubBackA 0.5s 0.64s backwards; }
-.dlg[data-back='b'] .dlgScene .scn--live .scn-bubble.dlgBubble { animation: dlgBubBackB 0.5s 0.64s backwards; }
+/* Класс появления стоит на самом облачке и не снимается (DialogMia: back) — имя анимации не меняется обратно, появление не повторяется */
+.dlgScene .scn--live .scn-bubble.dlgBubble.dlgBubble--backa { animation: dlgBubBackA 0.5s 0.64s backwards; }
+.dlgScene .scn--live .scn-bubble.dlgBubble.dlgBubble--backb { animation: dlgBubBackB 0.5s 0.64s backwards; }
 @keyframes dlgBubBackA { 0% { transform: rotate(-8deg) scale(0); animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1); } 55% { transform: rotate(4deg) scale(1.02); } 80% { transform: rotate(-1.5deg) scale(1); } 100% { transform: none; } }
 @keyframes dlgBubBackB { 0% { transform: rotate(-8deg) scale(0); animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1); } 55% { transform: rotate(4deg) scale(1.02); } 80% { transform: rotate(-1.5deg) scale(1); } 100% { transform: none; } }
 @keyframes dlgMiaUpA { from { translate: 0 230px; } to { translate: 0 0; } }

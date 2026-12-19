@@ -48,6 +48,8 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
   }, [finish])
   const held = useRef(hold)
   const [late0] = useState(back) // реплика после возврата убежавшей Мии: облачко и голос — когда она уже вылезла из-под стойки
+  const [backN, setBackN] = useState({ n: 0, was: back }) // сколько раз Мия вернулась, пока стоит эта реплика (перевод, микрофон): облачко получает СВОЙ класс появления и хранит его — метка экрана data-back гаснет по таймеру, и смена имени анимации запускала появление облачка заново (владелец 2026-12-19: «дёргается, повторяя анимацию», «ложные срабатывания»)
+  if (back !== backN.was) setBackN({ n: backN.n + (back ? 1 : 0), was: back })
   const [said, setSaid] = useState((at > 0 || back) && !hold) // вернувшаяся Мия: облачко в дереве сразу, его появление задерживает CSS // вторая реплика подряд: облачко не пропадает на паузу между репликами (не «скачет»), слова загораются с голосом
   const outRef = useRef(outAt); useEffect(() => { outRef.current = outAt }) // реплика пошла: облачко появляется вместе с голосом — после того, как Мия выскочила / выдержала паузу (владелец 2026-12-10)
   useEffect(() => {
@@ -73,7 +75,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, prev = nul
   return (
     <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf}>
       {!said && !hold && ghost && <DialogBubble out over text={ghost} />}
-      {said && <DialogBubble next={at > 0 && !late0} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} ru={line?.ru ?? ''} trOn={tr} />}
+      {said && <DialogBubble next={at > 0 && !late0} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} prev={prev} hist={hist} clock={line?.audio ? clock : null} over={over} ru={line?.ru ?? ''} trOn={tr} back={late0 || backN.n ? (backN.n % 2 ? 'a' : 'b') : ''} />}
     </SceneRenderer>
   )
 }

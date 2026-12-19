@@ -41,7 +41,7 @@ function DialogChatVoice({ id, text, voiceLine = null, srcOf = null, onDone }) {
     return () => { el.removeEventListener('playing', onPlaying, true); clearTimeout(go); clearTimeout(denied); clearTimeout(stuck); clearTimeout(tail) }
   }, [url, flat, done, dur, text]) // voiceLine — новый объект на каждый рендер чата, в зависимости идёт только длина
   // не озвучено (в админке ещё не нажали «Озвучить всё»): пустой пузырь голосового бесполезен — показываем то же сообщение обычным текстом, чтобы смысл не терялся
-  if (!url) return <div className="playerMsgRow dlgRow"><div className="playerMsgBubble playerMsgBubble--text"><p className="playerText">{text}</p></div></div>
+  if (!url) return <div><div className="playerMsgRow dlgRow"><div className="playerMsgBubble playerMsgBubble--text"><p className="playerText">{text}</p></div></div></div> // строка — в обёртке, как у ленты урока (PlayerFeed меряет толчок истории по соседям обёртки)
   return <div className="dlgRow" ref={row}><AudioModule key={flat ? 'flat' : 'live'} node={node} file={file} onDone={done} /></div>
 }
 

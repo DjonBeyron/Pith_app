@@ -12,7 +12,7 @@ export function ticketLine(ticket, hints, finalTicket) {
 export function noteLine(note) {
   if (!note) return null
   if (note.kind === 'article') return `Пит заметил: слово «${note.word}» (артикль) иногда пропускалось. Мелочь, но в живой речи звучит иначе`
-  if (note.kind === 'assisted') return 'В одном месте Пит подсказал фразу целиком — повтори её завтра сам'
+  if (note.kind === 'assisted') return 'В одном месте Пит подсказал фразу целиком — повтори её завтра без подсказки'
   return null
 }
 
@@ -20,5 +20,5 @@ export function noteLine(note) {
 export function independenceLine(targetHits) {
   if (!targetHits?.length) return null
   const alone = targetHits.filter(h => h.help === 0).length
-  return `Сам(а), без подсказок: ${alone} из ${targetHits.length}`
+  return `Без подсказок: ${alone} из ${targetHits.length}`
 }

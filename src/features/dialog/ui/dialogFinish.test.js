@@ -77,7 +77,7 @@ describe('тексты итога', () => {
     expect(noteLine({ kind: 'article', word: 'a', count: 1 })).toMatch(/«a»/)
     expect(noteLine({ kind: 'assisted' })).toMatch(/повтори/)
     expect(noteLine(null)).toBeNull()
-    expect(independenceLine([{ help: 0 }, { help: 2 }])).toBe('Сам(а), без подсказок: 1 из 2')
+    expect(independenceLine([{ help: 0 }, { help: 2 }])).toBe('Без подсказок: 1 из 2')
     expect(independenceLine([])).toBeNull()
   })
 })

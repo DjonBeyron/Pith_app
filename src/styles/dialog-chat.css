@@ -1,10 +1,11 @@
 /* Чат с Питом вокруг сцены финала-диалога (features/dialog/ui/DialogChat.jsx) — КОПИЯ чата урока: корень `.lessonPlayer`, шапка `PlayerTopBar`, лента `.playerFeed`, ряды и пузыри
-   `.playerMsgRow` / `.playerMsgBubble--text` из styles/player/*. Здесь только отличия: корень лежит внутри `.dlgFinal` (не fixed), нижняя панель с кнопкой, въезд сообщения, схема-картинка правил. */
+   `.playerMsgRow` / `.playerMsgBubble--text` из styles/player/*. Здесь только отличия: корень лежит внутри `.dlgFinal` (не fixed), нижняя панель с кнопкой, схема-картинка правил. */
 .dlgChatRoot { position: absolute; inset: 0; z-index: auto; }
 .dlgChatRoot::after { display: none; } /* растушёвка низа чата урока (layout.css) тут не нужна: внизу своя панель */
-.dlgRow { animation: dlgRowIn 190ms ease-out; }
-@keyframes dlgRowIn { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-.dlgChatSpacer { transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1); flex: none; }
+/* Въезд сообщения и толчок истории — лента урока (PlayerFeed.jsx, Web Animations на transform): своей CSS-анимации у строки (.dlgRow) нет. Обёртка строк повторяет раскладку ленты (.playerFeedInner);
+   её трансформом история доезжает, когда распорка под нижнюю панель разом меняет высоту (DialogChat.jsx) — перехода высоты (раскладка всей ленты каждый кадр) нет. */
+.dlgFeedShift { display: flex; flex-direction: column; gap: 4px; }
+.dlgChatSpacer { flex: none; }
 .dlgChatPanel {
   position: absolute; z-index: 80; left: 0; right: 0; bottom: 0; padding: 12px 14px calc(env(safe-area-inset-bottom) + 12px); pointer-events: none;
   background: linear-gradient(to top, #0e1013 70%, rgba(14, 16, 19, 0)); opacity: 0; transform: translateY(16px); transition: opacity 0.28s, transform 0.28s;
@@ -27,7 +28,7 @@
 .dlgRulesChat .playerMsgBubble { align-self: flex-start; }
 .dlgRulesBtns { display: flex; gap: 8px; }
 .dlgRulesBtns .dlgBtn { font-size: 13px; padding: 7px 10px; }
-@media (prefers-reduced-motion: reduce) { .dlgRow, .dlgChatPanel, .dlgChatSpacer { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgChatPanel { transition: none; } }
 /* Карточка «Отправиться в Микафе» в чате перед сценой: разметка ссылки на урок (lesson-ref.css), цвет свой — золотой, чтобы не путалась с обычной ссылкой */
 .dlgGo .playerLessonRefPreview { border-color: rgba(255, 210, 87, 0.45); background: #1a1710; touch-action: manipulation; }
 .dlgGo .playerLessonRefPreview:active { transform: scale(0.98); }

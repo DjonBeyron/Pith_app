@@ -23,8 +23,6 @@
 .dlgRepNums span { flex: 1; padding: 7px 4px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); text-align: center; font-size: 11px; color: rgba(255, 255, 255, 0.65); }
 .dlgRepNums b { display: block; font-size: 19px; font-weight: 800; color: #fff; }
 .dlgRepNums .dlgRepXp b { color: #ffd257; }
-.dlgRepTicket { margin: 0; padding: 7px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; background: rgba(255, 210, 87, 0.12); color: #ffd257; }
-.dlgRepTicket--muted { background: rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.6); font-weight: 600; }
 .dlgRepSign { text-align: right; font-size: 11px; font-style: italic; color: rgba(255, 255, 255, 0.45); }
 /* «Не прозвучало»: эталонная фраза целиком, слова, которых не было в сказанном, — приглушены и подчёркнуты */
 .dlgRepGaps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; }

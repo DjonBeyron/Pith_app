@@ -19,6 +19,8 @@ import { unlockSceneAudio } from '../scene/v2/sceneAudioUnlock.js'
 import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
 
+const CARDS_OFF = { go: { ready: false } } // после кафе карточка перехода не нажимается; один объект — чат (memo) не перерисовывается на каждый рендер финала
+
 // Финал модуля = диалог (lessons.script.pitDialog) вместо чат-урока. Цепочка (владелец 2026-12-01, начало — 2026-12-17): обычный чат — кружок Пита (похвала, нужда, задача), вопрос, выбором, пройти репетицию (lesson/, без Мии) или сразу в кафе, и присылает карточку
 // репетиции либо «Отправиться в Микафе» с заданием → сцена (DialogScreen) → ТОТ ЖЕ чат: Пит разбирает пройденное (голосовое, «картинка»-итог, замечание, кружок); выход стрелкой в шапке (onSummaryClose: отметки
 // прохождения и закрытие, как у чат-плеера). Закрытие крестиком до конца (onClose) ничего не начисляет. Начисления (XP, билет — dialogFinish.js) считаются при выходе из сцены.
@@ -71,7 +73,8 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const passEnd = useCallback(() => setPass(null), [])
   useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)
   useEffect(() => () => dialogSound.end(), [])
-  const intro = useMemo(() => [...introMessages(dialog), ...picks, ...(lesson ? [] : [goMessage(dialog)])], [dialog, lesson, picks])
+  const head = useMemo(() => ({ start: introMessages(dialog), go: lesson ? [] : [goMessage(dialog)] }), [dialog, lesson]) // отдельно от picks: выбор ученика не пересоздаёт сообщения вступления (кружок Пита получал новую ноду и перерисовывался)
+  const intro = useMemo(() => [...head.start, ...picks, ...head.go], [head, picks])
   const choice = useMemo(() => (lesson && !lessonOn && !pass ? { options: [{ id: 'lesson', text: paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson }, { id: 'cafe', text: paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe }], onPick: pick } : null), [lesson, lessonOn, pass, pick, paused])
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
@@ -84,12 +87,11 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   // (голосовое → «картинка»-итог → замечание → кружок). Кнопки «Готово» нет: выход — стрелкой в шапке (после кафе она же ставит отметки прохождения, onSummaryClose).
   const before = stage === 'intro'
   const messages = useMemo(() => [...intro, ...outro], [intro, outro])
-  const off = { ready: false }
   const goCafe = useCallback(() => setPass('cafe'), [])
   return (
     <div className="dlgFinal">
       <div style={{ display: stage === 'scene' ? 'none' : 'contents' }}>
-        <DialogChat messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : { go: off }}
+        <DialogChat messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : CARDS_OFF}
           choice={before ? choice : null} waiting={stage === 'outro' && !result} onClose={before ? onClose : onSummaryClose} />
       </div>
       {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson lesson={lesson} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}

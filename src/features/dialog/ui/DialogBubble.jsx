@@ -6,7 +6,7 @@ import { tokensOf, tokenStarts, shownAt } from './dialogTyping.js'
 // prev — до трёх прошлых реплик Мии [{ text }]: показываются ТОЛЬКО когда история открыта кнопкой на панели микрофона (hist): лежат над облачком
 // «уходящими вверх» (чем старше, тем мельче и тусклее, .dlgBubHist); слова в них тоже нажимаются (перевод даёт Пит).
 // Поэтому положение и вид как у штатного; штатное облачко сцены отключено (display 'none'). Лежит внутри .scn (children SceneRenderer).
-function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false, clock = null, over = false, next = false, ru = '', trOn = false, out = false }) { // clock() → секунда звука реплики сейчас | null: слова идут по часам самого звука (пауза, подвисание, медленный темп — без расхождения); over — реплика доиграла
+function DialogBubble({ name = '', text = '', words = null, duration = null, startedAt = null, rate = 1, prev = null, hist = false, clock = null, over = false, next = false, ru = '', trOn = false, out = false, back = '' }) { // clock() → секунда звука реплики сейчас | null: слова идут по часам самого звука (пауза, подвисание, медленный темп — без расхождения); over — реплика доиграла
   const tokens = useMemo(() => tokensOf(text), [text])
   const starts = useMemo(() => tokenStarts(tokens, words, duration), [tokens, words, duration])
   const [shown, setShown] = useState(0)
@@ -65,7 +65,7 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     return () => { window.removeEventListener('resize', fit); mo?.disconnect() }
   }, [text, name, ru, trOn]) // перевод расширяет облачко: одной строкой, пока влезает в max-width (владелец 2026-12-18)
   return (
-    <div ref={ref} className={`scn-bubble scn-bubble--c dlgBubble${next ? ' dlgBubble--next' : ''}${out ? ' dlgBubble--out' : ''}`} role={out ? undefined : 'status'} aria-live={out ? undefined : 'polite'} aria-label={out ? undefined : text} aria-hidden={out || undefined}>
+    <div ref={ref} className={`scn-bubble scn-bubble--c dlgBubble${next ? ' dlgBubble--next' : ''}${out ? ' dlgBubble--out' : ''}${back ? ` dlgBubble--back${back}` : ''}`} role={out ? undefined : 'status'} aria-live={out ? undefined : 'polite'} aria-label={out ? undefined : text} aria-hidden={out || undefined}>
       {hist && prev?.length > 0 && (
         <div className="dlgBubHist" aria-hidden="true">
           {prev.map((p, i) => <p key={`${i}-${p.text}`} className="dlgBubOld" data-age={prev.length - i} data-i={i}>{tokensOf(p.text).map((t, j) => <span key={j} className="dlgTok is-on">{t}{' '}</span>)}</p>)}
