@@ -1,5 +1,6 @@
 import { authHeaders } from './r2.js'
 import { ttsProvider, generateSpeechLocal } from './localTtsApi.js'
+import { ttsErrorText } from './ttsError.js'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const TTS_URL   = `${SUPABASE_URL}/functions/v1/tts-elevenlabs`
@@ -42,8 +43,7 @@ export async function generateSpeech(text, voice = null, context = null) {
   })
 
   if (!res.ok) {
-    const body = await res.text()
-    throw new Error(`[generateSpeech] ${res.status}: ${body}`)
+    throw new Error(ttsErrorText(res.status, await res.text(), voice?.account)) // причина по-человечески: «закончились кредиты: осталось 0, нужно 91» (ttsError.js)
   }
 
   const { audioBase64, contentType, wordTimings, voiceId, error } = await res.json()
