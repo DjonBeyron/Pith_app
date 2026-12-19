@@ -46,6 +46,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const lesson = useMemo(() => lessonOf(given), [given])
   const [picks, setPicks] = useState([]) // что выбрано и чем кончились репетиции — сообщениями в ленту
   const [lessonOn, setLessonOn] = useState(null) // идёт репетиция: { ready, shown } — промис «звук запущен» (жест касания по выбору); shown — переход отыграл, репетиция видна
+  const [resume, setResume] = useState(null) // с какого шага продолжать репетицию: { step, picks } (PitLesson.onClose)
   const [paused, setPaused] = useState(false) // ушли из репетиции стрелкой: выбор «Продолжить репетицию» / «К Мии в кафе»
   const [pass, setPass] = useState(null) // идёт переход: 'lesson' | 'cafe'
   const say = useCallback((kind, text) => setPicks(p => [...p, { id: `p${p.length}`, kind, text }]), [])
@@ -61,6 +62,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     if (res?.done) saveLesson(given.id, res.picks)
     if (res?.done) { setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     setLessonOn(null)
+    setResume({ step: res?.step ?? 0, picks: res?.picks ?? {} })
     setPaused(true)
     say('text', LESSON_TEXT.paused)
   }, [given.id, say])
@@ -90,7 +92,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
         <DialogChat messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : { go: off }}
           choice={before ? choice : null} waiting={stage === 'outro' && !result} onClose={before ? onClose : onSummaryClose} />
       </div>
-      {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson lesson={lesson} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
+      {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson lesson={lesson} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
       {stage === 'scene' && <div className="dlgSceneIn"><DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} /></div>}
       {pass && <DialogPassage key={pass} kind={pass} title={departLabel(dialog)} ready={pass !== 'cafe' || voiceReady} onArrive={arrive} onEnd={passEnd} />}
     </div>

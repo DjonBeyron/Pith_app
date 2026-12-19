@@ -4,14 +4,14 @@
 //   old — прошлые пилюли, пока уезжают вверх, oldTop — фраза сверху, уезжающая вместе с ними, topBelt — ход ленты, с которого стоит нынешняя фраза сверху (по нему экран запускает её приезд); belt — номер хода ленты (растёт на каждый: прошлые уезжают, новые приезжают — одним движением), lane: 'none' | 'in' | 'hold' | 'out', phase: 'talk' | 'you', picked, tapOnly (слуха нет: касание = ответ), fork (развилка после первого прохода: пилюли-выбор «ещё раз / в кафе», только касанием), quick, at / of — номер шага, dots: [0 | 1 | 2] — точки шагов (половина — первый проход, целая — второй) }.
 // Ход ученика в первом проходе: касание пилюли → Пит: «попробуй сказать» + фраза → слух включается сразу (HEAR_MS — только хвост его голоса), а пилюля «оживает» и звучит сигнал чуть позже (EAR_MS):
 // кто начал говорить раньше сигнала, того уже слышат (владелец 2026-12-10) → слова заливают пилюлю → засчитано → через DONE_MS пилюли уезжают (не висят над следующей репликой).
-// Пилюлю, которую Пит сам показал в этом шаге (demo), он после касания НЕ повторяет: микрофон включён сразу (владелец 2026-12-18). Второго прохода и развилки нет.
+// Пилюлю, которую Пит сам показал в этом шаге (demo), он после касания НЕ повторяет: микрофон включён сразу (владелец 2026-12-18). Второго прохода и развилки нет. resume — продолжение после выхода: с первого непройденного шага.
 // Говорит, не выбрав, — Пит просит сначала выбрать. Микрофон не запирает: не расслышали LISTEN_MS — Пит говорит фразу сам, ещё раз — ответ принят. tap(i, listen) → true/false (принято или нет: после принятого касания ещё TAP_GAP_MS остальные игнорируются) / skip() зовёт экран. Итог start(): { done, picks, cafe? } (cafe — на развилке выбрано «в кафе»).
 import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
 
 export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
 const STOP = Symbol('stop')
 
-export function createLessonRun({ beats, noTap = '', tries = [], show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createLessonRun({ beats, noTap = '', tries = [], resume = null, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
   let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, demoAt = -1, strayAt = -Infinity, tapAt = -Infinity, listenTimer = 0, tryN = 0
@@ -97,8 +97,19 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
     await live(sleep(pills.length ? IN_MS : OUT_MS))
     set({ old: [], oldTop: null, lane: pills.length ? 'hold' : 'none' })
   }
+  // Продолжение после выхода (resume = { step — сколько шагов уже пройдено, picks }; владелец 2026-12-19): пройденные шаги не повторяются — идём с доли сразу за последним засчитанным ответом
+  function resumeAt() {
+    const n = Math.min(resume?.step ?? 0, steps.length - 1)
+    const k = n > 0 ? beats.findLastIndex(b => b.t === 'you' && b.step === steps[n - 1]) : -1
+    if (k < 0) return 0
+    Object.assign(picks, resume.picks ?? {})
+    const kept = beats[k].keep ? beats.slice(0, k).findLast(b => b.t === 'ask' || b.t === 'reply') : null // фраза сверху, которую прошлый шаг оставил следующему
+    const tokens = kept ? tokensOf(kept.text) : null
+    set({ at: n, dots: st.dots.map((d, i) => (i < n ? 2 : d)), ...(kept ? { top: { text: kept.text, ru: kept.ru ?? '', tokens, shown: kept.hidden ? 0 : tokens.length, hidden: !!kept.hidden } } : {}) })
+    return k + 1
+  }
   async function run() {
-    for (const b of beats) {
+    for (const b of beats.slice(resumeAt())) {
       if (b.t === 'say') { if (b.reset) set({ pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) }); await say(b.text) }
       else if (b.t === 'ask' || b.t === 'reply') await typed(b)
       else if (b.t === 'mean') { set({ top: st.top ? { ...st.top, ru: b.ru } : st.top }); await say(b.text) }
@@ -137,6 +148,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
     skip() { if (!turn) voice.stop() },
     stop() { dead = true; clearListen(); voice.stop(); hear.stop(); const t = turn; turn = null; t?.done(-1) },
     state: () => st,
+    picks: () => ({ ...picks }),
   }
 }
 const hearWords = text => Math.max(1, String(text ?? '').split(/\s+/).filter(Boolean).length)

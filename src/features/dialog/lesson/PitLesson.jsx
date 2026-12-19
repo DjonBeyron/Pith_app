@@ -26,12 +26,12 @@ import '../../../styles/dialog-lesson.css'
 // Слух: модель Vosk грузится дольше нескольких секунд — это НЕ «слуха нет» (так ответ засчитывался сразу по касанию); касаниями урок идёт, только если модели нет совсем или микрофон отказал.
 const VOSK_WAIT_MS = 2500
 // admin — кнопка 📤: журнал репетиции (lessonLog.js: ходы ленты, анимации, кадры) в GitHub; dialogId — для пометки замечания.
-export default function PitLesson({ lesson, voice, srcOf = null, ready = null, admin = false, dialogId = '', onDone, onClose }) {
+export default function PitLesson({ lesson, voice, srcOf = null, ready = null, admin = false, dialogId = '', resume = null, onDone, onClose }) {
   const [st, setSt] = useState(null)
   const cat = useRef(null), wayRef = useRef(''), runRef = useRef(null), rootRef = useRef(null), prev = useRef(null), hearRef = useRef(null), gate = useRef(null) // gate — пауза на время окна комментария: { p, go }
   const beats = useMemo(() => lessonBeats(lesson), [lesson])
-  const live = useRef({ voice, srcOf, onDone })
-  useEffect(() => { live.current = { voice, srcOf, onDone } })
+  const live = useRef({ voice, srcOf, onDone, resume })
+  useEffect(() => { live.current = { voice, srcOf, onDone, resume } })
   useEffect(() => {
     let dead = false
     const release = voskRuntime.acquire('lesson')
@@ -45,7 +45,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
     const voiced = { ...speech, say: async (text, o) => { if (gate.current) { await gate.current.p; if (dead) return false } llog('say', `▶ ${String(text).slice(0, 60)}`); const r = await speech.say(text, o); llog('say', `■ ${String(text).slice(0, 24)}`); return r } }
     let run = null
     const hear = createLessonHear({ onWord: (i, d) => run?.heard.word(i, d), onPhrase: i => run?.heard.phrase(i), onStray: (i, whole) => run?.heard.stray(i, whole), onOff: why => { pLog(`[lesson] слух выключен: ${why}`); run?.heard.off() } })
-    run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, voice: voiced, hear, show: s => { if (dead) return; const d = stateDiff(prev.current, s); if (Object.keys(d).length) llog('st', d); prev.current = s; setSt(s) } })
+    run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, resume: live.current.resume, voice: voiced, hear, show: s => { if (dead) return; const d = stateDiff(prev.current, s); if (Object.keys(d).length) llog('st', d); prev.current = s; setSt(s) } })
     runRef.current = run; hearRef.current = hear
     // Пит начинает говорить сразу, как запущен звук (владелец 2026-12-10: «долго молчит на старте») — слух проверяется рядом и урок не держит
     voskRuntime.whenSettled(VOSK_WAIT_MS).catch(() => null).then(vosk => {
@@ -62,7 +62,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
   useEffect(() => { if (!won) return; cat.current?.react('love', 1300, true); pillWin(); haptic(25) }, [won]) // фраза засчитана: Пит рад, звук и отдача
   const you = st?.phase === 'you', ear = you && st.pills.some(p => p.s === 'lit ear'), earAt = ear ? st.picked : -1
   useEffect(() => { if (earAt >= 0) { haptic(18); pillGo() } }, [earAt]) // микрофон включился: пора говорить
-  const close = () => onClose?.({ part: st ? st.dots.filter(Boolean).length / Math.max(1, st.of) : 0 })
+  const close = () => onClose?.({ part: st ? st.dots.filter(Boolean).length / Math.max(1, st.of) : 0, step: st ? st.dots.filter(d => d === 2).length : 0, picks: runRef.current?.picks() ?? {} }) // step и picks — чтобы «Продолжить репетицию» шла с этого шага
   return (
     <div className="wl plsn" ref={rootRef} data-lane={st?.lane ?? 'none'} data-quick={st?.quick ? '' : undefined} data-testid="pit-lesson">
       <div className="wlStage">

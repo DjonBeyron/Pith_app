@@ -128,6 +128,24 @@ describe('ход урока', () => {
   })
 })
 
+describe('продолжение после выхода', () => {
+  it('resume: пройденные шаги не повторяются, точки и ответы на месте, урок доходит до конца', async () => {
+    const lesson = lessonOf(dialog), said = [], states = []
+    const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
+    const hear = { arm() {}, mute() {}, stop() {}, isOff: () => true }
+    let run = null
+    run = createLessonRun({ beats: lessonBeats(lesson), tries: lesson.tries, resume: { step: 3, picks: { hello: 'Hi', order: 'A pizza, please', size: 'Large, please' } }, voice, hear, sleep: tick, now: (() => { let c = 0; return () => (c += 1000) })(), show: s => { states.push(s); if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
+    const res = await run.start()
+    expect(res.done).toBe(true)
+    expect(states[0].dots.slice(0, 4)).toEqual([2, 2, 2, 0])
+    expect(said).not.toContain('Hi! Welcome to Mikafe.')
+    expect(said).not.toContain('What can I get you?')
+    expect(res.picks).toMatchObject({ hello: 'Hi', size: 'Large, please' })
+    expect(Object.keys(res.picks)).toHaveLength(12)
+    expect(states.at(-1).dots).toEqual(Array(12).fill(2))
+  })
+})
+
 describe('слух и голос урока', () => {
   it('слушает выбранную пилюлю; без выбора — сообщает «говорит, не выбрав»; при Пите молчит', () => {
     let h = null
