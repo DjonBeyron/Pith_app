@@ -19,7 +19,7 @@ import DialogKeys from './DialogKeys.jsx'
 const TAP_SEEN = 'pithy_dlg_mic_tapped_v1' // микрофоном финала уже пользовались: надпись «Нажмите, чтобы говорить» больше не показываем НИКОГДА (владелец 2026-12-04)
 const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } catch { return false } }
 const markTap = () => { try { localStorage.setItem(TAP_SEEN, '1') } catch { /* приватный режим */ } }
-const AUTO_MS = 650 // пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
+const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-12-20: быстрое «Hi» в ответ на приветствие попадало в эту паузу — микрофон ещё не слушал, «hi не определяется»). Мия уже договорила (событие ended), хвоста хватает 0,2 с. Раньше: пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
 // круга — micVisualState + useDelayedMicState). Один тап — слушает, остановка сама (Vosk — по концу речи). Здесь только проводка: результат
@@ -43,6 +43,7 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   const [quiet] = useState(tapSeen) // слушатель пересоздаётся на каждую попытку — после первого же тапа надписи уже нет
   useEffect(() => { if (sp.phase === 'run') markTap() }, [sp.phase])
   const heardLive = sp.phase === 'run' ? capFirst(fixHomophones(String(sp.view?.interim ?? '').trim(), hints)) : ''
+  useEffect(() => { if (heardLive) dlog('mic', { hear: heardLive }) }, [heardLive]) // что слышит распознавание по ходу записи — в журнал (раньше было видно только итог)
   const [typingNow, setTypingNow] = useState(false) // в строке клавиатуры уже есть текст
   useEffect(() => { onBusy?.(!!heardLive || typingNow) }, [heardLive, typingNow, onBusy]) // подсказка ждёт, только пока ученик РЕАЛЬНО говорит или печатает; сама автозапись (до 15 с тишины) её больше не держит — из-за неё подсказки и опаздывали (владелец 2026-12-19)
   const autoRun = useRef(false) // текущая запись включилась сама

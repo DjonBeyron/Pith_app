@@ -37,7 +37,7 @@ function PitTask({ task = null, steps = null, up = false, open = false, onToggle
       {task && (
         <div className={`dlgPitTask${shown ? ' is-up' : ''}`} role="status" aria-hidden={!shown} data-testid="dialog-pit-task">
           <b>Просьба от Пита</b>
-          {steps?.length ? <ul className="dlgPitSteps">{steps.map((s, i) => <li key={i} data-done={s.done ? '' : undefined} data-new={flash?.fresh.has(i) ? '' : undefined}><i aria-hidden="true">{s.done && <Check size={11} strokeWidth={3.6} />}</i><span>{s.ru}</span></li>)}</ul> : task}
+          {steps?.length ? <ul className="dlgPitSteps">{steps.map((s, i) => <li key={i} data-done={s.done ? '' : undefined} data-new={flash?.fresh.has(i) ? '' : undefined}><i aria-hidden="true">{s.done && <Check size={11} strokeWidth={3.6} />}</i><span><em>{s.ru}</em></span></li>)}</ul> : task}
         </div>
       )}
       <button type="button" className="dlgPitBtn" onClick={task ? onToggle : undefined} aria-label="Просьба от Пита" aria-expanded={shown} data-popup-pass="" data-testid="dialog-pit">
