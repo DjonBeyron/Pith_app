@@ -42,12 +42,19 @@ const offer = ({ id, label, icon, ask, what, reasons, other, stay = [], yes, cos
   next,
 })
 
+// Просьба Пита по шагам (engine/dialogBrief.js): у каждого шага причина Пита — она подталкивает к словам модуля (обе → both; не ем сахар / экономлю / не сплю → I'm trying to …)
+const BRIEF_STEPS = [
+  { ru: 'Поздоровайся с Мией', got: ['hi'] }, { ru: 'Закажи пиццу', got: ['pizza'] }, { ru: 'Большую: я очень голодный', got: ['large'] },
+  { ru: 'Обе начинки: не могу выбрать', got: ['both', 'both-too', 'half-yes'] }, { ru: 'Торт не бери: я не ем сахар', turn: 'dessert' },
+  { ru: 'Салат тоже: денег мало, я экономлю', turn: 'salad' }, { ru: 'Кофе не надо: я от него не сплю', turn: 'coffee', reach: 'bye' }, { ru: 'Поблагодари Мию', got: ['thanks'] },
+]
+
 export const MIKAFE_PARTS = {
   format: 'pit-dialog',
   v: 1,
   id: 'mikafe-pizza',
   title: 'Микафе',
-  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: 'Возьми мне пиццу, обе: сырную и пепперони. Больше ничего не бери, я стараюсь экономить' } },
+  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: 'Возьми мне пиццу, обе: сырную и пепперони. Больше ничего не бери, я стараюсь экономить', steps: BRIEF_STEPS } },
   target: { phrase: "I'm trying to please both", ru: 'Я пытаюсь угодить обоим', parts: ["I'm trying to", 'both'], words: ['pizza', 'large', 'cheese', 'pepperoni', 'cake', 'trying', 'both'] },
   gloss: {
     a: 'один (артикль)', and: 'и', both: 'обе, оба', bye: 'пока', cake: 'торт', can: 'можем', cheese: 'сыр, сырная', chocolate: 'шоколадный', choice: 'выбор', do: 'делать', dollars: 'долларов', for: 'для', get: 'принести, взять',

@@ -1,7 +1,7 @@
 /* Клавиатура ответа текстом в сцене финала (DialogKeys.jsx): слой нижней панели в режиме is-type — строка набранного с «отправить» и клавиатура приложения (TypeWordKeyboard,
    стили клавиш — player/panels/type-word.css; здесь только размеры под панель: клавиши ниже, зазоры меньше). Высота слоя = 118 + --dlg-kbx (228 px) + safe-area. Только opacity/transform. */
 .dlgKeys { display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; max-width: 600px; margin: 0 auto; padding: 6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px); }
-.dlgKeysRow { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; padding-right: 50px; } /* справа — кнопка «микрофон» панели (40 px + зазоры) */
+.dlgKeysRow { flex: none; display: flex; align-items: center; gap: 6px; height: 40px; }
 .dlgKeysText { flex: 1; min-width: 0; height: 38px; box-sizing: border-box; margin: 0; padding: 0 12px; border-radius: 14px; border: 1px solid #343845; background: #0e1016; color: #e8eaee; font-size: 16px; line-height: 36px; white-space: nowrap; overflow: hidden; display: flex; justify-content: flex-end; }
 .dlgKeysText span { flex: none; min-width: 100%; white-space: pre; } /* длинный ответ прижат к правому краю: виден его конец, как в поле ввода */
 .dlgKeysText[data-empty] { color: #7b8191; }
@@ -10,9 +10,11 @@
 .dlgKeys .twKeyboard { flex: none; gap: 6px; }
 .dlgKeys .twKey { height: 38px; font-size: 18px; }
 .dlgPanel:not(.is-type) .dlgKeys { visibility: hidden; transition: opacity 0.28s ease, visibility 0s linear 0.28s; } /* в режиме голоса слой за краем экрана: клавиши не в дереве доступности и не ловят тапы */
-/* Кнопка «клавиатура / микрофон»: в режиме голоса — справа внизу панели, в режиме клавиатуры — справа в строке набранного (уезжает вверх одним transform) */
+/* Кнопки «история разговора» (слева) и «клавиатура / микрофон» (справа): в режиме голоса — по бокам круга-микрофона внизу панели, в режиме клавиатуры — слева и справа от пробела (владелец 2026-12-19) */
 .dlgActions { max-width: 600px; margin: 0 auto; box-sizing: border-box; } /* на широком экране кнопка — у края клавиатуры, а не у края окна */
-.dlgPanel.is-type .dlgActions { transform: translateY(-67px); }
+.dlgPanel.is-type .dlgActions { transform: translateY(var(--dlg-kbx, 110px)); } /* панель поднялась на --dlg-kbx, кнопки опустились на столько же: на экране стоят на месте — в ряду пробела */
+.dlgKeys .twRowBottom { padding: 0 48px; } /* по бокам пробела — «история» и «микрофон» */
+.dlgKeys .twRowBottom .twKeySpace { max-width: none; }
 @media (prefers-reduced-motion: reduce) { .dlgActions { transition: none; } }
 /* Каретка в строке набранного (владелец 2026-12-17): поля ввода нет, мигает полоска сразу после текста; пусто — перед плейсхолдером. Мигает только opacity и только в активном слое */
 .dlgKeysText span { display: inline-flex; align-items: center; }

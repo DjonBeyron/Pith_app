@@ -25,3 +25,13 @@
 .dlgPitTask.is-up { transform: none; opacity: 1; transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.16s linear; }
 .dlgPitTask b { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ff9f43; }
 @media (prefers-reduced-motion: reduce) { .dlgPitTask, .dlgPitTask.is-up { transition: opacity 0.2s linear; transform: none; } }
+/* Просьба по шагам (владелец 2026-12-19): мини-список дел; закрытый шаг — зелёная галочка, текст тускнеет */
+.dlgPitSteps { list-style: none; margin: 3px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 1.25; }
+.dlgPitSteps li { display: flex; align-items: flex-start; gap: 6px; }
+.dlgPitSteps li > i, .dlgPitDone > i { flex: none; width: 14px; height: 14px; margin-top: 1px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #5a6070; display: inline-flex; align-items: center; justify-content: center; color: #101a08; }
+.dlgPitSteps li[data-done] > i, .dlgPitDone > i { background: #b6fe3b; border-color: #b6fe3b; }
+.dlgPitSteps li[data-done] > span { color: #8a90a2; }
+/* Шаг закрыт — окно под аватаром на пару секунд: Пит видит верный ответ */
+.dlgPitDone { position: absolute; top: 50px; right: 0; width: max-content; max-width: min(260px, calc(100vw - 84px)); margin: 0; padding: 7px 12px 7px 9px; border-radius: 16px 4px 16px 16px; background: #1a1d22; border: 1px solid #b6fe3b; color: #e8eaee; font-size: 13px; line-height: 1.25; display: flex; align-items: flex-start; gap: 7px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); pointer-events: none; --pop-dy: -8px; transform-origin: calc(100% - 20px) 0; animation: popSpringIn 0.45s backwards, dlgPitDoneOut 0.3s ease-in 2.3s forwards; }
+@keyframes dlgPitDoneOut { to { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .dlgPitDone { animation: popFadeIn 0.2s ease-out backwards; } }

@@ -138,4 +138,9 @@ describe('поправка на ходу и порядок слов (владе�
     expect(judgeTurn(turn, 'a pizza please').order).toBeUndefined()
     expect(judgeTurn(turn, 'banana please').kind).not.toBe('intent')
   })
+  it('набрано без апострофа (клавиатура сцены): «Im trying to…» принимается', async () => {
+    const { MIKAFE_PARTS } = await import('./mikafeParts.js')
+    const t = MIKAFE_PARTS.turns.find(x => x.id === 'dessert')
+    expect(judgeTurn(t, 'Im trying to eat less sugar').intent?.id).toBe('dessert-sugar')
+  })
 })

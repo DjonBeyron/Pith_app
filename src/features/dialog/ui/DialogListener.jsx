@@ -44,8 +44,7 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   useEffect(() => { if (sp.phase === 'run') markTap() }, [sp.phase])
   const heardLive = sp.phase === 'run' ? fixHomophones(String(sp.view?.interim ?? '').trim(), hints) : ''
   const [typingNow, setTypingNow] = useState(false) // в строке клавиатуры уже есть текст
-  const recording = sp.phase === 'run'
-  useEffect(() => { onBusy?.(!!heardLive || typingNow || recording) }, [heardLive, typingNow, recording, onBusy]) // идёт запись — подсказка ждёт её конца
+  useEffect(() => { onBusy?.(!!heardLive || typingNow) }, [heardLive, typingNow, onBusy]) // подсказка ждёт, только пока ученик РЕАЛЬНО говорит или печатает; сама автозапись (до 15 с тишины) её больше не держит — из-за неё подсказки и опаздывали (владелец 2026-12-19)
   const autoRun = useRef(false) // текущая запись включилась сама
   const was = useRef(sp.phase)
   const spRef = useRef(sp)

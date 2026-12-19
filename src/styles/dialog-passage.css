@@ -1,23 +1,25 @@
-/* Переходы из чата финала (features/dialog/ui/DialogPassage.jsx): в репетицию — Пит выскакивает поверх чата, чат растворяется; в кафе — «Отправляемся в Микафе» на весь экран
-   и короткая полоса; сцена кафе входит лёгким наездом (.dlgSceneIn). Только opacity и transform — без перерисовок (слабое устройство: Galaxy A50). */
-.dlgPass { position: absolute; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: #0e1016; transition: opacity 0.42s ease; }
+/* Переходы из чата финала (features/dialog/ui/DialogPassage.jsx): оба — тёмный экран с заголовком и полосой; кафе — тематический (меловая вывеска, пицца, чашка); сцена кафе входит лёгким наездом (.dlgSceneIn). Только opacity и transform — без перерисовок (слабое устройство: Galaxy A50). */
+.dlgPass { position: absolute; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); background: #0e1016; transition: opacity 0.42s ease; animation: dlgPassDim 0.25s ease both; --fill: 0.95s; --bar: #b6fe3b; }
 .dlgPass.is-out { opacity: 0; pointer-events: none; }
-
-/* В репетицию: фон проявляется не сразу — сначала Пит выскакивает над ещё видимым чатом, потом чат уходит в темноту */
-.dlgPass--lesson { background: transparent; }
-.dlgPass--lesson::before { content: ''; position: absolute; inset: 0; background: #0e1116; animation: dlgPassDim 0.45s ease 0.3s both; }
 @keyframes dlgPassDim { from { opacity: 0; } to { opacity: 1; } }
-.dlgPassPit { position: relative; width: 104px; height: 104px; border-radius: 50%; overflow: hidden; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(182, 254, 59, 0.9); animation: popSpringIn 0.5s backwards; }
-.dlgPass--lesson.is-out .dlgPassPit { transform: scale(0.9); transition: transform 0.42s ease; }
-
-/* В кафе */
-.dlgPass--cafe { animation: dlgPassDim 0.25s ease both; }
-.dlgPassBox { width: min(78%, 320px); text-align: center; animation: popSpringIn 0.5s 0.12s backwards; }
+.dlgPassBox { width: min(100%, 320px); text-align: center; animation: popSpringIn 0.5s 0.12s backwards; }
 .dlgPassTitle { margin: 0 0 18px; color: #f2f4f7; font-size: clamp(20px, 6vw, 26px); font-weight: 800; line-height: 1.2; }
 .dlgPassBar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
-.dlgPassBar i { display: block; height: 100%; border-radius: 3px; background: #b6fe3b; transform-origin: left center; animation: dlgPassFill 1.4s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
+.dlgPassBar i { display: block; height: 100%; border-radius: 3px; background: var(--bar); transform-origin: left center; animation: dlgPassFill var(--fill) cubic-bezier(0.3, 0.6, 0.3, 1) both; }
 @keyframes dlgPassFill { from { transform: scaleX(0.04); } to { transform: scaleX(1); } }
 .dlgPassNote { margin: 10px 0 0; min-height: 1.3em; color: rgba(232, 234, 238, 0.6); font-size: 13px; }
+
+/* В кафе: тёплая карточка с меловой вывеской */
+.dlgPass--cafe { --fill: 1.4s; --bar: #ffd257; background: radial-gradient(ellipse at 50% 38%, #4a2f1d 0%, #2b1b12 62%, #1c120c 100%); }
+.dlgPass--cafe .dlgPassTitle { color: #fff1d6; }
+.dlgPass--cafe .dlgPassBar { background: rgba(255, 210, 87, 0.16); }
+.dlgPass--cafe .dlgPassNote { color: rgba(255, 241, 214, 0.6); }
+.dlgPassSign { display: inline-block; margin: 0 0 18px; padding: 8px; border-radius: 12px; background: linear-gradient(180deg, #8a5a34, #6b4224); box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5); }
+.dlgPassSign span { display: block; padding: 10px 26px; border-radius: 6px; background: #24352f; border-bottom: 5px solid #ffd257; border-top: 5px solid #ffd257; color: #f4f1e6; font-size: clamp(26px, 8.5vw, 34px); font-weight: 800; letter-spacing: 0.14em; text-indent: 0.14em; line-height: 1.1; }
+.dlgPassIcons { display: flex; justify-content: center; gap: 18px; margin: -2px 0 18px; color: #ffd257; }
+.dlgPassIc { animation: dlgPassBob 1.4s ease-in-out infinite; }
+.dlgPassIc--b { animation-delay: 0.35s; }
+@keyframes dlgPassBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 
 /* Репетиция под переходом: не видна, пока Пит не выскочил и чат не погас */
 .dlgLessonWrap { transition: opacity 0.4s ease; }
@@ -28,5 +30,5 @@
 @keyframes dlgSceneZoom { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .dlgPassPit, .dlgPassBox, .dlgSceneIn, .dlgPassBar i { animation: none; }
+  .dlgPass, .dlgPassIc, .dlgPassBox, .dlgSceneIn, .dlgPassBar i { animation: none; }
 }

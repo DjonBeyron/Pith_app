@@ -13,7 +13,7 @@ import { targetHelp, phraseWords } from './revisit/dialogRevisit.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
 import PitLesson from './lesson/PitLesson.jsx'
 import { lessonOf, lessonVoiceLines } from './lesson/lessonScript.js'
-import { saveLesson, LESSON_TEXT, PASS_PART } from './lesson/lessonStore.js'
+import { saveLesson, LESSON_TEXT } from './lesson/lessonStore.js'
 import { dialogSound } from './ui/dialogSound.js'
 import { unlockSceneAudio } from '../scene/v2/sceneAudioUnlock.js'
 import '../../styles/dialog-screen.css'
@@ -46,6 +46,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const lesson = useMemo(() => lessonOf(given), [given])
   const [picks, setPicks] = useState([]) // что выбрано и чем кончились репетиции — сообщениями в ленту
   const [lessonOn, setLessonOn] = useState(null) // идёт репетиция: { ready, shown } — промис «звук запущен» (жест касания по выбору); shown — переход отыграл, репетиция видна
+  const [paused, setPaused] = useState(false) // ушли из репетиции стрелкой: выбор «Продолжить репетицию» / «К Мии в кафе»
   const [pass, setPass] = useState(null) // идёт переход: 'lesson' | 'cafe'
   const say = useCallback((kind, text) => setPicks(p => [...p, { id: `p${p.length}`, kind, text }]), [])
   const startLesson = useCallback(() => { // СИНХРОННО в касании: звук сцен, звук и микрофон игры (как звонок в кафе)
@@ -60,15 +61,16 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     if (res?.done) saveLesson(given.id, res.picks)
     if (res?.done) { setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     setLessonOn(null)
-    say('text', LESSON_TEXT[res?.done ? 'done' : (res?.part ?? 0) >= PASS_PART ? 'enough' : 'quit'])
+    setPaused(true)
+    say('text', LESSON_TEXT.paused)
   }, [given.id, say])
-  const pick = useCallback(id => { playSound('answer-correct', 'финал: выбор пути'); say('me', id === 'lesson' ? LESSON_TEXT.pickLesson : LESSON_TEXT.pickCafe); if (id === 'lesson') startLesson(); else setPass('cafe') }, [say, startLesson])
+  const pick = useCallback(id => { playSound('answer-correct', 'финал: выбор пути'); say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else setPass('cafe') }, [say, startLesson, paused])
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])
   const passEnd = useCallback(() => setPass(null), [])
   useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)
   useEffect(() => () => dialogSound.end(), [])
   const intro = useMemo(() => [...introMessages(dialog), ...picks, ...(lesson ? [] : [goMessage(dialog)])], [dialog, lesson, picks])
-  const choice = useMemo(() => (lesson && !lessonOn && !pass ? { options: [{ id: 'lesson', text: LESSON_TEXT.pickLesson }, { id: 'cafe', text: LESSON_TEXT.pickCafe }], onPick: pick } : null), [lesson, lessonOn, pass, pick])
+  const choice = useMemo(() => (lesson && !lessonOn && !pass ? { options: [{ id: 'lesson', text: paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson }, { id: 'cafe', text: paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe }], onPick: pick } : null), [lesson, lessonOn, pass, pick, paused])
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
     setStage('outro')

@@ -33,7 +33,8 @@ export function omittedArticles(ideal, heard) {
 
 /** Распознаватель глотает «I» в «I'm» (журнал владельца 2026-12-10: сказано «No thanks, I'm trying to save money», услышано «no thanks am trying to save money» — ответ не засчитан):
  *  одиночное «am» без «i» перед ним читаем как «i'm». Вторая попытка сверки — только если с услышанным как есть ничего не совпало */
-export const fixHeard = heard => String(heard ?? '').replace(/(^|[^a-z'])(?<!\bi )am\b/gi, (m, pre) => `${pre}i'm`)
+const NO_APOS = { im: "i'm", dont: "don't", cant: "can't", ive: "i've" } // клавиатура сцены без апострофа: «Im trying to…» — это «I'm trying to…» (стенд 2026-12-19: набранный ответ не принимался)
+export const fixHeard = heard => String(heard ?? '').replace(/\b(im|dont|cant|ive)\b/gi, w => NO_APOS[w.toLowerCase()]).replace(/(^|[^a-z'])(?<!\bi )am\b/gi, (m, pre) => `${pre}i'm`)
 
 /** Запинка в начале («a one pizza please», «uh small please» — журнал владельца 2026-12-18: верный ответ не засчитан): услышанное без первого слова-запинки; не запинка — null */
 const LEAD = new Set(['a', 'uh', 'um', 'er', 'ah', 'oh', 'eh', 'hm', 'hmm', 'well', 'so', 'and', 'the'])

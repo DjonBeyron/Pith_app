@@ -60,7 +60,7 @@
 .dlgScene .scn--live .scn-bubble.dlgBubble.dlgBubble--next { animation: popFadeIn 0.22s ease-out backwards; } /* вторая реплика подряд: облачко не «прыгает» пружинкой, а мягко сменяется (владелец 2026-12-10) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__text { font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; } /* текст облачка Мии — Montserrat 600 (грузится 400/600/700, latin; кириллица падает в Comfortaa) */
 /* Слова проявляются ЦВЕТОМ, а не прозрачностью: переход opacity у каждого слова внутри увеличенной сцены заводил слои, и текст с именем в облачке «дёргались» (владелец 2026-12-10) */
-.dlgTok { color: transparent; transition: color 0.14s ease-out; }
+.dlgTok { color: rgba(255, 255, 255, 0.4); transition: color 0.14s ease-out; } /* текст виден сразу, тусклым; слово разгорается, когда Мия его говорит (владелец 2026-12-19) */
 .dlgTok.is-on { color: inherit; }
 
 /* «Меню» хода — столбик слева от Мии (DialogVisual, владелец 2026-12-04): опоры — картинка, английская фраза, перевод; тёмные таблички с золотой рамкой (не путаются с белым облачком Мии).
@@ -98,10 +98,7 @@
 /* Хвостик облачка Мии — со скруглённым кончиком и скруглёнными верхними углами (DialogBubble рисует его SVG-контуром; штатный треугольник из рамок выключен) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 22px; height: 8px; bottom: -7px; margin-left: 0; left: auto; right: var(--tr); }
 .dlgBubble .scn-bubble__tail svg { display: block; width: 100%; height: 100%; }
-/* История реплик Мии (DialogBubble, владелец 2026-12-03): открывается кнопкой-переключателем на углу облачка; до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; слова нажимаются */
-.dlgHistBtn { position: absolute; top: -0.4em; right: -0.4em; width: 0.95em; height: 0.95em; border-radius: 50%; background: rgba(255, 255, 255, 0.5); color: #7b8191; display: flex; align-items: center; justify-content: center; opacity: 0.6; } /* маленькая и тусклая (владелец 2026-12-17); зона нажатия шире — допуск в DialogScreen.translate */
-.dlgHistBtn svg { width: 0.62em; height: 0.62em; }
-.dlgHistBtn.is-on { background: #b6fe3b; color: #101a08; opacity: 0.85; }
+/* История реплик Мии (DialogBubble, владелец 2026-12-03): открывается кнопкой слева на панели микрофона (с 2026-12-19); до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; слова нажимаются */
 .dlgBubHist { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.3em); display: flex; flex-direction: column; align-items: center; gap: 0.12em; animation: popFadeIn 0.2s ease-out backwards; }
 .dlgBubOld { margin: 0; max-width: 100%; padding: 0.28em 0.75em; border-radius: 0.9em; background: #7a63e0; color: #fff; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dlgBubOld[data-age='1'] { font-size: 0.8em; opacity: 0.8; }
@@ -136,7 +133,7 @@
 .dlgBell.is-wait:active { scale: 0.88; }
 @keyframes dlgBellCall { 0%, 60%, 100% { rotate: 0deg; } 68% { rotate: -4deg; } 76% { rotate: 3.5deg; } 84% { rotate: -2deg; } 92% { rotate: 1deg; } } /* покачивание вдвое спокойнее (владелец 2026-12-10) */
 /* Мия выскакивает из-под стойки (как Пит из-за карточки: пружина с перелётом). translate у <g> кота — в единицах сцены; ниже стойки её закрывают столешница и фасад */
-.dlgScene .scn-cat { transition: --talk 0.3s ease-in-out, translate 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s; } /* одно плавное движение вверх: мягкий старт (без рывка с места), перелёт ≈ 3 % и возврат; Мия сразу в правом положении — сбоку ничего не едет (владелец 2026-12-09) */
+.dlgScene .scn-cat { transition: --talk 0.3s ease-in-out, translate 0.585s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.23s; } /* на 35 % быстрее (владелец 2026-12-19); одно плавное движение вверх: мягкий старт (без рывка с места), перелёт ≈ 3 % и возврат; Мия сразу в правом положении — сбоку ничего не едет (владелец 2026-12-09) */
 .dlg[data-mia='away'] .scn-cat { translate: 0 230px; transition: none; }
 .dlg[data-mia='away'] .scn-bubble { visibility: hidden; }
 /* Ученик долго молчит, микрофон погас — Мия убегает за правый край (замах влево и рывок, как Пит при увороте в игре); микрофон включили снова — возвращается оттуда же (владелец 2026-12-10) */
@@ -145,11 +142,17 @@
 .dlg[data-mia='gone'] .dlgScene .scn { translate: 105vw 0; transition: translate 0.26s cubic-bezier(0.5, 0, 0.75, 0.5); }
 /* Уходит Мия всегда вправо, возвращается всегда из-под стойки (владелец 2026-12-18): убежав за край, она «ныряет» под стойку (без движения на экране), слой сцены встаёт на место мгновенно, и кот поднимается штатной пружиной */
 .dlg[data-mia='gone'] .scn-cat { translate: 0 230px; transition: translate 0s linear 0.3s; }
-.dlgScene .scn-bubble { transition: scale 0.4s cubic-bezier(0.22, 0.8, 0.3, 1) 1.3s, width 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.35s cubic-bezier(0.22, 1, 0.36, 1); } /* width / margin-right — облачко раздувается под перевод и сдувается обратно (просьба владельца 2026-12-19) */
-.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1); } /* облачко — только когда Мия уже вылезла из-под стойки */
+.dlgScene .scn-bubble { transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.35s cubic-bezier(0.22, 1, 0.36, 1); } /* width / margin-right — облачко раздувается под перевод и сдувается обратно (просьба владельца 2026-12-19) */
+.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.dlgScene .scn-bubble.dlgBubble.is-snap .scn-bubble__tail { transition: none; } /* облачко — только когда Мия уже вылезла из-под стойки */
 /* Возврат убежавшей Мии: по звонку сцена реплики создаётся заново (кот — новый элемент, перехода у него нет), поэтому подъём из-под стойки — анимацией с тем же ходом, что и переход (владелец 2026-12-18: «появляется резко») */
-.dlg[data-back='a'] .scn-cat { animation: dlgMiaUpA 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s backwards; }
-.dlg[data-back='b'] .scn-cat { animation: dlgMiaUpB 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s backwards; }
+.dlg[data-back='a'] .scn-cat { animation: dlgMiaUpA 0.585s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.23s backwards; }
+.dlg[data-back='b'] .scn-cat { animation: dlgMiaUpB 0.585s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.23s backwards; }
+/* Сперва Мия, потом облачко (владелец 2026-12-19): облачко вернувшейся Мии раздувается, когда её подъём пройден на 70 % (0,23 + 0,41 с). До этого его держит в нуле сама анимация (backwards) — и для перевода, и для звонка, и для микрофона */
+.dlg[data-back='a'] .dlgScene .scn--live .scn-bubble.dlgBubble { animation: dlgBubBackA 0.5s 0.64s backwards; }
+.dlg[data-back='b'] .dlgScene .scn--live .scn-bubble.dlgBubble { animation: dlgBubBackB 0.5s 0.64s backwards; }
+@keyframes dlgBubBackA { 0% { transform: rotate(-8deg) scale(0); animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1); } 55% { transform: rotate(4deg) scale(1.02); } 80% { transform: rotate(-1.5deg) scale(1); } 100% { transform: none; } }
+@keyframes dlgBubBackB { 0% { transform: rotate(-8deg) scale(0); animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1); } 55% { transform: rotate(4deg) scale(1.02); } 80% { transform: rotate(-1.5deg) scale(1); } 100% { transform: none; } }
 @keyframes dlgMiaUpA { from { translate: 0 230px; } to { translate: 0 0; } }
 @keyframes dlgMiaUpB { from { translate: 0 230px; } to { translate: 0 0; } } /* облачко — когда Мия уже поднялась из-под стойки */
 .dlgBubTr { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease-out; font-family: 'Comfortaa', sans-serif; font-size: 0.82em; font-weight: 500; line-height: 1.2; color: #e4dcff; text-wrap: balance; overflow-wrap: normal; word-break: keep-all; } /* перевод реплики Мии — вместе с переводом подсказок; раскрывается и сворачивается плавно (как у подсказок), ширину облачко держит под перевод сразу — не скачет (владелец 2026-12-18) */
