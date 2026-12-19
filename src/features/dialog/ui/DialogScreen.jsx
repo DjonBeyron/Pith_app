@@ -18,7 +18,7 @@ import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDialogRun } from './useDialogRun.js'
 import { useSceneFit, KB_EXTRA } from './useSceneFit.js'
-import { useIdleHint, IDLE_MS } from './useIdleHint.js'
+import { useIdleHint, idleMs } from './useIdleHint.js'
 import { dlog, dlogReset, dialogJournal } from './dialogLog.js'
 import { startLagWatch, sceneWhat } from './dialogLag.js'
 import { turnOf } from '../engine/dialogDirector.js'
@@ -138,7 +138,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const heardFn = run.heard
   const onHeard = useCallback(t => { const said = fixHomophones(t, hints); setKept(capFirst(said)); heardFn(said) }, [heardFn, hints]) // «high» вместо «hi» — показываем и засчитываем сказанное (dialogHeardFix.js)
   const onBusy = useCallback(b => { busy.current = b }, [])
-  useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[IDLE_MS, run.hint]] }) // долгое молчание без попытки — варианты ответа
+  useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[idleMs(run.turnId === dialog.start), run.hint]] }) // долгое молчание без попытки — варианты ответа
   // Тап по слову Мии (в облачке или в открытой истории её реплик) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
   // Берётся БЛИЖАЙШЕЕ к пальцу слово; слова нет в словарике, тап по облачку мимо слов или включён режим «вся фраза» (настройки ⚙) — перевод реплики целиком. Бесплатно.
   // Облачко лежит под слоем сцены — попадание считаем по рамкам.
