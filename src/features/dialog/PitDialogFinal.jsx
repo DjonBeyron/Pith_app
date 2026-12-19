@@ -4,7 +4,7 @@ import { installGameAudioLife } from '../../shared/lib/gameAudioLife.js'
 import DialogScreen from './ui/DialogScreen.jsx'
 import DialogChat from './ui/DialogChat.jsx'
 import { finishDialog } from './ui/dialogFinish.js'
-import { introMessages, outroMessages, goMessage, departLabel } from './ui/dialogChatText.js'
+import { introMessages, outroMessages, backMessage, goMessage, departLabel } from './ui/dialogChatText.js'
 import DialogPassage from './ui/DialogPassage.jsx'
 import { buildStats } from './ui/dialogStats.js'
 import { loadDialogVoice } from './dialogVoiceStore.js'
@@ -16,14 +16,18 @@ import { lessonOf, lessonVoiceLines } from './lesson/lessonScript.js'
 import { saveLesson, LESSON_TEXT } from './lesson/lessonStore.js'
 import { dialogSound } from './ui/dialogSound.js'
 import { unlockSceneAudio } from '../scene/v2/sceneAudioUnlock.js'
+import LessonSummary from '../player/LessonSummary.jsx'
+import { ensureProfile } from '../../shared/api/profileCache.js'
+import { getLocalXp } from '../../shared/lib/localProfile.js'
 import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
 
 const CARDS_OFF = { go: { ready: false } } // после кафе карточка перехода не нажимается; один объект — чат (memo) не перерисовывается на каждый рендер финала
 
 // Финал модуля = диалог (lessons.script.pitDialog) вместо чат-урока. Цепочка (владелец 2026-12-01, начало — 2026-12-17): обычный чат — кружок Пита (похвала, нужда, задача), вопрос, выбором, пройти репетицию (lesson/, без Мии) или сразу в кафе, и присылает карточку
-// репетиции либо «Отправиться в Микафе» с заданием → сцена (DialogScreen) → ТОТ ЖЕ чат: Пит разбирает пройденное (голосовое, «картинка»-итог, замечание, кружок); выход стрелкой в шапке (onSummaryClose: отметки
-// прохождения и закрытие, как у чат-плеера). Закрытие крестиком до конца (onClose) ничего не начисляет. Начисления (XP, билет — dialogFinish.js) считаются при выходе из сцены.
+// репетиции либо «Отправиться в Микафе» с заданием → сцена (DialogScreen) → ТОТ ЖЕ чат: Пит разбирает пройденное (голосовое без текста → «картинка»-итог → кружок); кружок досмотрен — тап по чату открывает
+// итог урока, тот же, что у чат-плеера (player/LessonSummary.jsx: полоса XP, «Закрыть»); его «Закрыть» и стрелка в шапке зовут onSummaryClose (отметки прохождения и закрытие, как у чат-плеера) — один раз,
+// экран после этого снят. Сам итог ничего не начисляет. Закрытие крестиком до конца (onClose) ничего не начисляет. Начисления (XP, билет — dialogFinish.js) считаются при выходе из сцены.
 // Админу — кнопки лога и «что сказать»; onDone(summary, log) — наружу (админский тест). finalTicket — { moduleId } у финала модуля залогиненного не-Pro, иначе null.
 export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = null, moduleId = null, onClose, onSummaryClose, onDone = null }) { // moduleId — модуль финала: по нему пишутся визиты (первый — сам финал, повторные — dialog.visit 2 / 3 из «Моей памяти», revisit/)
   const { isRealAdmin } = useAdmin()
@@ -41,7 +45,8 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const lessonUrls = useMemo(() => lessonVoiceLines(given).map(l => voice[l.key]?.url).filter(Boolean), [given, voice])
   const { srcOf } = useVoiceWarm(voice, lessonUrls) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
   const [stage, setStage] = useState('intro') // intro → scene → outro
-  const [result, setResult] = useState(null)  // { summary, log, reward } после сцены
+  const [result, setResult] = useState(null)  // { summary, log, reward, baseXp } после сцены; baseXp — XP до начислений (для полосы итога)
+  const [finish, setFinish] = useState(false) // итог урока поверх чата: разбор досмотрен, тап по экрану
   // Репетиция (lesson/) и путь в кафе (владелец 2026-12-17): после кружка и вопроса Пита — выбор панелью внизу. Карточек-ссылок в чате нет: «Порепетировать» — Пит выскакивает поверх чата,
   // чат растворяется, проявляется репетиция; «Сразу в кафе» — на весь экран «Отправляемся в Микафе» с короткой загрузкой, сцена входит лёгким наездом (ui/DialogPassage.jsx).
   // После репетиции Пит пишет, как прошло, и выбор появляется снова. Из развилки репетиции («Сразу в кафе» после первого прохода) — тот же переход в кафе, минуя чат. У финала без репетиции — как раньше, карточка перехода (тап по ней — тот же переход в кафе). XP за репетицию нет.
@@ -79,23 +84,29 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
     setStage('outro')
+    const baseXp = (await ensureProfile().catch(() => null))?.xp ?? getLocalXp() // до начислений: кэш профиля (у гостя — локальный XP)
     const reward = await finishDialog({ lessonId, finalTicket, hints: summary.lights.used, moduleId, visit: given.visit ?? 1, help: targetHelp(summary), words: phraseWords(given) })
-    setResult({ summary, log, reward })
+    setResult({ summary, log, reward, baseXp })
   }, [lessonId, finalTicket, onDone, moduleId, given.visit])
-  const outro = useMemo(() => (result ? outroMessages({ stats: buildStats(result.log, result.summary, dialog), summary: result.summary, reward: result.reward, finalTicket, dialog }) : []), [result, finalTicket, dialog])
+  // Голосовое «вернулись» от итога не зависит — идёт сразу по возвращении в чат, пока сервер считает начисления (раньше чат ждал итог с точками «печатает», потом точки гасли и шли второй раз);
+  // объект один на весь разбор: приход итога не пересоздаёт уже играющее голосовое. Остальное (сводка, кружок) дописывается, когда итог готов.
+  const back = useMemo(() => backMessage(dialog), [dialog])
+  const outro = useMemo(() => (stage !== 'outro' ? [] : !result ? [back] : [back, ...outroMessages({ stats: buildStats(result.log, result.summary, dialog), summary: result.summary, reward: result.reward, finalTicket, dialog }).slice(1)]), [stage, back, result, finalTicket, dialog])
   // Чат ОДИН на весь финал (владелец 2026-12-10: «вернуться в тот же чат, та же история»): на время сцены он спрятан, после кафе в ту же ленту дописывается разбор
-  // (голосовое → «картинка»-итог → замечание → кружок). Кнопки «Готово» нет: выход — стрелкой в шапке (после кафе она же ставит отметки прохождения, onSummaryClose).
+  // (голосовое → «картинка»-итог → кружок). Кнопки «Готово» нет: после кружка — тап по экрану и итог урока; стрелка в шапке выходит сразу (она же ставит отметки прохождения, onSummaryClose).
   const before = stage === 'intro'
+  const openFinish = useCallback(() => setFinish(true), [])
   const messages = useMemo(() => [...intro, ...outro], [intro, outro])
   const goCafe = useCallback(() => setPass('cafe'), [])
   return (
     <div className="dlgFinal">
       <div style={{ display: stage === 'scene' ? 'none' : 'contents' }}>
         <DialogChat messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : CARDS_OFF}
-          choice={before ? choice : null} waiting={stage === 'outro' && !result} onClose={before ? onClose : onSummaryClose} />
+          choice={before ? choice : null} waiting={stage === 'outro' && !result} onFinishTap={result && !finish ? openFinish : null} onClose={before ? onClose : onSummaryClose} />
       </div>
       {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson lesson={lesson} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
       {stage === 'scene' && <div className="dlgSceneIn"><DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} /></div>}
+      {finish && result && <LessonSummary earnedXp={result.reward?.awarded ?? 0} baseXp={result.baseXp} onClose={onSummaryClose} />}
       {pass && <DialogPassage key={pass} kind={pass} title={departLabel(dialog)} ready={pass !== 'cafe' || voiceReady} onArrive={arrive} onEnd={passEnd} />}
     </div>
   )

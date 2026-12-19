@@ -2,19 +2,40 @@
 <style>html,body,#root{margin:0;height:100%;background:#0e1013;color:#fff;font-family:system-ui}</style></head>
 <body><div id="root"></div>
 <script type="module">
-// Стенд чата Пита ПОСЛЕ кафе (dev, в сборку не входит): кружок «вернулись» → «картинка»-итог → строка → голосовое, на придуманной статистике. ?clean=1 — проход без подсказок.
-import React from 'react'
+// Стенд чата Пита ПОСЛЕ кафе (dev, в сборку не входит): голосовое «вернулись» без текста → «картинка»-итог → через 4 с кружок → тап по чату → итог урока; на придуманной статистике.
+// Проводка — как у PitDialogFinal: голосовое идёт сразу, остальное — когда «сервер» ответил (?wait=мс, по умолчанию 0). ?clean=1 — проход без подсказок.
+// ?voice=1 — реплики Пита «озвучены» гудком 1,2 с (blob); ?voice=2 — адреса https://pub-stand.r2.dev/… (их отдаёт скрипт проверки: кружок Пита принимает только настоящие ссылки). Без voice — голосовое идёт текстом (не озвучено).
+import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '/src/index.css'
 import '/src/styles/dialog-chat.css'
 import DialogChat from '/src/features/dialog/ui/DialogChat.jsx'
-import { outroMessages } from '/src/features/dialog/ui/dialogChatText.js'
+import LessonSummary from '/src/features/player/LessonSummary.jsx'
+import { outroMessages, backMessage } from '/src/features/dialog/ui/dialogChatText.js'
 import { buildStats } from '/src/features/dialog/ui/dialogStats.js'
+import { collectVoiceLines, voiceKey } from '/src/features/dialog/dialogVoice.js'
 import { MIKAFE_PARTS as D } from '/src/features/dialog/engine/mikafeParts.js'
-const clean = new URLSearchParams(location.search).get('clean') === '1'
+const q = new URLSearchParams(location.search)
+const clean = q.get('clean') === '1', waitMs = Number(q.get('wait') ?? 0), voiceMode = q.get('voice')
+const voice = {}
+if (voiceMode === '1' || voiceMode === '2') {
+  const n = 9600, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true)
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.sin(i * 2 * Math.PI * 440 / 8000) * (Math.floor(i / 2400) % 2 ? 0 : 6000), true)
+  collectVoiceLines(D).forEach(t => { voice[voiceKey(t.text)] = { url: voiceMode === '2' ? `https://pub-stand.r2.dev/v${Object.keys(voice).length}.wav` : URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), duration: 1.2, who: t.who } })
+}
 const log = [{ who: 'you', kind: 'intent', text: 'Hello', turn: 'hello' }, { who: 'you', kind: 'intent', text: 'A pizza, please', turn: 'order' }, { who: 'you', kind: 'intent', text: 'Large, please', turn: 'size' }, { who: 'you', kind: 'intent', text: 'Both, please', turn: 'taste' },
   ...(clean ? [] : [{ who: 'you', kind: 'none', text: 'mm', turn: 'dessert' }, { who: 'you', kind: 'help', turn: 'dessert' }]), { who: 'you', kind: 'intent', text: "No thanks, I'm trying to save money", turn: 'dessert' }]
 const summary = { lights: { used: clean ? 0 : 1, left: 2 }, stars: { count: clean ? 3 : 2, total: 3 }, targetHits: [{ role: 'target', help: 0 }, { role: 'transfer', help: clean ? 0 : 2 }], assisted: [], omitted: [] }
-const messages = outroMessages({ stats: buildStats(log, summary, D), summary, reward: { awarded: 15, ticket: { ok: true, clean } }, finalTicket: { moduleId: 'm' }, dialog: D })
-createRoot(document.getElementById('root')).render(React.createElement('div', { className: 'dlgFinal', style: { position: 'absolute', inset: 0 } }, React.createElement(DialogChat, { messages, title: D.title, button: { label: 'Готово', onClick() {} } })))
+const back = backMessage(D)
+function Stand() {
+  const [result, setResult] = useState(null), [finish, setFinish] = useState(false), [closed, setClosed] = useState(0)
+  useEffect(() => { const t = setTimeout(() => setResult({ reward: { awarded: 15, ticket: { ok: true, clean } } }), waitMs); return () => clearTimeout(t) }, [])
+  const messages = useMemo(() => (!result ? [back] : [back, ...outroMessages({ stats: buildStats(log, summary, D), summary, reward: result.reward, finalTicket: { moduleId: 'm' }, dialog: D }).slice(1)]), [result])
+  window.__closed = closed
+  return React.createElement('div', { className: 'dlgFinal', style: { position: 'absolute', inset: 0 } },
+    React.createElement(DialogChat, { messages, voice, title: D.title, waiting: !result, onFinishTap: result && !finish ? () => setFinish(true) : null, onClose: () => setClosed(n => n + 1) }),
+    finish && React.createElement(LessonSummary, { earnedXp: result.reward.awarded, baseXp: 120, onClose: () => setClosed(n => n + 1) }))
+}
+createRoot(document.getElementById('root')).render(React.createElement(Stand))
 </script></body></html>

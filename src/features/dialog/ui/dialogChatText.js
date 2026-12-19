@@ -4,7 +4,7 @@
 // озвучиваемое — без точек, многоточий, восклицательных знаков и тире. Автор может задать своё вступление: dialog.intro — массив сообщений. Чистые функции.
 // Шпаргалки перед сценой НЕТ (была до v3.3.443: пачка фраз заранее не помогала ни владельцу, ни тестеру) — вместо неё помощь в самой сцене: перевод слова по тапу и варианты ответа после заминки.
 // После сцены разбор начинается с того, что ученик сказал САМ, дальше — фраза, перенос, ОДНО замечание на следующий раз, звёзды и награда. Оценок «плохо» и счёта ошибок нет.
-// После кафе (v3.3.482): кружок «вернулись» → «картинка»-итог (report) → одна строка текстом → голосовое. Виды сообщений: report { data } (итог-инфографика) | go { title, text } (карточка перехода в сцену) | text { text, tone? } | voice { text } (голосовое, текст — расшифровка) | circle { lines: [text] } (видео-кружок Пита) | rules (картинка-схема правил).
+// После кафе (владелец 2026-12-19): голосовое «вернулись» без текста → «картинка»-итог (report) → кружок. Виды сообщений: report { data } (итог-инфографика) | go { title, text } (карточка перехода в сцену) | text { text, tone? } | voice { text, bare? } (голосовое, текст — расшифровка; bare — без неё) | circle { lines: [text] } (видео-кружок Пита) | rules (картинка-схема правил).
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { turnLabel } from './dialogStats.js'
 import { lessonOf } from '../lesson/lessonScript.js'
@@ -56,10 +56,6 @@ export function chatVoiceLines(dialog) {
   return [...out, outroText(dialog, 'back'), ...Object.keys(OUTRO_VOICE).map(k => outroText(dialog, k)), outroText(dialog, 'bye')] // голосовое «вернулись», три заключения и прощание кружка
 }
 
-const plural = (n, [one, few, many]) => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many }
-const quote = s => `«${s}»`
-const list = a => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} и ${a.at(-1)}`)
-
 /** Заготовки разбора Пита после сцены. В фигурных скобках — то, что подставит статистика. Автор может переписать любую: dialog.outro[ключ] (холст финала, зона «Чат после кафе») */
 export const OUTRO_TEXT = {
   back: 'ну вот мы и вернулись, я всё записал, смотри, как прошло', // голосовое Пита в том же чате: объясняет «картинку»-итог, которая придёт следом
@@ -82,7 +78,6 @@ export function outroText(dialog, key, vars = {}) {
   return String(typeof own === 'string' && own.trim() ? own : OUTRO_TEXT[key] ?? '').replace(/\{([^{}]+)\}/g, (m, name) => (name in vars ? vars[name] : m))
 }
 
-const goalKey = (base, help) => `${base}${help === null ? 'Missed' : help === 0 ? 'Self' : 'Helped'}`
 const stateOf = help => (help === null ? 'missed' : help === 0 ? 'self' : 'helped')
 
 /**
@@ -106,26 +101,17 @@ export function reportData({ stats, summary, reward = null, dialog = null }) {
   return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0 } // про билет в сводке не говорим вообще (владелец 2026-12-19)
 }
 
+/** Голосовое «вернулись» — первое сообщение разбора, БЕЗ расшифровки (bare: только плеер). От итога не зависит: финал показывает его сразу, пока сервер считает начисления */
+export const backMessage = dialog => ({ id: 'back', kind: 'voice', bare: true, text: outroText(dialog, 'back') })
+
 /**
- * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-09): кружок «вернулись» → «картинка» с итогом (report) → ОДНА строка текстом
- * (замечание на следующий раз или слово о главной фразе) → заключение голосовым. Не шквал текста.
+ * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-19): голосовое «вернулись» без текста (сводка ждёт, пока его дослушают) → «картинка» с итогом
+ * (report) → через 4 с (dialogChatPace.js) мотивирующий кружок, и всё. Текстовых строк (просьба Пита, замечание, слово о фразе) в разборе нет — всё это в «картинке»;
+ * их заготовки в OUTRO_TEXT остаются для холста финала. Текстом идёт только служебная строка о сбое начислений.
  * @param {{ stats: object, summary: object, reward?: object, dialog?: object }} a
  */
 export function outroMessages({ stats, summary, reward = null, dialog = null }) {
-  const say = (id, key, vars) => ({ id, kind: 'text', text: outroText(dialog, key, vars) })
-  const times = n => `${n} ${plural(n, ['раз', 'раза', 'раз'])}`
-  const out = [{ id: 'back', kind: 'voice', text: outroText(dialog, 'back') }, { // голосовое объясняет «картинку», которая придёт следом (владелец 2026-12-10)
-    id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
-  const wish = dialog?.wish?.intents ?? []
-  if (wish.length) out.push(say('wish', (summary.got ?? []).some(id => wish.includes(id)) ? 'wishDone' : 'wishMissed')) // у Пита в сцене свой интерес: он первым делом говорит, принесли ли ему то, что он просил
-  const parts = dialog?.target?.parts ?? []
-  const phrase = parts.length ? [...parts].sort((a, b) => a.length - b.length)[0] : dialog?.target?.phrase
-  // ОДНА строка текстом: замечание на следующий раз (самое важное), а если замечаний нет — слово о главной фразе
-  if (stats.skipped.length) out.push(say('note', 'skippedSome', { где: list(stats.skipped) }))
-  else if (stats.inexact.length) { const x = stats.inexact[0]; out.push(say('note', 'inexact', { услышано: quote(x.heard), 'не хватило': x.missed.length ? `, не хватило: ${list(x.missed)}` : '' })) }
-  else if (stats.omitted.length) out.push(say('note', 'note', { слово: quote(stats.omitted[0]) }))
-  else if (stats.unclear) out.push(say('note', 'unclear', { сколько: times(stats.unclear) }))
-  else if (phrase) out.push(say('goal', goalKey('phrase', stats.goals.target), { фраза: quote(phrase) }))
+  const out = [backMessage(dialog), { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
   if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и пройди финал ещё раз', tone: 'muted' })
   const closing = stats.skipped.length ? 'assisted' : stats.helps > 0 ? 'helped' : 'clean'
   out.push({ id: 'closing', kind: 'circle', lines: [outroText(dialog, closing), outroText(dialog, 'bye')] }) // в конце — мотивирующий кружок Пита

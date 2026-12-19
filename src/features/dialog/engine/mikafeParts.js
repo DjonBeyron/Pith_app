@@ -44,9 +44,8 @@ const offer = ({ id, label, icon, ask, what, reasons, other, stay = [], yes, cos
 
 // Просьба Пита по шагам (engine/dialogBrief.js): у каждого шага причина Пита — она подталкивает к словам модуля (обе → both; не ем сахар / экономлю / не сплю → I'm trying to …)
 const BRIEF_STEPS = [
-  { ru: 'Поздоровайся с Мией', got: ['hi'] }, { ru: 'Закажи пиццу', got: ['pizza'] }, { ru: 'Большую: я очень голодный', got: ['large'] },
-  { ru: 'Обе начинки: не могу выбрать', got: ['both', 'both-too', 'half-yes'] }, { ru: 'Торт не бери: я не ем сахар', turn: 'dessert' },
-  { ru: 'Салат тоже: денег мало, я экономлю', turn: 'salad' }, { ru: 'Кофе не надо: я от него не сплю', turn: 'coffee', reach: 'bye' }, { ru: 'Поблагодари Мию', got: ['thanks'] },
+  { ru: 'Пиццу большую: я голодный', got: ['large'] }, { ru: 'Обе начинки: люблю обе', got: ['both', 'both-too', 'half-yes'] }, // только главное (владелец 2026-12-19): поздороваться, заказать и поблагодарить — не задачи
+  { ru: 'Торт не бери: я не ем сахар', turn: 'dessert' }, { ru: 'Салат тоже: я экономлю', turn: 'salad' }, { ru: 'Кофе не надо: плохо сплю', turn: 'coffee', reach: 'bye' },
 ]
 
 export const MIKAFE_PARTS = {

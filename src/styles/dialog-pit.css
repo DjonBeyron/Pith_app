@@ -16,22 +16,39 @@
 .dlgAdminCard i { font-style: normal; font-size: 12px; color: #8a90a2; margin-right: 2px; }
 .dlgAdminCard code { background: #232634; border-radius: 6px; padding: 1px 7px; color: #b6fe3b; }
 @media (prefers-reduced-motion: reduce) { .dlgAdminCard { animation: popFadeIn 0.2s ease-out backwards; } }
-/* Просьба Пита (владелец 2026-12-11): плашка сверху в начале сцены, через несколько секунд сжимается в аватар (transform-origin — его угол); в окне Пита закреплена первой строкой */
+/* «Просьба от Пита» (владелец 2026-12-19): окно в правом верхнем углу, аватар Пита лежит ВНУТРИ него (в правом верхнем углу окна, поверх фона); строка заголовка — высотой с аватар, список начинается под ним.
+   В начале сцены окно видно пару секунд, потом сжимается в аватар; открывается тапом по аватару и само — когда шаг выполнен */
 .dlgPitTask {
-  position: absolute; top: 20px; right: 20px; width: max-content; max-width: min(290px, calc(100vw - 104px)); margin: 0; padding: 8px 12px 9px; border-radius: 16px 4px 16px 16px; /* правый верхний угол — под аватаром Пита: пузырь «из-под него» (владелец 2026-12-19) */
+  position: absolute; top: -8px; right: -8px; width: max-content; max-width: min(280px, calc(100vw - 150px)); margin: 0; padding: 8px 12px 10px; border-radius: 16px;
   background: #1a1d22; border: 1px solid #ff9f43; color: #e8eaee; font-size: 13.5px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); pointer-events: none;
-  transform-origin: 100% 0; transform: scale(0.1); opacity: 0; transition: transform 0.32s cubic-bezier(0.55, 0, 0.45, 1), opacity 0.24s linear;
+  transform-origin: calc(100% - 26px) 26px; transform: scale(0.1); opacity: 0; transition: transform 0.32s cubic-bezier(0.55, 0, 0.45, 1), opacity 0.24s linear;
 }
 .dlgPitTask.is-up { transform: none; opacity: 1; transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.16s linear; }
-.dlgPitTask b { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ff9f43; }
+.dlgPitTask b { display: flex; align-items: center; min-height: 37px; padding-right: 46px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ff9f43; }
 @media (prefers-reduced-motion: reduce) { .dlgPitTask, .dlgPitTask.is-up { transition: opacity 0.2s linear; transform: none; } }
-/* Просьба по шагам (владелец 2026-12-19): мини-список дел; закрытый шаг — зелёная галочка, текст тускнеет */
-.dlgPitSteps { list-style: none; margin: 3px 0 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; line-height: 1.25; }
+/* Список дел: закрытый шаг — зелёная галочка и тонкая линия зачёркивания; только что закрытый (data-new) — галочка «зеленеет» пружинкой, линия проводится слева направо */
+.dlgPitSteps { list-style: none; margin: 3px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.25; }
 .dlgPitSteps li { display: flex; align-items: flex-start; gap: 6px; }
-.dlgPitSteps li > i, .dlgPitDone > i { flex: none; width: 14px; height: 14px; margin-top: 1px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #5a6070; display: inline-flex; align-items: center; justify-content: center; color: #101a08; }
-.dlgPitSteps li[data-done] > i, .dlgPitDone > i { background: #b6fe3b; border-color: #b6fe3b; }
+.dlgPitSteps li > i { flex: none; position: relative; width: 14px; height: 14px; margin-top: 1px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid #5a6070; display: inline-flex; align-items: center; justify-content: center; color: #101a08; }
+.dlgPitSteps li[data-done] > i { border-color: #b6fe3b; }
+.dlgPitSteps li[data-done] > i::before { content: ''; position: absolute; inset: -1.5px; z-index: -1; border-radius: 50%; background: #b6fe3b; }
+.dlgPitSteps li > i { z-index: 0; }
+.dlgPitSteps li > span { position: relative; }
 .dlgPitSteps li[data-done] > span { color: #8a90a2; }
-/* Шаг закрыт — окно под аватаром на пару секунд: Пит видит верный ответ */
-.dlgPitDone { position: absolute; top: 20px; right: 20px; width: max-content; max-width: min(260px, calc(100vw - 104px)); margin: 0; padding: 7px 22px 7px 9px; border-radius: 16px 4px 16px 16px; background: #1a1d22; border: 1px solid #b6fe3b; color: #e8eaee; font-size: 13px; line-height: 1.25; display: flex; align-items: flex-start; gap: 7px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); pointer-events: none; --pop-dy: -8px; transform-origin: 100% 0; animation: popSpringIn 0.45s backwards, dlgPitDoneOut 0.3s ease-in 2.3s forwards; }
-@keyframes dlgPitDoneOut { to { opacity: 0; transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) { .dlgPitDone { animation: popFadeIn 0.2s ease-out backwards; } }
+.dlgPitSteps li[data-done] > span::after { content: ''; position: absolute; left: -1px; right: -1px; top: 52%; height: 1px; background: #b6fe3b; transform-origin: 0 50%; }
+.dlgPitSteps li[data-new] > i::before { animation: dlgStepFill 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.45s backwards; }
+.dlgPitSteps li[data-new] > i svg { animation: dlgStepFill 0.3s ease-out 0.6s backwards; }
+.dlgPitSteps li[data-new] > span::after { animation: dlgStepLine 0.38s cubic-bezier(0.3, 0, 0.2, 1) 0.8s backwards; }
+@keyframes dlgStepFill { from { transform: scale(0); opacity: 0; } }
+@keyframes dlgStepLine { from { transform: scaleX(0); } }
+/* Пит радуется выполненному шагу: сердечки в глазах, сердечки всплывают над головой, аватар подпрыгивает; окно ушло — лицо снова обычное */
+.dlgPitEyes { position: absolute; left: 0; top: 0; width: 100%; height: 100%; color: #ff3b6b; animation: dlgStepFill 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+.dlgPitEyes svg { position: absolute; top: 27px; filter: drop-shadow(0 0 0 #fff); background: #ffe1ea; border-radius: 50%; padding: 1px; box-sizing: content-box; }
+.dlgPitEyes svg:first-child { left: 12.5px; } .dlgPitEyes svg:last-child { left: 31.5px; }
+.dlgPit.is-love .dlgPitBtn { animation: dlgPitJoy 0.6s cubic-bezier(0.3, 0, 0.3, 1); }
+@keyframes dlgPitJoy { 0%, 100% { transform: none; } 30% { transform: translateY(-5px) rotate(-6deg); } 60% { transform: translateY(0) rotate(5deg); } }
+.dlgPitHearts { position: absolute; left: -6px; top: -10px; width: 56px; height: 20px; color: #ff3b6b; pointer-events: none; }
+.dlgPitHearts svg { position: absolute; top: 8px; opacity: 0; animation: dlgPitHeart 1.5s ease-out infinite; }
+.dlgPitHearts svg:nth-child(1) { left: 2px; } .dlgPitHearts svg:nth-child(2) { left: 24px; animation-delay: 0.5s; } .dlgPitHearts svg:nth-child(3) { left: 42px; animation-delay: 1s; }
+@keyframes dlgPitHeart { 0% { opacity: 0; transform: translateY(6px) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .dlgPitSteps li[data-new] > i::before, .dlgPitSteps li[data-new] > i svg, .dlgPitSteps li[data-new] > span::after, .dlgPit.is-love .dlgPitBtn, .dlgPitHearts svg { animation: none; } .dlgPitHearts svg { opacity: 1; } }
