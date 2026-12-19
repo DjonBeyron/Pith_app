@@ -9,6 +9,7 @@ import { lessonKey } from './lessonScript.js'
 
 export const TICK_MS = 40
 export const LOAD_MS = 4000 // сколько ждём начала звука (файл грузится по сети), прежде чем считать срок реплики
+export const TIGHT_MS = 60 // запас после последнего слова подводки
 export const TAIL_MS = 1500 // запас к длительности файла: «ended» не пришёл — идём дальше
 const murmur = ms => 0.35 + 0.35 * Math.abs(Math.sin(ms / 90))
 /** Рот по таймингам слов [{ start, end }] (с): внутри слова — открыт и «жуёт», между словами — закрыт */
@@ -19,7 +20,7 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
   let cur = null // { finish }
   const hitOf = text => { const h = voice?.[lessonKey(text)]; return h?.url ? h : null }
   function stop() { cur?.finish(false) }
-  async function say(text, { rate = 1, onTime = null } = {}) {
+  async function say(text, { rate = 1, onTime = null, tight = false } = {}) { // tight — реплика-подводка («попробуй сказать»): кончается сразу после последнего слова, без хвоста тишины файла (владелец 2026-12-19: «сократить паузу»)
     stop()
     const hit = hitOf(text)
     const src = hit ? srcOf?.(hit.url) ?? hit.url : null
@@ -54,12 +55,14 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
     }
     let env = null, began = el ? null : t0 // когда звук реально пошёл: файл по сети грузится — рот закрыт, срок реплики считается от начала звука (журнал владельца 2026-12-18: «рот открыт, завис, потом два голоса сразу»)
     const words = (hit?.mouth?.length ? hit.mouth : hit?.words) ?? []
+    const lastEnd = tight && hit?.words?.length ? Math.max(...hit.words.map(w => w.end ?? 0)) * 1000 : 0
     timer = setTick(() => {
       const ms = clock()
       if (began == null && (ms > 0 || now() - t0 > LOAD_MS)) began = now()
       onTime?.(ms, total)
       env ??= src ? envOf(src) ?? envOf(hit.url) : null // огибающая считается при прогреве и может досчитаться уже во время реплики: ищем на каждом такте, пока не нашлась
       onMouth(began == null ? 0 : env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : words.length ? wordLevel(words, ms / 1000) : murmur(ms))
+      if (lastEnd > 0 && ms >= lastEnd + TIGHT_MS) { me.finish(true); return }
       if (began != null && (now() - began) * rate > total + (src ? TAIL_MS : 0)) me.finish(true)
     }, TICK_MS)
     return promise

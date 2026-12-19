@@ -114,7 +114,7 @@
   background: linear-gradient(#e6c39c 0 2px, #d0a67d 2px 38px, #7d5a3d 38px 46px, rgba(0, 0, 0, 0.2) 46px 50px, transparent 50px), repeating-linear-gradient(90deg, transparent 0 14px, #6c4f37 14px 16px, transparent 16px 108px, #6c4f37 108px 110px, transparent 110px 124px), #7a5a40;
 }
 /* Облачко Мии — фиолетовое (цвет её ошейника), белый текст: на светлой стене кафе белое облачко терялось (владелец 2026-12-04). Хвост Мии в финале скрыт: за стойкой он торчал сбоку */
-.dlgScene .scn-bubble.dlgBubble { background: #5b3fd6; color: #fff; box-shadow: none; filter: none; } /* без тени и свечения (владелец 2026-12-18) */
+.dlgScene .scn-bubble.dlgBubble { background: #5b3fd6; color: #fff; box-shadow: none; filter: none; padding: 0.5em 0.7em 0.6em; } /* без тени и свечения (владелец 2026-12-18) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__name { color: #d9cffb; }
 .dlgBubble .scn-bubble__tail path { fill: #5b3fd6; }
 .dlgScene [data-part='tail'] { display: none; }
@@ -145,7 +145,8 @@
 .dlg[data-mia='gone'] .dlgScene .scn { translate: 105vw 0; transition: translate 0.26s cubic-bezier(0.5, 0, 0.75, 0.5); }
 /* Уходит Мия всегда вправо, возвращается всегда из-под стойки (владелец 2026-12-18): убежав за край, она «ныряет» под стойку (без движения на экране), слой сцены встаёт на место мгновенно, и кот поднимается штатной пружиной */
 .dlg[data-mia='gone'] .scn-cat { translate: 0 230px; transition: translate 0s linear 0.3s; }
-.dlgScene .scn-bubble { transition: scale 0.4s cubic-bezier(0.22, 0.8, 0.3, 1) 1.3s; } /* облачко — только когда Мия уже вылезла из-под стойки */
+.dlgScene .scn-bubble { transition: scale 0.4s cubic-bezier(0.22, 0.8, 0.3, 1) 1.3s, width 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.35s cubic-bezier(0.22, 1, 0.36, 1); } /* width / margin-right — облачко раздувается под перевод и сдувается обратно (просьба владельца 2026-12-19) */
+.dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { transition: right 0.35s cubic-bezier(0.22, 1, 0.36, 1); } /* облачко — только когда Мия уже вылезла из-под стойки */
 /* Возврат убежавшей Мии: по звонку сцена реплики создаётся заново (кот — новый элемент, перехода у него нет), поэтому подъём из-под стойки — анимацией с тем же ходом, что и переход (владелец 2026-12-18: «появляется резко») */
 .dlg[data-back='a'] .scn-cat { animation: dlgMiaUpA 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s backwards; }
 .dlg[data-back='b'] .scn-cat { animation: dlgMiaUpB 0.9s cubic-bezier(0.3, 0.2, 0.25, 1.03) 0.35s backwards; }

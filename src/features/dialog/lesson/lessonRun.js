@@ -61,7 +61,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], show, voice, he
     set({ picked: i, sub: '', pills: st.pills.map((p, k) => ({ ...p, s: k === i ? (silent ? 'lit ear' : 'lit') : '', fill: 0 })) })
     if (!silent) {
       const lead = !again && tries.length ? tries[tryN++ % tries.length] : ''
-      if (lead) { set({ sub: subOf(lead) }); await voice.say(lead); if (!mine()) return }
+      if (lead) { set({ sub: subOf(lead) }); await voice.say(lead, { tight: true }); if (!mine()) return }
       set({ sub: '' })
       await voice.say(st.pills[i].en)
       if (!mine()) return

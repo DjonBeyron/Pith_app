@@ -34,6 +34,12 @@ function DialogReportCard({ data }) {
             <ul className="dlgRepGaps">{data.order.map((o, i) => <li key={i}><s>{o.heard}</s><span>→</span><b>{o.right}</b>{o.ru && <i>{o.ru}</i>}</li>)}</ul>
           </section>
         )}
+        {data.words?.length > 0 && (
+          <section className="dlgRepBlock" data-testid="dialog-report-words">
+            <h5>Слова модуля</h5>
+            <ul className="dlgRepWords">{data.words.map(x => <li key={x.w} data-used={x.used ? '' : undefined}>{x.used ? <Check size={13} /> : <Minus size={13} />}{x.w}</li>)}</ul>
+          </section>
+        )}
         {data.goals.length > 0 && (
           <section className="dlgRepBlock">
             <h5>Главное из модуля</h5>

@@ -35,3 +35,6 @@
 .dlgRepGaps li i { flex-basis: 100%; }
 .dlgRepGaps li s { color: rgba(255, 255, 255, 0.5); text-decoration-color: #ff8a8a; }
 .dlgRepGaps li b { color: #d9ff9a; }
+.dlgRepWords { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 5px; }
+.dlgRepWords li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.5); }
+.dlgRepWords li[data-used] { background: rgba(182, 254, 59, 0.12); border-color: rgba(182, 254, 59, 0.35); color: #d9ff9a; }

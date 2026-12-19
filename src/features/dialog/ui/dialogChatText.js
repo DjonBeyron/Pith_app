@@ -5,6 +5,7 @@
 // Шпаргалки перед сценой НЕТ (была до v3.3.443: пачка фраз заранее не помогала ни владельцу, ни тестеру) — вместо неё помощь в самой сцене: перевод слова по тапу и варианты ответа после заминки.
 // После сцены разбор начинается с того, что ученик сказал САМ, дальше — фраза, перенос, ОДНО замечание на следующий раз, звёзды и награда. Оценок «плохо» и счёта ошибок нет.
 // После кафе (v3.3.482): кружок «вернулись» → «картинка»-итог (report) → одна строка текстом → голосовое. Виды сообщений: report { data } (итог-инфографика) | go { title, text } (карточка перехода в сцену) | text { text, tone? } | voice { text } (голосовое, текст — расшифровка) | circle { lines: [text] } (видео-кружок Пита) | rules (картинка-схема правил).
+import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { ticketLine } from './dialogResultText.js'
 import { turnLabel } from './dialogStats.js'
 import { lessonOf } from '../lesson/lessonScript.js'
@@ -89,6 +90,14 @@ const stateOf = help => (help === null ? 'missed' : help === 0 ? 'self' : 'helpe
  * Данные «картинки» Пита — итог-инфографика одним сообщением (DialogReportCard.jsx): звёзды, что сказано, части фразы (сам / с подсказкой / пока нет), счётчики, награда.
  * goals — [{ label, state: 'self' | 'helped' | 'missed' }]: слово из фразы и конструкция-перенос (режим частей) или фраза целиком.
  */
+/** Слова модуля (слова целевой фразы) и прозвучали ли они у ученика хоть раз (владелец 2026-12-19: «please, to — все слова модуля нужно указывать, если я их использовал») */
+export function moduleWords(dialog, spoken = []) {
+  const said = new Set(spoken.flatMap(t => tokenize(t)))
+  const seen = new Set()
+  return String(dialog?.target?.phrase ?? '').split(/\s+/).map(w => w.replace(/^[^\p{L}']+|[^\p{L}']+$/gu, '')).filter(w => w && !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()))
+    .map(w => ({ w, used: tokenize(w).every(x => said.has(x)) }))
+}
+
 export function reportData({ stats, summary, reward = null, finalTicket = null, dialog = null }) {
   const parts = [...(dialog?.target?.parts ?? [])].sort((a, b) => a.length - b.length)
   const goals = []
@@ -96,7 +105,7 @@ export function reportData({ stats, summary, reward = null, finalTicket = null, 
   if (main) goals.push({ label: main, state: stateOf(stats.goals.target) })
   if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) goals.push({ label: parts.length > 1 ? `${parts.at(-1)} …` : 'фраза в новой ситуации', state: stateOf(stats.goals.transfer) })
   const t = ticketLine(reward?.ticket ?? null, summary.lights.used, finalTicket)
-  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0, ticket: t }
+  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0, ticket: t }
 }
 
 /**

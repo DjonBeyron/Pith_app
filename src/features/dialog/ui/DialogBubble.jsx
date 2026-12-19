@@ -32,21 +32,29 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     if (!el) return undefined
     const fit = () => {
       // замер — в спокойном состоянии: анимации появления/скрытия идут через scale (в начале — ноль), рамки при этом нулевые. На время замера ставим их в кадр без искажения и возвращаем обратно
-      const anims = el.getAnimations?.() ?? [], at = anims.map(an => an.currentTime)
+      const anims = (el.getAnimations?.() ?? []).filter(an => an.animationName), at = anims.map(an => an.currentTime) // только CSS-анимации: переход ширины трогать нельзя — отменённый переход, которому вернули время, «оживает» на паузе и держит старую ширину
       for (const an of anims) { try { an.currentTime = an.animationName === 'dlgBubDeflate' ? 0 : Math.max(0, an.effect.getComputedTiming().endTime - 1) } catch { /* не CSS-анимация */ } }
-      try { measure() } finally { anims.forEach((an, i) => { try { an.currentTime = at[i] } catch { /* уже снята */ } }) }
+      try { measure() } finally { anims.forEach((an, i) => { try { if (an.playState !== 'idle') an.currentTime = at[i] } catch { /* уже снята */ } }) }
     }
     const measure = () => {
-      el.style.width = ''
+      // Ширина — по английскому тексту (пустоты по бокам нет); перевод включён — облачко раздувается до ширины перевода и сдувается обратно, когда его выключили (владелец 2026-12-19). Меняется плавно (transition в CSS)
+      const prevW = el.style.width, tr = el.querySelector('.dlgBubTr')
+      el.style.transition = 'none'; el.style.width = ''
+      if (tr) tr.style.display = 'none'
       const ow = el.offsetWidth, sc = ow ? el.getBoundingClientRect().width / ow : 0 // масштаб экрана к единицам сцены (сцена увеличена, облачко «пружинит»)
-      if (!sc) return
-      const range = document.createRange(); let l = Infinity, r = -Infinity
-      for (const n of el.querySelectorAll('.scn-bubble__text, .scn-bubble__name, .dlgBubTr')) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width) { l = Math.min(l, q.left); r = Math.max(r, q.right) } }
-      if (!(r > l)) return
+      const range = document.createRange()
+      const span = sel => { let l = Infinity, r = -Infinity; for (const n of el.querySelectorAll(sel)) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width) { l = Math.min(l, q.left); r = Math.max(r, q.right) } } return r > l ? r - l : 0 }
+      const text = sc ? span('.scn-bubble__text, .scn-bubble__name') : 0
+      if (tr) tr.style.display = ''
+      const all = text && tr && trOn ? Math.max(text, span('.dlgBubTr > span')) : text
+      el.style.width = prevW
+      if (!all) { el.style.transition = ''; return }
       const cs = getComputedStyle(el), pad = cs.boxSizing === 'border-box' ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0
-      el.style.width = `${Math.ceil((r - l) / sc + pad) + 1}px`
+      const w = Math.ceil(all / sc + pad) + 1
+      void el.offsetWidth; el.style.transition = '' // прежняя ширина на месте — новая приходит переходом
+      el.style.width = `${w}px`
       const head = el.querySelector('.dlgBubProbe')?.offsetWidth ?? 0 // расстояние от правого края облачка до оси головы Мии
-      el.style.setProperty('--bub-shift', `${Math.max(0, Math.round(head - el.offsetWidth / 2))}px`) // короткая реплика — по центру над головой, а не у правого края (владелец 2026-12-18)
+      el.style.setProperty('--bub-shift', `${Math.max(0, Math.round(head - w / 2))}px`) // короткая реплика — по центру над головой, а не у правого края (владелец 2026-12-18)
     }
     fit()
     window.addEventListener('resize', fit)
@@ -54,7 +62,7 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     const root = el.closest('.dlg'), mo = root && typeof MutationObserver !== 'undefined' ? new MutationObserver(fit) : null // шрифт облачка в единицах сцены зависит от --dlg-k (useSceneFit пишет его в style корня после монтажа и при смене размеров)
     mo?.observe(root, { attributes: true, attributeFilter: ['style'] })
     return () => { window.removeEventListener('resize', fit); mo?.disconnect() }
-  }, [text, name, ru]) // перевод расширяет облачко: одной строкой, пока влезает в max-width (владелец 2026-12-18)
+  }, [text, name, ru, trOn]) // перевод расширяет облачко: одной строкой, пока влезает в max-width (владелец 2026-12-18)
   return (
     <div ref={ref} className={`scn-bubble scn-bubble--c dlgBubble${next ? ' dlgBubble--next' : ''}${out ? ' dlgBubble--out' : ''}`} role={out ? undefined : 'status'} aria-live={out ? undefined : 'polite'} aria-label={out ? undefined : text} aria-hidden={out || undefined}>
       {prev?.length > 0 && <span className={`dlgHistBtn${hist ? ' is-on' : ''}`} aria-hidden="true" data-testid="dialog-hist-btn"><History strokeWidth={2.4} /></span>}
