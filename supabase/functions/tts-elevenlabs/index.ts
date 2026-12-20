@@ -260,7 +260,7 @@ Deno.serve(async (req) => {
     if (!elRes.ok) {
       const errText = await elRes.text();
       console.error("[tts-elevenlabs] ElevenLabs error:", elRes.status, errText);
-      return json({ error: `ElevenLabs error ${elRes.status}: ${errText}` }, 502);
+      return json({ error: `ElevenLabs error ${elRes.status}: ${errText}`, payer: payerMia ? "mia" : "pit" }, 502);
     }
 
     const result = await elRes.json();

@@ -46,7 +46,9 @@ export async function generateSpeech(text, voice = null, context = null) {
   })
 
   if (!res.ok) {
-    throw new Error(ttsErrorText(res.status, await res.text(), payer === 'mia' ? 'mia' : null, payer !== own ? own : null)) // причина по-человечески: «закончились кредиты: осталось 0, нужно 91» (ttsError.js)
+    const raw = await res.text()
+    if (payer !== own && !/"payer"/.test(raw)) throw new Error('Занять кредиты не вышло: функция озвучки на сервере старая и платит по-прежнему своим аккаунтом — нужен деплой функции tts-elevenlabs') // новая функция в ответе называет, кто платил
+    throw new Error(ttsErrorText(res.status, raw, payer === 'mia' ? 'mia' : null, payer !== own ? own : null)) // причина по-человечески: «закончились кредиты: осталось 0, нужно 91» (ttsError.js)
   }
 
   const { audioBase64, contentType, wordTimings, voiceId, error } = await res.json()

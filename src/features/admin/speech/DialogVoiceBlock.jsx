@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { generateSpeech, getElevenLabsQuota } from '../../../shared/lib/ttsApi.js'
 import { localTtsHealth, ttsEngine, setTtsEngine, TTS_ENGINE_NAMES, missingRoles, noVoiceText } from '../../../shared/lib/localTtsApi.js'
 import TtsPick from '../../../shared/ui/TtsPick.jsx'
-import TtsBorrow from '../../../shared/ui/TtsBorrow.jsx'
+import { setTtsBorrow } from '../../../shared/lib/ttsBorrow.js'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import { uploadToR2 } from '../../../shared/lib/r2.js'
 import { probeAudioDuration } from '../../../shared/lib/audioUtils.js'
@@ -56,6 +56,16 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
         },
       })
       onVoice(r.voice); setFailed(r.failed)
+      // Кончились кредиты у одного аккаунта ElevenLabs — спрашиваем, занять ли у другого (владелец 2026-12-20: «не нужны кнопки, просто попап»). Голос остаётся свой, платит другой аккаунт; заём — только на этот повтор
+      const who = Object.fromEntries(collectVoiceLines(dialog).map(l => [l.key, l.who === 'mia' ? 'mia' : 'pit']))
+      const out = [...new Set(Object.entries(r.failed).filter(([, m]) => /закончились кредиты/.test(m)).map(([k]) => who[k]).filter(Boolean))]
+      if (!extra.lent && out.length === 1) {
+        const from = out[0] === 'mia' ? 'pit' : 'mia', name = { mia: 'Мии', pit: 'Пита' }, q = await getElevenLabsQuota(from === 'mia' ? 'mia' : null).catch(() => null), rest = q ? Math.max(0, q.limit - q.used) : null
+        if (rest !== 0 && window.confirm(`У аккаунта ElevenLabs ${name[out[0]]} закончились кредиты. Занять у аккаунта ${name[from]}${rest != null ? ` (осталось ${rest})` : ''}? Реплики озвучатся голосом ${name[out[0]]}.`)) {
+          setTtsBorrow(out[0])
+          try { return await run(only, { ...extra, lent: true, sure: true, keys: Object.keys(r.failed), voice: r.voice }) } finally { setTtsBorrow('') }
+        }
+      }
       setInfo(r.done ? `Озвучено реплик: ${r.done}` : Object.keys(r.failed).length ? '' : 'Всё уже озвучено')
     } catch (e) { setInfo(`Не получилось: ${e?.message ?? e}`) }
     setBusy(''); setStep(null); refreshQuota()
@@ -78,7 +88,6 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
         <TtsPick at={engine} onPick={id => { setTtsEngine(id); setLocal(''); setEngine(id) }} />
         {engine !== 'eleven' && !local && <span className="aspHint">проверяю сервер…</span>}
       </div>
-      {engine === 'eleven' && <TtsBorrow disabled={lock} />}
       {engine !== 'eleven' && local && <p className={local.startsWith('⚠') ? 'aspHint aspBad' : 'aspHint'} role="status" data-testid="dialog-voice-local">{TTS_ENGINE_NAMES[engine]}: {local}</p>}
       {stats.mia.done + stats.pit.done > 0 && <p className="aspHint" data-testid="dialog-voice-by">Озвучено: {[['moss', 'MOSS'], ['qwen', 'Квин'], ['eleven', 'ElevenLabs'], ['old', 'раньше']].filter(([k]) => by[k]).map(([k, n]) => `${n} — ${by[k]}`).join(', ')}. Кнопка «Переозвучить всё» заменит всё выбранным сейчас движком.</p>}
       {trash.length > 0 && <p className="aspHint" data-testid="dialog-voice-trash">Прежних файлов к удалению: {trash.length} — удалятся с сервера, когда запишете диалог в урок.</p>}
