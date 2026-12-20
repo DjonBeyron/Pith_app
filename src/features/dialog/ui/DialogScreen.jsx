@@ -25,6 +25,7 @@ import { turnOf } from '../engine/dialogDirector.js'
 import { nudgeOptions, BRANCH_MAX } from '../engine/dialogNudge.js'
 import { isParts } from '../engine/dialogParts.js'
 import { briefSteps } from '../engine/dialogBrief.js'
+import { boughtOf } from '../engine/dialogBought.js'
 import { fixHomophones, capFirst } from './dialogHeardFix.js'
 import { glossOf } from '../engine/dialogGloss.js'
 import { withVoice } from '../dialogVoice.js'
@@ -56,14 +57,18 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [micKey, setMicKey] = useState(0) // растёт, когда запись выключили повторным тапом: слушатель пересоздаётся (микрофон гаснет, ответа нет)
   const [hello, setHello] = useState(true) // просьба Пита в начале сцены: висит несколько секунд под его аватаром, до первого ответа
   const [notes, setNotes] = useState([]) // переводы слов и реплик Мии (тап по слову): всплывают у аватара Пита и гаснут (PitToasts). Подсказок Пита в сцене нет (владелец 2026-12-11)
-  const note = useCallback(text => setNotes(list => (list.at(-1)?.text === text ? list : [...list, { id: `${list.length}`, text }])), []) // тап подряд по тому же слову — не дублируем
-  const poke = useCallback(() => { dlog('ui', `тап по подсказке — Пит: ${typing ? 'напечатай' : 'скажи вслух'}`); setNotes(list => [...list, { id: `${list.length}`, text: typing ? POKE_TYPE : POKE_TEXT }]) }, [typing]) // подсказка — не кнопка: Пит объясняет, что делать (владелец 2026-12-18)
+  const [pitMsg, setPitMsg] = useState(false) // сообщения Пита на экране — окно «Просьба» уступает им место
+  const [taskSeen, setTaskSeen] = useState(0) // растёт, когда окно просьбы показалось — сообщения Пита гаснут
+  const calm = useCallback(() => { setSheet(false); setHello(false) }, []) // пришло сообщение Пита: окно просьбы, открытое рукой или в начале сцены, закрывается
+  const note = useCallback(text => { calm(); setNotes(list => (list.at(-1)?.text === text ? list : [...list, { id: `${list.length}`, text }])) }, [calm]) // тап подряд по тому же слову — не дублируем
+  const poke = useCallback(() => { calm(); dlog('ui', `тап по подсказке — Пит: ${typing ? 'напечатай' : 'скажи вслух'}`); setNotes(list => [...list, { id: `${list.length}`, text: typing ? POKE_TYPE : POKE_TEXT }]) }, [typing, calm]) // подсказка — не кнопка: Пит объясняет, что делать (владелец 2026-12-18)
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
   useEffect(() => { setSheet(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
   const coachAt = phase === 'speaking' && line?.who === 'coach' ? run.idx : -1, lineDone = run.lineDone
   useEffect(() => { if (coachAt >= 0) lineDone(coachAt) }, [coachAt, lineDone]) // реплики Пита из режиссёра (старые подсказки) в сцене не показываются: очередь идёт дальше
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? dialog.scene.brief.ru : null // режим частей: просьба Пита — плашкой сверху в начале сцены (пару секунд), потом прячется в аватар; в его окне закреплена
   const steps = useMemo(() => (task ? briefSteps(dialog, run.got, run.turnId, phase === 'done') : null), [task, dialog, run.got, run.turnId, phase]) // просьба по шагам: галочки по принятым ответам
+  const bought = useMemo(() => boughtOf(dialog, run.got), [dialog, run.got]) // покупки сверх просьбы Пита — на стойку
   const [goneAt, setGoneAt] = useState(-1) // реплика Мии, на которую ученик так и не ответил (автозапись прошла в тишине, микрофон погас): Мия убегает за край, пока микрофон не включат снова
   const [rung, setRung] = useState(false) // звонок на стойке нажат: до него кафе пустое, Мия под стойкой (владелец 2026-12-04)
   // Тап по звонку — жест: в нём запускается звук игры «Встряхни память» (dialogSound.js), звонок звучит сразу, Мия выходит, когда звук готов
@@ -127,7 +132,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     const all = run.nudged && turn ? nudgeOptions(turn, parts, dialog.lesson)?.items ?? null : null
     const fresh = all && run.said?.length ? all.filter(o => !run.said.some(f => o.text.toLowerCase().includes(f))) : all // уже сказанную причину Мия второй раз не примет — среди вариантов её нет
     const kept = fresh?.some(o => !o.stem) ? fresh : all // остались бы одни «I'm trying to…» без веток — показываем всё
-    return kept ? [...kept.filter(o => !o.branch), ...kept.filter(o => o.branch).slice(0, BRANCH_MAX)] : kept
+    return kept ? [...kept.filter(o => !o.branch && !o.agree), ...kept.filter(o => o.branch).slice(0, BRANCH_MAX), ...kept.filter(o => o.agree)] : kept
   }, [run.nudged, run.said, turn, parts, dialog.lesson])
   const hints = useMemo(() => (turn ? nudgeOptions(turn, parts, dialog.lesson)?.items?.map(o => o.full ?? o.text) ?? null : null), [turn, parts, dialog.lesson]) // буквы всех подсказок хода горят на клавиатуре ответа текстом
   const side = panelUp && !!(options?.length || (turn?.visual?.items?.length && (!parts || run.nudged)))
@@ -169,7 +174,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
         <DialogBackdrop />
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} ghost={mia || back ? '' : ghost} back={!!back} />}
       </div>
-      <DialogCounter wait={!rung} call={mia === 'gone'} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} onRing={ring} />
+      <DialogCounter wait={!rung} call={mia === 'gone'} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} bought={bought} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (
@@ -180,8 +185,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
         </div>
       )}
       <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} round={`${run.attempt}-${run.npcKey}`} onTr={onTr} onPoke={poke} />
-      <PitToasts notes={notes} hideKey={answers} />
-      <PitTask task={task} steps={steps} up={hello} open={sheet} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
+      <PitToasts notes={notes} hideKey={`${answers}-${taskSeen}`} onLive={setPitMsg} />
+      <PitTask task={task} steps={steps} up={hello} open={sheet} hold={pitMsg} onShow={() => setTaskSeen(n => n + 1)} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
         {kept && !listening && !typing && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}

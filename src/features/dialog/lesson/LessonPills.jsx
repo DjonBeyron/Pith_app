@@ -10,8 +10,8 @@ function Pill({ p, i, old, you, hear, onTap, keyPhrase }) {
     <button type="button" className="plsnPill" data-s={p.s || undefined} disabled={old || !you} onClick={() => onTap?.(i, false)} data-testid={old ? undefined : `lesson-pill-${i}`}>
       <span className="plsnClip"><span className="plsnFill" style={{ transform: `scaleX(${p.fill})` }} /></span>
       {p.s === 'lit ear' && <i className="plsnMic"><Mic size={16} /></i>}
-      <b><KeyText text={p.en} keyPhrase={keyPhrase} /></b>
-      {p.ru && <small>{p.ru}</small>}
+      <b><KeyText text={p.en} keyPhrase={keyPhrase} pairs={p.pairs} /></b>
+      {p.ru && <small><KeyText text={p.ru} keyPhrase={keyPhrase} pairs={p.pairs} side={1} /></small>}
       {p.s === 'done' && <i className="plsnOk"><Check size={15} strokeWidth={3.5} /></i>}
       {hear && you && p.s !== 'done' && <i className="plsnHear" role="button" aria-label="Послушать Пита" onClick={e => { e.stopPropagation(); onTap?.(i, true) }} data-testid={`lesson-hear-${i}`}><Ear size={17} /></i>}
     </button>

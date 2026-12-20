@@ -49,7 +49,7 @@ export function nudgeOptions(turn, parts = false, lesson = null) {
   if (parts) {
     const open = intents.filter(i => !i.retry && i.hint !== false)
     const frame = frameOptions(open)
-    if (frame) return { lead: 'можно сказать', items: frame }
+    if (frame) { const yes = open.find(i => i.buy); return { lead: 'можно сказать', items: yes ? [...frame, { ...item(sampleOf(yes), '', null, yes.ru ?? ''), agree: true }] : frame } } // одна короткая подсказка согласия (владелец 2026-12-20): взять предложенное тоже можно
     const items = open.flatMap(i => [sampleOf(i), ...alsoOf(turn, i, open.length === 1 ? lesson : null)].map(t => item(t, '', i.icon ?? null, i.ru ?? ''))) // also — другие формы того же ответа (Hi / Hey): те же варианты, что ученик видел на репетиции
     return items.length ? { lead: 'можно сказать', items: items.slice(0, OPTIONS_MAX_PARTS) } : null
   }

@@ -26,7 +26,7 @@ const warn = (path, text) => ({ level: 'warn', path, text })
 /** Все исходящие id следующих ходов хода: turn.next и next каждого интента (строка или список правил) */
 export function nextIds(turn) {
   const ids = []
-  const take = n => { for (const r of asList(n)) { const g = typeof r === 'object' && r ? r.goto : r; if (g && g !== 'end') ids.push(g) } }
+  const take = n => { for (const r of asList(n)) { const g = typeof r === 'object' && r ? r.goto : r; if (Array.isArray(g)) take(g); else if (g && g !== 'end') ids.push(g) } } // goto — id или вложенный список правил
   take(turn.next)
   for (const it of turn.intents ?? []) take(it.next)
   return ids

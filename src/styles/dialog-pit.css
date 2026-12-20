@@ -18,14 +18,21 @@
 @media (prefers-reduced-motion: reduce) { .dlgAdminCard { animation: popFadeIn 0.2s ease-out backwards; } }
 /* «Просьба от Пита» (владелец 2026-12-19): окно в правом верхнем углу, аватар Пита лежит ВНУТРИ него (в правом верхнем углу окна, поверх фона); строка заголовка — высотой с аватар, список начинается под ним.
    В начале сцены окно видно пару секунд, потом сжимается в аватар; открывается тапом по аватару и само — когда шаг выполнен */
-.dlgPitTask {
+.dlgPitTask, .dlgToasts {
   position: absolute; top: -8px; right: -8px; width: max-content; max-width: min(280px, calc(100vw - 150px)); margin: 0; padding: 8px 12px 10px; border-radius: 16px;
   background: #1a1d22; border: 1px solid #ff9f43; color: #e8eaee; font-size: 13.5px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); pointer-events: none;
   transform-origin: calc(100% - 26px) 26px; transform: scale(0.1); opacity: 0; transition: transform 0.32s cubic-bezier(0.55, 0, 0.45, 1), opacity 0.24s linear;
 }
-.dlgPitTask.is-up { transform: none; opacity: 1; transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.16s linear; }
+.dlgPitTask.is-up, .dlgToasts.is-up { transform: none; opacity: 1; transition: transform 0.4s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.16s linear; }
 .dlgPitTask b { display: flex; align-items: center; min-height: 37px; padding-right: 46px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ff9f43; }
-@media (prefers-reduced-motion: reduce) { .dlgPitTask, .dlgPitTask.is-up { transition: opacity 0.2s linear; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgPitTask, .dlgPitTask.is-up, .dlgToasts, .dlgToasts.is-up { transition: opacity 0.2s linear; transform: none; } }
+/* Сообщения Пита (PitToasts) — то же окно в том же месте (владелец 2026-12-20): лежит в корне сцены, поэтому смещено на позицию .dlgPit (top safe+8, right 12) минус отступ окна -8; сообщения — строки внутри, под аватаром Пита.
+   Окно задач и окно сообщений не показываются вместе: одно прячет другое (DialogScreen/PitTask hold) */
+.dlgToasts { position: absolute; z-index: 5; top: env(safe-area-inset-top); right: 4px; padding-top: 45px; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.dlgToast { margin: 0; transition: opacity 0.45s ease, transform 0.45s ease, margin-top 0.45s ease; }
+.dlgToast.is-up { opacity: 0; transform: translateY(-70px); }
+.dlgToast.is-out { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .dlgToast { transition: opacity 0.2s; } }
 /* Список дел: закрытый шаг — зелёная галочка и тонкая линия зачёркивания; только что закрытый (data-new) — галочка «зеленеет» пружинкой, линия проводится слева направо */
 .dlgPitSteps { list-style: none; margin: 3px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.25; }
 .dlgPitSteps li { display: flex; align-items: flex-start; gap: 6px; }
@@ -34,12 +41,15 @@
 .dlgPitSteps li[data-done] > i::before { content: ''; position: absolute; inset: -1.5px; z-index: -1; border-radius: 50%; background: #b6fe3b; }
 .dlgPitSteps li > i { z-index: 0; }
 .dlgPitSteps li[data-done] > span { color: #8a90a2; }
-/* линия зачёркивания — фоном строчного элемента: при переносе идёт по каждой строке текста, а не одной чертой через середину блока (владелец 2026-12-20) */
-.dlgPitSteps em { font-style: normal; background: linear-gradient(#b6fe3b, #b6fe3b) no-repeat 0 56% / 0% 1px; }
-.dlgPitSteps li[data-done] em { background-size: 100% 1px; }
+/* линия зачёркивания — ПОВЕРХ букв (владелец 2026-12-20): второй слой того же текста (прозрачные буквы) лежит над первым; линия — фон строчного em, поэтому при переносе идёт по каждой строке */
+.dlgPitSteps li > span { position: relative; }
+.dlgPitSteps em { font-style: normal; }
+.dlgStrike { position: absolute; inset: 0; pointer-events: none; }
+.dlgStrike em { color: transparent; background: linear-gradient(#b6fe3b, #b6fe3b) no-repeat 0 56% / 0% 1px; }
+.dlgPitSteps li[data-done] .dlgStrike em { background-size: 100% 1px; }
 .dlgPitSteps li[data-new] > i::before { animation: dlgStepFill 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.45s backwards; }
 .dlgPitSteps li[data-new] > i svg { animation: dlgStepFill 0.3s ease-out 0.6s backwards; }
-.dlgPitSteps li[data-new] em { animation: dlgStepLine 0.45s cubic-bezier(0.3, 0, 0.2, 1) 0.8s backwards; }
+.dlgPitSteps li[data-new] .dlgStrike em { animation: dlgStepLine 0.45s cubic-bezier(0.3, 0, 0.2, 1) 0.8s backwards; }
 @keyframes dlgStepFill { from { transform: scale(0); opacity: 0; } }
 @keyframes dlgStepLine { from { background-size: 0% 1px; } }
 /* Пит радуется выполненному шагу: сердечки в глазах, сердечки всплывают над головой, аватар подпрыгивает; окно ушло — лицо снова обычное */
@@ -52,4 +62,4 @@
 .dlgPitHearts svg { position: absolute; top: 8px; opacity: 0; animation: dlgPitHeart 1.5s ease-out infinite; }
 .dlgPitHearts svg:nth-child(1) { left: 2px; } .dlgPitHearts svg:nth-child(2) { left: 24px; animation-delay: 0.5s; } .dlgPitHearts svg:nth-child(3) { left: 42px; animation-delay: 1s; }
 @keyframes dlgPitHeart { 0% { opacity: 0; transform: translateY(6px) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px) scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .dlgPitSteps li[data-new] > i::before, .dlgPitSteps li[data-new] > i svg, .dlgPitSteps li[data-new] em, .dlgPit.is-love .dlgPitBtn, .dlgPitHearts svg { animation: none; } .dlgPitHearts svg { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dlgPitSteps li[data-new] > i::before, .dlgPitSteps li[data-new] > i svg, .dlgPitSteps li[data-new] .dlgStrike em, .dlgPit.is-love .dlgPitBtn, .dlgPitHearts svg { animation: none; } .dlgPitHearts svg { opacity: 1; } }

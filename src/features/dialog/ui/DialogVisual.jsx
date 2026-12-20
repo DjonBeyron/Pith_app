@@ -7,6 +7,7 @@ import { dlog } from './dialogLog.js'
 import { EMPTY_HINTS, syncHints } from './dialogHintsState.js'
 import '../../../styles/dialog-hints.css'
 
+const PULSE_MS = 1000 // сколько подсказки висят без ответа, прежде чем кнопка перевода начнёт пульсировать
 const REVEAL_MS = 7000 // сказанное в репетиции само: английский в подсказке открывается сам после такой паузы (или по тапу)
 
 // Один пузырёк. known — ответ уже говорили сами в «Репетиции заказа»: сначала виден только смысл (картинка и перевод), английский — «…» до тапа или паузы REVEAL_MS (тогда тап — не «тыканье», а просьба показать).
@@ -20,6 +21,13 @@ function OptCard({ c, i, onPoke, trOn }) {
       {(c.text || c.ru) && <span className="dlgOptText">{c.text && (open ? <b>{c.text}</b> : <b className="dlgOptDots">• • •</b>)}{c.ru && <i>{c.ru}</i>}{c.tr && c.tr !== c.ru && <span className="dlgOptTr" aria-hidden={!trOn}><span><i>{c.tr}</i></span></span>}</span>}
     </button>
   )
+}
+
+// Кнопка перевода: подсказки показаны, перевод закрыт и прошла секунда без ответа — она мягко пульсирует, пока набор показан (владелец 2026-12-20); новый показ — отсчёт заново
+function TrButton({ on, armed, onClick }) {
+  const [late, setLate] = useState(false)
+  useEffect(() => { if (!armed) return undefined; const t = setTimeout(() => setLate(true), PULSE_MS); return () => { clearTimeout(t); setLate(false) } }, [armed])
+  return <button type="button" className={`dlgTrBtn${armed && late ? ' is-pulse' : ''}`} tabIndex={-1} data-popup-pass="" aria-label="Перевод подсказок" aria-pressed={on} data-testid="dialog-tr-btn" onClick={onClick}><Languages size={17} strokeWidth={2.2} aria-hidden="true" /></button>
 }
 
 // Подсказки хода — строки во всю ширину между краем панели микрофона и дальним краем столешницы (владелец 2026-12-10): выезжают из-за фона панели по одному, с паузой между строками; ушли — плавно «лопаются».
@@ -44,7 +52,7 @@ function DialogVisual({ visual = null, options = null, visible, onPoke = null, r
       {tree && <DialogOptLinks id={next.id} />}
       {next.price && <span className="dlgSidePrice">${next.price}</span>}
       {next.cards.map((c, i) => <OptCard key={`${c.icon ?? ''}-${c.text}`} c={c} i={i} onPoke={onPoke} trOn={trOn} />)}
-      {hasTr && <button type="button" className="dlgTrBtn" tabIndex={-1} data-popup-pass="" aria-label="Перевод подсказок" aria-pressed={trOn} data-testid="dialog-tr-btn" onClick={toggleTr}><Languages size={17} strokeWidth={2.2} aria-hidden="true" /></button>}
+      {hasTr && <TrButton on={trOn} armed={!!visible && next.vis && !trOn} onClick={toggleTr} />}
     </div>
   )
 }

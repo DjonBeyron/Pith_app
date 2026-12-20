@@ -44,3 +44,9 @@
 .dlgGo .playerLessonRefCaption { font-size: 13px; line-height: 1.35; color: #c9cdd8; }
 /* Карточка кафе закрыта замком до «Урока с Питом» */
 .dlgGo.is-locked { opacity: 0.55; filter: grayscale(0.6); }
+/* Возврат из фона при идущей репетиции / сцене (PitDialogFinal): звук ждёт касания — как «Продолжить» в игре «Встряхни память» */
+.dlgResume { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 0; margin: 0; padding: 24px; background: rgba(11, 13, 17, 0.78); color: #fff; font: inherit; cursor: pointer; animation: dlgResumeIn 0.2s ease-out; }
+.dlgResume b { font-size: 22px; font-weight: 800; color: #b6fe3b; }
+.dlgResume span { font-size: 15px; opacity: 0.85; }
+@keyframes dlgResumeIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dlgResume { animation: none; } }

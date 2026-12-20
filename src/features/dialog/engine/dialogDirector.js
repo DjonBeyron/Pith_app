@@ -36,7 +36,7 @@ export function createDialogState(dialog, { seed = 0 } = {}) {
 export function resolveNext(rule, s) {
   if (!Array.isArray(rule)) return normNext(rule)
   for (const r of rule) {
-    if (!r.if || (s.counters[r.if.counter] ?? 0) >= (r.if.gte ?? 1)) return normNext(r.goto)
+    if (!r.if || (s.counters[r.if.counter] ?? 0) >= (r.if.gte ?? 1)) return resolveNext(r.goto, s) // goto может быть вложенным списком правил («колу предлагали → дальше по тому, покупали ли что-то»)
   }
   return null
 }
@@ -109,7 +109,7 @@ function onIntent(s, out, dialog, turn, j) {
     if (f) s.said.push(f)
   }
   if (it.retry) { speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`); if (turn.must) nudge(s, turn); return } // остаёмся в ходе: мягко ведём к цели
-  if (it.counter) s.counters[it.counter] = (s.counters[it.counter] ?? 0) + 1
+  for (const c of [it.counter].flat().filter(Boolean)) s.counters[c] = (s.counters[c] ?? 0) + 1 // счётчик или список счётчиков
   got(s, it)
   const omitted = j.articleOmitted ?? []
   if (omitted.length) s.omitted.push({ turn: turn.id, words: omitted })

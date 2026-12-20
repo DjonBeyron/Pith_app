@@ -36,6 +36,8 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
       done(ok)
     }
     cur = me
+    try { await sound.ready?.() } catch { /* звук без паузы */ } // страница возвращалась из фона: ждём касания «Продолжить» — оно перезапускает звук игры (dialogSound.ready)
+    if (cur !== me) return promise
     if (src) { try { await sound.wait(src, rate) } catch { /* без буфера — запасной путь */ } }
     if (cur !== me) return promise
     const total = hit?.duration > 0 ? hit.duration * 1000 : readMs(text)

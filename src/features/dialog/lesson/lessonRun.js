@@ -11,11 +11,12 @@ import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
 export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
 const STOP = Symbol('stop')
 
-export function createLessonRun({ beats, noTap = '', tries = [], resume = null, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createLessonRun({ beats, noTap = '', tries = [], resume = null, tr = { isOpen: () => true }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
   let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, demoAt = -1, strayAt = -Infinity, tapAt = -Infinity, listenTimer = 0, tryN = 0
   const picks = {}
+  const introStep = (resume?.step ?? 0) > 0 ? null : steps[0] // самый первый шаг репетиции: перевод сверху показан и звучит всегда, потом превращается в кнопку «Раскрыть перевод»
   const set = patch => { st = { ...st, ...patch }; if (!dead) show(st) }
   const pill = (i, patch) => set({ pills: st.pills.map((p, k) => (k === i ? { ...p, ...patch } : p)) })
   const live = async p => { const r = await p; if (dead) throw STOP; return r }
@@ -25,11 +26,19 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   // фраза сверху печатается в такт голосу (нет таймингов — равномерно по длительности)
   async function typed(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
-    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden } })
+    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', intro: b.step != null && b.step === introStep, pairs: b.pairs ?? [], tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden } })
     if (b.silent) return
     const est = (ms, total) => Math.ceil((ms / Math.max(1, total)) * tokens.length)
     await say(b.text, { rate: b.rate ?? 1, onTime: (ms, total) => { const n = b.hidden ? 0 : at ? shownAt(at, ms) : est(ms, total); if (n !== st.top?.shown) set({ top: { ...st.top, shown: n } }) } })
     set({ top: { ...st.top, shown: b.hidden ? 0 : tokens.length } })
+  }
+  // Смысл фразы сверху: перевод появляется под ней (виден, если открыт); голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
+  // Первый шаг репетиции: перевод и голос всегда, потом текст превращается в кнопку (top.introEnd)
+  async function mean(b) {
+    const intro = b.step === introStep
+    set({ top: st.top ? { ...st.top, ru: b.ru } : st.top })
+    if (intro || !b.ru || tr.isOpen()) await say(b.text)
+    if (intro && st.top) set({ top: { ...st.top, introEnd: true } })
   }
   async function demo(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
@@ -105,15 +114,15 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     Object.assign(picks, resume.picks ?? {})
     const kept = beats[k].keep ? beats.slice(0, k).findLast(b => b.t === 'ask' || b.t === 'reply') : null // фраза сверху, которую прошлый шаг оставил следующему
     const tokens = kept ? tokensOf(kept.text) : null
-    set({ at: n, dots: st.dots.map((d, i) => (i < n ? 2 : d)), ...(kept ? { top: { text: kept.text, ru: kept.ru ?? '', tokens, shown: kept.hidden ? 0 : tokens.length, hidden: !!kept.hidden } } : {}) })
+    set({ at: n, dots: st.dots.map((d, i) => (i < n ? 2 : d)), ...(kept ? { top: { text: kept.text, ru: kept.ru ?? '', ruAll: kept.ru ?? '', intro: false, pairs: kept.pairs ?? [], tokens, shown: kept.hidden ? 0 : tokens.length, hidden: !!kept.hidden } } : {}) })
     return k + 1
   }
   async function run() {
     for (const b of beats.slice(resumeAt())) {
       if (b.t === 'say') { if (b.reset) set({ pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) }); await say(b.text) }
       else if (b.t === 'ask' || b.t === 'reply') await typed(b)
-      else if (b.t === 'mean') { set({ top: st.top ? { ...st.top, ru: b.ru } : st.top }); await say(b.text) }
-      else if (b.t === 'pills') await belt(b.pills.map(p => ({ ...p, fill: 0, s: '' })), { at: steps.indexOf(b.step) + 1, picked: -1 })
+      else if (b.t === 'mean') await mean(b)
+      else if (b.t === 'pills') await belt(b.pills.map(p => ({ ...p, fill: 0, s: '', pairs: b.pairs ?? [] })), { at: steps.indexOf(b.step) + 1, picked: -1 })
       else if (b.t === 'demo') await demo(b)
       else if (b.t === 'you') {
         demoAt = b.demo ?? -1

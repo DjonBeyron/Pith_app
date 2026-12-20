@@ -47,7 +47,7 @@ describe('опоры появляются не сразу', () => {
     expect(nudgeOptions(turn('order'), true).items.map(i => i.text)).toEqual(['A pizza, please', 'One pizza, please']) // те же формы ответа, что на репетиции (intent.also)
     expect(nudgeOptions(turn('hello'), true).items.map(i => i.text)).toEqual(['Hello', 'Hi', 'Hey'])
     expect(nudgeOptions(turn('bye'), true).items.map(i => i.text)).toEqual(['Thank you', 'Thanks', 'Bye'])
-    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["I'm trying to…", '… save money', '… eat less sugar', '… eat healthy']) // конструкция и её ветки
+    expect(nudgeOptions(turn('dessert'), true).items.map(i => i.text)).toEqual(["I'm trying to…", '… save money', '… eat less sugar', '… eat healthy', 'Yes, please']) // конструкция, её ветки и одна подсказка согласия (владелец 2026-12-20)
     expect(nudgeOptions(turn('drink'), true).items.map(i => i.text)).toEqual(["I'm trying to…", '… drink less soda', '… eat less sugar', '… eat healthy']) // «экономлю» на колу за доллар не работает — ветки нет
   })
 })
@@ -81,12 +81,21 @@ describe('смысл двигает вперёд: выбор настоящий'
   it('ход про торт обязательный: простые отказы разные — «Why not?», «Yes» — Мия называет цену, непонятное не проводит', () => {
     const at = ['hi', 'yes', 'large', 'both']
     for (const t of ['no thanks', 'not today thanks', "i'm good thanks", 'maybe later']) { const no = play([...at, t]); expect(no.state.turnId).toBe('dessert'); expect(no.say.map(l => l.text)).toEqual(['Really? Why not?']); expect(no.state.nudged.dessert).toBe(true) }
-    const yes = play([...at, 'yes please'])
-    expect(yes.state.turnId).toBe('dessert'); expect(yes.say[0].text).toBe('Great! It is five dollars more. Okay?')
+    const yes = play([...at, 'yes please']) // согласие принимается (владелец 2026-12-20): торт куплен, сцена идёт дальше
+    expect(yes.state.turnId).toBe('salad'); expect(yes.say[0].text).toBe('Good choice!'); expect(yes.state.got).toContain('dessert-yes'); expect(yes.state.counters.buy).toBe(1)
     let r = play([...at, 'blah blah'])
     expect(kinds(r)).toEqual(['npc/reprompt'])
-    for (const t of ['blah', 'yes', 'no', '', 'blah', 'no thanks', 'blah']) { r = hear(r.state, D, t); expect(r.state.turnId).toBe('dessert'); expect(r.say.length).toBeGreaterThan(0) }
-    expect(D.turns.map(t => t.id)).toEqual(['hello', 'order', 'size', 'taste', 'half', 'dessert', 'drink', 'salad', 'coffee', 'bye'])
+    for (const t of ['blah', 'no', '', 'blah', 'no thanks', 'blah']) { r = hear(r.state, D, t); expect(r.state.turnId).toBe('dessert'); expect(r.say.length).toBeGreaterThan(0) }
+    expect(D.turns.map(t => t.id)).toEqual(['hello', 'order', 'size', 'taste', 'half', 'dessert', 'drink', 'salad', 'coffee', 'bye', 'bye-more'])
+  })
+  it('что-то куплено — Мия прощается без «только пицца»; ничего не куплено — как раньше', () => {
+    const at = ['hi', 'yes', 'large', 'both']
+    const bought = play([...at, 'yes please', "i'm trying to eat less", 'yes a coffee'])
+    expect(bought.state.turnId).toBe('bye-more'); expect(bought.state.got).toEqual(expect.arrayContaining(['dessert-yes', 'coffee-yes']))
+    const none = play([...at, "i'm trying to eat less sugar", "i'm trying to eat less", "i'm trying to sleep better"])
+    expect(none.state.turnId).toBe('bye')
+    const cola = play([...at, "i'm trying to save money", 'sure a cola', "i'm trying to eat less"]) // колу предлагали (и взяли) — кофе уже не предлагают
+    expect(cola.state.turnId).toBe('bye-more')
   })
   it('умная Мия: отвечает по причине и подбирает следующее предложение под неё', () => {
     const at = ['hi', 'yes', 'large', 'both']

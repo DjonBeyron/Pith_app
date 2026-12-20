@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-// Всплывающие сообщения Пита у его аватара (слева от него, пузыри как в чате; владелец 2026-12-03): подсказки появляются ПО ОЧЕРЕДИ, через несколько секунд плавно гаснут,
+// Всплывающие сообщения Пита — окно того же вида и в том же месте, что «Просьба от Пита» (PitTask; владелец 2026-12-20), сообщения строками внутри; onLive(true) — окно показано (окно задач уступает). Раньше: пузыри слева от аватара (владелец 2026-12-03): подсказки появляются ПО ОЧЕРЕДИ, через несколько секунд плавно гаснут,
 // гаснут и при ответе ученика (hideKey); прочитать их потом можно в чате Пита — там они уже лежат (историю собирает экран). Рядом с аватаром висит НЕ БОЛЬШЕ ДВУХ: приходит третье —
 // самое старое улетает вверх за край экрана, остальные плавно поднимаются на его место. notes — все заметки сцены [{ id, text }], новые — в конце.
 const STAGGER_MS = 900
@@ -8,7 +8,7 @@ const LIFE_MS = 9000
 const OUT_MS = 450
 const MAX = 2
 
-function PitToasts({ notes, hideKey }) {
+function PitToasts({ notes, hideKey, onLive = null }) {
   const [live, setLive] = useState([]) // { id, text, out — гаснет, up — улетает вверх }
   const seen = useRef(0)
   const boxRef = useRef(null)
@@ -38,9 +38,10 @@ function PitToasts({ notes, hideKey }) {
     for (const el of boxRef.current?.querySelectorAll('.dlgToast.is-up:not([data-m])') ?? []) { el.dataset.m = ''; el.style.marginTop = `${-(el.offsetHeight + 6)}px` }
   }, [live])
   useEffect(() => () => { for (const t of timers.current) clearTimeout(t) }, [])
-  if (!live.length) return null
+  const up = live.some(x => !x.out)
+  useEffect(() => { onLive?.(up) }, [up, onLive])
   return (
-    <div className="dlgToasts" ref={boxRef} role="status" aria-live="polite" data-testid="dialog-pit-toasts">
+    <div className={`dlgToasts${up ? ' is-up' : ''}`} aria-hidden={!up} ref={boxRef} role="status" aria-live="polite" data-testid="dialog-pit-toasts">
       {live.map(t => <p key={t.id} className={`dlgToast${t.out ? ' is-out' : ''}${t.up ? ' is-up' : ''}`}>{t.text}</p>)}
     </div>
   )

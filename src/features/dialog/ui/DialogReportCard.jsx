@@ -48,6 +48,12 @@ function DialogReportCard({ data }) {
             </tbody></table>
           </section>
         )}
+        {data.extras?.length > 0 && (
+          <section className="dlgRepBlock" data-testid="dialog-report-extras">
+            <h5>Сверх моей просьбы</h5>
+            <p className="dlgRepExtra">{data.extras.join(', ')}. Взято больше, чем я просил, но это тоже хорошо: согласие на английском прозвучало</p>
+          </section>
+        )}
         <div className="dlgRepNums">
           <span><b>{data.helps}</b>подсказок</span>
           <span><b>{data.unclear}</b>переспросов</span>

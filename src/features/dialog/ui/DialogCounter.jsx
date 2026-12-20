@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import DialogPizzaBox from './DialogPizzaBox.jsx'
+import DialogBought from './DialogBought.jsx'
 import '../../../styles/dialog-pizza.css'
 import '../../../styles/dialog-counter.css'
 
@@ -7,7 +8,8 @@ import '../../../styles/dialog-counter.css'
 // (фасад виден, когда панель микрофона уезжает). На столешнице по краям — предметы кафе: слева баночка для чаевых и чашка кофе, справа табличка «RING TO ORDER» и звонок (центр свободен — там Мия).
 // Сцена начинается пустой (владелец 2026-12-04): wait — Мии ещё нет, звонок крупный и пульсирует; тап по нему (onRing) — звон, Мия выскакивает из-под стойки. Потом звонок — обычный предмет.
 // Плоская векторная графика без контуров, как фон сцены. Кроме звонка тапы проходят сквозь.
-function DialogCounter({ wait = false, call = false, pizza = false, onRing }) { // call — Мия убежала: звонок снова нажимается и зовёт её обратно // pizza — заказ готов: на столешнице коробка с пиццей (pizzaReady.js)
+function DialogCounter({ wait = false, call = false, pizza = false, bought = null, onRing }) { // bought — покупки сверх просьбы Пита ([{ key }], engine/dialogBought.js)
+  // call — Мия убежала: звонок снова нажимается и зовёт её обратно // pizza — заказ готов: на столешнице коробка с пиццей (pizzaReady.js)
   // «Прожатие» звонка (владелец 2026-12-10): класс is-press держится с касания и ещё 150 мс после — быстрый тап успевает показать вжатие (:active на тач-экране гаснет раньше, а после звонка кнопка уже не is-wait)
   const [press, setPress] = useState(false)
   const timer = useRef(0)
@@ -49,6 +51,7 @@ function DialogCounter({ wait = false, call = false, pizza = false, onRing }) { 
         <g fill="#6fa27a"><ellipse cx="35" cy="26" rx="7.5" ry="17" /><ellipse cx="23" cy="74" rx="6.5" ry="13" transform="rotate(22 23 74)" /><ellipse cx="50" cy="72" rx="6.5" ry="13" transform="rotate(-18 50 72)" /><ellipse cx="35" cy="108" rx="7" ry="13" /><ellipse cx="28" cy="164" rx="6.5" ry="12" transform="rotate(-44 28 164)" /><ellipse cx="43" cy="166" rx="6.5" ry="12" transform="rotate(44 43 166)" /></g>
       </svg>
       {pizza && <DialogPizzaBox />}
+      {bought?.length > 0 && <DialogBought items={bought} />}
       <div className="dlgCounterR">
         <svg className="dlgTent" viewBox="0 0 44 40" width="44" height="40">
           <ellipse cx="22" cy="37" rx="20" ry="3" fill="#000" opacity="0.18" />

@@ -49,6 +49,10 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
   let busy = null     // идущий запуск / перезапуск (распознаватель ждёт его поток)
   let offVis = null
   let hushed = false  // открыто окно комментария к логам: голоса финала молчат
+  const staleSubs = new Set() // экран финала: «вернулись из фона — коснись, чтобы продолжить»
+  let reviving = false // касание после фона уже перезапускает звук
+  let waiters = []    // реплики репетиции ждут перезапуска звука после фона (ready)
+  const setStale = on => { stale = on; for (const cb of staleSubs) { try { cb(on) } catch { /* подписчик не мешает звуку */ } } if (!on) { const w = waiters; waiters = []; w.forEach(r => r()) } }
   function hush(on) { // окно комментария отпускает микрофон и ставит сессию 'auto' — iPhone делает вывод громким; пока окно открыто, голоса финала заглушены (журнал владельца 2026-12-18: «Пит становится очень громким»)
     hushed = !!on
     try { deps.hushClean?.(deps.getGameCtx(), hushed) } catch { /* нет контекста */ }
@@ -95,7 +99,7 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
       if (isOn('loud') && !loud) { loud = true; fake = deps.bufferAudio(); srcs.reduce((p, s) => p.then(() => deps.loadBuffer(s)), Promise.resolve()); route(); // по одному, как при открытии сцены: сотня декодирований разом в тапе по звонку давала замирание 0,57 с (журнал lag) и рвала звук звонка; // loadBuffer — один раз на адрес: что уже декодировано при открытии сцены, не повторяется
         log('sound', { loud: 'голоса буферами игры', chain: isOn('clean') ? 'чистая (без обработки игры)' : 'цепочка громкости игры', files: srcs.length, slow: routed ? 'свой <audio> в цепочке' : 'общий <audio>' }) }
       if ((mic || loud) && !offVis && doc?.addEventListener) {
-        const onVis = () => { if (doc.visibilityState === 'hidden') { stale = true; try { fake?.pause() } catch { /* уже стоит */ } } }
+        const onVis = () => { if (doc.visibilityState === 'hidden') { setStale(true); try { fake?.pause() } catch { /* уже стоит */ } } }
         doc.addEventListener('visibilitychange', onVis)
         offVis = () => doc.removeEventListener('visibilitychange', onVis)
       }
@@ -104,13 +108,18 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
     /** Касание в сцене (жест): страница возвращалась из фона — звук игры перезапускается, как её «Продолжить» */
     gesture() {
       if (!stale) return
-      stale = false
-      if (mic) settle(deps.restart('возврат в сцену финала'), 'restart'); else deps.unlockGameCtx()
+      stale = false; reviving = true // повторное касание второй перезапуск не начинает
+      const done = () => { reviving = false; setStale(false) }
+      if (mic) settle(deps.restart('возврат в сцену финала'), 'restart').then(done, done); else { deps.unlockGameCtx(); done() }
     },
+    /** Страница уходила в фон, и звук ещё не перезапущен касанием (журнал владельца 2026-12-20: «после сворачивания Пит очень громкий» — репетиция продолжала говорить на сброшенной iPhone аудиосессии).
+     *  Как пауза «Встряхни память»: после возврата ничего не звучит, пока касание («Продолжить») не перезапустит звук игры. onStale(cb) → отписка; ready() — промис «можно говорить» */
+    onStale(cb) { staleSubs.add(cb); return () => staleSubs.delete(cb) },
+    ready: () => (staleSubs.size && (stale || reviving) ? new Promise(r => waiters.push(r)) : Promise.resolve()),
     /** Окно комментария к логам закрыто (в тапе): оно отпускало микрофон игры и меняло тип аудиосессии ради диктовки iPhone — звук игры перезапускается, как её «Продолжить»
      *  (журнал владельца 2026-12-10: после диктовки Мия говорила громче, а микрофон не слышал) */
     hush,
-    reopen(why = 'комментарий к логам') { stale = false; if (began && !mic) { mic = true; deps.setGameMounted(true) } // журнал владельца 2026-12-17: после диктовки звук сцены пропал — пока окно было открыто, распознаватель отпустил микрофон игры, и перезапуск не шёл
+    reopen(why = 'комментарий к логам') { setStale(false); if (began && !mic) { mic = true; deps.setGameMounted(true) } // журнал владельца 2026-12-17: после диктовки звук сцены пропал — пока окно было открыто, распознаватель отпустил микрофон игры, и перезапуск не шёл
       const back = () => { if (hushed) hush(false) } // голоса возвращаются уже в игровом режиме звука
       if (mic) settle(deps.restart(why), 'restart').then(back, back); else { deps.unlockGameCtx(); back() } },
     /** Перед репликой: чем она прозвучит. src — адрес файла (blob прогрева), rate — темп. Буфер игры → свой <audio> в цепочке → общий <audio> сцен */
@@ -134,7 +143,7 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
     },
     /** Уход со сцены: голоса замолкают, звук игры закрыт её же порядком (окна речи, тип сессии, прогрев), дорожка микрофона выключена */
     end() {
-      offVis?.(); offVis = null; stale = false; began = false
+      offVis?.(); offVis = null; setStale(false); began = false
       if (hushed) hush(false)
       deps.setSceneAudioOverride(null)
       try { fake?.pause() } catch { /* уже стоит */ }

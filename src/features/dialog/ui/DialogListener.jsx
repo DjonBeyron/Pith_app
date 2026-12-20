@@ -21,6 +21,7 @@ const TAP_SEEN = 'pithy_dlg_mic_tapped_v1' // микрофоном финала 
 const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } catch { return false } }
 const markTap = () => { try { localStorage.setItem(TAP_SEEN, '1') } catch { /* приватный режим */ } }
 export const LOCK_MS = 550 // услышан ВЕРНЫЙ ответ и за это время текст не изменился — запись закрывается, ответ засчитан (журнал владельца 2026-12-20: первое «Hi» услышано, но запись ждала дальше, он повторил — вышло «Hi hi» и отказ). Пауза нужна, чтобы «cheese… and pepperoni» не оборвать на «cheese»
+const VOICE_LEVEL = 0.05 // уровень микрофона, с которого звук считаем голосом (для журнала)
 const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-12-20: быстрое «Hi» в ответ на приветствие попадало в эту паузу — микрофон ещё не слушал, «hi не определяется»). Мия уже договорила (событие ended), хвоста хватает 0,2 с. Раньше: пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
@@ -62,6 +63,13 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   const spRef = useRef(sp)
   const tapAt = useRef(0)
   useEffect(() => { spRef.current = sp })
+  const levels = sp.level
+  useEffect(() => { // когда микрофон ВПЕРВЫЕ услышал громкий звук (мс от старта записи): видно, сказал ли ученик «Hi» раньше, чем распознавание его выдало (журнал владельца 2026-12-20: «hi не срабатывает сразу»)
+    if (sp.phase !== 'run' || !levels?.subscribe) return undefined
+    let off = null
+    off = levels.subscribe(v => { if (v > VOICE_LEVEL) { dlog('mic', { voice: Date.now() - tapAt.current, level: Math.round(v * 100) / 100 }); off?.(); off = null } })
+    return () => off?.()
+  }, [sp.phase, levels])
   useEffect(() => {
     const before = was.current
     was.current = sp.phase
