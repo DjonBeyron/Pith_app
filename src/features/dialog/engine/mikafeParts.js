@@ -9,6 +9,7 @@
 // без сахара — салат; у каждой причины свой ответ (свой интент). Простые отказы разговорные и разные (No, thanks / Not today, thanks / I'm good, thanks) — на них Мия спрашивает «Why not?».
 // Образец для редактора финала (⇄ «Образец») и стенда. Прежний образец в режиме целой фразы — mikafeEasy.js.
 import { MIKAFE_LESSON } from '../lesson/mikafeLesson.js'
+import { BRIEF_STEPS } from './mikafeBrief.js'
 
 const FILL = ['save money', 'eat less sugar', 'eat healthy', 'drink less soda', 'drink less coffee', 'sleep better', 'lose weight', 'be quick', 'eat less']
 const PRE = "(no|nope|sorry)? (thanks|thank you)? (i'm|i am|am) trying to"
@@ -43,16 +44,13 @@ const offer = ({ id, label, icon, ask, what, reasons, other, stay = [], yes, cos
 })
 
 // Просьба Пита по шагам (engine/dialogBrief.js): у каждого шага причина Пита — она подталкивает к словам модуля (обе → both; не ем сахар / экономлю / не сплю → I'm trying to …)
-const BRIEF_STEPS = [ // три главные задачи (владелец 2026-12-20); отказы от торта, салата и кофе в список не входят — про «больше ничего» Пит говорит в чате перед кафе
-  { ru: 'Закажи мне пиццу', got: ['pizza'] }, { ru: 'Я хочу большую пиццу', got: ['large'] }, { ru: 'Пицца с двумя начинками', got: ['both', 'both-too', 'half-yes'] },
-]
 
 export const MIKAFE_PARTS = {
   format: 'pit-dialog',
   v: 1,
   id: 'mikafe-pizza',
   title: 'Микафе',
-  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: 'Возьми мне пиццу, обе: сырную и пепперони. Больше ничего не бери, я стараюсь экономить', steps: BRIEF_STEPS } },
+  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: 'Возьми мне пиццу, обе: сырную и пепперони. Больше ничего не бери', steps: BRIEF_STEPS } },
   target: { phrase: "I'm trying to please both", ru: 'Я пытаюсь угодить обоим', parts: ["I'm trying to", 'both'], words: ['pizza', 'large', 'cheese', 'pepperoni', 'cake', 'trying', 'both'] },
   gloss: {
     a: 'один (артикль)', and: 'и', both: 'обе, оба', bye: 'пока', cake: 'торт', can: 'можем', cheese: 'сыр, сырная', chocolate: 'шоколадный', choice: 'выбор', do: 'делать', dollars: 'долларов', for: 'для', get: 'принести, взять',

@@ -15,10 +15,12 @@ import { isIOSNavigator } from '../../../shared/lib/iosDetect.js'
 import { dlog } from './dialogLog.js'
 import { micCue } from './micCue.js'
 import DialogKeys from './DialogKeys.jsx'
+import { judgeTurn } from '../engine/dialogJudge.js'
 
 const TAP_SEEN = 'pithy_dlg_mic_tapped_v1' // микрофоном финала уже пользовались: надпись «Нажмите, чтобы говорить» больше не показываем НИКОГДА (владелец 2026-12-04)
 const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } catch { return false } }
 const markTap = () => { try { localStorage.setItem(TAP_SEEN, '1') } catch { /* приватный режим */ } }
+export const LOCK_MS = 550 // услышан ВЕРНЫЙ ответ и за это время текст не изменился — запись закрывается, ответ засчитан (журнал владельца 2026-12-20: первое «Hi» услышано, но запись ждала дальше, он повторил — вышло «Hi hi» и отказ). Пауза нужна, чтобы «cheese… and pepperoni» не оборвать на «cheese»
 const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-12-20: быстрое «Hi» в ответ на приветствие попадало в эту паузу — микрофон ещё не слушал, «hi не определяется»). Мия уже договорила (событие ended), хвоста хватает 0,2 с. Раньше: пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
@@ -44,6 +46,13 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   useEffect(() => { if (sp.phase === 'run') markTap() }, [sp.phase])
   const heardLive = sp.phase === 'run' ? capFirst(fixHomophones(String(sp.view?.interim ?? '').trim(), hints)) : ''
   useEffect(() => { if (heardLive) dlog('mic', { hear: heardLive }) }, [heardLive]) // что слышит распознавание по ходу записи — в журнал (раньше было видно только итог)
+  const done = useRef(false) // ответ уже отдан наверх (досрочно, по верному услышанному) — итог записи больше не нужен
+  const liveRaw = sp.phase === 'run' ? fixHomophones(String(sp.view?.interim ?? '').trim(), hints) : ''
+  useEffect(() => {
+    if (!liveRaw || !listening || done.current || judgeTurn(turn, liveRaw).kind !== 'intent') return undefined
+    const t = setTimeout(() => { if (done.current) return; done.current = true; dlog('mic', { lock: liveRaw, ms: LOCK_MS }); micCue('off'); onHeard(liveRaw) }, LOCK_MS)
+    return () => clearTimeout(t)
+  }, [liveRaw, listening, turn, onHeard])
   const [typingNow, setTypingNow] = useState(false) // в строке клавиатуры уже есть текст
   useEffect(() => { onBusy?.(!!heardLive || typingNow) }, [heardLive, typingNow, onBusy]) // подсказка ждёт, только пока ученик РЕАЛЬНО говорит или печатает; сама автозапись (до 15 с тишины) её больше не держит — из-за неё подсказки и опаздывали (владелец 2026-12-19)
   const autoRun = useRef(false) // текущая запись включилась сама
@@ -60,7 +69,7 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
     dlog('mic', { phase: `${before}→${sp.phase}`, engine: cur.engine, ...(cur.errorCode ? { error: cur.errorCode } : {}), ...(cur.fallbackReason ? { fallback: cur.fallbackReason } : {}), ...(before === 'run' ? { ms: Date.now() - tapAt.current, heard: cur.verdict?.heard ?? '', by: cur.view?.raw?.stopBy ?? cur.view?.error ?? undefined } : {}) }) // by — что остановило запись: auto / full / max / silence / manual (Vosk) или код системного движка (silence…)
     if (sp.phase === 'run') { micCue('on'); onStart?.() } // запись пошла (тапом или сама): сигнал «включился»
     if (before === 'run') micCue('off') // любой выход из записи: услышал, тишина, сбой
-    if (before !== 'run') return
+    if (before !== 'run' || done.current) return
     if (sp.phase !== 'passed' && sp.phase !== 'failed') return
     const heard = cur.verdict?.heard ?? ''
     const broke = !heard && cur.errorCode && cur.errorCode !== 'no-speech' // сбой движка (aborted, network, audio-capture, vosk…), а не молчание ученика

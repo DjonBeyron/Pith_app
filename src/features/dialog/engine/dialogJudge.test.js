@@ -144,3 +144,10 @@ describe('поправка на ходу и порядок слов (владе�
     expect(judgeTurn(t, 'Im trying to eat less sugar').intent?.id).toBe('dessert-sugar')
   })
 })
+
+describe('слово дважды подряд (журнал владельца 2026-12-20)', () => {
+  it('«hi hi» на приветствие — это «hi»', () => {
+    const turn = { intents: [{ id: 'hi', say: ['hi', 'hello', 'hey'] }] }
+    expect(judgeTurn(turn, 'hi hi').kind).toBe('intent'); expect(judgeTurn(turn, 'Hello, hello').kind).toBe('intent'); expect(judgeTurn(turn, 'hi pizza').kind).not.toBe('intent')
+  })
+})

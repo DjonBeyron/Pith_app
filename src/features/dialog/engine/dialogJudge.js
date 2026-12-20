@@ -36,6 +36,12 @@ export function omittedArticles(ideal, heard) {
 const NO_APOS = { im: "i'm", dont: "don't", cant: "can't", ive: "i've" } // клавиатура сцены без апострофа: «Im trying to…» — это «I'm trying to…» (стенд 2026-12-19: набранный ответ не принимался)
 export const fixHeard = heard => String(heard ?? '').replace(/\b(im|dont|cant|ive)\b/gi, w => NO_APOS[w.toLowerCase()]).replace(/(^|[^a-z'])(?<!\bi )am\b/gi, (m, pre) => `${pre}i'm`)
 
+/** Слово сказано дважды подряд («Hi hi» — журнал владельца 2026-12-20: приветствие не засчитано; распознаватель дублирует короткое слово): услышанное без повторов; повторов нет — null */
+export function dropRepeats(heard) {
+  const w = String(heard ?? '').trim().split(/\s+/), out = w.filter((x, i) => i === 0 || x.toLowerCase().replace(/[^a-z']/g, '') !== w[i - 1].toLowerCase().replace(/[^a-z']/g, ''))
+  return out.length < w.length ? out.join(' ') : null
+}
+
 /** Запинка в начале («a one pizza please», «uh small please» — журнал владельца 2026-12-18: верный ответ не засчитан): услышанное без первого слова-запинки; не запинка — null */
 const LEAD = new Set(['a', 'uh', 'um', 'er', 'ah', 'oh', 'eh', 'hm', 'hmm', 'well', 'so', 'and', 'the'])
 export function dropLead(heard) {
@@ -95,6 +101,7 @@ export function judgeTurn(turn, heard) {
   let intent = (turn.intents ?? []).find(it => matchIntent(it, text))
   if (!intent) { const fixed = fixHeard(text); if (fixed !== text) intent = (turn.intents ?? []).find(it => matchIntent(it, fixed)) }
   if (!intent) { const cut = dropLead(text); if (cut) intent = (turn.intents ?? []).find(it => matchIntent(it, cut)) ?? (fixHeard(cut) !== cut ? (turn.intents ?? []).find(it => matchIntent(it, fixHeard(cut))) : undefined) }
+  if (!intent) { const once = dropRepeats(text); if (once) intent = (turn.intents ?? []).find(it => matchIntent(it, once) || matchIntent(it, fixHeard(once))) }
   if (intent) return { kind: 'intent', heard: text, intent, articleOmitted: omittedArticles(intent.ideal, text) }
   const side = sideKind(text)
   if (side) return { kind: 'side', heard: text, side }

@@ -1,11 +1,11 @@
 /* Пицца в коробке на стойке (DialogPizzaBox): стоит на столешнице правее центра (центр — Мия, слева опоры хода и баночка, справа табличка и звонок), крышка не выше задней кромки столешницы — Мию не закрывает.
    Появление (владелец 2026-12-19): коробка ТЯЖЁЛАЯ — падает сверху с ускорением (гравитация), бьётся о стол и сплющивается, один короткий низкий отскок, оседает. Тень под ней в полёте мала и прозрачна, к удару растёт.
    Только transform / opacity; translate (не transform) центрирует svg */
-.dlgPizza { position: absolute; top: -10px; left: 56%; translate: -50% 0; display: block; overflow: visible; }
-.dlgPizzaBody { transform-box: fill-box; transform-origin: 50% 100%; animation: dlgPizzaDrop 0.82s linear backwards; }
-.dlgPizzaShade { transform-box: fill-box; transform-origin: 50% 50%; animation: dlgPizzaShade 0.82s linear backwards; }
+.dlgPizza { position: absolute; top: -10px; left: 56%; translate: -50% 0; width: 88px; height: 49px; pointer-events: none; }
+.dlgPizzaBody { position: absolute; inset: 0; display: block; overflow: visible; transform-origin: 50% 92%; will-change: transform; animation: dlgPizzaDrop 1s linear 0.45s backwards; }
+.dlgPizzaShade { position: absolute; left: 1%; right: 1%; bottom: 0; height: 8px; border-radius: 50%; background: #000; opacity: 0.2; animation: dlgPizzaShade 1s linear 0.45s backwards; }
 @keyframes dlgPizzaDrop {
-  0% { transform: translateY(-330px) rotate(-7deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.55); }
+  0% { transform: translateY(-420px) rotate(-9deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.55); }
   46% { transform: translateY(0) rotate(0deg) scale(1, 1); animation-timing-function: ease-out; }
   54% { transform: translateY(0) scale(1.16, 0.72); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
   68% { transform: translateY(-9px) scale(0.97, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6); }
