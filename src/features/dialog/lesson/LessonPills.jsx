@@ -1,29 +1,29 @@
 import { Mic, Hand, Check, Ear } from 'lucide-react'
 import KeyText from './KeyText.jsx'
 
-// Столбик пилюль репетиции (PitLesson.jsx): текущие ответы шага или уезжающие прошлые (old — без нажатий, анимаций состояний и подсказки).
+// Закрытый перевод (trOpen=false) прячет русские подписи пилюль. Столбик пилюль репетиции (PitLesson.jsx): текущие ответы шага или уезжающие прошлые (old — без нажатий, анимаций состояний и подсказки).
 // Заливка — как у пилюли игры: ОДНА полоса на всю высоту пилюли растёт слева направо по доле сказанных слов (fill 0…1), сколько бы строк ни заняла фраза (владелец 2026-12-10:
 // полосы по строкам выглядели сбоем — заливалась половина пилюли). Слева и справа у текста запас под значок микрофона, ухо и галочку.
 // Второй проход (quick): справа на пилюле ухо — «послушать Пита» (onTap(i, true)); касание самой пилюли — Пит молчит, сразу говорит ученик.
-function Pill({ p, i, old, you, hear, onTap, keyPhrase }) {
+function Pill({ p, i, old, you, hear, onTap, keyPhrase, trOpen }) {
   return (
     <button type="button" className="plsnPill" data-s={p.s || undefined} disabled={old || !you} onClick={() => onTap?.(i, false)} data-testid={old ? undefined : `lesson-pill-${i}`}>
       <span className="plsnClip"><span className="plsnFill" style={{ transform: `scaleX(${p.fill})` }} /></span>
       {p.s === 'lit ear' && <i className="plsnMic"><Mic size={16} /></i>}
       <b><KeyText text={p.en} keyPhrase={keyPhrase} pairs={p.pairs} /></b>
-      {p.ru && <small><KeyText text={p.ru} keyPhrase={keyPhrase} pairs={p.pairs} side={1} /></small>}
+      {p.ru && <small aria-hidden={!trOpen || undefined}><KeyText text={p.ru} keyPhrase={keyPhrase} pairs={p.pairs} side={1} /></small>}
       {p.s === 'done' && <i className="plsnOk"><Check size={15} strokeWidth={3.5} /></i>}
       {hear && you && p.s !== 'done' && <i className="plsnHear" role="button" aria-label="Послушать Пита" onClick={e => { e.stopPropagation(); onTap?.(i, true) }} data-testid={`lesson-hear-${i}`}><Ear size={17} /></i>}
     </button>
   )
 }
 
-export default function LessonPills({ pills, old = false, you = false, ear = false, picked = -1, tapOnly = false, quick = false, onTap = null, stepKey = '', keyPhrase = '' }) {
+export default function LessonPills({ pills, old = false, you = false, ear = false, picked = -1, tapOnly = false, quick = false, onTap = null, stepKey = '', keyPhrase = '', trOpen = true }) {
   const hint = ear ? <><Mic size={15} /> говори</> : you && picked >= 0 ? <><Ear size={14} /> слушай Пита</>
     : quick && !tapOnly ? <><Hand size={14} /> нажми и говори · <Ear size={14} /> послушать</> : <><Hand size={14} /> {tapOnly ? 'нажми на пилюлю' : 'нажми на пилюлю, потом скажи её вслух'}</>
   return (
-    <div className={`plsnPills${old ? ' plsnPills--old' : ''}`} aria-hidden={old || undefined}>
-      {pills.map((p, i) => <Pill key={`${stepKey}-${p.en}`} p={p} i={i} old={old} you={you} hear={quick && !old} onTap={onTap} keyPhrase={keyPhrase} />)}
+    <div className={`plsnPills${old ? ' plsnPills--old' : ''}`} aria-hidden={old || undefined} data-tr={trOpen ? undefined : 'off'}>
+      {pills.map((p, i) => <Pill key={`${stepKey}-${p.en}`} p={p} i={i} old={old} you={you} hear={quick && !old} onTap={onTap} keyPhrase={keyPhrase} trOpen={trOpen} />)}
       {!old && !!pills.length && <p className="plsnHint" data-on={you ? '' : undefined} data-ear={ear ? '' : undefined} data-testid={you ? 'lesson-hint' : undefined}>{hint}</p>}
     </div>
   )

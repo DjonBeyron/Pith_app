@@ -1,9 +1,9 @@
 // Цветные пары слов в репетиции (владелец 2026-12-20: «large — большую выделится одним цветом»). Чистые функции, без React.
 // Формат в данных урока (шаг: pairs): [[английское, русское], …] — например [['large', 'большую'], ['Both', 'обе']]. Слова ищутся целиком, без учёта регистра и вида апострофа,
-// знаки между словами фразы не мешают («нет, спасибо»). У каждой пары свой цвет (0…2 по порядку), пара ключевой фразы модуля — лаймовая (3, как .plsnKey): «I'm trying to» = «я стараюсь».
+// знаки между словами фразы не мешают («нет, спасибо»). У каждой пары свой цвет (0…3 по порядку), пара ключевой фразы модуля — лаймовая (4, как .plsnKey): «I'm trying to» = «я стараюсь».
 import { splitKey } from './keyPhrase.js'
 
-export const PAIR_COLORS = 4 // 0 оранжевый, 1 розовый, 2 голубой, 3 лаймовый (фирменный #b6fe3b; цвета — .plsnPc в dialog-lesson.css)
+export const PAIR_COLORS = 5 // 0 оранжевый, 1 розовый, 2 голубой, 3 фиолетовый, 4 лаймовый (фирменный #b6fe3b; цвета — .plsnPc в dialog-lesson.css)
 const norm = s => String(s ?? '').toLowerCase().replace(/[\u2019\u2018\u02bc`]/g, "'")
 const wordsOf = s => norm(s).split(/[^\p{L}\p{N}']+/u).filter(Boolean)
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -11,10 +11,10 @@ const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 /** Сырые пары из данных → [[en, ru]] без пустых и кривых */
 export const pairsOf = raw => (Array.isArray(raw) ? raw : []).map(p => (Array.isArray(p) ? [String(p[0] ?? '').trim(), String(p[1] ?? '').trim()] : null)).filter(p => p && p[0] && p[1])
 
-/** Цвет i-й пары: ключевая фраза — 3, остальные по кругу 0…2 в порядке появления */
+/** Цвет i-й пары: ключевая фраза — 4, остальные по кругу 0…3 в порядке появления */
 export function pairColor(pairs, i, key = '') {
   const k = wordsOf(key).join(' ')
-  if (k && wordsOf(pairs[i]?.[0]).join(' ') === k) return 3
+  if (k && wordsOf(pairs[i]?.[0]).join(' ') === k) return PAIR_COLORS - 1
   let n = 0
   for (let j = 0; j < i; j += 1) if (!(k && wordsOf(pairs[j][0]).join(' ') === k)) n += 1
   return n % (PAIR_COLORS - 1)

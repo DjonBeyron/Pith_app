@@ -1,49 +1,74 @@
 import { describe, it, expect } from 'vitest'
 import { MIKAFE_LESSON } from './mikafeLesson.js'
-import { lessonOf, lessonBeats } from './lessonScript.js'
+import { lessonOf, lessonBeats, lessonVoiceLines, lessonKey } from './lessonScript.js'
 import { createLessonRun } from './lessonRun.js'
 import { trIsOpen, trSet } from './lessonTranslate.js'
 
 const tick = () => new Promise(r => setTimeout(r, 0))
-// Прогон до конца шага 'order' (второй шаг): что Пит произнёс и как менялся верх
-async function play(open) {
+const HIDE = MIKAFE_LESSON.hideTr
+// Прогон урока до конца: что Пит произнёс и как менялся верх; open — открыт ли перевод к моменту, когда его скрывает Пит (hide() закрывает)
+async function play(open0, resume = null) {
   const lesson = lessonOf({ lesson: MIKAFE_LESSON }), said = [], states = []
-  let clock = 0
+  let clock = 0, open = open0
   const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
   const hear = { arm() {}, mute() {}, stop() {}, isOff: () => true }
   let run = null
-  run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, tr: { isOpen: () => open }, voice, hear, sleep: tick, now: () => (clock += 1000), show: s => { states.push(s); if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
+  run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, resume, hideTr: lesson.hideTr, tr: { isOpen: () => open, hide: () => { open = false } }, voice, hear, sleep: tick, now: () => (clock += 1000), show: s => { states.push(s); if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
   const res = await run.start()
   return { said, states, res }
 }
+const MEAN_HELLO = 'это значит, привет, добро пожаловать в Микафе', MEAN_ORDER = 'это значит, что вам принести', MEAN_SURE = 'это значит, конечно'
+const PILL_HELLO = 'это значит, здравствуйте' // перевод пилюли, которую Пит показывает сам (шаг hello, pick 1)
 
-describe('перевод сверху: переключатель', () => {
+describe('перевод: переключатель', () => {
   it('по умолчанию закрыто, состояние хранится на модуле', () => {
     expect(trIsOpen()).toBe(false)
     trSet(true); expect(trIsOpen()).toBe(true); trSet(false)
   })
-  it('закрыт: Пит НЕ проговаривает перевод со второго шага, но первый шаг и объяснения без перевода звучат', async () => {
+  it('новая реплика Пита про скрытие перевода — в данных урока и в списке реплик для озвучки', () => {
+    expect(HIDE).toBe('дальше я скрою перевод. если захочешь, открой его, и я буду его проговаривать')
+    expect(lessonOf({ lesson: MIKAFE_LESSON }).hideTr).toBe(HIDE)
+    expect(lessonVoiceLines({ lesson: MIKAFE_LESSON }).some(l => l.key === lessonKey(HIDE) && l.who === 'pit')).toBe(true)
+  })
+  it('первые две реплики с переводом звучат всегда, перед третьей — предупреждение, дальше при закрытом переводе молчат (и перевод фразы, и перевод пилюль)', async () => {
     const { said, res } = await play(false)
     expect(res.done).toBe(true)
-    expect(said).toContain('это значит, привет, добро пожаловать в Микафе') // первый шаг — всегда
-    expect(said).not.toContain('это значит, что вам принести')
-    expect(said).not.toContain('это значит, конечно') // ответ Мии тоже перевод
+    const at = t => said.indexOf(t)
+    expect(at(MEAN_HELLO)).toBeGreaterThanOrEqual(0) // первая
+    expect(at(MEAN_ORDER)).toBeGreaterThan(at(MEAN_HELLO)) // вторая
+    expect(said.filter(t => t === HIDE)).toHaveLength(1)
+    expect(at(HIDE)).toBeGreaterThan(at(MEAN_ORDER)) // перед третьей
+    expect(said).not.toContain(MEAN_SURE) // третья и дальше закрыты
+    expect(said.filter(t => /^это (значит|переводится как)/.test(t)).length).toBe(4) // две фразы сверху + переводы пилюль, которые Пит показал в шагах 1 и 2 (до предупреждения)
+    expect(said).toContain(PILL_HELLO)
     expect(said).toContain('если не расслышал, вполне нормально переспросить') // объяснение быстрой фразы — не перевод
+    expect(said.some(t => t.startsWith('по-русски это'))).toBe(false)
   })
-  it('открыт: Пит проговаривает перевод на всех шагах', async () => {
-    const { said } = await play(true)
-    expect(said).toContain('это значит, что вам принести')
-    expect(said).toContain('это значит, конечно')
+  it('открыт к моменту третьей реплики (Пит не закрыл — переключатель включён): переводы звучат везде', async () => {
+    const lesson = lessonOf({ lesson: MIKAFE_LESSON }), said = []
+    const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
+    let clock = 0, run = null
+    run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, resume: { step: 1, picks: {} }, tr: { isOpen: () => true, hide() {} }, voice, hear: { arm() {}, mute() {}, stop() {}, isOff: () => true }, sleep: tick, now: () => (clock += 1000), show: s => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
+    await run.start()
+    expect(said).toContain(MEAN_SURE)
+    expect(said).toContain('это значит, хорошо')
+    expect(said).not.toContain(HIDE) // продолжение репетиции: предупреждения уже не будет
   })
-  it('перевод в состоянии: первый шаг показан и превращается в кнопку (introEnd), дальше — кнопка-иконка; быстрая фраза без перевода', async () => {
-    const { states } = await play(false)
-    const first = states.filter(s => s.top?.text === 'Hi! Welcome to Mikafe.')
-    expect(first.some(s => s.top.ru && !s.top.introEnd && s.top.intro)).toBe(true)
-    expect(first.at(-1).top).toMatchObject({ intro: true, introEnd: true, ruAll: 'Привет! Добро пожаловать в Микафе.' })
-    const next = states.filter(s => s.top?.text === 'What can I get you?')
-    expect(next.at(-1).top).toMatchObject({ intro: false, ruAll: 'Что вам принести?' })
-    expect(next.at(-1).top.ru).toBe('Что вам принести?') // показан/скрыт решает экран по trOpen, перевод в состоянии есть
-    const fast = states.find(s => s.top?.hidden)
-    expect(fast.top.ruAll).toBe('') // у быстрой фразы нет перевода — нет и кнопки, и точек (LessonTop рисует пусто)
+  it('закрыт после продолжения: ничего с переводом не звучит', async () => {
+    const lesson = lessonOf({ lesson: MIKAFE_LESSON }), said = []
+    const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
+    let clock = 0, run = null
+    run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, resume: { step: 1, picks: {} }, tr: { isOpen: () => false, hide() {} }, voice, hear: { arm() {}, mute() {}, stop() {}, isOff: () => true }, sleep: tick, now: () => (clock += 1000), show: s => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
+    await run.start()
+    expect(said.filter(t => /^(это значит|это переводится как|по-русски это)/.test(t))).toEqual([])
+  })
+  it('режим кнопки в состоянии: big → morph → icon (перед третьим переводом), у быстрой фразы нет перевода', async () => {
+    const { states } = await play(true)
+    const modes = states.map(s => s.trMode).filter((m, i, a) => m !== a[i - 1])
+    expect(modes).toEqual(['big', 'morph', 'icon'])
+    expect(states.find(s => s.trMode === 'morph').top?.text).toBe('Sure!') // превращение — пока Пит говорит предупреждение, перед третьим переводом
+    const hello = states.filter(s => s.top?.text === 'Hi! Welcome to Mikafe.')
+    expect(hello.at(-1).top.ru).toBe('Привет! Добро пожаловать в Микафе.')
+    expect(states.find(s => s.top?.hidden).top.ruAll).toBe('')
   })
 })

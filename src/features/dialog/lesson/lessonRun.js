@@ -8,15 +8,16 @@
 // Говорит, не выбрав, — Пит просит сначала выбрать. Микрофон не запирает: не расслышали LISTEN_MS — Пит говорит фразу сам, ещё раз — ответ принят. tap(i, listen) → true/false (принято или нет: после принятого касания ещё TAP_GAP_MS остальные игнорируются) / skip() зовёт экран. Итог start(): { done, picks, cafe? } (cafe — на развилке выбрано «в кафе»).
 import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
 
+export const FREE_TR = 2 // сколько переводов фразы сверху идут без скрытия
 export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
 const STOP = Symbol('stop')
 
-export function createLessonRun({ beats, noTap = '', tries = [], resume = null, tr = { isOpen: () => true }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createLessonRun({ beats, noTap = '', tries = [], resume = null, hideTr = '', tr = { isOpen: () => true, hide() {} }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
-  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
+  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: (resume?.step ?? 0) > 0 ? 'icon' : 'big', belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, demoAt = -1, strayAt = -Infinity, tapAt = -Infinity, listenTimer = 0, tryN = 0
   const picks = {}
-  const introStep = (resume?.step ?? 0) > 0 ? null : steps[0] // самый первый шаг репетиции: перевод сверху показан и звучит всегда, потом превращается в кнопку «Раскрыть перевод»
+  let trSeen = 0 // переводов фразы сверху, прозвучавших в начале: первые FREE_TR идут всегда, перед следующим Пит говорит hideTr и перевод скрывается (st.trMode: big → morph → icon)
   const set = patch => { st = { ...st, ...patch }; if (!dead) show(st) }
   const pill = (i, patch) => set({ pills: st.pills.map((p, k) => (k === i ? { ...p, ...patch } : p)) })
   const live = async p => { const r = await p; if (dead) throw STOP; return r }
@@ -26,26 +27,32 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   // фраза сверху печатается в такт голосу (нет таймингов — равномерно по длительности)
   async function typed(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
-    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', intro: b.step != null && b.step === introStep, pairs: b.pairs ?? [], tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden } })
+    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', pairs: b.pairs ?? [], tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden } })
     if (b.silent) return
     const est = (ms, total) => Math.ceil((ms / Math.max(1, total)) * tokens.length)
     await say(b.text, { rate: b.rate ?? 1, onTime: (ms, total) => { const n = b.hidden ? 0 : at ? shownAt(at, ms) : est(ms, total); if (n !== st.top?.shown) set({ top: { ...st.top, shown: n } }) } })
     set({ top: { ...st.top, shown: b.hidden ? 0 : tokens.length } })
   }
-  // Смысл фразы сверху: перевод появляется под ней (виден, если открыт); голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
-  // Первый шаг репетиции: перевод и голос всегда, потом текст превращается в кнопку (top.introEnd)
+  // Смысл фразы сверху: перевод появляется под ней (виден, если открыт). Первые FREE_TR переводов — показаны и звучат всегда (кнопка «Скрыть перевод»); перед следующим Пит предупреждает (hideTr),
+  // кнопка превращается в иконку, перевод закрывается. Дальше голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
+  const forced = () => st.trMode !== 'icon'
   async function mean(b) {
-    const intro = b.step === introStep
+    if (b.ru && st.trMode === 'big' && trSeen >= FREE_TR) {
+      set({ trMode: 'morph' })
+      await say(hideTr)
+      tr.hide?.()
+      set({ trMode: 'icon' })
+    }
     set({ top: st.top ? { ...st.top, ru: b.ru } : st.top })
-    if (intro || !b.ru || tr.isOpen()) await say(b.text)
-    if (intro && st.top) set({ top: { ...st.top, introEnd: true } })
+    if (!b.ru || forced() || tr.isOpen()) await say(b.text)
+    if (b.ru && st.trMode === 'big') trSeen += 1
   }
   async function demo(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
     pill(b.index, { s: 'demo', fill: 0 })
     await say(b.text, { onTime: (ms, total) => { const f = (at ? shownAt(at, ms) : Math.ceil((ms / Math.max(1, total)) * tokens.length)) / tokens.length; if (f !== st.pills[b.index]?.fill) pill(b.index, { fill: f }) } })
     pill(b.index, { fill: 1, s: 'demo done' })
-    await say(b.mean)
+    if (forced() || tr.isOpen()) await say(b.mean) // перевод своей пилюли — тоже по состоянию перевода
   }
   const clearListen = () => { clearTimer(listenTimer); listenTimer = 0 }
   function finish(i) {
@@ -114,7 +121,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     Object.assign(picks, resume.picks ?? {})
     const kept = beats[k].keep ? beats.slice(0, k).findLast(b => b.t === 'ask' || b.t === 'reply') : null // фраза сверху, которую прошлый шаг оставил следующему
     const tokens = kept ? tokensOf(kept.text) : null
-    set({ at: n, dots: st.dots.map((d, i) => (i < n ? 2 : d)), ...(kept ? { top: { text: kept.text, ru: kept.ru ?? '', ruAll: kept.ru ?? '', intro: false, pairs: kept.pairs ?? [], tokens, shown: kept.hidden ? 0 : tokens.length, hidden: !!kept.hidden } } : {}) })
+    set({ at: n, dots: st.dots.map((d, i) => (i < n ? 2 : d)), ...(kept ? { top: { text: kept.text, ru: kept.ru ?? '', ruAll: kept.ru ?? '', pairs: kept.pairs ?? [], tokens, shown: kept.hidden ? 0 : tokens.length, hidden: !!kept.hidden } } : {}) })
     return k + 1
   }
   async function run() {

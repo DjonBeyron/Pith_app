@@ -4,6 +4,7 @@
 //   reply: { text, ru, mean?, rate? } (ответ бариста голосом Пита), keep (фраза сверху остаётся следующему шагу), quick (входит во второй проход), solo (без примера Пита: ученик сразу говорит сам) }.
 // pairs — цветные пары слов шага [[en, ru], …] (pairColors.js): слово и его перевод красятся одним цветом (в фразе сверху и в пилюлях); нет поля — всё как раньше.
 // key — ключевая фраза модуля («I'm trying to»): в репетиции подсвечена особым цветом в пилюлях и фразе сверху (keyPhrase.js); нет поля — подсветки нет.
+// hideTr — реплика Пита перед скрытием перевода (после первых двух переводов; кнопка «Скрыть перевод» превращается в иконку).
 // tries — зачины Пита после касания пилюли («попробуй сказать», по кругу); outro — прощальная реплика (в старых уроках лежит в quick.outro).
 // ОДНА ВОЛНА (владелец 2026-12-18): второго прохода и развилки нет. Свой пример (demo) Пит показывает только в первых DEMO_STEPS шагах; дальше ученик выбирает сам. После касания пилюли Пит
 // произносит её как обычно — кроме пилюли, которую он сам только что показал в этом шаге (её уже слышали: сразу говорит ученик).
@@ -30,7 +31,7 @@ export function lessonOf(dialog) {
     }
   }).filter(Boolean)
   if (!steps.length) return null
-  return { intro: list(raw.intro), key: str(raw.key), noTap: str(raw.noTap), tries: list(raw.tries), steps, outro: str(raw.outro) || str(raw.quick?.outro) }
+  return { intro: list(raw.intro), key: str(raw.key), noTap: str(raw.noTap), hideTr: str(raw.hideTr), tries: list(raw.tries), steps, outro: str(raw.outro) || str(raw.quick?.outro) }
 }
 
 /** Смысл пилюли голосом: «это значит, привет» (метка по номеру шага — не одна и та же подряд) */
@@ -70,6 +71,7 @@ export function lessonVoiceLines(dialog) {
   const seen = new Map()
   const add = text => { const t = spokenText(text); if (t && !seen.has(lessonKey(t))) seen.set(lessonKey(t), { key: lessonKey(t), text: t, who: 'pit' }) }
   add(lesson.noTap)
+  add(lesson.hideTr) // предупреждение перед скрытием перевода (lessonRun.js)
   lesson.tries.forEach(add) // «попробуй сказать» перед фразой выбранной пилюли
   for (const b of lessonBeats(lesson)) {
     if (b.t === 'say' || b.t === 'mean' || b.t === 'reply') add(b.text)

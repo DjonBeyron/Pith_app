@@ -42,24 +42,26 @@
 .plsnPill .plsnKey { text-shadow: 0 0 6px rgba(13, 22, 32, 0.55); text-decoration: underline; text-decoration-thickness: 2px; text-decoration-skip-ink: none; text-underline-offset: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; } /* единая линия под всей ключевой группой (пробелы внутри — тоже), без разрывов у букв с хвостиками; на двух строках — по линии на каждой */
 .plsnPill[data-s='lit'] .plsnKey { color: #3b7000; text-shadow: none; } /* на белой пилюле лайм не читается — тёмно-зелёный */
 .plsnPill[data-s~='done'] .plsnKey { color: #1b0b33; text-shadow: none; text-decoration-color: #10210a; } /* на залитой сиреневой — цвет текста пилюли, ключ отмечен подчёркиванием */
-.plsnRu { margin: 2px 0 0; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 14px; color: rgba(255, 255, 255, 0.62); opacity: 0; transform: translateY(4px); transition: opacity 0.35s ease, transform 0.35s ease; } /* перевод под фразой: гаснет и появляется плавно, место за ним занято всегда (абсолютная фраза — соседей не сдвигает) */
+.plsnTrLine { position: relative; margin-top: 4px; min-height: 30px; display: flex; align-items: center; gap: 8px; } /* строка перевода: слева маленькая круглая кнопка, правее сам перевод (владелец 2026-12-20); место иконки занято всегда — ничего не прыгает */
+.plsnRu { flex: 1 1 0; min-width: 0; margin: 0; text-align: left; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 14px; line-height: 1.25; color: rgba(255, 255, 255, 0.62); opacity: 0; transform: translateY(4px); transition: opacity 0.35s ease, transform 0.35s ease; }
 .plsnRu[data-on] { opacity: 1; transform: none; }
-.plsnRu[data-pre] { transform: translateY(-32px); } /* первый шаг: пока кнопки нет, перевод стоит прямо под фразой, на месте будущей кнопки */
-.plsnTrRow { height: 32px; margin-top: 4px; display: flex; align-items: center; justify-content: center; }
-.plsnTrBtn { pointer-events: auto; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.85); font: inherit; font-size: 13px; font-weight: 700;
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; -webkit-tap-highlight-color: transparent; opacity: 0; transform: scale(0.85); transition: opacity 0.35s ease, transform 0.35s ease, background-color 0.25s ease; }
-.plsnTrBtn[data-on] { opacity: 1; transform: none; }
-.plsnTrBtn:disabled { cursor: default; opacity: 0; }
-.plsnTrBtn[data-on]:disabled { opacity: 1; }
-.plsnTrBtn--big { padding: 0 14px; }
-.plsnTrBtn[data-open] { background: rgba(182, 254, 59, 0.16); border-color: rgba(182, 254, 59, 0.6); color: #b6fe3b; }
-.plsnTop--old .plsnTrBtn { pointer-events: none; }
-/* Цветные пары слов (pairColors.js): слово и его перевод — одним цветом; на белой («lit») и залитой («done») пилюле — тёмный оттенок. Лайм — пара ключевой фразы */
-.plsnPc { --c: #ffb347; --cd: #8a4a00; color: var(--c); }
+.plsnTop .plsnTrBtn { flex: none; pointer-events: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.85); font: inherit;
+  display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; opacity: 0; scale: 0.3; transition: opacity 0.4s ease, scale 0.4s cubic-bezier(0.3, 1.3, 0.5, 1), background-color 0.25s ease; }
+.plsnTop .plsnTrBtn[data-on] { opacity: 1; scale: 1; pointer-events: auto; }
+.plsnTop .plsnTrBtn[data-open] { background: rgba(182, 254, 59, 0.16); border-color: rgba(182, 254, 59, 0.6); color: #b6fe3b; }
+/* Первые два перевода: кнопка с текстом «Скрыть перевод» под строкой перевода; когда Пит предупреждает о скрытии, она уменьшается и «улетает» к иконке слева (translate/scale/opacity) */
+.plsnTrBig { position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% 0; height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.85); font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; transform-origin: left center; transition: opacity 0.45s ease, scale 0.5s ease, translate 0.55s cubic-bezier(0.5, 0, 0.3, 1); }
+.plsnTrBig:not([data-on]) { opacity: 0; scale: 0.25; translate: calc(-50% - 36vw + 14px) -44px; pointer-events: none; }
+.plsnTop--old .plsnTrBtn, .plsnTop--old .plsnTrBig { pointer-events: none; }
+/* Цветные пары слов (pairColors.js): слово и его перевод — одним цветом, пять хорошо различимых на тёмном (оранжевый, розовый, голубой, фиолетовый; лайм — пара ключевой фразы); на белой («lit») и залитой («done») пилюле — тёмный оттенок */
+.plsnPc { --c: #ffa347; --cd: #8a4a00; color: var(--c); }
 .plsnPc[data-c='1'] { --c: #ff7ad9; --cd: #a0125f; }
-.plsnPc[data-c='2'] { --c: #5cd6ff; --cd: #075a85; }
-.plsnPc[data-c='3'] { --c: #b6fe3b; --cd: #3b7000; }
+.plsnPc[data-c='2'] { --c: #4fd3ff; --cd: #075a85; }
+.plsnPc[data-c='3'] { --c: #b79cff; --cd: #4b2fb0; }
+.plsnPc[data-c='4'] { --c: #b6fe3b; --cd: #3b7000; }
 .plsnPill[data-s='lit'] .plsnPc, .plsnPill[data-s~='done'] .plsnPc { color: var(--cd); }
+.plsnPills[data-tr='off'] .plsnPill small { opacity: 0; } /* перевод закрыт — русские подписи в пилюлях прячутся (место за ними остаётся: пилюли не прыгают) */
 
 .plsnPills { top: 0; bottom: 0; left: 8%; right: 8%; z-index: 2; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding-bottom: 8dvh; pointer-events: none; }
 .plsnPill { position: relative; pointer-events: auto; min-height: 62px; padding: 8px 48px; border-radius: 999px; border: 2px solid rgba(var(--pl-blue), 0.9); background: linear-gradient(to bottom, rgba(var(--pl-blue), 0.14), rgba(var(--pl-blue), 0.04)), var(--wl-card);
@@ -67,7 +69,7 @@
   transition: border-color 0.4s ease, background-color 0.3s ease, box-shadow 0.4s ease, opacity 0.4s ease; }
 .plsnPill:disabled { cursor: default; opacity: 1; } /* общий стиль неактивных кнопок (полупрозрачность) пилюлям не нужен: пока говорит Пит, они в полном цвете */
 .plsnPill b { position: relative; font-size: clamp(14.5px, 4.1vw, 17px); line-height: 1.3; font-weight: 800; transition: color 0.25s ease; }
-.plsnPill small { position: relative; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 12.5px; color: rgba(255, 255, 255, 0.66); transition: color 0.25s ease; }
+.plsnPill small { position: relative; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 12.5px; color: rgba(255, 255, 255, 0.66); transition: color 0.25s ease, opacity 0.35s ease; }
 .plsnClip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; } /* полосу заливки обрезает вкладыш, а не сама пилюля: кольца «выдоха» выходят за её край */
 .plsnFill { position: absolute; inset: 0; background: var(--pl-fill); transform-origin: left center; transform: scaleX(0); transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.3, 1); }
 .plsnPill[data-s~='demo'], .plsnPill[data-s='done'] { border-color: var(--pl-fill); box-shadow: 0 0 18px -4px rgba(var(--pl-fill-rgb), 0.7); }
@@ -111,5 +113,5 @@
 @keyframes plsnRise { from { opacity: 0; translate: 0 4px; } }
 .weak-device .plsnPill[data-s~='ear'], .weak-device .plsnPill[data-s='lit'] { animation: none; }
 .weak-device .plsnPill::before, .weak-device .plsnPill::after { display: none; }
-@media (prefers-reduced-motion: reduce) { .plsnRu, .plsnTrBtn { transition: none; } .plsnPill[data-s], .plsnPill::before, .plsnPill::after { animation: none !important; } .plsn .plsnThreads, .plsn .plsnPills, .plsn .plsnTop--in, .plsn .plsnTop--old { animation-duration: 0.01s !important; } }
+@media (prefers-reduced-motion: reduce) { .plsnRu, .plsnTrBtn, .plsnTrBig, .plsnPill small { transition: none; } .plsnPill[data-s], .plsnPill::before, .plsnPill::after { animation: none !important; } .plsn .plsnThreads, .plsn .plsnPills, .plsn .plsnTop--in, .plsn .plsnTop--old { animation-duration: 0.01s !important; } }
 .plsnLogBtn { position: absolute; top: calc(var(--wl-top) + 44px); left: calc(env(safe-area-inset-left) + 14px); z-index: 9; width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.75; } /* админ: журнал репетиции в GitHub (lessonLog.js) */

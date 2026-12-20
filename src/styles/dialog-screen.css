@@ -98,12 +98,6 @@
 /* Хвостик облачка Мии — со скруглённым кончиком и скруглёнными верхними углами (DialogBubble рисует его SVG-контуром; штатный треугольник из рамок выключен) */
 .dlgScene .scn-bubble.dlgBubble .scn-bubble__tail { border: 0; width: 22px; height: 8px; bottom: -7px; margin-left: 0; left: auto; right: var(--tr); }
 .dlgBubble .scn-bubble__tail svg { display: block; width: 100%; height: 100%; }
-/* История реплик Мии (DialogBubble, владелец 2026-12-03): открывается кнопкой слева на панели микрофона (с 2026-12-19); до трёх прошлых реплик «уходят вверх» — чем старше, тем мельче и тусклее; слова нажимаются */
-.dlgBubHist { position: absolute; left: 0; right: 0; bottom: calc(100% + 0.3em); display: flex; flex-direction: column; align-items: center; gap: 0.12em; animation: popFadeIn 0.2s ease-out backwards; }
-.dlgBubOld { margin: 0; max-width: 100%; padding: 0.28em 0.75em; border-radius: 0.9em; background: #7a63e0; color: #fff; font-family: 'Montserrat', 'Comfortaa', sans-serif; font-weight: 600; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dlgBubOld[data-age='1'] { font-size: 0.8em; opacity: 0.8; }
-.dlgBubOld[data-age='2'] { font-size: 0.68em; opacity: 0.58; }
-.dlgBubOld[data-age='3'] { font-size: 0.58em; opacity: 0.4; }
 /* Барная стойка перед Мией (DialogCounter, владелец 2026-12-03): столешница — широкая полоса «вид сверху» (38 px, как пол и стол фона: камера смотрит чуть сверху), кромка 8 px и фасад с филёнками до низа
    экрана (виден, когда панель уезжает). Плоские цвета, светлее стола на фоне — стойка читается отдельно. Лежит над сценой, под панелью и картинками; тапы проходят. Предметы стоят на столешнице по краям */
 .dlgCounter {

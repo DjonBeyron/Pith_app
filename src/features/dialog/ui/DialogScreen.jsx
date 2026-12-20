@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { History, Keyboard, Mic } from 'lucide-react'
+import { Keyboard, Mic } from 'lucide-react'
 import BackButton from '../../../shared/ui/BackButton.jsx'
 import DialogMia from './DialogMia.jsx'
 import DialogListener from './DialogListener.jsx'
 import PitTask from './PitTask.jsx'
 import PitToasts from './PitToasts.jsx'
+import DialogTrButton from './DialogTrButton.jsx'
 import DialogVisual from './DialogVisual.jsx'
 import DialogLights from './DialogLights.jsx'
 import AdminAnswers from './AdminAnswers.jsx'
@@ -110,17 +111,17 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }, [onClose])
 
   const listening = phase === 'listening'
-  const prev = useMemo(() => { const said = run.log.filter(l => l.who === 'npc').slice(0, Math.max(0, run.npcKey - 1)).filter((l, i, all) => l.text !== run.npc?.text && l.text !== all[i - 1]?.text); return said.slice(-3).map(l => ({ text: l.text, ru: l.ru ?? '' })) }, [run.log, run.npcKey, run.npc]) // до трёх прошлых реплик Мии — «история» над облачком
   const ghost = useMemo(() => run.log.filter(l => l.who === 'npc').at(-2)?.text ?? '', [run.log]) // прошлая реплика Мии: её облачко «сдувается», пока Мия думает над ответом
-  const [hist, setHist] = useState(false) // история реплик Мии открыта кнопкой на облачке (переключатель)
   const [trLine, setTrLine] = useState(readTrLine) // настройка: тап по слову даёт перевод всей фразы
   const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
   const micOff = useCallback(() => setMicKey(k => k + 1), [])
   const onIgnore = useCallback(() => { dlog('ui', 'молчание, микрофон погас — Мия убегает'); setGoneAt(run.npcKey) }, [run.npcKey])
   const onMicStart = ungone
-  const [trShow, setTrShow] = useState(false) // перевод подсказок открыт: перевод виден и в облачке Мии, а убежавшая Мия возвращается (владелец 2026-12-18)
-  const onTr = useCallback(on => { setTrShow(on); if (on) ungone() }, [ungone])
+  const round = `${run.attempt}-${run.npcKey}`
+  const [trAt, setTrAt] = useState('') // перевод открыт кнопкой на панели — только до новой реплики Мии или попытки (владелец 2026-12-18: «не запоминать»); виден и в облачке Мии, и в подсказках
+  const trShow = trAt === round
+  const toggleTr = () => { dlog('ui', `перевод: ${trShow ? 'скрыт' : 'показан'}`); setTrAt(trShow ? '' : round); if (!trShow) ungone() } // убежавшая Мия возвращается
   const turn = turnOf(dialog, run.turnId)
   const mia = !rung ? 'away' : listening && goneAt === run.npcKey && !typing && !logOpen ? 'gone' : undefined // Мии нет (до звонка — под стойкой; убежала — за правым краем): звонок зовёт её
   useEffect(() => { goneRef.current = mia === 'gone' })
@@ -144,7 +145,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const onHeard = useCallback(t => { const said = fixHomophones(t, hints); setKept(capFirst(said)); heardFn(said) }, [heardFn, hints]) // «high» вместо «hi» — показываем и засчитываем сказанное (dialogHeardFix.js)
   const onBusy = useCallback(b => { busy.current = b }, [])
   useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[idleMs(run.turnId === dialog.start), run.hint]] }) // долгое молчание без попытки — варианты ответа
-  // Тап по слову Мии (в облачке или в открытой истории её реплик) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
+  // Тап по слову Мии (в облачке) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
   // Берётся БЛИЖАЙШЕЕ к пальцу слово; слова нет в словарике, тап по облачку мимо слов или включён режим «вся фраза» (настройки ⚙) — перевод реплики целиком. Бесплатно.
   // Облачко лежит под слоем сцены — попадание считаем по рамкам.
   const translate = e => {
@@ -154,7 +155,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     const tok = [...root.querySelectorAll('.dlgScene .dlgTok')].map(el => ({ el, d: far(el.getBoundingClientRect()) })).sort((x, y) => x.d - y.d)[0]
     const inBubble = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
     if (!inBubble && !(tok && tok.d <= 14)) return
-    const old = inBubble ? null : tok.el.closest('.dlgBubOld'), said = old ? prev[Number(old.dataset.i)] : run.npc
+    const said = run.npc
     const whole = said?.ru ? `${said.text} — ${said.ru}` : ''
     const word = tok?.el.textContent?.trim().replace(/[.,!?]+$/, '') ?? '', ru = word && !trLine ? glossOf(dialog, word) : ''
     const text = ru ? `${word} — ${ru}` : whole
@@ -169,10 +170,10 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
-    <div className="dlg" data-phase={phase} data-hist={hist && prev.length ? '' : undefined} data-mia={mia} data-back={back ? (back % 2 ? 'a' : 'b') : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
+    <div className="dlg" data-phase={phase} data-mia={mia} data-back={back ? (back % 2 ? 'a' : 'b') : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} prev={prev} hist={hist} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} ghost={mia || back ? '' : ghost} back={!!back} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} ghost={mia || back ? '' : ghost} back={!!back} />}
       </div>
       <DialogCounter wait={!rung} call={mia === 'gone'} pizza={pizzaReady(dialog.turns, run.turnId, phase === 'done')} bought={bought} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
@@ -184,16 +185,14 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
           <AdminAnswers turn={turn} />
         </div>
       )}
-      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} round={`${run.attempt}-${run.npcKey}`} onTr={onTr} onPoke={poke} />
+      <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} round={round} trOn={trShow} onPoke={poke} />
       <PitToasts notes={notes} hideKey={`${answers}-${taskSeen}`} onLive={setPitMsg} />
       <PitTask task={task} steps={steps} up={hello} open={sheet} hold={pitMsg} onShow={() => setTaskSeen(n => n + 1)} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
         {kept && !listening && !typing && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
         <div className="dlgActions">
-          <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `история реплик Мии: ${hist ? 'скрыта' : 'показана'}`); setHist(h => !h) }} disabled={!listening || !prev.length} aria-pressed={hist && prev.length > 0} aria-label="История разговора" title="История разговора" data-testid="dialog-hist-btn">
-            <History size={20} aria-hidden="true" />
-          </button>
+          <DialogTrButton on={trShow} armed={listening && side && !trShow && !!options?.some(o => o.tr && o.tr !== o.ru)} onClick={toggleTr} />
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">
             {typing ? <Mic size={20} aria-hidden="true" /> : <Keyboard size={20} aria-hidden="true" />}
           </button>

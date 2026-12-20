@@ -29,7 +29,7 @@ const VOSK_WAIT_MS = 2500
 // admin — кнопка 📤: журнал репетиции (lessonLog.js: ходы ленты, анимации, кадры) в GitHub; dialogId — для пометки замечания.
 export default function PitLesson({ lesson, voice, srcOf = null, ready = null, admin = false, dialogId = '', resume = null, onDone, onClose }) {
   const [st, setSt] = useState(null)
-  const [trOpen, setTrOpen] = useState(trIsOpen) // перевод сверху: открыт/закрыт на всю сессию приложения (lessonTranslate.js)
+  const [trOpen, setTrOpen] = useState(() => { if (!resume?.step) trSet(true); return trIsOpen() }) // перевод: открыт/закрыт на всю сессию приложения (lessonTranslate.js); с начала репетиции открыт — первые переводы показаны, потом Пит его скрывает
   const toggleTr = () => { const v = !trIsOpen(); trSet(v); setTrOpen(v); llog('ui', `перевод ${v ? 'открыт' : 'закрыт'}`) }
   const cat = useRef(null), wayRef = useRef(''), runRef = useRef(null), rootRef = useRef(null), prev = useRef(null), hearRef = useRef(null), gate = useRef(null) // gate — пауза на время окна комментария: { p, go }
   const beats = useMemo(() => lessonBeats(lesson), [lesson])
@@ -48,7 +48,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
     const voiced = { ...speech, say: async (text, o) => { if (gate.current) { await gate.current.p; if (dead) return false } llog('say', `▶ ${String(text).slice(0, 60)}`); const r = await speech.say(text, o); llog('say', `■ ${String(text).slice(0, 24)}`); return r } }
     let run = null
     const hear = createLessonHear({ onWord: (i, d) => run?.heard.word(i, d), onPhrase: i => run?.heard.phrase(i), onStray: (i, whole) => run?.heard.stray(i, whole), onOff: why => { pLog(`[lesson] слух выключен: ${why}`); run?.heard.off() } })
-    run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, resume: live.current.resume, tr: { isOpen: trIsOpen }, voice: voiced, hear, show: s => { if (dead) return; const d = stateDiff(prev.current, s); if (Object.keys(d).length) llog('st', d); prev.current = s; setSt(s) } })
+    run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, resume: live.current.resume, hideTr: lesson.hideTr, tr: { isOpen: trIsOpen, hide: () => { trSet(false); setTrOpen(false); llog('ui', 'перевод скрыт Питом') } }, voice: voiced, hear, show: s => { if (dead) return; const d = stateDiff(prev.current, s); if (Object.keys(d).length) llog('st', d); prev.current = s; setSt(s) } })
     runRef.current = run; hearRef.current = hear
     // Пит начинает говорить сразу, как запущен звук (владелец 2026-12-10: «долго молчит на старте») — слух проверяется рядом и урок не держит
     voskRuntime.whenSettled(VOSK_WAIT_MS).catch(() => null).then(vosk => {
@@ -58,7 +58,7 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
     })
     Promise.resolve(ready).catch(() => null).then(() => (dead ? null : run.start())).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
     return () => { dead = true; gate.current?.go(); gate.current = null; run.stop(); release(); unAnims(); unLag(); runRef.current = null }
-  }, [beats, lesson.noTap, lesson.tries, lesson.steps, ready, dialogId])
+  }, [beats, lesson.noTap, lesson.tries, lesson.hideTr, lesson.steps, ready, dialogId])
   const beltN = st?.belt ?? 0
   useEffect(() => (beltN ? watchBelt(rootRef.current, beltN) : undefined), [beltN]) // ход ленты: кадры и расхождение анимаций — в журнал
   const won = !st?.fork && st?.pills.some(p => p.s === 'done') ? `${st.at}-${st.quick ? 'q' : 's'}` : ''
@@ -74,10 +74,10 @@ export default function PitLesson({ lesson, voice, srcOf = null, ready = null, a
         <button type="button" className="plsnBack" onClick={close} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
         {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => { llog('ui', 'открыт попап отправки журнала — репетиция на паузе, слух остановлен'); dialogSound.hush(true); hearRef.current?.hold(true); if (!gate.current) { let go = null; const pr = new Promise(r => { go = r }); gate.current = { p: pr, go } } }} onClose={() => { llog('ui', 'попап журнала закрыт — звук игры перезапущен'); Promise.resolve(dialogSound.reopen('комментарий к логам (репетиция)')).catch(() => null).then(() => { hearRef.current?.hold(false); gate.current?.go(); gate.current = null }) }} />}
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-v={st.dots[i] || undefined} data-at={i === st.at - 1 ? '' : undefined} />)}</div>}
-        {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} keyPhrase={lesson.key} old trOpen={trOpen} />}
-        <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} keyPhrase={lesson.key} enter={!!st?.topBelt} trOpen={trOpen} onToggle={toggleTr} />
+        {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} keyPhrase={lesson.key} old trOpen={trOpen} trMode={st.trMode} />}
+        <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} keyPhrase={lesson.key} enter={!!st?.topBelt} trOpen={trOpen} onToggle={toggleTr} trMode={st?.trMode ?? 'big'} />
         {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" />}
-        {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly || st.fork} quick={st.quick} stepKey={`${st.at}-${st.fork ? 'f' : st.quick ? 'q' : 's'}`} keyPhrase={lesson.key} onTap={(i, listen) => { if (!runRef.current?.tap(i, listen)) return; haptic(12); if (!st.quick || listen || st.tapOnly) pillTap() }} />}
+        {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly || st.fork} quick={st.quick} stepKey={`${st.at}-${st.fork ? 'f' : st.quick ? 'q' : 's'}`} keyPhrase={lesson.key} trOpen={trOpen} onTap={(i, listen) => { if (!runRef.current?.tap(i, listen)) return; haptic(12); if (!st.quick || listen || st.tapOnly) pillTap() }} />}
         {st?.sub && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}
         <button type="button" className="plsnSkip" onClick={() => runRef.current?.skip()} aria-label="Пропустить реплику Пита" data-testid="lesson-skip" />
         <WordLaneCat apiRef={cat} />

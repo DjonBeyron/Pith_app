@@ -1,20 +1,14 @@
-/* Кнопка «перевод» у подсказок хода (DialogVisual, владелец 2026-12-17): появляется и уходит вместе со столбиком; тап плавно раскрывает под английской фразой каждой пилюли строку перевода
-   (grid-template-rows 0fr → 1fr: пилюля растёт по высоте). Справа от пилюль оставлено место под кнопку, чтобы она не лежала на тексте. */
-.dlgSide--hasTr { padding: 0 42px; box-sizing: border-box; }
-.dlgTrBtn { position: absolute; right: 0; bottom: 0; width: 32px; height: 32px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; background: rgba(20, 23, 29, 0.93); color: #ffd257; border: 1px solid rgba(255, 210, 87, 0.55); touch-action: manipulation; -webkit-tap-highlight-color: transparent; pointer-events: auto; opacity: 0; transition: background-color 0.2s ease, color 0.2s ease; }
-.dlgSide.is-on .dlgTrBtn { animation: dlgTrIn 0.25s ease-out 0.35s both; }
-.dlgSide.is-out .dlgTrBtn { animation: dlgTrOut 0.2s ease-in both; pointer-events: none; }
-.dlgSide.is-tr .dlgTrBtn { background: #ffd257; color: #14171d; }
-.dlgTrBtn:active { scale: 0.92; }
-/* пульс кнопки перевода (подсказки видны больше секунды, ответа нет): кольцо расходится и гаснет — только transform/opacity */
-.dlgTrBtn.is-pulse { animation: dlgTrBeat 1.6s ease-in-out infinite; }
-.dlgTrBtn.is-pulse::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; border: 2px solid #ffd257; pointer-events: none; animation: dlgTrRing 1.6s ease-out infinite; }
-@keyframes dlgTrBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-@keyframes dlgTrRing { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
-@keyframes dlgTrIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes dlgTrOut { from { opacity: 1; } to { opacity: 0; } }
+/* Перевод подсказок хода (DialogVisual): кнопка перевода — на панели микрофона слева (DialogTrButton, владелец 2026-12-20: на месте «Истории», нажимается всегда); тап плавно раскрывает под английской
+   фразой русскую (grid-template-rows 0fr → 1fr: пилюля растёт по высоте), тот же перевод открывается в облачке Мии. */
+.dlgBtn--tr { position: relative; color: #ffd257; }
+.dlgBtn--tr[aria-pressed='true'] { background: #ffd257; border-color: #ffd257; color: #14171d; }
+/* пульс (подсказки с переводом видны, а его не открыли): кнопка заметно «дышит» масштабом, кольцо расходится и гаснет — только transform/opacity */
+.dlgBtn--tr.is-pulse { animation: dlgTrBeat 1.1s cubic-bezier(0.34, 1.4, 0.5, 1) infinite; }
+.dlgBtn--tr.is-pulse::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #ffd257; pointer-events: none; animation: dlgTrRing 1.1s ease-out infinite; }
+@keyframes dlgTrBeat { 0%, 55%, 100% { transform: scale(1); } 22% { transform: scale(1.3); } 38% { transform: scale(0.94); } }
+@keyframes dlgTrRing { from { transform: scale(1); opacity: 0.85; } to { transform: scale(1.9); opacity: 0; } }
 .dlgOptTr { --tr-ease: cubic-bezier(0.22, 1, 0.36, 1); display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.16s ease-out; }
 .dlgOptTr > span { display: block; min-height: 0; overflow: hidden; }
 .dlgSide.is-tr .dlgOptTr { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.3s ease-out 0.12s; } /* рост высоты 0.45 с, текст проявляется чуть позже начала роста */
 .dlgOptTr i { display: block; padding-top: 3px; margin-top: 0; color: #cfd4e0; overflow-wrap: normal; word-break: keep-all; } /* перевод РАСШИРЯЕТ пилюлю (владелец 2026-12-18): одной строкой, пока пилюля помещается в ряд (max-width), иначе перенос по словам — никогда по буквам. Место под перевод пилюля держит сразу, поэтому при раскрытии ширина не скачет */
-@media (prefers-reduced-motion: reduce) { .dlgOptTr, .dlgTrBtn { transition: none; } .dlgSide.is-on .dlgTrBtn { animation: none; opacity: 1; } .dlgTrBtn.is-pulse, .dlgTrBtn.is-pulse::after { animation: none; } .dlgSide.is-out .dlgTrBtn { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dlgOptTr { transition: none; } .dlgBtn--tr.is-pulse, .dlgBtn--tr.is-pulse::after { animation: none; } }
