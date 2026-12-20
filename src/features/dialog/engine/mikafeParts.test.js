@@ -1,3 +1,4 @@
+import { judgeTurn as judgeStrict } from './dialogJudge.js'
 import { describe, it, expect } from 'vitest'
 import { MIKAFE_PARTS as D } from './mikafeParts.js'
 import { validateDialog } from './dialogModel.js'
@@ -168,5 +169,18 @@ describe('подсказки конструкции «I\'m trying to…» (пе�
     const br = frame.filter(i => i.branch)
     expect(br.length).toBeGreaterThan(1)
     for (const b of br) { expect(b.tr.startsWith('… ')).toBe(true); expect(b.tr).not.toContain('стараюсь') }
+  })
+})
+
+describe('причина отказа — строго по смыслу предложения (журнал владельца 2026-12-20)', () => {
+  const turn = id => D.turns.find(t => t.id === id)
+  it('на кофе «пью меньше газировки» сцену не ведёт: Мия удивляется и ждёт другую причину', () => {
+    const j = judgeStrict(turn('coffee'), "am trying to drink less soda")
+    expect(j.intent.id).toBe('coffee-soda-wrong'); expect(j.intent.retry).toBe(true); expect(j.intent.react[0].text).toMatch(/coffee/)
+    expect(judgeStrict(turn('coffee'), "i'm trying to drink less coffee").intent.id).toBe('coffee-coffee')
+  })
+  it('«любой причины» больше нет: слова не из списка — непонятный ответ', () => {
+    expect(judgeStrict(turn('salad'), 'am trying to less').kind).toBe('none')
+    for (const t of D.turns) for (const it of t.intents ?? []) expect([it.say].flat().join(' ')).not.toMatch(/\*\*/)
   })
 })

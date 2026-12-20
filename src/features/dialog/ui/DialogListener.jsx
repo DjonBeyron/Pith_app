@@ -49,7 +49,9 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   const done = useRef(false) // ответ уже отдан наверх (досрочно, по верному услышанному) — итог записи больше не нужен
   const liveRaw = sp.phase === 'run' ? fixHomophones(String(sp.view?.interim ?? '').trim(), hints) : ''
   useEffect(() => {
-    if (!liveRaw || !listening || done.current || judgeTurn(turn, liveRaw).kind !== 'intent') return undefined
+    if (!liveRaw || !listening || done.current) return undefined
+    const j = judgeTurn(turn, liveRaw), words = t => String(t ?? '').trim().split(/\s+/).filter(Boolean).length
+    if (j.kind !== 'intent' || !j.intent?.ideal || words(liveRaw) < words(j.intent.ideal)) return undefined // короче эталона («Large» при эталоне «Large, please») — ученик ещё договаривает: ждём обычного конца записи (журнал владельца 2026-12-20: «please не принялся»)
     const t = setTimeout(() => { if (done.current) return; done.current = true; dlog('mic', { lock: liveRaw, ms: LOCK_MS }); micCue('off'); onHeard(liveRaw) }, LOCK_MS)
     return () => clearTimeout(t)
   }, [liveRaw, listening, turn, onHeard])

@@ -27,16 +27,19 @@ const R = {
   less: ['eat less', 'я стараюсь есть меньше'], coffee: ['drink less coffee', 'я стараюсь пить меньше кофе'], sleep: ['sleep better', 'я стараюсь лучше спать'], weight: ['lose weight', 'я стараюсь похудеть'], quick: ['be quick', 'я стараюсь побыстрее'],
 }
 const said = key => `I'm trying to ${R[key][0]}`
-/** Ход-предложение настойчивой Мии. reasons — [ключ причины, реакция Мии, куда дальше?]: у каждой причины свой ответ Мии (она слышит, ЧТО ей сказали). other — причина «любая другая» (скрытый вариант).
+/** Ход-предложение настойчивой Мии. reasons — [ключ причины, реакция Мии, куда дальше?]: у каждой причины свой ответ Мии (она слышит, ЧТО ей сказали). other — ещё подходящие причины без подсказки ([ключ, реакция]).
+ *  СТРОГО ПО СМЫСЛУ (журнал владельца 2026-12-20: на кофе ответил «пью меньше газировки» — Мия приняла): «любая причина» больше не принимается. Причина из списка R, которая к этому предложению не подходит,
+ *  сцену не ведёт — Мия удивляется (notThis — «But this is coffee!») и ждёт другую; слова не из списка — непонятный ответ («Sorry? Why not?»).
  *  stay — причины, которые здесь не работают ([ключ, реакция]): «экономлю» на колу за доллар — «But it is only one dollar!». Простой отказ и «Yes» — возвраты */
-const offer = ({ id, label, icon, ask, what, reasons, other, stay = [], yes, cost, next, counter }) => ({
+const offer = ({ id, label, icon, ask, what, reasons, other, stay = [], yes, cost, next, counter, notThis }) => ({
   id, label, role: 'transfer', must: true, visual: { kind: 'cake', items: [icon, 'save money'] }, ask,
   rephrase: [{ text: `${what[0]}? No? Why not?`, ru: `${what[1]}? Нет? Почему нет?` }],
   reprompt: [{ text: 'Sorry? Why not?', ru: 'Простите? Почему нет?' }],
   intents: [
     ...stay.map(([key, react]) => ({ id: `${id}-${key}-stay`, say: `${PRE} ${R[key][0]}`, ideal: said(key), ru: R[key][1], retry: true, react })),
     ...reasons.map(([key, react, to]) => ({ id: `${id}-${key}`, say: `${PRE} ${R[key][0]}`, fillers: [R[key][0]], fresh: true, ideal: said(key), also: [`No thanks, ${said(key)}`], ru: R[key][1], icon, transfer: true, react, ...(counter ? { counter } : {}), ...(to ? { next: to } : {}) })),
-    { id: `${id}-other`, say: `${PRE} **`, fillers: FILL, fresh: true, ideal: said(other[0]), ru: R[other[0]][1], hint: false, transfer: true, react: other[1], ...(counter ? { counter } : {}), ...(other[2] ? { next: other[2] } : {}) },
+    ...other.map(([key, react, to]) => ({ id: `${id}-${key}`, say: `${PRE} ${R[key][0]}`, fillers: [R[key][0]], fresh: true, ideal: said(key), ru: R[key][1], hint: false, transfer: true, react, ...(counter ? { counter } : {}), ...(to ? { next: to } : {}) })),
+    ...Object.keys(R).filter(k => ![...stay, ...reasons, ...other].some(([key]) => key === k)).map(key => ({ id: `${id}-${key}-wrong`, say: `${PRE} ${R[key][0]}`, ideal: said(key), ru: R[key][1], hint: false, retry: true, react: notThis })),
     { id: `${id}-no`, say: NO, ideal: 'No, thanks', also: ['Not today, thanks', "I'm good, thanks"], ru: 'нет, спасибо', retry: true, react: WHY_NOT },
     { id: `${id}-yes`, say: [YES, yes], ideal: 'Yes, please', ru: 'да, пожалуйста', retry: true, react: cost },
   ],
@@ -56,7 +59,7 @@ export const MIKAFE_PARTS = {
     a: 'один (артикль)', and: 'и', both: 'обе, оба', bye: 'пока', cake: 'торт', can: 'можем', cheese: 'сыр, сырная', chocolate: 'шоколадный', choice: 'выбор', do: 'делать', dollars: 'долларов', for: 'для', get: 'принести, взять',
     good: 'хороший', half: 'половина', hello: 'здравствуйте', hi: 'привет', i: 'я', is: 'есть (он, она, это)', it: 'это', large: 'большая', like: 'would you like — не желаете', mikafe: 'Микафе (название кафе)', my: 'мой', no: 'нет', of: 'of course — конечно',
     course: 'of course — конечно', okay: 'хорошо, ладно', one: 'одна', only: 'только', or: 'или', pepperoni: 'пепперони', pizza: 'пицца', please: 'пожалуйста', problem: 'no problem — без проблем', really: 'правда?', right: 'верно?', see: 'видеть; I see — понятно',
-    cola: 'кола', dollar: 'доллар', salad: 'салат', the: 'the (артикль)', said: 'сказали', that: 'это', another: 'другая', reason: 'причина', again: 'опять', thanks: 'спасибо', not: 'не; why not — почему нет', small: 'маленькая', soon: 'скоро', sorry: 'простите', sure: 'конечно', thank: 'thank you — спасибо', then: 'тогда', thirty: 'тридцать', to: 'к', twenty: 'двадцать', very: 'очень', we: 'мы', welcome: 'добро пожаловать', what: 'что', why: 'почему', "it's": 'это', some: 'немного', ice: 'ice cream — мороженое', cream: 'ice cream — мороженое', something: 'что-нибудь', drink: 'выпить', would: 'would you like — не желаете',
+    cola: 'кола', dollar: 'доллар', salad: 'салат', the: 'the (артикль)', said: 'сказали', that: 'это', another: 'другая', reason: 'причина', again: 'опять', hm: 'хм', thanks: 'спасибо', not: 'не; why not — почему нет', small: 'маленькая', soon: 'скоро', sorry: 'простите', sure: 'конечно', thank: 'thank you — спасибо', then: 'тогда', thirty: 'тридцать', to: 'к', twenty: 'двадцать', very: 'очень', we: 'мы', welcome: 'добро пожаловать', what: 'что', why: 'почему', "it's": 'это', some: 'немного', ice: 'ice cream — мороженое', cream: 'ice cream — мороженое', something: 'что-нибудь', drink: 'выпить', would: 'would you like — не желаете',
     but: 'но', coffee: 'кофе', five: 'пять', four: 'четыре', great: 'отлично', healthy: 'полезно; правильное питание', idea: 'мысль, идея', know: 'знаю', more: 'ещё, больше', oh: 'а, о', size: 'размер', soda: 'газировка', sugar: 'сахар', this: 'это, этот', today: 'сегодня', which: 'какую, который',
     yes: 'да', you: 'вы, ты',
   },
@@ -135,14 +138,14 @@ export const MIKAFE_PARTS = {
     // НАСТОЙЧИВАЯ И УМНАЯ МИЯ: три предложения подряд, каждый ход ОБЯЗАТЕЛЬНЫЙ (must) — дальше ведёт только отказ с причиной «I'm trying to …», и причина каждый раз НОВАЯ (fresh, повтор — side.again).
     // Мия слышит причину: «экономлю» на торт → кола за доллар → салат; «меньше сахара / правильно питаюсь» → салат → кофе за доллар. «No, thanks» — «Why not?»; «Yes, please» — называет цену (а Пит просил экономить).
     offer({ id: 'dessert', label: 'про торт', icon: 'cake', ask: [{ text: 'Would you like some chocolate cake?', ru: 'Не желаете шоколадного торта?' }, { text: 'Some chocolate cake for you? It is very good!', ru: 'Вам шоколадного торта? Он очень вкусный!' }], what: ['Some cake', 'Торт'],
-      reasons: [['money', I_SEE, 'drink'], ['sugar', NO_SUGAR], ['healthy', HEALTHY]], other: ['weight', I_SEE], yes: '(a|some)? (chocolate)? cake (please)?', cost: price('five dollars', 'пять долларов'), next: 'salad' }),
+      reasons: [['money', I_SEE, 'drink'], ['sugar', NO_SUGAR], ['healthy', HEALTHY]], other: [['weight', I_SEE], ['less', I_SEE]], notThis: [{ text: 'Hm? But this is cake!', ru: 'Хм? Но это же торт!' }], yes: '(a|some)? (chocolate)? cake (please)?', cost: price('five dollars', 'пять долларов'), next: 'salad' }),
     offer({ id: 'drink', label: 'про колу', icon: 'cola', counter: 'cola', ask: [{ text: 'A cola then? Only one dollar!', ru: 'Тогда колу? Всего один доллар!' }, { text: 'Then a cola? It is only one dollar!', ru: 'Тогда колу? Она всего один доллар!' }], what: ['A cola', 'Колу'],
       stay: [['money', [{ text: 'But it is only one dollar!', ru: 'Но она всего один доллар!' }, { text: 'One dollar! Why not?', ru: 'Один доллар! Почему нет?' }]]],
-      reasons: [['soda', [{ text: 'No soda? I see!', ru: 'Без газировки? Понятно!' }]], ['sugar', NO_SUGAR], ['healthy', HEALTHY]], other: ['weight', I_SEE], yes: '(a|one)? cola (please)?', cost: price('one dollar', 'один доллар'), next: 'salad' }),
+      reasons: [['soda', [{ text: 'No soda? I see!', ru: 'Без газировки? Понятно!' }]], ['sugar', NO_SUGAR], ['healthy', HEALTHY]], other: [['weight', I_SEE]], notThis: [{ text: 'Hm? But this is cola!', ru: 'Хм? Но это же кола!' }], yes: '(a|one)? cola (please)?', cost: price('one dollar', 'один доллар'), next: 'salad' }),
     offer({ id: 'salad', label: 'про салат', icon: 'salad', ask: [{ text: 'A salad then? Very healthy!', ru: 'Тогда салат? Очень полезно!' }, { text: 'Then a salad? No sugar!', ru: 'Тогда салат? Без сахара!' }], what: ['A salad', 'Салат'],
-      reasons: [['money', I_SEE], ['less', [{ text: 'Okay, okay!', ru: 'Ладно, ладно!' }]]], other: ['quick', OKAY], yes: '(a|one)? salad (please)?', cost: price('four dollars', 'четыре доллара'), next: [{ if: { counter: 'cola', gte: 1 }, goto: 'bye' }, { goto: 'coffee' }] }),
+      reasons: [['money', I_SEE], ['less', [{ text: 'Okay, okay!', ru: 'Ладно, ладно!' }]]], other: [['quick', OKAY]], notThis: [{ text: 'Hm? But this is a salad!', ru: 'Хм? Но это же салат!' }], yes: '(a|one)? salad (please)?', cost: price('four dollars', 'четыре доллара'), next: [{ if: { counter: 'cola', gte: 1 }, goto: 'bye' }, { goto: 'coffee' }] }),
     offer({ id: 'coffee', label: 'про кофе', icon: 'coffee', ask: [{ text: 'A coffee then? Only one dollar!', ru: 'Тогда кофе? Всего один доллар!' }, { text: 'Then a coffee? No sugar!', ru: 'Тогда кофе? Без сахара!' }], what: ['A coffee', 'Кофе'],
-      reasons: [['coffee', [{ text: 'No coffee? Okay, okay!', ru: 'Без кофе? Ладно, ладно!' }]], ['sleep', [{ text: 'Good idea!', ru: 'Хорошая мысль!' }]], ['money', I_SEE]], other: ['quick', OKAY], yes: '(a|one)? coffee (please)?', cost: price('one dollar', 'один доллар'), next: 'bye' }),
+      reasons: [['coffee', [{ text: 'No coffee? Okay, okay!', ru: 'Без кофе? Ладно, ладно!' }]], ['sleep', [{ text: 'Good idea!', ru: 'Хорошая мысль!' }]], ['money', I_SEE]], other: [['quick', OKAY]], notThis: [{ text: 'Hm? But this is coffee!', ru: 'Хм? Но это же кофе!' }], yes: '(a|one)? coffee (please)?', cost: price('one dollar', 'один доллар'), next: 'bye' }),
     {
       id: 'bye', label: 'про прощание', role: 'close', pickIntent: 'thanks',
       ask: [{ text: 'Only the pizza then! See you soon!', ru: 'Тогда только пицца! До скорой встречи!' }, { text: 'Okay, only the pizza. Thank you, see you soon!', ru: 'Хорошо, только пицца. Спасибо, до скорой встречи!' }],
