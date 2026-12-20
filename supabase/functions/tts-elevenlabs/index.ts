@@ -210,7 +210,11 @@ Deno.serve(async (req) => {
   if (raw && typeof raw === "object" && (raw as Record<string, unknown>).kind === "voices") return handleVoices(raw as Record<string, unknown>);
 
   const mia = !!raw && typeof raw === "object" && (raw as Record<string, unknown>).account === "mia"; // второй аккаунт — голос Мии
-  const apiKey = mia ? MIA_API_KEY : ELEVENLABS_API_KEY;
+  // «Занять кредиты» (payer:"pit" | "mia", клиент — ttsBorrow.js): ГОЛОС остаётся свой (по account), а платит ключ другого аккаунта.
+  // Голос должен быть доступен платящему аккаунту (стандартные есть у всех; свой клон / голос из библиотеки — добавить в оба), иначе ElevenLabs ответит voice_not_found.
+  const payerRaw = raw && typeof raw === "object" ? (raw as Record<string, unknown>).payer : null;
+  const payerMia = payerRaw === "mia" ? true : payerRaw === "pit" ? false : mia;
+  const apiKey = payerMia ? MIA_API_KEY : ELEVENLABS_API_KEY;
   const defaultVoice = mia ? MIA_VOICE_ID : ELEVENLABS_VOICE_ID;
   if (!apiKey || (!defaultVoice && !(mia && typeof (raw as Record<string, unknown>).voiceId === "string"))) {
     console.error("[tts-elevenlabs] secrets not set", { mia });
@@ -232,7 +236,7 @@ Deno.serve(async (req) => {
   if (text.length > 2000) return json({ error: "Текст слишком длинный (лимит 2000 символов за раз)" }, 400);
 
   try {
-    console.log("[tts-elevenlabs] calling ElevenLabs...", { chars: text.length, voiceId: voice.voiceId, modelId: voice.modelId });
+    console.log("[tts-elevenlabs] calling ElevenLabs...", { chars: text.length, voiceId: voice.voiceId, modelId: voice.modelId, voiceOf: mia ? "mia" : "pit", payer: payerMia ? "mia" : "pit" });
     const call = (extra: Record<string, string>) => fetch(ELEVENLABS_URL(voice.voiceId), {
       method:  "POST",
       headers: { "xi-api-key": apiKey, "Content-Type": "application/json" },
@@ -263,7 +267,7 @@ Deno.serve(async (req) => {
     const wordTimings = wordTimingsFromAlignment(result.alignment);
     console.log("[tts-elevenlabs] OK, words:", wordTimings.length);
 
-    return json({ audioBase64: result.audio_base64, contentType: "audio/mpeg", wordTimings, voiceId: voice.voiceId, modelId: voice.modelId, contextUsed });
+    return json({ audioBase64: result.audio_base64, contentType: "audio/mpeg", wordTimings, voiceId: voice.voiceId, modelId: voice.modelId, contextUsed, payer: payerMia ? "mia" : "pit" });
   } catch (e) {
     console.error("[tts-elevenlabs] unexpected error:", (e as Error).message);
     return json({ error: (e as Error).message }, 500);

@@ -1,6 +1,7 @@
 import { authHeaders } from './r2.js'
 import { ttsProvider, generateSpeechLocal } from './localTtsApi.js'
 import { ttsErrorText } from './ttsError.js'
+import { ttsPayer } from './ttsBorrow.js'
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
 const TTS_URL   = `${SUPABASE_URL}/functions/v1/tts-elevenlabs`
@@ -33,6 +34,8 @@ export async function generateSpeech(text, voice = null, context = null) {
   if (voice?.voiceSettings) body.voiceSettings = voice.voiceSettings
   if (Number.isInteger(voice?.seed)) body.seed = voice.seed // повторяемость дубля «по возможности» (ElevenLabs seed); старая функция поле не читает
   if (voice?.account === 'mia') body.account = 'mia'
+  const own = voice?.account === 'mia' ? 'mia' : 'pit', payer = ttsPayer(voice?.account)
+  if (payer !== own) body.payer = payer // «занять кредиты» (ttsBorrow.js): голос свой, платит ключ другого аккаунта
   if (typeof context?.previousText === 'string' && context.previousText.trim()) body.previousText = context.previousText.trim()
   if (typeof context?.nextText === 'string' && context.nextText.trim()) body.nextText = context.nextText.trim()
 
@@ -43,7 +46,7 @@ export async function generateSpeech(text, voice = null, context = null) {
   })
 
   if (!res.ok) {
-    throw new Error(ttsErrorText(res.status, await res.text(), voice?.account)) // причина по-человечески: «закончились кредиты: осталось 0, нужно 91» (ttsError.js)
+    throw new Error(ttsErrorText(res.status, await res.text(), payer === 'mia' ? 'mia' : null, payer !== own ? own : null)) // причина по-человечески: «закончились кредиты: осталось 0, нужно 91» (ttsError.js)
   }
 
   const { audioBase64, contentType, wordTimings, voiceId, error } = await res.json()

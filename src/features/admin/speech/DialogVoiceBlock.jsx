@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { generateSpeech, getElevenLabsQuota } from '../../../shared/lib/ttsApi.js'
 import { localTtsHealth, ttsEngine, setTtsEngine, TTS_ENGINE_NAMES, missingRoles, noVoiceText } from '../../../shared/lib/localTtsApi.js'
 import TtsPick from '../../../shared/ui/TtsPick.jsx'
+import TtsBorrow from '../../../shared/ui/TtsBorrow.jsx'
 import ProgressLine from '../../../shared/ui/ProgressLine.jsx'
 import { uploadToR2 } from '../../../shared/lib/r2.js'
 import { probeAudioDuration } from '../../../shared/lib/audioUtils.js'
@@ -77,6 +78,7 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
         <TtsPick at={engine} onPick={id => { setTtsEngine(id); setLocal(''); setEngine(id) }} />
         {engine !== 'eleven' && !local && <span className="aspHint">проверяю сервер…</span>}
       </div>
+      {engine === 'eleven' && <TtsBorrow disabled={lock} />}
       {engine !== 'eleven' && local && <p className={local.startsWith('⚠') ? 'aspHint aspBad' : 'aspHint'} role="status" data-testid="dialog-voice-local">{TTS_ENGINE_NAMES[engine]}: {local}</p>}
       {stats.mia.done + stats.pit.done > 0 && <p className="aspHint" data-testid="dialog-voice-by">Озвучено: {[['moss', 'MOSS'], ['qwen', 'Квин'], ['eleven', 'ElevenLabs'], ['old', 'раньше']].filter(([k]) => by[k]).map(([k, n]) => `${n} — ${by[k]}`).join(', ')}. Кнопка «Переозвучить всё» заменит всё выбранным сейчас движком.</p>}
       {trash.length > 0 && <p className="aspHint" data-testid="dialog-voice-trash">Прежних файлов к удалению: {trash.length} — удалятся с сервера, когда запишете диалог в урок.</p>}

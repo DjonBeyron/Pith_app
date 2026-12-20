@@ -18,4 +18,8 @@ describe('ttsErrorText — причина сбоя озвучки по-чело�
     expect(ttsErrorText(502, '{"error":"ElevenLabs error 400: {\\"detail\\":{\\"message\\":\\"Text is too long\\"}}"}')).toBe('ElevenLabs: Text is too long')
     expect(ttsErrorText(500, 'boom')).toMatch(/Сервер озвучки не ответил \(500\)/)
   })
+  it('голос не найден у аккаунта, у которого заняли кредиты: сказано, чей голос и где его нет', () => {
+    const t = ttsErrorText(502, '{"error":"ElevenLabs error 404: {\\"detail\\":{\\"status\\":\\"voice_not_found\\"}}"}', null, 'mia')
+    expect(t).toMatch(/Голос Мии не найден в аккаунте Пита/); expect(t).toMatch(/Занять кредиты/)
+  })
 })

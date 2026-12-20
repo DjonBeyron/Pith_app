@@ -1,8 +1,8 @@
 // Понятная причина сбоя озвучки ElevenLabs (владелец 2026-12-19: «нужно, чтобы точнее писал причину»): вместо сырого JSON ответа — что случилось и что делать.
-// status — HTTP-код функции tts-elevenlabs, body — её ответ текстом (внутри — ответ ElevenLabs), account — 'mia' для второго аккаунта (голос Мии).
+// status — HTTP-код функции tts-elevenlabs, body — её ответ текстом (внутри — ответ ElevenLabs), account — 'mia', если платит второй аккаунт (Мии); lent — чей голос озвучивается в долг ('mia' | 'pit'), когда платит чужой аккаунт (ttsBorrow.js).
 const num = (s, re) => { const m = re.exec(s); return m ? Number(m[1]) : null }
 
-export function ttsErrorText(status, body, account = null) {
+export function ttsErrorText(status, body, account = null, lent = null) {
   const raw = String(body ?? ''), flat = raw.replace(/\\+"/g, '"'), who = account === 'mia' ? 'аккаунта ElevenLabs Мии' : 'аккаунта ElevenLabs'
   if (/quota_exceeded/.test(flat)) {
     const limit = num(flat, /quota of (\d+)/), left = num(flat, /have (\d+) credits? remaining/), need = num(flat, /while (\d+) credits? (?:are|is) required/)
@@ -10,6 +10,7 @@ export function ttsErrorText(status, body, account = null) {
   }
   if (/invalid_api_key|missing_api_key/.test(flat)) return `Ключ ${who} не подходит или отозван — замените его в секретах Supabase`
   if (/missing_permissions/.test(flat)) return `Ключу ${who} не хватает прав на озвучку (Text to Speech) — выдайте право в ElevenLabs`
+  if (/voice_not_found/.test(flat) && lent) return `Голос ${lent === 'mia' ? 'Мии' : 'Пита'} не найден в аккаунте ${account === 'mia' ? 'Мии' : 'Пита'}, у которого заняты кредиты: добавьте тот же голос в этот аккаунт ElevenLabs (стандартные голоса есть в обоих) или выключите «Занять кредиты»`
   if (/voice_not_found/.test(flat)) return `Голос не найден у ${who}: его удалили или он из другого аккаунта — выберите голос заново`
   if (/detected_unusual_activity/.test(flat)) return 'ElevenLabs закрыл бесплатный тариф для этого аккаунта («необычная активность») — нужен платный тариф'
   if (/too_many_concurrent_requests|system_busy/.test(flat) || status === 429) return 'ElevenLabs занят или слишком много запросов сразу — повторите через минуту'
