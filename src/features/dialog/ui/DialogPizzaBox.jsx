@@ -1,17 +1,17 @@
-import { memo, useEffect } from 'react'
-import { pizzaThud } from './bellSound.js'
+import { memo } from 'react'
+import { useDropSlot, dropStyle } from './useDropSlot.js'
 
 // Пицца в коробке на стойке «Микафе»: появляется, когда заказ сделан целиком — см. pizzaReady.js. Рисунок в той же перспективе, что столешница:
 // камера чуть сверху — видна узкая крышка (трапеция: ближний край шире дальнего) и передняя стенка, под коробкой тень.
 // Коробка белая с красной стенкой (владелец 2026-12-19: крафтовая терялась на деревянной стойке) и крупнее прежней.
 // Появление — тяжёлое падение сверху с ударом и отскоком (dlgPizzaDrop, dialog-pizza.css), один раз, со звуком удара (bellSound.pizzaThud) в момент касания стола.
 // Владелец 2026-12-20 «будто не вижу падение»: падает не сразу со сменой хода (в этот миг гаснут подсказки и ответ), а через DROP_WAIT; анимируются обычные блоки, а не группы внутри svg.
-export const DROP_WAIT = 450, DROP_MS = 1000, HIT_AT = 0.46 // пауза до падения, длина анимации, доля анимации до удара о стол — те же числа в dialog-pizza.css
-
-function DialogPizzaBox() {
-  useEffect(() => { const t = setTimeout(() => pizzaThud(), DROP_WAIT + DROP_MS * HIT_AT); return () => clearTimeout(t) }, [])
+// Падает в очереди общих падений стойки (dropQueue.js, владелец 2026-12-21: пицца падает после покупок, не вместе с ними); задержка — через --drop-delay.
+// taking — диалог закончен, ученик забирает пиццу (pizzaTake.js): коробка уезжает со стойки вниз, к зрителю (dlgPizzaTake, dialog-pizza.css).
+function DialogPizzaBox({ queue, taking = false }) {
+  const slot = useDropSlot(queue)
   return (
-    <div className="dlgPizza" aria-hidden="true" data-testid="dialog-pizza-box">
+    <div className={`dlgPizza${taking ? ' is-taking' : ''}`} style={dropStyle(slot)} aria-hidden="true" data-testid="dialog-pizza-box">
       <i className="dlgPizzaShade" />
       <svg className="dlgPizzaBody" viewBox="0 0 72 40" width="88" height="49">
         <path d="M6 23 H66 V34.5 a2 2 0 0 1 -2 2 H8 a2 2 0 0 1 -2 -2 Z" fill="#d93a2b" />

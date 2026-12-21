@@ -1,5 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import DialogPizzaBox from './DialogPizzaBox.jsx'
+import { createDropQueue } from './dropQueue.js'
+import DialogCup from './DialogCup.jsx'
 import DialogBought from './DialogBought.jsx'
 import '../../../styles/dialog-pizza.css'
 import '../../../styles/dialog-counter.css'
@@ -8,29 +10,24 @@ import '../../../styles/dialog-counter.css'
 // (фасад виден, когда панель микрофона уезжает). На столешнице по краям — предметы кафе: слева баночка для чаевых и чашка кофе, справа табличка «RING TO ORDER» и звонок (центр свободен — там Мия).
 // Сцена начинается пустой (владелец 2026-12-04): wait — Мии ещё нет, звонок крупный и пульсирует; тап по нему (onRing) — звон, Мия выскакивает из-под стойки. Потом звонок — обычный предмет.
 // Плоская векторная графика без контуров, как фон сцены. Кроме звонка тапы проходят сквозь.
-function DialogCounter({ wait = false, call = false, pizza = false, bought = null, onRing }) { // bought — покупки сверх просьбы Пита ([{ key }], engine/dialogBought.js)
+function DialogCounter({ wait = false, call = false, pizza = false, taking = false, bought = null, onRing }) { // bought — покупки сверх просьбы Пита ([{ key }], engine/dialogBought.js)
   // call — Мия убежала: звонок снова нажимается и зовёт её обратно // pizza — заказ готов: на столешнице коробка с пиццей (pizzaReady.js)
   // «Прожатие» звонка (владелец 2026-12-10): класс is-press держится с касания и ещё 150 мс после — быстрый тап успевает показать вжатие (:active на тач-экране гаснет раньше, а после звонка кнопка уже не is-wait)
   const [press, setPress] = useState(false)
   const timer = useRef(0)
+  const [queue] = useState(createDropQueue) // очередь падений предметов стойки (покупки и пицца падают по одному, dropQueue.js)
   useEffect(() => () => clearTimeout(timer.current), [])
   const down = () => { clearTimeout(timer.current); setPress(true) }
   const up = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setPress(false), 150) }
   return (
     <div className="dlgCounter">
-      <svg className="dlgCounterItems dlgCounterItems--l" viewBox="0 0 82 56" width="82" height="56">
+      <DialogCup />
+      <svg className="dlgCounterItems dlgCounterItems--l" viewBox="0 0 30 56" width="30" height="56">
         <ellipse cx="15" cy="52" rx="13" ry="3" fill="#000" opacity="0.18" />
         <rect x="4" y="16" width="22" height="36" rx="5" fill="#dff1f4" opacity="0.85" />
         <rect x="3" y="11" width="24" height="7" rx="2.5" fill="#c7a26a" />
         <circle cx="11" cy="43" r="4" fill="#ffd257" /><circle cx="19" cy="45" r="4" fill="#f2b93b" /><circle cx="14" cy="36" r="4" fill="#ffd257" />
         <rect x="7" y="24" width="16" height="7" rx="1.5" fill="#fff" /><text x="15" y="29.6" fontSize="5.4" fontWeight="800" textAnchor="middle" fill="#6b4a2f" fontFamily="Montserrat, sans-serif">TIPS</text>
-        <g transform="translate(50 52) scale(1.35) translate(-48 -52)">
-        <ellipse cx="48" cy="52" rx="15" ry="3" fill="#000" opacity="0.18" />
-        <ellipse cx="48" cy="50" rx="15" ry="3.2" fill="#f4f1ea" />
-        <path d="M37 32 H59 V41 a9 9 0 0 1 -9 9 h-4 a9 9 0 0 1 -9 -9 Z" fill="#fff" /><path d="M59 35 h2.5 a4 4 0 0 1 0 8 H58" stroke="#fff" strokeWidth="2.6" fill="none" />
-        <ellipse cx="48" cy="32.5" rx="10" ry="2.2" fill="#6b4226" />
-        <path d="M44 26 q-3 -4 0 -8 M51 26 q3 -4 0 -8" stroke="#fff" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.7" />
-        </g>
       </svg>
       {/* Пол и горшок — в той же проекции, что столешница и предметы на ней (владелец 2026-12-10: «перспектива неверная»): камера смотрит чуть сверху, поверхности — ровные полосы без точки схода,
           круглое видно эллипсом (как блюдце и звонок). Пол — гладкая полоса с тенью от стойки, без досок («кирпичная» раскладка читалась стеной); у горшка виден верх с землёй и круглое дно */}
@@ -50,8 +47,8 @@ function DialogCounter({ wait = false, call = false, pizza = false, bought = nul
         <g fill="#5f8f6a"><ellipse cx="45" cy="58" rx="7" ry="14" transform="rotate(32 45 58)" /><ellipse cx="47" cy="90" rx="7.5" ry="15" transform="rotate(52 47 90)" /><ellipse cx="57" cy="86" rx="6.5" ry="13" transform="rotate(20 57 86)" /><ellipse cx="39" cy="146" rx="7.5" ry="14" transform="rotate(38 39 146)" /><ellipse cx="54" cy="140" rx="7" ry="13" transform="rotate(66 54 140)" /></g>
         <g fill="#6fa27a"><ellipse cx="35" cy="26" rx="7.5" ry="17" /><ellipse cx="23" cy="74" rx="6.5" ry="13" transform="rotate(22 23 74)" /><ellipse cx="50" cy="72" rx="6.5" ry="13" transform="rotate(-18 50 72)" /><ellipse cx="35" cy="108" rx="7" ry="13" /><ellipse cx="28" cy="164" rx="6.5" ry="12" transform="rotate(-44 28 164)" /><ellipse cx="43" cy="166" rx="6.5" ry="12" transform="rotate(44 43 166)" /></g>
       </svg>
-      {pizza && <DialogPizzaBox />}
-      {bought?.length > 0 && <DialogBought items={bought} />}
+      {bought?.length > 0 && <DialogBought items={bought} queue={queue} />}
+      {pizza && <DialogPizzaBox queue={queue} taking={taking} />}
       <div className="dlgCounterR">
         <svg className="dlgTent" viewBox="0 0 44 40" width="44" height="40">
           <ellipse cx="22" cy="37" rx="20" ry="3" fill="#000" opacity="0.18" />

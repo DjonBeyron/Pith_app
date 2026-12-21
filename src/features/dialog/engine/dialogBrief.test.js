@@ -4,14 +4,14 @@ import { MIKAFE_PARTS } from './mikafeParts.js'
 
 describe('briefSteps — просьба Пита по шагам', () => {
   it('нет шагов — null', () => { expect(briefSteps({ scene: { brief: { ru: 'x' } } }, [], 'a')).toBe(null) })
-  it('шаги «Микафе»: три задачи, в начале ни одной галочки', () => {
+  it('шаги «Микафе»: три задачи и «Забери пиццу», в начале ни одной галочки', () => {
     const s = briefSteps(MIKAFE_PARTS, null, 'hello')
-    expect(s.map(x => x.ru)).toEqual(['Закажи мне пиццу', 'Я хочу большую пиццу', 'Пицца с двумя начинками'])
+    expect(s.map(x => x.ru)).toEqual(['Закажи мне пиццу', 'Я хочу большую пиццу', 'Пицца с двумя начинками', 'Забери пиццу'])
     expect(s.every(x => !x.done)).toBe(true)
   })
   it('галочки по принятым ответам; не тот ответ шаг не закрывает', () => {
-    expect(briefSteps(MIKAFE_PARTS, ['hi', 'pizza', 'small', 'cheese'], 'dessert').map(x => x.done)).toEqual([true, false, false])
-    expect(briefSteps(MIKAFE_PARTS, ['hi', 'pizza', 'large', 'half-yes'], 'dessert').map(x => x.done)).toEqual([true, true, true])
+    expect(briefSteps(MIKAFE_PARTS, ['hi', 'pizza', 'small', 'cheese'], 'dessert').map(x => x.done)).toEqual([true, false, false, false])
+    expect(briefSteps(MIKAFE_PARTS, ['hi', 'pizza', 'large', 'half-yes'], 'dessert').map(x => x.done)).toEqual([true, true, true, false])
   })
   it('шаг по ходу (turn) и по достижению хода (reach)', () => {
     const d = { scene: { brief: { ru: 'x', steps: [{ ru: 'a', turn: 'cake' }, { ru: 'b', turn: 'tea', reach: 'bye' }] } } }

@@ -12,9 +12,9 @@ export const FREE_TR = 2 // сколько переводов фразы све�
 export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
 const STOP = Symbol('stop')
 
-export function createLessonRun({ beats, noTap = '', tries = [], resume = null, hideTr = '', tr = { isOpen: () => true, hide() {} }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createLessonRun({ beats, noTap = '', tries = [], resume = null, hideTr = [], tr = { isOpen: () => true, hide() {} }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
-  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: (resume?.step ?? 0) > 0 ? 'icon' : 'big', belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
+  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: (resume?.step ?? 0) > 0 ? 'icon' : 'none', dim: false, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, demoAt = -1, strayAt = -Infinity, tapAt = -Infinity, listenTimer = 0, tryN = 0
   const picks = {}
   let trSeen = 0 // переводов фразы сверху, прозвучавших в начале: первые FREE_TR идут всегда, перед следующим Пит говорит hideTr и перевод скрывается (st.trMode: big → morph → icon)
@@ -27,25 +27,27 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   // фраза сверху печатается в такт голосу (нет таймингов — равномерно по длительности)
   async function typed(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
-    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', pairs: b.pairs ?? [], tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden } })
+    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden } })
     if (b.silent) return
     const est = (ms, total) => Math.ceil((ms / Math.max(1, total)) * tokens.length)
     await say(b.text, { rate: b.rate ?? 1, onTime: (ms, total) => { const n = b.hidden ? 0 : at ? shownAt(at, ms) : est(ms, total); if (n !== st.top?.shown) set({ top: { ...st.top, shown: n } }) } })
     set({ top: { ...st.top, shown: b.hidden ? 0 : tokens.length } })
   }
-  // Смысл фразы сверху: перевод появляется под ней (виден, если открыт). Первые FREE_TR переводов — показаны и звучат всегда (кнопка «Скрыть перевод»); перед следующим Пит предупреждает (hideTr),
-  // кнопка превращается в иконку, перевод закрывается. Дальше голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
-  const forced = () => st.trMode !== 'icon'
+  // Смысл фразы сверху: перевод появляется под ней (виден, если открыт). Первые FREE_TR переводов — показаны и звучат всегда, кнопки нет (trMode 'none'). Перед третьим Пит говорит hideTr из трёх частей:
+  // «давай я скрою перевод» — кнопка с текстом появляется и пульсирует, остальной экран полупрозрачный (st.dim; 'appear'); «и не буду его проговаривать» — кнопка медленно превращается в кружок ('morph', перевод закрыт);
+  // «вернуть можно вот на эту кнопку» — кружок на месте ('icon'), экран возвращается. Дальше голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
+  const forced = () => st.trMode === 'none'
   async function mean(b) {
-    if (b.ru && st.trMode === 'big' && trSeen >= FREE_TR) {
-      set({ trMode: 'morph' })
-      await say(hideTr)
-      tr.hide?.()
-      set({ trMode: 'icon' })
+    if (b.ru && st.trMode === 'none' && trSeen >= FREE_TR) {
+      const [a, m, e] = hideTr
+      set({ trMode: 'appear', dim: true }); await say(a)
+      set({ trMode: 'morph' }); tr.hide?.(); await say(m)
+      set({ trMode: 'icon' }); await say(e)
+      set({ dim: false })
     }
     set({ top: st.top ? { ...st.top, ru: b.ru } : st.top })
     if (!b.ru || forced() || tr.isOpen()) await say(b.text)
-    if (b.ru && st.trMode === 'big') trSeen += 1
+    if (b.ru && st.trMode === 'none') trSeen += 1
   }
   async function demo(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
@@ -121,7 +123,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     Object.assign(picks, resume.picks ?? {})
     const kept = beats[k].keep ? beats.slice(0, k).findLast(b => b.t === 'ask' || b.t === 'reply') : null // фраза сверху, которую прошлый шаг оставил следующему
     const tokens = kept ? tokensOf(kept.text) : null
-    set({ at: n, dots: st.dots.map((d, i) => (i < n ? 2 : d)), ...(kept ? { top: { text: kept.text, ru: kept.ru ?? '', ruAll: kept.ru ?? '', pairs: kept.pairs ?? [], tokens, shown: kept.hidden ? 0 : tokens.length, hidden: !!kept.hidden } } : {}) })
+    set({ at: n, dots: st.dots.map((d, i) => (i < n ? 2 : d)), ...(kept ? { top: { text: kept.text, ru: kept.ru ?? '', ruAll: kept.ru ?? '', tokens, shown: kept.hidden ? 0 : tokens.length, hidden: !!kept.hidden } } : {}) })
     return k + 1
   }
   async function run() {
@@ -129,7 +131,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
       if (b.t === 'say') { if (b.reset) set({ pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) }); await say(b.text) }
       else if (b.t === 'ask' || b.t === 'reply') await typed(b)
       else if (b.t === 'mean') await mean(b)
-      else if (b.t === 'pills') await belt(b.pills.map(p => ({ ...p, fill: 0, s: '', pairs: b.pairs ?? [] })), { at: steps.indexOf(b.step) + 1, picked: -1 })
+      else if (b.t === 'pills') await belt(b.pills.map(p => ({ ...p, fill: 0, s: '' })), { at: steps.indexOf(b.step) + 1, picked: -1 })
       else if (b.t === 'demo') await demo(b)
       else if (b.t === 'you') {
         demoAt = b.demo ?? -1

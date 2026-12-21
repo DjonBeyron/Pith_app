@@ -22,6 +22,7 @@ const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } ca
 const markTap = () => { try { localStorage.setItem(TAP_SEEN, '1') } catch { /* приватный режим */ } }
 export const LOCK_MS = 550 // услышан ВЕРНЫЙ ответ и за это время текст не изменился — запись закрывается, ответ засчитан (журнал владельца 2026-12-20: первое «Hi» услышано, но запись ждала дальше, он повторил — вышло «Hi hi» и отказ). Пауза нужна, чтобы «cheese… and pepperoni» не оборвать на «cheese»
 const VOICE_LEVEL = 0.05 // уровень микрофона, с которого звук считаем голосом (для журнала)
+const FLOW_MAX_MS = 700 // дольше не ждём первого звука с микрофона: круг включается и без него
 const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-12-20: быстрое «Hi» в ответ на приветствие попадало в эту паузу — микрофон ещё не слушал, «hi не определяется»). Мия уже договорила (событие ended), хвоста хватает 0,2 с. Раньше: пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
@@ -38,8 +39,23 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   const data = useMemo(() => dialogSayData(turn), [turn])
   const sp = useSayPhrase({ data, mic: dialogSound.mic }) // поток микрофона игры (без эхоподавления), открытый тапом по звонку
   const pop = useHudPopupExit(sp.phase === 'explain')
+  // Круг зеленеет, только когда звук с микрофона РЕАЛЬНО пошёл (первый ненулевой уровень), а не когда распознавание назвало себя «слушаю» (журнал владельца 2026-12-21: «микрофон зелёный, а настоящий ещё не готов»).
+  // Сигнала нет FLOW_MAX_MS — круг включается и без него (не застрять серым); в журнал — через сколько мс от старта записи пошёл звук.
+  const [flow, setFlow] = useState(false)
+  const flowLevel = sp.level, runAt = useRef(0)
+  useEffect(() => {
+    if (sp.phase !== 'run' || !flowLevel?.subscribe) return undefined
+    runAt.current = Date.now()
+    let off = null, got = false
+    const on = why => { if (got) return; got = true; dlog('mic', { flow: why ?? Date.now() - runAt.current }); setFlow(true); off?.(); off = null }
+    const t = setTimeout(() => on(`нет сигнала ${FLOW_MAX_MS} мс — круг включён без него`), FLOW_MAX_MS)
+    off = flowLevel.subscribe(v => { if (v > 0) on() })
+    if (got) { off?.(); off = null }
+    return () => { clearTimeout(t); off?.(); setFlow(false) }
+  }, [sp.phase, flowLevel])
+  const flowing = flow || !flowLevel?.subscribe
   const micTarget = micVisualState({ ...sp.access, phase: sp.phase })
-  const micState = useDelayedMicState(micTarget, { settled: sp.perm.isChecked(), noAccess: !hasMicAccess(sp.access), opened: sp.view?.status === 'listening', popup: sp.phase === 'explain' })
+  const micState = useDelayedMicState(micTarget, { settled: sp.perm.isChecked(), noAccess: !hasMicAccess(sp.access), opened: sp.view?.status === 'listening' && flowing, popup: sp.phase === 'explain' })
   const visualPhase = micState === 'locked' && micTarget === 'active' ? 'idle' : sp.phase
   const mic = micLabel({ phase: visualPhase, fallbackReason: sp.fallbackReason, go: sp.go, locked: micState === 'locked' })
   useSayAutoPopup({ visible: listening, phase: sp.phase, open: sp.openExplain, wanted: autoPopupWanted({ visible: listening, phase: sp.phase, taps: sp.taps, micState: micTarget, decision: sp.perm.decide() }) })

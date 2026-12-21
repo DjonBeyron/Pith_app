@@ -1,0 +1,74 @@
+// Выделение слов в репетиции (владелец 2026-12-21): на фразу (и на каждую пилюлю) — РОВНО ОДНО выделенное слово или связка одним акцентным цветом, остальное — дефолтный цвет; в переводе —
+// соответствующее русское слово приглушённым оттенком того же цвета, остальной перевод тусклее. Чистые функции, без React.
+// Кандидаты — пары [английское, русское] шага (pairs в данных урока, mikafeLesson.js). План выбора считается заранее на весь урок (planMarks): слова модуля (lesson.moduleWords) — первый приоритет,
+// слабые слова из «Моей памяти» (weak) — второй, остальные — третий; выделенное раньше уступает следующему кандидату того же уровня (по всей репетиции), нет других — повторяется.
+const norm = s => String(s ?? '').toLowerCase().replace(/[\u2019\u2018\u02bc`]/g, "'")
+const wordsOf = s => norm(s).split(/[^\p{L}\p{N}']+/u).filter(Boolean)
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const NOISE = new Set(['a', 'an', 'the', 'or', 'and', 'for', 'you', 'i', 'it', 'to', 'of', 'in', 'some', 'then']) // служебные слова: как содержательные выбираются в последнюю очередь
+
+/** Ключ фразы в плане: текст без регистра, лишних пробелов и вида апострофа */
+export const markKey = text => norm(text).replace(/\s+/g, ' ').trim()
+
+/** Сырые пары из данных → [[en, ru]] без пустых и кривых */
+export const pairsOf = raw => (Array.isArray(raw) ? raw : []).map(p => (Array.isArray(p) ? [String(p[0] ?? '').trim(), String(p[1] ?? '').trim()] : null)).filter(p => p && p[0] && p[1])
+
+/** Первое вхождение слова/связки в тексте целыми словами (регистр и вид апострофа не важны; знаки между словами связки не мешают) → { start, end } | null */
+export function markRange(text, phrase) {
+  const w = wordsOf(phrase)
+  if (!w.length) return null
+  const m = new RegExp(`(?<![\\p{L}\\p{N}'])${w.map(esc).join("[^\\p{L}\\p{N}']+")}(?![\\p{L}\\p{N}'])`, 'iu').exec(norm(text))
+  return m ? { start: m.index, end: m.index + m[0].length } : null
+}
+
+/** Текст → куски [{ text, mark }]: выделено только первое вхождение phrase (склейка текста без потерь) */
+export function markText(text, phrase) {
+  const src = String(text ?? ''), r = phrase ? markRange(src, phrase) : null
+  if (!r) return [{ text: src, mark: false }]
+  return [r.start && { text: src.slice(0, r.start), mark: false }, { text: src.slice(r.start, r.end), mark: true }, r.end < src.length && { text: src.slice(r.end), mark: false }].filter(Boolean)
+}
+
+/** Слова фразы сверху (токены) → [true | false]: входит в выделенную связку (первая подряд идущая группа слов) */
+export function tokenMark(tokens, phrase) {
+  const w = wordsOf(phrase), t = tokens.map(x => wordsOf(x).join(' ')), out = tokens.map(() => false)
+  if (!w.length) return out
+  for (let i = 0; i + w.length <= t.length; i += 1) if (w.every((x, j) => t[i + j] === x)) { for (let j = 0; j < w.length; j += 1) out[i + j] = true; break }
+  return out
+}
+
+/** Урок → единицы по порядку показа: фраза сверху, пилюли, ответ собеседника ({ text, ru, pairs }); скрытая быстрая фраза не показывается — в плане её нет */
+function unitsOf(lesson) {
+  const out = []
+  for (const s of lesson.steps ?? []) {
+    const pairs = s.pairs ?? []
+    if (s.ask && !s.ask.hidden) out.push({ text: s.ask.text, ru: s.ask.ru, pairs })
+    for (const p of s.pills ?? []) out.push({ text: p.en, ru: p.ru, pairs })
+    if (s.reply) out.push({ text: s.reply.text, ru: s.reply.ru, pairs })
+  }
+  return out
+}
+
+/**
+ * План выделений на весь урок: Map ключ фразы (markKey) → [en, ru] выбранной пары. Детерминированно.
+ * Порядок выбора: уровень (1 — слово модуля, 2 — слабое слово из памяти, 3 — прочее), есть ли русское слово в переводе, сколько раз уже выделялось, содержательность, длина.
+ * weak — слова из «Моей памяти», ещё не окрепшие (необязательно; нет данных — пусто).
+ */
+export function planMarks(lesson, { weak = [] } = {}) {
+  const mod = new Set((lesson.moduleWords ?? []).flatMap(wordsOf)), wk = new Set(weak.flatMap(wordsOf))
+  const used = new Map(), plan = new Map()
+  for (const u of unitsOf(lesson)) {
+    const key = markKey(u.text)
+    if (!key || plan.has(key)) continue
+    const rows = u.pairs.map((p, i) => ({ p, i })).filter(({ p }) => markRange(u.text, p[0]))
+    if (!rows.length) continue
+    const score = ({ p, i }) => {
+      const w = wordsOf(p[0])
+      return [w.some(x => mod.has(x)) ? 1 : w.some(x => wk.has(x)) ? 2 : 3, u.ru && markRange(u.ru, p[1]) ? 0 : 1, used.get(markKey(p[0])) ?? 0, w.every(x => NOISE.has(x)) ? 1 : 0, -p[0].length, i]
+    }
+    const cmp = (a, b) => { const x = score(a), y = score(b); for (let k = 0; k < x.length; k += 1) if (x[k] !== y[k]) return x[k] - y[k]; return 0 }
+    const best = rows.sort(cmp)[0].p
+    plan.set(key, best)
+    used.set(markKey(best[0]), (used.get(markKey(best[0])) ?? 0) + 1)
+  }
+  return plan
+}

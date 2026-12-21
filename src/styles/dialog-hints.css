@@ -1,12 +1,13 @@
 /* Перевод подсказок хода (DialogVisual): кнопка перевода — на панели микрофона слева (DialogTrButton, владелец 2026-12-20: на месте «Истории», нажимается всегда); тап плавно раскрывает под английской
    фразой русскую (grid-template-rows 0fr → 1fr: пилюля растёт по высоте), тот же перевод открывается в облачке Мии. */
 .dlgBtn--tr { position: relative; color: #ffd257; }
-.dlgBtn--tr[aria-pressed='true'] { background: #ffd257; border-color: #ffd257; color: #14171d; }
-/* пульс (подсказки с переводом видны, а его не открыли): кнопка заметно «дышит» масштабом, кольцо расходится и гаснет — только transform/opacity */
+/* включённый перевод (владелец 2026-12-21: «цвет кнопки во включённом состоянии и иероглиф должны быть тёмными»): фон тёмный, как панель, признак «включено» — жёлтая обводка и приглушённая жёлтая иконка, без яркой заливки */
+.dlgBtn--tr[aria-pressed='true'] { background: #14171d; border-color: #ffd257; color: #b8923a; box-shadow: inset 0 0 0 1px rgba(255, 210, 87, 0.35); }
+/* пульс на 30 % слабее прежнего (владелец 2026-12-21: масштаб 1.3 → 1.21, откат 0.94 → 0.96, кольцо 1.9 → 1.63, прозрачность кольца ×0.7) (подсказки с переводом видны, а его не открыли): кнопка заметно «дышит» масштабом, кольцо расходится и гаснет — только transform/opacity */
 .dlgBtn--tr.is-pulse { animation: dlgTrBeat 1.1s cubic-bezier(0.34, 1.4, 0.5, 1) infinite; }
 .dlgBtn--tr.is-pulse::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #ffd257; pointer-events: none; animation: dlgTrRing 1.1s ease-out infinite; }
-@keyframes dlgTrBeat { 0%, 55%, 100% { transform: scale(1); } 22% { transform: scale(1.3); } 38% { transform: scale(0.94); } }
-@keyframes dlgTrRing { from { transform: scale(1); opacity: 0.85; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes dlgTrBeat { 0%, 55%, 100% { transform: scale(1); } 22% { transform: scale(1.21); } 38% { transform: scale(0.96); } }
+@keyframes dlgTrRing { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.63); opacity: 0; } }
 .dlgOptTr { --tr-ease: cubic-bezier(0.22, 1, 0.36, 1); display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.16s ease-out; }
 .dlgOptTr > span { display: block; min-height: 0; overflow: hidden; }
 .dlgSide.is-tr .dlgOptTr { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.3s ease-out 0.12s; } /* рост высоты 0.45 с, текст проявляется чуть позже начала роста */

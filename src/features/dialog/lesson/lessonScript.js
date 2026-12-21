@@ -2,15 +2,15 @@
 // Шаг: { id, bridge: [рус. реплики Пита перед шагом], ask: { text, ru, rate?, hidden? (быстро и невнятно: сверху не печатается), silent? (голосом не звучит: только показать — сразу с переводом и ДО подводки) }, mean (смысл фразы голосом),
 //   pills: [{ en, ru }], lead (перед своим примером), pick (номер пилюли Пита), turn («теперь ты»), afterPick: { 'ответ ученика': реплика }, after: [рус. реплики после ответа],
 //   reply: { text, ru, mean?, rate? } (ответ бариста голосом Пита), keep (фраза сверху остаётся следующему шагу), quick (входит во второй проход), solo (без примера Пита: ученик сразу говорит сам) }.
-// pairs — цветные пары слов шага [[en, ru], …] (pairColors.js): слово и его перевод красятся одним цветом (в фразе сверху и в пилюлях); нет поля — всё как раньше.
+// pairs — кандидаты на выделение [[en, ru], …] (markPlan.js): из них план берёт ОДНО слово на фразу/пилюлю, русское — в переводе; moduleWords — слова модуля (первый приоритет выделения).
 // key — ключевая фраза модуля («I'm trying to»): в репетиции подсвечена особым цветом в пилюлях и фразе сверху (keyPhrase.js); нет поля — подсветки нет.
-// hideTr — реплика Пита перед скрытием перевода (после первых двух переводов; кнопка «Скрыть перевод» превращается в иконку).
+// hideTr — три реплики Пита перед третьим переводом (показ кнопки / кнопка в кружок / «верни вот сюда»; lessonRun.js привязывает к ним анимацию), строка — одна реплика.
 // tries — зачины Пита после касания пилюли («попробуй сказать», по кругу); outro — прощальная реплика (в старых уроках лежит в quick.outro).
 // ОДНА ВОЛНА (владелец 2026-12-18): второго прохода и развилки нет. Свой пример (demo) Пит показывает только в первых DEMO_STEPS шагах; дальше ученик выбирает сам. После касания пилюли Пит
 // произносит её как обычно — кроме пилюли, которую он сам только что показал в этом шаге (её уже слышали: сразу говорит ученик).
 // Смысл своей пилюли Пит говорит сам: «это значит, …» — метки по кругу (MARKS). Ключ озвучки — lessonKey(text): отдельно от реплик Мии с тем же текстом (их говорит Пит своим голосом).
 import { voiceKey, spokenText } from '../dialogVoiceKey.js'
-import { pairsOf } from './pairColors.js'
+import { pairsOf } from './markPlan.js'
 
 export const DEMO_STEPS = 2 // в скольких первых шагах Пит показывает свой пример
 export const MARKS = ['это значит', 'это переводится как', 'по-русски это']
@@ -31,7 +31,7 @@ export function lessonOf(dialog) {
     }
   }).filter(Boolean)
   if (!steps.length) return null
-  return { intro: list(raw.intro), key: str(raw.key), noTap: str(raw.noTap), hideTr: str(raw.hideTr), tries: list(raw.tries), steps, outro: str(raw.outro) || str(raw.quick?.outro) }
+  return { intro: list(raw.intro), key: str(raw.key), noTap: str(raw.noTap), hideTr: list(raw.hideTr), moduleWords: list(raw.moduleWords), tries: list(raw.tries), steps, outro: str(raw.outro) || str(raw.quick?.outro) }
 }
 
 /** Смысл пилюли голосом: «это значит, привет» (метка по номеру шага — не одна и та же подряд) */
@@ -46,11 +46,11 @@ export function lessonBeats(lesson) {
   const say = (text, extra = {}) => { if (text) out.push({ t: 'say', text, ...extra }) }
   lesson.intro.forEach(t => say(t))
   lesson.steps.forEach((s, n) => {
-    if (s.ask?.silent) out.push({ t: 'ask', step: s.id, ...s.ask, pairs: s.pairs }) // фраза без голоса (Пит называет её сам в подводке) встаёт ДО его слов: говорит о фразе — она уже на экране (владелец 2026-12-10)
+    if (s.ask?.silent) out.push({ t: 'ask', step: s.id, ...s.ask }) // фраза без голоса (Пит называет её сам в подводке) встаёт ДО его слов: говорит о фразе — она уже на экране (владелец 2026-12-10)
     s.bridge.forEach(t => say(t))
-    if (s.ask && !s.ask.silent) out.push({ t: 'ask', step: s.id, ...s.ask, pairs: s.pairs })
+    if (s.ask && !s.ask.silent) out.push({ t: 'ask', step: s.id, ...s.ask })
     if (s.mean) out.push({ t: 'mean', step: s.id, text: s.mean, ru: s.ask?.ru ?? '' })
-    out.push({ t: 'pills', step: s.id, pills: s.pills, pairs: s.pairs })
+    out.push({ t: 'pills', step: s.id, pills: s.pills })
     const demo = !s.solo && n < DEMO_STEPS
     if (demo) { say(s.lead); out.push({ t: 'demo', step: s.id, index: s.pick, text: s.pills[s.pick].en, mean: pillMean(s.pills[s.pick], n) }) }
     s.turn.forEach((t, k) => say(t, k ? {} : { reset: true }))
@@ -71,7 +71,7 @@ export function lessonVoiceLines(dialog) {
   const seen = new Map()
   const add = text => { const t = spokenText(text); if (t && !seen.has(lessonKey(t))) seen.set(lessonKey(t), { key: lessonKey(t), text: t, who: 'pit' }) }
   add(lesson.noTap)
-  add(lesson.hideTr) // предупреждение перед скрытием перевода (lessonRun.js)
+  lesson.hideTr.forEach(add) // предупреждение перед скрытием перевода (lessonRun.js)
   lesson.tries.forEach(add) // «попробуй сказать» перед фразой выбранной пилюли
   for (const b of lessonBeats(lesson)) {
     if (b.t === 'say' || b.t === 'mean' || b.t === 'reply') add(b.text)

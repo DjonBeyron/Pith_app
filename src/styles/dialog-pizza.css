@@ -2,8 +2,8 @@
    Появление (владелец 2026-12-19): коробка ТЯЖЁЛАЯ — падает сверху с ускорением (гравитация), бьётся о стол и сплющивается, один короткий низкий отскок, оседает. Тень под ней в полёте мала и прозрачна, к удару растёт.
    Только transform / opacity; translate (не transform) центрирует svg */
 .dlgPizza { position: absolute; z-index: 1; top: -10px; left: 56%; translate: -50% 0; width: 88px; height: 49px; pointer-events: none; }
-.dlgPizzaBody { position: absolute; inset: 0; display: block; overflow: visible; transform-origin: 50% 92%; will-change: transform; animation: dlgPizzaDrop 1s linear 0.45s backwards; }
-.dlgPizzaShade { position: absolute; left: 1%; right: 1%; bottom: 0; height: 8px; border-radius: 50%; background: #000; opacity: 0.2; animation: dlgPizzaShade 1s linear 0.45s backwards; }
+.dlgPizzaBody { position: absolute; inset: 0; display: block; overflow: visible; transform-origin: 50% 92%; will-change: transform; animation: dlgPizzaDrop 1s linear var(--drop-delay, 0.45s) backwards, dlgDropShow 0.01s linear var(--drop-delay, 0.45s) backwards; }
+.dlgPizzaShade { position: absolute; left: 1%; right: 1%; bottom: 0; height: 8px; border-radius: 50%; background: #000; opacity: 0.2; animation: dlgPizzaShade 1s linear var(--drop-delay, 0.45s) backwards; }
 @keyframes dlgPizzaDrop {
   0% { transform: translateY(-420px) rotate(-9deg); animation-timing-function: cubic-bezier(0.6, 0, 1, 0.55); }
   46% { transform: translateY(0) rotate(0deg) scale(1, 1); animation-timing-function: ease-out; }
@@ -14,10 +14,17 @@
   100% { transform: none; }
 }
 @keyframes dlgPizzaShade { 0% { transform: scale(0.3); opacity: 0; } 46% { transform: scale(1); opacity: 0.2; } 54% { transform: scale(1.12); } 68% { transform: scale(0.9); } 80%, 100% { transform: none; opacity: 0.2; } }
-@media (prefers-reduced-motion: reduce) { .dlgPizzaBody, .dlgPizzaShade { animation: none; } }
+/* до своей очереди предмет невидим (падения идут по одному, dropQueue.js): иначе он висел бы в воздухе (кадр 0 — 420 px над столом) всё время ожидания */
+@keyframes dlgDropShow { from { opacity: 0; } to { opacity: 1; } }
+/* Пицца уезжает к ученику (владелец 2026-12-21, «Забери пиццу»): вниз и крупнее, как будто её берут со стойки; 0,7 с (pizzaTake.js) */
+.dlgPizza.is-taking .dlgPizzaBody { animation: dlgPizzaTake 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) forwards; transform-origin: 50% 100%; }
+.dlgPizza.is-taking .dlgPizzaShade { animation: dlgPizzaTakeShade 0.4s ease-out forwards; }
+@keyframes dlgPizzaTake { 0% { transform: none; opacity: 1; } 18% { transform: translateY(-5px) scale(1.04); opacity: 1; } 100% { transform: translateY(78px) scale(1.5); opacity: 0; } }
+@keyframes dlgPizzaTakeShade { to { transform: scale(0.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dlgPizzaBody, .dlgPizzaShade { animation: none; } .dlgPizza.is-taking .dlgPizzaBody, .dlgPizza.is-taking .dlgPizzaShade { animation: dlgDropShow 0.3s linear reverse forwards; } }
 /* Покупки сверх просьбы (DialogBought): ряд слева от коробки, на той же столешнице; крупные (44 px) и падают так же тяжело, как пицца — те же кадры и та же пауза */
 .dlgBought { position: absolute; top: -17px; left: 76px; display: flex; pointer-events: none; } /* дальний ряд столешницы: коробка пиццы (ближний ряд, z-index 1) на узком экране встаёт перед последними предметами, а не под них */
 .dlgBoughtItem { position: relative; display: block; width: 44px; height: 44px; margin-right: -13px; }
-.dlgBoughtItem svg { position: absolute; inset: 0; display: block; overflow: visible; transform-origin: 50% 92%; will-change: transform; animation: dlgPizzaDrop 1s linear 0.45s backwards; }
-.dlgBoughtShade { position: absolute; left: 10%; right: 10%; bottom: 0; height: 6px; border-radius: 50%; background: #000; opacity: 0.2; animation: dlgPizzaShade 1s linear 0.45s backwards; }
+.dlgBoughtItem svg { position: absolute; inset: 0; display: block; overflow: visible; transform-origin: 50% 92%; will-change: transform; animation: dlgPizzaDrop 1s linear var(--drop-delay, 0.45s) backwards, dlgDropShow 0.01s linear var(--drop-delay, 0.45s) backwards; }
+.dlgBoughtShade { position: absolute; left: 10%; right: 10%; bottom: 0; height: 6px; border-radius: 50%; background: #000; opacity: 0.2; animation: dlgPizzaShade 1s linear var(--drop-delay, 0.45s) backwards; }
 @media (prefers-reduced-motion: reduce) { .dlgBoughtItem svg, .dlgBoughtShade { animation: none; } }

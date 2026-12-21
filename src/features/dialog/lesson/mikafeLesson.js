@@ -3,20 +3,21 @@
 export const MIKAFE_LESSON = {
   intro: ['пройдём весь разговор в кафе по шагам, я показываю, ты повторяешь'],
   key: "I'm trying to",
-  hideTr: 'дальше я скрою перевод. если захочешь, открой его, и я буду его проговаривать',
+  hideTr: ['у тебя отлично получается, давай я скрою перевод', 'и не буду его проговаривать', 'ты можешь вернуть его вот на эту кнопку'], // кнопка «Показать перевод»: появляется / превращается в кружок / встаёт на место (lessonRun.js)
+  moduleWords: ["I'm", 'trying', 'to', 'please', 'both'], // слова модуля — первый приоритет выделения (markPlan.js)
   noTap: 'сначала нажми на пилюлю, потом произнеси её',
   tries: ['попробуй сказать', 'скажи вслух', 'повтори за мной'],
   steps: [
     {
       id: 'hello', bridge: ['итак, ты заходишь, и тебе говорят'],
-      pairs: [['Hi', 'привет'], ['Welcome', 'добро пожаловать'], ['Mikafe', 'Микафе']],
+      pairs: [['to', 'в'], ['Hi', 'привет'], ['Hello', 'здравствуйте'], ['Hey', 'хей'], ['Welcome', 'добро пожаловать']],
       ask: { text: 'Hi! Welcome to Mikafe.', ru: 'Привет! Добро пожаловать в Микафе.' }, mean: 'это значит, привет, добро пожаловать в Микафе',
       pills: [{ en: 'Hi', ru: 'привет' }, { en: 'Hello', ru: 'здравствуйте' }, { en: 'Hey', ru: 'хей, по-свойски' }],
       lead: 'ответить можно по-разному, я скажу так', pick: 1, turn: 'теперь ты, выбери любую и скажи',
     },
     {
       id: 'order', bridge: ['поздоровались, теперь к делу. тебя спросят, что принести'],
-      pairs: [['What', 'что'], ['get', 'принести'], ['pizza', 'пиццу'], ['please', 'пожалуйста']],
+      pairs: [['get', 'принести'], ['pizza', 'пиццу'], ['please', 'пожалуйста'], ['Sure', 'конечно']],
       ask: { text: 'What can I get you?', ru: 'Что вам принести?' }, mean: 'это значит, что вам принести',
       pills: [{ en: 'A pizza, please', ru: 'пиццу, пожалуйста' }, { en: 'One pizza, please', ru: 'одну пиццу, пожалуйста' }],
       lead: 'я закажу себе пиццу', pick: 0, turn: 'твоя очередь',
@@ -24,7 +25,7 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'size', bridge: ['пицца будет, но какая? сейчас у тебя уточнят размер'],
-      pairs: [['small', 'маленькую'], ['large', 'большую'], ['please', 'пожалуйста'], ['for you', 'вам']],
+      pairs: [['small', 'маленькую'], ['large', 'большую'], ['please', 'пожалуйста'], ['Okay', 'хорошо']],
       ask: { text: 'Small or large for you?', ru: 'Вам маленькую или большую?' }, mean: 'это переводится как вам маленькую или большую',
       pills: [{ en: 'Small, please', ru: 'маленькую, пожалуйста' }, { en: 'Large, please', ru: 'большую, пожалуйста' }],
       lead: 'выбирай, какую хочешь, я бы взял большую', pick: 1, turn: 'теперь ты',
@@ -32,7 +33,7 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'sorry', bridge: ['с размером решили, остался вкус. только учти, носители часто говорят быстро'],
-      pairs: [['Sorry', 'простите'], ['Again', 'ещё раз'], ['Slowly', 'помедленнее']],
+      pairs: [['Sorry', 'простите'], ['Again', 'ещё раз'], ['Slowly', 'помедленнее'], ['please', 'пожалуйста'], ['pepperoni', 'пепперони']],
       ask: { text: 'Cheese or pepperoni?', rate: 1.35, hidden: true }, mean: 'если не расслышал, вполне нормально переспросить',
       pills: [{ en: 'Sorry?', ru: 'простите, что?' }, { en: 'Again, please', ru: 'ещё раз, пожалуйста' }, { en: 'Slowly, please', ru: 'помедленнее, пожалуйста' }],
       lead: 'я скажу так', pick: 0, turn: 'теперь ты',
@@ -40,7 +41,7 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'taste', bridge: ['вот теперь понятно, о чём спрашивают'],
-      pairs: [['cheese', 'сырную'], ['pepperoni', 'пепперони'], ['both', 'обе'], ['please', 'пожалуйста']],
+      pairs: [['cheese', 'сырную'], ['pepperoni', 'пепперони'], ['both', 'обе'], ['please', 'пожалуйста'], ['choice', 'выбор']],
       ask: { text: 'Cheese or pepperoni?', ru: 'Сырную или пепперони?', silent: true }, mean: 'по-русски это сырную или пепперони',
       pills: [{ en: 'Cheese, please', ru: 'сырную, пожалуйста' }, { en: 'Pepperoni, please', ru: 'пепперони, пожалуйста' }, { en: 'Both, please', ru: 'обе, пожалуйста' }],
       lead: 'мне нужны обе, это both, пополам', pick: 2, turn: ['мне нужны обе, это both, пополам', 'а ты какую возьмёшь'],
@@ -48,7 +49,7 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'cake', bridge: ['пицца уже готовится, но это ещё не всё. обычно в кафе предлагают ещё что-то, например десерт'],
-      pairs: [['would you like', 'не желаете'], ['chocolate cake', 'шоколадного торта'], ['yes', 'да'], ['please', 'пожалуйста'], ['no', 'нет'], ['thanks', 'спасибо']],
+      pairs: [['chocolate cake', 'шоколадного торта'], ['please', 'пожалуйста'], ['thanks', 'спасибо'], ['No', 'нет']],
       ask: { text: 'Would you like some chocolate cake?', ru: 'Не желаете шоколадного торта?' }, mean: 'это значит, не желаете шоколадного торта',
       pills: [{ en: 'Yes, please', ru: 'да, пожалуйста' }, { en: 'No, thanks', ru: 'нет, спасибо' }],
       lead: 'я откажусь', pick: 1, turn: 'а ты решай сам',
@@ -65,14 +66,14 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'reason', bridge: ['дальше называешь, что именно ты стараешься делать'],
-      pairs: [["I'm trying to", 'я стараюсь'], ['save money', 'экономить'], ['eat less sugar', 'есть меньше сладкого']],
+      pairs: [["I'm trying to", 'я стараюсь']],
       ask: { text: "I'm trying to…", ru: 'Я стараюсь…', silent: true },
       pills: [{ en: "I'm trying to save money", ru: 'я стараюсь экономить' }, { en: "I'm trying to eat less sugar", ru: 'я стараюсь есть меньше сладкого' }],
       lead: 'я скажу так', pick: 1, turn: 'выбери свою причину и скажи целиком',
     },
     {
       id: 'refuse', bridge: ['а теперь всё вместе, отказ и причина одной фразой. тебе снова предлагают торт'],
-      pairs: [['would you like', 'не желаете'], ['chocolate cake', 'шоколадного торта'], ['No thanks', 'нет, спасибо'], ["I'm trying to", 'я стараюсь'], ['save money', 'экономить'], ['eat less sugar', 'есть меньше сладкого']],
+      pairs: [['chocolate cake', 'шоколадного торта'], ["I'm trying to", 'я стараюсь'], ['I see', 'понятно']],
       ask: { text: 'Would you like some chocolate cake?', ru: 'Не желаете шоколадного торта?' },
       pills: [{ en: "No thanks, I'm trying to save money", ru: 'нет, спасибо, я стараюсь экономить' }, { en: "No thanks, I'm trying to eat less sugar", ru: 'нет, спасибо, я стараюсь есть меньше сладкого' }],
       lead: 'я отвечу так', pick: 0, turn: 'теперь ты, целиком',
@@ -81,7 +82,7 @@ export const MIKAFE_LESSON = {
     // Мия слышит причину и предлагает другое (как в сцене): сказал «экономлю» — кола за доллар, сказал «без сахара» — салат. Причина каждый раз новая, «No thanks» уже можно не говорить
     {
       id: 'drink', solo: true, bridge: ['тебя услышали и предложат другое, подешевле. экономия тут уже не причина, нужна новая'],
-      pairs: [['cola', 'колу'], ['dollar', 'доллар'], ["I'm trying to", 'я стараюсь'], ['drink less soda', 'пить меньше газировки'], ['eat less sugar', 'есть меньше сладкого']],
+      pairs: [['dollar', 'доллар'], ['cola', 'колу'], ["I'm trying to", 'я стараюсь'], ['sugar', 'сахара']],
       ask: { text: 'A cola then? Only one dollar!', ru: 'Тогда колу? Всего один доллар!' }, mean: 'это значит, тогда колу, всего один доллар',
       pills: [{ en: "I'm trying to drink less soda", ru: 'я стараюсь пить меньше газировки' }, { en: "I'm trying to eat less sugar", ru: 'я стараюсь есть меньше сладкого' }],
       turn: 'здесь уже без моего примера, выбери и скажи',
@@ -89,7 +90,7 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'salad', solo: true, bridge: ['и ещё раз, чтобы фраза сама слетала с языка'],
-      pairs: [['salad', 'салат'], ['healthy', 'полезно'], ["I'm trying to", 'я стараюсь'], ['eat less', 'есть меньше'], ['eat healthy', 'питаться правильно']],
+      pairs: [['healthy', 'полезно'], ['salad', 'салат'], ["I'm trying to", 'я стараюсь'], ['Okay', 'ладно']],
       ask: { text: 'A salad then? Very healthy!', ru: 'Тогда салат? Очень полезно!' }, mean: 'это значит, тогда салат, очень полезно',
       pills: [{ en: "I'm trying to eat less", ru: 'я стараюсь есть меньше' }, { en: "I'm trying to eat healthy", ru: 'я стараюсь питаться правильно' }],
       turn: 'отвечай сам',
@@ -97,7 +98,7 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'bye', bridge: ['от всего отказались. заказ готов, можно попрощаться'],
-      pairs: [['pizza', 'пицца'], ['See you soon', 'до скорой встречи'], ['Thank you', 'спасибо'], ['Bye', 'пока'], ['Thanks', 'спасибо']],
+      pairs: [['See you soon', 'до скорой встречи'], ['pizza', 'пицца'], ['Thank you', 'спасибо'], ['Thanks', 'спасибо'], ['Bye', 'пока']],
       ask: { text: 'Only the pizza then! See you soon!', ru: 'Тогда только пицца! До скорой встречи!' }, mean: 'это значит, тогда только пицца, до скорой встречи',
       pills: [{ en: 'Thank you', ru: 'спасибо' }, { en: 'Thanks', ru: 'спасибо, попроще' }, { en: 'Bye', ru: 'пока' }],
       lead: 'я скажу', pick: 1, turn: 'теперь ты',

@@ -1,6 +1,5 @@
-import { memo, useEffect } from 'react'
-import { pizzaThud } from './bellSound.js'
-import { DROP_WAIT, DROP_MS, HIT_AT } from './DialogPizzaBox.jsx'
+import { memo } from 'react'
+import { useDropSlot, dropStyle } from './useDropSlot.js'
 
 // Покупки сверх просьбы Пита на стойке «Микафе» (engine/dialogBought.js): торт, кола, салат, кофе — крупные плоские предметы (44 px, владелец 2026-12-20: «крупность больше») в той же проекции, что остальное на столешнице
 // (камера чуть сверху, под каждым тень). Каждый появляется, когда куплен, — тяжело падает сверху, как пицца (dialog-pizza.css). Тапы проходят сквозь.
@@ -11,22 +10,23 @@ const ART = {
   coffee: <><path d="M8 12 H24 L22 29 H10 Z" fill="#f7f2e8" /><path d="M8.6 17 H23.4 L22.8 22 H9.2 Z" fill="#7d5a3d" /><path d="M7 9 H25 V12 H7 Z" fill="#3a2a1c" /><path d="M11 9 L12 6 H20 L21 9 Z" fill="#3a2a1c" /></>,
 }
 
-// Один предмет: падает, как коробка пиццы (те же числа и кадры dlgPizzaDrop; владелец 2026-12-20), со звуком удара в момент касания стола
-function Item({ k }) {
-  useEffect(() => { const t = setTimeout(() => pizzaThud(), DROP_WAIT + DROP_MS * HIT_AT); return () => clearTimeout(t) }, [])
+// Один предмет: падает, как коробка пиццы (те же числа и кадры dlgPizzaDrop; владелец 2026-12-20), со звуком удара в момент касания стола.
+// Падают ПО ОЧЕРЕДИ (dropQueue.js, владелец 2026-12-21): место в очереди общее со всей стойкой — следующий предмет (и пицца) стартует, когда предыдущий упал и осел
+function Item({ k, queue }) {
+  const slot = useDropSlot(queue)
   return (
-    <span className="dlgBoughtItem" data-item={k}>
+    <span className="dlgBoughtItem" data-item={k} style={dropStyle(slot)}>
       <i className="dlgBoughtShade" />
       <svg viewBox="0 0 32 32" width="44" height="44">{ART[k]}</svg>
     </span>
   )
 }
 
-function DialogBought({ items = [] }) {
+function DialogBought({ items = [], queue }) {
   if (!items.length) return null
   return (
     <div className="dlgBought" aria-hidden="true" data-testid="dialog-bought">
-      {items.filter(x => ART[x.key]).map(x => <Item key={x.key} k={x.key} />)}
+      {items.filter(x => ART[x.key]).map(x => <Item key={x.key} k={x.key} queue={queue} />)}
     </div>
   )
 }

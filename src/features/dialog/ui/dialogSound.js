@@ -34,7 +34,7 @@ const quiet = { wake: () => { unlockGameCtx(); return Promise.resolve() }, rewak
 const gameStart = (opts = {}, deps = {}) => startGameAudio({ ...NO_WORDS, mic: true, ...opts }, { ...quiet, ...deps })
 const GAME = {
   start: gameStart, restart: why => restartGameAudio({ voice: true, why, start: d => gameStart({}, d) }),
-  end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) },
+  end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) }, shutMic: shutGameMic,
   getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, cleanOutputOf, hushClean, sceneEl: getSceneAudioElement, setVoiceClean, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
   loadBuffer: loadVoiceBuffer, bufferOf: voiceBuffer, slowOf: slowVoiceBuffer, dropBuffers: dropVoiceBuffers, bufferAudio: createBufferAudio,
 }
@@ -142,16 +142,16 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
       return Promise.race([Promise.resolve(deps.loadBuffer(src)).catch(() => null), new Promise(r => setTimer(r, ms))]).then(slow)
     },
     /** Уход со сцены: голоса замолкают, звук игры закрыт её же порядком (окна речи, тип сессии, прогрев), дорожка микрофона выключена */
-    end() {
+    end(why = '') { // why — вернулись в ЧАТ: микрофон там не нужен, поток закрывается по-настоящему (владелец 2026-12-21: «в чате горит микрофон»), а не «жив, выключен», как между играми
       offVis?.(); offVis = null; setStale(false); began = false
       if (hushed) hush(false)
       deps.setSceneAudioOverride(null)
       try { fake?.pause() } catch { /* уже стоит */ }
       fake = null; dropRouted('сцена закрыта')
       if (loud) { loud = false; try { deps.stopGameBuffers() } catch { /* нечего */ } deps.dropBuffers() }
-      if (!mic) return
+      if (!mic) { if (why) try { deps.shutMic(why) } catch { /* потока нет */ } return }
       mic = false
-      try { deps.end() } catch { /* уже закрыт */ }
+      try { if (why) deps.shut(why); else deps.end() } catch { /* уже закрыт */ }
       deps.setGameMounted(false)
     },
     way: () => (loud ? 'game' : 'audio'),

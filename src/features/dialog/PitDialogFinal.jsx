@@ -1,4 +1,7 @@
 import { playSound } from '../../shared/lib/sounds.js'
+import { pillWin } from './ui/bellSound.js'
+import { listWordMemory } from '../../shared/api/memoryApi.js'
+import { weakWordsOf } from './lesson/weakWords.js'
 import { useState, useCallback, useEffect, useMemo } from 'react'
 import { installGameAudioLife } from '../../shared/lib/gameAudioLife.js'
 import DialogScreen from './ui/DialogScreen.jsx'
@@ -52,6 +55,8 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   // чат растворяется, проявляется репетиция; «Сразу в кафе» — на весь экран «Отправляемся в Микафе» с короткой загрузкой, сцена входит лёгким наездом (ui/DialogPassage.jsx).
   // После репетиции Пит пишет, как прошло, и выбор появляется снова. Из развилки репетиции («Сразу в кафе» после первого прохода) — тот же переход в кафе, минуя чат. У финала без репетиции — как раньше, карточка перехода (тап по ней — тот же переход в кафе). XP за репетицию нет.
   const lesson = useMemo(() => lessonOf(given), [given])
+  const [weak, setWeak] = useState(undefined) // неокрепшие слова из «Моей памяти» — репетиция выделяет их вторым приоритетом (lesson/weakWords.js); грузятся один раз, пока идёт чат
+  useEffect(() => { if (!lesson) return undefined; let live = true; listWordMemory().then(r => { if (live) setWeak(weakWordsOf(r)) }).catch(() => {}); return () => { live = false } }, [lesson])
   const [picks, setPicks] = useState([]) // что выбрано и чем кончились репетиции — сообщениями в ленту
   const [lessonOn, setLessonOn] = useState(null) // идёт репетиция: { ready, shown } — промис «звук запущен» (жест касания по выбору); shown — переход отыграл, репетиция видна
   const [resume, setResume] = useState(null) // с какого шага продолжать репетицию: { step, picks } (PitLesson.onClose)
@@ -70,7 +75,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     leave('lesson')
   }, [given, voice, srcOf, leave])
   const endLesson = useCallback(res => {
-    dialogSound.end()
+    dialogSound.end(res?.done ? '' : 'финал: из репетиции в чат') // в чате микрофон не горит; сразу в кафе — поток остаётся для сцены
     if (res?.done) saveLesson(given.id, res.picks)
     if (res?.done) { setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     setLessonOn(null)
@@ -78,16 +83,17 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     setPaused(true)
     say('text', LESSON_TEXT.paused)
   }, [given.id, say])
-  const pick = useCallback(id => { playSound('answer-correct', 'финал: выбор пути'); say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
+  const pick = useCallback(id => { if (id === 'lesson') pillWin(); else playSound('answer-correct', 'финал: выбор пути'); /* репетиция этим же касанием открывает микрофон: файл интерфейса на iPhone запаздывал — играем синтезом */ say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])
   const passEnd = useCallback(() => setPass(null), [])
   useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)
-  useEffect(() => () => dialogSound.end(), [])
+  useEffect(() => { dialogSound.end('финал: открыт чат'); return () => dialogSound.end() }, []) // чат открылся с живым потоком прошлой игры — закрываем: в чате значок микрофона не горит (владелец 2026-12-21)
   const head = useMemo(() => ({ start: introMessages(dialog), go: lesson ? [] : [goMessage(dialog)] }), [dialog, lesson]) // отдельно от picks: выбор ученика не пересоздаёт сообщения вступления (кружок Пита получал новую ноду и перерисовывался)
   const intro = useMemo(() => [...head.start, ...picks, ...head.go], [head, picks])
   const choice = useMemo(() => (lesson && !lessonOn && !pass && !leaving ? { options: [{ id: 'lesson', text: paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson }, { id: 'cafe', text: paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe }], onPick: pick } : null), [lesson, lessonOn, pass, pick, paused, leaving])
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
+    dialogSound.end('финал: из кафе в чат')
     setStage('outro')
     const baseXp = (await ensureProfile().catch(() => null))?.xp ?? getLocalXp() // до начислений: кэш профиля (у гостя — локальный XP)
     const reward = await finishDialog({ lessonId, finalTicket, hints: summary.lights.used, moduleId, visit: given.visit ?? 1, help: targetHelp(summary), words: phraseWords(given) })
@@ -109,7 +115,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
         <DialogChat messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : CARDS_OFF}
           choice={before ? choice : null} waiting={stage === 'outro' && !result} onFinishTap={result && !finish ? openFinish : null} onClose={before ? onClose : onSummaryClose} />
       </div>
-      {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson lesson={lesson} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
+      {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson lesson={lesson} weakWords={weak} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
       {stage === 'scene' && <div className="dlgSceneIn"><DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} /></div>}
       {finish && result && <LessonSummary earnedXp={result.reward?.awarded ?? 0} baseXp={result.baseXp} onClose={onSummaryClose} />}
       {stale && (lessonOn || stage === 'scene') && <button type="button" className="dlgResume" onPointerDown={dialogSound.gesture} data-testid="dialog-resume"><b>Пауза</b><span>Нажми, чтобы продолжить</span></button>}

@@ -26,6 +26,7 @@ import { isMicBusy } from '../../../shared/lib/soundQuiet.js'
 // voice — карта озвучки (dialog.voice, по тексту), srcOf — прогретые файлы; button — { label, onClick, disabled? } панелью у нижнего края, когда всё показано; quick — без пауз (тесты).
 const PANEL_H = 84 // место под нижнюю панель с кнопкой: лента держит его распоркой, как распорки панелей ответа в уроке
 const BLOCKING = new Set(['circle', 'voice'])
+const DOTS_REST_MS = 180 // пауза без точек после того, как сообщение село: уходящие точки успевают исчезнуть (WaitingDots: 150 мс)
 // Механика ленты — САМА лента урока (PlayerFeed.jsx), а не её подобие (жалоба владельца 2026-12-19: «в чате лаги, в чате урока их нет»): новая строка летит снизу, история едет одним слоем (FLIP на трансформе,
 // раньше она прыгала на высоту сообщения одним кадром), звук «новое сообщение» — её же таймером к моменту посадки пузыря (раньше — в кадре вставки, вместе с монтированием), далёкие строки заморожены.
 // Ей нужно то же устройство ленты, что в уроке: каждая строка `.playerMsgRow` — в своей обёртке, соседи обёрток — прошлые сообщения (по ним она меряет толчок истории).
@@ -33,7 +34,9 @@ const BLOCKING = new Set(['circle', 'voice'])
 const SHIFT_MS = 280, SHIFT_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const calm = () => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch { return false } }
 
-function CircleMsg({ msg, voice, onDone }) {
+function CircleMsg({ msg, voice, onDone: release }) {
+  const fin = useRef(false)
+  const onDone = useCallback(() => { if (fin.current) return; fin.current = true; release() }, [release]) // один раз: запасной таймер досмотренного кружка не снимал бы «занято» со следующего голосового
   const node = useMemo(() => ({ id: `dlg-${msg.id}`, type: 'scene', typeData: { scene: pitCircleData(msg.lines.map(text => withVoice({ text }, voice))) } }), [msg, voice])
   useEffect(() => { const t = setTimeout(onDone, 30000); return () => clearTimeout(t) }, [onDone]) // запасной выход: кружок не доиграл — очередь не встаёт
   return <div className="dlgRow"><SceneModule node={node} onDone={onDone} /></div> // обёртка строки ленты: кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
@@ -100,11 +103,15 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   const waitDots = waiting && idle
   if (waitDots && dotsFor !== shown) setDotsFor(shown) // ждём итог: эти же точки продолжатся перед его первым сообщением — без гашения и второго звука «печатает»
   const dotsOn = waitDots || ((toPanel || (typing && next.kind !== 'me')) && dotsFor === shown)
+  const shownAt = useRef(0) // когда пришло последнее сообщение
+  useLayoutEffect(() => { shownAt.current = performance.now() }, [shown])
   const dots = useRef({ step: -1, at: 0 }) // с какого момента точки идут для текущего шага
   useEffect(() => { dots.current = dotsOn ? { step: shown, at: performance.now() } : { step: -1, at: 0 } }, [dotsOn, shown])
   useEffect(() => {
     if (quick || busy || (!next && !toPanel)) return undefined
-    const gap = next ? gapMs(next, messages[shown - 1]) : 0
+    // Точки гаснут с приходом сообщения и возвращаются, только когда оно село (владелец 2026-12-21: «двойной звук точек»): раньше они гасли и тем же кадром включались снова — второй звук «печатает» и рывок анимации
+    const settle = shown > 0 && next?.kind !== 'me' ? Math.max(0, MSG_SLIDE_MS + DOTS_REST_MS - (performance.now() - shownAt.current)) : 0
+    const gap = Math.max(settle, next ? gapMs(next, messages[shown - 1]) : 0)
     const waited = dots.current.step === shown ? performance.now() - dots.current.at : 0
     const d = setTimeout(() => setDotsFor(shown), gap)
     const t = setTimeout(() => {

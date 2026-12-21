@@ -25,10 +25,11 @@ describe('перевод: переключатель', () => {
     expect(trIsOpen()).toBe(false)
     trSet(true); expect(trIsOpen()).toBe(true); trSet(false)
   })
-  it('новая реплика Пита про скрытие перевода — в данных урока и в списке реплик для озвучки', () => {
-    expect(HIDE).toBe('дальше я скрою перевод. если захочешь, открой его, и я буду его проговаривать')
-    expect(lessonOf({ lesson: MIKAFE_LESSON }).hideTr).toBe(HIDE)
-    expect(lessonVoiceLines({ lesson: MIKAFE_LESSON }).some(l => l.key === lessonKey(HIDE) && l.who === 'pit')).toBe(true)
+  it('реплика про скрытие перевода — три отдельные озвучиваемые части в данных урока и в списке реплик для озвучки', () => {
+    expect(HIDE).toEqual(['у тебя отлично получается, давай я скрою перевод', 'и не буду его проговаривать', 'ты можешь вернуть его вот на эту кнопку'])
+    expect(lessonOf({ lesson: MIKAFE_LESSON }).hideTr).toEqual(HIDE)
+    const lines = lessonVoiceLines({ lesson: MIKAFE_LESSON })
+    for (const t of HIDE) expect(lines.some(l => l.key === lessonKey(t) && l.who === 'pit')).toBe(true)
   })
   it('первые две реплики с переводом звучат всегда, перед третьей — предупреждение, дальше при закрытом переводе молчат (и перевод фразы, и перевод пилюль)', async () => {
     const { said, res } = await play(false)
@@ -36,8 +37,8 @@ describe('перевод: переключатель', () => {
     const at = t => said.indexOf(t)
     expect(at(MEAN_HELLO)).toBeGreaterThanOrEqual(0) // первая
     expect(at(MEAN_ORDER)).toBeGreaterThan(at(MEAN_HELLO)) // вторая
-    expect(said.filter(t => t === HIDE)).toHaveLength(1)
-    expect(at(HIDE)).toBeGreaterThan(at(MEAN_ORDER)) // перед третьей
+    expect(HIDE.map(at)).toEqual([...HIDE.map(at)].sort((x, y) => x - y)) // три части подряд
+    expect(at(HIDE[0])).toBeGreaterThan(at(MEAN_ORDER)) // перед третьей
     expect(said).not.toContain(MEAN_SURE) // третья и дальше закрыты
     expect(said.filter(t => /^это (значит|переводится как)/.test(t)).length).toBe(4) // две фразы сверху + переводы пилюль, которые Пит показал в шагах 1 и 2 (до предупреждения)
     expect(said).toContain(PILL_HELLO)
@@ -52,7 +53,7 @@ describe('перевод: переключатель', () => {
     await run.start()
     expect(said).toContain(MEAN_SURE)
     expect(said).toContain('это значит, хорошо')
-    expect(said).not.toContain(HIDE) // продолжение репетиции: предупреждения уже не будет
+    expect(said).not.toContain(HIDE[0]) // продолжение репетиции: предупреждения уже не будет
   })
   it('закрыт после продолжения: ничего с переводом не звучит', async () => {
     const lesson = lessonOf({ lesson: MIKAFE_LESSON }), said = []
@@ -62,13 +63,25 @@ describe('перевод: переключатель', () => {
     await run.start()
     expect(said.filter(t => /^(это значит|это переводится как|по-русски это)/.test(t))).toEqual([])
   })
-  it('режим кнопки в состоянии: big → morph → icon (перед третьим переводом), у быстрой фразы нет перевода', async () => {
-    const { states } = await play(true)
+  it('кнопка и экран привязаны к трём частям реплики: none → appear (экран полупрозрачный) → morph (перевод закрыт) → icon → экран возвращается', async () => {
+    const { states, said } = await play(true)
     const modes = states.map(s => s.trMode).filter((m, i, a) => m !== a[i - 1])
-    expect(modes).toEqual(['big', 'morph', 'icon'])
-    expect(states.find(s => s.trMode === 'morph').top?.text).toBe('Sure!') // превращение — пока Пит говорит предупреждение, перед третьим переводом
+    expect(modes).toEqual(['none', 'appear', 'morph', 'icon'])
+    expect(states.find(s => s.trMode === 'appear')).toMatchObject({ dim: true })
+    expect(states.find(s => s.trMode === 'icon').dim).toBe(true) // третья часть ещё звучит — экран ещё полупрозрачный
+    expect(states.find(s => s.trMode === 'icon' && !s.dim)).toBeTruthy()
+    expect(states.find(s => s.trMode === 'appear').top?.text).toBe('Sure!')
+    expect(states.filter(s => s.trMode === 'none').every(s => !s.dim)).toBe(true)
+    expect(said.filter(t => HIDE.includes(t))).toEqual(HIDE)
     const hello = states.filter(s => s.top?.text === 'Hi! Welcome to Mikafe.')
     expect(hello.at(-1).top.ru).toBe('Привет! Добро пожаловать в Микафе.')
     expect(states.find(s => s.top?.hidden).top.ruAll).toBe('')
+  })
+  it('до третьей фразы кнопки нет ни в каком виде (режим none); после продолжения — сразу кружок', async () => {
+    const { states } = await play(true)
+    const third = states.findIndex(s => s.trMode !== 'none')
+    expect(states.slice(0, third).every(s => s.trMode === 'none')).toBe(true)
+    const r = await play(true, { step: 1, picks: {} })
+    expect(r.states[0].trMode).toBe('icon')
   })
 })
