@@ -142,3 +142,34 @@ describe('буферы озвучки сцены', () => {
     expect(pres).toHaveLength(1); expect(starts).toHaveLength(2)
   })
 })
+
+describe('первая реплика после запуска звука — без окна речи (первое «Hi»)', () => {
+  it('freeFirst: 1 — у первой реплики дорожку микрофона не выключают, у второй окно речи как обычно', async () => {
+    const holds = []
+    const a = createBufferAudio({ preMs: 0, leadMs: 0, freeFirst: 1, latency: () => 0, bufferOf: () => ({ duration: 2 }), play: (b, o) => { o.onStart(); return true }, stop() {}, ctxTime: () => 0,
+      hold: { active: () => false, holdFor: ms => { holds.push(ms); return () => {} } }, setTick: () => 1, clearTick() {} })
+    a.src = 'blob:a'
+    await a.play()
+    expect(holds).toEqual([])
+    await a.play()
+    expect(holds).toEqual([2000 - HOLD_EARLY_MS])
+  })
+})
+
+describe('подводка репетиции → фраза без задержки', () => {
+  it('holdThrough: окно речи не кончается раньше и закрывается с отсрочкой — следующая реплика стартует без HOLD_LEAD_MS', async () => {
+    let held = 0; const holds = [], laters = []
+    const a = createBufferAudio({ preMs: 0, latency: () => 0, bufferOf: () => ({ duration: 1 }), play: (b, o) => { o.onStart(); return true }, stop() {}, ctxTime: () => 0, setTick: () => 1, clearTick() {},
+      hold: { active: () => held > 0, holdFor: ms => { holds.push(ms); held += 1; let open = true; return () => { if (open) { open = false; held -= 1 } } } },
+      setLater: (fn, ms) => { laters.push([fn, ms]); return laters.length }, clearLater() {} })
+    a.src = 'blob:lead'; a.holdThrough = true
+    const p1 = a.play(); laters.shift()[0](); await p1 // первая: окно только что открылось — старт через HOLD_LEAD_MS
+    expect(holds[0]).toBe(1000 + HOLD_LEAD_MS + 150)
+    a.src = 'blob:phrase' // обрыв подводки: окно закрывается не сразу
+    expect(held).toBe(1)
+    await a.play() // фраза стартует сразу: отложенного старта нет
+    expect(laters.map(l => l[1])).toEqual([150])
+    laters[0][0]()
+    expect(held).toBe(1)
+  })
+})

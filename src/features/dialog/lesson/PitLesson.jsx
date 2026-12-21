@@ -5,6 +5,7 @@ import { voskRuntime } from '../../../shared/lib/vosk/voskRuntime.js'
 import LessonPills from './LessonPills.jsx'
 import LessonTop from './LessonTop.jsx'
 import LessonTrDock from './LessonTrDock.jsx'
+import { useTrDockY } from './useTrDockY.js'
 import { planMarks } from './markPlan.js'
 import { pillTap, pillGo, pillWin } from '../ui/bellSound.js'
 import { soundOn, dialogSound } from '../ui/dialogSound.js'
@@ -49,7 +50,8 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
     llogReset({ dialog: dialogId, steps: lesson.steps?.length ?? 0, beats: beats.length, screen: `${globalThis.innerWidth}x${globalThis.innerHeight}`, dpr: globalThis.devicePixelRatio })
     const unAnims = watchAnims(rootRef.current)
     const unLag = startLagWatch({ log: llog, what: () => { const p = prev.current; return p ? `belt ${p.belt} ${p.lane} ${p.phase}` : '' } })
-    const voiced = { ...speech, say: async (text, o) => { if (gate.current) { await gate.current.p; if (dead) return false } llog('say', `▶ ${String(text).slice(0, 60)}`); const r = await speech.say(text, o); llog('say', `■ ${String(text).slice(0, 24)}`); return r } }
+    const warm = text => { try { const h = speech.hitOf(text); if (h) dialogSound.wait?.(live.current.srcOf?.(h.url) ?? h.url, 1)?.catch?.(() => null) } catch { /* прогрев не обязателен */ } }
+    const voiced = { ...speech, warm, say: async (text, o) => { if (gate.current) { await gate.current.p; if (dead) return false } llog('say', `▶ ${String(text).slice(0, 60)}`); const r = await speech.say(text, o); llog('say', `■ ${String(text).slice(0, 24)}`); return r } }
     let run = null
     const hear = createLessonHear({ onWord: (i, d) => run?.heard.word(i, d), onPhrase: i => run?.heard.phrase(i), onStray: (i, whole) => run?.heard.stray(i, whole), onOff: why => { pLog(`[lesson] слух выключен: ${why}`); run?.heard.off() } })
     run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, resume: live.current.resume, hideTr: lesson.hideTr, tr: { isOpen: trIsOpen, hide: () => { trSet(false); setTrOpen(false); llog('ui', 'перевод скрыт Питом') } }, voice: voiced, hear, show: s => { if (dead) return; const d = stateDiff(prev.current, s); if (Object.keys(d).length) llog('st', d); prev.current = s; setSt(s) } })
@@ -63,6 +65,7 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
     Promise.resolve(ready).catch(() => null).then(() => (dead ? null : run.start())).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
     return () => { dead = true; gate.current?.go(); gate.current = null; run.stop(); release(); unAnims(); unLag(); runRef.current = null }
   }, [beats, lesson.noTap, lesson.tries, lesson.hideTr, lesson.steps, ready, dialogId])
+  const dockY = useTrDockY(rootRef, `${st?.top?.text}|${!!st?.top?.ruAll}`) // кружок перевода — напротив строки перевода текущей фразы
   const beltN = st?.belt ?? 0
   useEffect(() => (beltN ? watchBelt(rootRef.current, beltN) : undefined), [beltN]) // ход ленты: кадры и расхождение анимаций — в журнал
   const won = !st?.fork && st?.pills.some(p => p.s === 'done') ? `${st.at}-${st.quick ? 'q' : 's'}` : ''
@@ -80,7 +83,7 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-v={st.dots[i] || undefined} data-at={i === st.at - 1 ? '' : undefined} />)}</div>}
         {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} marks={marks} old gone={st.oldGone} trOpen={trOpen} />}
         <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} marks={marks} enter={!!st?.topBelt} trOpen={trOpen} />
-        <LessonTrDock mode={st?.trMode ?? 'none'} open={trOpen} idle={!st?.top?.ruAll || !!st?.top?.hidden} onToggle={toggleTr} />
+        <LessonTrDock y={dockY} mode={st?.trMode ?? 'none'} open={trOpen} idle={!st?.top?.ruAll || !!st?.top?.hidden} onToggle={toggleTr} />
         {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" marks={marks} trOpen={trOpen} />}
         {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly || st.fork} quick={st.quick} stepKey={`${st.at}-${st.fork ? 'f' : st.quick ? 'q' : 's'}`} marks={marks} trOpen={trOpen} onTap={(i, listen) => { if (!runRef.current?.tap(i, listen)) return; haptic(12); if (!st.quick || listen || st.tapOnly) pillTap() }} />}
         {st?.sub && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}

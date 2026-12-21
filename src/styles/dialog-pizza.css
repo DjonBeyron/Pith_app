@@ -21,7 +21,14 @@
 .dlgPizza.is-taking .dlgPizzaShade { animation: dlgPizzaTakeShade 0.4s ease-out forwards; }
 @keyframes dlgPizzaTake { 0% { transform: none; opacity: 1; } 18% { transform: translateY(-5px) scale(1.04); opacity: 1; } 100% { transform: translateY(78px) scale(1.5); opacity: 0; } }
 @keyframes dlgPizzaTakeShade { to { transform: scale(0.6); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .dlgPizzaBody, .dlgPizzaShade { animation: none; } .dlgPizza.is-taking .dlgPizzaBody, .dlgPizza.is-taking .dlgPizzaShade { animation: dlgDropShow 0.3s linear reverse forwards; } }
+/* Коробка ждёт тапа («Забери пиццу», pizzaTake.js): нажимается (зона шире рисунка) и мягко подпрыгивает, под ней расходится жёлтое кольцо */
+.dlgPizza.is-ask { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dlgPizza.is-ask::before { content: ''; position: absolute; inset: -16px -14px -12px; }
+.dlgPizza.is-ask::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: -3px; height: 14px; border-radius: 50%; border: 2px solid #ffd257; opacity: 0; pointer-events: none; animation: dlgPizzaAskRing 1.2s ease-out infinite; }
+.dlgPizza.is-ask .dlgPizzaBody { animation: dlgPizzaAsk 1.2s ease-in-out infinite; }
+@keyframes dlgPizzaAsk { 0%, 100% { transform: none; } 30% { transform: translateY(-7px) scale(1.06); } 55% { transform: translateY(0) scale(1.04, 0.95); } 70% { transform: none; } }
+@keyframes dlgPizzaAskRing { 0% { transform: scale(0.7); opacity: 0; } 50% { opacity: 0.85; } 100% { transform: scale(1.45); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dlgPizzaBody, .dlgPizzaShade, .dlgPizza.is-ask .dlgPizzaBody, .dlgPizza.is-ask::after { animation: none; } .dlgPizza.is-taking .dlgPizzaBody, .dlgPizza.is-taking .dlgPizzaShade { animation: dlgDropShow 0.3s linear reverse forwards; } }
 /* Покупки сверх просьбы (DialogBought): ряд слева от коробки, на той же столешнице; крупные (44 px) и падают так же тяжело, как пицца — те же кадры и та же пауза */
 .dlgBought { position: absolute; top: -17px; left: 76px; display: flex; pointer-events: none; } /* дальний ряд столешницы: коробка пиццы (ближний ряд, z-index 1) на узком экране встаёт перед последними предметами, а не под них */
 .dlgBoughtItem { position: relative; display: block; width: 44px; height: 44px; margin-right: -13px; }

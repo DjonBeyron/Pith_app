@@ -10,7 +10,8 @@
 import { startGameAudio } from '../../player/modules/rotate-phone/wordLaneStart.js'
 import { endGameAudio } from '../../player/modules/rotate-phone/useGameAudioModes.js'
 import { restartGameAudio } from '../../../shared/lib/gameAudioRestart.js'
-import { getGameMic, closeGameMic, shutGameMic, gameMicAlive } from '../../../shared/lib/gameMic.js'
+import { getGameMic, closeGameMic, shutGameMic, gameMicAlive, peekGameMic } from '../../../shared/lib/gameMic.js'
+import { warmKeptCapture } from '../../../shared/lib/vosk/voskCapture.js'
 import { readMicGain } from '../../../shared/lib/gameMicGain.js'
 import { gameMicHold } from '../../../shared/lib/gameMicHold.js'
 import { setGameMounted } from '../../../shared/lib/gameAudioLife.js'
@@ -18,7 +19,7 @@ import { getGameCtx, unlockGameCtx } from '../../../shared/lib/gameAudioCtx.js'
 import { stopGameBuffers } from '../../../shared/lib/gameBufferPlay.js'
 import { outputOf, cleanOutputOf, hushClean } from '../../../shared/lib/audioLoudness.js'
 import { setSceneAudioOverride, getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
-import { createBufferAudio, loadVoiceBuffer, voiceBuffer, slowVoiceBuffer, dropVoiceBuffers, setVoiceClean } from './dialogBufferAudio.js'
+import { createBufferAudio, loadVoiceBuffer, voiceBuffer, slowVoiceBuffer, dropVoiceBuffers, setVoiceClean, FIRST_FREE } from './dialogBufferAudio.js'
 import { dlog } from './dialogLog.js'
 
 export const SOUND_KEYS = { mic: 'pithy_dlg_game_mic_v1', loud: 'pithy_dlg_game_loud_v1', clean: 'pithy_dlg_voice_clean_v1' } // clean — голоса без обработки игры (владелец 2026-12-17: в репетиции звучали «пережатыми»)
@@ -35,6 +36,7 @@ const gameStart = (opts = {}, deps = {}) => startGameAudio({ ...NO_WORDS, mic: t
 const GAME = {
   start: gameStart, restart: why => restartGameAudio({ voice: true, why, start: d => gameStart({}, d) }),
   end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) }, shutMic: shutGameMic, micAlive: gameMicAlive,
+  warmCapture: onFlow => warmKeptCapture(globalThis.AudioContext || globalThis.webkitAudioContext, peekGameMic(), { onFlow }), // прогрев захвата к первому ходу (voskCapture.js)
   getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, cleanOutputOf, hushClean, sceneEl: getSceneAudioElement, setVoiceClean, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
   loadBuffer: loadVoiceBuffer, bufferOf: voiceBuffer, slowOf: slowVoiceBuffer, dropBuffers: dropVoiceBuffers, bufferAudio: createBufferAudio,
 }
@@ -51,6 +53,7 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
   let hushed = false  // открыто окно комментария к логам: голоса финала молчат
   const staleSubs = new Set() // экран финала: «вернулись из фона — коснись, чтобы продолжить»
   let reviving = false // касание после фона уже перезапускает звук
+  let unwarm = null   // идёт прогрев захвата микрофона (первый ход)
   let waiters = []    // реплики репетиции ждут перезапуска звука после фона (ready)
   const setStale = on => { stale = on; for (const cb of staleSubs) { try { cb(on) } catch { /* подписчик не мешает звуку */ } } if (!on) { const w = waiters; waiters = []; w.forEach(r => r()) } }
   function hush(on) { // окно комментария отпускает микрофон и ставит сессию 'auto' — iPhone делает вывод громким; пока окно открыто, голоса финала заглушены (журнал владельца 2026-12-18: «Пит становится очень громким»)
@@ -95,8 +98,9 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
     begin({ srcs = [] } = {}) {
       let run = null
       deps.setVoiceClean?.(isOn('clean'))
-      if (isOn('mic') && !mic) { mic = true; began = true; deps.setGameMounted(true); run = settle(deps.start(), 'start') } else deps.unlockGameCtx()
-      if (isOn('loud') && !loud) { loud = true; fake = deps.bufferAudio(); srcs.reduce((p, s) => p.then(() => deps.loadBuffer(s)), Promise.resolve()); route(); // по одному, как при открытии сцены: сотня декодирований разом в тапе по звонку давала замирание 0,57 с (журнал lag) и рвала звук звонка; // loadBuffer — один раз на адрес: что уже декодировано при открытии сцены, не повторяется
+      const fresh = isOn('mic') && !mic // звук игры запускается заново: первая реплика без окна речи, захват греется заранее (владелец 2026-12-21: первое «Hi» не слышно)
+      if (fresh) { mic = true; began = true; deps.setGameMounted(true); run = settle(deps.start(), 'start'); run.then(r => { if (!mic || r?.mic !== 'granted' || !deps.warmCapture) return; try { unwarm?.(); unwarm = deps.warmCapture(ms => log('mic', { warm: ms })) } catch { /* без прогрева — как раньше */ } }) } else deps.unlockGameCtx()
+      if (isOn('loud') && !loud) { loud = true; fake = deps.bufferAudio(fresh ? { freeFirst: FIRST_FREE } : undefined); srcs.reduce((p, s) => p.then(() => deps.loadBuffer(s)), Promise.resolve()); route(); // по одному, как при открытии сцены: сотня декодирований разом в тапе по звонку давала замирание 0,57 с (журнал lag) и рвала звук звонка; // loadBuffer — один раз на адрес: что уже декодировано при открытии сцены, не повторяется
         log('sound', { loud: 'голоса буферами игры', chain: isOn('clean') ? 'чистая (без обработки игры)' : 'цепочка громкости игры', files: srcs.length, slow: routed ? 'свой <audio> в цепочке' : 'общий <audio>' }) }
       if ((mic || loud) && !offVis && doc?.addEventListener) {
         const onVis = () => { if (doc.visibilityState === 'hidden') { setStale(true); try { fake?.pause() } catch { /* уже стоит */ } } }
@@ -144,6 +148,7 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
     /** Уход со сцены: голоса замолкают, звук игры закрыт её же порядком (окна речи, тип сессии, прогрев), дорожка микрофона выключена */
     end(why = '') { // why — вернулись в ЧАТ: микрофон там не нужен, поток закрывается по-настоящему (владелец 2026-12-21: «в чате горит микрофон»), а не «жив, выключен», как между играми
       offVis?.(); offVis = null; setStale(false); began = false
+      try { unwarm?.() } catch { /* прогрев уже снят */ } unwarm = null
       if (hushed) hush(false)
       deps.setSceneAudioOverride(null)
       try { fake?.pause() } catch { /* уже стоит */ }

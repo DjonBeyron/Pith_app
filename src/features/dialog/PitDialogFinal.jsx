@@ -2,6 +2,7 @@ import { playSound } from '../../shared/lib/sounds.js'
 import { leaveGameMic } from '../../shared/lib/gameMicLeave.js'
 import { pillWin } from './ui/bellSound.js'
 import { clog } from './ui/chatLog.js'
+import { backToChatAudio } from './ui/chatAudioBack.js'
 import { listWordMemory } from '../../shared/api/memoryApi.js'
 import { weakWordsOf } from './lesson/weakWords.js'
 import { useState, useCallback, useEffect, useMemo } from 'react'
@@ -77,9 +78,8 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     leave('lesson')
   }, [given, voice, srcOf, leave])
   const endLesson = useCallback(res => {
-    dialogSound.end() // поток микрофона остаётся «жив, выключен», как было до v3.3.568: настоящее закрытие в чате делало звуки чата на iPhone беззвучными (журналы чата v3.3.569–570: «прозвучал», а не слышно)
-    if (res?.done) saveLesson(given.id, res.picks)
-    if (res?.done) { setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
+    if (res?.done) { dialogSound.end(); saveLesson(given.id, res.picks); setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
+    backToChatAudio('репетиция на паузе') // стрелка «назад» — касание: микрофон закрыт по-настоящему, звуки чата созданы заново (ui/chatAudioBack.js)
     setLessonOn(null)
     setResume({ step: res?.step ?? 0, picks: res?.picks ?? {} })
     setPaused(true)

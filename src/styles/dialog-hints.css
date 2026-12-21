@@ -13,3 +13,8 @@
 .dlgSide.is-tr .dlgOptTr { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.3s ease-out 0.12s; } /* рост высоты 0.45 с, текст проявляется чуть позже начала роста */
 .dlgOptTr i { display: block; padding-top: 3px; margin-top: 0; color: #cfd4e0; overflow-wrap: normal; word-break: keep-all; } /* перевод РАСШИРЯЕТ пилюлю (владелец 2026-12-18): одной строкой, пока пилюля помещается в ряд (max-width), иначе перенос по словам — никогда по буквам. Место под перевод пилюля держит сразу, поэтому при раскрытии ширина не скачет */
 @media (prefers-reduced-motion: reduce) { .dlgOptTr { transition: none; } .dlgBtn--tr.is-pulse, .dlgBtn--tr.is-pulse::after { animation: none; } }
+/* Шифр подсказок (useCipherReveal.js): настоящий текст держит ширину пилюли, но невидим, пока у <b> есть data-cph; шифр — слоем поверх (тот же шрифт и цвет), без изменения размеров */
+.dlgOptText b:has(> .dlgCphReal) { position: relative; }
+.dlgCphMask { position: absolute; left: 0; top: 0; right: 0; overflow: hidden; display: none; white-space: normal; overflow-wrap: anywhere; }
+.dlgOptText b[data-cph] > .dlgCphReal { opacity: 0; }
+.dlgOptText b[data-cph] > .dlgCphMask { display: block; }

@@ -1,5 +1,6 @@
-import { memo, useEffect, useState } from 'react'
-// Текст подсказки виден сразу целиком (владелец 2026-12-10: «сразу должен быть напечатан»), печати по буквам нет.
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCipherReveal } from './useCipherReveal.js'
+// Текст подсказки сначала зашифрован и расшифровывается по очереди (владелец 2026-12-21, useCipherReveal.js); прежде (2026-12-10: «сразу должен быть напечатан») был виден сразу.
 import { iconFor, isPrice, labelOf } from './dialogIcons.js'
 import DialogOptLinks from './DialogOptLinks.jsx'
 import { EMPTY_HINTS, syncHints } from './dialogHintsState.js'
@@ -8,14 +9,16 @@ import '../../../styles/dialog-hints.css'
 const REVEAL_MS = 7000 // сказанное в репетиции само: английский в подсказке открывается сам после такой паузы (или по тапу)
 
 // Один пузырёк. known — ответ уже говорили сами в «Репетиции заказа»: сначала виден только смысл (картинка и перевод), английский — «…» до тапа или паузы REVEAL_MS (тогда тап — не «тыканье», а просьба показать).
-function OptCard({ c, i, onPoke, trOn }) {
+function OptCard({ c, i, onPoke, trOn, arm }) {
   const icon = c.icon && !isPrice(c.icon) ? iconFor(c.icon) : null
   const [open, setOpen] = useState(!c.known)
+  const bRef = useRef(null), was = useRef(open)
+  useLayoutEffect(() => { if (open && !was.current) arm?.(bRef.current); was.current = open }, [open, arm]) // раскрылась тапом или паузой — расшифровывается
   useEffect(() => { if (open) return undefined; const t = setTimeout(() => setOpen(true), REVEAL_MS); return () => clearTimeout(t) }, [open])
   return (
     <button type="button" className={`dlgOpt${c.stem ? ' dlgOpt--stem' : c.branch ? ' dlgOpt--branch' : ''}`} style={{ '--i': i }} tabIndex={-1} data-popup-pass="" data-hid={open ? undefined : ''} onClick={() => (open ? onPoke?.(c.icon ?? c.text) : setOpen(true))}>
       {isPrice(c.icon) ? <span className="dlgPrice">${c.icon}</span> : icon ? <span className="dlgIcon"><icon.C {...icon.props} /></span> : null}
-      {(c.text || c.ru) && <span className="dlgOptText">{c.text && (open ? <b>{c.text}</b> : <b className="dlgOptDots">• • •</b>)}{c.ru && <i>{c.ru}</i>}{c.tr && c.tr !== c.ru && <span className="dlgOptTr" aria-hidden={!trOn}><span><i>{c.tr}</i></span></span>}</span>}
+      {(c.text || c.ru) && <span className="dlgOptText">{c.text && (open ? <b ref={bRef}><span className="dlgCphReal">{c.text}</span><span className="dlgCphMask" aria-hidden="true" /></b> : <b className="dlgOptDots">• • •</b>)}{c.ru && <i>{c.ru}</i>}{c.tr && c.tr !== c.ru && <span className="dlgOptTr" aria-hidden={!trOn}><span><i>{c.tr}</i></span></span>}</span>}
     </button>
   )
 }
@@ -33,13 +36,15 @@ function DialogVisual({ visual = null, options = null, visible, onPoke = null, r
   const next = syncHints(keep, { visible, id, cards, price, round })
   if (next !== keep) setKeep(next)
   const hasTr = next.cards.some(c => c.tr && c.tr !== c.ru), trOn = hasTr && trAsk && next.vis
+  const { rootRef, arm, armAll } = useCipherReveal()
+  useLayoutEffect(() => { if (visible && next.cards.length) armAll() }, [visible, next.id, next.round, next.cards.length, armAll]) // столбик показан — подсказки расшифровываются по очереди (useCipherReveal.js)
   if (!next.cards.length) return null
   const tree = next.cards.some(c => c.stem) && next.cards.some(c => c.branch) // конструкция с продолжениями: начало слева, продолжения справа, между ними пунктир (DialogOptLinks)
   return (
-    <div className={`dlgSide${tree ? ' dlgSide--tree' : ''}${trOn ? ' is-tr' : ''}${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={next.cards.length} style={{ '--n': next.cards.length }} data-testid="dialog-options" key={next.id}>
+    <div className={`dlgSide${tree ? ' dlgSide--tree' : ''}${trOn ? ' is-tr' : ''}${visible ? ' is-on' : ' is-out'}`} aria-hidden={!visible} data-count={next.cards.length} style={{ '--n': next.cards.length }} data-testid="dialog-options" key={next.id} ref={rootRef}>
       {tree && <DialogOptLinks id={next.id} />}
       {next.price && <span className="dlgSidePrice">${next.price}</span>}
-      {next.cards.map((c, i) => <OptCard key={`${c.icon ?? ''}-${c.text}`} c={c} i={i} onPoke={onPoke} trOn={trOn} />)}
+      {next.cards.map((c, i) => <OptCard key={`${c.icon ?? ''}-${c.text}`} c={c} i={i} onPoke={onPoke} trOn={trOn} arm={arm} />)}
     </div>
   )
 }

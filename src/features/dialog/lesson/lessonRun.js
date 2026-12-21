@@ -84,6 +84,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     const silent = i === demoAt && !listen && !again // эту пилюлю Пит только что показал сам — не повторяет
     if (silent && off()) { set({ picked: i }); finish(i); return }
     set({ picked: i, sub: '', pills: st.pills.map((p, k) => ({ ...p, s: k === i ? (silent ? 'lit ear' : 'lit') : '', fill: 0 })) })
+    if (!silent) voice.warm?.(st.pills[i].en) // фраза пилюли прогревается, пока звучит подводка «попробуй сказать»: между ними нет паузы на загрузку буфера
     if (!silent) {
       const lead = !again && tries.length ? tries[tryN++ % tries.length] : ''
       if (lead) { set({ sub: subOf(lead) }); await voice.say(lead, { tight: true }); if (!mine()) return }
@@ -134,8 +135,11 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     return k + 1
   }
   async function run() {
-    for (const b of beats.slice(resumeAt())) {
-      if (b.t === 'say') { if (b.reset) set({ pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) }); await say(b.text) }
+    const list = beats.slice(resumeAt())
+    for (const [k, b] of list.entries()) {
+      const nx = list[k + 1]
+      if (nx) voice.warm?.(nx.text ?? nx.mean) // следующая реплика прогревается, пока звучит эта (подводка → фраза без паузы)
+      if (b.t === 'say') { if (b.reset) set({ pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) }); await say(b.text, nx && (nx.t === 'ask' || nx.t === 'reply' || nx.t === 'demo') ? { tight: true } : undefined) } // подводка перед фразой («тебе говорят», «я скажу так») кончается на последнем слове, без хвоста тишины файла (владелец 2026-12-21)
       else if (b.t === 'ask' || b.t === 'reply') await typed(b)
       else if (b.t === 'mean') await mean(b)
       else if (b.t === 'pills') await belt(b.pills.map(p => ({ ...p, fill: 0, s: '' })), { at: steps.indexOf(b.step) + 1, picked: -1 })

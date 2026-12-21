@@ -13,6 +13,7 @@ import DialogBackdrop from './DialogBackdrop.jsx'
 import DialogCounter from './DialogCounter.jsx'
 import { pizzaReady } from './pizzaReady.js'
 import { useTakePizza } from './pizzaTake.js'
+import { backToChatAudio } from './chatAudioBack.js'
 import { ringBell } from './bellSound.js'
 import { dialogSound } from './dialogSound.js'
 import DialogSettings, { readTrLine } from './DialogSettings.jsx'
@@ -73,7 +74,8 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const finished = !!summary, summaryRef = useRef(null), logRef = useRef(null)
   useEffect(() => { summaryRef.current = summary; logRef.current = run.log })
   // Диалог закончен: пицца уезжает к ученику, пункт «Забери пиццу» отмечается, и только через паузу (pizzaTake.js) итог уходит наружу — ученик успевает увидеть и коробку, и галочку
-  const { taking, taken } = useTakePizza({ done: finished, hasPizza, onFinish: useCallback(() => { dlog('done', summaryRef.current); onDone?.(summaryRef.current, logRef.current) }, [onDone]) })
+  const { asking, taking, taken, take } = useTakePizza({ done: finished, hasPizza, onFinish: useCallback(() => { dlog('done', summaryRef.current); onDone?.(summaryRef.current, logRef.current) }, [onDone]),
+    onTake: useCallback(byTap => { dlog('ui', `пицца: ${byTap ? 'взята тапом' : 'ушла сама'} — микрофон закрыт${byTap ? ', звуки чата созданы в касании' : ''}`); backToChatAudio('кафе пройдено', { byTap }) }, []) })
   const steps = useMemo(() => (task ? briefSteps(dialog, run.got, run.turnId, phase === 'done', taken) : null), [task, dialog, run.got, run.turnId, phase, taken]) // просьба по шагам: галочки по принятым ответам
   const bought = useMemo(() => boughtOf(dialog, run.got), [dialog, run.got]) // покупки сверх просьбы Пита — на стойку
   const [goneAt, setGoneAt] = useState(-1) // реплика Мии, на которую ученик так и не ответил (автозапись прошла в тишине, микрофон погас): Мия убегает за край, пока микрофон не включат снова
@@ -141,7 +143,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     return kept ? [...kept.filter(o => !o.branch && !o.agree), ...kept.filter(o => o.branch).slice(0, BRANCH_MAX), ...kept.filter(o => o.agree)] : kept
   }, [run.nudged, run.said, turn, parts, dialog.lesson])
   const hints = useMemo(() => (turn ? nudgeOptions(turn, parts, dialog.lesson)?.items?.map(o => o.full ?? o.text) ?? null : null), [turn, parts, dialog.lesson]) // буквы всех подсказок хода горят на клавиатуре ответа текстом
-  const side = panelUp && !!(options?.length || (turn?.visual?.items?.length && (!parts || run.nudged)))
+  const side = panelUp && !finished && !!(options?.length || (turn?.visual?.items?.length && (!parts || run.nudged)))
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты
   const busy = useRef(false)
@@ -180,7 +182,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
         <DialogBackdrop />
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} ghost={mia || back ? '' : ghost} back={!!back} />}
       </div>
-      <DialogCounter wait={!rung} call={mia === 'gone'} pizza={hasPizza} taking={taking} bought={bought} onRing={ring} />
+      <DialogCounter wait={!rung} call={mia === 'gone'} pizza={hasPizza} taking={taking} asking={asking} onTake={take} bought={bought} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
       <div className="dlgTop"><DialogLights stars={run.stars} /></div>
       {admin && (

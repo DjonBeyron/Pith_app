@@ -49,6 +49,7 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
         onWay?.(way, src)
         el = getEl()
         el.pause(); el.src = src; el.currentTime = 0; el.playbackRate = rate
+        el.holdThrough = !!tight // подводка: окно речи микрофона держится до следующей фразы — та стартует без задержки на перестройку тракта (dialogBufferAudio.js)
         onEnd = () => me.finish(true)
         el.addEventListener('ended', onEnd); el.addEventListener('error', onEnd)
         el.play()?.catch?.(() => me.finish(true))

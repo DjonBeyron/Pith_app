@@ -57,6 +57,12 @@ export const HOLD_LEAD_MS = 250
 // Журнал владельца 2026-12-21 (mic flow: 2945): после реплики Мии запись уже «шла», а звук с микрофона появился почти через 3 с — первое «Hi» пропадало. Телефону нужно время вернуть захват после
 // выключенной дорожки, поэтому окно речи кончается на HOLD_EARLY_MS раньше реплики: к её концу микрофон уже слышит (распознавание стартует только после реплики, хвост Мии в ответ не попадёт).
 export const HOLD_EARLY_MS = 700, HOLD_MIN_MS = 200
+// Владелец 2026-12-21 («проблема с Hi не решена»; журнал v3.3.571 — mic flow 2176: звук с микрофона пошёл через 2,2 с после старта записи, и только на ПЕРВОМ ходу): самая первая реплика после запуска звука
+// идёт без окна речи — дорожка микрофона не выключается, захват прогревается вхолостую (voskCapture.warmKeptCapture, dialogSound.begin), и к концу реплики микрофон уже слышит. Распознавание стартует после реплики.
+export const FIRST_FREE = 1
+// Реплика-подводка репетиции («попробуй сказать» → фраза; владелец 2026-12-21: «между ними нужен минимальный тайминг»): holdThrough = true перед play() — окно речи не кончается раньше реплики и
+// закрывается через CHAIN_MS после её обрыва: следующая фраза застаёт дорожку микрофона уже выключенной и стартует сразу, без HOLD_LEAD_MS.
+export const CHAIN_MS = 150
 // Срез остался и после этого (владелец 2026-12-10: «причина другая»). Вторая страховка — «разгон» вывода: если до реплики была тишина дольше COLD_MS, сначала PRE_MS идёт едва слышный шум
 // (−66 dBFS, той же цепочкой), и только за ним голос: что бы ни «съедало» первые доли секунды звука после тишины (усилитель динамика, перестройка тракта телефона, Bluetooth) — съедает шум, а не слово.
 // Реплики подряд (репетиция, Мия отвечает двумя фразами) идут без разгона.
@@ -68,16 +74,17 @@ function quietNoise(ms, ctx = peekGameCtx()) {
   const s = ctx.createBufferSource(); s.buffer = noise; s.connect(ctx.destination); s.start(ctx.currentTime); s.stop(ctx.currentTime + Math.min(0.6, ms / 1000))
 }
 
-export function createBufferAudio({ bufferOf = voiceBuffer, slowOf = slowVoiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => voiceLag(peekGameCtx()), hold = gameMicHold, setTick = setInterval, clearTick = clearInterval, leadMs = HOLD_LEAD_MS, preMs = PRE_MS, coldMs = COLD_MS, pre = quietNoise, nowMs = () => performance.now(), setLater = setTimeout, clearLater = clearTimeout } = {}) {
+export function createBufferAudio({ bufferOf = voiceBuffer, slowOf = slowVoiceBuffer, play = playGameBuffer, stop = stopGameBuffers, ctxTime = () => peekGameCtx()?.currentTime ?? 0, latency = () => voiceLag(peekGameCtx()), hold = gameMicHold, setTick = setInterval, clearTick = clearInterval, leadMs = HOLD_LEAD_MS, preMs = PRE_MS, coldMs = COLD_MS, pre = quietNoise, nowMs = () => performance.now(), setLater = setTimeout, clearLater = clearTimeout, freeFirst = 0 } = {}) {
+  let freeLeft = freeFirst // столько первых реплик идут БЕЗ окна речи (см. FIRST_FREE)
   const et = new EventTarget()
-  let src = '', buf = null, rate = 1, k = 1,  token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null, later = 0, drop = null, quietAt = -Infinity // quietAt — когда кончился прошлый звук (от него считается «тишина дольше COLD_MS»); // later / drop — отложенный старт и отказ его обещанию
+  let src = '', buf = null, rate = 1, k = 1,  token = 0, playing = false, t0 = 0, pos = 0, muted = false, tick = 0, release = null, error = null, later = 0, drop = null, quietAt = -Infinity, through = false // quietAt — когда кончился прошлый звук (от него считается «тишина дольше COLD_MS»); // later / drop — отложенный старт и отказ его обещанию
   const fire = name => et.dispatchEvent(new Event(name))
   const at = () => Math.min(buf?.duration ?? 0, Math.max(0, ctxTime() - t0 - latency()) * k) // k — темп идущей реплики: часы в секундах исходного файла (рот и печать по ним) // минус задержка вывода (колонка, наушники по Bluetooth): рот и печать идут по тому, что уже СЛЫШНО
-  const halt = () => { clearTick(tick); tick = 0; if (drop) { clearLater(later); later = 0; const d = drop; drop = null; d() } try { release?.() } catch { /* окно уже закрыто */ } release = null; if (playing) { pos = at(); playing = false; quietAt = nowMs() } }
+  const halt = () => { clearTick(tick); tick = 0; if (drop) { clearLater(later); later = 0; const d = drop; drop = null; d() } { const r = release; release = null; if (r) { if (through) setLater(() => { try { r() } catch { /* окно уже закрыто */ } }, CHAIN_MS); else { try { r() } catch { /* окно уже закрыто */ } } } } if (playing) { pos = at(); playing = false; quietAt = nowMs() } }
   const a = {
     addEventListener: (...x) => et.addEventListener(...x), removeEventListener: (...x) => et.removeEventListener(...x),
     setAttribute() {}, hasAttribute: () => false, load() {}, remove() {}, style: {},
-    preservesPitch: true, webkitPreservesPitch: true, defaultPlaybackRate: 1, seeking: false, readyState: 4, isBufferAudio: true,
+    preservesPitch: true, webkitPreservesPitch: true, holdThrough: false, defaultPlaybackRate: 1, seeking: false, readyState: 4, isBufferAudio: true,
     get src() { return src }, set src(v) { const s = String(v ?? ''); if (s !== src) { a.pause(); src = s; buf = null; pos = 0; error = null; rate = 1 } },
     get muted() { return muted }, set muted(v) { muted = !!v },
     get playbackRate() { return rate }, set playbackRate(v) { const r = Number(v); if (r > 0 && Number.isFinite(r)) rate = r }, // действует со следующего play(); смена адреса сбрасывает в 1×, как у настоящего <audio>
@@ -94,10 +101,13 @@ export function createBufferAudio({ bufferOf = voiceBuffer, slowOf = slowVoiceBu
       k = out === buf ? 1 : rate
       const ms = Math.round(out.duration * 1000)
       let lead = 0
+      const free = freeLeft > 0; if (free) freeLeft -= 1
+      through = !!a.holdThrough; a.holdThrough = false
       try { // окно речи — ДО старта звука, как в игре; оно только что выключило дорожку микрофона — звук чуть позже (HOLD_LEAD_MS)
+        if (free) throw new Error('первая реплика — без окна речи')
         const can = leadMs > 0 && typeof hold?.active === 'function' && !hold.active()
         const cold = preMs > 0 && nowMs() - quietAt > coldMs ? preMs : 0
-        release = hold?.holdFor?.(Math.max(HOLD_MIN_MS, ms + Math.max(can ? leadMs : 0, cold) - HOLD_EARLY_MS)) ?? null // дорожка микрофона включается чуть раньше конца реплики
+        release = hold?.holdFor?.(through ? ms + Math.max(can ? leadMs : 0, cold) + CHAIN_MS : Math.max(HOLD_MIN_MS, ms + Math.max(can ? leadMs : 0, cold) - HOLD_EARLY_MS)) ?? null // дорожка микрофона включается чуть раньше конца реплики
         lead = Math.max(can && hold.active() ? leadMs : 0, cold)
         if (cold) { try { pre(lead) } catch { /* шума нет — голос всё равно пойдёт */ } }
       } catch { release = null }

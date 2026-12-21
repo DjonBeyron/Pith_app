@@ -8,10 +8,11 @@ import { useDropSlot, dropStyle } from './useDropSlot.js'
 // Владелец 2026-12-20 «будто не вижу падение»: падает не сразу со сменой хода (в этот миг гаснут подсказки и ответ), а через DROP_WAIT; анимируются обычные блоки, а не группы внутри svg.
 // Падает в очереди общих падений стойки (dropQueue.js, владелец 2026-12-21: пицца падает после покупок, не вместе с ними); задержка — через --drop-delay.
 // taking — диалог закончен, ученик забирает пиццу (pizzaTake.js): коробка уезжает со стойки вниз, к зрителю (dlgPizzaTake, dialog-pizza.css).
-function DialogPizzaBox({ queue, taking = false }) {
+// asking — диалог закончен, коробка ждёт тапа: пульсирует и нажимается (onTake — в касании: звук чата, chatAudioBack.js).
+function DialogPizzaBox({ queue, taking = false, asking = false, onTake = null }) {
   const slot = useDropSlot(queue)
   return (
-    <div className={`dlgPizza${taking ? ' is-taking' : ''}`} style={dropStyle(slot)} aria-hidden="true" data-testid="dialog-pizza-box">
+    <div className={`dlgPizza${taking ? ' is-taking' : ''}${asking ? ' is-ask' : ''}`} style={dropStyle(slot)} aria-hidden={asking ? undefined : 'true'} role={asking ? 'button' : undefined} aria-label={asking ? 'Забрать пиццу' : undefined} onClick={asking ? onTake : undefined} data-testid="dialog-pizza-box">
       <i className="dlgPizzaShade" />
       <svg className="dlgPizzaBody" viewBox="0 0 72 40" width="88" height="49">
         <path d="M6 23 H66 V34.5 a2 2 0 0 1 -2 2 H8 a2 2 0 0 1 -2 -2 Z" fill="#d93a2b" />

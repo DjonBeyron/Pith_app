@@ -62,6 +62,23 @@ export function acquireCaptureContext(Ctx, { keep = false, store = globalThis.lo
   return ctx
 }
 
+/** Прогрев захвата (финал-диалог, владелец 2026-12-21: первое «Hi» не слышно — после старта записи звук с микрофона шёл через 2–3 с): контекст захвата игры создаётся ЗАРАНЕЕ и слушает поток вхолостую,
+ *  пока не придёт первый ненулевой звук (onFlow(мс)) или не выйдет maxMs; контекст остаётся «оставленным» — первый слушатель берёт уже работающий. Игра этим не пользуется. → stop() */
+export function warmKeptCapture(Ctx, stream, { maxMs = 8000, onFlow = null, now = () => performance.now(), setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+  if (!Ctx || !stream) return () => {}
+  let ctx = null, src = null, node = null, timer = 0, done = false
+  const t0 = now()
+  const stop = () => { if (done) return; done = true; clearTimer(timer); if (node) node.onaudioprocess = null; if (ctx) releaseCapture({ stream: null, nodes: [node, src], ctx, log: () => {} }) }
+  try {
+    ctx = acquireCaptureContext(Ctx, { keep: true })
+    src = ctx.createMediaStreamSource(stream); node = ctx.createScriptProcessor(1024, 1, 1)
+    node.onaudioprocess = ev => { if (done) return; const d = ev.inputBuffer.getChannelData(0); for (let i = 0; i < d.length; i += 16) if (d[i] !== 0) { try { onFlow?.(Math.round(now() - t0)) } catch { /* журнал не мешает */ } stop(); return } }
+    src.connect(node); node.connect(ctx.destination) // на выход идёт тишина (как у слушателя voskEngine)
+    timer = setTimer(stop, maxMs)
+  } catch { stop() }
+  return stop
+}
+
 /** Закрыть оставленный контекст захвата игры (пауза, конец игры, настоящее закрытие потока). → был ли он */
 export function closeKeptCapture(why = 'конец игры', log = pLog) {
   if (!kept) return false
