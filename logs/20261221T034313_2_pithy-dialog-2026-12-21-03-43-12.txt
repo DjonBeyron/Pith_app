@@ -1,0 +1,79 @@
+Pithy — журнал финала-диалога, v3.3.567
+время: 2026-12-21T03:43:12.094Z
+диалог: {"id":"mikafe-pizza","seed":0,"turns":11,"voiceLines":420}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×812 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"id":"mikafe-pizza","seed":0,"turns":11,"voiceLines":420}
+      0 ms  say   {"who":"npc","kind":"ask","text":"Hi! Welcome to Mikafe."}
+      0 ms  phase {"phase":"speaking","turn":"hello","lights":0}
+   1952 ms  sound {"buffers":420,"of":420}
+   5016 ms  lag   {"fps":60,"over50":1,"over100":0,"worst":68,"at":"speaking мия:away"}
+   6170 ms  ui    открыт попап отправки лога
+   6170 ms  sound {"hush":"голоса заглушены: окно комментария"}
+  10021 ms  lag   {"fps":57,"over50":1,"over100":1,"worst":151,"at":"speaking мия:away"}
+  23092 ms  ui    попап лога закрыт — звук игры перезапущен
+  23093 ms  sound {"hush":"голоса возвращены"}
+  25036 ms  lag   {"fps":57,"over50":1,"over100":1,"worst":225,"at":"speaking мия:away"}
+  27278 ms  sound {"loud":"голоса буферами игры","chain":"чистая (без обработки игры)","files":420,"slow":"свой <audio> в цепочке"}
+  27279 ms  ui    звонок на стойке — Мия выходит
+  27344 ms  lag   {"freeze":618,"at":"speaking"}
+  27632 ms  sound {"start":"granted","needsTap":false}
+  27633 ms  mia   {"say":"Hi! Welcome to Mikafe.","audio":"файл","duration":2.11}
+  28130 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  28133 ms  mia   {"status":"playing","mode":"audio","ms":28146,"audio":{"paused":true,"err":null,"ready":4}}
+  28484 ms  mia   {"status":"playing","mode":"audio","ms":28497,"audio":{"paused":false,"err":null,"ready":4}}
+  30045 ms  lag   {"fps":52,"over50":1,"over100":1,"worst":618,"at":"speaking"}
+  30889 ms  mia   {"status":"ended","mode":"audio","ms":30902,"audio":{"paused":true,"err":null,"ready":4}}
+  30889 ms  mia   {"end":"ended","ms":30902}
+  30893 ms  phase {"phase":"listening","turn":"hello","lights":0}
+  31117 ms  mic   {"auto":"старт","engine":"vosk"}
+  31136 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  33262 ms  mic   {"voice":2145,"level":0.12}
+  33909 ms  mic   {"hear":"Hi"}
+  34382 ms  mic   {"phase":"run→passed","engine":"vosk","ms":3265,"heard":"high","by":"endpoint"}
+  34391 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  34391 ms  mia   {"say":"What can I get you?","audio":"файл","duration":1.22}
+  34399 ms  you   {"who":"you","kind":"intent","text":"hi","intent":"hi"}
+  34399 ms  say   {"who":"npc","kind":"ask","text":"What can I get you?"}
+  34399 ms  phase {"phase":"speaking","turn":"order","lights":0}
+  35660 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  35670 ms  mia   {"status":"playing","mode":"audio","ms":1279,"audio":{"paused":true,"err":null,"ready":4}}
+  36013 ms  mia   {"status":"playing","mode":"audio","ms":1622,"audio":{"paused":false,"err":null,"ready":4}}
+  37405 ms  mia   {"status":"ended","mode":"audio","ms":3014,"audio":{"paused":true,"err":null,"ready":4}}
+  37405 ms  mia   {"end":"ended","ms":3014}
+  37412 ms  phase {"phase":"listening","turn":"order","lights":0}
+  37633 ms  mic   {"auto":"старт","engine":"vosk"}
+  37638 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  41021 ms  ui    опоры хода «order»: A pizza, please | One pizza, please
+  41572 ms  mic   {"hear":"One"}
+  41823 ms  mic   {"hear":"One pizza"}
+  42292 ms  mic   {"hear":"One pizza please"}
+  42842 ms  mic   {"lock":"one pizza please","ms":550}
+  42858 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  42858 ms  mia   {"say":"Sure!","audio":"файл","duration":0.79}
+  42862 ms  you   {"who":"you","kind":"intent","text":"one pizza please","intent":"pizza"}
+  42862 ms  say   {"who":"npc","kind":"react","text":"Sure!"}
+  42862 ms  say   {"who":"npc","kind":"ask","text":"Small or large for you?"}
+  42862 ms  phase {"phase":"speaking","turn":"size","lights":0}
+  44122 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  44128 ms  mia   {"status":"playing","mode":"audio","ms":1270,"audio":{"paused":true,"err":null,"ready":4}}
+  44476 ms  mia   {"status":"playing","mode":"audio","ms":1618,"audio":{"paused":false,"err":null,"ready":4}}
+  45375 ms  mia   {"status":"ended","mode":"audio","ms":2517,"audio":{"paused":true,"err":null,"ready":4}}
+  45375 ms  mia   {"end":"ended","ms":2517}
+  45384 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  45384 ms  mia   {"say":"Small or large for you?","audio":"файл","duration":1.87}
+  45670 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  45672 ms  mia   {"status":"playing","mode":"audio","ms":288,"audio":{"paused":true,"err":null,"ready":4}}
+  45923 ms  mia   {"status":"playing","mode":"audio","ms":539,"audio":{"paused":false,"err":null,"ready":4}}
+  47570 ms  ui    открыт попап отправки лога
+  47570 ms  sound {"hush":"голоса заглушены: окно комментария"}
+  47679 ms  mia   {"status":"playing","mode":"audio","ms":2295,"audio":{"paused":false,"err":null,"ready":4}}
+  48205 ms  mia   {"status":"ended","mode":"audio","ms":2821,"audio":{"paused":true,"err":null,"ready":4}}
+  48205 ms  mia   {"end":"ended","ms":2821}
+  48208 ms  phase {"phase":"listening","turn":"size","lights":0}
+  50073 ms  lag   {"fps":59,"over50":1,"over100":0,"worst":71,"at":"listening облачко"}
+  51814 ms  ui    опоры хода «size»: Large, please | Small, please
+  85128 ms  lag   {"fps":58,"over50":1,"over100":0,"worst":55,"at":"listening подсказки облачко"}
+  85615 ms  ui    попап лога закрыт — звук игры перезапущен
