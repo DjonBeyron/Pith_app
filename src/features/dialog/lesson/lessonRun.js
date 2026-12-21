@@ -8,6 +8,7 @@
 // Говорит, не выбрав, — Пит просит сначала выбрать. Микрофон не запирает: не расслышали LISTEN_MS — Пит говорит фразу сам, ещё раз — ответ принят. tap(i, listen) → true/false (принято или нет: после принятого касания ещё TAP_GAP_MS остальные игнорируются) / skip() зовёт экран. Итог start(): { done, picks, cafe? } (cafe — на развилке выбрано «в кафе»).
 import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
 
+export const MORPH_MS = 1100 // длительность морфинга кнопки в кружок (как transition в dialog-lesson.css)
 export const FREE_TR = 2 // сколько переводов фразы сверху идут без скрытия
 export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
 const STOP = Symbol('stop')
@@ -33,22 +34,21 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     await say(b.text, { rate: b.rate ?? 1, onTime: (ms, total) => { const n = b.hidden ? 0 : at ? shownAt(at, ms) : est(ms, total); if (n !== st.top?.shown) set({ top: { ...st.top, shown: n } }) } })
     set({ top: { ...st.top, shown: b.hidden ? 0 : tokens.length } })
   }
-  // Смысл фразы сверху: перевод появляется под ней (виден, если открыт). Первые FREE_TR переводов — показаны и звучат всегда, кнопки нет (trMode 'none'). Перед третьим Пит говорит hideTr из трёх частей:
-  // «давай я скрою перевод» — кнопка с текстом появляется и пульсирует, остальной экран полупрозрачный (st.dim; 'appear'); «и не буду его проговаривать» — кнопка медленно превращается в кружок ('morph', перевод закрыт);
-  // «вернуть можно вот на эту кнопку» — кружок на месте ('icon'), экран возвращается. Дальше голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
+  // Смысл фразы сверху: перевод появляется под ней (виден, если открыт). Первые FREE_TR переводов — показаны и звучат всегда, кнопки нет (trMode 'none'). Третий перевод Пит проговаривает, потом объясняет (hideTr, три реплики):
+  // на всех трёх кнопка — пилюля с текстом, пульсирует и пускает волны ('appear'), остальной экран бледнее (st.dim); после третьей — морфинг в кружок ('morph', перевод закрывается), по его концу — 'icon' и экран возвращается.
+  // Дальше голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
   const forced = () => st.trMode === 'none'
   async function mean(b) {
-    set({ top: st.top ? { ...st.top, ru: b.ru } : st.top }) // перевод третьей фразы показан, пока Пит предупреждает; закрывается, когда прозвучало «и не буду его проговаривать»
-    if (b.ru && st.trMode === 'none' && trSeen >= FREE_TR) {
-      const [a, m, e] = hideTr
-      set({ trMode: 'appear', dim: true }); await say(a)
-      set({ trMode: 'morph' }); await say(m)
-      tr.hide?.()
-      set({ trMode: 'icon' }); await say(e)
-      set({ dim: false })
-    }
-    if (!b.ru || forced() || tr.isOpen()) await say(b.text)
-    if (b.ru && st.trMode === 'none') trSeen += 1
+    set({ top: st.top ? { ...st.top, ru: b.ru } : st.top })
+    const third = !!b.ru && st.trMode === 'none' && trSeen >= FREE_TR
+    if (!b.ru || forced() || tr.isOpen()) await say(b.text) // перевод третьей фразы звучит ДО объяснения
+    if (!third) { if (b.ru && st.trMode === 'none') trSeen += 1; return }
+    const [a, m, e] = hideTr
+    set({ trMode: 'appear', dim: true }) // все три реплики объяснения кнопка — пилюля с текстом: пульсирует и пускает волны, остальной экран бледнее
+    await say(a); await say(m); await say(e)
+    set({ trMode: 'morph' }); tr.hide?.() // после третьей — морфинг в кружок, перевод закрывается
+    await live(sleep(MORPH_MS))
+    set({ trMode: 'icon', dim: false })
   }
   // Шаг кончился: фраза сверху не пропадает кадром, а плавно гаснет (oldTop со стилем plsnTop--gone), потом убирается
   function leave(b) {

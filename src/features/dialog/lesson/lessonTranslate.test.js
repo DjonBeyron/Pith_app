@@ -38,9 +38,10 @@ describe('перевод: переключатель', () => {
     expect(at(MEAN_HELLO)).toBeGreaterThanOrEqual(0) // первая
     expect(at(MEAN_ORDER)).toBeGreaterThan(at(MEAN_HELLO)) // вторая
     expect(HIDE.map(at)).toEqual([...HIDE.map(at)].sort((x, y) => x - y)) // три части подряд
-    expect(at(HIDE[0])).toBeGreaterThan(at(MEAN_ORDER)) // перед третьей
-    expect(said).not.toContain(MEAN_SURE) // третья и дальше закрыты
-    expect(said.filter(t => /^это (значит|переводится как)/.test(t)).length).toBe(4) // две фразы сверху + переводы пилюль, которые Пит показал в шагах 1 и 2 (до предупреждения)
+    expect(at(HIDE[0])).toBeGreaterThan(at(MEAN_SURE)) // объяснение — после перевода третьей
+    expect(said).toContain(MEAN_SURE) // третья звучит перед объяснением
+    expect(said).not.toContain('это значит, хорошо') // четвёртая и дальше — закрыто
+    expect(said.filter(t => /^это (значит|переводится как)/.test(t)).length).toBe(5) // три фразы сверху + переводы пилюль, которые Пит показал в шагах 1 и 2
     expect(said).toContain(PILL_HELLO)
     expect(said).toContain('если не расслышал, вполне нормально переспросить') // объяснение быстрой фразы — не перевод
     expect(said.some(t => t.startsWith('по-русски это'))).toBe(false)
@@ -68,8 +69,6 @@ describe('перевод: переключатель', () => {
     const modes = states.map(s => s.trMode).filter((m, i, a) => m !== a[i - 1])
     expect(modes).toEqual(['none', 'appear', 'morph', 'icon'])
     expect(states.find(s => s.trMode === 'appear')).toMatchObject({ dim: true })
-    expect(states.find(s => s.trMode === 'icon').dim).toBe(true) // третья часть ещё звучит — экран ещё полупрозрачный
-    expect(states.find(s => s.trMode === 'icon' && !s.dim)).toBeTruthy()
     expect(states.find(s => s.trMode === 'appear').top?.text).toBe('Sure!')
     expect(states.filter(s => s.trMode === 'none').every(s => !s.dim)).toBe(true)
     expect(said.filter(t => HIDE.includes(t))).toEqual(HIDE)
@@ -77,15 +76,25 @@ describe('перевод: переключатель', () => {
     expect(hello.at(-1).top.ru).toBe('Привет! Добро пожаловать в Микафе.')
     expect(states.find(s => s.top?.hidden).top.ruAll).toBe('')
   })
-  it('до конца второй части реплики перевод открыт и все «это значит…» звучат; закрывается только после «и не буду его проговаривать»', async () => {
+  it('третья фраза: сначала звучит её перевод, потом три реплики объяснения; перевод закрывается только после третьей (с началом морфинга)', async () => {
     const { said, openAt } = await play(true)
-    const end = said.indexOf(HIDE[1])
     const means = said.map((t, i) => [t, i]).filter(([t]) => /^это (значит|переводится как)/.test(t))
-    expect(means.filter(([, i]) => i < end).length).toBe(4) // фразы 1 и 2 и их пилюли
-    expect(means.filter(([, i]) => i > end)).toEqual([])
-    expect(openAt[HIDE[0]]).toBe(true)
-    expect(openAt[HIDE[1]]).toBe(true) // пока Пит говорит про «не буду проговаривать», перевод ещё открыт
-    expect(openAt[HIDE[2]]).toBe(false)
+    expect(means.length).toBe(5) // фразы 1, 2 и 3 и пилюли шагов 1 и 2
+    expect(said.indexOf(MEAN_SURE)).toBeGreaterThan(-1)
+    expect(said.indexOf(MEAN_SURE)).toBeLessThan(said.indexOf(HIDE[0])) // перевод третьей — ДО объяснения
+    expect(means.every(([, i]) => i < said.indexOf(HIDE[0]))).toBe(true)
+    expect(said.indexOf(HIDE[1])).toBe(said.indexOf(HIDE[0]) + 1) // три реплики подряд
+    expect(said.indexOf(HIDE[2])).toBe(said.indexOf(HIDE[0]) + 2)
+    for (const t of HIDE) expect(openAt[t]).toBe(true) // всё объяснение перевод ещё открыт
+  })
+  it('кнопка: пилюля на всех трёх репликах, морфинг после третьей, затемнение снимается после морфинга', async () => {
+    const { states } = await play(true)
+    const hide = states.filter(s => s.trMode === 'appear')
+    expect(hide.length).toBeGreaterThan(0)
+    expect(hide.every(s => s.dim)).toBe(true)
+    const morph = states.find(s => s.trMode === 'morph'), icon = states.find(s => s.trMode === 'icon')
+    expect(morph.dim).toBe(true)
+    expect(icon.dim).toBe(false)
   })
   it('до третьей фразы кнопки нет ни в каком виде (режим none); после продолжения — сразу кружок', async () => {
     const { states } = await play(true)

@@ -1,7 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import { Check, Heart } from 'lucide-react'
-import pitHead from '../../../shared/assets/pitHead.webp'
-import './pitHeadPreload.js'
+import { Check, Heart, X } from 'lucide-react'
+import pitHead from '../../../shared/assets/pitHead.webp?inline' // картинка (6,6 КБ) вшита в код: ни сети, ни кэша — аватар на месте с первым кадром (владелец 2026-12-21: «пустой круг»)
 
 // Пит «на связи» в сцене финала (владелец 2026-12-11): аватар в правом верхнем углу (голова в кружке, уши и зелёная точка «онлайн» выходят за кружок) и его ПРОСЬБА —
 // свой интерес Пита в сцене (dialog.scene.brief). В начале сцены просьба пару секунд видна плашкой под аватаром (up), потом сжимается в него; тап по аватару показывает
@@ -15,16 +14,21 @@ function PitTask({ task = null, steps = null, up = false, open = false, onToggle
   useEffect(() => { toggleRef.current = onToggle })
   const doneKey = steps?.map(s => (s.done ? 1 : 0)).join('') ?? ''
   const wasKey = useRef(doneKey)
+  const failKey = steps?.map(s => (s.failed ? 1 : 0)).join('') ?? ''
+  const [seenFail, setSeenFail] = useState('') // проваленные шаги, которые уже можно показать: провал сам ничего не открывает и не звучит (владелец 2026-12-21), его видно только с очередной галочкой или когда список открыт рукой
+  const reveal = () => setSeenFail(prev => [...failKey].map((c, k) => (c === '1' || prev[k] === '1' ? 1 : 0)).join(''))
+  useEffect(() => { if (open) reveal() }, [open, failKey]) // eslint-disable-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
   const [flash, setFlash] = useState(null) // только что закрытые шаги: { key, fresh: Set(номера) } — окно списка открыто само, Пит радуется
   useEffect(() => {
     const was = wasKey.current
     wasKey.current = doneKey
     const fresh = [...doneKey].map((c, k) => (c === '1' && was[k] !== '1' ? k : -1)).filter(k => k >= 0)
     if (!fresh.length) return undefined
-    setFlash({ key: doneKey, fresh: new Set(fresh) })
+    setFlash({ key: doneKey, fresh: new Set(fresh), failFresh: new Set([...failKey].map((c, k) => (c === '1' && seenFail[k] !== '1' ? k : -1)).filter(k => k >= 0)) })
+    reveal()
     const t = setTimeout(() => setFlash(null), FLASH_MS)
     return () => clearTimeout(t)
-  }, [doneKey])
+  }, [doneKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const auto = !!flash && !hold
   useEffect(() => {
     if (!open && !auto) return undefined
@@ -42,7 +46,7 @@ function PitTask({ task = null, steps = null, up = false, open = false, onToggle
       {task && (
         <div className={`dlgPitTask${shown ? ' is-up' : ''}`} role="status" aria-hidden={!shown} data-testid="dialog-pit-task">
           <b>Просьба от Пита</b>
-          {steps?.length ? <ul className="dlgPitSteps">{steps.map((s, i) => <li key={i} data-done={s.done ? '' : undefined} data-new={flash?.fresh.has(i) ? '' : undefined}><i aria-hidden="true">{s.done && <Check size={11} strokeWidth={3.6} />}</i><span><em>{s.ru}</em><span className="dlgStrike" aria-hidden="true"><em>{s.ru}</em></span></span></li>)}</ul> : task}
+          {steps?.length ? <ul className="dlgPitSteps">{steps.map((s, i) => { const bad = s.failed && seenFail[i] === '1'; return <li key={i} data-done={s.done ? '' : undefined} data-failed={bad ? '' : undefined} data-new={flash?.fresh.has(i) ? '' : undefined} data-fnew={bad && flash?.failFresh.has(i) ? '' : undefined}><i aria-hidden="true">{s.done && <Check size={11} strokeWidth={3.6} />}{bad && <X size={10} strokeWidth={3.6} />}</i><span><em>{s.ru}</em><span className="dlgStrike" aria-hidden="true"><em>{s.ru}</em></span></span></li> })}</ul> : task}
         </div>
       )}
       <button type="button" className="dlgPitBtn" onClick={task ? onToggle : undefined} aria-label="Просьба от Пита" aria-expanded={shown} data-popup-pass="" data-testid="dialog-pit">

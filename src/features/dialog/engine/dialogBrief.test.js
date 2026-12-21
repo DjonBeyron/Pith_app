@@ -19,4 +19,12 @@ describe('briefSteps — просьба Пита по шагам', () => {
     expect(briefSteps(d, ['cake-sugar'], 'bye').map(x => x.done)).toEqual([true, true])
     expect(briefSteps(d, [], 'end', true).map(x => x.done)).toEqual([false, true])
   })
+  it('провал шага (владелец 2026-12-21): «маленькая» вместо большой, «только одну» вместо обеих; успешный путь без провалов', () => {
+    const f = ids => briefSteps(MIKAFE_PARTS, ids, 'dessert').map(x => (x.done ? 'done' : x.failed ? 'failed' : 'open'))
+    expect(f(['hi', 'pizza', 'small'])).toEqual(['done', 'failed', 'open', 'open'])
+    expect(f(['hi', 'pizza', 'large', 'cheese'])).toEqual(['done', 'done', 'open', 'open']) // один вкус — ещё не провал: на «половинках» можно сказать «обе»
+    expect(f(['hi', 'pizza', 'large', 'cheese', 'half-no'])).toEqual(['done', 'done', 'failed', 'open'])
+    expect(f(['hi', 'pizza', 'large', 'both'])).toEqual(['done', 'done', 'done', 'open'])
+    expect(f(['hi', 'pizza', 'large', 'half-yes']).includes('failed')).toBe(false)
+  })
 })

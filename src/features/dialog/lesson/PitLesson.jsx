@@ -4,6 +4,7 @@ import WordLaneCat from '../../player/modules/rotate-phone/WordLaneCat.jsx'
 import { voskRuntime } from '../../../shared/lib/vosk/voskRuntime.js'
 import LessonPills from './LessonPills.jsx'
 import LessonTop from './LessonTop.jsx'
+import LessonTrDock from './LessonTrDock.jsx'
 import { planMarks } from './markPlan.js'
 import { pillTap, pillGo, pillWin } from '../ui/bellSound.js'
 import { soundOn, dialogSound } from '../ui/dialogSound.js'
@@ -77,9 +78,10 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
         <button type="button" className="plsnBack" onClick={close} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
         {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => { llog('ui', 'открыт попап отправки журнала — репетиция на паузе, слух остановлен'); dialogSound.hush(true); hearRef.current?.hold(true); if (!gate.current) { let go = null; const pr = new Promise(r => { go = r }); gate.current = { p: pr, go } } }} onClose={() => { llog('ui', 'попап журнала закрыт — звук игры перезапущен'); Promise.resolve(dialogSound.reopen('комментарий к логам (репетиция)')).catch(() => null).then(() => { hearRef.current?.hold(false); gate.current?.go(); gate.current = null }) }} />}
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-v={st.dots[i] || undefined} data-at={i === st.at - 1 ? '' : undefined} />)}</div>}
-        {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} marks={marks} old gone={st.oldGone} trOpen={trOpen} trMode={st.trMode} />}
-        <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} marks={marks} enter={!!st?.topBelt} trOpen={trOpen} onToggle={toggleTr} trMode={st?.trMode ?? 'none'} />
-        {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" />}
+        {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} marks={marks} old gone={st.oldGone} trOpen={trOpen} />}
+        <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} marks={marks} enter={!!st?.topBelt} trOpen={trOpen} />
+        <LessonTrDock mode={st?.trMode ?? 'none'} open={trOpen} idle={!st?.top?.ruAll || !!st?.top?.hidden} onToggle={toggleTr} />
+        {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" marks={marks} trOpen={trOpen} />}
         {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly || st.fork} quick={st.quick} stepKey={`${st.at}-${st.fork ? 'f' : st.quick ? 'q' : 's'}`} marks={marks} trOpen={trOpen} onTap={(i, listen) => { if (!runRef.current?.tap(i, listen)) return; haptic(12); if (!st.quick || listen || st.tapOnly) pillTap() }} />}
         {st?.sub && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}
         <button type="button" className="plsnSkip" onClick={() => runRef.current?.skip()} aria-label="Пропустить реплику Пита" data-testid="lesson-skip" />

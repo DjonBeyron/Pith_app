@@ -63,3 +63,12 @@
 .dlgPitHearts svg:nth-child(1) { left: 2px; } .dlgPitHearts svg:nth-child(2) { left: 24px; animation-delay: 0.5s; } .dlgPitHearts svg:nth-child(3) { left: 42px; animation-delay: 1s; }
 @keyframes dlgPitHeart { 0% { opacity: 0; transform: translateY(6px) scale(0.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .dlgPitSteps li[data-new] > i::before, .dlgPitSteps li[data-new] > i svg, .dlgPitSteps li[data-new] .dlgStrike em, .dlgPit.is-love .dlgPitBtn, .dlgPitHearts svg { animation: none; } .dlgPitHearts svg { opacity: 1; } }
+/* Провалённый шаг (владелец 2026-12-21): красный крестик вместо галочки и красная линия поверх текста; виден только вместе с очередной галочкой или в списке, открытом рукой (PitTask seenFail) */
+.dlgPitSteps li[data-failed] > i { border-color: #ff5a5f; color: #fff; }
+.dlgPitSteps li[data-failed] > i::before { content: ''; position: absolute; inset: -1.5px; z-index: -1; border-radius: 50%; background: #ff5a5f; }
+.dlgPitSteps li[data-failed] > span { color: #8a90a2; }
+.dlgPitSteps li[data-failed] .dlgStrike em { background-image: linear-gradient(#ff5a5f, #ff5a5f); background-size: 100% 1px; }
+.dlgPitSteps li[data-fnew] > i::before { animation: dlgStepFill 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.45s backwards; }
+.dlgPitSteps li[data-fnew] > i svg { animation: dlgStepFill 0.3s ease-out 0.6s backwards; }
+.dlgPitSteps li[data-fnew] .dlgStrike em { animation: dlgStepLine 0.45s cubic-bezier(0.3, 0, 0.2, 1) 0.8s backwards; }
+@media (prefers-reduced-motion: reduce) { .dlgPitSteps li[data-fnew] > i::before, .dlgPitSteps li[data-fnew] > i svg, .dlgPitSteps li[data-fnew] .dlgStrike em { animation: none; } }

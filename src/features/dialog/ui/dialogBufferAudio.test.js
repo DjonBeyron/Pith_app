@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { voiceLag } from './dialogBufferAudio.js'
-import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers, HOLD_LEAD_MS } from './dialogBufferAudio.js'
+import { createBufferAudio, loadVoiceBuffer, voiceBuffer, dropVoiceBuffers, HOLD_LEAD_MS, HOLD_EARLY_MS } from './dialogBufferAudio.js'
 
 function setup({ started = true } = {}) {
   const ctl = { opts: null, time: 0, stops: 0, holds: [], released: 0 }
@@ -20,7 +20,7 @@ describe('dialogBufferAudio — «<audio>» поверх буферов игры
     const { a, ctl, play, seen } = setup()
     a.src = 'blob:a'
     await a.play()
-    expect(ctl.holds).toEqual([2000])
+    expect(ctl.holds).toEqual([2000 - HOLD_EARLY_MS]) // окно речи кончается раньше реплики: микрофон успевает вернуться
     expect(play.mock.calls[0][1]).toMatchObject({ rate: 1, gain: 1 })
     expect(seen).toEqual(['playing']); expect(a.paused).toBe(false); expect(a.duration).toBe(2)
     ctl.time = 0.5; expect(a.currentTime).toBe(0.5)
@@ -34,7 +34,7 @@ describe('dialogBufferAudio — «<audio>» поверх буферов игры
       hold: { holdFor: ms => { ctl.holds.push(ms); return () => {} } }, setTick: () => 1, clearTick: () => {} })
     a.src = 'blob:a'; a.playbackRate = 0.8
     await a.play()
-    expect(play.mock.calls[0][0]).toBe(slowBuf); expect(play.mock.calls[0][1]).toMatchObject({ rate: 1 }); expect(ctl.holds).toEqual([2500]); expect(a.duration).toBe(2)
+    expect(play.mock.calls[0][0]).toBe(slowBuf); expect(play.mock.calls[0][1]).toMatchObject({ rate: 1 }); expect(ctl.holds).toEqual([2500 - HOLD_EARLY_MS]); expect(a.duration).toBe(2)
     ctl.time = 1; expect(a.currentTime).toBeCloseTo(0.8, 5)
     a.src = 'blob:b'; expect(a.playbackRate).toBe(1)
     a.playbackRate = 0.5; ctl.time = 0; await a.play() // растянуть не вышло — обычным темпом
@@ -67,11 +67,11 @@ describe('dialogBufferAudio — «<audio>» поверх буферов игры
     })
     a.src = 'blob:a'
     const p = a.play()
-    expect(ctl.holds).toEqual([2000 + HOLD_LEAD_MS]); expect(ctl.waits).toEqual([HOLD_LEAD_MS]); expect(play).not.toHaveBeenCalled(); expect(a.paused).toBe(true)
+    expect(ctl.holds).toEqual([2000 + HOLD_LEAD_MS - HOLD_EARLY_MS]); expect(ctl.waits).toEqual([HOLD_LEAD_MS]); expect(play).not.toHaveBeenCalled(); expect(a.paused).toBe(true)
     run(); await p
     expect(play).toHaveBeenCalledTimes(1); expect(a.paused).toBe(false)
     a.src = 'blob:b'; await a.play() // дорожка уже выключена (окно открыто): без задержки
-    expect(ctl.holds.at(-1)).toBe(2000); expect(ctl.waits).toEqual([HOLD_LEAD_MS]); expect(play).toHaveBeenCalledTimes(2)
+    expect(ctl.holds.at(-1)).toBe(2000 - HOLD_EARLY_MS); expect(ctl.waits).toEqual([HOLD_LEAD_MS]); expect(play).toHaveBeenCalledTimes(2)
   })
 
   it('pause во время ожидания старта: буфер не играет, обещание play отклонено AbortError', async () => {
