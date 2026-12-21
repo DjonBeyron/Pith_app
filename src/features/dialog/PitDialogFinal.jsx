@@ -1,5 +1,5 @@
-import { playSound, preloadSounds, unlockAudio } from '../../shared/lib/sounds.js'
-import { useLessonOpenFlag } from '../../shared/lib/lessonOpen.js'
+import { playSound } from '../../shared/lib/sounds.js'
+import { leaveGameMic } from '../../shared/lib/gameMicLeave.js'
 import { pillWin } from './ui/bellSound.js'
 import { clog } from './ui/chatLog.js'
 import { listWordMemory } from '../../shared/api/memoryApi.js'
@@ -37,7 +37,6 @@ const CARDS_OFF = { go: { ready: false } } // после кафе карточк
 // Админу — кнопки лога и «что сказать»; onDone(summary, log) — наружу (админский тест). finalTicket — { moduleId } у финала модуля залогиненного не-Pro, иначе null.
 export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = null, moduleId = null, onClose, onSummaryClose, onDone = null }) { // moduleId — модуль финала: по нему пишутся визиты (первый — сам финал, повторные — dialog.visit 2 / 3 из «Моей памяти», revisit/)
   const { isRealAdmin } = useAdmin()
-  useLessonOpenFlag() // финал — тот же «открытый урок», что чат-плеер: звуки интерфейса после смены аудиосессии сами оживают на ближайшем касании (sounds.js), фон спит, при закрытии микрофон закрывается по-настоящему
   // Озвучка: вшитая в урок карта (script.pitDialog.voice) + свежая из настроек приложения (её пишет админский блок «Озвучить»): настройки главнее — озвучили ПОСЛЕ записи диалога
   // в финал, а урок не перезаписывали (по журналу с iPhone, v3.3.410: «нет файла» у всех реплик — в уроке лежала пустая карта). Кнопка перехода в сцену ждёт загрузку (не дольше 4 с).
   const [voice, setVoice] = useState(given.voice ?? {})
@@ -78,8 +77,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     leave('lesson')
   }, [given, voice, srcOf, leave])
   const endLesson = useCallback(res => {
-    dialogSound.end(res?.done ? '' : 'финал: из репетиции в чат') // в чате микрофон не горит; сразу в кафе — поток остаётся для сцены
-    if (!res?.done) { preloadSounds(); unlockAudio(); clog('sound', 'репетиция закрыта касанием — звуки чата пересозданы в этом касании') } // без живого микрофона iPhone не даёт звукам стартовать без касания (журнал чата v3.3.569: после репетиции «не прозвучал»)
+    dialogSound.end() // поток микрофона остаётся «жив, выключен», как было до v3.3.568: настоящее закрытие в чате делало звуки чата на iPhone беззвучными (журналы чата v3.3.569–570: «прозвучал», а не слышно)
     if (res?.done) saveLesson(given.id, res.picks)
     if (res?.done) { setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     setLessonOn(null)
@@ -91,7 +89,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])
   const passEnd = useCallback(() => setPass(null), [])
   useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)
-  useEffect(() => { dialogSound.end('финал: открыт чат'); return () => dialogSound.end() }, []) // чат открылся с живым потоком прошлой игры — закрываем: в чате значок микрофона не горит (владелец 2026-12-21)
+  useEffect(() => () => { dialogSound.end(); leaveGameMic('финал закрыт') }, []) // выход из финала — штатный выход из игры: через 2 с микрофон закрывается по-настоящему и аудиосессия сбрасывается (gameMicLeave.js)
   const head = useMemo(() => ({ start: introMessages(dialog), go: lesson ? [] : [goMessage(dialog)] }), [dialog, lesson]) // отдельно от picks: выбор ученика не пересоздаёт сообщения вступления (кружок Пита получал новую ноду и перерисовывался)
   const intro = useMemo(() => [...head.start, ...picks, ...head.go], [head, picks])
   const choice = useMemo(() => (lesson && !lessonOn && !pass && !leaving ? { options: [{ id: 'lesson', text: paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson }, { id: 'cafe', text: paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe }], onPick: pick } : null), [lesson, lessonOn, pass, pick, paused, leaving])
@@ -109,7 +107,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   // Чат ОДИН на весь финал (владелец 2026-12-10: «вернуться в тот же чат, та же история»): на время сцены он спрятан, после кафе в ту же ленту дописывается разбор
   // (голосовое → «картинка»-итог → кружок). Кнопки «Готово» нет: после кружка — тап по экрану и итог урока; стрелка в шапке выходит сразу (она же ставит отметки прохождения, onSummaryClose).
   const before = stage === 'intro'
-  const openFinish = useCallback(() => { dialogSound.end('финал: итог урока'); preloadSounds(); unlockAudio(); setFinish(true) }, []) // касание: микрофон закрыт, звуки итога пересозданы
+  const openFinish = useCallback(() => setFinish(true), [])
   const messages = useMemo(() => [...intro, ...outro], [intro, outro])
   const goCafe = useCallback(() => setPass('cafe'), [])
   return (
