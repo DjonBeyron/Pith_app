@@ -1,0 +1,16 @@
+Pithy — журнал финала-диалога, v3.3.571
+время: 2026-12-21T06:02:44.106Z
+диалог: {"id":"mikafe-pizza","seed":0,"turns":11,"voiceLines":423}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×638 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"id":"mikafe-pizza","seed":0,"turns":11,"voiceLines":423}
+      0 ms  say   {"who":"npc","kind":"ask","text":"Hi! Welcome to Mikafe."}
+      0 ms  phase {"phase":"speaking","turn":"hello","lights":0}
+   1546 ms  sound {"buffers":423,"of":423}
+   1805 ms  ui    открыт попап отправки лога
+   1805 ms  sound {"hush":"голоса заглушены: окно комментария"}
+   5016 ms  lag   {"fps":59,"over50":1,"over100":0,"worst":71,"at":"speaking мия:away"}
+  24992 ms  ui    попап лога закрыт — звук игры перезапущен
+  24993 ms  sound {"hush":"голоса возвращены"}
