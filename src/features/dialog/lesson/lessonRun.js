@@ -14,7 +14,7 @@ const STOP = Symbol('stop')
 
 export function createLessonRun({ beats, noTap = '', tries = [], resume = null, hideTr = [], tr = { isOpen: () => true, hide() {} }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
-  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: (resume?.step ?? 0) > 0 ? 'icon' : 'none', dim: false, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
+  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: (resume?.step ?? 0) > 0 ? 'icon' : 'none', dim: false, oldGone: false, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, demoAt = -1, strayAt = -Infinity, tapAt = -Infinity, listenTimer = 0, tryN = 0
   const picks = {}
   let trSeen = 0 // переводов фразы сверху, прозвучавших в начале: первые FREE_TR идут всегда, перед следующим Пит говорит hideTr и перевод скрывается (st.trMode: big → morph → icon)
@@ -38,16 +38,23 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   // «вернуть можно вот на эту кнопку» — кружок на месте ('icon'), экран возвращается. Дальше голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
   const forced = () => st.trMode === 'none'
   async function mean(b) {
+    set({ top: st.top ? { ...st.top, ru: b.ru } : st.top }) // перевод третьей фразы показан, пока Пит предупреждает; закрывается, когда прозвучало «и не буду его проговаривать»
     if (b.ru && st.trMode === 'none' && trSeen >= FREE_TR) {
       const [a, m, e] = hideTr
       set({ trMode: 'appear', dim: true }); await say(a)
-      set({ trMode: 'morph' }); tr.hide?.(); await say(m)
+      set({ trMode: 'morph' }); await say(m)
+      tr.hide?.()
       set({ trMode: 'icon' }); await say(e)
       set({ dim: false })
     }
-    set({ top: st.top ? { ...st.top, ru: b.ru } : st.top })
     if (!b.ru || forced() || tr.isOpen()) await say(b.text)
     if (b.ru && st.trMode === 'none') trSeen += 1
+  }
+  // Шаг кончился: фраза сверху не пропадает кадром, а плавно гаснет (oldTop со стилем plsnTop--gone), потом убирается
+  function leave(b) {
+    if (b.keep || !st.top) { set({ sub: '' }); return }
+    set({ sub: '', oldTop: st.top, oldGone: true, top: null })
+    setTimer(() => { if (st.oldGone) set({ oldTop: null, oldGone: false }) }, 450)
   }
   async function demo(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
@@ -111,7 +118,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   // Ход ленты: прошлые пилюли уезжают вверх, новые (если есть) приезжают снизу — одновременно
   async function belt(pills, patch = {}) {
     const topMoves = 'top' in patch && patch.top !== st.top // фраза сверху меняется ходом ленты: прошлая уезжает вместе с прошлыми пилюлями, новая приезжает с новыми
-    set({ ...patch, old: st.pills, oldTop: topMoves ? st.top : null, topBelt: topMoves ? st.belt + 1 : st.topBelt, pills, belt: st.belt + 1, lane: pills.length ? 'in' : 'out' })
+    set({ ...patch, old: st.pills, oldGone: false, oldTop: topMoves ? st.top : null, topBelt: topMoves ? st.belt + 1 : st.topBelt, pills, belt: st.belt + 1, lane: pills.length ? 'in' : 'out' })
     await live(sleep(pills.length ? IN_MS : OUT_MS))
     set({ old: [], oldTop: null, lane: pills.length ? 'hold' : 'none' })
   }
@@ -143,7 +150,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
         await live(sleep(DONE_MS))
         await belt([], b.keep ? { picked: -1 } : { picked: -1, top: null }) // ответ засчитан — пилюли и их фраза сверху уезжают вместе, не висят над следующей репликой (владелец 2026-12-10, 2026-12-17); keep — фраза остаётся следующему шагу
         await say(after)
-      } else if (b.t === 'leave') set({ sub: '', ...(b.keep ? {} : { top: null }) })
+      } else if (b.t === 'leave') leave(b)
     }
     set({ sub: '', phase: 'talk' })
     return { done: true, picks }

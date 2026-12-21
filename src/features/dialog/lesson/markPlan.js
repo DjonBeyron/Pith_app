@@ -1,7 +1,7 @@
 // Выделение слов в репетиции (владелец 2026-12-21): на фразу (и на каждую пилюлю) — РОВНО ОДНО выделенное слово или связка одним акцентным цветом, остальное — дефолтный цвет; в переводе —
 // соответствующее русское слово приглушённым оттенком того же цвета, остальной перевод тусклее. Чистые функции, без React.
 // Кандидаты — пары [английское, русское] шага (pairs в данных урока, mikafeLesson.js). План выбора считается заранее на весь урок (planMarks): слова модуля (lesson.moduleWords) — первый приоритет,
-// слабые слова из «Моей памяти» (weak) — второй, остальные — третий; выделенное раньше уступает следующему кандидату того же уровня (по всей репетиции), нет других — повторяется.
+// слабые слова из «Моей памяти» (weak) — второй, остальные — третий; выделенное раньше уступает любому другому кандидату (по всей репетиции), нет других — повторяется (в одном наборе пилюль — никогда). Фразы короче трёх слов не выделяются.
 const norm = s => String(s ?? '').toLowerCase().replace(/[\u2019\u2018\u02bc`]/g, "'")
 const wordsOf = s => norm(s).split(/[^\p{L}\p{N}']+/u).filter(Boolean)
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -36,39 +36,44 @@ export function tokenMark(tokens, phrase) {
   return out
 }
 
-/** Урок → единицы по порядку показа: фраза сверху, пилюли, ответ собеседника ({ text, ru, pairs }); скрытая быстрая фраза не показывается — в плане её нет */
+/** Урок → единицы по порядку показа: фраза сверху, пилюли (set — номер шага: пилюли одного набора), ответ собеседника ({ text, ru, pairs, set }); скрытая быстрая фраза не показывается — в плане её нет */
 function unitsOf(lesson) {
   const out = []
   for (const s of lesson.steps ?? []) {
     const pairs = s.pairs ?? []
     if (s.ask && !s.ask.hidden) out.push({ text: s.ask.text, ru: s.ask.ru, pairs })
-    for (const p of s.pills ?? []) out.push({ text: p.en, ru: p.ru, pairs })
+    for (const p of s.pills ?? []) out.push({ text: p.en, ru: p.ru, pairs, set: s })
     if (s.reply) out.push({ text: s.reply.text, ru: s.reply.ru, pairs })
   }
   return out
 }
 
+export const MARK_MIN_WORDS = 3 // выделение — от трёх слов в фразе (владелец 2026-12-21): в «Small, please» его нет
+
 /**
- * План выделений на весь урок: Map ключ фразы (markKey) → [en, ru] выбранной пары. Детерминированно.
- * Порядок выбора: уровень (1 — слово модуля, 2 — слабое слово из памяти, 3 — прочее), есть ли русское слово в переводе, сколько раз уже выделялось, содержательность, длина.
+ * План выделений на весь урок: Map ключ фразы (markKey) → [en, ru] выбранной пары. Детерминированно. Фраза до MARK_MIN_WORDS слов — без выделения (ни в английском, ни в переводе).
+ * Порядок выбора: сначала слова, которых в репетиции ещё не выделяли (ЛЮБОГО уровня), потом уровень (1 — слово модуля, 2 — слабое слово из памяти, 3 — прочее), есть ли русское слово в переводе,
+ * содержательность, длина. Выделенное раньше повторяется, только если в фразе нет других кандидатов; в одном наборе пилюль одно слово не выделяется дважды никогда (нет кандидата — пилюля без выделения).
  * weak — слова из «Моей памяти», ещё не окрепшие (необязательно; нет данных — пусто).
  */
 export function planMarks(lesson, { weak = [] } = {}) {
   const mod = new Set((lesson.moduleWords ?? []).flatMap(wordsOf)), wk = new Set(weak.flatMap(wordsOf))
-  const used = new Map(), plan = new Map()
+  const used = new Set(), plan = new Map(), inSet = new Map()
   for (const u of unitsOf(lesson)) {
     const key = markKey(u.text)
-    if (!key || plan.has(key)) continue
-    const rows = u.pairs.map((p, i) => ({ p, i })).filter(({ p }) => markRange(u.text, p[0]))
+    if (!key || plan.has(key) || wordsOf(u.text).length < MARK_MIN_WORDS) continue
+    const taken = u.set ? (inSet.get(u.set) ?? inSet.set(u.set, new Set()).get(u.set)) : null
+    const rows = u.pairs.map((p, i) => ({ p, i })).filter(({ p }) => markRange(u.text, p[0]) && !taken?.has(markKey(p[0])))
     if (!rows.length) continue
     const score = ({ p, i }) => {
       const w = wordsOf(p[0])
-      return [w.some(x => mod.has(x)) ? 1 : w.some(x => wk.has(x)) ? 2 : 3, u.ru && markRange(u.ru, p[1]) ? 0 : 1, used.get(markKey(p[0])) ?? 0, w.every(x => NOISE.has(x)) ? 1 : 0, -p[0].length, i]
+      return [used.has(markKey(p[0])) ? 1 : 0, w.some(x => mod.has(x)) ? 1 : w.some(x => wk.has(x)) ? 2 : 3, u.ru && markRange(u.ru, p[1]) ? 0 : 1, w.every(x => NOISE.has(x)) ? 1 : 0, -p[0].length, i]
     }
     const cmp = (a, b) => { const x = score(a), y = score(b); for (let k = 0; k < x.length; k += 1) if (x[k] !== y[k]) return x[k] - y[k]; return 0 }
     const best = rows.sort(cmp)[0].p
     plan.set(key, best)
-    used.set(markKey(best[0]), (used.get(markKey(best[0])) ?? 0) + 1)
+    used.add(markKey(best[0]))
+    taken?.add(markKey(best[0]))
   }
   return plan
 }

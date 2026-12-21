@@ -1,5 +1,6 @@
 import { playSound } from '../../shared/lib/sounds.js'
 import { pillWin } from './ui/bellSound.js'
+import { clog } from './ui/chatLog.js'
 import { listWordMemory } from '../../shared/api/memoryApi.js'
 import { weakWordsOf } from './lesson/weakWords.js'
 import { useState, useCallback, useEffect, useMemo } from 'react'
@@ -83,7 +84,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     setPaused(true)
     say('text', LESSON_TEXT.paused)
   }, [given.id, say])
-  const pick = useCallback(id => { if (id === 'lesson') pillWin(); else playSound('answer-correct', 'финал: выбор пути'); /* репетиция этим же касанием открывает микрофон: файл интерфейса на iPhone запаздывал — играем синтезом */ say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
+  const pick = useCallback(id => { clog('pick', id); if (id === 'lesson') pillWin(); else playSound('answer-correct', 'финал: выбор пути'); /* репетиция этим же касанием открывает микрофон: файл интерфейса на iPhone запаздывал — играем синтезом */ say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])
   const passEnd = useCallback(() => setPass(null), [])
   useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)
@@ -112,7 +113,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   return (
     <div className="dlgFinal">
       <div style={{ display: stage === 'scene' ? 'none' : 'contents' }}>
-        <DialogChat messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : CARDS_OFF}
+        <DialogChat admin={isRealAdmin} dialogId={dialog.id ?? ''} messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : CARDS_OFF}
           choice={before ? choice : null} waiting={stage === 'outro' && !result} onFinishTap={result && !finish ? openFinish : null} onClose={before ? onClose : onSummaryClose} />
       </div>
       {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson lesson={lesson} weakWords={weak} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}

@@ -50,3 +50,5 @@
 .dlgResume span { font-size: 15px; opacity: 0.85; }
 @keyframes dlgResumeIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dlgResume { animation: none; } }
+/* Кнопка «📤» журнала чата (админ): под шапкой слева, как у репетиции и сцены */
+.dlgChatRoot .dlgChatLogBtn { position: absolute; top: calc(env(safe-area-inset-top) + 62px); left: calc(env(safe-area-inset-left) + 14px); z-index: 9; width: 28px; height: 28px; min-width: 0; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0.75; }

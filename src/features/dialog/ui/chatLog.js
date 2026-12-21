@@ -1,0 +1,23 @@
+import { dialogHeader } from './dialogLog.js'
+import { getSoundLog } from '../../../shared/lib/soundTrace.js'
+
+// Журнал ЧАТА финала (владелец 2026-12-21: «звуки в чате сломались, сделай лог»): что и когда появилось на экране (точки «печатает», сообщения, панель выбора, касания)
+// и что и когда прозвучало. Отправляется кнопкой «📤» в чате (админ) файлом pithy-chat-…; в конце — трассировка звуков интерфейса (soundTrace.js): запрос, через сколько зазвучал, доиграл ли.
+const MAX = 600
+let lines = [], t0 = 0
+const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+export function clogReset(info = {}) { lines = []; t0 = now(); clog('start', info) }
+export function clog(kind, data = '') {
+  lines.push(`${String(Math.round(now() - t0)).padStart(7)} ms  ${String(kind).padEnd(5)} ${typeof data === 'string' ? data : JSON.stringify(data)}`)
+  if (lines.length > MAX) lines.shift()
+}
+export const chatLogLines = () => lines.slice()
+const soundLines = () => {
+  const { сводка, запросы } = getSoundLog()
+  return ['', 'ЗВУКИ ИНТЕРФЕЙСА (последние запросы):', JSON.stringify(сводка), ...запросы.slice(-60).map(r => JSON.stringify(r))]
+}
+/** Файл для отправки: { name, text } */
+export function chatJournal(at = new Date()) {
+  const stamp = at.toISOString().slice(0, 19).replace(/[:T]/g, '-')
+  return { name: `pithy-chat-${stamp}.txt`, text: `ЖУРНАЛ ЧАТА ФИНАЛА\n${dialogHeader(at)}${lines.join('\n')}\n${soundLines().join('\n')}\n` }
+}

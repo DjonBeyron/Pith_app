@@ -1,7 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import DialogPizzaBox from './DialogPizzaBox.jsx'
 import { createDropQueue } from './dropQueue.js'
-import DialogCup from './DialogCup.jsx'
 import DialogBought from './DialogBought.jsx'
 import '../../../styles/dialog-pizza.css'
 import '../../../styles/dialog-counter.css'
@@ -21,7 +20,6 @@ function DialogCounter({ wait = false, call = false, pizza = false, taking = fal
   const up = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setPress(false), 150) }
   return (
     <div className="dlgCounter">
-      <DialogCup />
       <svg className="dlgCounterItems dlgCounterItems--l" viewBox="0 0 30 56" width="30" height="56">
         <ellipse cx="15" cy="52" rx="13" ry="3" fill="#000" opacity="0.18" />
         <rect x="4" y="16" width="22" height="36" rx="5" fill="#dff1f4" opacity="0.85" />

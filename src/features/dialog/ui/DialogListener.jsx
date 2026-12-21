@@ -22,7 +22,7 @@ const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } ca
 const markTap = () => { try { localStorage.setItem(TAP_SEEN, '1') } catch { /* приватный режим */ } }
 export const LOCK_MS = 550 // услышан ВЕРНЫЙ ответ и за это время текст не изменился — запись закрывается, ответ засчитан (журнал владельца 2026-12-20: первое «Hi» услышано, но запись ждала дальше, он повторил — вышло «Hi hi» и отказ). Пауза нужна, чтобы «cheese… and pepperoni» не оборвать на «cheese»
 const VOICE_LEVEL = 0.05 // уровень микрофона, с которого звук считаем голосом (для журнала)
-const FLOW_MAX_MS = 700 // дольше не ждём первого звука с микрофона: круг включается и без него
+const FLOW_MAX_MS = 3000 // дольше не ждём первого звука с микрофона: круг включается и без него (журнал 2026-12-21: за 700 мс звук ещё не шёл, и сказанное сразу «Hi» пропало — круг уже был зелёным)
 const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-12-20: быстрое «Hi» в ответ на приветствие попадало в эту паузу — микрофон ещё не слушал, «hi не определяется»). Мия уже договорила (событие ended), хвоста хватает 0,2 с. Раньше: пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
@@ -47,10 +47,9 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
     if (sp.phase !== 'run' || !flowLevel?.subscribe) return undefined
     runAt.current = Date.now()
     let off = null, got = false
-    const on = why => { if (got) return; got = true; dlog('mic', { flow: why ?? Date.now() - runAt.current }); setFlow(true); off?.(); off = null }
-    const t = setTimeout(() => on(`нет сигнала ${FLOW_MAX_MS} мс — круг включён без него`), FLOW_MAX_MS)
-    off = flowLevel.subscribe(v => { if (v > 0) on() })
-    if (got) { off?.(); off = null }
+    const on = () => { if (got) return; got = true; setFlow(true) }
+    const t = setTimeout(() => { if (!got) dlog('mic', { flow: `нет сигнала ${FLOW_MAX_MS} мс — круг включён без него` }); on() }, FLOW_MAX_MS)
+    off = flowLevel.subscribe(v => { if (v > 0) { dlog('mic', { flow: Date.now() - runAt.current }); on(); off?.(); off = null } }) // время первого звука пишем всегда, даже после запасного включения
     return () => { clearTimeout(t); off?.(); setFlow(false) }
   }, [sp.phase, flowLevel])
   const flowing = flow || !flowLevel?.subscribe

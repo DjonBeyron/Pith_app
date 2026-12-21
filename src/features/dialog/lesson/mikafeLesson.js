@@ -66,14 +66,14 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'reason', bridge: ['дальше называешь, что именно ты стараешься делать'],
-      pairs: [["I'm trying to", 'я стараюсь']],
+      pairs: [["I'm trying to", 'я стараюсь'], ['save money', 'экономить'], ['eat less sugar', 'есть меньше сладкого']],
       ask: { text: "I'm trying to…", ru: 'Я стараюсь…', silent: true },
       pills: [{ en: "I'm trying to save money", ru: 'я стараюсь экономить' }, { en: "I'm trying to eat less sugar", ru: 'я стараюсь есть меньше сладкого' }],
       lead: 'я скажу так', pick: 1, turn: 'выбери свою причину и скажи целиком',
     },
     {
       id: 'refuse', bridge: ['а теперь всё вместе, отказ и причина одной фразой. тебе снова предлагают торт'],
-      pairs: [['chocolate cake', 'шоколадного торта'], ["I'm trying to", 'я стараюсь'], ['I see', 'понятно']],
+      pairs: [['chocolate cake', 'шоколадного торта'], ["I'm trying to", 'я стараюсь'], ['save money', 'экономить'], ['eat less sugar', 'есть меньше сладкого'], ['I see', 'понятно']],
       ask: { text: 'Would you like some chocolate cake?', ru: 'Не желаете шоколадного торта?' },
       pills: [{ en: "No thanks, I'm trying to save money", ru: 'нет, спасибо, я стараюсь экономить' }, { en: "No thanks, I'm trying to eat less sugar", ru: 'нет, спасибо, я стараюсь есть меньше сладкого' }],
       lead: 'я отвечу так', pick: 0, turn: 'теперь ты, целиком',
@@ -82,7 +82,7 @@ export const MIKAFE_LESSON = {
     // Мия слышит причину и предлагает другое (как в сцене): сказал «экономлю» — кола за доллар, сказал «без сахара» — салат. Причина каждый раз новая, «No thanks» уже можно не говорить
     {
       id: 'drink', solo: true, bridge: ['тебя услышали и предложат другое, подешевле. экономия тут уже не причина, нужна новая'],
-      pairs: [['dollar', 'доллар'], ['cola', 'колу'], ["I'm trying to", 'я стараюсь'], ['sugar', 'сахара']],
+      pairs: [['dollar', 'доллар'], ['cola', 'колу'], ["I'm trying to", 'я стараюсь'], ['drink less soda', 'пить меньше газировки'], ['eat less sugar', 'есть меньше сладкого'], ['sugar', 'сахара']],
       ask: { text: 'A cola then? Only one dollar!', ru: 'Тогда колу? Всего один доллар!' }, mean: 'это значит, тогда колу, всего один доллар',
       pills: [{ en: "I'm trying to drink less soda", ru: 'я стараюсь пить меньше газировки' }, { en: "I'm trying to eat less sugar", ru: 'я стараюсь есть меньше сладкого' }],
       turn: 'здесь уже без моего примера, выбери и скажи',
@@ -90,7 +90,7 @@ export const MIKAFE_LESSON = {
     },
     {
       id: 'salad', solo: true, bridge: ['и ещё раз, чтобы фраза сама слетала с языка'],
-      pairs: [['healthy', 'полезно'], ['salad', 'салат'], ["I'm trying to", 'я стараюсь'], ['Okay', 'ладно']],
+      pairs: [['healthy', 'полезно'], ['salad', 'салат'], ["I'm trying to", 'я стараюсь'], ['eat less', 'есть меньше'], ['eat healthy', 'питаться правильно'], ['Okay', 'ладно']],
       ask: { text: 'A salad then? Very healthy!', ru: 'Тогда салат? Очень полезно!' }, mean: 'это значит, тогда салат, очень полезно',
       pills: [{ en: "I'm trying to eat less", ru: 'я стараюсь есть меньше' }, { en: "I'm trying to eat healthy", ru: 'я стараюсь питаться правильно' }],
       turn: 'отвечай сам',

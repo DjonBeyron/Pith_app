@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { Check, Heart } from 'lucide-react'
-import pitHead from './pitHeadPreload.js'
+import pitHead from '../../../shared/assets/pitHead.webp'
+import './pitHeadPreload.js'
 
 // Пит «на связи» в сцене финала (владелец 2026-12-11): аватар в правом верхнем углу (голова в кружке, уши и зелёная точка «онлайн» выходят за кружок) и его ПРОСЬБА —
 // свой интерес Пита в сцене (dialog.scene.brief). В начале сцены просьба пару секунд видна плашкой под аватаром (up), потом сжимается в него; тап по аватару показывает
@@ -46,7 +47,7 @@ function PitTask({ task = null, steps = null, up = false, open = false, onToggle
       )}
       <button type="button" className="dlgPitBtn" onClick={task ? onToggle : undefined} aria-label="Просьба от Пита" aria-expanded={shown} data-popup-pass="" data-testid="dialog-pit">
         <span className="dlgPitRing" aria-hidden="true" />
-        <span className="dlgPitHead" aria-hidden="true"><img src={pitHead} alt="" draggable={false} decoding="sync" fetchpriority="high" />{auto && <span className="dlgPitEyes"><Heart size={11} fill="currentColor" strokeWidth={0} /><Heart size={11} fill="currentColor" strokeWidth={0} /></span>}</span>
+        <span className="dlgPitHead" aria-hidden="true"><img src={pitHead} alt="" draggable={false} decoding="async" />{auto && <span className="dlgPitEyes"><Heart size={11} fill="currentColor" strokeWidth={0} /><Heart size={11} fill="currentColor" strokeWidth={0} /></span>}</span>
         {auto && <span className="dlgPitHearts" aria-hidden="true"><Heart size={10} fill="currentColor" strokeWidth={0} /><Heart size={8} fill="currentColor" strokeWidth={0} /><Heart size={9} fill="currentColor" strokeWidth={0} /></span>}
         <span className="dlgPitDot" aria-hidden="true" />
       </button>

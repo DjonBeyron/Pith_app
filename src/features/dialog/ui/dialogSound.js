@@ -10,7 +10,7 @@
 import { startGameAudio } from '../../player/modules/rotate-phone/wordLaneStart.js'
 import { endGameAudio } from '../../player/modules/rotate-phone/useGameAudioModes.js'
 import { restartGameAudio } from '../../../shared/lib/gameAudioRestart.js'
-import { getGameMic, closeGameMic, shutGameMic } from '../../../shared/lib/gameMic.js'
+import { getGameMic, closeGameMic, shutGameMic, gameMicAlive } from '../../../shared/lib/gameMic.js'
 import { readMicGain } from '../../../shared/lib/gameMicGain.js'
 import { gameMicHold } from '../../../shared/lib/gameMicHold.js'
 import { setGameMounted } from '../../../shared/lib/gameAudioLife.js'
@@ -34,7 +34,7 @@ const quiet = { wake: () => { unlockGameCtx(); return Promise.resolve() }, rewak
 const gameStart = (opts = {}, deps = {}) => startGameAudio({ ...NO_WORDS, mic: true, ...opts }, { ...quiet, ...deps })
 const GAME = {
   start: gameStart, restart: why => restartGameAudio({ voice: true, why, start: d => gameStart({}, d) }),
-  end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) }, shutMic: shutGameMic,
+  end: () => { endGameAudio(); closeGameMic() }, shut: why => { endGameAudio(); shutGameMic(why) }, shutMic: shutGameMic, micAlive: gameMicAlive,
   getGameMic, readMicGain, getGameCtx, unlockGameCtx, outputOf, cleanOutputOf, hushClean, sceneEl: getSceneAudioElement, setVoiceClean, setSceneAudioOverride, setGameMounted, stopGameBuffers, holdReset: () => gameMicHold.reset(),
   loadBuffer: loadVoiceBuffer, bufferOf: voiceBuffer, slowOf: slowVoiceBuffer, dropBuffers: dropVoiceBuffers, bufferAudio: createBufferAudio,
 }
@@ -149,7 +149,7 @@ export function createDialogSound({ deps = GAME, doc = globalThis.document, isOn
       try { fake?.pause() } catch { /* уже стоит */ }
       fake = null; dropRouted('сцена закрыта')
       if (loud) { loud = false; try { deps.stopGameBuffers() } catch { /* нечего */ } deps.dropBuffers() }
-      if (!mic) { if (why) try { deps.shutMic(why) } catch { /* потока нет */ } return }
+      if (!mic) { if (why && deps.micAlive?.()) try { log('sound', { mic: `поток прошлой игры закрыт: ${why}` }); deps.shutMic(why) } catch { /* потока нет */ } return }
       mic = false
       try { if (why) deps.shut(why); else deps.end() } catch { /* уже закрыт */ }
       deps.setGameMounted(false)

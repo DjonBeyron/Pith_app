@@ -8,14 +8,14 @@ const tick = () => new Promise(r => setTimeout(r, 0))
 const HIDE = MIKAFE_LESSON.hideTr
 // Прогон урока до конца: что Пит произнёс и как менялся верх; open — открыт ли перевод к моменту, когда его скрывает Пит (hide() закрывает)
 async function play(open0, resume = null) {
-  const lesson = lessonOf({ lesson: MIKAFE_LESSON }), said = [], states = []
+  const lesson = lessonOf({ lesson: MIKAFE_LESSON }), said = [], states = [], openAt = {}
   let clock = 0, open = open0
-  const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
+  const voice = { say: async t => { said.push(t); openAt[t] = open; await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
   const hear = { arm() {}, mute() {}, stop() {}, isOff: () => true }
   let run = null
   run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, resume, hideTr: lesson.hideTr, tr: { isOpen: () => open, hide: () => { open = false } }, voice, hear, sleep: tick, now: () => (clock += 1000), show: s => { states.push(s); if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
   const res = await run.start()
-  return { said, states, res }
+  return { said, states, res, openAt }
 }
 const MEAN_HELLO = 'это значит, привет, добро пожаловать в Микафе', MEAN_ORDER = 'это значит, что вам принести', MEAN_SURE = 'это значит, конечно'
 const PILL_HELLO = 'это значит, здравствуйте' // перевод пилюли, которую Пит показывает сам (шаг hello, pick 1)
@@ -76,6 +76,16 @@ describe('перевод: переключатель', () => {
     const hello = states.filter(s => s.top?.text === 'Hi! Welcome to Mikafe.')
     expect(hello.at(-1).top.ru).toBe('Привет! Добро пожаловать в Микафе.')
     expect(states.find(s => s.top?.hidden).top.ruAll).toBe('')
+  })
+  it('до конца второй части реплики перевод открыт и все «это значит…» звучат; закрывается только после «и не буду его проговаривать»', async () => {
+    const { said, openAt } = await play(true)
+    const end = said.indexOf(HIDE[1])
+    const means = said.map((t, i) => [t, i]).filter(([t]) => /^это (значит|переводится как)/.test(t))
+    expect(means.filter(([, i]) => i < end).length).toBe(4) // фразы 1 и 2 и их пилюли
+    expect(means.filter(([, i]) => i > end)).toEqual([])
+    expect(openAt[HIDE[0]]).toBe(true)
+    expect(openAt[HIDE[1]]).toBe(true) // пока Пит говорит про «не буду проговаривать», перевод ещё открыт
+    expect(openAt[HIDE[2]]).toBe(false)
   })
   it('до третьей фразы кнопки нет ни в каком виде (режим none); после продолжения — сразу кружок', async () => {
     const { states } = await play(true)
