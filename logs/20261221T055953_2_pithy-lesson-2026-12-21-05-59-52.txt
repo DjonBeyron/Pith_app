@@ -1,0 +1,251 @@
+ЖУРНАЛ РЕПЕТИЦИИ С ПИТОМ
+Pithy — журнал финала-диалога, v3.3.571
+время: 2026-12-21T05:59:52.257Z
+диалог: {}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×812 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"dialog":"mikafe-pizza","steps":12,"beats":102,"screen":"402x812","dpr":3}
+     24 ms  anim  start plsnFadeIn plsnTop
+     24 ms  anim  end plsnFadeIn plsnTop 300мс
+   1782 ms  st    {"belt":0,"lane":"none","phase":"talk","at":0,"picked":-1,"pills":[]}
+   1782 ms  say   ▶ пройдём весь разговор в кафе по шагам, я показываю, ты повто
+   1782 ms  sound голос: буфер, без обработки, файл прогрет
+   1798 ms  anim  start plsnIn plsnPills
+   2699 ms  anim  end plsnIn plsnPills 900мс
+   5036 ms  lag   {"fps":59,"over50":1,"over100":0,"worst":59,"at":""}
+   6761 ms  say   ■ пройдём весь разговор в 
+   6761 ms  say   ▶ итак, ты заходишь, и тебе говорят
+   9654 ms  say   ■ итак, ты заходишь, и теб
+   9655 ms  st    {"top":"0/4"}
+   9655 ms  say   ▶ Hi! Welcome to Mikafe.
+   9697 ms  st    {"top":"1/4"}
+  10523 ms  st    {"top":"2/4"}
+  10963 ms  st    {"top":"3/4"}
+  11099 ms  st    {"top":"4/4"}
+  11945 ms  say   ■ Hi! Welcome to Mikafe.
+  11946 ms  say   ▶ это значит, привет, добро пожаловать в Микафе
+  15254 ms  say   ■ это значит, привет, добр
+  15255 ms  st    {"belt":1,"lane":"in","at":1,"pills":["Hi","Hello","Hey"]}
+  15266 ms  belt  {"n":1,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":3},"topOld":"нет","topNew":"нет"}}
+  15267 ms  anim  start plsnBelt plsnThreads
+  15267 ms  anim  start plsnIn plsnPills
+  16155 ms  st    {"lane":"hold"}
+  16156 ms  say   ▶ ответить можно по-разному, я скажу так
+  16167 ms  anim  end plsnBelt plsnThreads 900мс
+  16168 ms  anim  end plsnIn plsnPills 900мс
+  16569 ms  belt  {"n":1,"end":"время","ms":1303,"frames":79,"worst":25,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  18758 ms  say   ■ ответить можно по-разном
+  18759 ms  st    {"pills":["Hi","Hello [demo]","Hey"]}
+  18759 ms  say   ▶ Hello
+  19873 ms  say   ■ Hello
+  19873 ms  st    {"pills":["Hi","Hello [demo done]","Hey"]}
+  19873 ms  say   ▶ это значит, здравствуйте
+  19885 ms  anim  start plsnShake plsnPill
+  20385 ms  anim  end plsnShake plsnPill 500мс
+  21875 ms  say   ■ это значит, здравствуйте
+  21875 ms  st    {"pills":["Hi","Hello","Hey"]}
+  21876 ms  say   ▶ теперь ты, выбери любую и скажи
+  24816 ms  say   ■ теперь ты, выбери любую 
+  24817 ms  st    {"phase":"you"}
+  27844 ms  st    {"picked":0,"pills":["Hi [lit]","Hello","Hey"]}
+  27844 ms  say   ▶ попробуй сказать
+  27859 ms  anim  start plsnPick plsnPill
+  28202 ms  anim  start plsnCharge plsnPill
+  28203 ms  anim  end plsnPick plsnPill 340мс
+  29461 ms  say   ■ попробуй сказать
+  29462 ms  say   ▶ Hi
+  30392 ms  say   ■ Hi
+  30734 ms  st    {"pills":["Hi [lit ear]","Hello","Hey"]}
+  30737 ms  anim  cancel plsnCharge plsnPill
+  30737 ms  anim  start plsnGo plsnPill
+  30737 ms  anim  start plsnOk plsnMic
+  31048 ms  anim  end plsnOk plsnMic 300мс
+  31149 ms  anim  start plsnEar plsnPill
+  31149 ms  anim  end plsnGo plsnPill 400мс
+  31177 ms  st    {"phase":"talk","pills":["Hi [done]","Hello","Hey"]}
+  31182 ms  anim  cancel plsnEar plsnPill
+  31182 ms  anim  start plsnWin plsnPill
+  31182 ms  anim  start plsnExhale plsnPill
+  31315 ms  anim  start plsnOk plsnOk
+  31428 ms  anim  start plsnExhale plsnPill
+  31657 ms  anim  end plsnOk plsnOk 350мс
+  31790 ms  anim  end plsnWin plsnPill 600мс
+  31991 ms  anim  end plsnExhale plsnPill 800мс
+  32078 ms  st    {"belt":2,"lane":"out","picked":-1,"pills":[],"old":3,"oldTop":1,"top":null}
+  32087 ms  belt  {"n":2,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":3},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  32091 ms  anim  start plsnBelt plsnThreads
+  32091 ms  anim  start plsnOut plsnTop.plsnTop--old
+  32091 ms  anim  start plsnIn plsnTop.plsnTop--in
+  32091 ms  anim  start plsnOut plsnPills.plsnPills--old
+  32091 ms  anim  start plsnIn plsnPills
+  32780 ms  st    {"lane":"none","old":null,"oldTop":null}
+  32780 ms  say   ▶ поздоровались, теперь к делу. тебя спросят, что принести
+  32991 ms  anim  end plsnBelt plsnThreads 900мс
+  32991 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  32991 ms  anim  end plsnIn plsnPills 900мс
+  33393 ms  belt  {"n":2,"end":"время","ms":1307,"frames":79,"worst":24,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":1.4,"pxOffAt":204,"oldGoneAt":705}
+  36605 ms  say   ■ поздоровались, теперь к 
+  36606 ms  st    {"top":"0/5"}
+  36606 ms  say   ▶ What can I get you?
+  36646 ms  st    {"top":"1/5"}
+  37114 ms  st    {"top":"2/5"}
+  37291 ms  st    {"top":"3/5"}
+  37379 ms  st    {"top":"4/5"}
+  37642 ms  st    {"top":"5/5"}
+  38139 ms  say   ■ What can I get you?
+  38139 ms  say   ▶ это значит, что вам принести
+  40192 ms  say   ■ это значит, что вам прин
+  40192 ms  st    {"belt":3,"lane":"in","at":2,"pills":["A pizza, please","One pizza, please"]}
+  40196 ms  belt  {"n":3,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":2},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+  40208 ms  anim  start plsnBelt plsnThreads
+  40208 ms  anim  start plsnIn plsnPills
+  41093 ms  st    {"lane":"hold"}
+  41094 ms  say   ▶ я закажу себе пиццу
+  41109 ms  anim  end plsnBelt plsnThreads 900мс
+  41109 ms  anim  end plsnIn plsnPills 900мс
+  41509 ms  belt  {"n":3,"end":"время","ms":1313,"frames":79,"worst":22,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  42861 ms  say   ■ я закажу себе пиццу
+  42861 ms  st    {"pills":["A pizza, please [demo]","One pizza, please"]}
+  42861 ms  say   ▶ A pizza, please
+  44368 ms  say   ■ A pizza, please
+  44368 ms  st    {"pills":["A pizza, please [demo done]","One pizza, please"]}
+  44368 ms  say   ▶ это переводится как, пиццу, пожалуйста
+  44376 ms  anim  start plsnShake plsnPill
+  44876 ms  anim  end plsnShake plsnPill 500мс
+  47440 ms  say   ■ это переводится как, пиц
+  47440 ms  st    {"pills":["A pizza, please","One pizza, please"]}
+  47440 ms  say   ▶ твоя очередь
+  48893 ms  say   ■ твоя очередь
+  48894 ms  st    {"phase":"you"}
+  49784 ms  st    {"picked":1,"pills":["A pizza, please","One pizza, please [lit]"]}
+  49784 ms  say   ▶ скажи вслух
+  49800 ms  anim  start plsnPick plsnPill
+  50143 ms  anim  start plsnCharge plsnPill
+  50143 ms  anim  end plsnPick plsnPill 340мс
+  51242 ms  say   ■ скажи вслух
+  51242 ms  say   ▶ One pizza, please
+  52824 ms  say   ■ One pizza, please
+  53166 ms  st    {"pills":["A pizza, please","One pizza, please [lit ear]"]}
+  53177 ms  anim  cancel plsnCharge plsnPill
+  53177 ms  anim  start plsnGo plsnPill
+  53177 ms  anim  start plsnOk plsnMic
+  53481 ms  anim  end plsnOk plsnMic 300мс
+  53581 ms  anim  start plsnEar plsnPill
+  53581 ms  anim  end plsnGo plsnPill 400мс
+  54583 ms  st    {"phase":"talk","pills":["A pizza, please","One pizza, please [done]"]}
+  54598 ms  anim  cancel plsnEar plsnPill
+  54598 ms  anim  start plsnWin plsnPill
+  54598 ms  anim  start plsnExhale plsnPill
+  54731 ms  anim  start plsnOk plsnOk
+  54832 ms  anim  start plsnExhale plsnPill
+  55073 ms  anim  end plsnOk plsnOk 350мс
+  55206 ms  anim  end plsnWin plsnPill 600мс
+  55407 ms  anim  end plsnExhale plsnPill 800мс
+  55484 ms  st    {"belt":4,"lane":"out","picked":-1,"pills":[],"old":2,"oldTop":1,"top":null}
+  55493 ms  anim  start plsnBelt plsnThreads
+  55493 ms  anim  start plsnOut plsnTop.plsnTop--old
+  55493 ms  anim  start plsnIn plsnTop.plsnTop--in
+  55493 ms  anim  start plsnOut plsnPills.plsnPills--old
+  55493 ms  anim  start plsnIn plsnPills
+  55506 ms  belt  {"n":4,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":2},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  56185 ms  st    {"lane":"none","old":null,"oldTop":null}
+  56185 ms  st    {"top":"0/1"}
+  56185 ms  say   ▶ Sure!
+  56228 ms  st    {"top":"1/1"}
+  56407 ms  anim  end plsnBelt plsnThreads 900мс
+  56407 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  56407 ms  anim  end plsnIn plsnPills 900мс
+  56807 ms  belt  {"n":4,"end":"время","ms":1301,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":51,"oldGoneAt":684}
+  57189 ms  say   ■ Sure!
+  57189 ms  say   ▶ это значит, конечно
+  58877 ms  say   ■ это значит, конечно
+  58877 ms  say   ▶ у тебя отлично получается, давай я скрою перевод
+  59499 ms  anim  start plsnTrWave plsnTrMorph
+  59599 ms  anim  start plsnTrPulse plsnTrMorph
+  60299 ms  anim  start plsnTrWave plsnTrMorph
+  63205 ms  say   ■ у тебя отлично получаетс
+  63205 ms  say   ▶ и не буду его проговаривать
+  65258 ms  say   ■ и не буду его проговарив
+  65258 ms  say   ▶ ты можешь вернуть его вот на эту кнопку
+  67783 ms  say   ■ ты можешь вернуть его во
+  67784 ms  ui    перевод скрыт Питом
+  67800 ms  anim  cancel plsnTrPulse plsnTrMorph
+  67800 ms  anim  cancel plsnTrWave plsnTrMorph
+  67800 ms  anim  cancel plsnTrWave plsnTrMorph
+  68888 ms  st    {"oldTop":1,"top":null}
+  68889 ms  say   ▶ пицца будет, но какая? сейчас у тебя уточнят размер
+  68901 ms  anim  start plsnGone plsnTop.plsnTop--gone
+  69300 ms  anim  end plsnGone plsnTop.plsnTop--gone 400мс
+  69339 ms  st    {"oldTop":null}
+  73501 ms  say   ■ пицца будет, но какая? с
+  73501 ms  st    {"top":"0/5"}
+  73501 ms  say   ▶ Small or large for you?
+  73542 ms  st    {"top":"1/5"}
+  74314 ms  st    {"top":"2/5"}
+  74534 ms  st    {"top":"3/5"}
+  74890 ms  st    {"top":"4/5"}
+  75062 ms  st    {"top":"5/5"}
+  75607 ms  say   ■ Small or large for you?
+  75608 ms  st    {"belt":5,"lane":"in","at":3,"pills":["Small, please","Large, please"]}
+  75613 ms  belt  {"n":5,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":2},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+  75618 ms  anim  start plsnBelt plsnThreads
+  75618 ms  anim  start plsnIn plsnPills
+  76508 ms  st    {"lane":"hold"}
+  76509 ms  say   ▶ теперь ты
+  76518 ms  anim  end plsnBelt plsnThreads 900мс
+  76519 ms  anim  end plsnIn plsnPills 900мс
+  76919 ms  belt  {"n":5,"end":"время","ms":1306,"frames":79,"worst":25,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  77831 ms  say   ■ теперь ты
+  77831 ms  st    {"phase":"you"}
+  83778 ms  st    {"picked":0,"pills":["Small, please [lit]","Large, please"]}
+  83778 ms  say   ▶ повтори за мной
+  83789 ms  anim  start plsnPick plsnPill
+  84119 ms  anim  start plsnCharge plsnPill
+  84119 ms  anim  end plsnPick plsnPill 340мс
+  85469 ms  say   ■ повтори за мной
+  85469 ms  say   ▶ Small, please
+  87002 ms  say   ■ Small, please
+  87343 ms  st    {"pills":["Small, please [lit ear]","Large, please"]}
+  87353 ms  anim  cancel plsnCharge plsnPill
+  87353 ms  anim  start plsnGo plsnPill
+  87353 ms  anim  start plsnOk plsnMic
+  87665 ms  anim  end plsnOk plsnMic 300мс
+  87766 ms  anim  start plsnEar plsnPill
+  87766 ms  anim  end plsnGo plsnPill 400мс
+  89017 ms  st    {"phase":"talk","pills":["Small, please [done]","Large, please"]}
+  89032 ms  anim  cancel plsnEar plsnPill
+  89032 ms  anim  start plsnWin plsnPill
+  89032 ms  anim  start plsnExhale plsnPill
+  89166 ms  anim  start plsnOk plsnOk
+  89266 ms  anim  start plsnExhale plsnPill
+  89507 ms  anim  end plsnOk plsnOk 350мс
+  89641 ms  anim  end plsnWin plsnPill 600мс
+  89841 ms  anim  end plsnExhale plsnPill 800мс
+  89919 ms  st    {"belt":6,"lane":"out","picked":-1,"pills":[],"old":2,"oldTop":1,"top":null}
+  89930 ms  anim  start plsnBelt plsnThreads
+  89930 ms  anim  start plsnOut plsnTop.plsnTop--old
+  89930 ms  anim  start plsnIn plsnTop.plsnTop--in
+  89930 ms  anim  start plsnOut plsnPills.plsnPills--old
+  89930 ms  anim  start plsnIn plsnPills
+  89941 ms  belt  {"n":6,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":2},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  90619 ms  st    {"lane":"none","old":null,"oldTop":null}
+  90620 ms  st    {"top":"0/1"}
+  90620 ms  say   ▶ Okay!
+  90661 ms  st    {"top":"1/1"}
+  90841 ms  anim  end plsnBelt plsnThreads 900мс
+  90841 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  90841 ms  anim  end plsnIn plsnPills 900мс
+  91242 ms  belt  {"n":6,"end":"время","ms":1301,"frames":79,"worst":18,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":1,"pxOffAt":116,"oldGoneAt":683}
+  91834 ms  say   ■ Okay!
+  91834 ms  st    {"oldTop":1,"top":null}
+  91834 ms  say   ▶ с размером решили, остался вкус. только учти, носители часто
+  91841 ms  anim  start plsnGone plsnTop.plsnTop--gone
+  92242 ms  anim  end plsnGone plsnTop.plsnTop--gone 400мс
+  92285 ms  st    {"oldTop":null}
+  93153 ms  ui    открыт попап отправки журнала — репетиция на паузе, слух остановлен
+  95121 ms  lag   {"fps":59,"over50":1,"over100":0,"worst":65,"at":"belt 6 none talk"}
+  98776 ms  say   ■ с размером решили, остал
+  98776 ms  st    {"top":"0/3"}
+ 117293 ms  ui    попап журнала закрыт — звук игры перезапущен
