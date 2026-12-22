@@ -15,8 +15,8 @@ describe('паузы между подводкой Пита и фразой', ()
     const idx = (k, t) => log.findIndex(([a, b]) => a === k && b === t)
     expect(idx('warm', 'Hi! Welcome to Mikafe.')).toBeGreaterThan(-1)
     expect(idx('warm', 'Hi! Welcome to Mikafe.')).toBeLessThan(idx('say', lesson.steps[0].bridge[0])) // фраза прогрета до конца подводки «итак, ты заходишь…»
-    expect(idx('warm', 'Hello')).toBeGreaterThan(-1) // пилюля «Hello» — прогрета при касании, до подводки «попробуй сказать»
+    expect(idx('warm', 'Hi')).toBeGreaterThan(-1) // пилюля «Hi» — прогрета при касании, до подводки «попробуй сказать»
     const lead = log.findIndex(([a, b]) => a === 'say' && lesson.tries.includes(b))
-    expect(log.findIndex(([a, b], i) => a === 'warm' && b === 'Hello' && i > lead - 3)).toBeLessThan(lead + 1)
+    expect(log.findIndex(([a, b], i) => a === 'warm' && b === 'Hi' && i > lead - 3)).toBeLessThan(lead + 1)
   })
 })

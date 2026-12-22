@@ -18,7 +18,7 @@ async function play(open0, resume = null) {
   return { said, states, res, openAt }
 }
 const MEAN_HELLO = 'это значит, привет, добро пожаловать в Микафе', MEAN_ORDER = 'это значит, что вам принести', MEAN_SURE = 'это значит, конечно'
-const PILL_HELLO = 'это значит, здравствуйте' // перевод пилюли, которую Пит показывает сам (шаг hello, pick 1)
+const PILL_HELLO = 'это значит, привет' // перевод пилюли, которую Пит показывает сам (шаг hello, pick 0)
 
 describe('перевод: переключатель', () => {
   it('по умолчанию закрыто, состояние хранится на модуле', () => {
@@ -50,7 +50,7 @@ describe('перевод: переключатель', () => {
     const lesson = lessonOf({ lesson: MIKAFE_LESSON }), said = []
     const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
     let clock = 0, run = null
-    run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, resume: { step: 1, picks: {} }, tr: { isOpen: () => true, hide() {} }, voice, hear: { arm() {}, mute() {}, stop() {}, isOff: () => true }, sleep: tick, now: () => (clock += 1000), show: s => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
+    run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, resume: { step: 2, picks: {} }, tr: { isOpen: () => true, hide() {} }, voice, hear: { arm() {}, mute() {}, stop() {}, isOff: () => true }, sleep: tick, now: () => (clock += 1000), show: s => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
     await run.start()
     expect(said).toContain(MEAN_SURE)
     expect(said).toContain('это значит, хорошо')
@@ -60,7 +60,7 @@ describe('перевод: переключатель', () => {
     const lesson = lessonOf({ lesson: MIKAFE_LESSON }), said = []
     const voice = { say: async t => { said.push(t); await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
     let clock = 0, run = null
-    run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, resume: { step: 1, picks: {} }, tr: { isOpen: () => false, hide() {} }, voice, hear: { arm() {}, mute() {}, stop() {}, isOff: () => true }, sleep: tick, now: () => (clock += 1000), show: s => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
+    run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, resume: { step: 2, picks: {} }, tr: { isOpen: () => false, hide() {} }, voice, hear: { arm() {}, mute() {}, stop() {}, isOff: () => true }, sleep: tick, now: () => (clock += 1000), show: s => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
     await run.start()
     expect(said.filter(t => /^(это значит|это переводится как|по-русски это)/.test(t))).toEqual([])
   })
@@ -100,7 +100,7 @@ describe('перевод: переключатель', () => {
     const { states } = await play(true)
     const third = states.findIndex(s => s.trMode !== 'none')
     expect(states.slice(0, third).every(s => s.trMode === 'none')).toBe(true)
-    const r = await play(true, { step: 1, picks: {} })
+    const r = await play(true, { step: 2, picks: {} })
     expect(r.states[0].trMode).toBe('icon')
   })
 })

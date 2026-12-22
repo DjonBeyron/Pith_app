@@ -1413,6 +1413,7 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `ui/chatAudioBack.js` | Возврат из репетиции / кафе в чат: в касании закрыть звук игры и микрофон по-настоящему и заново создать звуки интерфейса (+ тест `chatAudioBack.test.js`) |
 | `ui/dialogCipher.js` | Шифр подсказок хода: какой текст показать в момент t и расписание очереди расшифровки (+ тест `dialogCipher.test.js`) |
 | `ui/useCipherReveal.js` | Хук: один requestAnimationFrame расшифровывает столбик подсказок прямо в DOM, без перерисовки React |
+| `ui/dialogHintWords.js` | Цвета подсказок хода: разбиение текста на слова модуля и обычные, признак ответа-согласия (+ тест `dialogHintWords.test.js`) |
 | `ui/pizzaTake.test.js` | Тест «Забери пиццу» |
 | `lesson/LessonTrDock.jsx` | Постоянный слой кнопки перевода в репетиции: кружок не исчезает при смене шага, тускнеет, когда переводить нечего |
 | `lesson/LessonPills.test.jsx` | Тест: закрытый перевод скрывает подписи у текущих и уезжающих пилюль |

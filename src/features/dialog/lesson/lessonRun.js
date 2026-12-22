@@ -9,13 +9,14 @@
 import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
 
 export const MORPH_MS = 1100 // длительность морфинга кнопки в кружок (как transition в dialog-lesson.css)
+export const RESUME_ICON = 2 // с какого пройденного шага кнопка перевода уже была показана (третий перевод — в конце второго шага): продолжение сразу с кружком; раньше — кнопка ещё впереди и появится по сценарию
 export const FREE_TR = 2 // сколько переводов фразы сверху идут без скрытия
 export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
 const STOP = Symbol('stop')
 
 export function createLessonRun({ beats, noTap = '', tries = [], resume = null, hideTr = [], tr = { isOpen: () => true, hide() {} }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
-  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: (resume?.step ?? 0) > 0 ? 'icon' : 'none', dim: false, oldGone: false, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
+  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: (resume?.step ?? 0) >= RESUME_ICON ? 'icon' : 'none', dim: false, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, demoAt = -1, strayAt = -Infinity, tapAt = -Infinity, listenTimer = 0, tryN = 0
   const picks = {}
   let trSeen = 0 // переводов фразы сверху, прозвучавших в начале: первые FREE_TR идут всегда, перед следующим Пит говорит hideTr и перевод скрывается (st.trMode: big → morph → icon)
@@ -28,7 +29,9 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   // фраза сверху печатается в такт голосу (нет таймингов — равномерно по длительности)
   async function typed(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
-    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden } })
+    const prev = st.top, free = !st.pills.length && !st.old.length // фраза въезжает снизу ходом ленты (та же анимация и темп, что у пилюль); прошлая, если есть, уезжает вверх
+    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden }, oldTop: prev, topBelt: st.topBelt + 1, ...(free ? { belt: st.belt + 1 } : {}) })
+    if (prev) setTimer(() => { if (st.oldTop === prev) set({ oldTop: null }) }, OUT_MS)
     if (b.silent) return
     const est = (ms, total) => Math.ceil((ms / Math.max(1, total)) * tokens.length)
     await say(b.text, { rate: b.rate ?? 1, onTime: (ms, total) => { const n = b.hidden ? 0 : at ? shownAt(at, ms) : est(ms, total); if (n !== st.top?.shown) set({ top: { ...st.top, shown: n } }) } })
@@ -50,11 +53,11 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     await live(sleep(MORPH_MS))
     set({ trMode: 'icon', dim: false })
   }
-  // Шаг кончился: фраза сверху не пропадает кадром, а плавно гаснет (oldTop со стилем plsnTop--gone), потом убирается
-  function leave(b) {
-    if (b.keep || !st.top) { set({ sub: '' }); return }
-    set({ sub: '', oldTop: st.top, oldGone: true, top: null })
-    setTimer(() => { if (st.oldGone) set({ oldTop: null, oldGone: false }) }, 450)
+  // Шаг кончился: фраза сверху (с переводом, если он открыт) уезжает вверх тем же ходом ленты, что и пилюли (belt: те же IN/OUT_MS и кривая), а не гаснет на месте
+  async function leave(b) {
+    set({ sub: '' })
+    if (b.keep || !st.top) return
+    await belt([], { top: null })
   }
   async function demo(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
@@ -119,7 +122,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   // Ход ленты: прошлые пилюли уезжают вверх, новые (если есть) приезжают снизу — одновременно
   async function belt(pills, patch = {}) {
     const topMoves = 'top' in patch && patch.top !== st.top // фраза сверху меняется ходом ленты: прошлая уезжает вместе с прошлыми пилюлями, новая приезжает с новыми
-    set({ ...patch, old: st.pills, oldGone: false, oldTop: topMoves ? st.top : null, topBelt: topMoves ? st.belt + 1 : st.topBelt, pills, belt: st.belt + 1, lane: pills.length ? 'in' : 'out' })
+    set({ ...patch, old: st.pills, oldTop: topMoves ? st.top : null, topBelt: topMoves ? st.belt + 1 : st.topBelt, pills, belt: st.belt + 1, lane: pills.length ? 'in' : 'out' })
     await live(sleep(pills.length ? IN_MS : OUT_MS))
     set({ old: [], oldTop: null, lane: pills.length ? 'hold' : 'none' })
   }
@@ -129,6 +132,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     const k = n > 0 ? beats.findLastIndex(b => b.t === 'you' && b.step === steps[n - 1]) : -1
     if (k < 0) return 0
     Object.assign(picks, resume.picks ?? {})
+    trSeen = beats.slice(0, k + 1).filter(x => x.t === 'mean' && x.ru).length // переводов фразы сверху, уже прозвучавших до точки продолжения
     const kept = beats[k].keep ? beats.slice(0, k).findLast(b => b.t === 'ask' || b.t === 'reply') : null // фраза сверху, которую прошлый шаг оставил следующему
     const tokens = kept ? tokensOf(kept.text) : null
     set({ at: n, dots: st.dots.map((d, i) => (i < n ? 2 : d)), ...(kept ? { top: { text: kept.text, ru: kept.ru ?? '', ruAll: kept.ru ?? '', tokens, shown: kept.hidden ? 0 : tokens.length, hidden: !!kept.hidden } } : {}) })
@@ -154,7 +158,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
         await live(sleep(DONE_MS))
         await belt([], b.keep ? { picked: -1 } : { picked: -1, top: null }) // ответ засчитан — пилюли и их фраза сверху уезжают вместе, не висят над следующей репликой (владелец 2026-12-10, 2026-12-17); keep — фраза остаётся следующему шагу
         await say(after)
-      } else if (b.t === 'leave') leave(b)
+      } else if (b.t === 'leave') await leave(b)
     }
     set({ sub: '', phase: 'talk' })
     return { done: true, picks }

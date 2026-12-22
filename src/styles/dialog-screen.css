@@ -163,7 +163,6 @@
 .dlgSetClose { margin-top: 10px; padding: 6px 14px; border-radius: 999px; border: 1px solid #343845; background: transparent; color: #e8eaee; font-size: 13px; }
 
 /* Конструкция и её ветки (владелец 2026-12-11): «I'm trying to…» — строка-начало, под ней продолжения помельче и со сдвигом вправо: видно, что это одна фраза с разными концами */
-.dlgOpt--stem { border-color: #b6fe3b; }
-.dlgOpt--stem .dlgOptText b { color: #b6fe3b; }
+/* начало конструкции («I'm trying to…»): обводка как у всех — жёлтая; зелёные только слова модуля (dialog-hints.css, .is-mod) */
 .dlgOpt--branch { min-height: 32px; padding: 5px 14px; margin-left: 44px; border-width: 1px; }
 .dlgOpt--branch .dlgOptText b { font-size: 13px; }

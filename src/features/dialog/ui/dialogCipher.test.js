@@ -24,12 +24,17 @@ describe('шифр подсказок', () => {
     expect(cipherAt(T, 0, 5)).not.toBe(cipherAt(T, CIPHER_STEP_MS + 1, 5)) // следующий кадр — другие знаки
     expect(cipherAt(T, 60, 5)).not.toBe(cipherAt(T, 60, 6))
   })
-  it('время: одна подсказка 450–540 мс, пауза 120 мс, три подсказки укладываются в ≈ 2 с, по очереди', () => {
-    for (const n of [3, 12, 30, 80]) { expect(cipherDur(n)).toBeGreaterThanOrEqual(450); expect(cipherDur(n)).toBeLessThanOrEqual(540) }
+  it('время: одна подсказка 750–880 мс, пауза 150 мс, три подсказки укладываются в ≈ 3 с, по очереди', () => {
+    for (const n of [3, 12, 30, 80]) { expect(cipherDur(n)).toBeGreaterThanOrEqual(750); expect(cipherDur(n)).toBeLessThanOrEqual(880) }
     const q = cipherQueue([20, 25, 30])
     expect(q[1].start).toBe(q[0].start + q[0].dur + CIPHER_GAP_MS)
     expect(q[2].start).toBe(q[1].start + q[1].dur + CIPHER_GAP_MS)
-    expect(q[2].start + q[2].dur).toBeLessThanOrEqual(2100)
+    expect(q[2].start + q[2].dur).toBeLessThanOrEqual(3100)
+  })
+  it('длинный набор (пять пилюль дерева) сжимается и укладывается в ≈ 3 с', () => {
+    const q = cipherQueue([14, 14, 16, 16, 8])
+    expect(q.at(-1).start + q.at(-1).dur).toBeLessThanOrEqual(3150)
+    expect(q.every(x => x.dur >= 420)).toBe(true)
   })
   it('цифры остаются цифрами, кириллица — буквами', () => {
     expect(cipherAt('24 часа', 0, 1)).toMatch(/^\d\d [а-яa-z]{4}$/i)

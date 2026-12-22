@@ -10,7 +10,7 @@ import { planMarks } from './markPlan.js'
 import { pillTap, pillGo, pillWin } from '../ui/bellSound.js'
 import { soundOn, dialogSound } from '../ui/dialogSound.js'
 import { lessonBeats } from './lessonScript.js'
-import { createLessonRun } from './lessonRun.js'
+import { createLessonRun, RESUME_ICON } from './lessonRun.js'
 import { createLessonVoice } from './lessonVoice.js'
 import { createLessonHear } from './lessonHear.js'
 import { trIsOpen, trSet } from './lessonTranslate.js'
@@ -33,7 +33,7 @@ const NO_WORDS = []
 // admin — кнопка 📤: журнал репетиции (lessonLog.js: ходы ленты, анимации, кадры) в GitHub; dialogId — для пометки замечания.
 export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf = null, ready = null, admin = false, dialogId = '', resume = null, onDone, onClose }) {
   const [st, setSt] = useState(null)
-  const [trOpen, setTrOpen] = useState(() => { if (!resume?.step) trSet(true); return trIsOpen() }) // перевод: открыт/закрыт на всю сессию приложения (lessonTranslate.js); с начала репетиции открыт — первые переводы показаны, потом Пит его скрывает
+  const [trOpen, setTrOpen] = useState(() => { if ((resume?.step ?? 0) < RESUME_ICON) trSet(true); return trIsOpen() }) // перевод: открыт/закрыт на всю сессию приложения (lessonTranslate.js); с начала репетиции открыт — первые переводы показаны, потом Пит его скрывает
   const toggleTr = () => { const v = !trIsOpen(); trSet(v); setTrOpen(v); llog('ui', `перевод ${v ? 'открыт' : 'закрыт'}`) }
   const cat = useRef(null), wayRef = useRef(''), runRef = useRef(null), rootRef = useRef(null), prev = useRef(null), hearRef = useRef(null), gate = useRef(null) // gate — пауза на время окна комментария: { p, go }
   const beats = useMemo(() => lessonBeats(lesson), [lesson])
@@ -78,10 +78,11 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
       <div className="wlStage">
         <div className="plsnEdges" aria-hidden="true" />
         <div className="plsnThreads" key={st?.belt ?? 0} data-move={st?.belt ? '' : undefined} aria-hidden="true" />
+        <div className="plsnLeft" style={{ '--cut': `${st && st.trMode !== 'none' ? (dockY ?? 100) + 20 : 0}px` }} aria-hidden="true"><div className="plsnEdgesL" /><div className="plsnThreadsL" key={st?.belt ?? 0} data-move={st?.belt ? '' : undefined} /></div>
         <button type="button" className="plsnBack" onClick={close} aria-label="Назад" data-testid="lesson-back"><ChevronLeft size={18} /></button>
         {admin && <SendLogButton className="plsnLogBtn" label="📤" title="Журнал репетиции в GitHub" prefill={`[финал ${dialogId}, репетиция]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: lessonJournal() })} onOpen={() => { llog('ui', 'открыт попап отправки журнала — репетиция на паузе, слух остановлен'); dialogSound.hush(true); hearRef.current?.hold(true); if (!gate.current) { let go = null; const pr = new Promise(r => { go = r }); gate.current = { p: pr, go } } }} onClose={() => { llog('ui', 'попап журнала закрыт — звук игры перезапущен'); Promise.resolve(dialogSound.reopen('комментарий к логам (репетиция)')).catch(() => null).then(() => { hearRef.current?.hold(false); gate.current?.go(); gate.current = null }) }} />}
         {st && <div className="plsnDots" aria-hidden="true">{Array.from({ length: st.of }, (_, i) => <i key={i} data-v={st.dots[i] || undefined} data-at={i === st.at - 1 ? '' : undefined} />)}</div>}
-        {st?.oldTop && <LessonTop key={`ot${st.belt}`} top={st.oldTop} marks={marks} old gone={st.oldGone} trOpen={trOpen} />}
+        {st?.oldTop && <LessonTop key={`ot${st.topBelt}`} top={st.oldTop} marks={marks} old trOpen={trOpen} />}
         <LessonTop key={`t${st?.topBelt ?? 0}`} top={st?.top} marks={marks} enter={!!st?.topBelt} trOpen={trOpen} />
         <LessonTrDock y={dockY} mode={st?.trMode ?? 'none'} open={trOpen} idle={!st?.top?.ruAll || !!st?.top?.hidden} onToggle={toggleTr} />
         {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" marks={marks} trOpen={trOpen} />}

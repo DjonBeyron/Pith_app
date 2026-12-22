@@ -4,17 +4,26 @@
 /* включённый перевод (владелец 2026-12-21: «цвет кнопки во включённом состоянии и иероглиф должны быть тёмными»): фон тёмный, как панель, признак «включено» — жёлтая обводка и приглушённая жёлтая иконка, без яркой заливки */
 .dlgBtn--tr[aria-pressed='true'] { background: #14171d; border-color: #ffd257; color: #b8923a; box-shadow: inset 0 0 0 1px rgba(255, 210, 87, 0.35); }
 /* пульс на 30 % слабее прежнего (владелец 2026-12-21: масштаб 1.3 → 1.21, откат 0.94 → 0.96, кольцо 1.9 → 1.63, прозрачность кольца ×0.7) (подсказки с переводом видны, а его не открыли): кнопка заметно «дышит» масштабом, кольцо расходится и гаснет — только transform/opacity */
-.dlgBtn--tr.is-pulse { animation: dlgTrBeat 1.1s cubic-bezier(0.34, 1.4, 0.5, 1) infinite; }
-.dlgBtn--tr.is-pulse::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #ffd257; pointer-events: none; animation: dlgTrRing 1.1s ease-out infinite; }
-@keyframes dlgTrBeat { 0%, 55%, 100% { transform: scale(1); } 22% { transform: scale(1.21); } 38% { transform: scale(0.96); } }
-@keyframes dlgTrRing { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.63); opacity: 0; } }
+.dlgBtn--tr.is-pulse { animation: dlgTrBeat 1.8s ease-in-out infinite; }
+.dlgBtn--tr.is-pulse::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 1px solid #ffd257; pointer-events: none; animation: dlgTrRing 1.8s ease-out infinite; }
+/* 2026-12-21: «пульсация плавнее, линии тоньше» — ease-in-out, без отката ниже единицы, амплитуда 1.12, кольцо 1 px */
+@keyframes dlgTrBeat { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.12); } 70% { transform: scale(1); } }
+@keyframes dlgTrRing { 0% { transform: scale(1); opacity: 0; } 15% { opacity: 0.5; } 75%, 100% { transform: scale(1.5); opacity: 0; } }
 .dlgOptTr { --tr-ease: cubic-bezier(0.22, 1, 0.36, 1); display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.16s ease-out; }
 .dlgOptTr > span { display: block; min-height: 0; overflow: hidden; }
 .dlgSide.is-tr .dlgOptTr { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 0.45s var(--tr-ease), opacity 0.3s ease-out 0.12s; } /* рост высоты 0.45 с, текст проявляется чуть позже начала роста */
 .dlgOptTr i { display: block; padding-top: 3px; margin-top: 0; color: #cfd4e0; overflow-wrap: normal; word-break: keep-all; } /* перевод РАСШИРЯЕТ пилюлю (владелец 2026-12-18): одной строкой, пока пилюля помещается в ряд (max-width), иначе перенос по словам — никогда по буквам. Место под перевод пилюля держит сразу, поэтому при раскрытии ширина не скачет */
 @media (prefers-reduced-motion: reduce) { .dlgOptTr { transition: none; } .dlgBtn--tr.is-pulse, .dlgBtn--tr.is-pulse::after { animation: none; } }
-/* Шифр подсказок (useCipherReveal.js): настоящий текст держит ширину пилюли, но невидим, пока у <b> есть data-cph; шифр — слоем поверх (тот же шрифт и цвет), без изменения размеров */
+/* Шифр подсказок (useCipherReveal.js): настоящий текст по словам держит размер пилюли и невидим, пока у <b> есть data-cph; шифр — слоем поверх теми же словами-ячейками (inline-block фиксированной ширины, nowrap):
+   перенос на другую строку и смена размера невозможны. data-cph="end" — последние 200 мс: шифр гаснет, текст проявляется (opacity, без «щелчка» букв) */
 .dlgOptText b:has(> .dlgCphReal) { position: relative; }
-.dlgCphMask { position: absolute; left: 0; top: 0; right: 0; overflow: hidden; display: none; white-space: normal; overflow-wrap: anywhere; }
-.dlgOptText b[data-cph] > .dlgCphReal { opacity: 0; }
-.dlgOptText b[data-cph] > .dlgCphMask { display: block; }
+.dlgCphMask { position: absolute; left: 0; top: 0; right: 0; display: none; pointer-events: none; }
+.dlgCphMask [data-w] { display: inline-block; vertical-align: top; overflow: hidden; white-space: nowrap; }
+.dlgOptText b[data-cph] > .dlgCphMask { display: block; opacity: 1; transition: opacity 0.2s linear; }
+.dlgOptText b[data-cph] > .dlgCphReal { opacity: 0; transition: opacity 0.2s linear; }
+.dlgOptText b[data-cph='end'] > .dlgCphMask { opacity: 0; }
+.dlgOptText b[data-cph='end'] > .dlgCphReal { opacity: 1; }
+/* Цвета подсказок (владелец 2026-12-21): у ВСЕХ пилюль обводка жёлтая, текст обычный; зелёные — слова модуля внутри фразы (.is-mod); ответ согласия — текст целиком зелёный и зеленоватая подложка */
+.dlgOptText b .is-mod { color: #b6fe3b; }
+.dlgOpt--agree { background: rgba(26, 44, 22, 0.94); }
+.dlgOpt--agree .dlgOptText b, .dlgOpt--agree .dlgOptText b .is-mod { color: #b6fe3b; }

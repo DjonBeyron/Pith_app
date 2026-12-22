@@ -1,12 +1,13 @@
 // «Шифр» подсказок хода (владелец 2026-12-21): поднявшиеся подсказки сначала зашифрованы и плавно расшифровываются слева направо, по очереди. Здесь — чистая часть: какой текст показать в момент t.
-export const CIPHER_STEP_MS = 55 // как часто меняются случайные знаки
-export const CIPHER_GAP_MS = 120 // пауза между подсказками
-export const CIPHER_LEAD_MS = 80 // пауза до первой подсказки
+export const CIPHER_STEP_MS = 85 // как часто меняются случайные знаки (2026-12-21: реже и мягче, было 55)
+export const CIPHER_GAP_MS = 150 // пауза между подсказками (было 120)
+export const CIPHER_LEAD_MS = 100 // пауза до первой подсказки
+export const CIPHER_FADE_MS = 200 // последние мс подсказки: шифр плавно гаснет, настоящий текст проявляется (opacity, без «щелчка» букв)
 const LOW = 'abcdefghijklmnopqrstuvwxyz', UP = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', NUM = '0123456789'
 const isLetter = ch => /\p{L}/u.test(ch), isDigit = ch => /\p{N}/u.test(ch)
 
-/** Сколько мс расшифровывается подсказка длиной len: 450…540 мс (три подсказки с паузами — около 2 с) */
-export const cipherDur = len => Math.min(540, Math.max(450, 260 + len * 18))
+/** Сколько мс расшифровывается подсказка длиной len: 750…880 мс (2026-12-21: «плавнее, дольше»; три подсказки с паузами — около 3 с) */
+export const cipherDur = len => Math.min(880, Math.max(750, 480 + len * 16))
 
 // детерминированный «случайный» индекс из (seed, позиция, кадр шифра)
 function mix(a, b, c) {
@@ -30,11 +31,16 @@ export function cipherAt(text, t, seed = 0, dur = cipherDur(text.length)) {
   }).join('')
 }
 
+export const CIPHER_TOTAL_MS = 3100 // весь набор — не дольше (длинный набор, например «дерево» из пяти пилюль, расшифровывается быстрее: длительности сжимаются, но не короче 420 мс)
+
 /** Расписание подсказок по очереди: lens — длины текстов в порядке показа → [{ start, dur }] (мс от появления столбика) */
 export function cipherQueue(lens) {
+  const raw = lens.map(cipherDur)
+  const free = CIPHER_TOTAL_MS - CIPHER_LEAD_MS - CIPHER_GAP_MS * Math.max(0, lens.length - 1)
+  const k = Math.min(1, free / Math.max(1, raw.reduce((a, b) => a + b, 0)))
   let end = 0
-  return lens.map((len, k) => {
-    const start = k ? end + CIPHER_GAP_MS : CIPHER_LEAD_MS, dur = cipherDur(len)
+  return raw.map((d, i) => {
+    const dur = Math.round(k < 1 ? Math.max(420, d * k) : d), start = i ? end + CIPHER_GAP_MS : CIPHER_LEAD_MS
     end = start + dur
     return { start, dur }
   })
