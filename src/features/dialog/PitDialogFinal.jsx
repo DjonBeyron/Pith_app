@@ -1,5 +1,5 @@
-import { playSound } from '../../shared/lib/sounds.js'
-import { leaveGameMic } from '../../shared/lib/gameMicLeave.js'
+import { leaveGameMic, shutAllMics } from '../../shared/lib/gameMicLeave.js'
+import { gameMicAlive } from '../../shared/lib/gameMic.js'
 import { pillWin } from './ui/bellSound.js'
 import { clog } from './ui/chatLog.js'
 import { backToChatAudio } from './ui/chatAudioBack.js'
@@ -82,13 +82,14 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     if (res?.done) { dialogSound.end(); saveLesson(given.id, res.picks); setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     backToChatAudio('репетиция на паузе') // стрелка «назад» — касание: микрофон закрыт по-настоящему, звуки чата созданы заново (ui/chatAudioBack.js)
     setTimeout(() => setLessonOn(null), DIVE_MS) // Пит успевает нырнуть вниз (PitLesson), потом репетиция снимается; выбор в чате появится после
-    setResume({ step: res?.step ?? 0, picks: res?.picks ?? {} })
+    setResume({ step: res?.step ?? 0, picks: res?.picks ?? {}, tr: res?.tr })
     setPaused(true)
     say('text', LESSON_TEXT.paused)
   }, [given.id, say])
-  const pick = useCallback(id => { clog('pick', id); if (id === 'lesson') pillWin(); else playSound('answer-correct', 'финал: выбор пути'); /* репетиция этим же касанием открывает микрофон: файл интерфейса на iPhone запаздывал — играем синтезом */ say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
+  const pick = useCallback(id => { clog('pick', id); pillWin(); /* звук выбора один для обоих путей (владелец 2026-12-23), синтезом: файл интерфейса на iPhone запаздывал */ say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])
   const passEnd = useCallback(() => setPass(null), [])
+  useEffect(() => { if (gameMicAlive()) { clog('mic', 'финал открыт с живым потоком прошлой игры — закрываем по-настоящему'); shutAllMics('финал открыт: остался поток прошлой игры') } }, []) // журнал чата 2026-12-23: «игровой поток ЖИВ И ВКЛЮЧЁН» с первой секунды чата — точка микрофона горит, кружок Пита молчит
   useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)
   useEffect(() => () => { dialogSound.end(); leaveGameMic('финал закрыт') }, []) // выход из финала — штатный выход из игры: через 2 с микрофон закрывается по-настоящему и аудиосессия сбрасывается (gameMicLeave.js)
   const head = useMemo(() => ({ start: introMessages(dialog), go: lesson ? [] : [goMessage(dialog)] }), [dialog, lesson]) // отдельно от picks: выбор ученика не пересоздаёт сообщения вступления (кружок Пита получал новую ноду и перерисовывался)

@@ -23,7 +23,5 @@
 .dlgOptText b[data-cph] > .dlgCphReal { opacity: 0; transition: opacity 0.2s linear; }
 .dlgOptText b[data-cph='end'] > .dlgCphMask { opacity: 0; }
 .dlgOptText b[data-cph='end'] > .dlgCphReal { opacity: 1; }
-/* Цвета подсказок (владелец 2026-12-21): у ВСЕХ пилюль обводка жёлтая, текст обычный; зелёные — слова модуля внутри фразы (.is-mod); ответ согласия — текст целиком зелёный и зеленоватая подложка */
-.dlgOptText b .is-mod { color: #b6fe3b; }
-.dlgOpt--agree { background: rgba(26, 44, 22, 0.94); }
-.dlgOpt--agree .dlgOptText b, .dlgOpt--agree .dlgOptText b .is-mod { color: #b6fe3b; }
+/* Цвета подсказок (владелец 2026-12-21): текст у всех пилюль один; рамка жёлтая, и только у пилюли согласия — зелёная (брендовый зелёный) */
+.dlgOpt.dlgOpt--agree { border-color: #b6fe3b; }

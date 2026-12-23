@@ -4,9 +4,9 @@ import { MIKAFE_PARTS } from './mikafeParts.js'
 
 describe('briefSteps — просьба Пита по шагам', () => {
   it('нет шагов — null', () => { expect(briefSteps({ scene: { brief: { ru: 'x' } } }, [], 'a')).toBe(null) })
-  it('шаги «Микафе»: три задачи и «Забери пиццу», в начале ни одной галочки', () => {
+  it('шаги «Микафе»: три задачи и «Забрать заказ», в начале ни одной галочки', () => {
     const s = briefSteps(MIKAFE_PARTS, null, 'hello')
-    expect(s.map(x => x.ru)).toEqual(['Закажи мне пиццу', 'Я хочу большую пиццу', 'Пицца с двумя начинками', 'Забери пиццу'])
+    expect(s.map(x => x.ru)).toEqual(['Заказать пиццу', 'Взять большую порцию', 'С двумя начинками', 'Забрать заказ'])
     expect(s.every(x => !x.done)).toBe(true)
   })
   it('галочки по принятым ответам; не тот ответ шаг не закрывает', () => {

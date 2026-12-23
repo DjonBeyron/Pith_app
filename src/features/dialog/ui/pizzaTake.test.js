@@ -16,7 +16,7 @@ describe('«Забери пиццу»', () => {
     expect(FINISH_AT).toBeGreaterThanOrEqual(3000); expect(FINISH_AT).toBeLessThanOrEqual(4500)
   })
   it('последний пункт списка Пита — «Забери пиццу»: закрывается только когда пицца забрана', () => {
-    expect(BRIEF_STEPS.at(-1).ru).toBe('Забери пиццу')
+    expect(BRIEF_STEPS.at(-1).ru).toBe('Забрать заказ')
     const all = ['hi', 'pizza', 'large', 'half-yes']
     expect(briefSteps(MIKAFE_PARTS, all, 'end', true).map(x => x.done)).toEqual([true, true, true, false])
     expect(briefSteps(MIKAFE_PARTS, all, 'end', true, true).map(x => x.done)).toEqual([true, true, true, true])

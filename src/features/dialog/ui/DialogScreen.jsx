@@ -17,7 +17,7 @@ import { useTakePizza } from './pizzaTake.js'
 import { backToChatAudio } from './chatAudioBack.js'
 import { ringBell } from './bellSound.js'
 import { dialogSound } from './dialogSound.js'
-import DialogSettings, { readTrLine } from './DialogSettings.jsx'
+import DialogSettings from './DialogSettings.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { useDialogRun } from './useDialogRun.js'
@@ -31,7 +31,7 @@ import { isParts } from '../engine/dialogParts.js'
 import { briefSteps } from '../engine/dialogBrief.js'
 import { boughtOf } from '../engine/dialogBought.js'
 import { fixHomophones, capFirst } from './dialogHeardFix.js'
-import { glossOf } from '../engine/dialogGloss.js'
+import { useWordTip } from './wordTip.js'
 import { withVoice } from '../dialogVoice.js'
 import '../../../styles/dialog-screen.css'
 import '../../../styles/dialog-pit.css'
@@ -64,7 +64,6 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [pitMsg, setPitMsg] = useState(false) // сообщения Пита на экране — окно «Просьба» уступает им место
   const [taskSeen, setTaskSeen] = useState(0) // растёт, когда окно просьбы показалось — сообщения Пита гаснут
   const calm = useCallback(() => { setSheet(false); setHello(false) }, []) // пришло сообщение Пита: окно просьбы, открытое рукой или в начале сцены, закрывается
-  const note = useCallback(text => { calm(); setNotes(list => (list.at(-1)?.text === text ? list : [...list, { id: `${list.length}`, text }])) }, [calm]) // тап подряд по тому же слову — не дублируем
   const poke = useCallback(() => { calm(); dlog('ui', `тап по подсказке — Пит: ${typing ? 'напечатай' : 'скажи вслух'}`); setNotes(list => [...list, { id: `${list.length}`, text: typing ? POKE_TYPE : POKE_TEXT }]) }, [typing, calm]) // подсказка — не кнопка: Пит объясняет, что делать (владелец 2026-12-18)
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
   useEffect(() => { setSheet(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
@@ -119,7 +118,6 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }, [onClose])
 
   const listening = phase === 'listening'
-  const [trLine, setTrLine] = useState(readTrLine) // настройка: тап по слову даёт перевод всей фразы
   const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
   const micOff = useCallback(() => setMicKey(k => k + 1), [])
@@ -153,24 +151,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const onHeard = useCallback(t => { const said = fixHomophones(t, hints); setKept(capFirst(said)); heardFn(said) }, [heardFn, hints]) // «high» вместо «hi» — показываем и засчитываем сказанное (dialogHeardFix.js)
   const onBusy = useCallback(b => { busy.current = b }, [])
   useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[idleMs(run.turnId === dialog.start), run.hint]] }) // долгое молчание без попытки — варианты ответа
-  // Тап по слову Мии (в облачке) — Пит пишет перевод пузырём у своего аватара, он же остаётся в его чате (словарик dialog.gloss; владелец 2026-12-03).
-  // Берётся БЛИЖАЙШЕЕ к пальцу слово; слова нет в словарике, тап по облачку мимо слов или включён режим «вся фраза» (настройки ⚙) — перевод реплики целиком. Бесплатно.
-  // Облачко лежит под слоем сцены — попадание считаем по рамкам.
-  const translate = e => {
-    const root = rootRef.current, box = root?.querySelector('.dlgBubble')?.getBoundingClientRect()
-    if (!box) return
-    const far = r => Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom))
-    const tok = [...root.querySelectorAll('.dlgScene .dlgTok')].map(el => ({ el, d: far(el.getBoundingClientRect()) })).sort((x, y) => x.d - y.d)[0]
-    const inBubble = e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom
-    if (!inBubble && !(tok && tok.d <= 14)) return
-    const said = run.npc
-    const whole = said?.ru ? `${said.text} — ${said.ru}` : ''
-    const word = tok?.el.textContent?.trim().replace(/[.,!?]+$/, '') ?? '', ru = word && !trLine ? glossOf(dialog, word) : ''
-    const text = ru ? `${word} — ${ru}` : whole
-    if (!text) return
-    dlog('ui', ru ? `тап по слову «${word}» — перевод от Пита` : 'тап по реплике Мии — перевод фразы от Пита')
-    note(text)
-  }
+  // Тап по слову Мии (в облачке) — Пит показывает перевод этого слова, слово выделено, пока плашка на экране (wordTip.js; владелец 2026-12-21)
+  const tipWord = useCallback(tip => { calm(); dlog('ui', `тап по слову «${tip.word}» — перевод от Пита`); setNotes(list => [...list, { id: `${list.length}`, text: tip.text, word: true }]) }, [calm])
+  const wordTip = useWordTip({ dialog, rootRef, onTip: tipWord })
   const closeDown = e => {
     const r = e.currentTarget.getBoundingClientRect()
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
@@ -179,7 +162,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const send = (comment, opts) => sendLogs({ comment, ...opts, journal: dialogJournal() })
   return (
     <div className="dlg" data-phase={phase} data-mia={mia} data-back={back ? (back % 2 ? 'a' : 'b') : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
-      <div className="dlgScene" onClick={translate}>
+      <div className="dlgScene" onClick={wordTip.tap}>
         <DialogBackdrop />
         {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={bub.tr} ghost={mia || back ? null : bub.ghost} back={!!back} />}
       </div>
@@ -189,12 +172,12 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       {admin && (
         <div className="dlgAdmin">
           <SendLogButton className="dlgLogBtn" label="📤" title="Лог сцены в GitHub" prefill={`[финал ${dialog.id ?? ''}, сцена]`} send={send} onOpen={() => { dlog('ui', 'открыт попап отправки лога'); dialogSound.hush(true); setLogOpen(true); micOff() }} onClose={() => { dlog('ui', 'попап лога закрыт — звук игры перезапущен'); setLogOpen(false); dialogSound.reopen(); micOff() }} data-testid="dialog-send-log" />
-          <DialogSettings trLine={trLine} onTrLine={setTrLine} />
+          <DialogSettings />
           <AdminAnswers turn={turn} />
         </div>
       )}
       <DialogVisual visual={turn?.visual ?? null} options={options} visible={side} round={round} trOn={trShow} onPoke={poke} />
-      <PitToasts notes={notes} hideKey={`${answers}-${taskSeen}`} onLive={setPitMsg} />
+      <PitToasts notes={notes} hideKey={`${answers}-${taskSeen}`} onLive={setPitMsg} onWord={wordTip.onWord} />
       <PitTask task={task} steps={steps} up={hello} open={sheet} hold={pitMsg} onShow={() => setTaskSeen(n => n + 1)} onToggle={() => { dlog('ui', `просьба Пита: ${sheet || hello ? 'скрыта' : 'показана'}`); setSheet(!(sheet || hello)); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}

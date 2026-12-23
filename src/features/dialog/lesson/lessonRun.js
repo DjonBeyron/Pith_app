@@ -7,20 +7,23 @@
 // Пилюлю, которую Пит сам показал в этом шаге (demo), он после касания НЕ повторяет: микрофон включён сразу (владелец 2026-12-18). Второго прохода и развилки нет. resume — продолжение после выхода: с первого непройденного шага.
 // Говорит, не выбрав, — Пит просит сначала выбрать. Микрофон не запирает: не расслышали LISTEN_MS — Пит говорит фразу сам, ещё раз — ответ принят. tap(i, listen) → true/false (принято или нет: после принятого касания ещё TAP_GAP_MS остальные игнорируются) / skip() зовёт экран. Итог start(): { done, picks, cafe? } (cafe — на развилке выбрано «в кафе»).
 import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
+import { createIdle } from './lessonIdle.js'
 
 export const MORPH_MS = 1100 // длительность морфинга кнопки в кружок (как transition в dialog-lesson.css)
 export const RESUME_ICON = 2 // с какого пройденного шага кнопка перевода уже была показана (третий перевод — в конце второго шага): продолжение сразу с кружком; раньше — кнопка ещё впереди и появится по сценарию
+export const BLINK_MS = 1100 // два моргания кружка (plsnTrBlink в dialog-lesson.css)
 export const FREE_TR = 2 // сколько переводов фразы сверху идут без скрытия
-export const LISTEN_MS = 8000, IN_MS = 950, OUT_MS = 950, /* ход ленты в CSS — 900 мс (plsnIn/plsnOut/plsnBelt), 50 мс запаса на старт анимации: следующая реплика Пита начинается только на остановленном конвейере */ DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
+export const LISTEN_MS = 12000, IN_MS = 950, OUT_MS = 950, /* ход ленты в CSS — 900 мс (plsnIn/plsnOut/plsnBelt), 50 мс запаса на старт анимации: следующая реплика Пита начинается только на остановленном конвейере */ DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
 const STOP = Symbol('stop')
 
-export function createLessonRun({ beats, noTap = '', tries = [], resume = null, hideTr = [], tr = { isOpen: () => true, hide() {} }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createLessonRun({ beats, noTap = '', tries = [], resume = null, idle = [], hideTr = [], tr = { isOpen: () => true, hide() {} }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const steps = [...new Set(beats.filter(b => b.t === 'you').map(b => b.step))]
-  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: (resume?.step ?? 0) >= RESUME_ICON ? 'icon' : 'none', dim: false, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
+  let st = { top: null, sub: '', pills: [], old: [], oldTop: null, topBelt: 0, trMode: resume?.tr?.mode ?? ((resume?.step ?? 0) >= RESUME_ICON ? 'icon' : 'none'), dim: false, blink: false, nudge: false, belt: 0, lane: 'none', phase: 'talk', picked: -1, tapOnly: false, fork: false, quick: false, at: 0, of: steps.length, dots: steps.map(() => 0) }
   let dead = false, turn = null, demoAt = -1, strayAt = -Infinity, tapAt = -Infinity, listenTimer = 0, tryN = 0
   const picks = {}
   let trSeen = 0 // переводов фразы сверху, прозвучавших в начале: первые FREE_TR идут всегда, перед следующим Пит говорит hideTr и перевод скрывается (st.trMode: big → morph → icon)
   const set = patch => { st = { ...st, ...patch }; if (!dead) show(st) }
+  const waiting = createIdle({ setTimer, clearTimer, onNudge: nudge => { if (nudge !== st.nudge) set({ nudge }) }, onRemind: () => remind() })
   const pill = (i, patch) => set({ pills: st.pills.map((p, k) => (k === i ? { ...p, ...patch } : p)) })
   const live = async p => { const r = await p; if (dead) throw STOP; return r }
   const say = async (text, o) => { if (!text) return true; set({ sub: subOf(text) }); hear.mute(true); return live(voice.say(text, o)) }
@@ -58,7 +61,8 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     await say(e)
     set({ trMode: 'morph' }); tr.hide?.() // после третьей — морфинг в кружок, перевод закрывается
     await live(sleep(MORPH_MS))
-    set({ trMode: 'icon', dim: false })
+    set({ trMode: 'icon', dim: false, blink: true }) // кружок встал на место и моргает два раза (один раз: при продолжении репетиции blink не ставится)
+    setTimer(() => set({ blink: false }), BLINK_MS)
   }
   // Шаг кончился: фраза сверху (с переводом, если он открыт) уезжает вверх тем же ходом ленты, что и пилюли (belt: те же IN/OUT_MS и кривая), а не гаснет на месте
   async function leave(b) {
@@ -77,7 +81,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   function finish(i) {
     if (!turn) return
     const t = turn
-    turn = null; clearListen(); hear.mute(true); voice.stop()
+    turn = null; clearListen(); waiting.stop(); hear.mute(true); voice.stop()
     set({ phase: 'talk', picked: i, pills: st.pills.map((p, k) => ({ ...p, s: k === i ? 'done' : '', fill: k === i ? 1 : 0 })) })
     t.done(i)
   }
@@ -90,13 +94,15 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     const mine = () => !dead && turn === t && t.token === token
     const off = () => st.tapOnly || hear.isOff()
     clearListen()
-    hear.mute(true)
+    waiting.stop(); hear.mute(true)
     const silent = i === demoAt && !listen && !again // эту пилюлю Пит только что показал сам — не повторяет
     if (silent && off()) { set({ picked: i }); finish(i); return }
     set({ picked: i, sub: '', pills: st.pills.map((p, k) => ({ ...p, s: k === i ? (silent ? 'lit ear' : 'lit') : '', fill: 0 })) })
     if (!silent) voice.warm?.(st.pills[i].en) // фраза пилюли прогревается, пока звучит подводка «попробуй сказать»: между ними нет паузы на загрузку буфера
     if (!silent) {
-      const lead = !again && tries.length ? tries[tryN++ % tries.length] : ''
+      const nag = again && !t.reminded ? idle[1] ?? '' : '' // долго молчит с выбранной пилюлей: «скажи эту фразу вслух» перед повтором фразы, один раз за шаг
+      if (nag) t.reminded = true
+      const lead = !again && tries.length ? tries[tryN++ % tries.length] : nag
       if (lead) { set({ sub: subOf(lead) }); await voice.say(lead, { tight: true }); if (!mine()) return }
       set({ sub: '' })
       await voice.say(st.pills[i].en)
@@ -107,22 +113,41 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     }
     hear.arm(st.pills, i); hear.mute(false) // слух уже принимает — раньше сигнала «говори»
     if (!silent) { await sleep(EAR_MS); if (!mine()) return; set({ pills: st.pills.map((p, k) => (k === i ? { ...p, s: 'lit ear' } : p)) }) }
+    waiting.arm(false)
     listenTimer = setTimer(() => { if (!mine()) return; if (again) finish(i); else choose(i, 1) }, LISTEN_MS)
+  }
+  // Долго молчит, не выбрав пилюлю: Пит напоминает (один раз за шаг); на это время слух молчит
+  async function remind() {
+    const t = turn
+    if (!t || t.reminded || st.picked >= 0 || hear.isOff() || st.tapOnly || voice.speaking() || !idle[0]) return
+    t.reminded = true
+    const token = ++t.token
+    set({ sub: subOf(idle[0]) }); hear.mute(true)
+    await voice.say(idle[0])
+    if (!dead && turn === t && t.token === token) { set({ sub: '' }); hear.mute(false); waiting.arm(false) }
+  }
+  // Повторное касание слушающей пилюли: выбор снят, слушаем снова все варианты
+  function cancel() {
+    turn.token += 1; clearListen(); voice.stop(); hear.mute(true)
+    set({ picked: -1, sub: '', pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) })
+    if (!hear.isOff()) { hear.arm(st.pills, -1); hear.mute(false) }
+    waiting.arm(true)
   }
   async function stray() {
     const t = turn
     if (!t || st.picked >= 0 || voice.speaking() || now() - strayAt < STRAY_GAP_MS || !noTap) return
     strayAt = now()
     const token = ++t.token
-    set({ sub: subOf(noTap) }); hear.mute(true)
+    waiting.stop(); set({ sub: subOf(noTap) }); hear.mute(true)
     await voice.say(noTap)
-    if (!dead && turn === t && t.token === token) { set({ sub: '' }); hear.mute(false) }
+    if (!dead && turn === t && t.token === token) { set({ sub: '' }); hear.mute(false); waiting.arm(true) }
   }
   function you() {
     return new Promise(done => {
       turn = { done, token: 0 }
       set({ phase: 'you', picked: -1, sub: '', pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) })
       if (!hear.isOff()) { hear.arm(st.pills, -1); hear.mute(false) }
+      waiting.arm(true)
     })
   }
   const dot = (step, v) => { const k = steps.indexOf(step); set({ dots: st.dots.map((d, n) => (v === 2 ? (n <= k ? 2 : d) : n === k ? Math.max(d, v) : d)) }) }
@@ -178,15 +203,18 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
       const t = now()
       if (t - tapAt < TAP_GAP_MS) return false // офсет срабатывания: частые касания не перезапускают фразу Пита (владелец 2026-12-17)
       const p = st.pills[i]
-      if (st.picked === i && (p.s === 'lit' || (p.s === 'lit ear' && !listen))) return false // уже выбрана: Пит говорит её или идёт запись — повторное касание ничего не перезапускает
+      if (st.picked === i && p.s === 'lit') return false // уже выбрана и Пит её говорит: повторное касание ничего не перезапускает
       tapAt = t
+      if (st.picked === i && p.s === 'lit ear' && !listen) { cancel(); return true } // идёт запись — касание той же пилюли выключает микрофон
       choose(i, 0, listen)
       return true
     },
-    heard: { word: (index, draft) => { if (!turn || st.picked < 0 || draft) return; const n = hearWords(st.pills[st.picked].en); const f = Math.min(1, (index + 1) / n); if (f > st.pills[st.picked].fill) pill(st.picked, { fill: f }) }, phrase: i => { if (turn && i === st.picked) finish(i) }, stray: () => stray(), off: () => { set({ tapOnly: true }); if (turn && st.picked >= 0 && !voice.speaking()) finish(st.picked) } },
+    heard: { word: (index, draft) => { if (!turn || st.picked < 0 || draft) return; const n = hearWords(st.pills[st.picked].en); const f = Math.min(1, (index + 1) / n); if (f > st.pills[st.picked].fill) pill(st.picked, { fill: f }) }, phrase: i => { if (turn && i === st.picked) finish(i) }, voice: () => waiting.voice(now()), stray: () => stray(), off: () => { set({ tapOnly: true }); if (turn && st.picked >= 0 && !voice.speaking()) finish(st.picked) } },
     /** Пропустить текущую реплику Пита (касание по Питу) */
     skip() { if (!turn) voice.stop() },
-    stop() { dead = true; clearListen(); voice.stop(); hear.stop(); const t = turn; turn = null; t?.done(-1) },
+    /** Ученик нажал кнопку перевода: отсчёт простоя сначала */
+    touch() { if (turn) waiting.arm(st.picked < 0) },
+    stop() { dead = true; clearListen(); waiting.stop(); voice.stop(); hear.stop(); const t = turn; turn = null; t?.done(-1) },
     state: () => st,
     picks: () => ({ ...picks }),
   }

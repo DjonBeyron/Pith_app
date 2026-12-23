@@ -1,5 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { tokensOf, tokenStarts, shownAt } from './dialogTyping.js'
+import { sentencesOf, splitSentenceText } from './bubbleSentences.js'
 
 // Облачко Мии (над головой): появляется сразу со всем текстом, но тусклым (владелец 2026-12-19); слова разгораются СИНХРОННО с голосом — по таймингам озвучки от момента, когда звук реально пошёл (startedAt, performance.now()); нет таймингов —
 // сразу весь текст. Хвостик — короткий SVG-контур со скруглённым кончиком и плавным примыканием к облачку (владелец 2026-12-03). Появляется «пружинкой» (popSpringIn, pop-spring.css — стандарт приложения для окон; стили .dlgBubble в dialog-screen.css). Классы облачка сцены (.scn-bubble) те же,
@@ -41,9 +42,17 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
       const ow = el.offsetWidth, sc = ow ? el.getBoundingClientRect().width / ow : 0 // масштаб экрана к единицам сцены (сцена увеличена, облачко «пружинит»)
       const range = document.createRange()
       const span = sel => { let l = Infinity, r = -Infinity; for (const n of el.querySelectorAll(sel)) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width) { l = Math.min(l, q.left); r = Math.max(r, q.right) } } return r > l ? r - l : 0 }
-      const text = sc ? span('.scn-bubble__text, .scn-bubble__name') : 0
+      // Две и больше фраз — каждая с новой строки, если КАЖДАЯ помещается в облачко одной строкой (владелец 2026-12-21); иначе обычный перенос
+      const sents = el.querySelectorAll('.scn-bubble__text .dlgSent')
+      delete el.dataset.split
+      if (sc && sents.length > 1) {
+        el.dataset.split = ''
+        const lines = s => new Set([...s.querySelectorAll('.dlgTok')].flatMap(n => { range.selectNodeContents(n); return [...range.getClientRects()].filter(q => q.width).map(q => Math.round(q.top / (4 * sc))) })).size
+        if ([...sents].some(s => lines(s) > 1)) delete el.dataset.split
+      }
+      const text = sc ? span('.dlgTok, .scn-bubble__name') : 0 // по словам, а не по блокам: блок-фраза занимает всю ширину
       if (tr) tr.style.display = ''
-      const all = text && tr && trOn ? Math.max(text, span('.dlgBubTr > span')) : text
+      const all = text && tr && trOn ? Math.max(text, span('.dlgBubTr .dlgSent')) : text
       el.style.width = prevW
       if (!all) { el.style.transition = ''; return }
       const cs = getComputedStyle(el), pad = cs.boxSizing === 'border-box' ? parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) : 0
@@ -66,9 +75,9 @@ function DialogBubble({ name = '', text = '', words = null, duration = null, sta
     <div ref={ref} className={`scn-bubble scn-bubble--c dlgBubble${next ? ' dlgBubble--next' : ''}${out ? ' dlgBubble--out' : ''}${back ? ` dlgBubble--back${back}` : ''}`} role={out ? undefined : 'status'} aria-live={out ? undefined : 'polite'} aria-label={out ? undefined : text} aria-hidden={out || undefined}>
       {name && <div className="scn-bubble__name">{name}</div>}
       <div className="scn-bubble__text" aria-hidden="true">
-        {tokens.map((t, i) => <span key={i} className={all || i < shown ? 'dlgTok is-on' : 'dlgTok'}>{t}{' '}</span>)}
+        {sentencesOf(tokens).map((ix, k) => <span key={k} className="dlgSent">{ix.map(i => <span key={i} className={all || i < shown ? 'dlgTok is-on' : 'dlgTok'}>{tokens[i]}{' '}</span>)}</span>)}
       </div>
-      {ru && <div className={`dlgBubTr${trOn ? ' is-on' : ''}`} aria-hidden="true"><span>{ru}</span></div>}
+      {ru && <div className={`dlgBubTr${trOn ? ' is-on' : ''}`} aria-hidden="true"><span>{splitSentenceText(ru).map((s, k) => <span key={k} className="dlgSent">{s}{' '}</span>)}</span></div>}
       <i className="dlgBubProbe" aria-hidden="true" />
       <span className="scn-bubble__tail" aria-hidden="true"><svg viewBox="0 0 26 16" preserveAspectRatio="none"><path d="M0 0 H26 C22 0 20.5 1.2 19 3.6 L14.8 13.6 C14 15.6 12 15.6 11.2 13.6 L7 3.6 C5.5 1.2 4 0 0 0 Z" fill="#fff" /></svg></span>
     </div>

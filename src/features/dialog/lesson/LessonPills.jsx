@@ -14,6 +14,7 @@ function Pill({ p, i, old, you, hear, onTap, marks, trOpen }) {
   return (
     <button type="button" ref={ref} className="plsnPill" data-s={p.s || undefined} disabled={old || !you} onClick={() => onTap?.(i, false)} data-testid={old ? undefined : `lesson-pill-${i}`}>
       <span className="plsnClip"><span className="plsnFill" style={{ transform: `scaleX(${p.fill})` }} /></span>
+      {p.s === 'lit ear' && <span className="plsnWaves" aria-hidden="true"><i /><i /><i /></span>}
       {p.s === 'lit ear' && <i className="plsnMic"><Mic size={16} /></i>}
       <b><KeyText text={p.en} mark={pair?.[0]} /></b>
       {p.ru && <small aria-hidden={!trOpen || undefined}><KeyText text={p.ru} mark={pair?.[1]} side={1} /></small>}

@@ -31,7 +31,7 @@ export function lessonOf(dialog) {
     }
   }).filter(Boolean)
   if (!steps.length) return null
-  return { intro: list(raw.intro), key: str(raw.key), noTap: str(raw.noTap), hideTr: list(raw.hideTr), moduleWords: list(raw.moduleWords), tries: list(raw.tries), steps, outro: str(raw.outro) || str(raw.quick?.outro) }
+  return { intro: list(raw.intro), key: str(raw.key), noTap: str(raw.noTap), idle: list(raw.idle), hideTr: list(raw.hideTr), moduleWords: list(raw.moduleWords), tries: list(raw.tries), steps, outro: str(raw.outro) || str(raw.quick?.outro) }
 }
 
 /** Смысл пилюли голосом: «это значит, привет» (метка по номеру шага — не одна и та же подряд) */
@@ -71,6 +71,7 @@ export function lessonVoiceLines(dialog) {
   const seen = new Map()
   const add = text => { const t = spokenText(text); if (t && !seen.has(lessonKey(t))) seen.set(lessonKey(t), { key: lessonKey(t), text: t, who: 'pit' }) }
   add(lesson.noTap)
+  lesson.idle.forEach(add) // напоминание после долгого молчания (lessonRun.js)
   lesson.hideTr.forEach(add) // предупреждение перед скрытием перевода (lessonRun.js)
   lesson.tries.forEach(add) // «попробуй сказать» перед фразой выбранной пилюли
   for (const b of lessonBeats(lesson)) {

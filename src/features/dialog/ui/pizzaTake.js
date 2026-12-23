@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-// «Забери пиццу» (владелец 2026-12-21): диалог закончен — коробка на стойке пульсирует и ждёт ТАПА (ASK_MAX_MS; не тронули — уезжает сама). Тап нужен не только как действие:
+// «Забери пиццу» (владелец 2026-12-21): диалог закончен — коробка на стойке пульсирует и ждёт ТАПА — сама не уезжает (владелец 2026-12-23: «без действия пользователя из кафе не выходить»). Тап нужен не только как действие:
 // это касание, в котором закрывается микрофон и заново создаются звуки интерфейса для чата (chatAudioBack.js) — без касания iPhone звуки чата после кафе не играет.
 // Дальше, как раньше: коробка уезжает к ученику (DialogPizzaBox is-taking, LEAVE_MS), последний пункт списка дел Пита зачёркивается, и только потом сцена отдаёт итог наружу.
 // Отсчёт — от взятия: пицца поехала (0) → пункт отмечен (TAKE_AT, пока коробка ещё в пути) → итог наружу (FINISH_AT: коробка скрылась, галочка и зачёркивание дорисованы).
 // FINISH_AT 1600 → 3800 (владелец 2026-12-22: «не успел прочитать выполненные задания в списке дел — пусть кафе повисит в конце дольше»): после галочки список висит ещё ≈ 2,5 с.
-export const LEAVE_MS = 700, TAKE_AT = 300, FINISH_AT = 3800, ASK_MAX_MS = 7000
+export const LEAVE_MS = 700, TAKE_AT = 300, FINISH_AT = 3800
 
 /** Стадия по времени от взятия пиццы: 'idle' — ещё не шло, 'leaving' — пицца едет, 'taken' — пункт отмечен, 'fin' — итог можно отдавать */
 export function takeStage(elapsed) {
@@ -32,7 +32,6 @@ export function useTakePizza({ done, hasPizza, onFinish, onTake = null }) {
     if (!hasPizza) { try { live.current.onTake?.(false) } catch { /* звук не мешает */ } live.current.onFinish?.(); return undefined }
     at.current = 'ask'
     setStage('ask') // eslint-disable-line react-hooks/set-state-in-effect
-    timers.current = [setTimeout(() => go(false), ASK_MAX_MS)]
     return () => timers.current.forEach(clearTimeout)
   }, [done, hasPizza, go])
   const take = useCallback(() => go(true), [go])

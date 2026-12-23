@@ -6,7 +6,6 @@ import { createLessonHear, wordsOf } from './lessonHear.js'
 import { createLessonVoice } from './lessonVoice.js'
 import { splitKey } from './keyPhrase.js'
 import { collectVoiceLines, voiceKey } from '../dialogVoice.js'
-
 const dialog = { lesson: MIKAFE_LESSON, turns: [] }
 const tick = () => new Promise(r => setTimeout(r, 0))
 
@@ -199,16 +198,17 @@ describe('защита от частых касаний', () => {
     const r = rig({ now: () => t })
     const res = r.run.start()
     await until(r, s => s.phase === 'you' && s.picked < 0 && s.pills.length)
-    expect(r.run.tap(0)).toBe(true)
+    expect(r.run.tap(1)).toBe(true)
     const spoken = r.said.length
-    expect(r.run.tap(0)).toBe(false) // тот же миг
-    expect(r.run.tap(1)).toBe(false) // другая пилюля, но офсет не вышел
+    expect(r.run.tap(1)).toBe(false) // тот же миг
+    expect(r.run.tap(0)).toBe(false) // другая пилюля, но офсет не вышел
     t += 300
-    expect(r.run.tap(1)).toBe(false)
-    t += 500 // 800 мс от принятого: офсет вышел, но пилюля 0 выбрана и Пит ещё её произносит
-    await until(r, s => s.pills[0].s === 'lit')
     expect(r.run.tap(0)).toBe(false)
-    expect(r.said.slice(spoken).filter(x => x === pick(r, 0).en).length).toBeLessThanOrEqual(1)
+    t += 500 // 800 мс от принятого: офсет вышел, но пилюля 1 выбрана и Пит ещё её произносит
+    await until(r, s => s.pills[1].s === 'lit')
+    expect(r.run.state().pills[1].s).toBe('lit')
+    expect(r.run.tap(1)).toBe(false)
+    expect(r.said.slice(spoken).filter(x => x === pick(r, 1).en).length).toBeLessThanOrEqual(1)
     expect(r.run.tap(9)).toBe(false)
     r.run.stop()
     await res
