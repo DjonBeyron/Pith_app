@@ -30,12 +30,17 @@ import '../../../styles/dialog-lesson.css'
 // Слух: модель Vosk грузится дольше нескольких секунд — это НЕ «слуха нет» (так ответ засчитывался сразу по касанию); касаниями урок идёт, только если модели нет совсем или микрофон отказал.
 const VOSK_WAIT_MS = 2500
 const NO_WORDS = []
+const PIT_DELAY_MS = 120, PIT_JUMP_MS = 650 // Пит выскакивает из-за нижнего края: пауза после того, как репетиция стала видна, и длительность прыжка (plsnCatUp в dialog-lesson.css)
 // admin — кнопка 📤: журнал репетиции (lessonLog.js: ходы ленты, анимации, кадры) в GitHub; dialogId — для пометки замечания.
-export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf = null, ready = null, admin = false, dialogId = '', resume = null, onDone, onClose }) {
+export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf = null, ready = null, admin = false, dialogId = '', resume = null, shown = true, onDone, onClose }) {
   const [st, setSt] = useState(null)
   const [trOpen, setTrOpen] = useState(() => { if ((resume?.step ?? 0) < RESUME_ICON) trSet(true); return trIsOpen() }) // перевод: открыт/закрыт на всю сессию приложения (lessonTranslate.js); с начала репетиции открыт — первые переводы показаны, потом Пит его скрывает
   const toggleTr = () => { const v = !trIsOpen(); trSet(v); setTrOpen(v); llog('ui', `перевод ${v ? 'открыт' : 'закрыт'}`) }
   const cat = useRef(null), wayRef = useRef(''), runRef = useRef(null), rootRef = useRef(null), prev = useRef(null), hearRef = useRef(null), gate = useRef(null) // gate — пауза на время окна комментария: { p, go }
+  const [up, setUp] = useState(false) // Пит уже выскочил: до shown (переход из чата ещё на экране) он стоит ниже экрана
+  const [jump] = useState(() => { let go = null; const p = new Promise(r => { go = r }); return { p, go } }) // прыжок кончился — можно говорить
+  useEffect(() => { if (!shown || up) return undefined; const t = setTimeout(() => setUp(true), PIT_DELAY_MS); return () => clearTimeout(t) }, [shown, up])
+  useEffect(() => { if (!up) return undefined; const t = setTimeout(jump.go, PIT_JUMP_MS); return () => clearTimeout(t) }, [up, jump])
   const beats = useMemo(() => lessonBeats(lesson), [lesson])
   const marks = useMemo(() => planMarks(lesson, { weak: weakWords }), [lesson, weakWords]) // выделенное слово каждой фразы и пилюли — план на всю репетицию (markPlan.js); weakWords — слова «Моей памяти», ещё не окрепшие
   const live = useRef({ voice, srcOf, onDone, resume })
@@ -62,9 +67,9 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
       pLog(`[lesson] слух: ${vosk ? (vosk.ok ? 'готов' : `${vosk.reason} — ${vosk.text ?? ''}`) : 'нет ответа'}`)
       if (vosk && vosk.ok === false && vosk.reason !== 'timeout') run.heard.off() // модели слуха нет совсем: касания (не успела прогреться — слушатель дождётся её сам)
     })
-    Promise.resolve(ready).catch(() => null).then(() => (dead ? null : run.start())).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
+    Promise.all([Promise.resolve(ready).catch(() => null), jump.p]).then(() => (dead ? null : run.start())).then(res => { if (!dead && res?.done) live.current.onDone?.(res) })
     return () => { dead = true; gate.current?.go(); gate.current = null; run.stop(); release(); unAnims(); unLag(); runRef.current = null }
-  }, [beats, lesson.noTap, lesson.tries, lesson.hideTr, lesson.steps, ready, dialogId])
+  }, [beats, lesson.noTap, lesson.tries, lesson.hideTr, lesson.steps, ready, dialogId, jump])
   const dockY = useTrDockY(rootRef, `${st?.top?.text}|${!!st?.top?.ruAll}`) // кружок перевода — напротив строки перевода текущей фразы
   const beltN = st?.belt ?? 0
   useEffect(() => (beltN ? watchBelt(rootRef.current, beltN) : undefined), [beltN]) // ход ленты: кадры и расхождение анимаций — в журнал
@@ -74,7 +79,7 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
   useEffect(() => { if (earAt >= 0) { haptic(18); pillGo() } }, [earAt]) // микрофон включился: пора говорить
   const close = () => onClose?.({ part: st ? st.dots.filter(Boolean).length / Math.max(1, st.of) : 0, step: st ? st.dots.filter(d => d === 2).length : 0, picks: runRef.current?.picks() ?? {} }) // step и picks — чтобы «Продолжить репетицию» шла с этого шага
   return (
-    <div className="wl plsn" ref={rootRef} data-lane={st?.lane ?? 'none'} data-quick={st?.quick ? '' : undefined} data-dim={st?.dim ? '' : undefined} data-testid="pit-lesson">
+    <div className="wl plsn" ref={rootRef} data-lane={st?.lane ?? 'none'} data-quick={st?.quick ? '' : undefined} data-dim={st?.dim ? '' : undefined} data-pit={up ? 'up' : 'down'} data-testid="pit-lesson">
       <div className="wlStage">
         <div className="plsnEdges" aria-hidden="true" />
         <div className="plsnThreads" key={st?.belt ?? 0} data-move={st?.belt ? '' : undefined} aria-hidden="true" />

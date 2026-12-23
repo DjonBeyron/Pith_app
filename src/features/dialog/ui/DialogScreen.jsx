@@ -12,6 +12,7 @@ import AdminAnswers from './AdminAnswers.jsx'
 import DialogBackdrop from './DialogBackdrop.jsx'
 import DialogCounter from './DialogCounter.jsx'
 import { pizzaReady } from './pizzaReady.js'
+import { useLeavingLine } from './leavingLine.js'
 import { useTakePizza } from './pizzaTake.js'
 import { backToChatAudio } from './chatAudioBack.js'
 import { ringBell } from './bellSound.js'
@@ -38,8 +39,8 @@ import '../../../styles/dialog-panel.css'
 
 // Экран финала-диалога: сцена с Мией на весь экран (Мия за барной стойкой: над стойкой её голова и ошейник, глаза — на оси экрана, useSceneFit); слева сверху «назад» (общая кнопка приложения, как в гонке «Встряхни память»),
 // под ней — мелкие кнопки админа (лог, «что сказать»: ничего не сдвигают), звёзды; справа сверху — аватар Пита и его просьба (PitTask: подсказок и чата в сцене нет). Снизу панель ПОВЕРХ сцены: микрофон,
-// и круглая кнопка-иконка «Ответить текстом» (клавиатура; в режиме ввода — микрофон «назад к голосу») (кнопки «Ещё раз» нет с v3.3.484: повтор просят голосом — «Sorry?», Пит напоминает об этом после долгого молчания). Панель низкая: круг-микрофон наполовину за нижним краем экрана, кнопки мелкие по бокам внизу; выезжает один раз и остаётся навсегда.
-// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой слева на панели, рядом с микрофоном; в режиме клавиатуры — слева от пробела, справа от него — «назад к микрофону») — перевод пишет Пит пузырём у аватара; варианты ответа встают столбиком слева от Мии после молчания IDLE_MS, заминки или тапа по Питу — два, без перевода (она выходит из-под стойки сразу правее оси экрана); сообщения Пита (перевод, «нажми на слово») всплывают пузырями слева от его аватара, через несколько
+// слева круглая кнопка-иконка «Ответить текстом» (клавиатура; в режиме ввода — микрофон «назад к голосу»), справа — «Перевод» (владелец 2026-12-21: поменяли местами) (кнопки «Ещё раз» нет с v3.3.484: повтор просят голосом — «Sorry?», Пит напоминает об этом после долгого молчания). Панель низкая: круг-микрофон наполовину за нижним краем экрана, кнопки мелкие по бокам внизу; выезжает один раз и остаётся навсегда.
+// ПОМОЩЬ: тап по слову Мии (и в истории её прошлых реплик — открывается кнопкой на панели; клавиатура / «назад к микрофону» — слева (в режиме ввода — слева от пробела), перевод — справа) — перевод пишет Пит пузырём у аватара; варианты ответа встают столбиком слева от Мии после молчания IDLE_MS, заминки или тапа по Питу — два, без перевода (она выходит из-под стойки сразу правее оси экрана); сообщения Пита (перевод, «нажми на слово») всплывают пузырями слева от его аватара, через несколько
 // секунд гаснут (и при ответе), остаются в его чате. Подсказка приходит после заминки ИЛИ после IDLE_MS молчания без попытки (useIdleHint). Чат Пита сам открывается только на помощь по просьбе.
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
@@ -118,7 +119,6 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   }, [onClose])
 
   const listening = phase === 'listening'
-  const ghost = useMemo(() => run.log.filter(l => l.who === 'npc').at(-2)?.text ?? '', [run.log]) // прошлая реплика Мии: её облачко «сдувается», пока Мия думает над ответом
   const [trLine, setTrLine] = useState(readTrLine) // настройка: тап по слову даёт перевод всей фразы
   const [autoAt, setAutoAt] = useState(-1) // реплика Мии, после которой микрофон уже включался сам: один автозапуск на реплику
   const onAuto = useCallback(() => setAutoAt(run.npcKey), [run.npcKey])
@@ -128,6 +128,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const round = `${run.attempt}-${run.npcKey}`
   const [trAt, setTrAt] = useState('') // перевод открыт кнопкой на панели — только до новой реплики Мии или попытки (владелец 2026-12-18: «не запоминать»); виден и в облачке Мии, и в подсказках
   const trShow = trAt === round
+  const bub = useLeavingLine(run.npcKey, run.npc, trAt) // перевод облачка и уходящее облачко — прошлая реплика Мии в том же виде, в каком стояла (leavingLine.js)
   const toggleTr = () => { dlog('ui', `перевод: ${trShow ? 'скрыт' : 'показан'}`); setTrAt(trShow ? '' : round); if (!trShow) ungone() } // убежавшая Мия возвращается
   const turn = turnOf(dialog, run.turnId)
   const mia = !rung ? 'away' : listening && goneAt === run.npcKey && !typing && !logOpen ? 'gone' : undefined // Мии нет (до звонка — под стойкой; убежала — за правым краем): звонок зовёт её
@@ -180,7 +181,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     <div className="dlg" data-phase={phase} data-mia={mia} data-back={back ? (back % 2 ? 'a' : 'b') : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
       <div className="dlgScene" onClick={translate}>
         <DialogBackdrop />
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={trShow} ghost={mia || back ? '' : ghost} back={!!back} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={bub.tr} ghost={mia || back ? null : bub.ghost} back={!!back} />}
       </div>
       <DialogCounter wait={!rung} call={mia === 'gone'} pizza={hasPizza} taking={taking} asking={asking} onTake={take} bought={bought} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}
@@ -199,10 +200,10 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
         {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
         {kept && !listening && !typing && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
         <div className="dlgActions">
-          <DialogTrButton on={trShow} armed={listening && side && !trShow && !!options?.some(o => o.tr && o.tr !== o.ru)} onClick={toggleTr} />
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">
             {typing ? <Mic size={20} aria-hidden="true" /> : <Keyboard size={20} aria-hidden="true" />}
           </button>
+          <DialogTrButton on={trShow} armed={listening && side && !trShow && !!options?.some(o => o.tr && o.tr !== o.ru)} onClick={toggleTr} />
         </div>
       </div>
     </div>

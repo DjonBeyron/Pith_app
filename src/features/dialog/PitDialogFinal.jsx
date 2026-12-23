@@ -116,7 +116,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
         <DialogChat admin={isRealAdmin} dialogId={dialog.id ?? ''} messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : CARDS_OFF}
           choice={before ? choice : null} waiting={stage === 'outro' && !result} onFinishTap={result && !finish ? openFinish : null} onClose={before ? onClose : onSummaryClose} />
       </div>
-      {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson lesson={lesson} weakWords={weak} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
+      {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson shown={lessonOn.shown && !pass} lesson={lesson} weakWords={weak} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
       {stage === 'scene' && <div className="dlgSceneIn"><DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} /></div>}
       {finish && result && <LessonSummary earnedXp={result.reward?.awarded ?? 0} baseXp={result.baseXp} onClose={onSummaryClose} />}
       {stale && (lessonOn || stage === 'scene') && <button type="button" className="dlgResume" onPointerDown={dialogSound.gesture} data-testid="dialog-resume"><b>Пауза</b><span>Нажми, чтобы продолжить</span></button>}

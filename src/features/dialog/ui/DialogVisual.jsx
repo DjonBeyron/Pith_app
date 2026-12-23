@@ -41,9 +41,9 @@ function DialogVisual({ visual = null, options = null, visible, onPoke = null, r
   const price = opts ? (visual?.items ?? []).find(isPrice) ?? null : null // ценник хода (счёт) показываем и при вариантах-фразах
   const id = cards.map(c => `${c.icon ?? ''}-${c.text}`).join('|')
   const [keep, setKeep] = useState(EMPTY_HINTS) // что показано сейчас (или лопается) и открыт ли перевод — сбрасывается при каждом новом появлении (dialogHintsState.js)
-  const next = syncHints(keep, { visible, id, cards, price, round })
+  const next = syncHints(keep, { visible, id, cards, price, round, tr: trAsk })
   if (next !== keep) setKeep(next)
-  const hasTr = next.cards.some(c => c.tr && c.tr !== c.ru), trOn = hasTr && trAsk && next.vis
+  const hasTr = next.cards.some(c => c.tr && c.tr !== c.ru), trOn = hasTr && (next.vis ? trAsk : next.trOn)
   const words = moduleWords ? wordSet(moduleWords) : DEFAULT_WORDS // слова модуля: из пропса (dialog.lesson.moduleWords), иначе слова «Микафе»
   const { rootRef, armAll } = useCipherReveal()
   // НОВЫЙ ПОКАЗ = столбик стал видимым (visible false → true) или сменился набор подсказок (next.id; тогда столбик и пересоздаётся по key). Перевод, тап, раскрытие «• • •», смена round при том же столбике — не новый показ

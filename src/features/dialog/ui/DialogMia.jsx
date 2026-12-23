@@ -22,7 +22,7 @@ const NEXT_MS = 280  // пауза между её репликами подря
 const OUT_MS = 850   // после звонка: Мия сначала выскакивает из-под стойки целиком (движение 0,23 + 0,585 с, dialog-screen.css — на 35 % быстрее прежнего, владелец 2026-12-19) и только потом говорит
 const BUB_MS = 640   // облачко — когда подъём Мии пройден на 70 % (владелец 2026-12-19: «сперва Мия, потом облако»); у вернувшейся Мии ту же задержку держит CSS (data-back)
 
-function DialogMia({ line, at, onEnded, paused = false, srcOf = null, hold = false, outAt = 0, tr = false, ghost = '', back = false }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
+function DialogMia({ line, at, onEnded, paused = false, srcOf = null, hold = false, outAt = 0, tr = false, ghost = null, back = false }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
   const scene = useMemo(() => miaScene(line), [line])
   const apiRef = useRef(null)
   const [rate] = useState(() => (line?.slow ? Math.min(REPEAT_RATE, miaRate(getLevel())) : miaRate(getLevel()))) // темп Мии по уровню слуха ученика: при низком — чуть медленнее (miaRate.js)
@@ -74,7 +74,7 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, hold = fal
   }, [line, finish, rate, hold, srcOf, at, late0])
   return (
     <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf}>
-      {!said && !hold && ghost && <DialogBubble out over text={ghost} />}
+      {!said && !hold && ghost && <DialogBubble out over text={ghost.text} ru={ghost.ru} trOn={ghost.trOn} />}
       {said && <DialogBubble next={at > 0 && !late0} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} clock={line?.audio ? clock : null} over={over} ru={line?.ru ?? ''} trOn={tr} back={late0 || backN.n ? (backN.n % 2 ? 'a' : 'b') : ''} />}
     </SceneRenderer>
   )

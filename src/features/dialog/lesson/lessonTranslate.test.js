@@ -87,7 +87,7 @@ describe('перевод: переключатель', () => {
     expect(said.indexOf(HIDE[2])).toBe(said.indexOf(HIDE[0]) + 2)
     for (const t of HIDE) expect(openAt[t]).toBe(true) // всё объяснение перевод ещё открыт
   })
-  it('кнопка: пилюля на всех трёх репликах, морфинг после третьей, затемнение снимается после морфинга', async () => {
+  it('кнопка появляется прямо перед третьей репликой («на эту кнопку»), морфинг после неё, затемнение снимается после морфинга', async () => {
     const { states } = await play(true)
     const hide = states.filter(s => s.trMode === 'appear')
     expect(hide.length).toBeGreaterThan(0)
@@ -95,6 +95,26 @@ describe('перевод: переключатель', () => {
     const morph = states.find(s => s.trMode === 'morph'), icon = states.find(s => s.trMode === 'icon')
     expect(morph.dim).toBe(true)
     expect(icon.dim).toBe(false)
+  })
+  it('пока звучат первые две реплики объяснения, кнопки и затемнения нет', async () => {
+    const lesson = lessonOf({ lesson: MIKAFE_LESSON }), seen = {}
+    let clock = 0, run = null, last = null
+    const voice = { say: async t => { seen[t] = { mode: last.trMode, dim: last.dim }; await tick(); return true }, stop() {}, hitOf: () => null, speaking: () => false }
+    run = createLessonRun({ beats: lessonBeats(lesson), noTap: lesson.noTap, tries: lesson.tries, hideTr: lesson.hideTr, tr: { isOpen: () => true, hide() {} }, voice, hear: { arm() {}, mute() {}, stop() {}, isOff: () => true }, sleep: tick, now: () => (clock += 1000), show: s => { last = s; if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(0)) } })
+    await run.start()
+    expect([seen[HIDE[0]], seen[HIDE[1]]]).toEqual([{ mode: 'none', dim: false }, { mode: 'none', dim: false }])
+    expect(seen[HIDE[2]]).toEqual({ mode: 'appear', dim: true })
+  })
+  it('фраза, оставшаяся следующему шагу и повторённая тем же текстом («Cheese or pepperoni?»), стоит на месте: без ухода и повторного въезда', async () => {
+    const { states } = await play(true)
+    const text = 'Cheese or pepperoni?'
+    const first = states.findIndex(s => s.top?.text === text && !s.top.hidden)
+    let last = first
+    while (states[last + 1]?.top?.text === text) last += 1
+    const stay = states.slice(first, last + 1)
+    expect(new Set(stay.map(s => s.topBelt)).size).toBe(1)
+    expect(stay.some(s => s.oldTop?.text === text && !s.oldTop.hidden)).toBe(false)
+    expect(stay.at(-1).top.ruAll).toBe('Сырную или пепперони?')
   })
   it('до третьей фразы кнопки нет ни в каком виде (режим none); после продолжения — сразу кружок', async () => {
     const { states } = await play(true)

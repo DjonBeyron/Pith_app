@@ -11,7 +11,7 @@ import { tokensOf, tokenStarts, shownAt } from '../ui/dialogTyping.js'
 export const MORPH_MS = 1100 // длительность морфинга кнопки в кружок (как transition в dialog-lesson.css)
 export const RESUME_ICON = 2 // с какого пройденного шага кнопка перевода уже была показана (третий перевод — в конце второго шага): продолжение сразу с кружком; раньше — кнопка ещё впереди и появится по сценарию
 export const FREE_TR = 2 // сколько переводов фразы сверху идут без скрытия
-export const LISTEN_MS = 8000, IN_MS = 900, OUT_MS = 700, DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
+export const LISTEN_MS = 8000, IN_MS = 950, OUT_MS = 950, /* ход ленты в CSS — 900 мс (plsnIn/plsnOut/plsnBelt), 50 мс запаса на старт анимации: следующая реплика Пита начинается только на остановленном конвейере */ DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
 const STOP = Symbol('stop')
 
 export function createLessonRun({ beats, noTap = '', tries = [], resume = null, hideTr = [], tr = { isOpen: () => true, hide() {} }, show, voice, hear, sleep = ms => new Promise(r => setTimeout(r, ms)), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
@@ -29,16 +29,22 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   // фраза сверху печатается в такт голосу (нет таймингов — равномерно по длительности)
   async function typed(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
-    const prev = st.top, free = !st.pills.length && !st.old.length // фраза въезжает снизу ходом ленты (та же анимация и темп, что у пилюль); прошлая, если есть, уезжает вверх
-    set({ top: { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden }, oldTop: prev, topBelt: st.topBelt + 1, ...(free ? { belt: st.belt + 1 } : {}) })
-    if (prev) setTimer(() => { if (st.oldTop === prev) set({ oldTop: null }) }, OUT_MS)
+    const prev = st.top, next = { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden }
+    // та же фраза уже стоит на экране (keep, затем шаг повторяет её текстом) — не уезжает и не въезжает заново, меняются только её данные
+    if (prev && !prev.hidden && !next.hidden && prev.text === next.text) set({ top: { ...next, ru: next.ru || prev.ru, ruAll: next.ruAll || prev.ruAll, shown: b.silent ? tokens.length : prev.shown } })
+    else { // въезд снизу ходом ленты (та же анимация и темп, что у пилюль); прошлая, если есть, уезжает вверх. Пит говорит, только когда лента встала
+      const free = !st.pills.length && !st.old.length
+      set({ top: next, oldTop: prev, topBelt: st.topBelt + 1, ...(free ? { belt: st.belt + 1 } : {}) })
+      await live(sleep(IN_MS))
+      if (st.oldTop === prev) set({ oldTop: null })
+    }
     if (b.silent) return
     const est = (ms, total) => Math.ceil((ms / Math.max(1, total)) * tokens.length)
     await say(b.text, { rate: b.rate ?? 1, onTime: (ms, total) => { const n = b.hidden ? 0 : at ? shownAt(at, ms) : est(ms, total); if (n !== st.top?.shown) set({ top: { ...st.top, shown: n } }) } })
     set({ top: { ...st.top, shown: b.hidden ? 0 : tokens.length } })
   }
   // Смысл фразы сверху: перевод появляется под ней (виден, если открыт). Первые FREE_TR переводов — показаны и звучат всегда, кнопки нет (trMode 'none'). Третий перевод Пит проговаривает, потом объясняет (hideTr, три реплики):
-  // на всех трёх кнопка — пилюля с текстом, пульсирует и пускает волны ('appear'), остальной экран бледнее (st.dim); после третьей — морфинг в кружок ('morph', перевод закрывается), по его концу — 'icon' и экран возвращается.
+  // кнопка появляется только перед третьей («на эту кнопку»): пилюля с текстом, пульсирует и пускает волны ('appear'), остальной экран бледнее (st.dim); после третьей — морфинг в кружок ('morph', перевод закрывается), по его концу — 'icon' и экран возвращается.
   // Дальше голосом — только при открытом переводе. Без перевода (ru пусто) — это объяснение Пита, оно звучит всегда.
   const forced = () => st.trMode === 'none'
   async function mean(b) {
@@ -47,8 +53,9 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
     if (!b.ru || forced() || tr.isOpen()) await say(b.text) // перевод третьей фразы звучит ДО объяснения
     if (!third) { if (b.ru && st.trMode === 'none') trSeen += 1; return }
     const [a, m, e] = hideTr
-    set({ trMode: 'appear', dim: true }) // все три реплики объяснения кнопка — пилюля с текстом: пульсирует и пускает волны, остальной экран бледнее
-    await say(a); await say(m); await say(e)
+    await say(a); await say(m) // кнопки ещё нет: она появляется прямо перед словами «на эту кнопку»
+    set({ trMode: 'appear', dim: true }) // пилюля с текстом вырастает, пульсирует и пускает волны, остальной экран бледнее
+    await say(e)
     set({ trMode: 'morph' }); tr.hide?.() // после третьей — морфинг в кружок, перевод закрывается
     await live(sleep(MORPH_MS))
     set({ trMode: 'icon', dim: false })

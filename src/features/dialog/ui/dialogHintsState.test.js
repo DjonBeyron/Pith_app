@@ -30,3 +30,12 @@ describe('перевод подсказок и новая попытка', () =>
     expect(syncHints(shown, { ...inp, round: '2-1' })).toMatchObject({ trOn: false, vis: true, id: 'a' })
   })
 })
+
+describe('уходящие подсказки', () => {
+  it('перевод был открыт — уходят открытыми, даже если вместе с этим сменилась попытка', () => {
+    const inp = { visible: true, ...A, round: '0-1' }
+    const open = syncHints(syncHints(EMPTY_HINTS, inp), { ...inp, tr: true })
+    expect(open.trOn).toBe(true)
+    expect(syncHints(open, { ...inp, visible: false, round: '1-2', tr: false })).toMatchObject({ vis: false, trOn: true })
+  })
+})
