@@ -1,0 +1,111 @@
+ЖУРНАЛ РЕПЕТИЦИИ С ПИТОМ
+Pithy — журнал финала-диалога, v3.3.577
+время: 2026-12-23T23:45:33.894Z
+диалог: {}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×812 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"dialog":"mikafe-pizza","steps":12,"beats":102,"screen":"402x812","dpr":3}
+      9 ms  anim  start plsnFadeIn plsnTop
+    318 ms  anim  end plsnFadeIn plsnTop 300мс
+   2190 ms  anim  start plsnCatUp 
+   2840 ms  anim  end plsnCatUp  650мс
+   2845 ms  st    {"belt":0,"lane":"none","phase":"talk","at":0,"picked":-1,"pills":[]}
+   2845 ms  say   ▶ пройдём весь разговор в кафе по шагам, я показываю, ты повто
+   2846 ms  sound голос: буфер, без обработки, файл прогрет
+   2852 ms  anim  start plsnIn plsnPills
+   3752 ms  anim  end plsnIn plsnPills 900мс
+   5018 ms  lag   {"fps":59,"over50":2,"over100":0,"worst":89,"at":""}
+   7470 ms  say   ■ пройдём весь разговор в 
+   7471 ms  say   ▶ итак, ты заходишь, и тебе говорят
+  10361 ms  say   ■ итак, ты заходишь, и теб
+  10362 ms  st    {"belt":1,"top":"0/4"}
+  10367 ms  belt  {"n":1,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":0},"topOld":"нет","topNew":"нет"}}
+  10369 ms  anim  start plsnBelt plsnThreads
+  10369 ms  anim  start plsnBelt plsnThreadsL
+  10369 ms  anim  start plsnFadeIn plsnTop
+  10369 ms  anim  start plsnIn plsnPills
+  10543 ms  say   ▶ Hi! Welcome to Mikafe.
+  10585 ms  st    {"top":"1/4"}
+  10619 ms  anim  end plsnFadeIn plsnTop 250мс
+  11270 ms  anim  end plsnBelt plsnThreads 900мс
+  11270 ms  anim  end plsnBelt plsnThreadsL 900мс
+  11270 ms  anim  end plsnIn plsnPills 900мс
+  11404 ms  st    {"top":"2/4"}
+  11670 ms  belt  {"n":1,"end":"время","ms":1302,"frames":79,"worst":24,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  11891 ms  st    {"top":"3/4"}
+  11975 ms  st    {"top":"4/4"}
+  12833 ms  say   ■ Hi! Welcome to Mikafe.
+  12834 ms  say   ▶ это значит, привет, добро пожаловать в Микафе
+  16142 ms  say   ■ это значит, привет, добр
+  16143 ms  st    {"belt":2,"lane":"in","at":1,"pills":["Hi","Hello","Hey"]}
+  16150 ms  belt  {"n":2,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":3},"topOld":"нет","topNew":"нет"}}
+  16154 ms  anim  start plsnBelt plsnThreads
+  16154 ms  anim  start plsnBelt plsnThreadsL
+  16154 ms  anim  start plsnIn plsnPills
+  17055 ms  anim  end plsnBelt plsnThreads 900мс
+  17055 ms  anim  end plsnBelt plsnThreadsL 900мс
+  17055 ms  anim  end plsnIn plsnPills 900мс
+  17093 ms  st    {"lane":"hold"}
+  17093 ms  say   ▶ ответить можно по-разному, я скажу так
+  17454 ms  belt  {"n":2,"end":"время","ms":1303,"frames":79,"worst":22,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  19694 ms  say   ■ ответить можно по-разном
+  19695 ms  st    {"pills":["Hi [demo pick]","Hello","Hey"]}
+  20095 ms  st    {"pills":["Hi [demo]","Hello","Hey"]}
+  20095 ms  say   ▶ Hi
+  21024 ms  say   ■ Hi
+  21025 ms  st    {"pills":["Hi [demo done]","Hello","Hey"]}
+  21025 ms  say   ▶ это значит, привет
+  21038 ms  anim  start plsnShake plsnPill
+  21538 ms  anim  end plsnShake plsnPill 500мс
+  22854 ms  say   ■ это значит, привет
+  22854 ms  st    {"pills":["Hi","Hello","Hey"]}
+  22854 ms  say   ▶ теперь ты, выбери любую и скажи
+  25795 ms  say   ■ теперь ты, выбери любую 
+  25795 ms  st    {"phase":"you"}
+  28500 ms  st    {"picked":0,"pills":["Hi [lit ear]","Hello","Hey"]}
+  28514 ms  anim  start plsnGo plsnPill
+  28514 ms  anim  start plsnOk plsnMic
+  28822 ms  anim  end plsnOk plsnMic 300мс
+  28922 ms  anim  end plsnGo plsnPill 400мс
+  30460 ms  st    {"phase":"talk","pills":["Hi [done]","Hello","Hey"]}
+  30472 ms  anim  start plsnWin plsnPill
+  30472 ms  anim  start plsnExhale plsnPill
+  30606 ms  anim  start plsnOk plsnOk
+  30706 ms  anim  start plsnExhale plsnPill
+  30947 ms  anim  end plsnOk plsnOk 350мс
+  31081 ms  anim  end plsnWin plsnPill 600мс
+  31281 ms  anim  end plsnExhale plsnPill 800мс
+  31361 ms  st    {"belt":3,"lane":"out","picked":-1,"pills":[],"old":3,"oldTop":1,"top":null}
+  31366 ms  anim  start plsnBelt plsnThreads
+  31366 ms  anim  start plsnBelt plsnThreadsL
+  31366 ms  anim  start plsnOut plsnTop.plsnTop--old
+  31366 ms  anim  start plsnIn plsnTop.plsnTop--in
+  31366 ms  anim  start plsnOut plsnPills.plsnPills--old
+  31366 ms  anim  start plsnIn plsnPills
+  31376 ms  belt  {"n":3,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":3},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  32281 ms  anim  end plsnBelt plsnThreads 900мс
+  32282 ms  anim  end plsnBelt plsnThreadsL 900мс
+  32282 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+  32282 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  32282 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+  32282 ms  anim  end plsnIn plsnPills 900мс
+  32311 ms  st    {"lane":"none","old":null,"oldTop":null}
+  32313 ms  say   ▶ поздоровались, теперь к делу. тебя спросят, что принести
+  32681 ms  belt  {"n":3,"end":"время","ms":1305,"frames":79,"worst":19,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":672,"oldGoneAt":941}
+  33591 ms  ui    открыт попап отправки журнала — репетиция на паузе, слух остановлен
+  35036 ms  lag   {"fps":58,"over50":1,"over100":0,"worst":57,"at":"belt 3 none talk"}
+  36160 ms  say   ■ поздоровались, теперь к 
+  36161 ms  st    {"belt":4,"top":"0/5"}
+  36164 ms  belt  {"n":4,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":0},"topOld":"нет","topNew":"нет"}}
+  36169 ms  anim  start plsnBelt plsnThreads
+  36169 ms  anim  start plsnBelt plsnThreadsL
+  36169 ms  anim  start plsnFadeIn plsnTop
+  36169 ms  anim  start plsnIn plsnPills
+  36419 ms  anim  end plsnFadeIn plsnTop 250мс
+  37069 ms  anim  end plsnBelt plsnThreads 900мс
+  37069 ms  anim  end plsnBelt plsnThreadsL 900мс
+  37069 ms  anim  end plsnIn plsnPills 900мс
+  37469 ms  belt  {"n":4,"end":"время","ms":1305,"frames":79,"worst":23,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  57069 ms  ui    попап журнала закрыт — звук игры перезапущен
