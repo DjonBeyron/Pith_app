@@ -12,7 +12,7 @@ export default function LessonTop({ top, marks = null, old = false, enter = fals
   const tr = show && !!top.ruAll
   const ruOn = !!top?.ru && trOpen
   return (
-    <div className={`plsnTop${old ? ' plsnTop--old' : enter ? ' plsnTop--in' : ''}`} aria-hidden={old || undefined} data-testid={old ? undefined : 'lesson-top'}>
+    <div className={`plsnTop${old ? ' plsnTop--old' : enter && !top?.fast ? ' plsnTop--in' : ''}`} data-fast={!old && top?.fast ? '' : undefined} aria-hidden={old || undefined} data-testid={old ? undefined : 'lesson-top'}>
       {show && <p className="plsnEn">{top.tokens.map((w, i) => <span key={i} data-on={i < top.shown ? '' : undefined} className={mask[i] ? 'plsnMk' : undefined}>{w} </span>)}</p>}
       {tr && (
         <div className="plsnTrLine">

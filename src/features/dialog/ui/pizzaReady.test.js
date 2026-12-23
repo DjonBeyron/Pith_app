@@ -1,15 +1,22 @@
 import { describe, it, expect } from 'vitest'
-import { pizzaReady } from './pizzaReady.js'
+import { pizzaReady, isFarewell } from './pizzaReady.js'
 import { MIKAFE_PARTS } from '../engine/mikafeParts.js'
 
 const T = MIKAFE_PARTS.turns
 describe('pizzaReady', () => {
-  it('коробки нет, пока идёт заказ; есть с прощания', () => {
-    for (const id of ['hello', 'order', 'size', 'taste', 'dessert']) expect(pizzaReady(T, id)).toBe(false)
-    for (const id of ['bye', 'end']) expect(pizzaReady(T, id)).toBe(true)
+  it('коробки нет, пока идёт заказ и пока Мия не заговорила прощальную реплику', () => {
+    expect(pizzaReady(T, false)).toBe(false)
+    expect(pizzaReady(T, true)).toBe(true)
+  })
+  it('прощальная реплика — вопрос закрывающего хода; реакция на прошлый ответ и уточнения — нет', () => {
+    for (const id of ['bye', 'bye-more']) {
+      expect(isFarewell(T, id, { kind: 'ask' })).toBe(true)
+      for (const kind of ['react', 'side', 'confirm']) expect(isFarewell(T, id, { kind })).toBe(false)
+    }
+    for (const id of ['hello', 'order', 'size', 'taste', 'dessert']) expect(isFarewell(T, id, { kind: 'ask' })).toBe(false)
   })
   it('диалог закончен — коробка есть; в диалоге без выбора пиццы — нет', () => {
-    expect(pizzaReady(T, 'taste', true)).toBe(true)
-    expect(pizzaReady([{ id: 'a' }, { id: 'b' }], 'b')).toBe(false)
+    expect(pizzaReady(T, false, true)).toBe(true)
+    expect(pizzaReady([{ id: 'a' }, { id: 'b' }], true, true)).toBe(false)
   })
 })

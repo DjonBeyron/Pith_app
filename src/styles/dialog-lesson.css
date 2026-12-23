@@ -75,6 +75,7 @@
 .plsnTrMorph[data-m='icon'][data-idle] { opacity: 0.55; color: rgba(255, 255, 255, 0.4); }
 .plsnTrMorph[data-m='icon'][data-idle] .plsnTrO { background: #30343b; }
 .plsnTrMorph[data-m='icon'][data-idle] .plsnTrF { background: #1a1c21; } /* нечего переводить — кружок плавно тускнеет, есть что — загорается */
+.plsnTop:not(.plsnTop--in):not(.plsnTop--old)[data-fast] { animation-duration: 0.25s; } /* фраза сразу после подводки: проявляется на месте, пока лента доигрывает (lessonRun.js QUICK_MS) */
 /* После морфа кружок моргает два раза; ученик простаивает, а перевод скрыт — пульс и тонкое кольцо, как у кнопки перевода в кафе (dialog-hints.css .dlgBtn--tr.is-pulse) */
 .plsnTrMorph[data-m='icon'] { transform-origin: 11px 11px; }
 .plsnTrMorph[data-blink] { animation: plsnTrBlink 0.35s ease-in-out 0.15s 2; }
@@ -104,11 +105,13 @@
 .plsnPill small { position: relative; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 12.5px; color: rgba(255, 255, 255, 0.66); transition: color 0.25s ease, opacity 0.35s ease; }
 .plsnClip { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; } /* полосу заливки обрезает вкладыш, а не сама пилюля: кольца «выдоха» выходят за её край */
 .plsnFill { position: absolute; inset: 0; background: var(--pl-fill); transform-origin: left center; transform: scaleX(0); transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.3, 1); }
+/* Пит: выбрал пилюлю — фиолетовая рамка и полупрозрачный фиолетовый; говорит — сплошная заливка .plsnFill слева направо */
+.plsnPill[data-s~='demo'] { transition-duration: 0.15s; background: linear-gradient(rgba(var(--pl-fill-rgb), 0.2), rgba(var(--pl-fill-rgb), 0.2)), var(--wl-card); }
 .plsnPill[data-s~='demo'], .plsnPill[data-s='done'] { border-color: var(--pl-fill); box-shadow: 0 0 18px -4px rgba(var(--pl-fill-rgb), 0.7); }
 .plsnPill[data-s~='done'] b, .plsnPill[data-s~='done'] small { color: #1b0b33; }
 .plsnPill[data-s='demo done'] { animation: plsnShake 0.5s ease 1; }
-/* Ученик нажал пилюлю: тёмная, с зелёной рамкой (брендовый лайм), свечение дышит, пока Пит говорит «попробуй сказать …»; остальные гаснут */
-.plsnPill[data-s='lit'] { border-color: #b6fe3b; animation: plsnPick 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) 1, plsnCharge 0.9s ease-in-out 0.34s infinite alternate; }
+/* Ученик нажал пилюлю: зелёная рамка и полупрозрачный зелёный фон (брендовый лайм), свечение дышит, пока Пит говорит «попробуй сказать …»; остальные гаснут */
+.plsnPill[data-s='lit'] { border-color: #b6fe3b; background: linear-gradient(rgba(182, 254, 59, 0.2), rgba(182, 254, 59, 0.2)), var(--wl-card); animation: plsnPick 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) 1, plsnCharge 0.9s ease-in-out 0.34s infinite alternate; }
 /* Микрофон включён — «говори»: пилюля целиком зелёная, весь текст одним тёмным цветом; заливка сказанных слов — чуть темнее; кольца .plsnWaves идут за голосом (useEarWaves.js) */
 .plsnPill[data-s~='ear'] { border-color: #b6fe3b; background: #b6fe3b; box-shadow: 0 0 20px rgba(182, 254, 59, 0.45); animation: plsnGo 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 1; }
 .plsnPill[data-s~='ear'] b, .plsnPill[data-s~='ear'] small, .plsnPill[data-s~='ear'] .plsnMk, .plsnPill[data-s~='ear'] .plsnMk--ru { color: #101a08; text-shadow: none; }

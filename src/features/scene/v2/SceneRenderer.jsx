@@ -79,6 +79,7 @@ export default function SceneRenderer({
   scene, mode = 'live', active = true, paused = false, sound = true, rate = 1, lite, frameIndex = null, animV2: animV2Prop,
   showBubbles, display, voice = null, showProgress = true, viewBox = null, onTap, apiRef, onState, audioSrcOf = null, audioEnvOf = null, className = '', children,
   settle = false, // родитель просит успокоить позу заранее (кружок сворачивает повтор доигравшей сцены — впереди замена статичным кадром)
+  keepIdle = false, // доигравшая сцена остаётся живой (Мия за стойкой в «Микафе»): покой идёт дальше, лицо до старта — как у первой реплики
 }) {
   const live = mode === 'live'
   const solo = isSolo(scene) // один кот (a) по центру, b не рисуется
@@ -120,7 +121,7 @@ export default function SceneRenderer({
   const whiskOn = live && animV2 && !isLite // усы качает JS (whiskerDrive.js) только там, где они вообще нужны: live + v2 + не слабое устройство
   // Сцена доиграла: идл-анимации не замирают в случайной позе (а потом «прыгали» бы в нейтраль при замене статичным кадром), а плавно
   // успокаиваются (sceneSettle.js). Повтор («ещё раз») снимает — анимации снова идут. На lite анимаций нет — нечего успокаивать
-  const settling = live && !isLite && (director.status === 'ended' || settle)
+  const settling = live && !isLite && ((director.status === 'ended' && !keepIdle) || settle)
   useEffect(() => {
     if (!settling) return undefined
     return settleSceneIdle(rootRef.current, { onDone: n => sceneTrace(`кадр: поза успокаивается (${n} частей) перед заморозкой`) })
@@ -133,15 +134,16 @@ export default function SceneRenderer({
   const bg = backgroundSprite(scene.location)
   const bgTree = useMemo(() => (live ? bg.build() : null), [bg, live])
   // Идл-анимации идут в idle и playing; на паузе/в конце — замирают
-  const animPaused = live && (!active || paused || !onScreen || (director.status !== 'playing' && director.status !== 'idle'))
+  const animPaused = live && (!active || paused || !onScreen || (director.status !== 'playing' && director.status !== 'idle' && !(keepIdle && director.status === 'ended')))
   const whiskCalm = animPaused || settling // пауза и успокоение гасят усы плавно (амплитуда → 0), а не обрывают на полуроде
 
   const cls = [
     'scn', live ? 'scn--live' : 'scn--static', isLite ? 'scn--lite' : '', live && animV2 ? 'scn--v2' : '', animPaused ? 'scn--paused' : '', className,
   ].filter(Boolean).join(' ')
 
-  const emotionOf = who => (line && line.who === who ? line.emotion : 'neutral')
-  const faceOf = who => (line ? (line.who === who ? line.face : line.react) : undefined) // лицо маскота: говорящий — face, слушающий — react
+  const posed = line ?? (keepIdle ? scene.timeline?.[0] : null) // keepIdle: лицо не мигает «нейтральным», пока реплика ждёт старта
+  const emotionOf = who => (posed && posed.who === who ? posed.emotion : 'neutral')
+  const faceOf = who => (posed ? (posed.who === who ? posed.face : posed.react) : undefined) // лицо маскота: говорящий — face, слушающий — react
 
   return (
     <div

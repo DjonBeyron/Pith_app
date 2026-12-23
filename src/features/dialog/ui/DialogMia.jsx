@@ -7,6 +7,7 @@ import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 import { getLevel } from '../../../shared/lib/level/levelFeed.js'
 import { miaRate, REPEAT_RATE } from './miaRate.js'
 import { dialogSound } from './dialogSound.js'
+import { useIdleCarry } from './idleCarry.js'
 import { mouthEnvOf } from './dialogMouthEnv.js'
 import { gameAudioSession } from '../../../shared/lib/gameMicSession.js'
 
@@ -22,8 +23,9 @@ const NEXT_MS = 280  // пауза между её репликами подря
 const OUT_MS = 850   // после звонка: Мия сначала выскакивает из-под стойки целиком (движение 0,23 + 0,585 с, dialog-screen.css — на 35 % быстрее прежнего, владелец 2026-12-19) и только потом говорит
 const BUB_MS = 640   // облачко — когда подъём Мии пройден на 70 % (владелец 2026-12-19: «сперва Мия, потом облако»); у вернувшейся Мии ту же задержку держит CSS (data-back)
 
-function DialogMia({ line, at, onEnded, paused = false, srcOf = null, hold = false, outAt = 0, tr = false, ghost = null, back = false }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
+function DialogMia({ line, at, onEnded, paused = false, srcOf = null, hold = false, outAt = 0, onStart = null, tr = false, ghost = null, back = false }) { // hold — Мии ещё нет в сцене (звонок не нажат): реплика ждёт // prev — до трёх прошлых реплик Мии [{ text, ru }], hist — история открыта (кнопка на облачке)
   const scene = useMemo(() => miaScene(line), [line])
+  const mark = useIdleCarry() // покой Мии не начинается заново с каждой репликой (idleCarry.js)
   const apiRef = useRef(null)
   const [rate] = useState(() => (line?.slow ? Math.min(REPEAT_RATE, miaRate(getLevel())) : miaRate(getLevel()))) // темп Мии по уровню слуха ученика: при низком — чуть медленнее (miaRate.js)
   const doneRef = useRef(false)
@@ -46,6 +48,9 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, hold = fal
     if (s.status === 'playing' && a?.src) srcRef.current = a.src
     if (s.status === 'ended') { setOver(true); finish('ended') }
   }, [finish])
+  const startRef = useRef(onStart)
+  useEffect(() => { startRef.current = onStart })
+  useEffect(() => { if (startedAt != null) startRef.current?.(line) }, [startedAt, line]) // голос реплики пошёл — экрану: под прощание падает пицца (pizzaReady.js)
   const held = useRef(hold)
   const [late0] = useState(back) // реплика после возврата убежавшей Мии: облачко и голос — когда она уже вылезла из-под стойки
   const [backN, setBackN] = useState({ n: 0, was: back }) // сколько раз Мия вернулась, пока стоит эта реплика (перевод, микрофон): облачко получает СВОЙ класс появления и хранит его — метка экрана data-back гаснет по таймеру, и смена имени анимации запускала появление облачка заново (владелец 2026-12-19: «дёргается, повторяя анимацию», «ложные срабатывания»)
@@ -73,7 +78,8 @@ function DialogMia({ line, at, onEnded, paused = false, srcOf = null, hold = fal
     return () => { live = false; clearTimeout(b); clearTimeout(t); clearTimeout(guard); clearTimeout(late) }
   }, [line, finish, rate, hold, srcOf, at, late0])
   return (
-    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf}>
+    <SceneRenderer scene={scene} mode="live" rate={rate} apiRef={apiRef} onState={onState} paused={paused} showProgress={false} display="none" audioSrcOf={srcOf} audioEnvOf={mouthEnvOf} keepIdle>
+      <i ref={mark} hidden />
       {!said && !hold && ghost && <DialogBubble out over text={ghost.text} ru={ghost.ru} trOn={ghost.trOn} />}
       {said && <DialogBubble next={at > 0 && !late0} text={line?.text ?? ''} words={line?.words?.length ? line.words : line?.mouth ?? null} duration={line?.duration ?? null} startedAt={startedAt} rate={rate} clock={line?.audio ? clock : null} over={over} ru={line?.ru ?? ''} trOn={tr} back={late0 || backN.n ? (backN.n % 2 ? 'a' : 'b') : ''} />}
     </SceneRenderer>

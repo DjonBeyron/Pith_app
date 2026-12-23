@@ -1,16 +1,16 @@
 import { memo } from 'react'
 import { useDropSlot, dropStyle } from './useDropSlot.js'
 
-// Пицца в коробке на стойке «Микафе»: появляется, когда заказ сделан целиком — см. pizzaReady.js. Рисунок в той же перспективе, что столешница:
+// Пицца в коробке на стойке «Микафе»: появляется под прощальную реплику Мии — см. pizzaReady.js. Рисунок в той же перспективе, что столешница:
 // камера чуть сверху — видна узкая крышка (трапеция: ближний край шире дальнего) и передняя стенка, под коробкой тень.
 // Коробка белая с красной стенкой (владелец 2026-12-19: крафтовая терялась на деревянной стойке) и крупнее прежней.
 // Появление — тяжёлое падение сверху с ударом и отскоком (dlgPizzaDrop, dialog-pizza.css), один раз, со звуком удара (bellSound.pizzaThud) в момент касания стола.
-// Владелец 2026-12-20 «будто не вижу падение»: падает не сразу со сменой хода (в этот миг гаснут подсказки и ответ), а через DROP_WAIT; анимируются обычные блоки, а не группы внутри svg.
+// Владелец 2026-12-23: падает с началом прощальной реплики, без паузы DROP_WAIT (прежняя пауза 2026-12-20 нужна была, пока пицца падала на смене хода); анимируются обычные блоки, а не группы внутри svg.
 // Падает в очереди общих падений стойки (dropQueue.js, владелец 2026-12-21: пицца падает после покупок, не вместе с ними); задержка — через --drop-delay.
 // taking — диалог закончен, ученик забирает пиццу (pizzaTake.js): коробка уезжает со стойки вниз, к зрителю (dlgPizzaTake, dialog-pizza.css).
 // asking — диалог закончен, коробка ждёт тапа: пульсирует и нажимается (onTake — в касании: звук чата, chatAudioBack.js).
 function DialogPizzaBox({ queue, taking = false, asking = false, onTake = null }) {
-  const slot = useDropSlot(queue)
+  const slot = useDropSlot(queue, 0) // без паузы: падает вместе с началом прощальной реплики, удар и звук — через 460 мс
   return (
     <div className={`dlgPizza${taking ? ' is-taking' : ''}${asking ? ' is-ask' : ''}`} style={dropStyle(slot)} aria-hidden={asking ? undefined : 'true'} role={asking ? 'button' : undefined} aria-label={asking ? 'Забрать пиццу' : undefined} onClick={asking ? onTake : undefined} data-testid="dialog-pizza-box">
       <i className="dlgPizzaShade" />

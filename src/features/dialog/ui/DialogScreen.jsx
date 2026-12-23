@@ -11,7 +11,7 @@ import DialogLights from './DialogLights.jsx'
 import AdminAnswers from './AdminAnswers.jsx'
 import DialogBackdrop from './DialogBackdrop.jsx'
 import DialogCounter from './DialogCounter.jsx'
-import { pizzaReady } from './pizzaReady.js'
+import { pizzaReady, isFarewell } from './pizzaReady.js'
 import { useLeavingLine } from './leavingLine.js'
 import { useTakePizza } from './pizzaTake.js'
 import { backToChatAudio } from './chatAudioBack.js'
@@ -70,7 +70,9 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const coachAt = phase === 'speaking' && line?.who === 'coach' ? run.idx : -1, lineDone = run.lineDone
   useEffect(() => { if (coachAt >= 0) lineDone(coachAt) }, [coachAt, lineDone]) // реплики Пита из режиссёра (старые подсказки) в сцене не показываются: очередь идёт дальше
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? dialog.scene.brief.ru : null // режим частей: просьба Пита — плашкой сверху в начале сцены (пару секунд), потом прячется в аватар; в его окне закреплена
-  const hasPizza = pizzaReady(dialog.turns, run.turnId, phase === 'done')
+  const [farewell, setFarewell] = useState(false) // Мия начала говорить прощальную реплику — под неё на стойку падает пицца
+  const onSay = useCallback(said => { if (isFarewell(dialog.turns, run.turnId, said)) setFarewell(true) }, [dialog, run.turnId])
+  const hasPizza = pizzaReady(dialog.turns, farewell, phase === 'done')
   const finished = !!summary, summaryRef = useRef(null), logRef = useRef(null)
   useEffect(() => { summaryRef.current = summary; logRef.current = run.log })
   // Диалог закончен: пицца уезжает к ученику, пункт «Забери пиццу» отмечается, и только через паузу (pizzaTake.js) итог уходит наружу — ученик успевает увидеть и коробку, и галочку
@@ -164,7 +166,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
     <div className="dlg" data-phase={phase} data-mia={mia} data-back={back ? (back % 2 ? 'a' : 'b') : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
       <div className="dlgScene" onClick={wordTip.tap}>
         <DialogBackdrop />
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={bub.tr} ghost={mia || back ? null : bub.ghost} back={!!back} />}
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} onStart={onSay} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={bub.tr} ghost={mia || back ? null : bub.ghost} back={!!back} />}
       </div>
       <DialogCounter wait={!rung} call={mia === 'gone'} pizza={hasPizza} taking={taking} asking={asking} onTake={take} bought={bought} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={onClose} data-testid="dialog-close" />}

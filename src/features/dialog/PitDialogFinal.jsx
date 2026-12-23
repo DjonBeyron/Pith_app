@@ -81,10 +81,9 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const endLesson = useCallback(res => {
     if (res?.done) { dialogSound.end(); saveLesson(given.id, res.picks); setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     backToChatAudio('репетиция на паузе') // стрелка «назад» — касание: микрофон закрыт по-настоящему, звуки чата созданы заново (ui/chatAudioBack.js)
-    setTimeout(() => setLessonOn(null), DIVE_MS) // Пит успевает нырнуть вниз (PitLesson), потом репетиция снимается; выбор в чате появится после
     setResume({ step: res?.step ?? 0, picks: res?.picks ?? {}, tr: res?.tr })
     setPaused(true)
-    say('text', LESSON_TEXT.paused)
+    setTimeout(() => { setLessonOn(null); say('text', LESSON_TEXT.paused) }, DIVE_MS) // Пит успевает нырнуть вниз (PitLesson), потом репетиция снимается и чат «печатает» — уже на виду (владелец 2026-12-23: «звук точек слышу, а чата ещё не вижу»)
   }, [given.id, say])
   const pick = useCallback(id => { clog('pick', id); pillWin(); /* звук выбора один для обоих путей (владелец 2026-12-23), синтезом: файл интерфейса на iPhone запаздывал */ say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])

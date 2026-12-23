@@ -11,6 +11,8 @@ import { createIdle } from './lessonIdle.js'
 
 export const MORPH_MS = 1100 // длительность морфинга кнопки в кружок (как transition в dialog-lesson.css)
 export const RESUME_ICON = 2 // с какого пройденного шага кнопка перевода уже была показана (третий перевод — в конце второго шага): продолжение сразу с кружком; раньше — кнопка ещё впереди и появится по сценарию
+export const QUICK_MS = 180 // английская фраза сразу после подводки («тебе говорят»): Пит начинает говорить, пока лента ещё едет, а фраза проявляется на месте за 250 мс
+export const DEMO_PICK_MS = 400 // Пит «выбрал» свою пилюлю (фиолетовая рамка и лёгкий оттенок), потом говорит её
 export const BLINK_MS = 1100 // два моргания кружка (plsnTrBlink в dialog-lesson.css)
 export const FREE_TR = 2 // сколько переводов фразы сверху идут без скрытия
 export const LISTEN_MS = 12000, IN_MS = 950, OUT_MS = 950, /* ход ленты в CSS — 900 мс (plsnIn/plsnOut/plsnBelt), 50 мс запаса на старт анимации: следующая реплика Пита начинается только на остановленном конвейере */ DONE_MS = 900, STRAY_GAP_MS = 7000, TAP_GAP_MS = 700, HEAR_MS = 110, EAR_MS = 230
@@ -30,16 +32,16 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   const subOf = text => (voice.hitOf(text) ? '' : text) // субтитры над Питом скрыты (владелец 2026-12-09); текст — только когда реплика не озвучена, иначе урок шёл бы молча
   const starts = (text, hit) => { const tokens = tokensOf(text); return { tokens, at: tokenStarts(tokens, hit?.words, hit?.duration) } }
   // фраза сверху печатается в такт голосу (нет таймингов — равномерно по длительности)
-  async function typed(b) {
+  async function typed(b, quick = false) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
-    const prev = st.top, next = { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden }
+    const prev = st.top, next = { text: b.text, ru: b.silent ? b.ru ?? '' : '', ruAll: b.ru ?? '', tokens, shown: b.silent ? tokens.length : 0, hidden: !!b.hidden, fast: quick }
     // та же фраза уже стоит на экране (keep, затем шаг повторяет её текстом) — не уезжает и не въезжает заново, меняются только её данные
     if (prev && !prev.hidden && !next.hidden && prev.text === next.text) set({ top: { ...next, ru: next.ru || prev.ru, ruAll: next.ruAll || prev.ruAll, shown: b.silent ? tokens.length : prev.shown } })
     else { // въезд снизу ходом ленты (та же анимация и темп, что у пилюль); прошлая, если есть, уезжает вверх. Пит говорит, только когда лента встала
       const free = !st.pills.length && !st.old.length
       set({ top: next, oldTop: prev, topBelt: st.topBelt + 1, ...(free ? { belt: st.belt + 1 } : {}) })
-      await live(sleep(IN_MS))
-      if (st.oldTop === prev) set({ oldTop: null })
+      if (quick) { if (prev) setTimer(() => { if (st.oldTop === prev) set({ oldTop: null }) }, OUT_MS); await live(sleep(QUICK_MS)) } // после подводки Пит не ждёт ленту
+      else { await live(sleep(IN_MS)); if (st.oldTop === prev) set({ oldTop: null }) }
     }
     if (b.silent) return
     const est = (ms, total) => Math.ceil((ms / Math.max(1, total)) * tokens.length)
@@ -72,7 +74,9 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   }
   async function demo(b) {
     const { tokens, at } = starts(b.text, voice.hitOf(b.text))
-    pill(b.index, { s: 'demo', fill: 0 })
+    pill(b.index, { s: 'demo pick', fill: 0 })
+    await live(sleep(DEMO_PICK_MS))
+    pill(b.index, { s: 'demo' })
     await say(b.text, { onTime: (ms, total) => { const f = (at ? shownAt(at, ms) : Math.ceil((ms / Math.max(1, total)) * tokens.length)) / tokens.length; if (f !== st.pills[b.index]?.fill) pill(b.index, { fill: f }) } })
     pill(b.index, { fill: 1, s: 'demo done' })
     if (forced() || tr.isOpen()) await say(b.mean) // перевод своей пилюли — тоже по состоянию перевода
@@ -176,7 +180,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
       const nx = list[k + 1]
       if (nx) voice.warm?.(nx.text ?? nx.mean) // следующая реплика прогревается, пока звучит эта (подводка → фраза без паузы)
       if (b.t === 'say') { if (b.reset) set({ pills: st.pills.map(p => ({ ...p, s: '', fill: 0 })) }); await say(b.text, nx && (nx.t === 'ask' || nx.t === 'reply' || nx.t === 'demo') ? { tight: true } : undefined) } // подводка перед фразой («тебе говорят», «я скажу так») кончается на последнем слове, без хвоста тишины файла (владелец 2026-12-21)
-      else if (b.t === 'ask' || b.t === 'reply') await typed(b)
+      else if (b.t === 'ask' || b.t === 'reply') await typed(b, !b.silent && list[k - 1]?.t === 'say')
       else if (b.t === 'mean') await mean(b)
       else if (b.t === 'pills') await belt(b.pills.map(p => ({ ...p, fill: 0, s: '' })), { at: steps.indexOf(b.step) + 1, picked: -1 })
       else if (b.t === 'demo') await demo(b)

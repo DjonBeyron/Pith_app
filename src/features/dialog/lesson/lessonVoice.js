@@ -1,5 +1,5 @@
 // Голос Пита в уроке: одна реплика за раз через общий <audio> сцен (в сцене финала — буфер игры, dialogSound.prepare). say(text, { rate, onTime }) → промис: true — договорил, false — оборвали (stop).
-// onTime(мс звука, длительность мс) — часы печати фразы и заливки пилюли; onMouth(уровень 0…1 | null — конец, код округлой формы 'E' / 'F' | null) — рот Пита по огибающей громкости файла (voiceEnv.js);
+// onTime(мс звука, длительность мс) — часы печати фразы и заливки пилюли; onMouth(уровень 0…1 | null — конец, код формы рта по букве 'A'…'H' | null) — рот Пита по огибающей громкости файла (voiceEnv.js);
 // огибающая ещё не посчитана — по таймингам слов озвучки (рот открыт только внутри слова), нет и их — ровное «бормотание».
 // Нет озвучки реплики — тишина на время чтения (часы идут так же: текст печатается, урок не встаёт). Зависания нет: реплика кончается не позже своей длительности + запас.
 import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
@@ -60,14 +60,16 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
     let env = null, began = el ? null : t0 // когда звук реально пошёл: файл по сети грузится — рот закрыт, срок реплики считается от начала звука (журнал владельца 2026-12-18: «рот открыт, завис, потом два голоса сразу»)
     const words = (hit?.mouth?.length ? hit.mouth : hit?.words) ?? []
     const lastEnd = tight && hit?.words?.length ? Math.max(...hit.words.map(w => w.end ?? 0)) * 1000 : 0
-    const track = words.length && words[0]?.word != null ? buildCodeTrack(words) : null // округлый рот на «о / у / w» (владелец 2026-12-23): открыт ли рот — по громкости, форма — по буквам слова
-    const roundAt = sec => { const c = track ? codeAtTrack(track, sec) : null; return c === 'E' || c === 'F' ? c : null }
+    // Форма рта — по буквам слова, все девять форм (владелец 2026-12-23: в «если» рот на «с», «л», «и» стоял как на «е»; до того по буквам шли только «о / у»): открыт ли рот — решает громкость
+    // (кот показывает код только при уровне от HALF_AT, wordLaneCatVoice.mouth), а «с» — зубы, «л» — язык, «м / б / п» — губы. Между словами кода нет — рот по громкости.
+    const track = words.length && words[0]?.word != null ? buildCodeTrack(words) : null
+    const formAt = sec => { const c = track ? codeAtTrack(track, sec) : null; return c && c !== 'X' ? c : null }
     timer = setTick(() => {
       const ms = clock()
       if (began == null && (ms > 0 || now() - t0 > LOAD_MS)) began = now()
       onTime?.(ms, total)
       env ??= src ? envOf(src) ?? envOf(hit.url) : null // огибающая считается при прогреве и может досчитаться уже во время реплики: ищем на каждом такте, пока не нашлась
-      onMouth(began == null ? 0 : env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : words.length ? wordLevel(words, ms / 1000) : murmur(ms), began == null ? null : roundAt(ms / 1000))
+      onMouth(began == null ? 0 : env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : words.length ? wordLevel(words, ms / 1000) : murmur(ms), began == null ? null : formAt(ms / 1000))
       if (lastEnd > 0 && ms >= lastEnd + TIGHT_MS) { me.finish(true); return }
       if (began != null && (now() - began) * rate > total + (src ? TAIL_MS : 0)) me.finish(true)
     }, TICK_MS)

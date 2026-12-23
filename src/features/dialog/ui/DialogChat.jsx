@@ -41,7 +41,6 @@ function CircleMsg({ msg, voice, onDone: release }) {
   const fin = useRef(false)
   const onDone = useCallback(() => { if (fin.current) return; fin.current = true; release() }, [release]) // один раз: запасной таймер досмотренного кружка не снимал бы «занято» со следующего голосового
   const node = useMemo(() => ({ id: `dlg-${msg.id}`, type: 'scene', typeData: { scene: pitCircleData(msg.lines.map(text => withVoice({ text }, voice))) } }), [msg, voice])
-  useEffect(() => { const t = setTimeout(onDone, 30000); return () => clearTimeout(t) }, [onDone]) // запасной выход: кружок не доиграл — очередь не встаёт
   return <div className="dlgRow"><SceneModule node={node} onDone={onDone} /></div> // обёртка строки ленты: кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
 }
 
