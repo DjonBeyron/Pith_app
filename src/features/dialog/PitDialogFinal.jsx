@@ -28,6 +28,7 @@ import { getLocalXp } from '../../shared/lib/localProfile.js'
 import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
 
+const DIVE_MS = 500 // нырок Пита при выходе из репетиции стрелкой
 export const PICK_MS = 700 // пауза между выбором «репетиция / кафе» и переходом: сообщение ученика успевает появиться в чате
 const CARDS_OFF = { go: { ready: false } } // после кафе карточка перехода не нажимается; один объект — чат (memo) не перерисовывается на каждый рендер финала
 
@@ -80,7 +81,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const endLesson = useCallback(res => {
     if (res?.done) { dialogSound.end(); saveLesson(given.id, res.picks); setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     backToChatAudio('репетиция на паузе') // стрелка «назад» — касание: микрофон закрыт по-настоящему, звуки чата созданы заново (ui/chatAudioBack.js)
-    setLessonOn(null)
+    setTimeout(() => setLessonOn(null), DIVE_MS) // Пит успевает нырнуть вниз (PitLesson), потом репетиция снимается; выбор в чате появится после
     setResume({ step: res?.step ?? 0, picks: res?.picks ?? {} })
     setPaused(true)
     say('text', LESSON_TEXT.paused)

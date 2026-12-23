@@ -12,7 +12,7 @@ export function pitCircleData(lines) {
       slots: {},
       timeline: lines.map(l => ({
         who: 'a', text: String(l.text ?? '').slice(0, 140), emotion: 'happy',
-        ...(l.audio ? { audioUrl: l.audio } : {}), ...(l.audio && l.words?.length ? { wordTimings: l.words } : {}),
+        ...(l.audio ? { audioUrl: l.audio } : {}), ...(l.audio && (l.words?.length || l.mouth?.length) ? { wordTimings: l.words?.length ? l.words : l.mouth } : {}), // mouth — тайминги реплик с «как сказать» (как в miaScene.js): по ним округлый рот
       })),
       options: { bubbles: false, autoplay: false, loop: false, display: 'none' },
     },

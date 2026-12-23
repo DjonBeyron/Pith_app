@@ -1,5 +1,5 @@
 import { visemeAt } from './mouthRhythm.js'
-import { buildCodeTrack, createCodePicker } from './mouthVisemes.js'
+import { buildCodeTrack, createCodePicker, codeAtTrack } from './mouthVisemes.js'
 import { levelAt } from '../../../shared/lib/audioEnvelope.js'
 
 // Рот в такт файлу озвучки: опрос audio.currentTime → визема (mouthRhythm.js)
@@ -18,6 +18,8 @@ import { levelAt } from '../../../shared/lib/audioEnvelope.js'
 // из огибающей звука в момент currentTime (тихо — закрыт, средне — приоткрыт, громко — открыт), а не из таймингов слов: они бывают сдвинуты или приблизительны.
 // Чтобы рот не дёргался на каждом провале громкости внутри слова (v3.3.479): пороги с запасом (гистерезис, envNext), между «открыт» и «приоткрыт» форма держится
 // ENV_HOLD_MS, закрывается рот только после ENV_CLOSE_MS; открывается из тишины сразу — начало звука не опаздывает.
+// Округлый рот (владелец 2026-12-23: «будто рта буквы О нет»): громкость не отличает «о» от «а», поэтому КОГДА рот открыт — решает громкость, а ФОРМУ на «о / у / w» даёт дорожка букв
+// (mouthVisemes.buildCodeTrack по таймингам слов): пока рот по громкости открыт и по буквам сейчас E (округлён) или F (трубочка) — в apply уходит этот код; иначе прежние три формы.
 // Таймеры/rAF/часы инъектируются для тестов.
 
 export const STALL_MS = 260
@@ -50,6 +52,8 @@ export function createMouthSync(audio, timings, apply, {
   let lastWord = -1
   const lvNow = () => (typeof lv === 'function' ? lv() : lv) // огибающая может появиться уже во время реплики (считается при прогреве)
   let held = 'closed', heldAt = -Infinity // рот по громкости: текущая форма и когда сменилась
+  let round = null // дорожка букв для округлых форм (строится при первой надобности, сбрасывается с новыми таймингами)
+  const roundAt = t => { round ??= buildCodeTrack(current); const c = codeAtTrack(round, t); return c === 'E' || c === 'F' ? c : null }
 
   // Стоит ли звук (пауза / перемотка / нет данных / время не идёт)
   function stalled(t, wall) {
@@ -69,7 +73,7 @@ export function createMouthSync(audio, timings, apply, {
     } else if (lvNow()) {
       const s = envNext(held, levelAt(lvNow(), t)), wall = now()
       if (s !== held && wall - heldAt >= (held === 'closed' ? 0 : s === 'closed' ? ENV_CLOSE_MS : ENV_HOLD_MS)) { held = s; heldAt = wall }
-      apply(held)
+      apply((held !== 'closed' && roundAt(t)) || held)
     } else {
       // Подсказка индекса слова — только вперёд; seek назад сбрасывает её
       const shape = visemeAt(current, t, hint)
@@ -100,7 +104,7 @@ export function createMouthSync(audio, timings, apply, {
     },
     // Тайминги могут уточниться после старта (loadedmetadata → длительность файла)
     setTimings(t) {
-      current = t; hint = 0
+      current = t; hint = 0; round = null
       if (v2) picker = mkPicker(t)
     },
     stop() {
