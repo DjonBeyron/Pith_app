@@ -1,0 +1,56 @@
+ЖУРНАЛ РЕПЕТИЦИИ С ПИТОМ
+Pithy — журнал финала-диалога, v3.3.576
+время: 2026-12-23T23:03:05.133Z
+диалог: {}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×812 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"dialog":"mikafe-pizza","steps":12,"beats":102,"screen":"402x812","dpr":3}
+    533 ms  anim  start plsnFadeIn plsnTop
+    841 ms  anim  end plsnFadeIn plsnTop 300мс
+   2191 ms  anim  start plsnCatUp 
+   2844 ms  st    {"belt":0,"lane":"none","phase":"talk","at":0,"picked":-1,"pills":[]}
+   2844 ms  say   ▶ пройдём весь разговор в кафе по шагам, я показываю, ты повто
+   2845 ms  sound голос: буфер, без обработки, файл прогрет
+   2868 ms  anim  end plsnCatUp  650мс
+   2868 ms  anim  start plsnIn plsnPills
+   3770 ms  anim  end plsnIn plsnPills 900мс
+   7469 ms  say   ■ пройдём весь разговор в 
+   7469 ms  say   ▶ итак, ты заходишь, и тебе говорят
+  10359 ms  say   ■ итак, ты заходишь, и теб
+  10360 ms  st    {"belt":1,"top":"0/4"}
+  10364 ms  belt  {"n":1,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":0},"topOld":"нет","topNew":{"t":0,"state":"running","pills":0}}}
+  10371 ms  anim  start plsnBelt plsnThreads
+  10371 ms  anim  start plsnBelt plsnThreadsL
+  10371 ms  anim  start plsnIn plsnTop.plsnTop--in
+  10371 ms  anim  start plsnIn plsnPills
+  11271 ms  anim  end plsnBelt plsnThreads 900мс
+  11271 ms  anim  end plsnBelt plsnThreadsL 900мс
+  11271 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  11271 ms  anim  end plsnIn plsnPills 900мс
+  11311 ms  say   ▶ Hi! Welcome to Mikafe.
+  11354 ms  st    {"top":"1/4"}
+  11671 ms  belt  {"n":1,"end":"время","ms":1307,"frames":79,"worst":22,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  12176 ms  st    {"top":"2/4"}
+  12613 ms  st    {"top":"3/4"}
+  12744 ms  st    {"top":"4/4"}
+  13601 ms  say   ■ Hi! Welcome to Mikafe.
+  13602 ms  say   ▶ это значит, привет, добро пожаловать в Микафе
+  14759 ms  ui    открыт попап отправки журнала — репетиция на паузе, слух остановлен
+  15578 ms  lag   {"fps":58,"over50":1,"over100":0,"worst":73,"at":"belt 1 none talk"}
+  16910 ms  say   ■ это значит, привет, добр
+  16911 ms  st    {"belt":2,"lane":"in","at":1,"pills":["Hi","Hello","Hey"]}
+  16916 ms  anim  start plsnBelt plsnThreads
+  16916 ms  anim  start plsnBelt plsnThreadsL
+  16916 ms  anim  start plsnIn plsnPills
+  16923 ms  belt  {"n":2,"start":{"threads":{"t":4,"state":"running","pills":0},"old":"нет","neu":{"t":4,"state":"running","pills":3},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+  17813 ms  anim  end plsnBelt plsnThreads 900мс
+  17814 ms  anim  end plsnBelt plsnThreadsL 900мс
+  17814 ms  anim  end plsnIn plsnPills 900мс
+  17861 ms  st    {"lane":"hold"}
+  18230 ms  belt  {"n":2,"end":"время","ms":1308,"frames":79,"worst":26,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  20593 ms  lag   {"fps":59,"over50":1,"over100":0,"worst":53,"at":"belt 2 in talk"}
+  25604 ms  lag   {"fps":58,"over50":1,"over100":0,"worst":53,"at":"belt 2 hold talk"}
+  40621 ms  lag   {"fps":59,"over50":1,"over100":0,"worst":58,"at":"belt 2 hold talk"}
+  45333 ms  ui    попап журнала закрыт — звук игры перезапущен
