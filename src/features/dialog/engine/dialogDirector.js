@@ -111,6 +111,7 @@ function onIntent(s, out, dialog, turn, j) {
   if (it.retry) { speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`); if (turn.must) nudge(s, turn); return } // остаёмся в ходе: мягко ведём к цели
   for (const c of [it.counter].flat().filter(Boolean)) s.counters[c] = (s.counters[c] ?? 0) + 1 // счётчик или список счётчиков
   got(s, it)
+  if (s.nudged?.[turn.id] || s.helpLevel[turn.id]) (s.sampled ??= []).push(turn.id) // ответ «по образцу»: пилюли хода были на экране (третья звезда, dialogStars.js)
   const omitted = j.articleOmitted ?? []
   if (omitted.length) s.omitted.push({ turn: turn.id, words: omitted })
   if (it.target || it.transfer) s.targetHits.push({ turn: turn.id, role: it.transfer ? 'transfer' : 'target', help: s.helpLevel[turn.id] ?? 0 })

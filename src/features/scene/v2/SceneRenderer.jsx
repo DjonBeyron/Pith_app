@@ -79,6 +79,7 @@ export default function SceneRenderer({
   scene, mode = 'live', active = true, paused = false, sound = true, rate = 1, lite, frameIndex = null, animV2: animV2Prop,
   showBubbles, display, voice = null, showProgress = true, viewBox = null, onTap, apiRef, onState, audioSrcOf = null, audioEnvOf = null, className = '', children,
   settle = false, // родитель просит успокоить позу заранее (кружок сворачивает повтор доигравшей сцены — впереди замена статичным кадром)
+  anchors = true, // якоря кольца «файл зазвучал / часы разошлись» (useSceneDirectorV2); false — не считать (кружок с кольцом по часам звука)
   keepIdle = false, // доигравшая сцена остаётся живой (Мия за стойкой в «Микафе»): покой идёт дальше, лицо до старта — как у первой реплики
 }) {
   const live = mode === 'live'
@@ -88,7 +89,7 @@ export default function SceneRenderer({
   const [onScreen, setOnScreen] = useState(true)
   // audioSrcOf(url) — подмена ссылки озвучки реплики (blob прогрева ноды урока), иначе null
   const animV2 = resolveAnimV2(animV2Prop)
-  const director = useSceneDirectorV2(scene, { enabled: live, sound, rate, active: active && onScreen, paused, mouthEls, audioSrcOf, audioEnvOf, voice, animV2, lite })
+  const director = useSceneDirectorV2(scene, { enabled: live, sound, rate, active: active && onScreen, paused, mouthEls, audioSrcOf, audioEnvOf, voice, animV2, lite, anchors })
   const { status: dStatus, index: dIndex, total: dTotal, mode: dMode, run: dRun, anchor: dAnchor, anchorMs: dAnchorMs } = director
   // apiRef — ДО эффекта onState: объект director новый каждый рендер, эффект переустанавливает ref в каждом коммите
   // (cleanup → null → заново), а onState может сразу звать apiRef.current.play() (лента: круг заново после 'ended')

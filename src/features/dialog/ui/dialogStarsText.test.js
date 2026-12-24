@@ -1,29 +1,47 @@
 import { describe, it, expect } from 'vitest'
 import { starsText, starsRow } from './dialogStarsText.js'
-import { starsInfo } from '../engine/dialogStars.js'
+import { starsInfo, HINTS_ALLOWED } from '../engine/dialogStars.js'
 import { MIKAFE_PARTS as D } from '../engine/mikafeParts.js'
-import { MAX_LEVEL } from '../engine/dialogHints.js'
 
-const of = ({ log = [{ kind: 'intent' }], targetHits = [] }) => { const s = { log, targetHits, done: true }; return { stars: starsInfo(s, D), targetHits } }
-const self = role => ({ role, help: 0 })
-const full = role => ({ role, help: MAX_LEVEL })
-const say = o => starsText(of(o), D)
+const GOOD = ['hi', 'pizza', 'large', 'both']
+const of = ({ done = true, tasks = true, alone = true, got = null } = {}) => ({ stars: starsInfo({ done, got: got ?? (tasks ? GOOD : ['pizza', 'small']), sampled: alone ? ['size'] : ['size', 'both'], assisted: [] }, D) })
+const say = (o, d = D) => starsText(of(o), d)
 
-describe('starsText: звёзды смайликами и почему, простыми словами', () => {
-  it('ряд звёзд', () => expect([0, 1, 2, 3].map(starsRow)).toEqual(['☆☆☆', '⭐☆☆', '⭐⭐☆', '⭐⭐⭐']))
-  it('три', () => expect(say({ targetHits: [self('target'), self('transfer')] })).toBe('⭐⭐⭐ Все три! Мия тебя поняла, а «both» и «I\'m trying to» звучали как надо'))
-  it('две: не прозвучало', () => expect(say({ targetHits: [self('target')] })).toBe('⭐⭐☆ Две из трёх. Не хватило «I\'m trying to», в следующий раз вверни это в разговор'))
-  it('две: забрала подсказка', () => expect(say({ targetHits: [full('target'), self('transfer')] })).toBe('⭐⭐☆ Две из трёх. Вторую забрала подсказка на «both», в следующий раз попробуй без неё'))
-  it('одна', () => expect(say({ targetHits: [full('target')] })).toBe('⭐☆☆ Пока одна из трёх. Мия тебя поняла, а вот «both» без моей подсказки и «I\'m trying to» ещё впереди'))
-  it('ноль, нет звёзд в итоге, без родовых форм и канцелярита', () => {
-    const t = say({ log: [] })
-    expect(t).toMatch(/^☆☆☆ В этот раз без звёзд/)
-    expect(t).not.toMatch(/(сказал|услышал)а? |Не хватило:/)
-    expect(starsText({}, D)).toBe('')
+describe('starsInfo: дошёл — принёс — сам', () => {
+  it('все 8 комбинаций: без первой звезды остальные не даются', () => {
+    for (const done of [true, false]) for (const tasks of [true, false]) for (const alone of [true, false]) {
+      expect(of({ done, tasks, alone }).stars.list).toEqual([done, done && tasks, done && alone])
+    }
   })
-  it('диалог без переноса', () => {
-    const d = { target: { phrase: 'hi' }, turns: [] }
-    expect(starsText({ stars: { count: 3, list: [true, true, true] } }, d)).toBe('⭐⭐⭐ Все три! Мия тебя поняла, а «hi» и вся сцена — как надо')
-    expect(starsText({ stars: { count: 2, list: [true, true, false] } }, d)).toMatch(/до конца сцены$/)
+  it('лишняя покупка отнимает вторую, заказанное по списку — нет', () => {
+    expect(of({ got: [...GOOD, 'dessert-yes'] }).stars).toMatchObject({ list: [true, false, true], missed: 'extras' })
+    expect(of({ got: ['pizza', 'large', 'half-yes'] }).stars.list).toEqual([true, true, true])
+  })
+  it('подсказки: пилюли и образец Пита, ход считается один раз; допускается HINTS_ALLOWED', () => {
+    const at = (sampled, assisted = []) => starsInfo({ done: true, got: GOOD, sampled, assisted }, D)
+    expect(HINTS_ALLOWED).toBe(1)
+    expect(at(['size', 'size'], [{ turn: 'size', forced: true }])).toMatchObject({ hints: 1, list: [true, true, true] })
+    expect(at(['size'], [{ turn: 'both', forced: true }]).list[2]).toBe(false)
+    expect(at([], [{ turn: 'both', forced: false }]).hints).toBe(0)
+  })
+  it('без списка заданий вторая звезда — за главную фразу', () => {
+    const d = { turns: [{ intents: [{ target: true }] }] }
+    expect(starsInfo({ done: true }, d).list).toEqual([true, false, true])
+    expect(starsInfo({ done: true, targetHits: [{ role: 'target', help: 0 }] }, d).list).toEqual([true, true, true])
+    expect(starsInfo({ done: true }, { turns: [] }).count).toBe(3)
+  })
+})
+
+describe('starsText: звёзды по номерам и почему', () => {
+  it('ряд', () => expect(starsRow([true, false, true])).toBe('⭐☆⭐'))
+  it('три', () => expect(say()).toBe('⭐⭐⭐ Все три! Разговор до конца, всё как я просил и без подсказок'))
+  it('подсказки', () => expect(say({ alone: false })).toBe('⭐⭐☆ Две из трёх: всё как я просил, а вот подсказок пока многовато, в следующий раз попробуй без них'))
+  it('заказ не тот', () => expect(say({ tasks: false })).toBe('⭐☆⭐ Две из трёх: без подсказок получилось, а вот заказ не совсем тот'))
+  it('лишнее', () => expect(say({ got: [...GOOD, 'cola'].concat('drink-yes') })).toBe('⭐☆⭐ Две из трёх: без подсказок получилось, а вот в заказе есть лишнее'))
+  it('одна', () => expect(say({ tasks: false, alone: false })).toBe('⭐☆☆ Одна из трёх: до конца разговор дошёл, а вот заказ не совсем тот и подсказок пока многовато'))
+  it('не дошёл', () => expect(say({ done: false })).toBe('☆☆☆ Пока без звёзд: разговор с Мией не дошёл до конца, попробуем ещё раз'))
+  it('нет звёзд в итоге; без родовых форм', () => {
+    expect(starsText({}, D)).toBe('')
+    for (const tasks of [true, false]) for (const alone of [true, false]) expect(say({ tasks, alone })).not.toMatch(/(сказал|услышал|справил)/)
   })
 })

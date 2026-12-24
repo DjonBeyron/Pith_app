@@ -74,19 +74,24 @@ describe('словарик: перевод слова Мии по тапу', () 
   })
 })
 
-describe('звёзды загораются за самостоятельные ответы', () => {
-  it('первый понятый ответ, целевая фраза, перенос', () => {
+describe('звёзды по настоящему прохождению сцены', () => {
+  const whole = ['hi', 'yes', 'large', 'both', "i'm trying to please both", "no thanks i'm trying to save money", 'thank you']
+  it('пока сцена не окончена — звёзд нет; пройдена без заминок — все три', () => {
     expect(starsInfo(beginDialog(D).state, D).count).toBe(0)
-    expect(starsInfo(play(['hi']).state, D).list).toEqual([true, false, false])
-    const end = play(['hi', 'yes', 'large', 'both', "i'm trying to please both", "no thanks i'm trying to save money", 'thank you'])
+    expect(starsInfo(play(['hi']).state, D).list).toEqual([false, false, false])
+    const end = play(whole)
     expect(end.done).toBe(true)
-    expect(summarize(end.state, D).stars).toEqual({ list: [true, true, true], count: 3, total: 3 })
+    expect(summarize(end.state, D).stars).toMatchObject({ list: [true, true, true], count: 3, total: 3, hints: 0 })
   })
-  it('готовый образец Пита (три неудачи) звезду за фразу не даёт; тихая подсказка — не отнимает', () => {
-    const model = play(['hi', 'yes', 'large', 'both', 'banana', 'banana', 'banana'])
-    expect(starsInfo(model.state, D).list[1]).toBe(false)
-    const nudged = play(['hi', 'yes', 'large', 'both', '', "i'm trying to please both"])
-    expect(starsInfo(nudged.state, D).list[1]).toBe(true)
+  it('ответ после показанных пилюль — подсказка: одна прощается, две — нет; перевод и повтор не считаются', () => {
+    const one = play(['', ...whole])
+    expect(one.done).toBe(true)
+    expect(starsInfo(one.state, D)).toMatchObject({ hints: 1, list: [true, true, true] })
+    const two = play(['', 'hi', '', ...whole.slice(1)])
+    expect(two.done).toBe(true)
+    expect(starsInfo(two.state, D)).toMatchObject({ hints: 2 })
+    expect(starsInfo(two.state, D).list[2]).toBe(false)
+    expect(starsInfo(play(['again please', ...whole]).state, D).hints).toBe(0)
   })
 })
 

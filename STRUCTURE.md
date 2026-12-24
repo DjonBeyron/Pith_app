@@ -1425,6 +1425,8 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `ui/circleWarm.js` | Прогрев файла первой реплики кружка Пита на общем `<audio>` до тапа и в самом тапе (+ тест `circleWarm.test.js`) |
 | `ui/dialogOrderText.js` | Первое сообщение Пита после кафе: что ученик принёс, благодарность или огорчение (+ тест `dialogOrderText.test.js`) |
 | `features/player/modules/scene/useSceneClockRing.js` | Кольцо прогресса кружка напрямую от часов `<audio>` (режим `clockRing`, включён только у кружка финала; + тест `sceneClockRing.test.js`) |
+| `features/player/modules/scene/sceneClockRingModel.js` | Модель хода кольца кружка по часам звука: накат через стыки реплик, подстройка скорости (тест — `sceneClockRing.test.js`) |
+| `features/player/modules/scene/sceneLineRetry.js` | Признак сорванной реплики кружка (кончилась быстрее 25 % плана) — для повторного запуска (+ тест `sceneLineRetry.test.js`) |
 | `ui/pitScene.test.js` | Тесты данных кружка: длина файла доходит до плана кольца, порядок докачки |
 | `ui/dialogMicTrace.js` | Длинный хвост тишины для ответа в одно слово и журнал пути звука записи в журнал сцены (+ тест `dialogMicTrace.test.js`) |
 | `ui/leavingLine.js` | Какая реплика Мии уходит с экрана и открыт ли у неё перевод: уходящее облачко выглядит так же, как стояло (+ тест `leavingLine.test.js`) |
@@ -1439,6 +1441,7 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `lesson/lessonSayAs.js` | Запись английских слов «по звучанию» для рта Пита (hi → «хай»): озвучка и текст не меняются |
 | `lesson/lessonMouth.test.js` | Тест: рот Пита в репетиции берёт форму по буквам слова (зубы, язык, округлый) |
 | `lesson/lessonPace.test.js` | Тесты: короткая пауза после подводки перед английской фразой, состояние «Пит выбрал пилюлю» |
+| `lesson/lessonBelt.test.js` | Тесты ходов ленты репетиции: без пустых и сдвоенных ходов на шаге «ответ → реакция → следующая фраза» |
 | `lesson/useEarWaves.js` | Кольца-волны вокруг слушающей пилюли по уровню голоса (пишет в стиль узла, без React) |
 | `lesson/lessonWarm.test.js` | Тест: следующая реплика репетиции прогревается, пока звучит текущая |
 | `lesson/weakWords.test.js` | Тест отбора неокрепших слов |

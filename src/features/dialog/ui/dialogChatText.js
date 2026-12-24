@@ -11,7 +11,7 @@ import { lessonOf } from '../lesson/lessonScript.js'
 import { starsText } from './dialogStarsText.js'
 import { STARS_TYPING_MS } from './dialogChatPace.js'
 import { orderText } from './dialogOrderText.js'
-import { STAR_COUNT } from '../engine/dialogStars.js'
+import { MIKAFE_ID } from '../engine/mikafeBrief.js'
 
 /** Подпись перехода в сцену: своя (scene.go), для кафе — «Отправиться в <название>», иначе запасная */
 export const goLabel = dialog => dialog?.scene?.go || (dialog?.scene?.place === 'cafe' ? `Отправиться в ${dialog.title || 'кафе'}` : 'Начать сценку')
@@ -36,38 +36,45 @@ export const INTRO_LINES = ['модуль почти позади, круто с
 export const INTRO_REHEARSE = 'можем сначала немного порепетировать'
 export const INTRO_ASK = 'порепетируем или сразу в кафе?'
 
-const STARS_WORD = { 3: 'три звезды', 5: 'пять звёзд' }
-
-/** Голосовое с правилами сразу после первого кружка (владелец 2026-12-23): как получить все звёзды — по engine/dialogStars.js, без слов конкретного модуля. Озвучивается: без точек и тире */
-export function rulesVoiceText(dialog, count = STAR_COUNT) {
-  const transfer = (dialog?.turns ?? []).some(t => (t.intents ?? []).some(i => i.transfer))
-  const rest = transfer ? 'вторая и третья за главные фразы модуля' : 'вторая за главную фразу модуля, третья если дойдёшь до конца'
-  return `смотри, в кафе можно получить ${STARS_WORD[count] ?? `${count} звёзд`}, первая за то, что Мия тебя поняла, ${rest}, вставляй их там, где они к месту`
+/** Правила звёзд — текстом, через задание (владелец 2026-12-24): три звёздочки = три причины из engine/dialogStars.js. short — повторный визит */
+export function rulesStarsText(dialog, short = false) {
+  if (short) return 'Звёзды те же: дойти до конца ⭐, всё как я прошу ⭐ и без подсказок ⭐'
+  if (dialog?.id === MIKAFE_ID) return 'Задание простое: закажи мне пиццу и забери её ⭐, большую, с двумя начинками и ничего лишнего ⭐, и всё без подсказок ⭐'
+  const main = dialog?.scene?.brief?.steps?.length ? 'сделай всё, как я прошу' : 'вставь главную фразу модуля'
+  return `Задание простое: дойди до конца разговора ⭐, ${main} ⭐ и справься без подсказок ⭐`
 }
 
-const rulesVoice = dialog => ({ id: 'rulesVoice', kind: 'voice', text: rulesVoiceText(dialog) })
+/** Билет за финал (award_module_ticket — один раз на модуль; тратится на супергонку и заморозки серии) */
+export const TICKET_TEXT = 'За первое прохождение получишь золотой билет 🎟 Это вход в супергонку, а ещё за билеты берут заморозку серии'
 
-/** Свои сообщения автора: голосовое правил — сразу после первого кружка; есть своя схема правил или голосовое — не дублируем */
-function withRules(list, dialog) {
-  const at = list.findIndex(m => m.kind === 'circle')
-  return at < 0 || list.some(m => m.kind === 'rules' || m.kind === 'voice') ? list : [...list.slice(0, at + 1), rulesVoice(dialog), ...list.slice(at + 1)]
+const rulesStars = (dialog, short = false) => ({ id: 'rulesStars', kind: 'text', text: rulesStarsText(dialog, short) })
+const ticketNote = { id: 'ticket', kind: 'text', text: TICKET_TEXT, typing: STARS_TYPING_MS } // следом за правилами, через ≈1,5 с
+
+/** Свои сообщения автора: правила и билет — после первого кружка (нет кружка — в конце); своя схема правил или свой текст со звёздами — правила не дублируем */
+function withRules(list, dialog, ticket) {
+  const own = list.some(m => m.kind === 'rules' || String(m.text ?? '').includes('⭐'))
+  const add = [...(own ? [] : [rulesStars(dialog)]), ...(ticket ? [ticketNote] : [])]
+  const at = list.findIndex(m => m.kind === 'circle' || m.kind === 'rules')
+  const after = at < 0 ? list.length : list.findLastIndex(m => m.kind === 'rules') > at ? list.findLastIndex(m => m.kind === 'rules') + 1 : at + 1
+  return [...list.slice(0, after), ...add, ...list.slice(after)]
 }
 
 /** Сообщения до сцены. Свои сообщения автора: dialog.intro (первый визит) и dialog.visitIntro (второй визит — приходит из dialog.revisit.intro, см. revisit/dialogRevisit.js) */
-export function introMessages(dialog) {
+export function introMessages(dialog, { ticket = false } = {}) { // ticket — финал даёт золотой билет (finalTicket у PitDialogFinal)
   if (dialog?.visit > 1) {
-    if (Array.isArray(dialog.visitIntro) && dialog.visitIntro.length) return custom(dialog.visitIntro)
+    if (Array.isArray(dialog.visitIntro) && dialog.visitIntro.length) return custom(dialog.visitIntro) // повторный визит билета не даёт
     return [ // повторный визит: правила уже знакомы — одна строка о ситуации и напоминание про помощь
       { id: 'again', kind: 'text', text: dialog.visit === 2 ? 'Мия снова ждёт в кафе, ситуация новая, фраза та же' : 'прошла неделя, заглянем в кафе ещё раз, проверим, что фраза на месте' },
       { id: 'brief', kind: 'text', text: dialog?.scene?.brief?.ru || 'Говорить нужно по-английски' },
+      rulesStars(dialog, true),
       { id: 'help', kind: 'text', text: 'если что-то не выходит, нажми на мою иконку сверху, я подскажу' },
     ]
   }
   const ask = lessonOf(dialog) ? [{ id: 'ask', kind: 'text', text: INTRO_ASK }] : [] // есть репетиция — Пит коротко спрашивает текстом, выбор — панелью внизу
-  if (Array.isArray(dialog?.intro) && dialog.intro.length) return [...withRules(custom(dialog.intro), dialog), ...ask]
+  if (Array.isArray(dialog?.intro) && dialog.intro.length) return [...withRules(custom(dialog.intro), dialog, ticket), ...ask]
   // Кружок без приветствия — это конец модуля (владелец 2026-12-17): похвала → нужда («захотелось пиццы») → задача; есть репетиция — зовёт на неё и следом коротко спрашивает текстом,
   // а выбор «порепетировать / сразу в кафе» — панелью внизу (PitDialogFinal). Раньше (2026-12-03) был только кружок-приветствие, а задание — на карточке перехода в сцену (goMessage) — она идёт следом
-  return [{ id: 'hi', kind: 'circle', lines: [...INTRO_LINES, ...(ask.length ? [INTRO_REHEARSE] : [])] }, rulesVoice(dialog), ...ask]
+  return [{ id: 'hi', kind: 'circle', lines: [...INTRO_LINES, ...(ask.length ? [INTRO_REHEARSE] : [])] }, rulesStars(dialog), ...(ticket ? [ticketNote] : []), ...ask]
 }
 
 /** Все фразы Пита, которые звучат голосом в чате (кружок, голосовые, заключения): для озвучки и «Разбора» */
@@ -119,7 +126,7 @@ export function reportData({ stats, summary, reward = null, dialog = null }) {
   const main = parts[0] ?? dialog?.target?.phrase
   if (main) goals.push({ label: main, state: stateOf(stats.goals.target) })
   if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) goals.push({ label: parts.length > 1 ? `${parts.at(-1)} …` : 'фраза в новой ситуации', state: stateOf(stats.goals.transfer) })
-  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0 } // про билет в сводке не говорим вообще (владелец 2026-12-19)
+  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3, list: summary.stars.list ?? null } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0 } // про билет в сводке не говорим вообще (владелец 2026-12-19)
 }
 
 /** Голосовое «вернулись» — первое сообщение разбора, БЕЗ расшифровки (bare: только плеер). От итога не зависит: финал показывает его сразу, пока сервер считает начисления */

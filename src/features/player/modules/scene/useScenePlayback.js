@@ -8,6 +8,7 @@ import { fsOpenTransition, fsCloseTransition, inlineTapAction, expandAction, exp
 import { sceneTrace, nextSceneTag, ms } from '../../../scene/v2/sceneTrace.js'
 import { SETTLE_MS } from '../../../scene/v2/sceneSettle.js'
 import { END_MS } from './sceneProgressModel.js'
+import { retryTornLine } from './sceneLineRetry.js'
 
 export const SCENE_DONE_DELAY_MS = END_MS + 20 // переход по графу после доезда кольца
 
@@ -37,7 +38,8 @@ const IDLE = { status: 'idle', index: 0, total: 0, mode: 'timer', anchor: 0, anc
 const same = (a, b) => a.status === b.status && a.index === b.index && a.total === b.total && a.mode === b.mode && a.run === b.run && (a.anchor ?? 0) === (b.anchor ?? 0)
 
 // ready=false — сцена-шаблон ждёт слова пользователя: автозапуск и тапы отложены (сцена после старта не должна меняться)
-export function useScenePlayback({ resolved, pending, isHistory, onDone, ready = true }) {
+// retryShortLine — сорванная реплика (файл есть, а кончилась мгновенно) запускается заново один раз за проход (sceneLineRetry.js); по умолчанию выключено
+export function useScenePlayback({ resolved, pending, isHistory, onDone, ready = true, retryShortLine = false }) {
   const apiRef = useRef(null)
   const fsApiRef = useRef(null)
   const rootRef = useRef(null)
@@ -47,6 +49,7 @@ export function useScenePlayback({ resolved, pending, isHistory, onDone, ready =
   const fsStartRef = useRef(null)
   const expandTimer = useRef(null)
   const stRef = useRef(IDLE)
+  const lineRef = useRef({ index: -1, run: -1, at: 0, retried: new Set() }) // текущая реплика: когда пошла и какие уже перезапускали (retryShortLine)
   const [tag] = useState(nextSceneTag) // метка сцены в трассе («#n»), одна на весь срок жизни ноды
   const trace = useCallback(m => sceneTrace(`${tag} ${m}`), [tag])
   const [st, setSt] = useState(IDLE)
@@ -75,6 +78,7 @@ export function useScenePlayback({ resolved, pending, isHistory, onDone, ready =
     // at — когда состояние дошло: от него считает время индикатор прогресса (useSceneProgress.js)
     const prev = stRef.current
     const raw = { mode: 'timer', anchor: 0, anchorMs: null, at: performance.now(), ...next }
+    if (retryShortLine && retryTornLine({ prev, raw, L: lineRef.current, scene: resolved.scene, rate, trace, api: () => (fsOpenRef.current ? fsApiRef.current : apiRef.current) })) return // сорванная реплика перезапущена: состояние «следующая / конец» наружу не уходит
     const onlyAnchor = same(prev, { ...raw, anchor: prev.anchor ?? 0 })
     // Остаток файла (anchorMs) относится к реплике, на которой пришёл якорь: на новой реплике до её якоря — оценка, а не чужой остаток
     const full = onlyAnchor ? raw : { ...raw, anchorMs: null }
@@ -84,7 +88,7 @@ export function useScenePlayback({ resolved, pending, isHistory, onDone, ready =
     }
     stRef.current = full
     setSt(prev => (same(prev, full) ? prev : full))
-  }, [trace])
+  }, [trace, retryShortLine, resolved.scene, rate])
   // Состояние берём только у живого сейчас рендерера: лента — пока экран закрыт, экран — пока открыт
   const onState = useCallback(next => { if (!fsOpenRef.current) apply(next) }, [apply])
   const onFsState = useCallback(next => { if (fsOpenRef.current) apply(next) }, [apply])

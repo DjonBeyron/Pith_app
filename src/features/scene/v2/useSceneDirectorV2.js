@@ -31,7 +31,7 @@ export const ANCHOR_DRIFT_MS = 120
 // rate — множитель скорости речи поверх voice.rate персонажа (скорость голоса
 // урока, lessonVolume.js); читается на старте каждой реплики, сцену не пересоздаёт
 export function useSceneDirectorV2(scene, {
-  enabled = true, sound = true, active = true, paused = false, rate = 1, mouthEls, audioSrcOf = null, audioEnvOf = null, voice = null, animV2 = false, lite,
+  enabled = true, sound = true, active = true, paused = false, rate = 1, mouthEls, audioSrcOf = null, audioEnvOf = null, voice = null, animV2 = false, lite, anchors = true, // anchors=false — якоря не считаются (кольцо по часам звука, useSceneClockRing.js)
 } = {}) {
   const [state, setState] = useState({ ...IDLE, total: scene?.timeline?.length ?? 0 })
   const [mode, setMode] = useState('timer')
@@ -50,8 +50,8 @@ export function useSceneDirectorV2(scene, {
   const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden)
   const dirRef = useRef(null)
   const autoPausedRef = useRef(false)
-  const optsRef = useRef({ sound, rate, mouthEls, audioSrcOf, voice, lowPower: false, animV2 })
-  useEffect(() => { optsRef.current = { sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lowPower: lite ?? isWeakDevice(), animV2 } }, [sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lite, animV2])
+  const optsRef = useRef({ sound, rate, mouthEls, audioSrcOf, voice, lowPower: false, animV2, anchors })
+  useEffect(() => { optsRef.current = { sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lowPower: lite ?? isWeakDevice(), animV2, anchors } }, [sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lite, animV2, anchors])
   const lookRef = useRef(null) // зрачки Пита v2 (pupilLook.js) | null
 
   // Смена сцены — состояние сбрасывается прямо в рендере (паттерн «подстроить
@@ -75,11 +75,11 @@ export function useSceneDirectorV2(scene, {
   useEffect(() => {
     if (!enabled || !scene) return undefined
     const player = makeScenePlayLine({
-      scene, opts: () => optsRef.current, setMode, setPhase, onFallback: setFail, onStarted: (_i, ms) => setAnchorMs(Number.isFinite(ms) ? ms : null),
+      scene, opts: () => optsRef.current, setMode, setPhase, onFallback: setFail, onStarted: (_i, ms) => { if (optsRef.current.anchors !== false) setAnchorMs(Number.isFinite(ms) ? ms : null) },
       // Часы файла разошлись с ожиданием больше ANCHOR_DRIFT_MS → новый якорь (иначе React не трогаем: timeupdate ≈ 4 Гц)
       onClock: (_i, ms) => {
         const a = anchorRef.current
-        if (a.ms == null) return
+        if (a.ms == null || optsRef.current.anchors === false) return
         const expected = a.ms - (anchorNow() - a.at)
         if (Math.abs(ms - expected) > ANCHOR_DRIFT_MS) setAnchorMs(ms, `часы файла разошлись с кольцом на ${Math.round(ms - expected)} мс → перепривязка (остаток ${ms} мс)`)
       },

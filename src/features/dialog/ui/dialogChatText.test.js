@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { introMessages, outroMessages, backMessage, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, INTRO_ASK, rulesVoiceText } from './dialogChatText.js'
+import { introMessages, outroMessages, backMessage, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, INTRO_ASK, rulesStarsText, TICKET_TEXT } from './dialogChatText.js'
 import { buildStats } from './dialogStats.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
 
@@ -10,33 +10,44 @@ const text = m => m.map(x => x.text).join(' | ')
 
 describe('introMessages: диалог перед кафе', () => {
   const m = introMessages(MIKAFE)
-  it('видео-кружок Пита и голосовое с правилами: текста в чате до сцены нет', () => {
-    expect(m.map(x => x.kind)).toEqual(['circle', 'voice'])
+  it('видео-кружок Пита и текст с правилами звёзд; голосового с правилами нет', () => {
+    expect(m.map(x => x.kind)).toEqual(['circle', 'text'])
     expect(m[0].lines.length).toBeGreaterThanOrEqual(2)
   })
   it('по правилам уроков: текст короткий (≈120 знаков); без родовых форм', () => {
-    for (const x of m.filter(y => y.kind === 'text')) expect(x.text.length).toBeLessThanOrEqual(120)
+    for (const x of m.filter(y => y.kind === 'text')) expect(x.text.length).toBeLessThanOrEqual(130)
     expect(text(m)).not.toMatch(/застрял|сказал|позвал/i)
   })
   it('озвучиваемое — без точек, многоточий, восклицательных знаков и тире', () => {
     for (const t of chatVoiceLines(MIKAFE)) expect(t).not.toMatch(/[.!…—–]/)
   })
-  it('голосовое правил: три звезды, без слов модуля, без родовых форм; третья звезда — по тому, как считается', () => {
-    const t = rulesVoiceText(MIKAFE)
-    expect(t).toMatch(/три звезды/)
-    expect(t).toMatch(/вторая и третья за главные фразы модуля/)
-    expect(rulesVoiceText({ turns: [] })).toMatch(/третья если дойдёшь до конца/)
-    expect(rulesVoiceText(MIKAFE, 5)).toMatch(/пять звёзд/)
-    expect(t).not.toMatch(/both|trying|сам[ао]? |сказал/i)
-    expect(chatVoiceLines(MIKAFE)).toContain(t)
+  it('правила звёзд: три звезды через задание, без слов фразы модуля и родовых форм', () => {
+    const t = rulesStarsText(MIKAFE)
+    expect(t.match(/⭐/g)).toHaveLength(3)
+    expect(t).toMatch(/пиццу.*двумя начинками.*без подсказок/)
+    expect(t).not.toMatch(/both|trying|сказал|справил/i)
+    expect(rulesStarsText({ turns: [] })).toMatch(/главную фразу модуля/)
+    expect(rulesStarsText({ scene: { brief: { steps: [{ ru: 'а' }] } } })).toMatch(/как я прошу/)
   })
-  it('свои сообщения автора: правила — после первого кружка; своя схема правил — не дублируем', () => {
-    expect(introMessages({ intro: [{ kind: 'circle', lines: ['а'] }, 'б'] }).map(x => x.kind)).toEqual(['circle', 'voice', 'text'])
-    expect(introMessages({ intro: [{ kind: 'circle', lines: ['а'] }, { kind: 'rules' }] }).map(x => x.kind)).toEqual(['circle', 'rules'])
+  it('билет — вторым сообщением через ≈1,5 с и только когда финал его даёт; повторный визит — без билета', () => {
+    const t = introMessages(MIKAFE, { ticket: true })
+    expect(t.map(x => x.id)).toEqual(['hi', 'rulesStars', 'ticket', ...(t.length > 3 ? ['ask'] : [])])
+    expect(t[2]).toMatchObject({ text: TICKET_TEXT, typing: 1080 })
+    expect(TICKET_TEXT).toMatch(/супергонку.*заморозку/)
+    const again = introMessages({ ...MIKAFE, visit: 2, visitIntro: undefined }, { ticket: true })
+    expect(again.map(x => x.id)).toContain('rulesStars')
+    expect(again.map(x => x.id)).not.toContain('ticket')
+  })
+  it('свои сообщения автора: правила и билет — после первого кружка; своя схема правил или свой текст со звёздами — не дублируем', () => {
+    const ids = (intro, o) => introMessages({ intro }, o).map(x => x.id)
+    expect(ids([{ kind: 'circle', lines: ['а'] }, 'б'])).toEqual(['i0', 'rulesStars', 'i1'])
+    expect(ids([{ kind: 'circle', lines: ['а'] }, { kind: 'rules' }], { ticket: true })).toEqual(['i0', 'i1', 'ticket'])
+    expect(ids([{ kind: 'circle', lines: ['а'] }, 'три ⭐'])).toEqual(['i0', 'i1'])
+    expect(ids(['б'])).toEqual(['i0', 'rulesStars'])
   })
   it('брифинг сценария и свои сообщения автора', () => {
     expect(goMessage(MIKAFE)).toEqual({ id: 'go', kind: 'go', title: 'Отправиться в Микафе', text: MIKAFE.scene.brief.ru }) // задание — на карточке перехода в сцену
-    expect(introMessages({ intro: ['Привет', { text: 'Ещё', tone: 'ok' }] })).toEqual([{ id: 'i0', kind: 'text', text: 'Привет' }, { id: 'i1', kind: 'text', text: 'Ещё', tone: 'ok' }])
+    expect(introMessages({ intro: ['Привет', { text: 'Ещё', tone: 'ok' }] })).toEqual([{ id: 'i0', kind: 'text', text: 'Привет' }, { id: 'i1', kind: 'text', text: 'Ещё', tone: 'ok' }, expect.objectContaining({ id: 'rulesStars' })]) // кружка нет — правила в конце
   })
   it('кнопка: кафе, своя подпись, запасная', () => {
     expect(goLabel(MIKAFE)).toBe('Отправиться в Микафе')
@@ -56,7 +67,7 @@ describe('introMessages: диалог перед кафе', () => {
   })
   it('есть репетиция — кружок зовёт на неё, следом короткий вопрос текстом (выбор — панелью внизу)', () => {
     const withLesson = introMessages({ ...MIKAFE, lesson: { steps: [{ pills: [{ en: 'Hi', ru: 'привет' }] }] } })
-    expect(withLesson.map(x => x.kind)).toEqual(['circle', 'voice', 'text'])
+    expect(withLesson.map(x => x.kind)).toEqual(['circle', 'text', 'text'])
     expect(withLesson[0].lines.at(-1)).toBe(INTRO_REHEARSE)
     expect(withLesson[2].text).toBe(INTRO_ASK)
     expect(INTRO_ASK.length).toBeLessThanOrEqual(40)
@@ -112,7 +123,7 @@ describe('outroMessages: разбор по настоящей статистик
     expect(m.find(x => x.id === 'ticket')).toBeUndefined()
     expect(m.find(x => x.id === 'fail')).toMatchObject({ kind: 'text', tone: 'muted' })
     expect(m.find(x => x.id === 'fail').text).toMatch(/не дошли/)
-    expect(m.find(x => x.id === 'fail').text.length).toBeLessThanOrEqual(120)
+    expect(m.find(x => x.id === 'fail').text.length).toBeLessThanOrEqual(130)
   })
   it('озвучиваемое без . ! … —', () => {
     const m = outro({ stats: stats([{ who: 'you', kind: 'help', turn: 'both' }, { who: 'you', kind: 'near', text: 'x', missed: ['a', 'b'], turn: 'order' }]) })

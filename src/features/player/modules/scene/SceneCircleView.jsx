@@ -30,7 +30,7 @@ const WRAP = { flexWrap: 'wrap' } // окно отладки админа (Scene
 export default function SceneCircleView({
   scene, showBubbles, display = null, voice = null, crop = null, isHistory, ended = false, pending, status, index, run = 0, at, anchorMs = null, total = 0, mode = 'timer',
   paused, sound, rate, audioSrcOf = null, soundChip = false, bottomOffset = 0, onEnableSound, apiRef, rootRef, onState, onExpand, onFreeze,
-  trace = null, tag = null, clockRing = false,
+  trace = null, tag = null, clockRing = false, freezeIdle = false,
 }) {
   const [size, setSize] = useState(() => (typeof window !== 'undefined' ? getSmallPx() : 200))
   useLayoutEffect(() => {
@@ -50,7 +50,11 @@ export default function SceneCircleView({
   }, [settle, status, apiRef, trace])
   const viewBox = useMemo(() => sceneCircleViewBox({ solo: isSolo(scene), skin: scene?.characters?.a?.skin, crop }), [scene, crop])
   const last = Math.max(0, (scene.timeline?.length ?? 1) - 1)
-  const near = useSceneNear(rootRef, isHistory || frozenEnded)
+  // freezeIdle (кружок финала-диалога): до первого тапа — такой же статичный кадр (первая реплика), живой SVG с режиссёром монтируется, когда кружок дорос после тапа;
+  // команда play ждёт его (useScenePlayback: «живого рендерера ещё нет — ждём»). По умолчанию кружок до старта живой (моргает, дышит) — как в уроках
+  const frozenIdle = freezeIdle && !ended && status === 'idle' && !(open && ex.grown)
+  const frozen = frozenEnded || frozenIdle
+  const near = useSceneNear(rootRef, isHistory || frozen)
   const idle = !isHistory && status !== 'playing'
   const ringRef = useSceneProgress({
     scene, voice, rate, sound, status, index, run, at, anchorMs, kind: 'ring', enabled: !isHistory && !clockRing, trace,
@@ -78,9 +82,9 @@ export default function SceneCircleView({
           <div className="circleFrame">
             <div className="playerSceneCircleInner" style={INNER_STYLE}>
               <SceneBody
-                scene={scene} isHistory={isHistory} ended={frozenEnded} near={near} last={last} showBubbles={showBubbles}
+                scene={scene} isHistory={isHistory} ended={frozen} near={near} last={frozenIdle ? 0 : last} showBubbles={showBubbles}
                 display={display} voice={voice} showProgress={false} viewBox={viewBox}
-                live={{ active: !pending, paused, sound, rate, audioSrcOf, apiRef, onState, settle }}
+                live={{ active: !pending, paused, sound, rate, audioSrcOf, apiRef, onState, settle, anchors: !clockRing }}
               />
             </div>
           </div>

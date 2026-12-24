@@ -50,12 +50,12 @@ function CircleMsg({ msg, voice, srcOf = null, onDone: release }) {
   const lines = useMemo(() => fresh, [sig]) // eslint-disable-line react-hooks/exhaustive-deps -- по содержанию, см. выше
   const node = useMemo(() => ({ id: `dlg-${msg.id}`, type: 'scene', typeData: { scene: pitCircleData(lines) } }), [msg.id, lines])
   useEffect(() => { const queued = warmPitCircle(lines, srcOf); clog('circ', { ...circleInfo(msg.id, lines, srcOf), докачка: queued }) }, [msg.id, lines, srcOf]) // журнал: что известно о файлах кружка до тапа; непрогретое — качаем, пока он ждёт тапа
-  // Первая реплика заранее запускается на общем <audio> без звука (circleWarm.js): до тапа, когда кружок сел, и в самом тапе — холодный старт файла на iPhone (~1 с) не ложится на начало кружка
+  // Первая реплика запускается на общем <audio> без звука прямо в тапе (circleWarm.js): холодный старт файла на iPhone идёт с момента тапа, а не с пуска режиссёра
   const warm = useMemo(() => createCircleWarm({ url: lines[0]?.audio ?? null, srcOf }), [lines, srcOf])
-  useEffect(() => warm.auto(MSG_SLIDE_MS + 250), [warm])
   const before = useCallback(e => warm.tapBefore(e.currentTarget.querySelector('.playerSceneCircle')?.dataset.status), [warm])
-  // clockRing — кольцо строго по часам звука (владелец 2026-12-24: «от начала аудио до конца, не останавливаясь»)
-  return <div className="dlgRow" onClickCapture={before} onClick={warm.tapAfter}><SceneModule node={node} audioSrcOf={warm.srcOf} clockRing onDone={onDone} /></div> // обёртка строки ленты: кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
+  // clockRing — кольцо по часам звука (владелец 2026-12-24: «от начала аудио до конца, не останавливаясь»); freezeIdle — до тапа стоп-кадр без анимаций («Пит не шевелится, пока не нажали»);
+  // retryShortLine — реплика, не прозвучавшая из-за сбоя элемента, запускается заново
+  return <div className="dlgRow" onClickCapture={before} onClick={warm.tapAfter}><SceneModule node={node} audioSrcOf={warm.srcOf} clockRing freezeIdle retryShortLine onDone={onDone} /></div> // обёртка строки ленты: кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
 }
 
 // Карточка в чате в виде ссылки на урок (классы lesson-ref.css), в своём, золотом цвете (.dlgGo): переход в сцену («Отправиться в Микафе», подпись — задание) — у финала без репетиции.

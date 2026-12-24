@@ -13,7 +13,7 @@ function DialogReportCard({ data }) {
       <figure className="dlgRep" data-testid="dialog-report">
         <header className="dlgRepHead">
           <span className="dlgRepTitle">{data.title}<small>разбор Пита</small></span>
-          {data.stars && <span className="dlgRepStars" aria-label={`звёзд: ${data.stars.count} из ${data.stars.total}`}>{Array.from({ length: data.stars.total }, (_, i) => <Star key={i} size={20} data-on={i < data.stars.count ? '' : undefined} />)}</span>}
+          {data.stars && <span className="dlgRepStars" aria-label={`звёзд: ${data.stars.count} из ${data.stars.total}`}>{Array.from({ length: data.stars.total }, (_, i) => <Star key={i} size={20} data-on={(data.stars.list ? data.stars.list[i] : i < data.stars.count) ? '' : undefined} />)}</span>}
         </header>
         {data.said.length > 0 && <DialogReportSaid said={data.said} ru={data.saidRu} />}
         {data.gaps?.length > 0 && (
