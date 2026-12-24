@@ -114,6 +114,9 @@ export function unloadEngine(model) {
  * opts.stream — готовый MediaStream: тогда getUserMedia не зовётся (второго диалога разрешения нет), а по концу сеанса треки остаются живыми — ими владеет вызывающий.
  * opts.record (true — только «Сказать фразу» с режимом «голосовое с текстом»): сырые куски звука ДО затвора копятся в памяти (voskRecord.js), а в stats.audio приходит клип
  * { ok, blob (WAV 16 кГц), durationMs, peaks } либо { ok: false, reason }; без флага stats.audio = null и память не тратится. Звук нигде не сохраняется и не отправляется.
+ * opts.firstTailMs (>0, только с gate; по умолчанию нет — всё как раньше; финал-диалог): ОДИНОЧНОЕ короткое слово («Hi»). Vosk отдаёт слово в черновик, только «увидев» после него тишину, а затвор даёт её всего GATE_KEEP_MS —
+ * слово застревало в декодере до следующего звука (журнал владельца 2026-12-23: голос на 1,7 с, «Hi» в черновике только на 5,1 с, со второго раза). Пока голос был, а черновик пуст, хвост тишины длиннее (firstTailMs);
+ * появился текст — снова GATE_KEEP_MS. Итог эндпойнтера из одного [unk] (шум) запись при этом не закрывает: opts.onSkip(текст), слушаем дальше.
  * Остановка: по тапу (manual) сначала дожидаемся ещё одного куска звука (до DRAIN_MAX_MS) — иначе последние до 128 мс речи, что сидят в буфере ScriptProcessor, пропали бы (авто-стоп и потолок
  * этого не требуют: перед ними была пауза без голоса); потом выключаем микрофон, досылаем TAIL_SILENCE_MS тишины (иначе Vosk не отдаёт слабое конечное слово) и только тогда просим итог.
  */
@@ -165,6 +168,7 @@ export async function startListening(model, grammar, cb, opts = {}) {
     if (st.done) return
     const text = (m.result.text || '').trim()
     if (!text && st.stopAt == null) return // пустой результат на паузе — ждём речь дальше
+    if (firstTail && st.stopAt == null && opts.cleanPartial && !opts.cleanPartial(text)) { try { opts.onSkip?.(text) } catch { /* журнал не мешает */ } return } // длинный хвост довёл декодер до конца на шуме ([unk]) — это не ответ
     cb.onResult(text, {
       firstPartialMs: st.firstPartialMs, resultMs: ms(t0), afterStopMs: st.stopAt == null ? null : ms(st.stopAt), chunks: st.chunks,
       words: m.result.result || [], micMs, readyMs: st.readyMs, audioStartMs: st.audioStartMs, stopBy: st.stopBy ?? 'endpoint', session: held ? opts.session : null,
@@ -177,6 +181,7 @@ export async function startListening(model, grammar, cb, opts = {}) {
   rec.on('error', m => { if (!st.done) { cb.onError(m.error || 'ошибка Vosk'); free() } })
   const gate = opts.gate ? createGate(typeof opts.gate === 'object' ? { voice: opts.gate } : {}) : null
   const agc = gate ? createAgc({ noise: gate.noise }) : null
+  const firstTail = gate && opts.firstTailMs > 0 ? opts.firstTailMs : 0
   const node = ctx.createScriptProcessor(CHUNKS.includes(opts.chunk) ? opts.chunk : CHUNK, 1, 1)
   const src = ctx.createMediaStreamSource(stream)
   node.onaudioprocess = ev => {
@@ -196,7 +201,7 @@ export async function startListening(model, grammar, cb, opts = {}) {
     if (rms >= VOICE_RMS) st.voiceAt = t
     if (cb.onLevel) { try { cb.onLevel(rms) } catch { /* уровень не должен мешать распознаванию */ } }
     if (recorder) { try { recorder.push(ev.inputBuffer.getChannelData(0)) } catch { /* запись не должна мешать распознаванию */ } }
-    const g = gate ? gate.push(rms, dur, { open: st.complete }) : null
+    const g = gate ? gate.push(rms, dur, { open: st.complete, ...(firstTail && !st.text && (st.voiceMs > 0 || st.voiceAt != null) ? { keepMs: firstTail } : {}) }) : null
     if (g && opts.onGate && g.feed !== st.gateOpen) { st.gateOpen = g.feed; try { opts.onGate(g.feed, rms) } catch { /* журнал не мешает распознаванию */ } }
     if (g?.voice) { st.voiceMs += dur; if (!g.feed) st.lostMs += dur }
     const k = agc?.next(rms, dur, !g.feed) // автоусиление перед Vosk (тихий микрофон): считается на каждом куске, применяется только к звуку для распознавателя; затвор закрыт — возвращается к потолку

@@ -113,11 +113,13 @@ export function warmSoundFiles() {
 
 // Call during lesson warmup (no gesture needed).
 // Creates AudioContext (suspended) + HTMLAudioElements preloaded into memory.
-export function preloadSounds() {
+// opts.context === false (возврат из финала-диалога в чат, chatAudioBack.js): только элементы <audio>, AudioContext НЕ создаётся — иначе новый контекст появляется раньше, чем закрылись
+// контексты игры, и iPhone не сбрасывает сессию записи (вывод тихий). Без параметра — как всегда
+export function preloadSounds(opts) {
   // Созданное вне жеста (playSound при пустом кэше после прерывания) меняем
   // на свежее — мы сейчас, как правило, внутри жеста
   if (lateMade.size) { lateMade.forEach(n => delete htmlCache[n]); lateMade.clear() }
-  if (!ctx || ctx.state === 'closed') { // реестр страницы (обновление аудиосессии после фона закрывает ВСЕ контексты — gameAudioRenew.js): тогда кэш выбрасывается, новый контекст — здесь, при следующем жесте
+  if (opts?.context !== false && (!ctx || ctx.state === 'closed')) { // реестр страницы (обновление аудиосессии после фона закрывает ВСЕ контексты — gameAudioRenew.js): тогда кэш выбрасывается, новый контекст — здесь, при следующем жесте
     ctx = createTracked('sounds', undefined, { Ctor: window.AudioContext || window.webkitAudioContext, onClose: onRegistryClose })
     logSound('audiocontext', 'create')
     ctx.onstatechange = onCtxStateChange

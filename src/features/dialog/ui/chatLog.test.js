@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clog, clogReset, chatLogLines, chatJournal } from './chatLog.js'
+import { clog, clogReset, chatLogLines, chatJournal, audioLine } from './chatLog.js'
 
 describe('журнал чата финала', () => {
   it('пишет события по порядку и собирает файл', () => {
@@ -13,5 +13,9 @@ describe('журнал чата финала', () => {
     expect(f.name).toBe('pithy-chat-2026-12-21-00-00-00.txt')
     expect(f.text).toContain('ЖУРНАЛ ЧАТА ФИНАЛА')
     expect(f.text).toContain('ЗВУКИ ИНТЕРФЕЙСА')
+  })
+  it('audioLine: тип аудиосессии и живые контексты страницы; нет API — так и пишет', () => {
+    expect(audioLine({ audioSession: { type: 'play-and-record' } })).toBe('сессия play-and-record; контексты: нет контекстов')
+    expect(audioLine({})).toContain('нет API')
   })
 })

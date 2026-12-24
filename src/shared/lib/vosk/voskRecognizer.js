@@ -13,6 +13,8 @@
 //  • Сбой (не отказ пользователя) → onFail(code, message): вызывающий пометит Vosk «не работает» — следующая попытка пойдёт на системном. Отказ микрофона (not-allowed) — не сбой Vosk.
 //  • Режим «голосовое с текстом»: start({ record: true }) просит движок копить сырой звук потока в памяти (voskRecord.js); клип попадает в итоговый вид как view.audio ({ ok, blob, durationMs, peaks } либо { ok: false, reason }). Без record view.audio нет.
 //  • Уровень голоса: onLevel(rms) каждого куска звука — в sayVoskLevel.js; второго getUserMedia нет.
+//  • Необязательные поля шага (финал-диалог; без них всё как раньше): data.firstTailMs — длинный хвост тишины, пока черновик пуст (voskEngine opts.firstTailMs: одиночное «Hi» не застревает в декодере);
+//    data.trace(kind, info) — путь звука захода для журнала (voskTrace.js): микрофон открыт, первый кусок звука, затвор, каждый СЫРОЙ черновик (с [unk]), пропущенный итог из шума, итог.
 import { emptyView } from '../speech/speechView.js'
 import { pushHistory } from '../speech/speechSegments.js'
 import { PERMISSION_GUARD_MS } from '../speech/speechPolicy.js'
@@ -22,6 +24,7 @@ import { buildSayGrammar, sayCompleteCheck } from './sayVoskGrammar.js'
 import { matchPattern } from '../speech/sayPattern.js'
 import { cleanPartial, cleanResult, VOSK_MIN_CONF, VOSK_TAIL_MIN_CONF } from './voskResult.js'
 import { buildRaw } from './voskRaw.js'
+import { traceOf } from './voskTrace.js'
 
 export const SAY_AUTOSTOP_MS = AUTOSTOP_PHRASE // 2500: слово услышано, а текст не менялся столько (и голоса нет — voskTiming.autoStopDue) — просим итог: пауза между словами медленной речи не конец
 export const SAY_FULL_MS = AUTOSTOP_FULL        // 800: в partial уже все слова эталона — ждать нечего, итог быстро
@@ -77,6 +80,7 @@ export function createVoskRecognizer({
     const built = buildRaw({ rawText: text, stats, cleaned: r, partial: a.text, minConf: mc, tailWord: a.tailWord, tailMinConf: VOSK_TAIL_MIN_CONF })
     const raw = a.why && built.stopBy === 'manual' ? { ...built, stopBy: a.why } : built // «тишина» (таймер «не заговорили») отличаем от тапа
     const t = since(a)
+    a.tr?.result(text, stats, r.text)
     const tStop = stats?.afterStopMs != null ? Math.max(0, t - stats.afterStopMs) : t
     dispose(a, true)
     if (!r.text) { // тишина, либо всё распознанное — [unk] / ниже порога уверенности: для ученика это «не слышу вас»
@@ -91,16 +95,18 @@ export function createVoskRecognizer({
 
   function callbacks(a) {
     return {
-      onReady: () => {
+      onReady: info => {
         if (!live(a)) return
+        a.tr?.ready(info)
         clearTimer(a.guard)
         a.listening = true
         a.silence = setTimer(() => { a.why = 'silence'; requestStop(a) }, a.silenceMs) // a.why — для журнала: итог после этого таймера иначе выглядел бы «manual»
         push({ status: 'listening', phase: 'audio', notice: null })
       },
-      onLevel: rms => { if (live(a)) level?.push(rms) },
+      onLevel: rms => { if (live(a)) { a.tr?.level(rms); level?.push(rms) } },
       onPartial: raw => {
         if (!live(a)) return
+        a.tr?.partial(raw)
         const text = cleanPartial(raw)
         if (!text || text === a.text) return
         a.text = text
@@ -136,9 +142,11 @@ export function createVoskRecognizer({
         const isComplete = open ? (data.pattern ? text => matchPattern(data.pattern, text).passed : () => false) : sayCompleteCheck(data ?? { phrase: reference })
         // data.autoStopMs / completeMs / silenceMs / maxMs — свои паузы остановки у шага (финал-диалог, dialogSayData.js); без них — паузы «Сказать фразу»
         const stream = getStream(), gain = stream ? getGain() : null
+        a.tr = traceOf(data?.trace, () => since(a))
         p = listen(model, g.json, callbacks(a), {
           autoStopMs: data?.autoStopMs ?? SAY_AUTOSTOP_MS, completeMs: data?.completeMs ?? SAY_FULL_MS, maxMs: data?.maxMs ?? SAY_MAX_MS, session: getSession(), chunk: SAY_CHUNK,
           gate: true, cleanPartial, isComplete, record: !!record, ...(stream ? { stream } : {}), ...(gain > 1 ? { gain } : {}),
+          ...(data?.firstTailMs > 0 ? { firstTailMs: data.firstTailMs } : {}), ...(a.tr ? { onGate: a.tr.gate, onSkip: a.tr.skip } : {}),
         })
       } catch (e) { p = Promise.reject(e) }
       Promise.resolve(p).then(h => {

@@ -36,6 +36,14 @@ describe('выход из игры (gameMicLeave)', () => {
     m.closeAll.mockClear(); m.settle.mockClear(); m.active = true
     expect(await resetAudioAfterGame('выход', { nav })).toBeNull(); expect(m.closeAll).not.toHaveBeenCalled(); expect(m.settle).not.toHaveBeenCalled()
   })
+  it('shutAllMics({ onReset }) — сообщает, когда сброс сессии закончен (контексты закрылись); без него — как раньше', async () => {
+    const onReset = vi.fn()
+    shutAllMics('репетиция на паузе', { onReset })
+    expect(onReset).not.toHaveBeenCalled() // закрытие контекстов асинхронное
+    await vi.advanceTimersByTimeAsync(0)
+    expect(onReset).toHaveBeenCalledWith(expect.objectContaining({ closed: 2 }))
+    expect(() => shutAllMics('выход')).not.toThrow()
+  })
   it('после выхода кто-то снова включил дорожку (idle=false) — всё равно закрываем: игры нет (регресс «после второго выхода точка висит»)', () => {
     leaveGameMic(); m.isGameMicIdle.mockReturnValue(false)
     vi.advanceTimersByTime(LEAVE_SHUT_MS)

@@ -59,6 +59,11 @@ describe('outroMessages: разбор по настоящей статистик
     expect(m[0]).toMatchObject({ bare: true, text: 'ну вот мы и вернулись, я всё записал, смотри, как прошло' }) // bare — расшифровки у голосового нет: только плеер
     expect(m.at(-1)).toEqual({ id: 'closing', kind: 'circle', lines: [OUTRO_VOICE.clean, 'ты молодец, до встречи'] })
   })
+  it('есть звёзды — перед «картинкой» Пит говорит текстом, сколько и почему (владелец 2026-12-23)', () => {
+    const m = outro({ summary: summary({ stars: { list: [true, true, false], count: 2, total: 3 } }) })
+    expect(m.map(x => x.id)).toEqual(['back', 'stars', 'report', 'closing'])
+    expect(m[1]).toMatchObject({ kind: 'text', text: expect.stringMatching(/^Две звезды из трёх: .*Не хватило: /) })
+  })
   it('текстовых строк в разборе нет ни при какой статистике: ни просьбы Пита, ни замечания, ни слова о фразе', () => {
     const wish = { ...MIKAFE, wish: { intents: ['both'] } }
     const cases = [

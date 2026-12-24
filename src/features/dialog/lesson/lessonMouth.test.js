@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { createLessonVoice } from './lessonVoice.js'
 import { lessonKey } from './lessonScript.js'
+import { forMouth } from './lessonSayAs.js'
+import { buildCodeTrack } from '../../scene/v2/mouthVisemes.js'
 
 const tick = () => new Promise(r => setTimeout(r, 0))
 
@@ -20,5 +22,18 @@ describe('рот Пита в репетиции', () => {
     for (let t = 1.2; t < 2; t += 0.02) { el.currentTime = t; tickFn(); seen.add(mouth.at(-1)[1]) }
     expect([...seen]).toEqual(expect.arrayContaining(['C', 'B', 'H']))
     v.stop()
+  })
+})
+
+describe('английские слова — рот по звучанию', () => {
+  const codes = word => buildCodeTrack(forMouth([{ word, start: 0, end: 1 }])).map(s => s.code)
+  it('«Hi», «Mikafe», «bye» — широкое «а»; «to» — трубочка; «please» — зубы на «и»', () => {
+    for (const w of ['Hi!', 'Mikafe.', 'bye', 'one']) expect(codes(w), w).toContain('D')
+    expect(codes('to')).toContain('F')
+    expect(codes('please')).not.toContain('C')
+  })
+  it('русские и прочие слова не меняются', () => {
+    const words = [{ word: 'так', start: 0, end: 1 }, { word: 'pizza', start: 1, end: 2 }]
+    expect(forMouth(words)).toEqual(words)
   })
 })

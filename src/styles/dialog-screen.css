@@ -12,11 +12,6 @@
 .dlgScene .scn { width: var(--dlg-w, 100%); height: 100%; aspect-ratio: auto; margin: 0 auto; overflow: visible; --dlg-gap: max(5.5cqw, calc(50cqw - var(--dlg-side, 0px) - 210px)); }
 /* Сцена НЕ двигается (панель микрофона лежит поверх неё): раз и навсегда ближе и выше — Мия и облачко видны над панелью, облачко не подрезается */
 .dlgScene .scn { transform: translate(var(--dlg-dx, 0px), var(--dlg-shift, -36%)) scale(var(--dlg-k, 1.14)); transform-origin: 50% 50%; } /* --dlg-shift / --dlg-k считает useSceneFit по высоте экрана и панели */
-.dlgTop {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 1000; display: flex; align-items: center; gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 10px) 12px 0 calc(env(safe-area-inset-left) + 56px); pointer-events: none; /* слева место под «Закрыть» */
-}
-.dlgTop > * { pointer-events: auto; }
 .dlgStars { display: flex; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(14, 16, 22, 0.55); }
 .dlgStar { display: block; fill: none; stroke: #7b8191; opacity: 0.55; transform: scale(1); }
 .dlgStar.is-on { fill: #ffd257; stroke: #ffd257; opacity: 1; filter: drop-shadow(0 0 4px rgba(255, 210, 87, 0.7)); animation: dlgStarPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }

@@ -11,6 +11,7 @@ import { micLabel } from '../../../shared/lib/speech/sayMic.js'
 import { micVisualState, hasMicAccess } from '../../../shared/lib/speech/sayMicState.js'
 import { autoPopupWanted } from '../../../shared/lib/speech/sayAutoPopup.js'
 import { dialogSayData } from './dialogSayData.js'
+import { withFirstTail } from './dialogMicTrace.js'
 import { isIOSNavigator } from '../../../shared/lib/iosDetect.js'
 import { dlog } from './dialogLog.js'
 import { micCue } from './micCue.js'
@@ -35,7 +36,7 @@ const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-1
 // слушает Vosk (системное распознавание iOS без жеста не стартует и может записать «отказ»). Сбой движка (не «тишина») ответом тоже не считается — ни после автозапуска, ни после тапа. Автозапись, в которую ничего не сказали, ответом НЕ считается: микрофон просто гаснет (серый),
 // дальше — по тапу. Запись гасится и тогда, когда очередь ушла от ученика (заговорила Мия или Пит). Пока идёт запись, на месте надписи печатается то, что слышит распознавание (interim).
 function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null, onIgnore = null, onStart = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
-  const data = useMemo(() => dialogSayData(turn), [turn])
+  const data = useMemo(() => withFirstTail(dialogSayData(turn)), [turn]) // одиночное «Hi» не застревает в Vosk + путь звука записи в журнал (dialogMicTrace.js)
   const sp = useSayPhrase({ data, mic: dialogSound.mic }) // поток микрофона игры (без эхоподавления), открытый тапом по звонку
   const pop = useHudPopupExit(sp.phase === 'explain')
   // Круг зеленеет сразу, как распознавание слушает. v3.3.569–573 ждали «первого ненулевого уровня», но уровень sp.level обнулён ниже пола шума — круг зеленел, только когда ученик уже заговорил

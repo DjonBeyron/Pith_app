@@ -15,7 +15,7 @@ import { typingMs, gapMs, restMs, PANEL_MS } from './dialogChatPace.js'
 import { playSound, preloadSounds, unlockAudio, onSoundPlayed, soundCtxState } from '../../../shared/lib/sounds.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
-import { clog, clogReset, chatJournal, micLine } from './chatLog.js'
+import { clog, clogReset, chatJournal, micLine, audioLine } from './chatLog.js'
 import { isMicBusy } from '../../../shared/lib/soundQuiet.js'
 
 // Обычный чат с Питом вокруг сцены (до кафе и после) — КОПИЯ чата урока (владелец 2026-12-01): корень `.lessonPlayer`, шапка `PlayerTopBar`, лента `.playerFeed` (новое сообщение внизу), ряды `.playerMsgRow`,
@@ -155,7 +155,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   }, [spacerH, quick])
   // Звуки интерфейса после репетиции и кафе: звук игры меняет аудиосессию, и sounds.js выбрасывает свои элементы; в уроке он сам пересоздаёт их на ближайшем касании (флаг «урок открыт»),
   // у финала этого флага нет — звук, созданный вне касания, на iPhone стартует с опозданием. Поэтому касание чата делает то же, что касание в уроке (оба вызова повторно ничего не делают).
-  const wake = useCallback(e => { clog('tap', { на: String(e.target?.closest?.('button')?.dataset?.testid ?? e.target?.className ?? '').slice(0, 40), micBusy: isMicBusy(), ctx: soundCtxState(), mic: micLine() }); if (isMicBusy() || e.target?.closest?.('[data-no-unlock]')) return; preloadSounds(); unlockAudio() }, [])
+  const wake = useCallback(e => { clog('tap', { на: String(e.target?.closest?.('button')?.dataset?.testid ?? e.target?.className ?? '').slice(0, 40), micBusy: isMicBusy(), ctx: soundCtxState(), mic: micLine(), audio: audioLine() }); if (isMicBusy() || e.target?.closest?.('[data-no-unlock]')) return; const had = soundCtxState(); preloadSounds(); unlockAudio(); if (had == null) clog('audio', { звуки: `AudioContext звуков создан этим касанием (${soundCtxState()})`, сейчас: audioLine() }) }, []) // после выхода из репетиции / кафе контекста нет (chatAudioBack.js) — создаётся здесь
   // Разбор показан, кружок досмотрен — тап по чату открывает итог урока (мимо шапки, кнопок и кружка: стрелка выхода, ▶ голосового и повтор кружка работают как обычно); data-over — метка этого состояния для стенда
   const over = !!onFinishTap && idle && !waiting && messages.length > 0
   const tapEnd = useCallback(e => { if (!e.target?.closest?.('.playerTopBar, .playerMsgRowCircle, button, a')) onFinishTap?.() }, [onFinishTap])

@@ -29,9 +29,9 @@ export function createGate({ rmsMin = GATE_RMS, keepMs = GATE_KEEP_MS, prerollMs
   return {
     /**
      * Что делать с куском звука: { feed — отдать распознавателю, preroll — сколько предыдущих (не отданных) кусков отдать перед ним: начало слова тише порога, voice — кусок голос по счётчику }.
-     * rms — громкость куска, ms — длина, open — затвор открыт (фраза уже вся)
+     * rms — громкость куска, ms — длина, open — затвор открыт (фраза уже вся); keepMs — свой хвост тишины для этого куска (voskEngine opts.firstTailMs: голос был, а черновика ещё нет), без него — как у затвора
      */
-    push(rms, ms, { open = false } = {}) {
+    push(rms, ms, { open = false, keepMs: keep = keepMs } = {}) {
       clock += ms
       const voice = own ? own.push(rms).voice : !!outer.heard()
       if (open || voice || rms >= rmsMin) {
@@ -42,7 +42,7 @@ export function createGate({ rmsMin = GATE_RMS, keepMs = GATE_KEEP_MS, prerollMs
       }
       const before = quiet
       quiet += ms
-      if (before < keepMs) return { feed: true, preroll: 0, voice }
+      if (before < keep) return { feed: true, preroll: 0, voice }
       dropped += ms
       held.push(ms)
       if (held.length > Math.max(1, Math.floor(prerollMs / ms))) held.shift()

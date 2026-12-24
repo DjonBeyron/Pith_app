@@ -7,6 +7,7 @@ import { voiceEnvOf } from '../../../shared/lib/voiceEnv.js'
 import { buildCodeTrack, codeAtTrack } from '../../scene/v2/mouthVisemes.js'
 import { dialogSound } from '../ui/dialogSound.js'
 import { lessonKey } from './lessonScript.js'
+import { forMouth } from './lessonSayAs.js'
 
 export const TICK_MS = 40
 export const LOAD_MS = 4000 // сколько ждём начала звука (файл грузится по сети), прежде чем считать срок реплики
@@ -62,7 +63,7 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
     const lastEnd = tight && hit?.words?.length ? Math.max(...hit.words.map(w => w.end ?? 0)) * 1000 : 0
     // Форма рта — по буквам слова, все девять форм (владелец 2026-12-23: в «если» рот на «с», «л», «и» стоял как на «е»; до того по буквам шли только «о / у»): открыт ли рот — решает громкость
     // (кот показывает код только при уровне от HALF_AT, wordLaneCatVoice.mouth), а «с» — зубы, «л» — язык, «м / б / п» — губы. Между словами кода нет — рот по громкости.
-    const track = words.length && words[0]?.word != null ? buildCodeTrack(words) : null
+    const track = words.length && words[0]?.word != null ? buildCodeTrack(forMouth(words)) : null
     const formAt = sec => { const c = track ? codeAtTrack(track, sec) : null; return c && c !== 'X' ? c : null }
     timer = setTick(() => {
       const ms = clock()

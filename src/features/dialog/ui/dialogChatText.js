@@ -9,6 +9,7 @@ import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { boughtOf } from '../engine/dialogBought.js'
 import { turnLabel } from './dialogStats.js'
 import { lessonOf } from '../lesson/lessonScript.js'
+import { starsText } from './dialogStarsText.js'
 
 /** Подпись перехода в сцену: своя (scene.go), для кафе — «Отправиться в <название>», иначе запасная */
 export const goLabel = dialog => dialog?.scene?.go || (dialog?.scene?.place === 'cafe' ? `Отправиться в ${dialog.title || 'кафе'}` : 'Начать сценку')
@@ -106,13 +107,14 @@ export function reportData({ stats, summary, reward = null, dialog = null }) {
 export const backMessage = dialog => ({ id: 'back', kind: 'voice', bare: true, text: outroText(dialog, 'back') })
 
 /**
- * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-19): голосовое «вернулись» без текста (сводка ждёт, пока его дослушают) → «картинка» с итогом
+ * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-19): голосовое «вернулись» без текста (сводка ждёт, пока его дослушают) → текстом: сколько звёзд и почему (dialogStarsText.js, владелец 2026-12-23) → «картинка» с итогом
  * (report) → через 4 с (dialogChatPace.js) мотивирующий кружок, и всё. Текстовых строк (просьба Пита, замечание, слово о фразе) в разборе нет — всё это в «картинке»;
- * их заготовки в OUTRO_TEXT остаются для холста финала. Текстом идёт только служебная строка о сбое начислений.
+ * их заготовки в OUTRO_TEXT остаются для холста финала. Кроме звёзд текстом идёт только служебная строка о сбое начислений.
  * @param {{ stats: object, summary: object, reward?: object, dialog?: object }} a
  */
 export function outroMessages({ stats, summary, reward = null, dialog = null }) {
-  const out = [backMessage(dialog), { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
+  const stars = starsText(summary, dialog)
+  const out = [backMessage(dialog), ...(stars ? [{ id: 'stars', kind: 'text', text: stars }] : []), { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
   if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и пройди финал ещё раз', tone: 'muted' })
   const closing = stats.skipped.length ? 'assisted' : stats.helps > 0 ? 'helped' : 'clean'
   out.push({ id: 'closing', kind: 'circle', lines: [outroText(dialog, closing), outroText(dialog, 'bye')] }) // в конце — мотивирующий кружок Пита

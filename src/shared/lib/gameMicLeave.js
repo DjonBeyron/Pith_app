@@ -27,12 +27,13 @@ export async function resetAudioAfterGame(why = 'выход из игры', { na
   return res
 }
 
-/** Закрыть игровой поток и все остальные живые дорожки микрофона страницы, затем сбросить сессию записи. → сколько посторонних дорожек остановлено */
-export function shutAllMics(why = 'выход', { since = null } = {}) {
+/** Закрыть игровой поток и все остальные живые дорожки микрофона страницы, затем сбросить сессию записи. → сколько посторонних дорожек остановлено.
+ *  onReset(res) — необязательный: сброс закончен, контексты закрылись (res — итог closeAll или null, если идёт новая игра); финал-диалог пишет это в журнал чата */
+export function shutAllMics(why = 'выход', { since = null, onReset = null } = {}) {
   if (timer) { clearTimeout(timer); timer = null }
   shutGameMic(why)
   const n = stopAllMics(why)
-  resetAudioAfterGame(why, { since }).catch(() => {}) // тип auto → closeAll → playback (после остановки дорожек)
+  resetAudioAfterGame(why, { since }).catch(() => null).then(res => { try { onReset?.(res) } catch { /* подписчик не мешает выходу */ } }) // тип auto → closeAll → playback (после остановки дорожек)
   return n
 }
 

@@ -25,6 +25,17 @@ describe('sounds.js и реестр контекстов', () => {
     expect(ctxs).toHaveLength(2); expect(soundCtxState()).toBe('suspended')
     expect(liveContexts().map(r => r.kind)).toEqual(['sounds'])
   })
+  it('preloadSounds({ context: false }) — только элементы <audio>: контекст не создаётся (возврат из финала в чат: iPhone сбрасывает сессию записи, только когда контекстов нет); следующий обычный вызов создаёт контекст, элементы те же', async () => {
+    await closeAll()
+    const n = created.length, c = ctxs.length
+    preloadSounds({ context: false })
+    expect(ctxs).toHaveLength(c); expect(soundCtxState()).toBeNull(); expect(liveContexts()).toHaveLength(0)
+    expect(created.length).toBeGreaterThan(n)
+    const made = created.length
+    playSound('message-in'); expect(created.length).toBe(made) // играет готовый элемент, без контекста
+    preloadSounds()
+    expect(ctxs).toHaveLength(c + 1); expect(created.length).toBe(made)
+  })
   it('игровой контекст тоже в реестре: closeAll обнуляет ссылку, getGameCtx создаёт новый', async () => {
     globalThis.AudioContext = FakeCtx
     globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }

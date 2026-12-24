@@ -86,3 +86,13 @@ describe('voskGate: порог — от шума микрофона (как у �
     expect(out.every(x => x.feed)).toBe(true)
   })
 })
+
+describe('voskGate: свой хвост тишины для куска (keepMs)', () => {
+  it('с keepMs 900 тишина идёт дольше; без него — прежние GATE_KEEP_MS; счёт тишины общий', () => {
+    const long = run(createGate(), [0.2, ...Array(30).fill(0)], { keepMs: 900 }, 43).slice(1)
+    expect(long.filter(x => x.feed).length * 43).toBeGreaterThanOrEqual(900); expect(long.filter(x => x.feed).length * 43).toBeLessThan(950)
+    const g = createGate()
+    g.push(0.2, 43); run(g, Array(10).fill(0), { keepMs: 900 }, 43) // 430 мс тишины отдано с длинным хвостом
+    expect(g.push(0, 43).feed).toBe(false) // без keepMs — уже дольше GATE_KEEP_MS: дальше не идёт
+  })
+})

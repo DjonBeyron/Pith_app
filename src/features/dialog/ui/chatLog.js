@@ -2,6 +2,7 @@ import { dialogHeader } from './dialogLog.js'
 import { getSoundLog } from '../../../shared/lib/soundTrace.js'
 import { gameMicAlive, isGameMicIdle } from '../../../shared/lib/gameMic.js'
 import { openMicCount } from '../../../shared/lib/micRegistry.js'
+import { describe as describeContexts } from '../../../shared/lib/audioContextRegistry.js'
 
 // Журнал ЧАТА финала (владелец 2026-12-21: «звуки в чате сломались, сделай лог»): что и когда появилось на экране (точки «печатает», сообщения, панель выбора, касания)
 // и что и когда прозвучало. Отправляется кнопкой «📤» в чате (админ) файлом pithy-chat-…; в конце — трассировка звуков интерфейса (soundTrace.js): запрос, через сколько зазвучал, доиграл ли.
@@ -15,6 +16,8 @@ export function clog(kind, data = '') {
 }
 /** Микрофон глазами приложения (владелец 2026-12-21: «в чате горит микрофон»): поток игры и сколько всего открытых потоков страницы. «нет, потоков 0» при горящей точке iPhone — микрофон держит не приложение (диктовка клавиатуры) */
 export const micLine = () => { try { return `игровой поток ${gameMicAlive() ? (isGameMicIdle() ? 'жив, выключен' : 'ЖИВ И ВКЛЮЧЁН') : 'нет'}, открытых потоков ${openMicCount()}` } catch { return 'неизвестно' } }
+/** Звук глазами приложения (владелец 2026-12-23: «после репетиции звуки интерфейса тихие»): тип аудиосессии iPhone и все живые AudioContext страницы. Тихий вывод = сессия записи: тип не auto/playback или остался контекст игры */
+export const audioLine = (nav = globalThis.navigator) => { try { return `сессия ${nav?.audioSession?.type ?? 'нет API'}; контексты: ${describeContexts()}` } catch { return 'неизвестно' } }
 export const chatLogLines = () => lines.slice()
 const soundLines = () => {
   const { сводка, запросы } = getSoundLog()

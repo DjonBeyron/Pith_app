@@ -11,13 +11,15 @@ function Pill({ p, i, old, you, hear, onTap, marks, trOpen }) {
   const ref = useRef(null)
   const pair = marks?.get(markKey(p.en)) ?? null
   useLayoutEffect(() => { const b = ref.current, sm = b?.querySelector('small'); if (b) b.style.setProperty('--sh', `${sm ? sm.offsetHeight + 2 : 0}px`) }) // высота подписи: без неё текст пилюли плавно съезжает на половину этой высоты (центр)
+  const mine = p.s === 'lit' || p.s === 'lit ear' || p.s === 'done' // пилюля ученика: зелёная, по залитой части — тёмный текст
+  const text = <><b><KeyText text={p.en} mark={pair?.[0]} /></b>{p.ru && <small aria-hidden={!trOpen || undefined}><KeyText text={p.ru} mark={pair?.[1]} side={1} /></small>}</>
   return (
     <button type="button" ref={ref} className="plsnPill" data-s={p.s || undefined} disabled={old || !you} onClick={() => onTap?.(i, false)} data-testid={old ? undefined : `lesson-pill-${i}`}>
       <span className="plsnClip"><span className="plsnFill" style={{ transform: `scaleX(${p.fill})` }} /></span>
       {p.s === 'lit ear' && <span className="plsnWaves" aria-hidden="true"><i /><i /><i /></span>}
+      {text}
+      {mine && <span className="plsnInk" aria-hidden="true" style={{ clipPath: `inset(0 ${(1 - p.fill) * 100}% 0 0)` }}>{text}</span>}
       {p.s === 'lit ear' && <i className="plsnMic"><Mic size={16} /></i>}
-      <b><KeyText text={p.en} mark={pair?.[0]} /></b>
-      {p.ru && <small aria-hidden={!trOpen || undefined}><KeyText text={p.ru} mark={pair?.[1]} side={1} /></small>}
       {p.s === 'done' && <i className="plsnOk"><Check size={15} strokeWidth={3.5} /></i>}
       {hear && you && p.s !== 'done' && <i className="plsnHear" role="button" aria-label="Послушать Пита" onClick={e => { e.stopPropagation(); onTap?.(i, true) }} data-testid={`lesson-hear-${i}`}><Ear size={17} /></i>}
     </button>
