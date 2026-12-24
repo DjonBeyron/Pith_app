@@ -1,13 +1,16 @@
 // Расчёты кольца «по часам звука» (useSceneClockRing.js) — чистые, без DOM.
-// Шкала прохода в миллисекундах: реплика i занимает [starts[i], starts[i] + plan[i]], между репликами — стык JOINT_MS (на iPhone следующий файл
-// стартует 0,3–0,5 с: журналы v3.3.580–581). Кольцо — ОДНА линейная анимация 0 → 1 длиной total на весь проход; со звуком её сводит только скорость
-// воспроизведения (Animation.updatePlaybackRate, RATE_MIN…RATE_MAX): анимация не пересоздаётся и стиль по ходу не пишется.
-export const JOINT_MS = 400      // закладка на стык в длине прохода
-export const DEAD_MS = 60        // расхождение кольца и звука меньше этого — скорость ровно 1
-export const RATE_MIN = 0.88
-export const RATE_MAX = 1.12
-export const CLOSE_MS = 1000     // за сколько сводим расхождение
-export const STALL_MS = 800      // звук стоит дольше (а это не стык) — анимация на паузу
+// Шкала прохода в миллисекундах: реплика i занимает [starts[i], starts[i] + plan[i]], между репликами — стык JOINT_MS. Стык меряем ПО ЧАСАМ звука
+// (конец часов одного файла → расчётный ноль часов следующего): в журналах iPhone v3.3.580–582 это 568, 615, 828, 692, 820, 611, 830, 689 мс — в среднем 0,7 с.
+// Это больше, чем «play() → playing» (0,29–0,54 с): после события playing часы файла идут с отставанием ещё ~0,24 с. Кольцо — ОДНА линейная анимация 0 → 1 длиной total на весь проход. В обычном ходе её никто не трогает:
+// пока кольцо и звук расходятся меньше чем на FIX_ON_MS, скорость ровно 1 (владелец 2026-12-24: «всё равно чуть подлагивает» — подстройка дёргала
+// скорость 9 раз за проход ради 50–70 мс, которых глазом не видно). Разошлись сильнее — одна смена скорости до схождения, потом обратно 1.
+export const JOINT_MS = 700      // закладка на стык в длине прохода (среднее по журналам iPhone, см. выше)
+export const START_LAG_MS = 100  // часы файла в первую секунду набегают медленнее: анимация стартует на столько позже первого тика часов
+export const FIX_ON_MS = 350     // расхождение, с которого начинается поправка
+export const FIX_OFF_MS = 100    // сошлись до этого — скорость обратно 1
+export const RATE_SLOW = 0.85
+export const RATE_FAST = 1.15
+export const STALL_MS = 1200     // звука нет дольше — анимация на паузу (стык столько не длится)
 export const END_MS = 200        // доводка до 1 по 'ended', если не дошло
 export const END_SNAP = 0.03     // остаток меньше этой доли — сразу в конец
 
@@ -24,10 +27,11 @@ export function ringTimeline(plan, jointMs = JOINT_MS) {
 /** Положение звука на шкале (мс): реплика index, доля файла frac */
 export const soundPos = ({ starts, total }, plan, index, frac) => Math.min(total, (starts[index] ?? total) + (plan[index] ?? 0) * clamp01(frac))
 
-/** Скорость анимации по расхождению errMs = звук − кольцо (плюс — кольцо отстало): в мёртвой зоне 1, иначе сводим за CLOSE_MS в пределах RATE_MIN…RATE_MAX */
-export function ringRate(errMs) {
-  if (!Number.isFinite(errMs) || Math.abs(errMs) < DEAD_MS) return 1
-  return Math.round(Math.min(RATE_MAX, Math.max(RATE_MIN, 1 + errMs / CLOSE_MS)) * 100) / 100
+/** Скорость анимации по расхождению errMs = звук − кольцо (плюс — кольцо отстало) и текущей скорости: в обычном ходе 1; поправка включается с FIX_ON_MS и держится до FIX_OFF_MS */
+export function ringFix(errMs, rate = 1) {
+  if (!Number.isFinite(errMs)) return 1
+  if (rate === 1) return Math.abs(errMs) >= FIX_ON_MS ? (errMs > 0 ? RATE_FAST : RATE_SLOW) : 1
+  return Math.abs(errMs) < FIX_OFF_MS || (errMs > 0) !== (rate > 1) ? 1 : rate
 }
 
 /** Конец прохода: кольцо на posMs из total → { finish: true } (остаток мал) либо { rate } — доехать за END_MS */
@@ -39,6 +43,3 @@ export function ringEnd(posMs, total) {
 
 /** Наблюдение часов элемента годится для сверки? Часы идут, и это не «новый файл при старом номере реплики» (номер приходит позже: доля упала к нулю на той же реплике) */
 export const soundUsable = ({ live, index, frac }, last) => !!live && !(last && index === last.index && clamp01(frac) + 0.5 < last.frac)
-
-/** Стык: звука нет. Кольцо идёт само (скорость 1), пока не выбрало закладку на стык; вышло за неё (posMs дальше начала следующей реплики) — притормаживает, чтобы не убежать от звука */
-export const jointRate = ({ starts, total }, lastIndex, posMs) => (posMs > (starts[lastIndex + 1] ?? total) ? RATE_MIN : 1)

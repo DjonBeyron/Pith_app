@@ -1,21 +1,16 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { circleInfo, ringValueOf, startCircleLog } from './circleLog.js'
-
-const arc = t => ({ t })
-const ring = (r, l) => ({ querySelector: s => (s.includes('"r"') ? arc(r) : arc(l)) })
-const css = el => ({ transform: el.t })
-const rot = deg => { const a = deg * Math.PI / 180; return `matrix(${Math.cos(a)}, ${Math.sin(a)}, ${-Math.sin(a)}, ${Math.cos(a)}, 0, 0)` }
+import { circleInfo, circleSample, startCircleLog } from './circleLog.js'
 
 describe('журнал кружка', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
-  it('доля кольца читается из фактического поворота дуг', () => {
-    expect(ringValueOf(ring('none', 'none'), css)).toBe(0)
-    expect(ringValueOf(ring(rot(90), 'none'), css)).toBe(0.25)
-    expect(ringValueOf(ring(rot(180), rot(90)), css)).toBe(0.75)
-    expect(ringValueOf(ring(rot(180), rot(180)), css)).toBe(1)
-    expect(ringValueOf(null, css)).toBe(null)
+  it('снимок берёт кольцо из времени анимации и не читает стиль узлов', () => {
+    const wrap = { dataset: { status: 'playing' }, querySelector: () => { throw new Error('узлы кольца не трогаем') } }
+    const doc = { querySelector: () => wrap }
+    const s = circleSample(doc, { currentTime: 1.234, duration: 2, paused: false, readyState: 4, src: 'blob:x' }, { p: 0.25, расх: -40 })
+    expect(s).toMatchObject({ p: 0.25, расх: -40, статус: 'playing', t: 1.23, dur: 2, paused: false, src: 'blob' })
+    expect(circleSample(doc, null, null).p).toBe(null)
   })
 
   it('сведения о репликах: прогрет ли файл, тишина до первого слова и в хвосте', () => {
@@ -25,7 +20,7 @@ describe('журнал кружка', () => {
     expect(info.реплики[0]).toMatchObject({ доСлова: 0.2, хвост: 0.4, длит: 2 })
   })
 
-  it('переносит трассу только от тапа по кружку до конца сцены, со временем от тапа и снимками раз в секунду', () => {
+  it('переносит трассу только от тапа по кружку до конца сцены, со временем от тапа и снимками раз в две секунды', () => {
     const out = []
     let fire = null, last = '', t = 0, p = 0.1
     const stop = startCircleLog({
@@ -38,12 +33,12 @@ describe('журнал кружка', () => {
     say('#1 тап (первый) → раскрыть: 200→340 px', 100)
     say('файл «привет»: зазвучал через 80 мс', 480)
     expect(out).toEqual(['circ +0 #1 тап (первый) → раскрыть: 200→340 px', 'circ +380 файл «привет»: зазвучал через 80 мс'])
-    t = 1100; vi.advanceTimersByTime(1000)
-    p = 0.1; t = 2100; vi.advanceTimersByTime(1000) // кольцо не сдвинулось
-    expect(out[2]).toContain('+1000 снимок')
+    t = 2100; vi.advanceTimersByTime(2000)
+    p = 0.1; t = 4100; vi.advanceTimersByTime(2000) // кольцо не сдвинулось
+    expect(out[2]).toContain('+2000 снимок')
     expect(out[2]).not.toContain('стоит')
     expect(out[3]).toContain('"стоит":true')
-    say('#1 доиграла → onDone(played)', 2500)
+    say('#1 доиграла → onDone(played)', 4500)
     vi.advanceTimersByTime(1600)
     const n = out.length
     say('режиссёр: строка кафе', 9000)

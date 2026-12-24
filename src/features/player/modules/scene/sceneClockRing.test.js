@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { planMediaMs, audioFrac } from './useSceneClockRing.js'
-import { ringTimeline, soundPos, ringRate, ringEnd, soundUsable, jointRate, JOINT_MS, RATE_MIN, RATE_MAX, DEAD_MS } from './sceneClockRingModel.js'
+import { ringTimeline, soundPos, ringFix, ringEnd, soundUsable, JOINT_MS, FIX_ON_MS, FIX_OFF_MS, RATE_SLOW, RATE_FAST } from './sceneClockRingModel.js'
 
 const scene = { timeline: [
   { who: 'a', text: 'раз', audioUrl: 'u1', audioMeta: { durationMs: 2000 } },
@@ -32,35 +32,35 @@ describe('кольцо кружка по часам звука', () => {
     expect(soundPos(tl, plan, 2, 1)).toBe(tl.total)
   })
 
-  it('скорость: в мёртвой зоне ровно 1, дальше — мягко и в пределах 0,88…1,12', () => {
-    expect(ringRate(0)).toBe(1); expect(ringRate(DEAD_MS - 1)).toBe(1); expect(ringRate(-DEAD_MS + 1)).toBe(1)
-    expect(ringRate(100)).toBe(1.1); expect(ringRate(-100)).toBe(0.9)
-    expect(ringRate(5000)).toBe(RATE_MAX); expect(ringRate(-5000)).toBe(RATE_MIN)
-    expect(ringRate(NaN)).toBe(1)
+  it('обычный ход: расхождение меньше 350 мс — скорость 1; поправка включается с 350 мс и держится до 100 мс', () => {
+    for (const e of [0, 60, -74, 200, -349, NaN]) expect(ringFix(e, 1)).toBe(1)
+    expect(ringFix(FIX_ON_MS, 1)).toBe(RATE_FAST); expect(ringFix(-FIX_ON_MS, 1)).toBe(RATE_SLOW)
+    expect(ringFix(-200, RATE_SLOW)).toBe(RATE_SLOW); expect(ringFix(-(FIX_OFF_MS - 1), RATE_SLOW)).toBe(1)
+    expect(ringFix(200, RATE_FAST)).toBe(RATE_FAST); expect(ringFix(50, RATE_FAST)).toBe(1)
+    expect(ringFix(150, RATE_SLOW)).toBe(1) // проскочили в другую сторону
   })
 
-  it('прогон по журналу iPhone (стыки 0,53 и 0,34 с при закладке 0,4): расхождение сходит, скорость не выходит за пределы, в конце кольцо у единицы', () => {
-    const plan = [2550, 5250, 2410], waits = [0, 530, 340], tl = ringTimeline(plan)
-    let ring = 0, rate = 1, t = 0, minR = 1, maxR = 1, maxErr = 0
-    plan.forEach((d, i) => {
-      for (const end = t + waits[i]; t < end; t += 10) { if (t % 250 === 0) rate = 1; ring += 10 * rate } // стык: скорость 1
-      for (const s0 = t, end = t + d; t < end; t += 10) {
-        if (t % 250 === 0) { const err = soundPos(tl, plan, i, (t - s0) / d) - ring; rate = ringRate(err); maxErr = Math.max(maxErr, Math.abs(err)) }
-        minR = Math.min(minR, rate); maxR = Math.max(maxR, rate)
-        ring += 10 * rate
-      }
-    })
-    expect(minR).toBeGreaterThanOrEqual(RATE_MIN); expect(maxR).toBeLessThanOrEqual(RATE_MAX)
-    expect(maxErr).toBeLessThan(250)
-    expect(Math.abs(tl.total - ring) / tl.total).toBeLessThan(0.02)
-    expect(ringEnd(ring, tl.total).finish).toBe(true)
+  it('прогон по журналам iPhone (стыки по часам 0,57–0,83 с при закладке 0,7): скорость не меняется ни разу, в конце кольцо у единицы', () => {
+    for (const waits of [[0, 568, 615], [0, 828, 692], [0, 820, 611], [0, 830, 689], [0, 830, 830], [0, 568, 568]]) {
+      const plan = [2550, 5250, 2410], tl = ringTimeline(plan)
+      let ring = 0, rate = 1, t = 0, changes = 0
+      plan.forEach((d, i) => {
+        for (const end = t + waits[i]; t < end; t += 10) ring += 10 * rate // стык: кольцо идёт само
+        for (const s0 = t, end = t + d; t < end; t += 10) {
+          if (t % 500 === 0) { const r = ringFix(soundPos(tl, plan, i, (t - s0) / d) - ring, rate); if (r !== rate) { rate = r; changes += 1 } }
+          ring += 10 * rate
+        }
+      })
+      expect(changes).toBe(0)
+      expect(Math.abs(tl.total - ring) / tl.total).toBeLessThan(0.03)
+      expect(ringEnd(Math.min(ring, tl.total), tl.total).finish).toBe(true)
+    }
   })
 
-  it('стык: в пределах закладки кольцо идёт само, дальше — притормаживает', () => {
-    const tl = ringTimeline([2000, 2000])
-    expect(jointRate(tl, 0, 2200)).toBe(1)
-    expect(jointRate(tl, 0, 2000 + JOINT_MS + 1)).toBe(RATE_MIN)
-    expect(jointRate(tl, 1, 4300)).toBe(1) // последняя реплика: дальше только конец
+  it('долгий простой звука (кольцо убежало на 600 мс): одна поправка и одно возвращение', () => {
+    let err = -600, rate = 1, changes = 0
+    for (let k = 0; k < 20; k++) { const r = ringFix(err, rate); if (r !== rate) { rate = r; changes += 1 } err += (1 - rate) * 500 }
+    expect(changes).toBe(2); expect(rate).toBe(1); expect(Math.abs(err)).toBeLessThan(FIX_OFF_MS)
   })
 
   it('конец: малый остаток — сразу, большой — доводка за 200 мс', () => {
