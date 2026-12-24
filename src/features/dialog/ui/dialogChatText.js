@@ -12,6 +12,7 @@ import { starsText } from './dialogStarsText.js'
 import { PAUSE_MS } from './dialogChatPace.js'
 import { orderText } from './dialogOrderText.js'
 import { MIKAFE_ID } from '../engine/mikafeBrief.js'
+import { circleText } from '../circleText.js'
 
 /** Подпись перехода в сцену: своя (scene.go), для кафе — «Отправиться в <название>», иначе запасная */
 export const goLabel = dialog => dialog?.scene?.go || (dialog?.scene?.place === 'cafe' ? `Отправиться в ${dialog.title || 'кафе'}` : 'Начать сценку')
@@ -77,11 +78,14 @@ export function introMessages(dialog, { ticket = false } = {}) { // ticket — �
   return [{ id: 'hi', kind: 'circle', lines: [...INTRO_LINES, ...(ask.length ? [INTRO_REHEARSE] : [])] }, rulesStars(dialog), ...(ticket ? [ticketNote] : []), ...ask]
 }
 
-/** Все фразы Пита, которые звучат голосом в чате (кружок, голосовые, заключения): для озвучки и «Разбора» */
+/** Реплики кружка в конце разбора: заключение по статистике и прощание (озвучиваются одним файлом — circleText) */
+const closingLines = (dialog, key) => [outroText(dialog, key), outroText(dialog, 'bye')]
+
+/** Всё, что Пит говорит голосом в чате, по одному тексту на сообщение (кружок — целиком, голосовые): для озвучки и «Разбора» */
 export function chatVoiceLines(dialog) {
   const out = []
-  for (const m of introMessages(dialog)) { if (m.kind === 'circle') out.push(...m.lines); else if (m.kind === 'voice') out.push(m.text) }
-  return [...out, outroText(dialog, 'back'), ...Object.keys(OUTRO_VOICE).map(k => outroText(dialog, k)), outroText(dialog, 'bye')] // голосовое «вернулись», три заключения и прощание кружка
+  for (const m of introMessages(dialog)) { if (m.kind === 'circle') out.push(circleText(m.lines)); else if (m.kind === 'voice') out.push(m.text) }
+  return [...out, outroText(dialog, 'back'), ...Object.keys(OUTRO_VOICE).map(k => circleText(closingLines(dialog, k)))].filter(Boolean) // голосовое «вернулись» и три кружка в конце (заключение + прощание)
 }
 
 /** Заготовки разбора Пита после сцены. В фигурных скобках — то, что подставит статистика. Автор может переписать любую: dialog.outro[ключ] (холст финала, зона «Чат после кафе») */
@@ -145,7 +149,7 @@ export function outroMessages({ stats, summary, reward = null, dialog = null }) 
   const out = [backMessage(dialog), ...texts, { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
   if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и пройди финал ещё раз', tone: 'muted' })
   const closing = stats.skipped.length ? 'assisted' : stats.helps > 0 ? 'helped' : 'clean'
-  out.push({ id: 'closing', kind: 'circle', lines: [outroText(dialog, closing), outroText(dialog, 'bye')] }) // в конце — мотивирующий кружок Пита
+  out.push({ id: 'closing', kind: 'circle', lines: closingLines(dialog, closing) }) // в конце — мотивирующий кружок Пита
   return out
 }
 

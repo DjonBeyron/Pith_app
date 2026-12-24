@@ -1,4 +1,4 @@
-import { preloadSounds, soundCtxState } from '../../../shared/lib/sounds.js'
+import { preloadSounds, soundCtxState, warmSound } from '../../../shared/lib/sounds.js'
 import { shutAllMics } from '../../../shared/lib/gameMicLeave.js'
 import { dialogSound } from './dialogSound.js'
 import { clog, audioLine } from './chatLog.js'
@@ -14,7 +14,7 @@ import { clog, audioLine } from './chatLog.js'
 // звуки создаёт следующее касание, уже после сброса, — там громкость обычная. Теперь так же: звуки чата до первого касания идут элементами <audio> (как до репетиции), контекст создаёт
 // первое касание в чате (DialogChat.wake). Что и когда сделано — строки audio журнала чата.
 // Без касания (byTap = false: пиццу не тронули, сцена ушла сама) микрофон закрывается так же, а звуки вернёт первое касание в чате (DialogChat.wake).
-const REAL = { end: () => dialogSound.end(), shut: shutAllMics, preload: preloadSounds, log: clog, audio: audioLine, ctxState: soundCtxState }
+const REAL = { end: () => dialogSound.end(), shut: shutAllMics, preload: preloadSounds, warm: warmSound, log: clog, audio: audioLine, ctxState: soundCtxState }
 
 export function backToChatAudio(why, { byTap = true, deps = REAL } = {}) {
   const log = (data) => { try { deps.log?.('audio', data) } catch { /* журнал не мешает выходу */ } }
@@ -24,5 +24,6 @@ export function backToChatAudio(why, { byTap = true, deps = REAL } = {}) {
   const onReset = res => log({ сброс: res ? `закрыто контекстов ${res.closed ?? 0}${res.kinds?.length ? ` (${res.kinds.join(', ')})` : ''} за ${res.ms ?? '?'} мс${res.timedOut ? `, не успели ${res.timedOut}` : ''}` : 'не делался (идёт игра)', после: line(), ctxЗвуков: deps.ctxState?.() ?? null })
   try { deps.shut(why, { onReset }) } catch { /* микрофона нет */ }
   if (!byTap) return
-  try { deps.preload({ context: false }); log({ звуки: 'элементы <audio> созданы этим касанием; AudioContext не создан — его создаст первое касание в чате', сейчас: line() }) } catch { /* нет Audio — чат создаст звуки сам */ }
+  try { deps.preload({ context: false }); deps.warm?.('typing-1'); // «печатает» прозвучит через полсекунды: холодный элемент на iPhone стартовал с опозданием ~0,9 с (журнал v3.3.580) — греем беззвучно этим же касанием
+    log({ звуки: 'элементы <audio> созданы этим касанием; AudioContext не создан — его создаст первое касание в чате', сейчас: line() }) } catch { /* нет Audio — чат создаст звуки сам */ }
 }

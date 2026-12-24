@@ -13,6 +13,7 @@ import { parsePattern } from '../../../shared/lib/speech/sayPattern.js'
 import { expandPattern } from './dialogPattern.js'
 import { asList, linesOf } from './dialogLines.js'
 import { isParts } from './dialogParts.js'
+import { circleText } from '../circleText.js'
 
 export const DIALOG_FORMAT = 'pit-dialog'
 export const DIALOG_VERSION = 1
@@ -22,6 +23,7 @@ const INTENT_LINE_FIELDS = ['react', 'recast', 'nearRecast', 'nearPrompt', 'conf
 
 const err = (path, text) => ({ level: 'error', path, text })
 const warn = (path, text) => ({ level: 'warn', path, text })
+const MAX_CIRCLE_CHARS = 300 // кружок — один аудиофайл (circleText.js): длинный текст — длинный кружок
 
 /** Все исходящие id следующих ходов хода: turn.next и next каждого интента (строка или список правил) */
 export function nextIds(turn) {
@@ -177,8 +179,12 @@ export function validateDialog(d) {
   if (d.gloss) { const miss = missingGloss(d); if (miss.length) p.push(warn('gloss', `в словарике нет перевода слов Мии: ${miss.slice(0, 12).join(', ')}${miss.length > 12 ? '…' : ''}`)) } // словарик начат — должен покрывать все слова Мии (перевод по тапу)
   if (d.revisit) { // второе содержание сцены (визит через два дня): проверяется как самостоятельный диалог с той же целевой фразой; покрытие слов модуля с него не спрашиваем
     const { revisit, ...base } = d
-    const sub = { ...base, gloss: undefined, start: revisit.start ?? revisit.turns?.[0]?.id, turns: revisit.turns, target: { ...(d.target ?? {}), words: [] } }
+    const sub = { ...base, intro: undefined, gloss: undefined, start: revisit.start ?? revisit.turns?.[0]?.id, turns: revisit.turns, target: { ...(d.target ?? {}), words: [] } }
     for (const x of validateDialog(sub)) p.push({ ...x, path: `revisit.${x.path}`, text: `второй визит: ${x.text}` })
+  }
+  for (const [path, list] of [['intro', d.intro], ['revisit.intro', d.revisit?.intro]]) for (const m of Array.isArray(list) ? list : []) { // свои кружки автора
+    const n = m?.kind === 'circle' ? circleText(m.lines).length : 0
+    if (n > MAX_CIRCLE_CHARS) p.push(warn(path, `кружок слишком длинный (${n} знаков из ${MAX_CIRCLE_CHARS}): он озвучивается одним файлом — сократите`))
   }
   return p
 }

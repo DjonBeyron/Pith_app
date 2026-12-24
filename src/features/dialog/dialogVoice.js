@@ -8,6 +8,7 @@ import { SIDE_REACT, FALLBACK_LINES } from './engine/dialogDirector.js'
 import { timingsFromTts } from '../scene/v2/sceneVoice.js'
 import { miaVoice } from '../pitrace/mia/miaVoice.js'
 import { chatVoiceLines } from './ui/dialogChatText.js'
+import { circleText } from './circleText.js'
 import { voiceKey, spokenText } from './dialogVoiceKey.js'
 import { lessonVoiceLines } from './lesson/lessonScript.js'
 
@@ -28,7 +29,7 @@ export function collectVoiceLines(dialog) {
   Object.values(dialog?.side ?? {}).forEach(v => addAll(v, 'mia'))
   Object.values(SIDE_REACT).forEach(t => add(t, 'mia'))
   Object.values(FALLBACK_LINES).forEach(t => add(t, 'mia'))
-  for (const m of dialog?.revisit?.intro ?? []) { if (m?.kind === 'circle') (m.lines ?? []).forEach(t => add(t, 'pit')); else if (m?.kind === 'voice') add(m.text, 'pit') } // чат перед вторым визитом
+  for (const m of dialog?.revisit?.intro ?? []) { if (m?.kind === 'circle') add(circleText(m.lines), 'pit'); else if (m?.kind === 'voice') add(m.text, 'pit') } // чат перед вторым визитом
   chatVoiceLines(dialog).forEach(t => add(t, 'pit')) // чат до и после сцены: кружок Пита, голосовые, голосовое заключение
   lessonVoiceLines(dialog).forEach(l => { if (!out.has(l.key)) out.set(l.key, l) }) // «урок с Питом» перед кафе: свои ключи (lessonKey) — английские фразы кафе там говорит Пит
   return [...out.values()]
@@ -52,6 +53,15 @@ export function voiceBySummary(dialog, voice = {}) {
 export function withVoice(line, voice) {
   const hit = line ? voice?.[voiceKey(line.text)] : null
   return hit?.url ? { ...line, audio: hit.url, ...(hit.words?.length ? { words: hit.words } : {}), ...(hit.mouth?.length ? { mouth: hit.mouth } : {}), ...(hit.exact ? { exact: true } : {}), ...(hit.duration ? { duration: hit.duration } : {}) } : line
+}
+
+/**
+ * Реплики кружка для сцены. Есть файл цельного текста (circleText) — одна реплика с ним. Переходный путь до переозвучки: цельного нет — прежние реплики по отдельности,
+ * каждая со своим старым файлом (их склеивает ui/circleJoin.js); нет ничего — те же реплики без звука.
+ */
+export function circleVoiceLines(lines, voice) {
+  const whole = withVoice({ text: circleText(lines) }, voice)
+  return whole?.audio ? [whole] : (lines ?? []).map(text => withVoice({ text }, voice))
 }
 
 /** Голос Мии: настройки игры + выбранный в админке голос (если выбран); иначе голос из секрета аккаунта Мии */

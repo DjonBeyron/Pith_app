@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { introMessages, outroMessages, backMessage, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, INTRO_ASK, rulesStarsText, TICKET_TEXT } from './dialogChatText.js'
+import { introMessages, outroMessages, backMessage, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, INTRO_ASK, rulesStarsText, TICKET_TEXT, OUTRO_TEXT } from './dialogChatText.js'
 import { buildStats } from './dialogStats.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
 
@@ -55,10 +55,9 @@ describe('introMessages: диалог перед кафе', () => {
     expect(goLabel({ scene: { go: 'Войти' } })).toBe('Войти')
     expect(goLabel({})).toBe('Начать сценку')
   })
-  it('голосовые строки чата: кружок, голосовые и три заключения', () => {
+  it('голосовые строки чата: кружок целиком, голосовое «вернулись» и три кружка в конце (заключение + прощание одним текстом)', () => {
     const lines = chatVoiceLines(MIKAFE)
-    for (const v of Object.values(OUTRO_VOICE)) expect(lines).toContain(v)
-    expect(lines).toContain(INTRO_LINES[0])
+    expect(lines).toEqual([INTRO_LINES.join(', ').replace('?,', '?'), OUTRO_TEXT.back, ...Object.values(OUTRO_VOICE).map(v => `${v}, ${OUTRO_TEXT.bye}`)])
   })
   it('кружок начинается не с приветствия, а с похвалы за модуль (это его конец), дальше — нужда и задача', () => {
     expect(m[0].lines).toEqual(INTRO_LINES)
