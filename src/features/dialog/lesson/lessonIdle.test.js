@@ -72,11 +72,14 @@ describe('простой на шаге «ты»', () => {
 })
 
 describe('волны слушающей пилюли', () => {
-  it('уровень микрофона → 0…1, ближнее кольцо видно и в тишине, дальние — только с голосом', () => {
+  it('уровень микрофона → 0…1; каждое следующее кольцо тусклее на любом уровне, а с голосом все ярче', () => {
     expect(levelOf(0.002)).toBe(0)
     expect(levelOf(0.5)).toBe(1)
-    expect(Number(ringStyle(0, 0).opacity)).toBeGreaterThan(0.3)
-    expect(Number(ringStyle(0, 2).opacity)).toBe(0)
-    expect(Number(ringStyle(1, 2).opacity)).toBeGreaterThan(0.5)
+    for (const v of [0, 0.3, 0.7, 1]) {
+      const [a, b, c] = [0, 1, 2].map(k => Number(ringStyle(v, k).opacity))
+      expect(a).toBeGreaterThan(b)
+      expect(b).toBeGreaterThan(c)
+    }
+    for (const k of [0, 1, 2]) expect(Number(ringStyle(1, k).opacity)).toBeGreaterThan(Number(ringStyle(0, k).opacity))
   })
 })

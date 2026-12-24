@@ -9,7 +9,8 @@ import DialogChatVoice from './DialogChatVoice.jsx'
 import DialogReportCard from './DialogReportCard.jsx'
 import DialogChoice from './DialogChoice.jsx'
 import { useDeferredArrival } from '../../player/modules/useDeferredArrival.js'
-import { pitCircleData } from './pitScene.js'
+import { pitCircleData, warmPitCircle } from './pitScene.js'
+import { circleInfo, startCircleLog } from './circleLog.js'
 import { withVoice } from '../dialogVoice.js'
 import { typingMs, gapMs, restMs, PANEL_MS } from './dialogChatPace.js'
 import { playSound, preloadSounds, unlockAudio, onSoundPlayed, soundCtxState } from '../../../shared/lib/sounds.js'
@@ -37,11 +38,18 @@ const DOTS_REST_MS = 180 // пауза без точек после того, к
 const SHIFT_MS = 280, SHIFT_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const calm = () => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch { return false } }
 
-function CircleMsg({ msg, voice, onDone: release }) {
+// srcOf — прогретая озвучка (blob): реплики кружка играют из памяти, как голосовые (раньше кружок её не получал, и первая реплика шла по сети — тишина после тапа и буферизация посреди реплики)
+function CircleMsg({ msg, voice, srcOf = null, onDone: release }) {
   const fin = useRef(false)
   const onDone = useCallback(() => { if (fin.current) return; fin.current = true; release() }, [release]) // один раз: запасной таймер досмотренного кружка не снимал бы «занято» со следующего голосового
-  const node = useMemo(() => ({ id: `dlg-${msg.id}`, type: 'scene', typeData: { scene: pitCircleData(msg.lines.map(text => withVoice({ text }, voice))) } }), [msg, voice])
-  return <div className="dlgRow"><SceneModule node={node} onDone={onDone} /></div> // обёртка строки ленты: кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
+  // Нода кружка зависит от СОДЕРЖАНИЯ реплик (текст, файл, длина), а не от ссылок на msg / voice: карта озвучки догружается из настроек уже при открытом чате, а сообщения разбора
+  // пересобираются на каждый рендер экрана уроков (finalTicket — новый объект) — кружок получал новую сцену, режиссёр пересоздавался и обрывал играющую реплику (стенд: «режиссёр уничтожен (был playing 0)»)
+  const fresh = msg.lines.map(text => withVoice({ text }, voice))
+  const sig = fresh.map(l => `${l.text}|${l.audio ?? ''}|${l.duration ?? ''}|${(l.words ?? l.mouth)?.length ?? 0}`).join('\n')
+  const lines = useMemo(() => fresh, [sig]) // eslint-disable-line react-hooks/exhaustive-deps -- по содержанию, см. выше
+  const node = useMemo(() => ({ id: `dlg-${msg.id}`, type: 'scene', typeData: { scene: pitCircleData(lines) } }), [msg.id, lines])
+  useEffect(() => { const queued = warmPitCircle(lines, srcOf); clog('circ', { ...circleInfo(msg.id, lines, srcOf), докачка: queued }) }, [msg.id, lines, srcOf]) // журнал: что известно о файлах кружка до тапа; непрогретое — качаем, пока он ждёт тапа
+  return <div className="dlgRow"><SceneModule node={node} audioSrcOf={srcOf} onDone={onDone} /></div> // обёртка строки ленты: кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
 }
 
 // Карточка в чате в виде ссылки на урок (классы lesson-ref.css), в своём, золотом цвете (.dlgGo): переход в сцену («Отправиться в Микафе», подпись — задание) — у финала без репетиции.
@@ -75,7 +83,7 @@ function MeMsg({ text, arriving }) {
 const Row = memo(function Row({ m, voice, srcOf, onGo, card, onDone, arriving = false }) {
   const voiceLine = useMemo(() => (m.kind === 'voice' ? withVoice({ text: m.text }, voice) : null), [m, voice])
   if (m.kind === 'go') return <GoMsg msg={m} onGo={onGo} card={card} />
-  if (m.kind === 'circle') return <CircleMsg msg={m} voice={voice} onDone={onDone} />
+  if (m.kind === 'circle') return <CircleMsg msg={m} voice={voice} srcOf={srcOf} onDone={onDone} />
   if (m.kind === 'report') return <div><DialogReportCard data={m.data} /></div>
   if (m.kind === 'voice') return <DialogChatVoice id={m.id} text={m.text} bare={!!m.bare} voiceLine={voiceLine} srcOf={srcOf} onDone={onDone} />
   if (m.kind === 'me') return <MeMsg text={m.text} arriving={arriving} />
@@ -127,7 +135,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   // Звук нового сообщения играет сама лента (к посадке пузыря); «картинка»-итог — не пузырь, лента её не озвучивает: тот же звук в тот же момент — отсюда
   useEffect(() => { if (quick || messages[shown - 1]?.kind !== 'report') return undefined; const t = setTimeout(() => playSound('message-in', 'финал-диалог: итог'), MSG_SOUND_AT); return () => clearTimeout(t) }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
   // Журнал чата (chatLog.js): что появилось и что прозвучало — по времени; уходит кнопкой «📤» (админ)
-  useEffect(() => { clogReset({ id: dialogId, messages: messages.length }); clog('mic', micLine()); return onSoundPlayed((name, d) => clog('sound', `зазвучал ${name}${d ? ` (${d.toFixed(2)} с)` : ''}`)) }, []) // eslint-disable-line react-hooks/exhaustive-deps -- один раз на чат
+  useEffect(() => { clogReset({ id: dialogId, messages: messages.length }); clog('mic', micLine()); const stopCircle = startCircleLog(); const off = onSoundPlayed((name, d) => clog('sound', `зазвучал ${name}${d ? ` (${d.toFixed(2)} с)` : ''}`)); return () => { off(); stopCircle() } }, []) // eslint-disable-line react-hooks/exhaustive-deps -- один раз на чат
   useEffect(() => { clog('dots', dotsOn ? `показаны (шаг ${shown}${waitDots ? ', ждём итог' : toPanel ? ', перед панелью' : ''})` : 'скрыты') }, [dotsOn]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const m = messages[shown - 1]; if (m) clog('msg', { n: shown, kind: m.kind, text: String(m.text ?? m.title ?? '').slice(0, 40), busy: BLOCKING.has(m.kind), ctx: soundCtxState(), mic: micLine() }) }, [shown]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (shown > 0) clog('busy', busy ? 'кружок / голосовое играет' : 'доиграло — очередь свободна') }, [busy]) // eslint-disable-line react-hooks/exhaustive-deps

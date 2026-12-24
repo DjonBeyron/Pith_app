@@ -111,19 +111,21 @@
 .plsnPill[data-s='done'] { border-color: #b6fe3b; }
 .plsnPill[data-s~='done'] b, .plsnPill[data-s~='done'] small { color: #1b0b33; }
 .plsnPill[data-s='demo done'] { animation: plsnShake 0.5s ease 1; }
-/* Ученик нажал пилюлю: зелёная рамка и полупрозрачный зелёный фон (брендовый лайм), свечение дышит, пока Пит говорит «попробуй сказать …»; остальные гаснут */
-.plsnPill[data-s='lit'] { border-color: #b6fe3b; background: linear-gradient(rgba(182, 254, 59, 0.2), rgba(182, 254, 59, 0.2)), var(--wl-card); animation: plsnPick 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) 1, plsnCharge 0.9s ease-in-out 0.34s infinite alternate; }
-/* Микрофон включён — «говори»: тот же полупрозрачный зелёный, по словам ученика слева направо наливается сплошной зелёный (.plsnFill); кольца .plsnWaves идут за голосом (useEarWaves.js) */
-.plsnPill[data-s~='ear'] { border-color: #b6fe3b; background: linear-gradient(rgba(182, 254, 59, 0.2), rgba(182, 254, 59, 0.2)), var(--wl-card); box-shadow: 0 0 20px rgba(182, 254, 59, 0.45); animation: plsnGo 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 1; }
+/* Ученик нажал пилюлю: только зелёная рамка, внутри пусто (микрофон ещё не слушает) (брендовый лайм), свечение дышит, пока Пит говорит «попробуй сказать …»; остальные гаснут */
+.plsnPill[data-s='lit'] { border-color: #b6fe3b; animation: plsnPick 0.34s cubic-bezier(0.3, 1.4, 0.5, 1) 1, plsnCharge 0.9s ease-in-out 0.34s infinite alternate; }
+/* Микрофон включён — «говори»: внутри плавно проступает полупрозрачный зелёный, по словам ученика слева направо наливается сплошной зелёный (.plsnFill); кольца .plsnWaves идут за голосом (useEarWaves.js) */
+.plsnPill[data-s~='ear'] { border-color: #b6fe3b; box-shadow: 0 0 20px rgba(182, 254, 59, 0.45); animation: plsnGo 0.4s cubic-bezier(0.3, 1.4, 0.5, 1) 1; }
 /* Ученик: заливка зелёная; поверх залитой части тот же текст тёмным (.plsnInk обрезан по той же доле, что и заливка) — читается по обе стороны границы */
 .plsnPill[data-s~='lit'] .plsnFill, .plsnPill[data-s='done'] .plsnFill { background: #b6fe3b; }
+.plsnClip::before { content: ''; position: absolute; inset: 0; background: rgba(182, 254, 59, 0.2); opacity: 0; transition: opacity 0.18s ease; }
+.plsnPill[data-s~='ear'] .plsnClip::before, .plsnPill[data-s='done'] .plsnClip::before { opacity: 1; }
 .plsnInk { position: absolute; inset: 0; padding: 8px 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none; transition: clip-path 0.32s cubic-bezier(0.3, 0.7, 0.3, 1); }
 .plsnPill .plsnInk b, .plsnPill .plsnInk small, .plsnPill .plsnInk .plsnMk, .plsnPill .plsnInk .plsnMk--ru { color: #101a08; text-shadow: none; }
 .plsnWaves { position: absolute; inset: -2px; border-radius: 999px; pointer-events: none; }
-.plsnWaves i { position: absolute; border-radius: 999px; border: 1.5px solid #b6fe3b; opacity: 0.06; }
+.plsnWaves i { position: absolute; border-radius: 999px; border: 1.5px solid #b6fe3b; }
 .plsnWaves i:nth-child(1) { inset: -5px; opacity: 0.4; }
-.plsnWaves i:nth-child(2) { inset: -10px; }
-.plsnWaves i:nth-child(3) { inset: -15px; }
+.plsnWaves i:nth-child(2) { inset: -10px; opacity: 0.24; }
+.plsnWaves i:nth-child(3) { inset: -15px; opacity: 0.12; }
 .plsnMic { position: absolute; left: 12px; top: 50%; translate: 0 -50%; width: 30px; height: 30px; border-radius: 50%; background: #101a08; color: #b6fe3b; border: 1px solid #b6fe3b; display: grid; place-items: center; animation: plsnOk 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 .plsn [data-s~='lit'] ~ .plsnPill:not([data-s]), .plsnPill:not([data-s]):has(~ [data-s~='lit']), .plsn [data-s='done'] ~ .plsnPill:not([data-s]), .plsnPill:not([data-s]):has(~ [data-s='done']) { opacity: 0.38; }
 /* Фраза засчитана: пилюля подпрыгивает, справа — цветная галочка, от обводки расходятся и гаснут два кольца (как «выдох» пилюли в игре, word-lane-pill.css: псевдоэлементы, только scale и opacity) */

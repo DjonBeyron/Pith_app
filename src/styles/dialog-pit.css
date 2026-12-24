@@ -77,3 +77,15 @@
    слева свободно под «назад»; длинный перевод — в две строки, дальше многоточие */
 .dlgToasts.is-word { box-sizing: border-box; min-height: 53px; justify-content: center; gap: 0; padding: 6px 58px 6px 14px; line-height: 1.3; max-width: min(300px, calc(100vw - 68px)); }
 .dlgToasts.is-word .dlgToast { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+/* Подложка перевода — отдельный слой из трёх частей, чтобы плавно менять ширину одним transform (plateMorph.js); у самой плашки перевода фон и рамка прозрачны */
+.dlgToastsBg { display: none; }
+.dlgToasts.is-word { background: none; border-color: transparent; box-shadow: none; }
+.dlgToasts.is-word .dlgToastsBg { display: block; position: absolute; inset: -1px; z-index: -1; }
+.dlgToastsBg i { position: absolute; top: 0; bottom: 0; box-sizing: border-box; background: #1a1d22; border: 0 solid #ff9f43; border-width: 1px 0; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.dlgToastsBg .is-l { left: 0; width: 18px; border-left-width: 1px; border-radius: 16px 0 0 16px; clip-path: inset(-24px 0 -24px -24px); }
+.dlgToastsBg .is-m { left: 17px; right: 17px; transform-origin: 100% 50%; clip-path: inset(-24px 0); }
+.dlgToastsBg .is-r { right: 0; width: 18px; border-right-width: 1px; border-radius: 0 16px 16px 0; clip-path: inset(-24px -24px -24px 0); }
+.dlgToast.is-swap:not(.is-out) { animation: dlgWordIn 0.12s ease-in 0.09s backwards; }
+.dlgToastWas { position: absolute; left: 14px; right: 58px; top: 50%; translate: 0 -50%; margin: 0; overflow: hidden; white-space: nowrap; opacity: 0; animation: dlgWordOut 0.09s ease-out; }
+@keyframes dlgWordIn { from { opacity: 0; } }
+@keyframes dlgWordOut { from { opacity: 1; } }

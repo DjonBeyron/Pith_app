@@ -29,14 +29,15 @@ import { sceneAudioSrcOf } from './sceneNodeAudio.js'
 // ended у видов — pb.frameFrozen: защёлка конца с задержкой на успокоение позы (sceneSettle.js), а не сырое pb.ended.
 // lessonFiles — файлы урока с прогревом (withBlobs): озвучка реплик (audioUrl)
 // играет из blob, если он уже скачан (sceneNodeAudio.js), иначе по ссылке.
-export default function SceneModule({ node, lessonFiles = null, onDone, adminPreview = false, pending = false, bottomOffset = 0 }) {
+// audioSrcOf — готовая функция «ссылка → blob» вместо lessonFiles (чат финала-диалога: свой прогрев озвучки, useVoiceWarm); не задана — как раньше, из lessonFiles.
+export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownSrcOf = null, onDone, adminPreview = false, pending = false, bottomOffset = 0 }) {
   const sceneData = node.typeData?.scene
   const raw = useMemo(() => resolveSceneNode(sceneData, { fill: false }), [sceneData])
   const isHistory = !!node.isHistory
   const user = useSceneUserValues(raw.scene, { key: sceneNodeKey(node), enabled: !isHistory })
   const resolved = useMemo(() => (user.scene === raw.scene ? raw : { ...raw, scene: user.scene }), [raw, user.scene])
   const pb = useScenePlayback({ resolved, pending, isHistory, onDone, ready: user.ready || isHistory })
-  const audioSrcOf = useMemo(() => sceneAudioSrcOf(lessonFiles), [lessonFiles])
+  const audioSrcOf = useMemo(() => ownSrcOf ?? sceneAudioSrcOf(lessonFiles), [ownSrcOf, lessonFiles])
 
   if (!resolved.scene) {
     return (

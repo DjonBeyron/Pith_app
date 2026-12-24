@@ -37,3 +37,17 @@
 .dlgRepWords li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14); font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.5); }
 .dlgRepWords li[data-used] { background: rgba(182, 254, 59, 0.12); border-color: rgba(182, 254, 59, 0.35); color: #d9ff9a; }
 .dlgRepExtra { margin: 0; font-size: 13px; line-height: 1.35; color: rgba(255, 255, 255, 0.82); }
+/* «Сказано в кафе» — свёрнутый список (DialogReportSaid.jsx) */
+.dlgRepFold h5 { margin: 0; }
+.dlgRepFold h5 button { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 30px; margin: -4px 0; padding: 4px 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dlgRepTri { width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; transition: transform 0.2s ease-out; }
+.dlgRepFold.is-open .dlgRepTri { transform: rotate(90deg); }
+.dlgRepFold:not(.is-seen) .dlgRepTri { animation: dlgRepNudge 0.7s ease-in-out 1.2s 2; }
+.dlgRepFoldHint { margin-left: auto; font-weight: 600; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, 0.45); }
+.dlgRepFoldBody { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.2s ease-out, visibility 0s 0.2s; }
+.dlgRepFoldBody > div { min-height: 0; overflow: hidden; }
+.dlgRepFoldBody ul { padding-top: 7px; }
+.dlgRepFold.is-open .dlgRepFoldBody { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.2s ease-out; }
+@keyframes dlgRepNudge { 0%, 100% { transform: none; } 35% { transform: translateX(3px) rotate(28deg); } 70% { transform: translateX(-1px); } }
+.weak-device .dlgRepFold:not(.is-seen) .dlgRepTri { animation: none; }
+@media (prefers-reduced-motion: reduce) { .dlgRepFold:not(.is-seen) .dlgRepTri { animation: none; } .dlgRepTri, .dlgRepFoldBody, .dlgRepFold.is-open .dlgRepFoldBody { transition: none; } }

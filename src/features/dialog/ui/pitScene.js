@@ -1,6 +1,17 @@
 // Видео-кружок Пита в чате (вступление перед кафе): одиночная сцена v2 — Пит (скин kit) говорит короткие русские реплики; нода `scene` режима `circle` проигрывает её как обычный кружок урока
 // (кадр головы, кольцо, рот по озвучке). Озвучка реплик — из dialog.voice (по тексту), с таймингами слов для рта. lines — [{ text, audio?, words? }] (после withVoice).
 import { PIT } from '../../scene/v2/scenePit.js'
+import { sceneAudioCache, prefetchAllowed } from '../../scene/v2/sceneAudioCache.js'
+
+// Длина файла реплики (voice.duration, замер при озвучке) идёт в audioMeta.durationMs: без неё кольцо кружка оценивало реплику по концу последнего слова (хвост тишины файла не в счёт)
+// или по числу букв, и на стыке реплик меняло темп (владелец 2026-12-24: «прогресс как будто останавливается, нужно строго по длине голосового»). hash — обязательное поле схемы сцены, сверки с текстом тут нет.
+const NO_HASH = '0'.repeat(64)
+
+/** Кружок появился, а его файлы ещё не прогреты (useVoiceWarm качает всю карту озвучки, очередь длинная): качаем их вне очереди в кэш сцен — к тапу реплика играет из памяти, а не по сети */
+export function warmPitCircle(lines, srcOf = null, { cache = sceneAudioCache, allowed = prefetchAllowed } = {}) {
+  if (!allowed()) return 0
+  return [...lines].reverse().filter(l => l.audio && !srcOf?.(l.audio) && cache.prefetch(l.audio)).length // с конца: prefetch ставит в голову очереди — первой скачается первая реплика
+}
 
 /** Данные ноды `scene` для SceneModule: { scene (снимок v2), mode: 'circle', start: 'manual' } — как кружок обычного урока: сам не играет, ждёт тапа (владелец 2026-12-23: «в чате финала ничего автоматически») */
 export function pitCircleData(lines) {
@@ -13,6 +24,7 @@ export function pitCircleData(lines) {
       timeline: lines.map(l => ({
         who: 'a', text: String(l.text ?? '').slice(0, 140), emotion: 'happy',
         ...(l.audio ? { audioUrl: l.audio } : {}), ...(l.audio && (l.words?.length || l.mouth?.length) ? { wordTimings: l.words?.length ? l.words : l.mouth } : {}), // mouth — тайминги реплик с «как сказать» (как в miaScene.js): по ним округлый рот
+        ...(l.audio && l.duration > 0 ? { audioMeta: { hash: NO_HASH, durationMs: Math.round(l.duration * 1000) } } : {}), // длина файла из карты озвучки: кольцо кружка заранее знает весь хронометраж
       })),
       options: { bubbles: false, autoplay: false, loop: false, display: 'none' },
     },
