@@ -76,14 +76,16 @@ function unlockOne(a, label) {
 }
 
 // Зовётся только из обработчика пользовательского жеста
-export function unlockSceneAudio() {
+// keepMain (по умолчанию false — как раньше): общий <audio> тишиной НЕ греть — вызывающий в этом же жесте сам запускает на нём настоящий файл
+// (кружок финала-диалога, dialog/ui/circleWarm.js): прогрев тишиной заменил бы src уже подготовленного файла реплики
+export function unlockSceneAudio({ keepMain = false } = {}) {
   strace('аудио сцен: unlockSpeech (speechSynthesis.speak)')
   unlockSpeech()
   const a = getSceneAudioElement()
   sceneTrace(`жест: разблокировка аудио сцен (unlocked=${unlocked}, ios=${isIosWebKit()}, ${audioState(a)})`)
   if (!a || unlocked) return
   try {
-    unlockOne(a, 'аудио сцен (общий <audio>)')
+    if (!keepMain) unlockOne(a, 'аудио сцен (общий <audio>)')
     unlocked = true
     if (!spare && !isWeakDevice()) spare = makeAudio()
     if (spare) unlockOne(spare, 'аудио сцен (spare)')

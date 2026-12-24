@@ -29,6 +29,10 @@
 .dlgSceneIn { width: 100%; height: 100%; transform-origin: 50% 46%; animation: dlgSceneZoom 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes dlgSceneZoom { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
 
+/* Выход из кафе (владелец 2026-12-23: плавно, а не резко): сцена поверх уже открытого чата растворяется */
+.dlgSceneIn.is-out { position: absolute; inset: 0; z-index: 1500; pointer-events: none; background: #0e1016; animation: dlgSceneOut 0.42s ease-in-out forwards; }
+@keyframes dlgSceneOut { to { opacity: 0; transform: scale(1.04); } }
+
 @media (prefers-reduced-motion: reduce) {
   .dlgPass, .dlgPassIc, .dlgPassBox, .dlgSceneIn, .dlgPassBar i { animation: none; }
 }

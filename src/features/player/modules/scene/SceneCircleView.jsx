@@ -5,6 +5,7 @@ import { useSceneNear } from './useSceneNear.js'
 import { getSmallPx } from '../circle/useCircleExpand.js'
 import { useSceneCircleExpand } from './useSceneCircleExpand.js'
 import { useSceneProgress } from './useSceneProgress.js'
+import { useSceneClockRing } from './useSceneClockRing.js'
 import { sceneCircleViewBox } from './sceneCircleFit.js'
 import SceneSoundChip from './SceneSoundChip.jsx'
 import SceneCircleDebug from './SceneCircleDebug.jsx'
@@ -29,7 +30,7 @@ const WRAP = { flexWrap: 'wrap' } // окно отладки админа (Scene
 export default function SceneCircleView({
   scene, showBubbles, display = null, voice = null, crop = null, isHistory, ended = false, pending, status, index, run = 0, at, anchorMs = null, total = 0, mode = 'timer',
   paused, sound, rate, audioSrcOf = null, soundChip = false, bottomOffset = 0, onEnableSound, apiRef, rootRef, onState, onExpand, onFreeze,
-  trace = null, tag = null,
+  trace = null, tag = null, clockRing = false,
 }) {
   const [size, setSize] = useState(() => (typeof window !== 'undefined' ? getSmallPx() : 200))
   useLayoutEffect(() => {
@@ -52,8 +53,10 @@ export default function SceneCircleView({
   const near = useSceneNear(rootRef, isHistory || frozenEnded)
   const idle = !isHistory && status !== 'playing'
   const ringRef = useSceneProgress({
-    scene, voice, rate, sound, status, index, run, at, anchorMs, kind: 'ring', enabled: !isHistory, trace,
+    scene, voice, rate, sound, status, index, run, at, anchorMs, kind: 'ring', enabled: !isHistory && !clockRing, trace,
   })
+  // clockRing — то же кольцо строго по часам звука (кружок финала-диалога): оценки, якоря и WAAPI выше выключены
+  useSceneClockRing({ ringRef, scene, rate, status, index, run, at, mode, enabled: !isHistory && clockRing, trace })
   const wrapStyle = {
     width: size + 'px', height: size + 'px',
     ...(ex.expanded ? { transform: ex.expandTransform ?? undefined, zIndex: 10 } : {}),

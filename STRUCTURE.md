@@ -1422,6 +1422,9 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `ui/DialogReportSaid.jsx` | Свёрнутый список «Сказано в кафе» в карточке-итоге: треугольник, подсказка, раскрытие по тапу |
 | `ui/phrasesLabel.js` | Подпись «1 фраза / 3 фразы / 5 фраз» (+ тест `phrasesLabel.test.js`) |
 | `ui/circleLog.js` | Журнал кружка Пита в чате: трасса от тапа до конца и ежесекундный снимок кольца и часов файла (+ тест `circleLog.test.js`) |
+| `ui/circleWarm.js` | Прогрев файла первой реплики кружка Пита на общем `<audio>` до тапа и в самом тапе (+ тест `circleWarm.test.js`) |
+| `ui/dialogOrderText.js` | Первое сообщение Пита после кафе: что ученик принёс, благодарность или огорчение (+ тест `dialogOrderText.test.js`) |
+| `features/player/modules/scene/useSceneClockRing.js` | Кольцо прогресса кружка напрямую от часов `<audio>` (режим `clockRing`, включён только у кружка финала; + тест `sceneClockRing.test.js`) |
 | `ui/pitScene.test.js` | Тесты данных кружка: длина файла доходит до плана кольца, порядок докачки |
 | `ui/dialogMicTrace.js` | Длинный хвост тишины для ответа в одно слово и журнал пути звука записи в журнал сцены (+ тест `dialogMicTrace.test.js`) |
 | `ui/leavingLine.js` | Какая реплика Мии уходит с экрана и открыт ли у неё перевод: уходящее облачко выглядит так же, как стояло (+ тест `leavingLine.test.js`) |

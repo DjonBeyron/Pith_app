@@ -7,9 +7,10 @@ export const TYPING_MS = 1400
 export const FIRST_TYPING_MS = 1000
 export const PANEL_MS = TYPING_MS
 export const AFTER_REPORT_MS = 4000
+export const STARS_TYPING_MS = 1080 // звёзды после рассказа о заказе — через ≈1,5 с (владелец 2026-12-23): 420 мс посадка сообщения + эти точки
 
 /** Сколько идут точки перед сообщением m (first — первое в ленте); ответ ученика приходит без точек */
-export const typingMs = (m, first = false) => (m?.kind === 'me' ? 0 : first ? FIRST_TYPING_MS : TYPING_MS)
+export const typingMs = (m, first = false) => (m?.kind === 'me' ? 0 : first ? FIRST_TYPING_MS : m?.typing ?? TYPING_MS)
 
 /** Тишина перед точками: только после «картинки»-итога — её читают */
 export const gapMs = (m, prev = null) => (m?.kind !== 'me' && prev?.kind === 'report' ? Math.max(0, AFTER_REPORT_MS - typingMs(m)) : 0)

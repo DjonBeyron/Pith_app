@@ -6,10 +6,12 @@
 // После сцены разбор начинается с того, что ученик сказал САМ, дальше — фраза, перенос, ОДНО замечание на следующий раз, звёзды и награда. Оценок «плохо» и счёта ошибок нет.
 // После кафе (владелец 2026-12-19): голосовое «вернулись» без текста → «картинка»-итог (report) → кружок. Виды сообщений: report { data } (итог-инфографика) | go { title, text } (карточка перехода в сцену) | text { text, tone? } | voice { text, bare? } (голосовое, текст — расшифровка; bare — без неё) | circle { lines: [text] } (видео-кружок Пита) | rules (картинка-схема правил).
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
-import { boughtOf } from '../engine/dialogBought.js'
 import { turnLabel } from './dialogStats.js'
 import { lessonOf } from '../lesson/lessonScript.js'
 import { starsText } from './dialogStarsText.js'
+import { STARS_TYPING_MS } from './dialogChatPace.js'
+import { orderText } from './dialogOrderText.js'
+import { STAR_COUNT } from '../engine/dialogStars.js'
 
 /** Подпись перехода в сцену: своя (scene.go), для кафе — «Отправиться в <название>», иначе запасная */
 export const goLabel = dialog => dialog?.scene?.go || (dialog?.scene?.place === 'cafe' ? `Отправиться в ${dialog.title || 'кафе'}` : 'Начать сценку')
@@ -34,6 +36,23 @@ export const INTRO_LINES = ['модуль почти позади, круто с
 export const INTRO_REHEARSE = 'можем сначала немного порепетировать'
 export const INTRO_ASK = 'порепетируем или сразу в кафе?'
 
+const STARS_WORD = { 3: 'три звезды', 5: 'пять звёзд' }
+
+/** Голосовое с правилами сразу после первого кружка (владелец 2026-12-23): как получить все звёзды — по engine/dialogStars.js, без слов конкретного модуля. Озвучивается: без точек и тире */
+export function rulesVoiceText(dialog, count = STAR_COUNT) {
+  const transfer = (dialog?.turns ?? []).some(t => (t.intents ?? []).some(i => i.transfer))
+  const rest = transfer ? 'вторая и третья за главные фразы модуля' : 'вторая за главную фразу модуля, третья если дойдёшь до конца'
+  return `смотри, в кафе можно получить ${STARS_WORD[count] ?? `${count} звёзд`}, первая за то, что Мия тебя поняла, ${rest}, вставляй их там, где они к месту`
+}
+
+const rulesVoice = dialog => ({ id: 'rulesVoice', kind: 'voice', text: rulesVoiceText(dialog) })
+
+/** Свои сообщения автора: голосовое правил — сразу после первого кружка; есть своя схема правил или голосовое — не дублируем */
+function withRules(list, dialog) {
+  const at = list.findIndex(m => m.kind === 'circle')
+  return at < 0 || list.some(m => m.kind === 'rules' || m.kind === 'voice') ? list : [...list.slice(0, at + 1), rulesVoice(dialog), ...list.slice(at + 1)]
+}
+
 /** Сообщения до сцены. Свои сообщения автора: dialog.intro (первый визит) и dialog.visitIntro (второй визит — приходит из dialog.revisit.intro, см. revisit/dialogRevisit.js) */
 export function introMessages(dialog) {
   if (dialog?.visit > 1) {
@@ -45,10 +64,10 @@ export function introMessages(dialog) {
     ]
   }
   const ask = lessonOf(dialog) ? [{ id: 'ask', kind: 'text', text: INTRO_ASK }] : [] // есть репетиция — Пит коротко спрашивает текстом, выбор — панелью внизу
-  if (Array.isArray(dialog?.intro) && dialog.intro.length) return [...custom(dialog.intro), ...ask]
+  if (Array.isArray(dialog?.intro) && dialog.intro.length) return [...withRules(custom(dialog.intro), dialog), ...ask]
   // Кружок без приветствия — это конец модуля (владелец 2026-12-17): похвала → нужда («захотелось пиццы») → задача; есть репетиция — зовёт на неё и следом коротко спрашивает текстом,
   // а выбор «порепетировать / сразу в кафе» — панелью внизу (PitDialogFinal). Раньше (2026-12-03) был только кружок-приветствие, а задание — на карточке перехода в сцену (goMessage) — она идёт следом
-  return [{ id: 'hi', kind: 'circle', lines: [...INTRO_LINES, ...(ask.length ? [INTRO_REHEARSE] : [])] }, ...ask]
+  return [{ id: 'hi', kind: 'circle', lines: [...INTRO_LINES, ...(ask.length ? [INTRO_REHEARSE] : [])] }, rulesVoice(dialog), ...ask]
 }
 
 /** Все фразы Пита, которые звучат голосом в чате (кружок, голосовые, заключения): для озвучки и «Разбора» */
@@ -100,21 +119,23 @@ export function reportData({ stats, summary, reward = null, dialog = null }) {
   const main = parts[0] ?? dialog?.target?.phrase
   if (main) goals.push({ label: main, state: stateOf(stats.goals.target) })
   if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) goals.push({ label: parts.length > 1 ? `${parts.at(-1)} …` : 'фраза в новой ситуации', state: stateOf(stats.goals.transfer) })
-  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0, extras: boughtOf(dialog, summary.got).map(x => x.ru) } // про билет в сводке не говорим вообще (владелец 2026-12-19)
+  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3 } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0 } // про билет в сводке не говорим вообще (владелец 2026-12-19)
 }
 
 /** Голосовое «вернулись» — первое сообщение разбора, БЕЗ расшифровки (bare: только плеер). От итога не зависит: финал показывает его сразу, пока сервер считает начисления */
 export const backMessage = dialog => ({ id: 'back', kind: 'voice', bare: true, text: outroText(dialog, 'back') })
 
 /**
- * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-19): голосовое «вернулись» без текста (сводка ждёт, пока его дослушают) → текстом: сколько звёзд и почему (dialogStarsText.js, владелец 2026-12-23) → «картинка» с итогом
- * (report) → через 4 с (dialogChatPace.js) мотивирующий кружок, и всё. Текстовых строк (просьба Пита, замечание, слово о фразе) в разборе нет — всё это в «картинке»;
- * их заготовки в OUTRO_TEXT остаются для холста финала. Кроме звёзд текстом идёт только служебная строка о сбое начислений.
+ * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-19): голосовое «вернулись» без текста (сводка ждёт, пока его дослушают) → текстом: что принёс ученик (dialogOrderText.js) → через ≈1,5 с: звёзды и почему (dialogStarsText.js; владелец 2026-12-23) → «картинка» с итогом
+ * (report) → через 4 с (dialogChatPace.js) мотивирующий кружок, и всё. Других текстовых строк (замечание, слово о фразе) в разборе нет — всё это в «картинке»;
+ * их заготовки в OUTRO_TEXT остаются для холста финала. Кроме этих двух текстом идёт только служебная строка о сбое начислений.
  * @param {{ stats: object, summary: object, reward?: object, dialog?: object }} a
  */
 export function outroMessages({ stats, summary, reward = null, dialog = null }) {
+  const order = orderText(summary, dialog, { done: outroText(dialog, 'wishDone'), missed: outroText(dialog, 'wishMissed') })
   const stars = starsText(summary, dialog)
-  const out = [backMessage(dialog), ...(stars ? [{ id: 'stars', kind: 'text', text: stars }] : []), { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
+  const texts = [order && { id: 'order', kind: 'text', text: order }, stars && { id: 'stars', kind: 'text', text: stars, ...(order ? { typing: STARS_TYPING_MS } : {}) }].filter(Boolean) // звёзды — через ≈1,5 с после рассказа о заказе
+  const out = [backMessage(dialog), ...texts, { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
   if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и пройди финал ещё раз', tone: 'muted' })
   const closing = stats.skipped.length ? 'assisted' : stats.helps > 0 ? 'helped' : 'clean'
   out.push({ id: 'closing', kind: 'circle', lines: [outroText(dialog, closing), outroText(dialog, 'bye')] }) // в конце — мотивирующий кружок Пита

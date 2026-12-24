@@ -30,7 +30,8 @@ import { sceneAudioSrcOf } from './sceneNodeAudio.js'
 // lessonFiles — файлы урока с прогревом (withBlobs): озвучка реплик (audioUrl)
 // играет из blob, если он уже скачан (sceneNodeAudio.js), иначе по ссылке.
 // audioSrcOf — готовая функция «ссылка → blob» вместо lessonFiles (чат финала-диалога: свой прогрев озвучки, useVoiceWarm); не задана — как раньше, из lessonFiles.
-export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownSrcOf = null, onDone, adminPreview = false, pending = false, bottomOffset = 0 }) {
+// clockRing — кольцо кружка строго по часам звука (useSceneClockRing.js) вместо оценок и якорей; по умолчанию выключено — уроки как раньше.
+export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownSrcOf = null, clockRing = false, onDone, adminPreview = false, pending = false, bottomOffset = 0 }) {
   const sceneData = node.typeData?.scene
   const raw = useMemo(() => resolveSceneNode(sceneData, { fill: false }), [sceneData])
   const isHistory = !!node.isHistory
@@ -59,7 +60,7 @@ export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownS
   return (
     <>
       {resolved.mode === 'circle'
-        ? <SceneCircleView {...common} {...live} bottomOffset={bottomOffset} onExpand={pb.expandPlay} onFreeze={pb.freeze} trace={pb.trace} tag={pb.tag} soundChip={pb.soundChip} />
+        ? <SceneCircleView {...common} {...live} clockRing={clockRing} bottomOffset={bottomOffset} onExpand={pb.expandPlay} onFreeze={pb.freeze} trace={pb.trace} tag={pb.tag} soundChip={pb.soundChip} />
         : <SceneBubbleView {...common} {...live} onTap={pb.handleTap} />}
       {pb.fsOpen && (
         <SceneFullscreenView

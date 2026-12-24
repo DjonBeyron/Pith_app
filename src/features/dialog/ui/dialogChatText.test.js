@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { introMessages, outroMessages, backMessage, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, INTRO_ASK } from './dialogChatText.js'
+import { introMessages, outroMessages, backMessage, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, INTRO_ASK, rulesVoiceText } from './dialogChatText.js'
 import { buildStats } from './dialogStats.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
 
@@ -10,8 +10,8 @@ const text = m => m.map(x => x.text).join(' | ')
 
 describe('introMessages: диалог перед кафе', () => {
   const m = introMessages(MIKAFE)
-  it('только видео-кружок Пита: текста в чате до сцены нет', () => {
-    expect(m.map(x => x.kind)).toEqual(['circle'])
+  it('видео-кружок Пита и голосовое с правилами: текста в чате до сцены нет', () => {
+    expect(m.map(x => x.kind)).toEqual(['circle', 'voice'])
     expect(m[0].lines.length).toBeGreaterThanOrEqual(2)
   })
   it('по правилам уроков: текст короткий (≈120 знаков); без родовых форм', () => {
@@ -20,6 +20,19 @@ describe('introMessages: диалог перед кафе', () => {
   })
   it('озвучиваемое — без точек, многоточий, восклицательных знаков и тире', () => {
     for (const t of chatVoiceLines(MIKAFE)) expect(t).not.toMatch(/[.!…—–]/)
+  })
+  it('голосовое правил: три звезды, без слов модуля, без родовых форм; третья звезда — по тому, как считается', () => {
+    const t = rulesVoiceText(MIKAFE)
+    expect(t).toMatch(/три звезды/)
+    expect(t).toMatch(/вторая и третья за главные фразы модуля/)
+    expect(rulesVoiceText({ turns: [] })).toMatch(/третья если дойдёшь до конца/)
+    expect(rulesVoiceText(MIKAFE, 5)).toMatch(/пять звёзд/)
+    expect(t).not.toMatch(/both|trying|сам[ао]? |сказал/i)
+    expect(chatVoiceLines(MIKAFE)).toContain(t)
+  })
+  it('свои сообщения автора: правила — после первого кружка; своя схема правил — не дублируем', () => {
+    expect(introMessages({ intro: [{ kind: 'circle', lines: ['а'] }, 'б'] }).map(x => x.kind)).toEqual(['circle', 'voice', 'text'])
+    expect(introMessages({ intro: [{ kind: 'circle', lines: ['а'] }, { kind: 'rules' }] }).map(x => x.kind)).toEqual(['circle', 'rules'])
   })
   it('брифинг сценария и свои сообщения автора', () => {
     expect(goMessage(MIKAFE)).toEqual({ id: 'go', kind: 'go', title: 'Отправиться в Микафе', text: MIKAFE.scene.brief.ru }) // задание — на карточке перехода в сцену
@@ -43,9 +56,9 @@ describe('introMessages: диалог перед кафе', () => {
   })
   it('есть репетиция — кружок зовёт на неё, следом короткий вопрос текстом (выбор — панелью внизу)', () => {
     const withLesson = introMessages({ ...MIKAFE, lesson: { steps: [{ pills: [{ en: 'Hi', ru: 'привет' }] }] } })
-    expect(withLesson.map(x => x.kind)).toEqual(['circle', 'text'])
+    expect(withLesson.map(x => x.kind)).toEqual(['circle', 'voice', 'text'])
     expect(withLesson[0].lines.at(-1)).toBe(INTRO_REHEARSE)
-    expect(withLesson[1].text).toBe(INTRO_ASK)
+    expect(withLesson[2].text).toBe(INTRO_ASK)
     expect(INTRO_ASK.length).toBeLessThanOrEqual(40)
   })
 })
@@ -53,18 +66,18 @@ describe('introMessages: диалог перед кафе', () => {
 describe('outroMessages: разбор по настоящей статистике', () => {
   it('состав разбора: голосовое «вернулись» без текста → «картинка»-итог → кружок, и всё (владелец 2026-12-19)', () => {
     const m = outro({ reward: { awarded: 12, ticket: { ok: true, clean: true } }, finalTicket: { moduleId: 'M' } })
-    expect(m.map(x => x.id)).toEqual(['back', 'report', 'closing'])
-    expect(m.map(x => x.kind)).toEqual(['voice', 'report', 'circle'])
+    expect(m.map(x => x.id)).toEqual(['back', 'order', 'report', 'closing'])
+    expect(m.map(x => x.kind)).toEqual(['voice', 'text', 'report', 'circle'])
     expect(m[0]).toEqual(backMessage(MIKAFE))
     expect(m[0]).toMatchObject({ bare: true, text: 'ну вот мы и вернулись, я всё записал, смотри, как прошло' }) // bare — расшифровки у голосового нет: только плеер
     expect(m.at(-1)).toEqual({ id: 'closing', kind: 'circle', lines: [OUTRO_VOICE.clean, 'ты молодец, до встречи'] })
   })
   it('есть звёзды — перед «картинкой» Пит говорит текстом, сколько и почему (владелец 2026-12-23)', () => {
     const m = outro({ summary: summary({ stars: { list: [true, true, false], count: 2, total: 3 } }) })
-    expect(m.map(x => x.id)).toEqual(['back', 'stars', 'report', 'closing'])
-    expect(m[1]).toMatchObject({ kind: 'text', text: expect.stringMatching(/^Две звезды из трёх: .*Не хватило: /) })
+    expect(m.map(x => x.id)).toEqual(['back', 'order', 'stars', 'report', 'closing'])
+    expect(m[2]).toMatchObject({ kind: 'text', typing: 1080, text: expect.stringMatching(/^⭐⭐☆ Две из трёх/) })
   })
-  it('текстовых строк в разборе нет ни при какой статистике: ни просьбы Пита, ни замечания, ни слова о фразе', () => {
+  it('из текстов в разборе только рассказ о заказе (и звёзды): ни замечания, ни слова о фразе', () => {
     const wish = { ...MIKAFE, wish: { intents: ['both'] } }
     const cases = [
       outroMessages({ stats: stats(), summary: { ...summary(), got: ['hi', 'both'] }, dialog: wish }),
@@ -75,7 +88,7 @@ describe('outroMessages: разбор по настоящей статистик
       outro({ stats: stats([], summary({ assisted: [{ turn: 'both', forced: true }], targetHits: [{ role: 'transfer', help: 0 }] })) }),
     ]
     for (const m of cases) {
-      expect(m.map(x => x.kind)).toEqual(['voice', 'report', 'circle'])
+      expect(m.map(x => x.kind)).toEqual(['voice', 'text', 'report', 'circle'])
       expect(m.some(x => ['wish', 'note', 'goal'].includes(x.id))).toBe(false)
     }
   })
@@ -95,7 +108,7 @@ describe('outroMessages: разбор по настоящей статистик
   })
   it('сбой сети — единственная строка текстом, служебная: перед кружком; не финал модуля — билета нет', () => {
     const m = outro({ stats: stats([{ who: 'you', kind: 'help', turn: 'both' }]), reward: { awarded: 0, ticket: null, failed: true }, finalTicket: null })
-    expect(m.map(x => x.id)).toEqual(['back', 'report', 'fail', 'closing'])
+    expect(m.map(x => x.id)).toEqual(['back', 'order', 'report', 'fail', 'closing'])
     expect(m.find(x => x.id === 'ticket')).toBeUndefined()
     expect(m.find(x => x.id === 'fail')).toMatchObject({ kind: 'text', tone: 'muted' })
     expect(m.find(x => x.id === 'fail').text).toMatch(/не дошли/)

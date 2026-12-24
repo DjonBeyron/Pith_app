@@ -76,7 +76,7 @@ describe('перевод: переключатель', () => {
     expect(hello.at(-1).top.ru).toBe('Привет! Добро пожаловать в Микафе.')
     expect(states.find(s => s.top?.hidden).top.ruAll).toBe('')
   })
-  it('третья фраза: сначала звучит её перевод, потом три реплики объяснения; перевод закрывается только после третьей (с началом морфинга)', async () => {
+  it('третья фраза: сначала звучит её перевод, потом три реплики объяснения; перевод гаснет сразу после первой («давай я скрою перевод»)', async () => {
     const { said, openAt } = await play(true)
     const means = said.map((t, i) => [t, i]).filter(([t]) => /^это (значит|переводится как)/.test(t))
     expect(means.length).toBe(5) // фразы 1, 2 и 3 и пилюли шагов 1 и 2
@@ -85,7 +85,7 @@ describe('перевод: переключатель', () => {
     expect(means.every(([, i]) => i < said.indexOf(HIDE[0]))).toBe(true)
     expect(said.indexOf(HIDE[1])).toBe(said.indexOf(HIDE[0]) + 1) // три реплики подряд
     expect(said.indexOf(HIDE[2])).toBe(said.indexOf(HIDE[0]) + 2)
-    for (const t of HIDE) expect(openAt[t]).toBe(true) // всё объяснение перевод ещё открыт
+    expect(HIDE.map(t => openAt[t])).toEqual([true, false, false])
   })
   it('кнопка появляется прямо перед третьей репликой («на эту кнопку»), морфинг после неё, затемнение снимается после морфинга', async () => {
     const { states } = await play(true)

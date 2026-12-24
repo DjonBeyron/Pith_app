@@ -29,6 +29,7 @@ import '../../styles/dialog-screen.css'
 import '../../styles/dialog-chat.css'
 
 const DIVE_MS = 500 // нырок Пита при выходе из репетиции стрелкой
+const EXIT_MS = 420 // сцена кафе растворяется в чат (dialog-passage.css .dlgSceneIn.is-out — то же число)
 export const PICK_MS = 700 // пауза между выбором «репетиция / кафе» и переходом: сообщение ученика успевает появиться в чате
 const CARDS_OFF = { go: { ready: false } } // после кафе карточка перехода не нажимается; один объект — чат (memo) не перерисовывается на каждый рендер финала
 
@@ -52,7 +53,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const dialog = useMemo(() => ({ ...given, voice }), [given, voice])
   const lessonUrls = useMemo(() => lessonVoiceLines(given).map(l => voice[l.key]?.url).filter(Boolean), [given, voice])
   const { srcOf } = useVoiceWarm(voice, lessonUrls) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
-  const [stage, setStage] = useState('intro') // intro → scene → outro
+  const [stage, setStage] = useState('intro') // intro → scene → exit (сцена растворяется) → outro
   const [result, setResult] = useState(null)  // { summary, log, reward, baseXp } после сцены; baseXp — XP до начислений (для полосы итога)
   const [finish, setFinish] = useState(false) // итог урока поверх чата: разбор досмотрен, тап по экрану
   // Репетиция (lesson/) и путь в кафе (владелец 2026-12-17): после кружка и вопроса Пита — выбор панелью внизу. Карточек-ссылок в чате нет: «Порепетировать» — Пит выскакивает поверх чата,
@@ -96,11 +97,12 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const choice = useMemo(() => (lesson && !lessonOn && !pass && !leaving ? { options: [{ id: 'lesson', text: paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson }, { id: 'cafe', text: paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe }], onPick: pick } : null), [lesson, lessonOn, pass, pick, paused, leaving])
   const sceneDone = useCallback(async (summary, log) => {
     onDone?.(summary, log)
-    setStage('outro')
+    setStage('exit') // плавный выход: микрофон и звуки уже переключены в касании по пицце (DialogScreen onTake)
     const baseXp = (await ensureProfile().catch(() => null))?.xp ?? getLocalXp() // до начислений: кэш профиля (у гостя — локальный XP)
     const reward = await finishDialog({ lessonId, finalTicket, hints: summary.lights.used, moduleId, visit: given.visit ?? 1, help: targetHelp(summary), words: phraseWords(given) })
     setResult({ summary, log, reward, baseXp })
   }, [lessonId, finalTicket, onDone, moduleId, given.visit])
+  useEffect(() => { if (stage !== 'exit') return undefined; const t = setTimeout(() => setStage('outro'), EXIT_MS); return () => clearTimeout(t) }, [stage]) // чат «печатает», только когда уже виден
   // Голосовое «вернулись» от итога не зависит — идёт сразу по возвращении в чат, пока сервер считает начисления (раньше чат ждал итог с точками «печатает», потом точки гасли и шли второй раз);
   // объект один на весь разбор: приход итога не пересоздаёт уже играющее голосовое. Остальное (сводка, кружок) дописывается, когда итог готов.
   const back = useMemo(() => backMessage(dialog), [dialog])
@@ -118,7 +120,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
           choice={before ? choice : null} waiting={stage === 'outro' && !result} onFinishTap={result && !finish ? openFinish : null} onClose={before ? onClose : onSummaryClose} />
       </div>
       {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson shown={lessonOn.shown && !pass} lesson={lesson} weakWords={weak} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
-      {stage === 'scene' && <div className="dlgSceneIn"><DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} /></div>}
+      {(stage === 'scene' || stage === 'exit') && <div className={`dlgSceneIn${stage === 'exit' ? ' is-out' : ''}`}><DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} /></div>}
       {finish && result && <LessonSummary earnedXp={result.reward?.awarded ?? 0} baseXp={result.baseXp} onClose={onSummaryClose} />}
       {stale && (lessonOn || stage === 'scene') && <button type="button" className="dlgResume" onPointerDown={dialogSound.gesture} data-testid="dialog-resume"><b>Пауза</b><span>Нажми, чтобы продолжить</span></button>}
       {pass && <DialogPassage key={pass} kind={pass} title={departLabel(dialog)} ready={pass !== 'cafe' || voiceReady} onArrive={arrive} onEnd={passEnd} />}
