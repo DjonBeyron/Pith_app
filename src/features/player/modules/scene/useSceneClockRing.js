@@ -4,19 +4,23 @@ import { knownDurationSec } from '../../../scene/v2/audioLine.js'
 import { getSceneAudioElement } from '../../../scene/v2/sceneAudioUnlock.js'
 import { setRingValue, animateRing } from './sceneRingHalves.js'
 import { lineDurationMs } from './sceneProgressPlan.js'
-import { createClockRing } from './sceneClockRingModel.js'
+import { ringTimeline, soundPos, ringRate, ringEnd, soundUsable, jointRate, STALL_MS } from './sceneClockRingModel.js'
 
 // Кольцо кружка «по часам звука» — необязательный режим (SceneModule clockRing; кружок Пита в чате финала-диалога). В уроках кольцо ведёт
-// useSceneProgress.js (оценки длительности и якоря) — там ничего не меняется. Здесь положение берётся у самого <audio>:
-//   звук = (Σ длин доигранных реплик и стыков + длина текущей × currentTime / duration) / длина прохода,
-// длины — audioMeta.durationMs реплик (нет — конец последнего слова, нет и его — оценка по тексту). Кольцо идёт к этому положению своим ровным ходом
-// (sceneClockRingModel.js): на стыке реплик и пока следующий файл стартует — накат с прежней скоростью, после — мягкая подстройка ±18 %, без остановок и шагов назад.
-// Рисует ход КОМПОЗИТОР: раз в REPLAN_MS модель отдаёт отрезок на ~0,9 с вперёд, он играется линейной анимацией transform (sceneRingHalves.animateRing).
-// Покадровая запись стиля из rAF вставала бы вместе с главным потоком — а на iPhone он занят 0,2–0,4 с на каждой смене файла (журнал v3.3.580: «кольцо втыкается»).
-// До первого звука кольцо в нуле; 'ended' — ровно 1; 'idle' — 0; пауза — стоит на месте. Реплика без файла (mode ≠ 'audio') считается по часам страницы от at.
-// Работает только при status = 'playing' (один rAF-цикл на кружок: опрос часов; стиль пишется раз в REPLAN_MS).
-export const REPLAN_MS = 200
-const LIVE_HOLD_MS = 150 // currentTime обновляется не каждый кадр: «звук идёт», пока часы менялись не позже этого
+// useSceneProgress.js — там ничего не меняется. Схема (третья, владелец 2026-12-24: «кончик мигает, перерисуй систему»):
+//  · ОДНА анимация на весь проход. Когда первый файл реально зазвучал, создаётся линейная анимация 0 → 1 длиной T = Σ длин файлов + стыки
+//    (sceneClockRingModel.js) — по одному объекту Animation на каждую из двух половинок кольца, с общим временем старта. До конца прохода она
+//    не пересоздаётся, не отменяется, и стиль из JS не пишется: прежняя схема меняла отрезок анимации каждые 200 мс — каждая замена на iPhone
+//    могла дать кадр с другим углом (мигание кончика) и микрорывок;
+//  · со звуком её сводит только скорость (updatePlaybackRate, 0,88…1,12): раз в SYNC_MS положение анимации сравнивается с положением звука
+//    (Σ доигранных реплик и стыков + currentTime текущей); расхождение < 60 мс — скорость 1. На стыке реплик (звука нет) скорость 1 и кольцо идёт
+//    само — стык заложен в T; звук стоит дольше STALL_MS — анимация на паузе до его возврата;
+//  · 'ended' — доводка до 1 (остаток < 3 % — сразу, иначе за 200 мс); 'idle' и новый проход (повтор, перезапуск сорванной реплики) — 0 и новая анимация
+//    с первого звука; пауза — анимация на паузе, продолжение — с начала реплики (режиссёр играет её заново).
+// Половинки на transform остаются: их ведёт композитор, и кольцо не встаёт, когда главный поток занят сменой файла (0,2–0,4 с на iPhone);
+// дуга SVG (stroke-dashoffset) рисуется главным потоком и стояла бы на каждом стыке. Часы опрашиваются в rAF только при status = 'playing'.
+// На элементе кольца: data-progress — положение анимации, data-sound — положение звука (журнал чата, circleLog.js).
+export const SYNC_MS = 250
 
 /** Длины реплик в медиа-времени, мс (без деления на скорость: currentTime — тоже медиа-время) */
 export function planMediaMs(scene) {
@@ -32,57 +36,88 @@ export function audioFrac(el, planMs) {
   return Number.isFinite(d) && d > 0 ? t / d : (planMs > 0 ? t * 1000 / planMs : 0)
 }
 
-// Время модели — время кадра документа (document.timeline), а анимация стартует ровно в нём (startTime): новый отрезок продолжает прежний без кадра ожидания
-// (обычный el.animate() стоит «в ожидании старта» один кадр — кольцо подёргивалось бы на каждом новом плане)
-const frameNow = () => (typeof document !== 'undefined' && typeof document.timeline?.currentTime === 'number' ? document.timeline.currentTime : performance.now())
-const animateNow = (node, kf, o) => { const a = node.animate(kf, o); try { a.startTime = document.timeline.currentTime } catch { /* стартует сама кадром позже */ } return a }
+const r3 = v => String(Math.round(v * 1000) / 1000)
 
 // ringRef — тот же элемент кольца, что у useSceneProgress (SceneCircleView); getAudio/raf/now — для тестов
 export function useSceneClockRing({
   ringRef, scene, rate = 1, status, index, run = 0, at, mode = 'timer', enabled = false, trace = null,
-  getAudio = getSceneAudioElement, raf = cb => requestAnimationFrame(cb), caf = id => cancelAnimationFrame(id), now = frameNow,
+  getAudio = getSceneAudioElement, raf = cb => requestAnimationFrame(cb), caf = id => cancelAnimationFrame(id), now = () => performance.now(),
 }) {
-  const s = useRef({ model: null, scene: null, prev: { status: 'idle', index: 0, run: -1 }, anim: null })
+  const s = useRef({ anims: null, steps: false, rate: 1, paused: false, last: null, liveAt: 0, prev: { status: 'idle', index: 0, run: -1 } })
   const live = useRef(null)
   useEffect(() => { live.current = { scene, rate, mode, at, trace } }, [scene, rate, mode, at, trace])
 
   useEffect(() => {
     const el = ringRef.current
     if (!enabled || !el) return undefined
-    const st = s.current, L = live.current
-    const plan = planMediaMs(L.scene)
-    if (!st.model || st.scene !== L.scene) { st.model = createClockRing(plan); st.scene = L.scene }
-    const m = st.model
-    const drop = () => { st.anim?.cancel(); st.anim = null }
-    const set = v => { drop(); setRingValue(el, v) }
+    const st = s.current, say = m => live.current.trace?.(`кольцо: ${m}`)
+    const plan = planMediaMs(live.current.scene)
+    const tl = ringTimeline(plan)
+    const each = fn => { for (const a of st.anims ?? []) { try { fn(a) } catch { /* анимация уже снята */ } } }
+    const go = a => { if (a.playState !== 'finished') a.play() } // доехавшую анимацию play() перемотал бы в начало
+    const pos = () => { const t = st.anims?.[0]?.currentTime; return typeof t === 'number' ? Math.min(tl.total, Math.max(0, t)) : 0 }
+    const drop = v => { each(a => a.cancel()); st.anims = null; st.last = null; st.rate = 1; st.paused = false; setRingValue(el, v) }
+    // Скорость меняем редко: мелкую поправку к уже идущей подстройке (меньше 0,05) пропускаем — каждая смена на iPhone перезаводит анимацию на композиторе
+    const setRate = (r, why) => { if (r === st.rate || (r !== 1 && st.rate !== 1 && Math.abs(r - st.rate) < 0.05)) return; st.rate = r; each(a => a.updatePlaybackRate(r)); say(`скорость ${r}× — ${why}`) }
+    const hold = (on, why) => { if (st.paused === on) return; st.paused = on; each(a => (on ? a.pause() : go(a))); say(`${on ? 'пауза' : 'идёт дальше'} — ${why}`) }
     const prev = st.prev
     st.prev = { status, index, run }
-    const t = now()
-    if (status === 'idle') { m.reset(t); set(0); return undefined }
-    if (status === 'ended') { L.trace?.(`кольцо по часам: ended, было ${m.p(t).toFixed(3)} → 1.000`); m.reset(t); set(1); return undefined }
-    if (status !== 'playing') { const v = m.p(t); m.stop(t); set(v); return undefined } // пауза: стоим на месте
-    const fresh = prev.status === 'idle' || prev.status === 'ended' || (plan.length === 1 && prev.run !== run)
-    if (fresh) m.reset(t)
-    else if (prev.status !== 'playing' || index < prev.index || (index === prev.index && run !== prev.run)) m.rebase(index, t) // продолжение после паузы, повтор реплики: она звучит с начала
-    L.trace?.(`кольцо по часам: реплика ${index + 1}/${plan.length} от ${m.p(t).toFixed(3)}${fresh ? ' (новый проход)' : ''}, длины=[${plan.join(',')}] + стыки`)
-    let id = 0, lastT = -1, movedAt = -Infinity, wasLive = false, lastPlan = -Infinity
+
+    if (status === 'idle') { drop(0); return undefined }
+    if (status === 'ended') {
+      if (!st.anims) { setRingValue(el, 1); return undefined } // доиграла без анимации (нет WAAPI, перемонтирование) — сразу полное
+      const e = ringEnd(pos(), tl.total)
+      say(`ended на ${r3(pos() / tl.total)} → ${e.finish ? 'сразу в конец' : `доводка ${Math.round(e.left)} мс за 200 мс (скорость ${e.rate.toFixed(1)}×)`}`)
+      if (st.paused) { st.paused = false; each(go) }
+      if (e.finish) each(a => a.finish()); else { st.rate = e.rate; each(a => a.updatePlaybackRate(e.rate)) }
+      el.dataset.progress = '1'
+      return undefined
+    }
+    if (status !== 'playing') { if (st.anims) hold(true, `статус ${status}`); return undefined }
+    // Новый проход: после idle / конца, повтор с первой реплики (в том числе перезапуск сорванной первой реплики)
+    const fresh = prev.status === 'idle' || prev.status === 'ended' || (index === 0 && prev.status === 'playing' && (prev.index > 0 || prev.run !== run))
+    if (fresh) { if (st.anims) say('новый проход: с нуля, ждём первый звук'); drop(0); st.steps = false } else if (st.anims && (prev.status !== 'playing' || index < prev.index || (index === prev.index && run !== prev.run))) {
+      // Реплика пошла заново (продолжение после паузы, перезапуск): кольцо — в её начало и ждёт звук
+      const to = tl.starts[index] ?? 0
+      st.last = null; st.paused = true
+      each(a => { a.pause(); a.currentTime = to })
+      say(`реплика ${index + 1} заново → кольцо в её начало (${r3(to / tl.total)}), ждём звук`)
+    }
+    st.liveAt = now()
+    let id = 0, lastT = -1, movedAt = -Infinity, lastSync = -Infinity
     const tick = () => {
       const n = now(), C = live.current
-      // Часы звука опрашиваются каждый кадр (дёшево), а стиль пишется только при новом плане: раз в REPLAN_MS либо сразу, как звук пошёл / встал
       let obs
       if (C.mode === 'audio') {
         const a = getAudio(), ct = a?.currentTime ?? 0
         if (ct !== lastT) { lastT = ct; movedAt = n }
-        obs = { index, live: !!a && a.paused === false && ct > 0 && n - movedAt < LIVE_HOLD_MS, frac: audioFrac(a, plan[index]), rate: a?.playbackRate > 0 ? a.playbackRate : 1 }
+        obs = { index, live: !!a && a.paused === false && ct > 0 && n - movedAt < 150, frac: audioFrac(a, plan[index]) }
       } else {
-        const d = lineDurationMs(C.scene, C.scene?.timeline?.[index], { rate: C.rate })
-        obs = { index, live: true, frac: (n - (typeof C.at === 'number' ? C.at : n)) / d, rate: plan[index] / d }
+        obs = { index, live: true, frac: (n - (typeof C.at === 'number' ? C.at : n)) / lineDurationMs(C.scene, C.scene?.timeline?.[index], { rate: C.rate }) }
       }
-      if (n - lastPlan >= REPLAN_MS || obs.live !== wasLive) {
-        lastPlan = n; wasLive = obs.live
-        const { from, steps } = m.plan(n, obs)
-        set(from)
-        if (steps.length) st.anim = animateRing(el, from, steps, { animate: animateNow }) ?? (setRingValue(el, steps[0].to), null) // нет WAAPI — ступенькой раз в REPLAN_MS
+      const ok = soundUsable(obs, st.last)
+      const sound = ok ? soundPos(tl, plan, index, obs.frac) : null
+      if (ok) { st.liveAt = n; st.last = { index, frac: obs.frac } }
+      if (st.steps) { if (ok) setRingValue(el, sound / tl.total) } // нет WAAPI (старый браузер, тесты): кольцо ступенями по часам звука
+      else if (!st.anims) {
+        if (ok) { // первый звук прохода: одна анимация на весь проход, с того места, где звук уже есть
+          const made = []
+          const start = (typeof document !== 'undefined' && typeof document.timeline?.currentTime === 'number' ? document.timeline.currentTime : n) - sound
+          animateRing(el, 0, [{ to: 1, ms: tl.total }], { animate: (node, kf, o) => { const a = node.animate(kf, { ...o, fill: 'both' }); try { a.startTime = start } catch { /* стартует сама кадром позже */ } made.push(a); return a } })
+          if (made.length) st.anims = made; else st.steps = true
+          lastSync = n
+          say(`анимация создана: T=${tl.total} мс (файлы [${plan.join(',')}] + стыки), звук на ${Math.round(sound)} мс${made.length ? '' : ' — WAAPI нет, кольцо ступенями'}`)
+        }
+      } else if (n - lastSync >= SYNC_MS) {
+        lastSync = n
+        const p = pos()
+        if (ok) {
+          hold(false, 'звук идёт')
+          setRate(ringRate(sound - p), `звук ${Math.round(sound)} мс, кольцо ${Math.round(p)} мс, расхождение ${Math.round(sound - p)} мс`)
+          el.dataset.sound = r3(sound / tl.total)
+        } else if (n - st.liveAt > STALL_MS) hold(true, `звука нет ${Math.round(n - st.liveAt)} мс`)
+        else if (!st.paused) { const r = jointRate(tl, st.last?.index ?? index, p); setRate(r, r === 1 ? 'стык: звука нет, кольцо идёт само' : `стык длиннее закладки: кольцо ${Math.round(p)} мс уже в следующей реплике, а звука ещё нет`) }
+        el.dataset.progress = r3(p / tl.total)
       }
       id = raf(tick)
     }
@@ -90,5 +125,5 @@ export function useSceneClockRing({
     return () => caf(id)
   }, [enabled, status, index, run, ringRef]) // eslint-disable-line react-hooks/exhaustive-deps -- getAudio/raf/caf/now — инъекции тестов; сцена и режим читаются из live на кадре
 
-  useEffect(() => { const st = s.current; return () => { st.anim?.cancel(); st.anim = null } }, [])
+  useEffect(() => { const st = s.current; return () => { for (const a of st.anims ?? []) { try { a.cancel() } catch { /* уже снята */ } } st.anims = null } }, [])
 }

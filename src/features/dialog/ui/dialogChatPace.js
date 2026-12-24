@@ -1,19 +1,24 @@
 // Темп чата финала — ПРАВИЛА ЧАТА УРОКА (владелец 2026-12-19: «чтобы это работало как мой оригинальный чат»): прошлое сообщение отыграло — сразу точки «печатает» и через TYPING_MS
-// приходит следующее (player/useGraphPlayer.js: TYPING_DELAY_MS = 1400, первая нода — FIRST_TYPING_MS = 1000). Своего «тем дольше, чем длиннее текст» и тишины перед точками больше нет:
-// от них точки после кафе шли дважды (ожидание итога → тишина 0,5 с → снова точки) и звук «печатает» с ними.
+// приходит следующее (player/useGraphPlayer.js). Своего «тем дольше, чем длиннее текст» нет.
+// Первое сообщение (владелец 2026-12-24): точки со звуком, через FIRST_TYPING_MS — кружок; точки показываются, когда звук готов, но не позже FIRST_SOUND_WAIT_MS от входа.
+// Тишина перед точками — только там, где прошлое надо дочитать: сообщения с pause (билет после правил, звёзды после рассказа о заказе) и после «картинки»-итога.
 // Панель выбора — как следующая нода урока: те же точки PANEL_MS после последнего сообщения, потом подъём. После «картинки»-итога кружок приходит через AFTER_REPORT_MS (владелец: «через 4 сек»):
 // сначала тишина, под конец — обычные точки.
 export const TYPING_MS = 1400
-export const FIRST_TYPING_MS = 1000
+export const FIRST_TYPING_MS = 1500
+export const FIRST_SOUND_WAIT_MS = 900
 export const PANEL_MS = TYPING_MS
 export const AFTER_REPORT_MS = 4000
-export const STARS_TYPING_MS = 1080 // звёзды после рассказа о заказе — через ≈1,5 с (владелец 2026-12-23): 420 мс посадка сообщения + эти точки
+export const PAUSE_MS = 1500 // тишина без точек между двумя текстами Пита подряд (владелец 2026-12-24)
 
 /** Сколько идут точки перед сообщением m (first — первое в ленте); ответ ученика приходит без точек */
-export const typingMs = (m, first = false) => (m?.kind === 'me' ? 0 : first ? FIRST_TYPING_MS : m?.typing ?? TYPING_MS)
+export const typingMs = (m, first = false) => (m?.kind === 'me' ? 0 : first ? FIRST_TYPING_MS : TYPING_MS)
 
-/** Тишина перед точками: только после «картинки»-итога — её читают */
-export const gapMs = (m, prev = null) => (m?.kind !== 'me' && prev?.kind === 'report' ? Math.max(0, AFTER_REPORT_MS - typingMs(m)) : 0)
+/** Тишина перед точками: своя у сообщения (m.pause) или после «картинки»-итога — её читают */
+export const gapMs = (m, prev = null) => (m?.kind === 'me' ? 0 : Math.max(m?.pause ?? 0, prev?.kind === 'report' ? AFTER_REPORT_MS - typingMs(m) : 0))
+
+/** Сколько ждать до точек: since мс назад пришло прошлое сообщение (тишина считается от него, перезапуск таймера её не удлиняет); точки уже идут — ждать нечего */
+export const beforeDotsMs = (gap, since = 0, dotsOn = false) => (dotsOn ? 0 : Math.max(0, gap - Math.max(0, since)))
 
 /** Сколько ещё ждать до сообщения, если точки уже идут waited мс (ждали итог с сервера): лишнего сверх обычной паузы не добавляем */
 export const restMs = (total, waited = 0) => Math.max(0, total - Math.max(0, waited))

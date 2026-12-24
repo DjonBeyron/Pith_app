@@ -265,12 +265,26 @@ export function warmSound(name) {
   warming.add(name)
   audio.muted = true
   logElementSound('audio-play', `warm:${name}`, audio)
+  let done
+  const warmed = new Promise(resolve => { done = resolve })
   const finish = () => {
     if (warming.delete(name)) { audio.pause(); audio.currentTime = 0 }
     audio.muted = false
+    done()
   }
   pLog(`[sound] warm ${name}`)
   try { audio.play().then(finish, finish) } catch { finish() }
+  return warmed
+}
+
+/** Дождаться, когда звук готов прозвучать без задержки: при нужде создаёт элемент и греет его беззвучно (без касания iPhone не грузит медиа через load(), а muted-play — грузит).
+ *  Всегда резолвится (отказ play() — тоже); срока не ставит — это дело вызывающего. Созданный здесь элемент заменится на ближайшем жесте (lateMade), как в playSound */
+export function whenSoundReady(name) {
+  if (!htmlCache[name]) {
+    htmlCache[name] = new Audio(soundUrl(name))
+    lateMade.add(name)
+  }
+  return warmSound(name) ?? Promise.resolve()
 }
 
 function evictAll(why) {

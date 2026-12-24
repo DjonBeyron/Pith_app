@@ -49,7 +49,9 @@ export function circleSample(doc = globalThis.document, audio = getSceneAudioEle
   if (!wrap) return null
   const n = v => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null)
   const src = String(audio?.src ?? '')
-  return { p: ringValueOf(wrap.querySelector('.playerSceneRing')), статус: wrap.dataset?.status ?? '?', t: n(audio?.currentTime), dur: n(audio?.duration), paused: audio ? audio.paused !== false : null, rs: audio?.readyState ?? null, src: src.startsWith('blob:') ? 'blob' : src.startsWith('data:') ? 'тишина' : src ? 'сеть' : '—' }
+  const ring = wrap.querySelector('.playerSceneRing')
+  const snd = ring?.dataset?.sound // положение звука на шкале прохода (кольцо по часам звука пишет его при сверке) — рядом с p видно расхождение
+  return { p: ringValueOf(ring), ...(snd != null ? { звук: Number(snd) } : {}), статус: wrap.dataset?.status ?? '?', t: n(audio?.currentTime), dur: n(audio?.duration), paused: audio ? audio.paused !== false : null, rs: audio?.readyState ?? null, src: src.startsWith('blob:') ? 'blob' : src.startsWith('data:') ? 'тишина' : src ? 'сеть' : '—' }
 }
 
 /** Включить перенос трассы кружка в журнал чата; возвращает stop(). deps — для тестов */
