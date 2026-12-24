@@ -12,6 +12,7 @@ import { useDeferredArrival } from '../../player/modules/useDeferredArrival.js'
 import { pitCircleData, warmPitCircle } from './pitScene.js'
 import { circleInfo, startCircleLog } from './circleLog.js'
 import { createCircleWarm } from './circleWarm.js'
+import { useCircleJoin, joinSrcOf, prepareCircleJoin, releaseCircleJoins } from './circleJoin.js'
 import { withVoice } from '../dialogVoice.js'
 import { typingMs, gapMs, restMs, beforeDotsMs, PANEL_MS, FIRST_SOUND_WAIT_MS } from './dialogChatPace.js'
 import { playSound, preloadSounds, unlockAudio, onSoundPlayed, soundCtxState, whenSoundReady } from '../../../shared/lib/sounds.js'
@@ -48,14 +49,21 @@ function CircleMsg({ msg, voice, srcOf = null, onDone: release }) {
   const fresh = msg.lines.map(text => withVoice({ text }, voice))
   const sig = fresh.map(l => `${l.text}|${l.audio ?? ''}|${l.duration ?? ''}|${(l.words ?? l.mouth)?.length ?? 0}`).join('\n')
   const lines = useMemo(() => fresh, [sig]) // eslint-disable-line react-hooks/exhaustive-deps -- по содержанию, см. выше
-  const node = useMemo(() => ({ id: `dlg-${msg.id}`, type: 'scene', typeData: { scene: pitCircleData(lines) } }), [msg.id, lines])
-  useEffect(() => { const queued = warmPitCircle(lines, srcOf); clog('circ', { ...circleInfo(msg.id, lines, srcOf), докачка: queued }) }, [msg.id, lines, srcOf]) // журнал: что известно о файлах кружка до тапа; непрогретое — качаем, пока он ждёт тапа
-  // Первая реплика запускается на общем <audio> без звука прямо в тапе (circleWarm.js): холодный старт файла на iPhone идёт с момента тапа, а не с пуска режиссёра
-  const warm = useMemo(() => createCircleWarm({ url: lines[0]?.audio ?? null, srcOf }), [lines, srcOf])
-  const before = useCallback(e => warm.tapBefore(e.currentTarget.querySelector('.playerSceneCircle')?.dataset.status), [warm])
+  // Один файл (circleJoin.js): реплики склеены заранее — кружок играет одну реплику без стыков. Склейка ещё не готова / не удалась — играет по отдельным файлам.
+  // После первого тапа состав не меняется: поспевшая во время игры склейка не пересоздаёт сцену (иначе режиссёр оборвал бы реплику)
+  const joined = useCircleJoin(lines, srcOf)
+  const one = useMemo(() => (joined ? [joined] : null), [joined])
+  const [locked, setLocked] = useState(null)
+  const play = locked?.sig === sig ? locked.lines : one ?? lines
+  const src = useCallback(u => joinSrcOf(u) ?? srcOf?.(u) ?? null, [srcOf])
+  const node = useMemo(() => ({ id: `dlg-${msg.id}`, type: 'scene', typeData: { scene: pitCircleData(play) } }), [msg.id, play])
+  useEffect(() => { const queued = warmPitCircle(lines, srcOf); clog('circ', { ...circleInfo(msg.id, play, src), ...(play === one ? { одинФайл: true } : {}), докачка: queued }) }, [msg.id, lines, play, one, src, srcOf]) // журнал: что известно о файлах кружка до тапа; непрогретое — качаем, пока он ждёт тапа
+  // Файл запускается на общем <audio> без звука прямо в тапе (circleWarm.js): холодный старт файла на iPhone идёт с момента тапа, а не с пуска режиссёра
+  const warm = useMemo(() => createCircleWarm({ url: play[0]?.audio ?? null, srcOf: src }), [play, src])
+  const before = useCallback(e => { setLocked(l => (l?.sig === sig ? l : { sig, lines: play })); warm.tapBefore(e.currentTarget.querySelector('.playerSceneCircle')?.dataset.status) }, [warm, sig, play])
   // clockRing — кольцо по часам звука (владелец 2026-12-24: «от начала аудио до конца, не останавливаясь»); freezeIdle — до тапа стоп-кадр без анимаций («Пит не шевелится, пока не нажали»);
   // retryShortLine — реплика, не прозвучавшая из-за сбоя элемента, запускается заново
-  return <div className="dlgRow" onClickCapture={before} onClick={warm.tapAfter}><SceneModule node={node} audioSrcOf={warm.srcOf} clockRing freezeIdle retryShortLine onDone={onDone} /></div> // обёртка строки ленты: кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
+  return <div className="dlgRow" onClickCapture={before} onClick={warm.tapAfter}><SceneModule node={node} audioSrcOf={warm.srcOf} clockRing freezeIdle retryShortLine oneLine onDone={onDone} /></div> // обёртка строки ленты: кружок въезжает снизу, как любое сообщение чата (владелец 2026-12-10)
 }
 
 // Карточка в чате в виде ссылки на урок (классы lesson-ref.css), в своём, золотом цвете (.dlgGo): переход в сцену («Отправиться в Микафе», подпись — задание) — у финала без репетиции.
@@ -152,7 +160,8 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   // Звук нового сообщения играет сама лента (к посадке пузыря); «картинка»-итог — не пузырь, лента её не озвучивает: тот же звук в тот же момент — отсюда
   useEffect(() => { if (quick || messages[shown - 1]?.kind !== 'report') return undefined; const t = setTimeout(() => playSound('message-in', 'финал-диалог: итог'), MSG_SOUND_AT); return () => clearTimeout(t) }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
   // Журнал чата (chatLog.js): что появилось и что прозвучало — по времени; уходит кнопкой «📤» (админ)
-  useEffect(() => { clogReset({ id: dialogId, messages: messages.length }); clog('mic', micLine()); const stopCircle = startCircleLog(); const off = onSoundPlayed((name, d) => clog('sound', `зазвучал ${name}${d ? ` (${d.toFixed(2)} с)` : ''}`)); return () => { off(); stopCircle() } }, []) // eslint-disable-line react-hooks/exhaustive-deps -- один раз на чат
+  useEffect(() => { clogReset({ id: dialogId, messages: messages.length }); clog('mic', micLine()); const stopCircle = startCircleLog(); const off = onSoundPlayed((name, d) => clog('sound', `зазвучал ${name}${d ? ` (${d.toFixed(2)} с)` : ''}`)); return () => { off(); stopCircle(); releaseCircleJoins() } }, []) // eslint-disable-line react-hooks/exhaustive-deps -- один раз на чат
+  useEffect(() => { for (const m of messages) if (m.kind === 'circle') prepareCircleJoin(m.lines.map(text => withVoice({ text }, voice)), srcOf) }, [messages, voice, srcOf]) // кружки склеиваются в один файл заранее, ещё до своего появления в ленте
   useEffect(() => { clog('dots', dotsOn ? `показаны (шаг ${shown}${waitDots ? ', ждём итог' : toPanel ? ', перед панелью' : ''})` : 'скрыты') }, [dotsOn]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const m = messages[shown - 1]; if (m) clog('msg', { n: shown, kind: m.kind, text: String(m.text ?? m.title ?? '').slice(0, 40), busy: BLOCKING.has(m.kind), ctx: soundCtxState(), mic: micLine() }) }, [shown]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (shown > 0) clog('busy', busy ? 'кружок / голосовое играет' : 'доиграло — очередь свободна') }, [busy]) // eslint-disable-line react-hooks/exhaustive-deps

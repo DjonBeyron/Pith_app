@@ -126,7 +126,7 @@ export function useSceneClockRing({
           st.delay = START_LAG_MS - sound
           animateRing(el, 0, [{ to: 1, ms: tl.total }], { animate: (node, kf, o) => { const a = node.animate(kf, { ...o, fill: 'both', delay: st.delay }); made.push(a); return a } })
           if (made.length) st.anims = made; else st.steps = true
-          say(`анимация создана: T=${tl.total} мс (файлы [${plan.join(',')}], без стыков), звук на ${Math.round(sound)} мс, старт кольца через ${Math.max(0, Math.round(st.delay))} мс${made.length ? '' : ' — WAAPI нет, кольцо ступенями'}`)
+          say(`анимация создана: T=${tl.total} мс (${plan.length === 1 ? 'один файл' : `файлы [${plan.join(',')}], без стыков`}), звук на ${Math.round(sound)} мс, старт кольца через ${Math.max(0, Math.round(st.delay))} мс${made.length ? '' : ' — WAAPI нет, кольцо ступенями'}`)
         }
       } else {
         const p = pos()

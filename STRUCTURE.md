@@ -1423,6 +1423,7 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `ui/phrasesLabel.js` | Подпись «1 фраза / 3 фразы / 5 фраз» (+ тест `phrasesLabel.test.js`) |
 | `ui/circleLog.js` | Журнал кружка Пита в чате: трасса от тапа до конца и ежесекундный снимок кольца и часов файла (+ тест `circleLog.test.js`) |
 | `ui/circleWarm.js` | Прогрев файла первой реплики кружка Пита на общем `<audio>` до тапа и в самом тапе (+ тест `circleWarm.test.js`) |
+| `ui/circleJoin.js` | Склейка реплик кружка Пита в один WAV-файл (декодирование, пауза 180 мс, тайминги слов со сдвигом, огибающая рта, кэш); при неудаче кружок играет по отдельным файлам (+ тест `circleJoin.test.js`) |
 | `ui/dialogOrderText.js` | Первое сообщение Пита после кафе: что ученик принёс, благодарность или огорчение (+ тест `dialogOrderText.test.js`) |
 | `features/player/modules/scene/useSceneClockRing.js` | Кольцо прогресса кружка напрямую от часов `<audio>` (режим `clockRing`, включён только у кружка финала; + тест `sceneClockRing.test.js`) |
 | `features/player/modules/scene/sceneClockRingModel.js` | Модель хода кольца кружка по часам звука: накат через стыки реплик, подстройка скорости (тест — `sceneClockRing.test.js`) |

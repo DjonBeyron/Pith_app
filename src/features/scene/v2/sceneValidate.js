@@ -101,7 +101,8 @@ function validateLine(l, i, errors, solo, varNames, chars) {
   validateLineAudio(l, p, errors) // audioUrl/wordTimings/audioMeta и translation*-тройка — sceneValidateAudio.js
 }
 
-export function validateSceneV2(scene) {
+// opts.minLines — необязательный свой минимум реплик (кружок финала-диалога играет одну реплику — склеенный файл, dialog/ui/circleJoin.js); по умолчанию — правило задания
+export function validateSceneV2(scene, opts = {}) {
   const errors = []
   if (!isObj(scene)) return ['Сцена должна быть объектом']
   if (scene.version !== SCENE_VERSION_V2) errors.push(`version — должно быть ${SCENE_VERSION_V2}`)
@@ -123,7 +124,7 @@ export function validateSceneV2(scene) {
 
   if (!Array.isArray(scene.timeline)) errors.push('timeline — массив реплик')
   else {
-    const minLines = minLinesFor(scene)
+    const minLines = Number.isInteger(opts.minLines) ? opts.minLines : minLinesFor(scene)
     if (scene.timeline.length < minLines) {
       errors.push(`timeline — минимум ${minLines} ${minLines === 1 ? 'реплика' : 'реплики'}${minLines > 1 ? ' (для задания «Повтори»/«Ответь коту» достаточно одной)' : ''}`)
     }

@@ -77,7 +77,7 @@ export function resolveSceneNode(td, opts = {}) {
   // Кружок — строгое правило: облачков с текстом реплик в нём нет никогда (только кот, голос и кольцо), что бы ни стояло в showBubbles/display
   if (mode === 'circle') { base.showBubbles = false; base.display = 'none' }
   if (!isObj(data.scene)) return { scene: null, errors: [], ...base }
-  const errors = validateSceneV2(data.scene)
+  const errors = validateSceneV2(data.scene, Number.isInteger(opts.minLines) ? { minLines: opts.minLines } : undefined) // opts.minLines — свой минимум реплик (кружок из одного файла)
   if (sceneByteSize(data.scene) > SCENE_MAX_BYTES) errors.push(`Сцена больше ${SCENE_MAX_BYTES / 1024} КБ`)
   // vars: по умолчанию шаблон показывается со словами-запасными (fallback), «{name}» не виден; fill=false — слова подставит вызывающий
   const norm = errors.length ? null : normalizeSceneV2(data.scene)
