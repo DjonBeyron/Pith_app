@@ -74,6 +74,8 @@ function setPlaybackSession() {
 }
 
 const buffers = new Map()     // name → Promise<AudioBuffer>; источники пересоздаются на каждый play
+const decoded = new Set()     // уже декодированные (диагностика опоздавшего звука)
+export const gainBufferReady = name => decoded.has(name)
 
 // Декодируем mp3 один раз на общем ctx и держим в кэше (Promise — чтобы
 // параллельные запросы не декодировали дважды). Ошибка из кэша убирается
@@ -83,7 +85,7 @@ export function loadGainBuffer(ctx, name, url) {
     p = fetch(url, { cache: 'force-cache' })
       .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer() })
       .then(ab => ctx.decodeAudioData(ab))
-      .then(b => { normalizeBuffer(b, name); return b })
+      .then(b => { normalizeBuffer(b, name); decoded.add(name); return b })
       .catch(e => { buffers.delete(name); throw e })
     buffers.set(name, p)
   }

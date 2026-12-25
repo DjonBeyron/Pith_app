@@ -105,10 +105,10 @@ function onIntent(s, out, dialog, turn, j) {
   const it = j.intent
   if (it.fresh) { // ответ «каждый раз новое» (владелец 2026-12-11: настойчивая Мия не принимает одну причину дважды): повтор — «You said that!», остаёмся в ходе
     const f = fillerOf(it, j.heard)
-    if (f && (s.said ??= []).includes(f)) { speak(s, out, 'npc', 'echo', dialog.side?.again ?? FALLBACK_LINES.again, 'side:again'); return void nudge(s, turn) }
+    if (f && (s.said ??= []).includes(f)) { return void speak(s, out, 'npc', 'echo', dialog.side?.again ?? FALLBACK_LINES.again, 'side:again') }
     if (f) s.said.push(f)
   }
-  if (it.retry) { speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`); if (turn.must) nudge(s, turn); return } // остаёмся в ходе: мягко ведём к цели
+  if (it.retry) { return void speak(s, out, 'npc', 'echo', it.react, `${turn.id}:${it.id}:echo`) } // остаёмся в ходе: мягко ведём к цели
   for (const c of [it.counter].flat().filter(Boolean)) s.counters[c] = (s.counters[c] ?? 0) + 1 // счётчик или список счётчиков
   got(s, it)
   if (s.nudged?.[turn.id] || s.helpLevel[turn.id]) (s.sampled ??= []).push(turn.id) // ответ «по образцу»: пилюли хода были на экране (третья звезда, dialogStars.js)
@@ -153,7 +153,7 @@ function onConfirmReply(s, out, dialog, turn, j) {
 }
 
 /** Обязательный ход (turn.must — владелец 2026-12-10: «чтобы было невозможно пройти без I'm trying»): дальше ведёт только сказанный ответ хода. Мия не угадывает, не выбирает сама
- *  и не идёт дальше — переспрашивает (reprompt и rephrase по очереди); опоры с ответом целиком появляются после первой заминки (nudge) */
+ *  и не идёт дальше — переспрашивает (reprompt и rephrase по очереди); опоры с ответом целиком появляются после молчания (idleNudge) */
 function mustStep(s, out, turn) {
   const n = (s.attempts[turn.id] = (s.attempts[turn.id] ?? 0) + 1)
   const odd = n % 2 === 1
@@ -187,7 +187,7 @@ function help(s, out, turn, dialog) {
   return h
 }
 
-/** Первая заминка в ходе (и сцена осталась на нём): над микрофоном появляются варианты ответа (dialogNudge.js, экран читает state.nudged) — бесплатно, огонёк не тратится, Пит не зовётся.
+/** Ученик молчит (таймер экрана; сказанное — в том числе мимо ответа — подсказок не зовёт, владелец 2026-12-25): над микрофоном появляются варианты ответа (dialogNudge.js, экран читает state.nudged) — бесплатно, огонёк не тратится, Пит не зовётся.
  *  На ходе с целевой фразой вариант — её начало, это первая ступень подсказки: «Пит, помоги» после неё даёт сразу вторую */
 function nudge(s, turn) {
   s.nudged ??= {}
@@ -220,11 +220,11 @@ export function hear(state, dialog, heard) {
     s.rephrased[turn.id] = true
     askTurn(s, out, turn, 'rephrase') // пауза: Мия переформулирует вопрос проще — это не помощь, огонёк не тратится
   } else onFail(s, out, dialog, turn, null, heard)
-  if (['silence', 'none', 'near'].includes(j.kind)) nudge(s, turn)
+  if (j.kind === 'silence') nudge(s, turn) // подсказки сразу — только на молчание; сказанное мимо ждёт отсчёта тишины (idleNudge)
   return { state: s, say: out, done: s.done, judge: j, ...(h ? { help: h } : {}) }
 }
 
-/** Ученик молчит и к микрофону не притронулся (таймер экрана): те же варианты ответа, что после заминки, — без реплики Мии и без штрафа */
+/** Ученик молчит (таймер экрана, отсчёт заново после каждой его речи): варианты ответа — без реплики Мии и без штрафа */
 export function idleNudge(state, dialog) {
   const s = clone(state)
   if (!s.done) nudge(s, turnOf(dialog, s.turnId))

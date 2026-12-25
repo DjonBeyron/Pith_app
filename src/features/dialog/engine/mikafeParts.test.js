@@ -4,7 +4,7 @@ import { MIKAFE_PARTS as D } from './mikafeParts.js'
 import { validateDialog } from './dialogModel.js'
 import { missingGloss } from './dialogGloss.js'
 import { nudgeOptions } from './dialogNudge.js'
-import { beginDialog, hear, summarize } from './dialogDirector.js'
+import { beginDialog, hear, summarize, idleNudge } from './dialogDirector.js'
 import { guessIntent, isParts } from './dialogParts.js'
 import { turnGrammar } from './dialogGrammar.js'
 
@@ -80,7 +80,7 @@ describe('смысл двигает вперёд: выбор настоящий'
   })
   it('ход про торт обязательный: простые отказы разные — «Why not?», «Yes» — Мия называет цену, непонятное не проводит', () => {
     const at = ['hi', 'yes', 'large', 'both']
-    for (const t of ['no thanks', 'not today thanks', "i'm good thanks", 'maybe later']) { const no = play([...at, t]); expect(no.state.turnId).toBe('dessert'); expect(no.say.map(l => l.text)).toEqual(['Really? Why not?']); expect(no.state.nudged.dessert).toBe(true) }
+    for (const t of ['no thanks', 'not today thanks', "i'm good thanks", 'maybe later']) { const no = play([...at, t]); expect(no.state.turnId).toBe('dessert'); expect(no.say.map(l => l.text)).toEqual(['Really? Why not?']); expect(no.state.nudged.dessert).toBeUndefined(); expect(idleNudge(no.state, D).state.nudged.dessert).toBe(true) } // сразу после сказанного подсказок нет, только после молчания (владелец 2026-12-25)
     const yes = play([...at, 'yes please']) // согласие принимается (владелец 2026-12-20): торт куплен, сцена идёт дальше
     expect(yes.state.turnId).toBe('salad'); expect(yes.say[0].text).toBe('Good choice!'); expect(yes.state.got).toContain('dessert-yes'); expect(yes.state.counters.buy).toBe(1)
     let r = play([...at, 'blah blah'])

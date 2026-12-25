@@ -54,14 +54,24 @@ export const MARK_MIN_WORDS = 3 // выделение — от трёх слов
  * План выделений на весь урок: Map ключ фразы (markKey) → [en, ru] выбранной пары. Детерминированно. Фраза до MARK_MIN_WORDS слов — без выделения (ни в английском, ни в переводе).
  * Порядок выбора: сначала слова, которых в репетиции ещё не выделяли (ЛЮБОГО уровня), потом уровень (1 — слово модуля, 2 — слабое слово из памяти, 3 — прочее), есть ли русское слово в переводе,
  * содержательность, длина. Выделенное раньше повторяется, только если в фразе нет других кандидатов; в одном наборе пилюль одно слово не выделяется дважды никогда (нет кандидата — пилюля без выделения).
+ * Фраза модуля (lesson.phrases) в тексте — выделяется она, всегда (в обход правил выше).
  * weak — слова из «Моей памяти», ещё не окрепшие (необязательно; нет данных — пусто).
  */
 export function planMarks(lesson, { weak = [] } = {}) {
   const mod = new Set((lesson.moduleWords ?? []).flatMap(wordsOf)), wk = new Set(weak.flatMap(wordsOf))
   const used = new Set(), plan = new Map(), inSet = new Map()
+  const phrases = lesson.phrases ?? [], allPairs = (lesson.steps ?? []).flatMap(s => s.pairs ?? [])
   for (const u of unitsOf(lesson)) {
     const key = markKey(u.text)
-    if (!key || plan.has(key) || wordsOf(u.text).length < MARK_MIN_WORDS) continue
+    if (!key || plan.has(key)) continue
+    const own = phrases.find(x => markRange(u.text, x)) // фраза модуля — зелёная в каждом примере: вне очереди, без запрета повторов и порога длины (владелец 2026-12-25)
+    if (own) {
+      const pair = [...u.pairs, ...allPairs].find(p => phrases.includes(markKey(p[0])) && markKey(p[0]).replace(/\bi am\b/, "i'm") === own.replace(/\bi am\b/, "i'm"))
+      plan.set(key, [pair && markRange(u.text, pair[0]) ? pair[0] : own, pair?.[1] ?? ''])
+      used.add(own)
+      continue
+    }
+    if (wordsOf(u.text).length < MARK_MIN_WORDS) continue
     const taken = u.set ? (inSet.get(u.set) ?? inSet.set(u.set, new Set()).get(u.set)) : null
     const rows = u.pairs.map((p, i) => ({ p, i })).filter(({ p }) => markRange(u.text, p[0]) && !taken?.has(markKey(p[0])))
     if (!rows.length) continue

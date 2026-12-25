@@ -1,5 +1,6 @@
 import { dialogHeader } from './dialogLog.js'
 import { getSoundLog } from '../../../shared/lib/soundTrace.js'
+import { onSoundPlayed, onSoundDropped, soundCtxState } from '../../../shared/lib/sounds.js'
 import { gameMicAlive, isGameMicIdle } from '../../../shared/lib/gameMic.js'
 import { openMicCount } from '../../../shared/lib/micRegistry.js'
 import { describe as describeContexts } from '../../../shared/lib/audioContextRegistry.js'
@@ -22,6 +23,13 @@ export const chatLogLines = () => lines.slice()
 const soundLines = () => {
   const { сводка, запросы } = getSoundLog()
   return ['', 'ЗВУКИ ИНТЕРФЕЙСА (последние запросы):', JSON.stringify(сводка), ...запросы.slice(-60).map(r => JSON.stringify(r))]
+}
+/** Звуки интерфейса в журнал: что зазвучало (каким путём и через сколько) и что заглушено воротами. Возвращает отписку */
+export function startSoundLog(subs = { played: onSoundPlayed, dropped: onSoundDropped, state: soundCtxState }) {
+  const late = ms => (ms == null ? '' : ` через ${ms} мс`)
+  const offPlayed = subs.played((name, d, info) => clog('sound', `зазвучал ${name}${d ? ` (${d.toFixed(2)} с)` : ''}${info ? `, путь ${info.путь}${late(info.задержка)}` : ''}, ctx ${subs.state()}`))
+  const offDropped = subs.dropped((name, info) => clog('sound', `${name} заглушён: опоздал или уже не нужен${info.задержка == null ? '' : `, ${info.задержка} мс от запроса`} (путь ${info.путь}, причина: ${info.причина})`))
+  return () => { offPlayed(); offDropped() }
 }
 /** Файл для отправки: { name, text } */
 export function chatJournal(at = new Date()) {

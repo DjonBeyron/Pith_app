@@ -15,11 +15,12 @@ function run(words, level) {
 }
 
 describe('mouthSync — округлый рот на «о / у / w» при рте по громкости', () => {
-  it('громко и по буквам «о» → код E; «у / w» → F; остальное — прежние три формы', () => {
+  it('громко и по буквам «о» → код E; «у / w» → F; «а» → D (v3.3.591: форма открытого рта — по буквам, mouthEnvPick.js)', () => {
     expect(run([{ word: 'no', start: 0, end: 1 }], 0.8).seen).toContain('E')
     expect(run([{ word: 'you', start: 0, end: 1 }], 0.8).seen).toContain('F')
     const plain = run([{ word: 'cat', start: 0, end: 1 }], 0.8).seen
-    expect(plain.every(c => c === 'open' || c === 'half' || c === 'closed')).toBe(true)
+    expect(plain).toContain('D') // «a» — широко; округлых форм у «cat» нет
+    expect(plain.some(c => c === 'E' || c === 'F')).toBe(false)
   })
   it('тихо — рот закрыт, даже если по буквам идёт «о» (когда открыт — решает громкость)', () => {
     expect(run([{ word: 'no', start: 0, end: 1 }], 0.01).seen.every(c => c === 'closed')).toBe(true)
@@ -27,7 +28,7 @@ describe('mouthSync — округлый рот на «о / у / w» при рт
   it('новые тайминги пересобирают дорожку букв', () => {
     const r = run([{ word: 'cat', start: 0, end: 1 }], 0.8)
     r.sync.setTimings([{ word: 'no', start: 0, end: 2 }])
-    r.step(1.2); r.step(1.4)
+    for (let t = 1.2; t < 1.5; t += 0.02) r.step(t) // форма держится не меньше 70 мс — смена не мгновенная
     expect(r.seen.at(-1)).toBe('E')
   })
 })

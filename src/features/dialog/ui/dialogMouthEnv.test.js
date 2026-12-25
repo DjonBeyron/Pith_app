@@ -26,7 +26,7 @@ describe('рот Мии по громкости файла (v3.3.476)', () => {
     const seen = []; let wall = 0
     const sync = createMouthSync(audio, [{ word: 'cat', start: 0, end: 1 }], s => seen.push(s), { raf: () => 1, caf: () => {}, now: () => wall, lv, isHidden: () => false })
     sync.start(); expect(seen.at(-1)).toBe('closed')
-    sync.stop(); audio.currentTime = 0.75; wall = 500; sync.start(); expect(seen.at(-1)).toBe('open')
+    sync.stop(); audio.currentTime = 0.75; wall = 500; sync.start(); expect(seen.at(-1)).not.toBe('closed') // открыт; какая форма — по буквам слова (mouthEnvPick.js)
   })
   it('v3.3.478: огибающая из общего списка (прогрев) главнее буфера; рот без задержки закрывается в тишине и берёт огибающую, появившуюся во время реплики', async () => {
     const { setVoiceEnv, dropVoiceEnv } = await import('../../../shared/lib/voiceEnv.js')
@@ -37,8 +37,8 @@ describe('рот Мии по громкости файла (v3.3.476)', () => {
     const seen = []; let wall = 0, cur = null, tick = null
     const sync = createMouthSync(audio, [{ word: 'cat', start: 0, end: 1 }], s => seen.push(s), { raf: f => { tick = f; return 1 }, caf: () => {}, now: () => wall, lv: () => cur, isHidden: () => false })
     sync.start(); expect(seen.at(-1)).toBe('open') // огибающей ещё нет — по таймингам слова
-    cur = lv; audio.currentTime = 0.3; wall = 20; tick(); expect(seen.at(-1)).toBe('open')
-    audio.currentTime = 0.8; wall = 60; tick(); expect(seen.at(-1)).toBe('open') // форма держится: рот не дёргается
+    cur = lv; audio.currentTime = 0.3; wall = 20; tick(); expect(seen.at(-1)).not.toBe('closed')
+    audio.currentTime = 0.8; wall = 60; tick(); expect(seen.at(-1)).not.toBe('closed') // форма держится: рот не дёргается
     wall = 100; tick(); expect(seen.at(-1)).toBe('closed') // тишина в файле дольше 70 мс: закрыт, хотя «слово» по таймингам ещё идёт
   })
   it('v3.3.479: рот не дёргается — пороги с запасом, провал громкости внутри слова рот не закрывает', () => {

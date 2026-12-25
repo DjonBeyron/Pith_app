@@ -94,7 +94,8 @@
 .plsnPill[data-s~='done'] .plsnMk { color: #1b0b33; text-shadow: none; }
 .plsnPill[data-s~='done'] .plsnMk--ru { color: #3b2a63; }
 .plsnPills[data-tr='off'] .plsnPill small { opacity: 0; }
-.plsnPills[data-tr='off'] .plsnPill b { transform: translateY(calc(var(--sh, 0px) / 2)); transition-delay: 0s, 0.5s; } /* подписи нет — текст пилюли плавно встаёт по центру (сдвиг на половину высоты подписи, --sh из LessonPills) */ /* перевод закрыт — русские подписи в пилюлях прячутся (место за ними остаётся: пилюли не прыгают) */
+.plsnPills[data-tr='off'] .plsnPill b { transform: translateY(calc(var(--sh, 0px) / 2)); transition-delay: 0s, 0.5s; }
+.plsnPill[data-still] b { transition: none !important; } /* подписи нет — текст пилюли плавно встаёт по центру (сдвиг на половину высоты подписи, --sh из LessonPills) */ /* перевод закрыт — русские подписи в пилюлях прячутся (место за ними остаётся: пилюли не прыгают) */
 
 .plsnPills { top: 0; bottom: 0; left: 8%; right: 8%; z-index: 2; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 12px; padding-bottom: 8dvh; pointer-events: none; }
 .plsnPill { position: relative; pointer-events: auto; min-height: 62px; padding: 8px 48px; border-radius: 999px; border: 2px solid rgba(var(--pl-blue), 0.9); background: linear-gradient(to bottom, rgba(var(--pl-blue), 0.14), rgba(var(--pl-blue), 0.04)), var(--wl-card);

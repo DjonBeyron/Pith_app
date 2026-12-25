@@ -3,7 +3,7 @@ import { traceSoundRequest, traceSoundStarted, traceSoundFailed } from './soundT
 import { onLessonOpenChange, isLessonOpen } from './lessonOpen.js'
 import { resetPrimed } from './primedAudio.js'
 import { APP_VERSION } from './version.js'
-import { getSoundVolume, onSoundVolumeChange, needsGain, loadGainBuffer, playWithGain } from './soundVolume.js'
+import { getSoundVolume, onSoundVolumeChange, needsGain, loadGainBuffer, playWithGain, gainBufferReady } from './soundVolume.js'
 import { suppressSound, isMicBusy, silenceReasons } from './soundQuiet.js'
 import { createTracked } from './audioContextRegistry.js'
 import { logSound, logElementSound } from './soundLog.js' // диагностика: любое воспроизведение страницей пишется в кольцо soundLog.js (корреляция с «глухим» микрофоном)
@@ -181,11 +181,21 @@ export function onSoundPlayed(cb) {
   playedListeners.add(cb)
   return () => { playedListeners.delete(cb) }
 }
-function notifyPlayed(name, duration) {
+// info — { путь: 'webaudio' | 'audio', задержка: мс от запроса до старта }
+function notifyPlayed(name, duration, info) {
   if (!playedListeners.size) return
   const d = duration
-  playedListeners.forEach(cb => cb(name, d > 0 && Number.isFinite(d) ? d : 0))
+  playedListeners.forEach(cb => cb(name, d > 0 && Number.isFinite(d) ? d : 0, info))
 }
+const now = () => (typeof performance !== 'undefined' ? performance.now() : 0)
+
+// Подписка «звук заглушён воротами» (soundGate.js): cb(name, { путь, задержка, причина }) — журнал чата финала
+const droppedListeners = new Set()
+export function onSoundDropped(cb) {
+  droppedListeners.add(cb)
+  return () => { droppedListeners.delete(cb) }
+}
+const notifyDropped = (name, info) => droppedListeners.forEach(cb => cb(name, info))
 
 // where — кто просит звук ('word-choice', 'феед', 'таблица'…). В отчёт
 // дебага уходит вместе с итогом: по одному «OK» нельзя было понять, почему
@@ -210,11 +220,13 @@ export function playSound(name, where = null, opts = null) {
 function playGain(name, where, volume, gate) {
   const rec = traceSoundRequest(name, null, { откуда: where, состояниеCtx: ctx.state, путь: 'webaudio', громкость: volume })
   logSound('audiocontext', name)
+  const asked = now(), state = `${gainBufferReady(name) ? 'буфер был готов' : 'буфер не был декодирован'}, ctx ${ctx.state}`
   playWithGain(ctx, name, soundUrl(name), volume, gate)
     .then(duration => {
-      if (gate?.stale()) { rec.итог = 'отменён: опоздал'; return }
+      const info = { путь: 'webaudio', задержка: Math.round(now() - asked) }
+      if (gate?.stale()) { rec.итог = 'отменён: опоздал'; notifyDropped(name, { ...info, причина: state }); return }
       traceSoundStarted(rec); rec.итог = 'прозвучал'
-      notifyPlayed(name, duration)
+      notifyPlayed(name, duration, info)
       pLog(`[sound] ${name} OK webaudio ×${volume}${where ? ` (${where})` : ''}`)
     })
     .catch(e => {
@@ -225,7 +237,7 @@ function playGain(name, where, volume, gate) {
 }
 
 function playHtml(name, where, volume, gate) {
-  if (gate?.stale()) return // уже не нужен (отказ Web Audio пришёл поздно)
+  if (gate?.stale()) { notifyDropped(name, { путь: 'audio', задержка: null, причина: 'не нужен или опоздал ещё до запуска <audio>' }); return } // отказ Web Audio пришёл поздно
   let audio = htmlCache[name]
   if (!audio) {
     audio = new Audio(soundUrl(name))
@@ -237,6 +249,8 @@ function playHtml(name, where, volume, gate) {
   const vol = volume > 1 ? 1 : volume   // <audio>.volume — только 0..1 (выше бросает IndexSizeError)
   if (audio.volume !== vol) audio.volume = vol   // Android/десктоп; на iOS игнорируется
   const rec = traceSoundRequest(name, audio, { откуда: where, состояниеCtx: ctx?.state ?? null })
+  // Элемент после беззвучного прогрева на iPhone остаётся «пустым» (duration = 0): play() кончается мгновенно и без звука — перезагружаем (журнал чата 2026-12-25)
+  if (audio.duration === 0) audio.load?.()
   // Only seek to start if not already there — avoids iOS re-decode stall on fresh objects
   if (audio.currentTime > 0) audio.currentTime = 0
   // Элемент из кэша НЕ выбрасываем ни по отказу play(), ни по «долго не
@@ -248,8 +262,13 @@ function playHtml(name, where, volume, gate) {
   // (onCtxStateChange), пересоздаёт — следующий жест
   logElementSound('audio-play', name, audio)
   gate?.element(audio, rec)
+  const asked = now(), readyState = audio.readyState
   audio.play()
-    .then(() => { if (gate && !gate.started()) return; traceSoundStarted(rec); notifyPlayed(name, audio.duration); pLog(`[sound] ${name} OK${where ? ` (${where})` : ''}`) })
+    .then(() => {
+      const info = { путь: 'audio', задержка: Math.round(now() - asked) }
+      if (gate && !gate.started()) { notifyDropped(name, { ...info, причина: `элемент был готов на ${readyState ?? '?'} из 4` }); return }
+      traceSoundStarted(rec); notifyPlayed(name, audio.duration, info); pLog(`[sound] ${name} OK${where ? ` (${where})` : ''}`)
+    })
     .catch(e => { traceSoundFailed(rec, e.message); pLog(`[sound] ${name} FAILED: ${e.message}`) })
 }
 
@@ -272,7 +291,7 @@ export function warmSound(name) {
   const warmed = new Promise(resolve => { done = resolve })
   warming.set(name, warmed)
   const finish = () => {
-    if (warming.delete(name)) { audio.pause(); audio.currentTime = 0 }
+    if (warming.delete(name)) { audio.pause(); audio.currentTime = 0; if (audio.duration === 0) audio.load?.() } // прогрев не оставляет элемент «пустым»
     audio.muted = false
     done()
   }
@@ -281,13 +300,21 @@ export function warmSound(name) {
   return warmed
 }
 
-/** Дождаться, когда звук готов прозвучать без задержки: при нужде создаёт элемент и греет его беззвучно (без касания iPhone не грузит медиа через load(), а muted-play — грузит).
- *  Всегда резолвится (отказ play() — тоже); срока не ставит — это дело вызывающего. Созданный здесь элемент заменится на ближайшем жесте (lateMade), как в playSound */
+/** Дождаться, когда звук готов прозвучать без задержки. Запущенный AudioContext и звук с усилением — ждём декодированный буфер; иначе элемент <audio>: уже загруженный
+ *  (создан в касании) не трогаем, незагруженный греем беззвучно (без касания iPhone не грузит медиа через load(), а muted-play — грузит).
+ *  Всегда резолвится (отказ — тоже); срока не ставит — это дело вызывающего. Созданный здесь элемент заменится на ближайшем жесте (lateMade), как в playSound */
 export function whenSoundReady(name) {
-  if (!htmlCache[name]) {
-    htmlCache[name] = new Audio(soundUrl(name))
+  if (ctx?.state === 'running' && needsGain(getSoundVolume(name))) return loadGainBuffer(ctx, name, soundUrl(name)).then(() => {}, () => whenElementReady(name))
+  return whenElementReady(name)
+}
+
+function whenElementReady(name) {
+  let audio = htmlCache[name]
+  if (!audio) {
+    audio = htmlCache[name] = new Audio(soundUrl(name))
     lateMade.add(name)
   }
+  if (!warming.has(name) && audio.readyState >= 3 && audio.duration > 0) return Promise.resolve()
   return warmSound(name) ?? Promise.resolve()
 }
 

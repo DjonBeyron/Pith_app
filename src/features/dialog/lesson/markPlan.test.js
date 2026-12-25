@@ -57,7 +57,7 @@ describe('выделение слов: одно на фразу', () => {
   })
   it('в одном наборе пилюль одно слово не выделяется дважды; повтор «please» в «A pizza, please» / «One pizza, please» невозможен', () => {
     for (const s of lesson.steps) {
-      const marks = s.pills.map(p => pick(p.en)).filter(Boolean).map(x => markKey(x[0]))
+      const marks = s.pills.map(p => pick(p.en)).filter(Boolean).map(x => markKey(x[0])).filter(x => !lesson.phrases.includes(x)) // фраза модуля зелёная в каждой пилюле
       expect(new Set(marks).size, s.id).toBe(marks.length)
     }
     expect(pick('A pizza, please')[0]).not.toBe(pick('One pizza, please')[0])

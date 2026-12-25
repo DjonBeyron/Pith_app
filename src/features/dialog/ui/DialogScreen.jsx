@@ -153,7 +153,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const heardFn = run.heard
   const onHeard = useCallback(t => { const said = fixHomophones(t, hints); setKept(capFirst(said)); heardFn(said) }, [heardFn, hints]) // «high» вместо «hi» — показываем и засчитываем сказанное (dialogHeardFix.js)
   const onBusy = useCallback(b => { busy.current = b }, [])
-  useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[idleMs(run.turnId === dialog.start), run.hint]] }) // долгое молчание без попытки — варианты ответа
+  const voiced = useIdleHint({ listening, key: `${run.turnId}-${run.attempt}-${run.npcKey}`, busyRef: busy, steps: [[idleMs(run.turnId === dialog.start), run.hint]] }) // долгое молчание — варианты ответа; голос ученика начинает отсчёт заново
   // Тап по слову Мии (в облачке) — Пит показывает перевод этого слова, слово выделено, пока плашка на экране (wordTip.js; владелец 2026-12-21)
   const tipWord = useCallback(tip => { calm(); dlog('ui', `тап по слову «${tip.word}» — перевод от Пита`); setNotes(list => [...list, { id: `${list.length}`, text: tip.text, word: true }]) }, [calm])
   const wordTip = useWordTip({ dialog, rootRef, onTip: tipWord })
@@ -184,7 +184,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <PitToasts notes={notes} hideKey={`${answers}-${taskSeen}-${mia === 'gone' ? 1 : 0}`} onLive={setPitMsg} onWord={onWord} />
       <PitTask task={task} steps={steps} up={hello} open={sheet} hold={pitMsg} onShow={() => setTaskSeen(n => n + 1)} onToggle={() => { const show = pitMsg || !(sheet || hello); if (pitMsg) setTaskSeen(n => n + 1); dlog('ui', `просьба Пита: ${show ? 'показана' : 'скрыта'}`); setSheet(show); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
-        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} onVoice={voiced} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
         {kept && !listening && !typing && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
         <div className="dlgActions">
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">

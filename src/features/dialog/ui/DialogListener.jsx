@@ -23,6 +23,7 @@ const tapSeen = () => { try { return localStorage.getItem(TAP_SEEN) === '1' } ca
 const markTap = () => { try { localStorage.setItem(TAP_SEEN, '1') } catch { /* приватный режим */ } }
 export const LOCK_MS = 550 // услышан ВЕРНЫЙ ответ и за это время текст не изменился — запись закрывается, ответ засчитан (журнал владельца 2026-12-20: первое «Hi» услышано, но запись ждала дальше, он повторил — вышло «Hi hi» и отказ). Пауза нужна, чтобы «cheese… and pepperoni» не оборвать на «cheese»
 const VOICE_LEVEL = 0.05 // уровень микрофона, с которого звук считаем голосом (для журнала)
+const SPEECH_LEVEL = 0.12 // уровень, с которого это речь, а не шум кафе (в журналах голос — 0,18–0,3): отсчёт молчания заново
 const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-12-20: быстрое «Hi» в ответ на приветствие попадало в эту паузу — микрофон ещё не слушал, «hi не определяется»). Мия уже договорила (событие ended), хвоста хватает 0,2 с. Раньше: пауза перед автозапуском записи: хвост голоса Мии не попадает в микрофон, а прошлый заход распознавания успевает закрыться (слушатель пересоздаётся на каждую попытку — своей паузы между заходами у него нет)
 
 // Круг-микрофон хода диалога: те же компоненты и хук, что «Сказать фразу» и голосовое задание сцены (SayStage / SayMicPopup / useSayPhrase, вид
@@ -35,7 +36,7 @@ const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-1
 // АВТОМИКРОФОН (владелец 2026-12-03): Мия договорила — запись включается САМА (auto), если доступ к микрофону уже выдан и в этом запуске он уже работал по тапу; на iPhone — только когда
 // слушает Vosk (системное распознавание iOS без жеста не стартует и может записать «отказ»). Сбой движка (не «тишина») ответом тоже не считается — ни после автозапуска, ни после тапа. Автозапись, в которую ничего не сказали, ответом НЕ считается: микрофон просто гаснет (серый),
 // дальше — по тапу. Запись гасится и тогда, когда очередь ушла от ученика (заговорила Мия или Пит). Пока идёт запись, на месте надписи печатается то, что слышит распознавание (interim).
-function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null, onIgnore = null, onStart = null }) { // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
+function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null, onIgnore = null, onStart = null, onVoice = null }) { // onVoice() — слышен голос или пришёл текст: отсчёт молчания до подсказок начинается заново // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
   const data = useMemo(() => withFirstTail(dialogSayData(turn)), [turn]) // одиночное «Hi» не застревает в Vosk + путь звука записи в журнал (dialogMicTrace.js)
   const sp = useSayPhrase({ data, mic: dialogSound.mic }) // поток микрофона игры (без эхоподавления), открытый тапом по звонку
   const pop = useHudPopupExit(sp.phase === 'explain')
@@ -49,6 +50,7 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
   const [quiet] = useState(tapSeen) // слушатель пересоздаётся на каждую попытку — после первого же тапа надписи уже нет
   useEffect(() => { if (sp.phase === 'run') markTap() }, [sp.phase])
   const heardLive = sp.phase === 'run' ? capFirst(fixHomophones(String(sp.view?.interim ?? '').trim(), hints)) : ''
+  useEffect(() => { if (heardLive) onVoice?.() }, [heardLive, onVoice])
   useEffect(() => { if (heardLive) dlog('mic', { hear: heardLive }) }, [heardLive]) // что слышит распознавание по ходу записи — в журнал (раньше было видно только итог)
   const done = useRef(false) // ответ уже отдан наверх (досрочно, по верному услышанному) — итог записи больше не нужен
   const liveRaw = sp.phase === 'run' ? fixHomophones(String(sp.view?.interim ?? '').trim(), hints) : ''
@@ -73,6 +75,7 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
     off = levels.subscribe(v => { if (v > VOICE_LEVEL) { dlog('mic', { voice: Date.now() - tapAt.current, level: Math.round(v * 100) / 100 }); off?.(); off = null } })
     return () => off?.()
   }, [sp.phase, levels])
+  useEffect(() => (sp.phase === 'run' && onVoice ? levels?.subscribe?.(v => { if (v > SPEECH_LEVEL) onVoice() }) : undefined), [sp.phase, levels, onVoice])
   useEffect(() => {
     const before = was.current
     was.current = sp.phase

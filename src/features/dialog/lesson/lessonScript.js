@@ -3,12 +3,13 @@
 //   pills: [{ en, ru }], lead (перед своим примером), pick (номер пилюли Пита), turn («теперь ты»), afterPick: { 'ответ ученика': реплика }, after: [рус. реплики после ответа],
 //   reply: { text, ru, mean?, rate? } (ответ бариста голосом Пита), keep (фраза сверху остаётся следующему шагу), quick (входит во второй проход), solo (без примера Пита: ученик сразу говорит сам) }.
 // pairs — кандидаты на выделение [[en, ru], …] (markPlan.js): из них план берёт ОДНО слово на фразу/пилюлю, русское — в переводе; moduleWords — слова модуля (первый приоритет выделения).
-// key — ключевая фраза модуля («I'm trying to»): в репетиции подсвечена особым цветом в пилюлях и фразе сверху (keyPhrase.js); нет поля — подсветки нет.
+// key — ключевая фраза модуля («I'm trying to»); вместе с целевой фразой диалога (target) даёт phrases — фразы модуля, которые в репетиции зелёные везде (keyPhrase.js, markPlan.js).
 // hideTr — три реплики Пита перед третьим переводом (показ кнопки / кнопка в кружок / «верни вот сюда»; lessonRun.js привязывает к ним анимацию), строка — одна реплика.
 // tries — зачины Пита после касания пилюли («попробуй сказать», по кругу); outro — прощальная реплика (в старых уроках лежит в quick.outro).
 // ОДНА ВОЛНА (владелец 2026-12-18): второго прохода и развилки нет. Свой пример (demo) Пит показывает только в первых DEMO_STEPS шагах; дальше ученик выбирает сам. После касания пилюли Пит
 // произносит её как обычно — кроме пилюли, которую он сам только что показал в этом шаге (её уже слышали: сразу говорит ученик).
 // Смысл своей пилюли Пит говорит сам: «это значит, …» — метки по кругу (MARKS). Ключ озвучки — lessonKey(text): отдельно от реплик Мии с тем же текстом (их говорит Пит своим голосом).
+import { modulePhrases } from './keyPhrase.js'
 import { voiceKey, spokenText } from '../dialogVoiceKey.js'
 import { pairsOf } from './markPlan.js'
 
@@ -31,7 +32,7 @@ export function lessonOf(dialog) {
     }
   }).filter(Boolean)
   if (!steps.length) return null
-  return { intro: list(raw.intro), key: str(raw.key), noTap: str(raw.noTap), idle: list(raw.idle), hideTr: list(raw.hideTr), moduleWords: list(raw.moduleWords), tries: list(raw.tries), steps, outro: str(raw.outro) || str(raw.quick?.outro) }
+  return { intro: list(raw.intro), key: str(raw.key), phrases: modulePhrases(str(raw.key), dialog?.target), noTap: str(raw.noTap), idle: list(raw.idle), hideTr: list(raw.hideTr), moduleWords: list(raw.moduleWords), tries: list(raw.tries), steps, outro: str(raw.outro) || str(raw.quick?.outro) }
 }
 
 /** Смысл пилюли голосом: «это значит, привет» (метка по номеру шага — не одна и та же подряд) */

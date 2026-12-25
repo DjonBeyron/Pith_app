@@ -28,3 +28,10 @@ export function keyMask(tokens, key) {
   }
   return mask
 }
+
+/** Фразы модуля из данных финала: ключ урока (lesson.key), части целевой фразы (target.parts) и сама целевая фраза; длинные — первыми; с «I'm» ищется и «I am» */
+export function modulePhrases(key, target) {
+  const list = [key, ...(Array.isArray(target?.parts) ? target.parts : []), target?.phrase].map(s => norm(s).replace(/[.!?…]+$/, '').trim()).filter(Boolean)
+  const all = list.flatMap(s => [s, s.replace(/\bi'm\b/g, 'i am'), s.replace(/\bi am\b/g, "i'm")])
+  return [...new Set(all)].sort((a, b) => b.length - a.length)
+}

@@ -4,10 +4,11 @@ import WordLaneCat from '../../player/modules/rotate-phone/WordLaneCat.jsx'
 import { voskRuntime } from '../../../shared/lib/vosk/voskRuntime.js'
 import LessonPills from './LessonPills.jsx'
 import LessonTop from './LessonTop.jsx'
+import KeyText from './KeyText.jsx'
 import LessonTrDock from './LessonTrDock.jsx'
 import { useTrDockY } from './useTrDockY.js'
 import { useEarWaves } from './useEarWaves.js'
-import { planMarks } from './markPlan.js'
+import { planMarks, markRange } from './markPlan.js'
 import { pillTap, pillGo, pillWin } from '../ui/bellSound.js'
 import { soundOn, dialogSound } from '../ui/dialogSound.js'
 import { lessonBeats } from './lessonScript.js'
@@ -107,7 +108,7 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
         <LessonTrDock y={dockY} mode={st?.trMode ?? 'none'} open={trOpen} idle={!st?.top?.ruAll || !!st?.top?.hidden} pulse={!!st?.nudge} blink={!!st?.blink} onToggle={toggleTr} />
         {!!st?.old.length && <LessonPills key={`o${st.belt}`} pills={st.old} old stepKey="old" marks={marks} trOpen={trOpen} />}
         {st && <LessonPills key={`p${st.belt}`} pills={st.pills} you={you} ear={ear} picked={st.picked} tapOnly={st.tapOnly || st.fork} quick={st.quick} stepKey={`${st.at}-${st.fork ? 'f' : st.quick ? 'q' : 's'}`} marks={marks} trOpen={trOpen} onTap={(i, listen) => { if (!runRef.current?.tap(i, listen)) return; haptic(12); if (!st.quick || listen || st.tapOnly) pillTap() }} />}
-        {st?.sub && <p className="plsnSub" data-testid="lesson-sub">{st.sub}</p>}
+        {st?.sub && <p className="plsnSub" data-testid="lesson-sub"><KeyText text={st.sub} mark={lesson.phrases?.find(x => markRange(st.sub, x))} /></p>}
         <button type="button" className="plsnSkip" onClick={() => runRef.current?.skip()} aria-label="Пропустить реплику Пита" data-testid="lesson-skip" />
         <WordLaneCat apiRef={cat} />
       </div>

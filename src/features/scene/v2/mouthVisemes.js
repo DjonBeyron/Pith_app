@@ -68,6 +68,25 @@ export function holdWord(segs, minHold) {
   return s
 }
 
+// Короткие формы слова не теряются (владелец 2026-12-25: «рот в некоторых звуках не меняется»): holdWord отдаёт короткий отрезок длинному соседу, и согласные между одинаковыми
+// гласными пропадали — «справляешься» давало одну «а» на 400 мс. Перед ним: (1) короткие отрезки подряд (стечение согласных «вл», «йск») сливаются в один с формой самого длинного из них;
+// (2) отрезок, оставшийся короче minHold, дотягивается до minHold за счёт соседей — справа, потом слева, — пока у соседа остаётся не меньше minHold. Не хватило — как раньше, решает holdWord.
+export function spreadShort(segs, minHold) {
+  const s = []
+  for (const x of mergeSame(segs)) {
+    const last = s.at(-1)
+    if (last && last.short && dur(x) < minHold - EPS) { if (dur(x) > last.top) { last.code = x.code; last.top = dur(x) } last.end = x.end } else s.push({ ...x, short: dur(x) < minHold - EPS, top: dur(x) })
+  }
+  for (let i = 0; i < s.length; i++) {
+    let need = minHold - dur(s[i])
+    if (need <= EPS) continue
+    const R = s[i + 1], L = s[i - 1]
+    if (R) { const give = Math.max(0, Math.min(need, dur(R) - minHold)); s[i].end += give; R.at += give; need -= give }
+    if (L && need > EPS) { const give = Math.max(0, Math.min(need, dur(L) - minHold)); s[i].at -= give; L.end -= give }
+  }
+  return s.map(({ at, end, code }) => ({ at, end, code }))
+}
+
 // Дорожка рта: [{ at, end, code, w }] (секунды; w — индекс слова в timings), по порядку, без перекрытий. Негодные слова пропускаются
 export function buildCodeTrack(timings, minHold = MIN_HOLD) {
   const track = []
@@ -75,7 +94,7 @@ export function buildCodeTrack(timings, minHold = MIN_HOLD) {
     if (!t || !Number.isFinite(t.start) || !Number.isFinite(t.end) || t.end <= t.start) return
     let segs = wordSegments(String(t.word ?? ''), t.start, t.end)
     if (!segs.length) segs = [{ at: t.start, end: t.end, code: GENERIC }]
-    for (const s of holdWord(segs, minHold)) track.push({ ...s, w })
+    for (const s of holdWord(spreadShort(segs, minHold), minHold)) track.push({ ...s, w })
   })
   // Пауза короче minHold — не закрываем рот: прошлая форма держится до начала следующего слова
   for (let i = 1; i < track.length; i++) {

@@ -2,23 +2,25 @@ import { useEffect, useState } from 'react'
 import { Pizza, Coffee } from 'lucide-react'
 import '../../../styles/dialog-passage.css'
 
-const MIN_MS = { lesson: 950, cafe: 1500 } // сколько переход виден самое малое (= длительность заливки полосы, см. --fill в CSS)
+const MIN_MS = { lesson: 950, cafe: 2000 } // сколько «едем» самое малое, даже если всё загружено (полоса заливается за это время, --fill в CSS). Кафе — дольше: владелец 2026-12-25 «переход рваный и слишком быстрый»
+const SETTLE_MS = { lesson: 0, cafe: 350 } // то, куда едем, монтируется под ещё непрозрачным экраном; растворение — когда оно встало (иначе монтаж сцены дёргал само растворение)
 const OUT_MS = 420
 
 // Переход из чата финала (владелец 2026-12-17: карточек-ссылок в чате нет — выбрал, и сразу едем).
 // kind 'lesson' — тёмный экран «Репетиция с Питом» с полосой загрузки; kind 'cafe' — тематический: меловая вывеска MIKAFE, пицца и чашка, тёплая полоса; дальше сцена кафе (.dlgSceneIn).
-// ready — можно ли уже ехать (озвучка загружена): переход ждёт и своё малое время, и ready. onArrive — пора показать то, куда едем (под уходящим переходом);
+// ready — можно ли уже ехать (озвучка загружена): переход ждёт и своё малое время, и ready. onArrive — пора смонтировать то, куда едем (под переходом);
 // onEnd — переход растворился, его можно убрать.
 export default function DialogPassage({ kind, title = '', ready = true, onArrive, onEnd }) {
   const [min, setMin] = useState(false)
+  const [arrived, setArrived] = useState(false)
   const [out, setOut] = useState(false)
   useEffect(() => { const t = setTimeout(() => setMin(true), MIN_MS[kind] ?? 900); return () => clearTimeout(t) }, [kind])
   useEffect(() => {
-    if (!min || !ready || out) return undefined
+    if (!min || !ready || arrived) return
     // eslint-disable-next-line react-hooks/set-state-in-effect -- смена фазы по таймеру и готовности озвучки
-    setOut(true); onArrive?.()
-    return undefined
-  }, [min, ready, out, onArrive])
+    setArrived(true); onArrive?.()
+  }, [min, ready, arrived, onArrive])
+  useEffect(() => { if (!arrived) return undefined; const t = setTimeout(() => setOut(true), SETTLE_MS[kind] ?? 0); return () => clearTimeout(t) }, [arrived, kind])
   useEffect(() => { if (!out) return undefined; const t = setTimeout(() => onEnd?.(), OUT_MS); return () => clearTimeout(t) }, [out, onEnd])
   const cafe = kind === 'cafe'
   return (

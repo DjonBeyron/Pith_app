@@ -73,8 +73,7 @@ describe('mouthSync — рот по громкости: упреждение и 
     const sync = createMouthSync(audio, [], s => seen.push({ s, t: audio.currentTime }), { raf: f => { frame = f; return 1 }, caf: () => {}, now: () => wall, isHidden: () => false, lv, lead })
     sync.start()
     for (let ms = 8; ms < 1400; ms += 8) { wall = ms; audio.currentTime = ms / 1000; frame() }
-    const first = k => seen.find(x => x.s === k)?.t
-    return { half: first('half') ?? first('open'), open: first('open'), closed: seen.find(x => x.s === 'closed' && x.t > 0.6)?.t }
+    return { half: seen.find(x => x.s !== 'closed')?.t, open: seen.find(x => x.s === 'D')?.t, closed: seen.find(x => x.s === 'closed' && x.t > 0.6)?.t } // слов нет — общая форма по громкости: C приоткрыт, D широко
   }
   it('без упреждения: открыт на фронте, «широко» — сразу следом (не через 110 мс), закрыт сразу после конца звука (не через 70–110 мс)', () => {
     const r = run(0)

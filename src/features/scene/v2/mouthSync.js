@@ -1,7 +1,7 @@
 import { visemeAt } from './mouthRhythm.js'
-import { buildCodeTrack, createCodePicker, codeAtTrack } from './mouthVisemes.js'
-import { levelAt } from '../../../shared/lib/audioEnvelope.js'
-import { createMouthClock, mouthLeadSec, mouthLevelAt, rateOf } from './mouthClock.js'
+import { buildCodeTrack, createCodePicker } from './mouthVisemes.js'
+import { createEnvPicker, ENV_HALF_AT } from './mouthEnvPick.js'
+import { createMouthClock, mouthLeadSec, rateOf } from './mouthClock.js'
 import { createMouthDiag } from './mouthDiag.js'
 import { sceneTrace, sceneTraceEnabled } from './sceneTrace.js'
 import { voiceEnvReadyAt } from '../../../shared/lib/voiceEnv.js'
@@ -27,22 +27,14 @@ import { voiceEnvReadyAt } from '../../../shared/lib/voiceEnv.js'
 // (замер на стенде _stand/final/mouth.html, владелец 2026-12-25: «слегка не синхронно»).
 // Часы и упреждение (mouthClock.js): время файла между обновлениями currentTime досчитывается по performance.now() (ступенчатые часы iPhone), рот рисуется на lead раньше
 // звука (lead — опция, секунды файла; по умолчанию mouthLeadSec: кадр до экрана + фаза опроса), закрывается с половиной упреждения. Итог реплики — строка «рот: …» в трассе (mouthDiag.js).
-// Округлый рот (владелец 2026-12-23: «будто рта буквы О нет»): громкость не отличает «о» от «а», поэтому КОГДА рот открыт — решает громкость, а ФОРМУ на «о / у / w» даёт дорожка букв
-// (mouthVisemes.buildCodeTrack по таймингам слов): пока рот по громкости открыт и по буквам сейчас E (округлён) или F (трубочка) — в apply уходит этот код; иначе прежние три формы.
+// Какая форма у открытого рта (владелец 2026-12-23: «рта буквы О нет»; 2026-12-25: «рот в некоторых звуках не меняется») — по буквам слов, все девять форм, губы смыкаются на «п / б / м»,
+// степень открытия — по громкости относительно местного максимума: mouthEnvPick.js (там же пороги и выдержки ENV_*). В apply уходит 'closed' или код формы.
 // Таймеры/rAF/часы инъектируются для тестов.
 
 export const STALL_MS = 260
 export const HIDDEN_POLL_MS = 250
 export const WEAK_POLL_MS = 35
-export const ENV_HALF_AT = 0.12, ENV_OPEN_AT = 0.45, ENV_CLOSE_AT = 0.07, ENV_UNOPEN_AT = 0.33, ENV_HOLD_MS = 110, ENV_CLOSE_MS = 70
-export const envShape = level => (level >= ENV_OPEN_AT ? 'open' : level >= ENV_HALF_AT ? 'half' : 'closed')
-/** Следующая форма от текущей: закрыться — только ниже ENV_CLOSE_AT, из «открыт» в «приоткрыт» — ниже ENV_UNOPEN_AT (у порога форма не мечется) */
-export function envNext(held, level) {
-  if (held === 'closed') return envShape(level)
-  if (level < ENV_CLOSE_AT) return 'closed'
-  if (held === 'half') return level >= ENV_OPEN_AT ? 'open' : 'half'
-  return level < ENV_UNOPEN_AT ? 'half' : 'open'
-}
+export { ENV_HALF_AT, ENV_OPEN_AT, ENV_CLOSE_AT, ENV_UNOPEN_AT, ENV_HOLD_MS, ENV_CLOSE_MS, envShape, envNext } from './mouthEnvPick.js'
 
 export function createMouthSync(audio, timings, apply, {
   raf = globalThis.requestAnimationFrame, caf = globalThis.cancelAnimationFrame, timers = globalThis,
@@ -60,13 +52,11 @@ export function createMouthSync(audio, timings, apply, {
   let picker = v2 ? mkPicker(timings) : null
   let lastWord = -1
   const lvNow = () => (typeof lv === 'function' ? lv() : lv) // огибающая может появиться уже во время реплики (считается при прогреве)
-  let held = 'closed', heldAt = -Infinity, openAt = -Infinity // рот по громкости: текущая форма, когда сменилась и когда рот открылся из закрытого
+  const envPick = createEnvPicker() // рот по громкости: когда открыт — громкость, какая форма — буквы (mouthEnvPick.js)
   const clock = createMouthClock()
   let diag = null, leadS = 0
   // Огибающая подхвачена посреди реплики (досчиталась после старта): рот продолжает с той формы, что была по таймингам слов, — без лишнего закрытия на такт
   let began = null, picked = null, lastShape = 'closed' // began — время стены первого старта; picked — { wall, at } первого такта по огибающей
-  let round = null // дорожка букв для округлых форм (строится при первой надобности, сбрасывается с новыми таймингами)
-  const roundAt = t => { round ??= buildCodeTrack(current); const c = codeAtTrack(round, t); return c === 'E' || c === 'F' ? c : null }
 
   // Стоит ли звук (пауза / перемотка / нет данных / время не идёт)
   function stalled(t, wall) {
@@ -80,25 +70,22 @@ export function createMouthSync(audio, timings, apply, {
     const raw = audio.currentTime, wall = now()
     if (stalled(raw, wall)) { clock.reset(); apply(picker ? 'X' : 'closed'); schedule(); return }
     const at = clock.read(raw, wall, rateOf(audio)), t = at + leadS // at — время файла сейчас, t — с упреждением
-    let open
+    let open, code
     if (picker) {
       const r = picker.pick(t)
-      apply(r.code); open = r.code !== 'X'
+      apply(r.code); open = r.code !== 'X'; code = r.code
       if (r.word >= 0 && r.word !== lastWord) { lastWord = r.word; v2.onWord?.(r.word) }
     } else if (lvNow()) {
-      if (!picked) { picked = { wall, at }; if (lastShape !== 'closed') { held = lastShape; heldAt = wall; openAt = wall } }
-      const s = envNext(held, mouthLevelAt(sec => levelAt(lvNow(), sec), at, leadS)) // открыться — по громкости «через упреждение», закрыться — «через половину»
-      // из закрытого — сразу; «приоткрыт → широко» сразу после открытия (резкое начало звука) — тоже сразу; закрыться — не раньше ENV_CLOSE_MS после открытия; прочие смены — через ENV_HOLD_MS
-      const free = held === 'closed' || (s === 'open' && heldAt === openAt)
-      if (s !== held && (free || wall - (s === 'closed' ? openAt + ENV_CLOSE_MS : heldAt + ENV_HOLD_MS) >= 0)) { if (held === 'closed') openAt = wall; held = s; heldAt = wall }
-      apply((held !== 'closed' && roundAt(t)) || held); open = held !== 'closed'
+      if (!picked) { picked = { wall, at }; envPick.seed(lastShape, wall) }
+      code = envPick.pick(lvNow(), current, at, leadS, wall)
+      apply(code); open = code !== 'closed'
     } else {
       // Подсказка индекса слова — только вперёд; seek назад сбрасывает её
       const shape = visemeAt(current, t, hint)
-      apply(shape); open = shape !== 'closed'; lastShape = shape
+      apply(shape); open = shape !== 'closed'; lastShape = code = shape
       if (current?.length) hint = Math.max(0, indexHint(current, t, hint))
     }
-    diag?.sample(wall, raw, at, open)
+    diag?.sample(wall, raw, at, open, code)
     schedule()
   }
 
@@ -117,7 +104,7 @@ export function createMouthSync(audio, timings, apply, {
     start() {
       if (active) return
       active = true
-      hint = 0; lastT = -1; lastMove = now(); lastWord = -1; held = 'closed'; heldAt = -Infinity; openAt = -Infinity
+      hint = 0; lastT = -1; lastMove = now(); lastWord = -1; envPick.reset()
       picker?.reset(); clock.reset(); began ??= now()
       leadS = lead ?? mouthLeadSec({ pollMs, rate: rateOf(audio), audio })
       if (!diag && sceneTraceEnabled()) diag = createMouthDiag() // одна сводка на реплику: пауза и продолжение её не обнуляют
@@ -125,7 +112,7 @@ export function createMouthSync(audio, timings, apply, {
     },
     // Тайминги могут уточниться после старта (loadedmetadata → длительность файла)
     setTimings(t) {
-      current = t; hint = 0; round = null
+      current = t; hint = 0
       if (v2) picker = mkPicker(t)
     },
     stop() {
@@ -136,7 +123,7 @@ export function createMouthSync(audio, timings, apply, {
       if (diag) { // реплика кончилась или оборвана — строка «рот: …» в трассу
         const env = v2 ? null : lvNow(), ready = voiceEnvReadyAt(env)
         const envNote = !env || !picked ? null : picked.wall - began < 50 ? `огибающая готова ${ready != null && ready <= began ? `за ${Math.round(began - ready)} мс до старта` : 'к старту'}` : `огибающая подхвачена на ${Math.round(picked.at * 1000)} мс реплики`
-        const line = diag.report({ audio, lv: env, gateAt: ENV_HALF_AT, leadSec: leadS, pollMs, envNote, envFrom: picked?.at ?? 0 })
+        const line = diag.report({ audio, lv: env, gateAt: ENV_HALF_AT, leadSec: leadS, pollMs, envNote, envFrom: picked?.at ?? 0, wordAt: sec => current?.find?.(w => sec < w.end)?.word ?? null })
         diag = null
         if (line) sceneTrace(line)
       }

@@ -16,10 +16,10 @@ import { createCircleWarm } from './circleWarm.js'
 import { useCircleJoin, joinSrcOf, prepareCircleJoin, releaseCircleJoins } from './circleJoin.js'
 import { withVoice, circleVoiceLines } from '../dialogVoice.js'
 import { typingMs, gapMs, restMs, beforeDotsMs, dotsMs, FIRST_SOUND_WAIT_MS } from './dialogChatPace.js'
-import { playSound, preloadSounds, unlockAudio, onSoundPlayed, soundCtxState, whenSoundReady } from '../../../shared/lib/sounds.js'
+import { playSound, preloadSounds, unlockAudio, soundCtxState, whenSoundReady } from '../../../shared/lib/sounds.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
-import { clog, clogReset, chatJournal, micLine, audioLine } from './chatLog.js'
+import { clog, clogReset, chatJournal, micLine, audioLine, startSoundLog } from './chatLog.js'
 import { isMicBusy } from '../../../shared/lib/soundQuiet.js'
 
 // Обычный чат с Питом вокруг сцены (до кафе и после) — КОПИЯ чата урока (владелец 2026-12-01): корень `.lessonPlayer`, шапка `PlayerTopBar`, лента `.playerFeed` (новое сообщение внизу), ряды `.playerMsgRow`,
@@ -142,7 +142,9 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
     let live = true
     const go = () => { if (live) setArmed(shown) }
     const t = setTimeout(go, FIRST_SOUND_WAIT_MS)
-    ;(soundCtxState() === 'running' ? Promise.resolve() : whenSoundReady('typing-1')).then(go)
+    const asked = performance.now()
+    whenSoundReady('typing-1').then(() => { const ms = Math.round(performance.now() - asked); if (live && ms > 100) clog('sound', `typing-1 был готов через ${ms} мс`); go() })
+    whenSoundReady('message-in') // элемент «сообщение пришло» грузится, пока идут точки (без ожидания)
     return () => { live = false; clearTimeout(t) }
   }, [shown, wantsDots, quick])
   useEffect(() => {
@@ -164,7 +166,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   // Звук нового сообщения играет сама лента (к посадке пузыря); «картинка»-итог — не пузырь, лента её не озвучивает: тот же звук в тот же момент — отсюда
   useEffect(() => { if (quick || messages[shown - 1]?.kind !== 'report') return undefined; const t = setTimeout(() => playSound('message-in', 'финал-диалог: итог'), MSG_SOUND_AT); return () => clearTimeout(t) }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
   // Журнал чата (chatLog.js): что появилось и что прозвучало — по времени; уходит кнопкой «📤» (админ)
-  useEffect(() => { clogReset({ id: dialogId, messages: messages.length }); clog('mic', micLine()); const stopCircle = startCircleLog(); const stopMove = startCircleMoveLog(); const off = onSoundPlayed((name, d) => clog('sound', `зазвучал ${name}${d ? ` (${d.toFixed(2)} с)` : ''}, ctx ${soundCtxState()}`)); return () => { off(); stopCircle(); stopMove(); releaseCircleJoins() } }, []) // eslint-disable-line react-hooks/exhaustive-deps -- один раз на чат
+  useEffect(() => { clogReset({ id: dialogId, messages: messages.length }); clog('mic', micLine()); const stopCircle = startCircleLog(); const stopMove = startCircleMoveLog(); const off = startSoundLog(); return () => { off(); stopCircle(); stopMove(); releaseCircleJoins() } }, []) // eslint-disable-line react-hooks/exhaustive-deps -- один раз на чат
   useEffect(() => { for (const m of messages) if (m.kind === 'circle') prepareCircleJoin(circleVoiceLines(m.lines, voice), srcOf) }, [messages, voice, srcOf]) // переходное: кружки без цельного файла склеиваются заранее, ещё до своего появления в ленте
   useEffect(() => { clog('dots', dotsOn ? `показаны (шаг ${shown}${waitDots ? ', ждём итог' : toPanel ? ', перед панелью' : ''})` : 'скрыты') }, [dotsOn]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const m = messages[shown - 1]; if (m) clog('msg', { n: shown, kind: m.kind, text: String(m.text ?? m.title ?? '').slice(0, 40), busy: BLOCKING.has(m.kind), ctx: soundCtxState(), mic: micLine() }) }, [shown]) // eslint-disable-line react-hooks/exhaustive-deps

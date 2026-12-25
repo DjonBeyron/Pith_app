@@ -1,5 +1,5 @@
 /* Переходы из чата финала (features/dialog/ui/DialogPassage.jsx): оба — тёмный экран с заголовком и полосой; кафе — тематический (меловая вывеска, пицца, чашка); сцена кафе входит лёгким наездом (.dlgSceneIn). Только opacity и transform — без перерисовок (слабое устройство: Galaxy A50). */
-.dlgPass { position: absolute; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); background: #0e1016; transition: opacity 0.42s ease; animation: dlgPassDim 0.25s ease both; --fill: 0.95s; --bar: #b6fe3b; }
+.dlgPass { position: absolute; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom); background: #0e1016; transition: opacity 0.42s ease; animation: dlgPassDim 0.35s ease both; --fill: 0.95s; --bar: #b6fe3b; }
 .dlgPass.is-out { opacity: 0; pointer-events: none; }
 @keyframes dlgPassDim { from { opacity: 0; } to { opacity: 1; } }
 .dlgPassBox { width: min(100%, 320px); text-align: center; animation: popSpringIn 0.5s 0.12s backwards; }
@@ -10,7 +10,7 @@
 .dlgPassNote { margin: 10px 0 0; min-height: 1.3em; color: rgba(232, 234, 238, 0.6); font-size: 13px; }
 
 /* В кафе: тёплая карточка с меловой вывеской */
-.dlgPass--cafe { --fill: 1.4s; --bar: #ffd257; background: radial-gradient(ellipse at 50% 38%, #4a2f1d 0%, #2b1b12 62%, #1c120c 100%); }
+.dlgPass--cafe { --fill: 1.95s; --bar: #ffd257; background: radial-gradient(ellipse at 50% 38%, #4a2f1d 0%, #2b1b12 62%, #1c120c 100%); }
 .dlgPass--cafe .dlgPassTitle { color: #fff1d6; }
 .dlgPass--cafe .dlgPassBar { background: rgba(255, 210, 87, 0.16); }
 .dlgPass--cafe .dlgPassNote { color: rgba(255, 241, 214, 0.6); }

@@ -10,7 +10,14 @@ import { markKey } from './markPlan.js'
 function Pill({ p, i, old, you, hear, onTap, marks, trOpen }) {
   const ref = useRef(null)
   const pair = marks?.get(markKey(p.en)) ?? null
-  useLayoutEffect(() => { const b = ref.current, sm = b?.querySelector('small'); if (b) b.style.setProperty('--sh', `${sm ? sm.offsetHeight + 2 : 0}px`) }) // высота подписи: без неё текст пилюли плавно съезжает на половину этой высоты (центр)
+  useLayoutEffect(() => { // высота подписи: без неё текст пилюли стоит по центру (сдвиг на половину высоты), а при скрытии перевода плавно туда съезжает
+    const b = ref.current, sm = b?.querySelector('small')
+    if (!b) return
+    const fresh = !b.style.getPropertyValue('--sh') // пилюля только что встала на ленту (в том числе копия, уезжающая вверх): сдвиг ставим без перехода, иначе текст «дёргается» вслед за пилюлей
+    if (fresh) b.dataset.still = ''
+    b.style.setProperty('--sh', `${sm ? sm.offsetHeight + 2 : 0}px`)
+    if (fresh) { void b.offsetHeight; delete b.dataset.still }
+  })
   const mine = p.s === 'lit' || p.s === 'lit ear' || p.s === 'done' // пилюля ученика: зелёная, по залитой части — тёмный текст
   const text = <><b><KeyText text={p.en} mark={pair?.[0]} /></b>{p.ru && <small aria-hidden={!trOpen || undefined}><KeyText text={p.ru} mark={pair?.[1]} side={1} /></small>}</>
   return (

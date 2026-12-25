@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { usePlayerPreload } from '../player/usePlayerPreload.js'
 import { pLog } from '../../shared/lib/debug.js'
-import { preloadSounds } from '../../shared/lib/sounds.js'
+import { preloadSounds, warmSound } from '../../shared/lib/sounds.js'
 import { unlockSafely } from './launchUnlock.js'
 import useLaunchWatchdog from './useLaunchWatchdog.js'
 import { traceLaunch } from '../../shared/lib/launchTrace.js'
@@ -207,6 +207,7 @@ export default function LaunchPreloader({
     // только в жесте. Каждый шаг в try/catch (launchUnlock.js): исключение больше не обрывает тап «Начать/Продолжить»
     unlockSafely(nodes)
     if (pitDialog) unlockSafely([{ type: 'scene' }]) // финал-диалог: Мия говорит сценой — звук сцен открываем в этом же тапе (нод scene в уроке нет)
+    if (pitDialog) { warmSound('typing-1'); warmSound('message-in') } // чат начинается через мгновение: элементы, созданные вне касания, iPhone грузит только с этого тапа
     releaseBlobs()
     // Transfer logo blob ownership to player — clear ref so cleanup won't revoke it
     const logoForPlayer = logoBlobRef.current ?? teacherLogo

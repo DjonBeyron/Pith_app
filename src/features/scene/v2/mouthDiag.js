@@ -14,6 +14,8 @@ import { peekGameCtx } from '../../../shared/lib/gameAudioCtx.js'
 //  · «рот к огибающей: лаг N мс» — при каком сдвиге открытость рта лучше всего совпадает с громкостью файла: минус — рот раньше звука (так и задумано, ≈ упреждение),
 //    плюс — позже; «совп.» — доля тактов, где рот и громкость согласны при этом сдвиге. Только когда рот шёл по огибающей;
 //  · «огибающая готова за N мс до старта» / «подхвачена на N мс реплики» — успел ли расчёт огибающей к запуску (voiceEnv.requestVoiceEnv; до подхвата рот шёл по таймингам слов);
+//  · «формы: N смен (в секунду), дольше всего D 217 мс на 6,1 с («слово»); доли: C 30 %, …» — живость рта: сколько раз сменилась форма, какая форма открытого рта стояла дольше
+//    всех и на каком слове (рот «залип»), сколько времени реплики заняла каждая форма (closed / X — рот закрыт; коды A–H — mouthVisemes.js);
 //  · задержка вывода контекста игры (outputLatency / baseLatency), если звук шёл буфером.
 const MAX = 4096
 const LAG_MS = 200, LAG_STEP_MS = 5
@@ -36,10 +38,19 @@ export function bestMouthLag(t, open, n, lv, gateAt, from = 0) {
 export function createMouthDiag() {
   const t = new Float32Array(MAX), open = new Uint8Array(MAX)
   let n = 0, w0 = NaN, raw0 = 0, lastRaw = NaN, lastChange = 0, first = null, at500 = null, wEnd = 0, rawEnd = 0
+  const share = new Map() // форма → сколько мс стены она была на экране
+  let code = null, codeWall = 0, codeAt = 0, changes = 0, stuck = null // stuck — самая долгая форма открытого рта: { code, ms, at }
+  const closeRun = wall => {
+    if (code == null) return
+    const ms = wall - codeWall
+    share.set(code, (share.get(code) ?? 0) + ms)
+    if (code !== 'closed' && code !== 'X' && ms > (stuck?.ms ?? 0)) stuck = { code, ms, at: codeAt }
+  }
   let ticks = 0, tMin = Infinity, tMax = 0, tSum = 0, aheadSum = 0, aheadMax = 0, reads = 0, jump = 0
   return {
     /** Один такт рта: wall — performance.now(), raw — часы элемента (с), est — сглаженные часы (с), isOpen — рот открыт */
-    sample(wall, raw, est, isOpen) {
+    sample(wall, raw, est, isOpen, shape = null) {
+      if (shape != null && shape !== code) { closeRun(wall); if (code != null) changes++; code = shape; codeWall = wall; codeAt = est }
       if (Number.isNaN(w0)) { w0 = wall; raw0 = raw; lastRaw = raw; lastChange = wall }
       if (raw !== lastRaw) {
         const dw = wall - lastChange
@@ -54,8 +65,9 @@ export function createMouthDiag() {
       if (n < MAX) { t[n] = est; open[n] = isOpen ? 1 : 0; n++ }
     },
     /** Строка итога реплики; тактов мало — null. lv — огибающая, по которой шёл рот (или null), gateAt — её порог «рот открыт», leadSec — упреждение, pollMs — шаг таймера (0 — кадр) */
-    report({ audio = null, lv = null, gateAt = 0.12, leadSec = 0, pollMs = 0, envNote = null, envFrom = 0 } = {}) {
+    report({ audio = null, lv = null, gateAt = 0.12, leadSec = 0, pollMs = 0, envNote = null, envFrom = 0, wordAt = null } = {}) {
       if (reads < 10) return null
+      closeRun(wEnd); codeWall = wEnd
       const buffer = !!audio?.isBufferAudio
       const parts = [`часы ${buffer ? 'буфера Web Audio' : '<audio>.currentTime'}, опрос ${pollMs > 0 ? `таймер ${pollMs} мс` : 'каждый кадр'}`]
       parts.push(ticks ? `шаг часов мин/ср/макс ${r0(tMin)}/${r0(tSum / ticks)}/${r0(tMax)} мс (${ticks} изм. за ${reads} тактов), скачок вперёд до ${r0(jump)} мс` : 'часы не менялись')
@@ -65,6 +77,11 @@ export function createMouthDiag() {
       const lag = bestMouthLag(t, open, n, lv, gateAt, envFrom)
       parts.push(lag ? `рот к огибающей: лаг ${lag.lag} мс (совп. ${Math.round(lag.match * 100)} %)` : lv ? 'рот по огибающей (мало тактов для сдвига)' : 'рот не по огибающей (тайминги слов)')
       if (envNote) parts.push(envNote)
+      if (code != null && wEnd > w0) {
+        const word = stuck ? wordAt?.(stuck.at) : null
+        const top = [...share].sort((a, b) => b[1] - a[1]).map(([k, ms]) => `${k} ${r0(ms / (wEnd - w0) * 100)} %`).join(', ')
+        parts.push(`формы: ${changes} смен (${Math.round(changes / (wEnd - w0) * 10000) / 10} в с)${stuck ? `, дольше всего ${stuck.code} ${r0(stuck.ms)} мс на ${Math.round(stuck.at * 100) / 100} с${word ? ` («${word}»)` : ''}` : ''}; доли: ${top}`)
+      }
       if (buffer) { const c = peekGameCtx(); if (c) parts.push(`вывод: outputLatency ${Number.isFinite(c.outputLatency) ? r0(c.outputLatency * 1000) : '—'} мс, baseLatency ${Number.isFinite(c.baseLatency) ? r0(c.baseLatency * 1000) : '—'} мс`) }
       return `рот: ${parts.join('; ')}`
     },
