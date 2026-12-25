@@ -1,0 +1,500 @@
+ЖУРНАЛ ЧАТА ФИНАЛА
+Pithy — журнал финала-диалога, v3.3.587
+время: 2026-12-25T00:52:14.328Z
+диалог: {"id":"mikafe-pizza","seed":0,"turns":11,"voiceLines":430}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×638 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"id":"mikafe-pizza","messages":4}
+      0 ms  mic   игровой поток ЖИВ И ВКЛЮЧЁН, открытых потоков 1
+      1 ms  dots  скрыты
+      3 ms  mic   финал открыт с живым потоком прошлой игры — закрываем по-настоящему
+    904 ms  dots  показаны (шаг 0)
+   2412 ms  circ  {"кружок":"hi","реплики":[{"текст":"модуль почти позади, круто …","файл":"сеть","длит":11.66,"доСлова":0,"хвост":0}],"одинФайл":"свой","докачка":1}
+   2412 ms  dots  скрыты
+   2412 ms  msg   {"n":1,"kind":"circle","text":"","busy":true,"ctx":null,"mic":"игровой поток нет, открытых потоков 0"}
+   2412 ms  busy  кружок / голосовое играет
+   4863 ms  sound зазвучал typing-1 (1.18 с), ctx null
+   5444 ms  sound зазвучал message-in (0.05 с), ctx null
+  10429 ms  tap   {"на":"circleFrame","micBusy":false,"ctx":null,"mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: нет контекстов"}
+  10431 ms  audio {"звуки":"AudioContext звуков создан этим касанием (suspended)","сейчас":"сессия auto; контексты: sounds suspended 0 с"}
+  10587 ms  circ  +0 #1 тап (первый) → раскрыть: 200→354 px (×1.77), tx=88 ty=-6, слоем поверх ленты (видимая часть 65…800)
+  10587 ms  circ  +0 #1 раскрытие: статус=idle ended=false soundBlocked=false → play через 260 мс
+  10588 ms  circ  +1 жест: разблокировка аудио сцен (unlocked=true, ios=true, muted=false paused=false rs=1 t=0 dur=0 src=data)
+  10636 ms  circ  +49 аудио сцен (общий <audio>): прогрев тишиной ОТКАЗ AbortError (muted=true paused=false rs=0 t=0 dur=? src=blob)
+  10722 ms  audio {"звуки":"контекст звуков после конца касания: suspended → running"}
+  10834 ms  audio {"звуки":"контекст звуков после конца касания: suspended → running"}
+  10848 ms  circ  +261 #1 команда play: живого рендерера ещё нет — ждём до 0,5 с
+  10888 ms  circ  +301 #1 кружок дорос → живой SVG можно монтировать
+  10888 ms  circ  место (кружок дорос → живой SVG можно монтировать): {"к":[24,446,354,354],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(-6px) scale(1.77)"}
+  10890 ms  circ  +303 режиссёр создан: 1 реплик, loop=false
+  10890 ms  circ  +303 #1 состояние: idle 1/1 timer run=0 (idle 1 было 0 мс)
+  10890 ms  circ  место (состояние: idle 1/1 timer run=0 (idle 1 было 0 мс)): {"к":[24,446,354,354],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(-6px) scale(1.77)"}
+  10899 ms  circ  +312 #1 команда play → режиссёр (ждали 50 мс) (статус idle)
+  10899 ms  circ  +312 реплика 0 original «модуль почти позади, круто …»: файл из blob прогрева http:adf496a0-39c5-4a28-94a3- sound=true
+  10899 ms  circ  +312 файл «модуль почти позади, круто …»: play() (muted=false paused=false rs=0 t=0 dur=? src=blob) rate=1
+  10906 ms  circ  +319 рендерер: на экране (ratio=1)
+  10908 ms  circ  +321 #1 состояние: playing 1/1 audio run=1 (idle 1 было 18 мс)
+  10908 ms  circ  место (состояние: playing 1/1 audio run=1 (idle 1 было 18 мс)): {"к":[24,446,354,354],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(-6px) scale(1.77)"}
+  11111 ms  circ  +524 файл «модуль почти позади, круто …»: зазвучал через 212 мс (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+  11112 ms  circ  прогрев файла (в тапе): ok за 524 мс, rs=4 — элемент уже у реплики
+  11112 ms  circ  +525 файл «модуль почти позади, круто …»: play() ok (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+  11186 ms  circ  +599 #1 кольцо: анимация создана: T=11660 мс (один файл), звук на 60 мс, старт кольца через 40 мс
+  11236 ms  circ  движение (раскрытие): до {"к":[13,529,200,200],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":""} → после {"к":[24,446,354,354],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(-6px) scale(1.77)"}; кадры t:y/ширина/scrollTop [58:629/200/0 94:628.8/206.3/0 110:628.5/212.2/0 110:628.5/212.2/0 115:628.4/214.3/0 132:628.1/222.5/0 148:627.8/231.4/0 165:627.4/241.9/0 182:626.9/253.5/0 198:626.5/265.3/0 215:625.9/278.6/0 232:625.4/292.7/0 248:624.8/306.7/0 265:624.2/322.3/0 282:623.6/338.7/0 299:623/354/0 319:623/354/0 332:623/354/0 349:623/354/0 365:623/354/0 382:623/354/0 399:623/354/0 415:623/354/0 432:623/354/0 449:623/354/0 465:623/354/0 482:623/354/0 499:623/354/0 516:623/354/0 532:623/354/0 549:623/354/0 565:623/354/0 582:623/354/0 599:623/354/0 615:623/354/0 632:623/354/0 649:623/354/0]; скачки: нет
+  12592 ms  circ  +2005 снимок {"p":0.117,"расх":76,"статус":"playing","t":1.45,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+  14592 ms  circ  +4005 снимок {"p":0.288,"расх":69,"статус":"playing","t":3.45,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+  16592 ms  circ  +6005 снимок {"p":0.46,"расх":61,"статус":"playing","t":5.45,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+  18593 ms  circ  +8006 снимок {"p":0.631,"расх":53,"статус":"playing","t":7.45,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+  20593 ms  circ  +10006 снимок {"p":0.803,"расх":46,"статус":"playing","t":9.45,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+  22594 ms  circ  +12006 снимок {"p":0.974,"расх":38,"статус":"playing","t":11.45,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+  22632 ms  circ  +12045 файл «модуль почти позади, круто …»: часы: остаток 216 мс (t=11.49)
+  22883 ms  circ  +12296 файл «модуль почти позади, круто …»: часы: остаток 0 мс (t=11.7)
+  22905 ms  circ  +12318 файл «модуль почти позади, круто …»: ended за 12005 мс (muted=false paused=true rs=4 t=11.7 dur=11.7 src=blob)
+  22915 ms  circ  +12328 #1 состояние: ended 1/1 audio run=1 (playing 1 было 12006 мс)
+  22915 ms  circ  место (состояние: ended 1/1 audio run=1 (playing 1 было 12006 мс)): {"к":[24,446,354,354],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(-6px) scale(1.77)"}
+  22917 ms  circ  +12330 #1 раскрыт при статусе ended → авто-сворачивание через 700 мс, если статус не сменится
+  22917 ms  circ  место (раскрыт при статусе ended → авто-сворачивание через 700 мс, ): {"к":[24,446,354,354],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(-6px) scale(1.77)"}
+  22918 ms  circ  +12331 #1 кольцо: ended на 1 → сразу в конец
+  22921 ms  circ  +12334 кадр: поза успокаивается (4 частей) перед заморозкой
+  23178 ms  circ  +12591 #1 доиграла → onDone(played)
+  23181 ms  busy  доиграло — очередь свободна
+  23184 ms  dots  показаны (шаг 1)
+  23189 ms  sound зазвучал typing-1 (1.15 с), ctx running
+  23428 ms  circ  +12841 #1 кадр: поза успокоилась → можно замораживать (static)
+  23619 ms  circ  +13032 #1 свернуть: авто после конца сцены
+  24122 ms  circ  +13535 режиссёр: рендерер стал статичным → состояние сброшено в idle
+  24128 ms  circ  +13541 режиссёр уничтожен (был ended 0)
+  24274 ms  circ  движение (сворачивание — авто после конца сцены): до {"к":[24,446,354,354],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(-6px) scale(1.77)"} → после {"к":[13,529,200,200],"строка":[10,524,382,210],"лента":{"top":0,"sh":759,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":""}; кадры t:y/ширина/scrollTop [8:623/354/0 21:623.1/352.7/0 35:623.2/349.7/0 52:623.4/344.2/0 69:623.7/337/0 86:624/328.9/0 102:624.4/319/0 119:624.8/308.1/0 136:625.3/296.2/0 156:625.8/281.8/0 169:626.3/270.5/0 185:626.8/257/0 202:627.4/241.9/0 219:628/226/0 238:628.7/207.3/0 254:629/200/0 271:629/200/0 285:629/200/0 302:629/200/0 319:629/200/0 335:629/200/0 352:629/200/0 369:629/200/0 385:629/200/0 402:629/200/0 419:629/200/0 435:629/200/0 452:629/200/0 469:629/200/0 485:629/200/0 513:629/200/0 525:629/200/0 537:629/200/0 554:629/200/0 571:629/200/0 588:629/200/0 604:629/200/0 621:629/200/0 637:629/200/0 654:629/200/0]; скачки: нет
+  24595 ms  dots  скрыты
+  24595 ms  msg   {"n":2,"kind":"text","text":"В общем, нужно сгонять в кафе и заказать","busy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+  24784 ms  sound зазвучал message-in (0.05 с), ctx running
+  26093 ms  dots  показаны (шаг 2)
+  26093 ms  sound зазвучал typing-1 (1.15 с), ctx running
+  27507 ms  dots  скрыты
+  27507 ms  msg   {"n":3,"kind":"text","text":"Чтобы получить золотой билет 🎟, достато","busy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+  27693 ms  sound зазвучал message-in (0.03 с), ctx running
+  27920 ms  dots  показаны (шаг 3)
+  27921 ms  sound зазвучал typing-1 (1.15 с), ctx running
+  29325 ms  dots  скрыты
+  29325 ms  msg   {"n":4,"kind":"text","text":"порепетируем или сразу в кафе?","busy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+  29517 ms  sound зазвучал message-in (0.03 с), ctx running
+  29745 ms  dots  показаны (шаг 4, перед панелью)
+  29746 ms  sound зазвучал typing-1 (1.15 с), ctx running
+  31152 ms  dots  скрыты
+  31152 ms  panel панель выбора поднята
+ 141482 ms  tap   {"на":"playerMsgRow playerMsgRowCircle","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия playback; контексты: sounds running 2 мин"}
+ 143149 ms  tap   {"на":"playerText","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия playback; контексты: sounds running 2 мин"}
+ 144133 ms  tap   {"на":"circleFrame","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия playback; контексты: sounds running 2 мин"}
+ 144171 ms  circ  +0 #1 тап (через 133584 мс после прошлого) → раскрыть: 200→354 px (×1.77), tx=88 ty=0, слоем поверх ленты (видимая часть 65…709)
+ 144172 ms  circ  +2 #1 раскрытие: статус=ended ended=true soundBlocked=false → restart через 260 мс
+ 144172 ms  circ  +2 жест: разблокировка аудио сцен (unlocked=false, ios=true, muted=false paused=true rs=4 t=11.7 dur=11.7 src=blob)
+ 144186 ms  circ  +16 #1 раскрыт при статусе ended → авто-сворачивание через 700 мс, если статус не сменится
+ 144188 ms  circ  место (раскрыт при статусе ended → авто-сворачивание через 700 мс, ): {"к":[13,210,200,200],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"}
+ 144188 ms  circ  +18 аудио сцен (spare): прогрев тишиной ОТКАЗ AbortError (muted=false paused=false rs=0 t=0 dur=? src=data)
+ 144188 ms  circ  +18 аудио сцен (общий <audio>): прогрев тишиной ОТКАЗ AbortError (muted=true paused=false rs=0 t=0 dur=? src=blob)
+ 144322 ms  circ  прогрев файла (в тапе): ok за 140 мс, rs=0 — режиссёра ещё нет: элемент освобождён, реплика загрузит файл заново
+ 144444 ms  circ  +274 #1 команда restart: живого рендерера ещё нет — ждём до 0,5 с
+ 144473 ms  circ  +303 #1 кружок дорос → живой SVG можно монтировать
+ 144473 ms  circ  место (кружок дорос → живой SVG можно монтировать): {"к":[24,133,354,354],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"}
+ 144480 ms  circ  +310 режиссёр создан: 1 реплик, loop=false
+ 144480 ms  circ  +310 #1 состояние: idle 1/1 timer run=0 (ended 1 было 121566 мс)
+ 144480 ms  circ  место (состояние: idle 1/1 timer run=0 (ended 1 было 121566 мс)): {"к":[24,133,354,354],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"}
+ 144481 ms  circ  +311 #1 авто-сворачивание отменено через 293 мс
+ 144481 ms  circ  место (авто-сворачивание отменено через 293 мс): {"к":[24,133,354,354],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"}
+ 144492 ms  circ  +322 рендерер: на экране (ratio=1)
+ 144494 ms  circ  +324 #1 команда restart → режиссёр (ждали 50 мс) (статус idle)
+ 144494 ms  circ  +324 реплика 0 original «модуль почти позади, круто …»: файл из blob прогрева http:adf496a0-39c5-4a28-94a3- sound=true
+ 144495 ms  circ  +325 файл «модуль почти позади, круто …»: play() (muted=false paused=true rs=0 t=0 dur=? src=blob) rate=1
+ 144504 ms  circ  +334 #1 состояние: playing 1/1 audio run=1 (idle 1 было 24 мс)
+ 144504 ms  circ  место (состояние: playing 1/1 audio run=1 (idle 1 было 24 мс)): {"к":[24,133,354,354],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"}
+ 144672 ms  circ  +502 файл «модуль почти позади, круто …»: зазвучал через 178 мс (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+ 144673 ms  circ  +503 файл «модуль почти позади, круто …»: play() ok (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+ 144708 ms  circ  +538 #1 кольцо: анимация создана: T=11660 мс (один файл), звук на 15 мс, старт кольца через 85 мс
+ 144825 ms  circ  движение (раскрытие): до {"к":[13,210,200,200],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":""} → после {"к":[24,133,354,354],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"}; кадры t:y/ширина/scrollTop [40:310/211/0 48:310/214.3/0 53:310/216.6/0 75:310/227.9/0 87:310/235/0 103:310/245.2/0 120:310/257.1/0 137:310/269.9/0 153:310/282.7/0 170:310/297/0 187:310/312.1/0 203:310/327.1/0 221:310/344.7/0 237:310/354/0 254:310/354/0 270:310/354/0 287:310/354/0 306:310/354/0 321:310/354/0 337:310/354/0 354:310/354/0 370:310/354/0 387:310/354/0 404:310/354/0 420:310/354/0 437:310/354/0 454:310/354/0 470:310/354/0 487:310/354/0 506:310/354/0 521:310/354/0 537:310/354/0 554:310/354/0 571:310/354/0 587:310/354/0 604:310/354/0 621:310/354/0 637:310/354/0 654:310/354/0]; скачки: нет
+ 146171 ms  circ  +2001 снимок {"p":0.117,"расх":77,"статус":"playing","t":1.46,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 148172 ms  circ  +4002 снимок {"p":0.289,"расх":70,"статус":"playing","t":3.46,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 150173 ms  circ  +6003 снимок {"p":0.46,"расх":62,"статус":"playing","t":5.46,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 152174 ms  circ  +8004 снимок {"p":0.632,"расх":55,"статус":"playing","t":7.46,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 154174 ms  circ  +10004 снимок {"p":0.803,"расх":47,"статус":"playing","t":9.46,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 156175 ms  circ  +12005 снимок {"p":0.975,"расх":40,"статус":"playing","t":11.46,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 156184 ms  circ  +12014 файл «модуль почти позади, круто …»: часы: остаток 231 мс (t=11.47)
+ 156434 ms  circ  +12264 файл «модуль почти позади, круто …»: часы: остаток 0 мс (t=11.7)
+ 156454 ms  circ  +12284 файл «модуль почти позади, круто …»: ended за 11960 мс (muted=false paused=true rs=4 t=11.7 dur=11.7 src=blob)
+ 156473 ms  circ  +12303 #1 состояние: ended 1/1 audio run=1 (playing 1 было 11969 мс)
+ 156473 ms  circ  место (состояние: ended 1/1 audio run=1 (playing 1 было 11969 мс)): {"к":[24,133,354,354],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"}
+ 156475 ms  circ  +12305 #1 раскрыт при статусе ended → авто-сворачивание через 700 мс, если статус не сменится
+ 156475 ms  circ  место (раскрыт при статусе ended → авто-сворачивание через 700 мс, ): {"к":[24,133,354,354],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"}
+ 156475 ms  circ  +12305 #1 кольцо: ended на 1 → сразу в конец
+ 156477 ms  circ  +12307 кадр: поза успокаивается (4 частей) перед заморозкой
+ 157176 ms  circ  +13006 #1 свернуть: авто после конца сцены
+ 157678 ms  circ  +13508 режиссёр: рендерер стал статичным → состояние сброшено в idle
+ 157682 ms  circ  +13512 режиссёр уничтожен (был ended 0)
+ 157829 ms  circ  движение (сворачивание — авто после конца сцены): до {"к":[24,133,354,354],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(0px) scale(1.77)"} → после {"к":[13,210,200,200],"строка":[10,205,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":""}; кадры t:y/ширина/scrollTop [1:310/354/0 20:310/354/0 36:310/352.2/0 51:310/348.6/0 67:310/343/0 84:310/335.5/0 101:310/326.7/0 118:310/316.5/0 134:310/306/0 153:310/292.5/0 170:310/280.2/0 185:310/268/0 201:310/253.5/0 218:310/238.2/0 234:310/223.1/0 253:310/204.2/0 269:310/200/0 286:310/200/0 301:310/200/0 318:310/200/0 334:310/200/0 351:310/200/0 368:310/200/0 386:310/200/0 403:310/200/0 418:310/200/0 434:310/200/0 451:310/200/0 467:310/200/0 484:310/200/0 507:310/200/0 519:310/200/0 536:310/200/0 552:310/200/0 569:310/200/0 586:310/200/0 603:310/200/0 619:310/200/0 636:310/200/0 652:310/200/0]; скачки: нет
+ 163843 ms  tap   {"на":"dialog-choice-lesson","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия playback; контексты: sounds running 3 мин"}
+ 163909 ms  pick  lesson
+ 163920 ms  circ  +19750 жест: разблокировка аудио сцен (unlocked=false, ios=true, muted=false paused=true rs=4 t=11.7 dur=11.7 src=blob)
+ 164485 ms  panel панель выбора убрана
+ 164487 ms  circ  +20317 аудио сцен (spare): прогрев тишиной ОТКАЗ AbortError (muted=false paused=false rs=0 t=0 dur=? src=data)
+ 164509 ms  msg   {"n":5,"kind":"me","text":"Порепетировать","busy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+ 168243 ms  audio {"выход":"репетиция на паузе","касание":true,"до":"сессия playback; контексты: sounds running 3 мин, game running 4 с"}
+ 168279 ms  audio {"звуки":"элементы <audio> созданы этим касанием; AudioContext не создан — его создаст первое касание в чате","сейчас":"сессия auto; контексты: нет контекстов"}
+ 168282 ms  audio {"сброс":"закрыто контекстов 2 (sounds, game) за 38 мс","после":"сессия auto; контексты: нет контекстов","ctxЗвуков":null}
+ 168782 ms  dots  показаны (шаг 5)
+ 169509 ms  sound зазвучал typing-1 (1.18 с), ctx null
+ 170183 ms  dots  скрыты
+ 170183 ms  msg   {"n":6,"kind":"text","text":"репетиция на паузе. можно продолжить реп","busy":false,"ctx":null,"mic":"игровой поток нет, открытых потоков 0"}
+ 170385 ms  sound зазвучал message-in (0.05 с), ctx null
+ 170618 ms  dots  показаны (шаг 6, перед панелью)
+ 170635 ms  sound зазвучал typing-1 (1.18 с), ctx null
+ 172017 ms  dots  скрыты
+ 172017 ms  panel панель выбора поднята
+ 176263 ms  tap   {"на":"circleFrame","micBusy":false,"ctx":null,"mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: нет контекстов"}
+ 176264 ms  audio {"звуки":"AudioContext звуков создан этим касанием (suspended)","сейчас":"сессия auto; контексты: sounds suspended 0 с"}
+ 176637 ms  circ  +32467 жест: разблокировка аудио сцен (unlocked=false, ios=true, muted=false paused=false rs=1 t=0 dur=0 src=data)
+ 176667 ms  circ  +32497 аудио сцен (spare): прогрев тишиной ОТКАЗ AbortError (muted=false paused=false rs=0 t=0 dur=? src=data)
+ 176667 ms  circ  +0 #1 тап (через 32497 мс после прошлого) → раскрыть: 200→354 px (×1.77), tx=88 ty=55, слоем поверх ленты (видимая часть 65…709)
+ 176668 ms  circ  +1 #1 раскрытие: статус=ended ended=true soundBlocked=false → restart через 260 мс
+ 176668 ms  circ  +1 жест: разблокировка аудио сцен (unlocked=false, ios=true, muted=false paused=false rs=1 t=0 dur=0 src=data)
+ 176680 ms  circ  +13 #1 раскрыт при статусе ended → авто-сворачивание через 700 мс, если статус не сменится
+ 176681 ms  circ  место (раскрыт при статусе ended → авто-сворачивание через 700 мс, ): {"к":[13,87,200,200],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(55.33px) scale(1.77)"}
+ 176681 ms  circ  +14 аудио сцен (общий <audio>): прогрев тишиной ОТКАЗ AbortError (muted=true paused=false rs=0 t=0 dur=? src=blob)
+ 176681 ms  circ  +14 аудио сцен (spare): прогрев тишиной ОТКАЗ AbortError (muted=false paused=false rs=0 t=0 dur=? src=data)
+ 176681 ms  circ  +14 аудио сцен (общий <audio>): прогрев тишиной ОТКАЗ AbortError (muted=true paused=false rs=0 t=0 dur=? src=blob)
+ 176887 ms  audio {"звуки":"контекст звуков после конца касания: suspended → running"}
+ 176887 ms  audio {"звуки":"контекст звуков после конца касания: suspended → running"}
+ 176939 ms  circ  +272 #1 команда restart: живого рендерера ещё нет — ждём до 0,5 с
+ 176954 ms  circ  прогрев файла (в тапе): ok за 276 мс, rs=0 — режиссёра ещё нет: элемент освобождён, реплика загрузит файл заново
+ 176969 ms  circ  +302 #1 кружок дорос → живой SVG можно монтировать
+ 176969 ms  circ  место (кружок дорос → живой SVG можно монтировать): {"к":[24,65,354,354],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(55.33px) scale(1.77)"}
+ 176971 ms  circ  +304 режиссёр создан: 1 реплик, loop=false
+ 176971 ms  circ  +304 #1 состояние: idle 1/1 timer run=0 (ended 1 было 20498 мс)
+ 176971 ms  circ  место (состояние: idle 1/1 timer run=0 (ended 1 было 20498 мс)): {"к":[24,65,354,354],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(55.33px) scale(1.77)"}
+ 176972 ms  circ  +305 рендерер: на экране (ratio=1)
+ 176973 ms  circ  +306 #1 авто-сворачивание отменено через 292 мс
+ 176973 ms  circ  место (авто-сворачивание отменено через 292 мс): {"к":[24,65,354,354],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(55.33px) scale(1.77)"}
+ 176990 ms  circ  +323 #1 команда restart → режиссёр (ждали 50 мс) (статус idle)
+ 176990 ms  circ  +323 реплика 0 original «модуль почти позади, круто …»: файл из blob прогрева http:adf496a0-39c5-4a28-94a3- sound=true
+ 176990 ms  circ  +323 файл «модуль почти позади, круто …»: play() (muted=false paused=true rs=0 t=0 dur=? src=blob) rate=1
+ 177000 ms  circ  +333 #1 состояние: playing 1/1 audio run=1 (idle 1 было 29 мс)
+ 177000 ms  circ  место (состояние: playing 1/1 audio run=1 (idle 1 было 29 мс)): {"к":[24,65,354,354],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(55.33px) scale(1.77)"}
+ 177104 ms  circ  +437 файл «модуль почти позади, круто …»: зазвучал через 114 мс (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+ 177104 ms  circ  +437 файл «модуль почти позади, круто …»: play() ok (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+ 177139 ms  circ  +472 #1 кольцо: анимация создана: T=11660 мс (один файл), звук на 22 мс, старт кольца через 78 мс
+ 177322 ms  circ  движение (раскрытие): до {"к":[13,87,200,200],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":""} → после {"к":[24,65,354,354],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(55.33px) scale(1.77)"}; кадры t:y/ширина/scrollTop [14:194/220.4/0 170:237.2/340.7/0 219:242/354/0 221:242/354/0 221:242/354/0 238:242/354/0 255:242/354/0 271:242/354/0 294:242/354/0 305:242/354/0 321:242/354/0 338:242/354/0 355:242/354/0 372:242/354/0 388:242/354/0 405:242/354/0 422:242/354/0 438:242/354/0 455:242/354/0 472:242/354/0 488:242/354/0 505:242/354/0 522:242/354/0 538:242/354/0 555:242/354/0 572:242/354/0 589:242/354/0 605:242/354/0 622:242/354/0 639:242/354/0 655:242/354/0]; скачки: нет
+ 178669 ms  circ  +2002 снимок {"p":0.123,"расх":77,"статус":"playing","t":1.53,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 180670 ms  circ  +4003 снимок {"p":0.295,"расх":69,"статус":"playing","t":3.53,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 182670 ms  circ  +6003 снимок {"p":0.467,"расх":61,"статус":"playing","t":5.53,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 183863 ms  tap   {"на":"circleBackdrop","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 8 с"}
+ 183983 ms  circ  +7316 #1 свернуть: тап по подложке
+ 183990 ms  circ  +7323 #1 сворачивание повтора → режиссёр на паузу, поза успокаивается
+ 183993 ms  circ  +7326 файл «модуль почти позади, круто …»: отменена на 7002 мс (звучала)
+ 184029 ms  circ  +7362 кадр: поза успокаивается (4 частей) перед заморозкой
+ 184030 ms  circ  +7363 #1 состояние: paused 1/1 audio run=1 (playing 1 было 7030 мс)
+ 184030 ms  circ  место (состояние: paused 1/1 audio run=1 (playing 1 было 7030 мс)): {"к":[24,65,354,354],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":""}
+ 184032 ms  circ  +7365 #1 кольцо: скорость 0 (стоит) — статус paused
+ 184486 ms  circ  +7819 режиссёр: рендерер стал статичным → состояние сброшено в idle
+ 184490 ms  circ  +7823 режиссёр уничтожен (был paused 0)
+ 184490 ms  circ  +7823 #1 кружок свернули посреди повтора (paused 1) → фиксируем ended
+ 184490 ms  circ  +7823 #1 состояние: ended 1/1 timer run=1 (paused 1 было 460 мс)
+ 184491 ms  circ  место (состояние: ended 1/1 timer run=1 (paused 1 было 460 мс)): {"к":[13,87,200,200],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":""}
+ 184492 ms  circ  +7825 #1 кольцо: скорость 24.236641603606348× — ended на 0.584: доводка 4847 мс
+ 184625 ms  circ  движение (сворачивание — тап по подложке): до {"к":[24,65,354,354],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(55.33px) scale(1.77)"} → после {"к":[13,87,200,200],"строка":[10,82,382,210],"лента":{"top":0,"sh":668,"ch":668,"y":[53,721]},"окно":812,"виден":"целиком","tr":""}; кадры t:y/ширина/scrollTop [45:242/354/0 52:241.9/353.7/0 57:241.7/353.1/0 74:240.5/349.7/0 90:238.6/344.6/0 107:236/337.4/0 124:233/328.9/0 140:229.6/319.6/0 157:225.7/308.8/0 174:221.5/296.9/0 190:217.2/284.9/0 207:212.3/271.3/0 224:207.1/257/0 241:201.7/241.9/0 259:195.7/225/0 276:189.6/208.3/0 293:186.7/200/0 309:186.7/200/0 325:186.7/200/0 342:186.7/200/0 358:186.7/200/0 374:186.7/200/0 392:186.7/200/0 409:186.7/200/0 425:186.7/200/0 442:186.7/200/0 459:186.7/200/0 476:186.7/200/0 492:186.7/200/0 512:186.7/200/0 525:186.7/200/0 542:186.7/200/0 559:186.7/200/0 575:186.7/200/0 592:186.7/200/0 609:186.7/200/0 626:186.7/200/0 642:186.7/200/0]; скачки: нет
+ 191746 ms  tap   {"на":"dialog-chat-log","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 15 с"}
+ 193010 ms  tap   {"на":"sendLogPopText","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 17 с"}
+ 220399 ms  tap   {"на":"send-log-go","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 44 с"}
+ 222778 ms  tap   {"на":"dialog-choice-cafe","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 47 с"}
+ 222798 ms  pick  cafe
+ 222833 ms  panel панель выбора убрана
+ 222842 ms  msg   {"n":7,"kind":"me","text":"К Мии в кафе","busy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+ 225100 ms  circ  +48433 режиссёр создан: 1 реплик, loop=false
+ 225112 ms  circ  +48445 рендерер: на экране (ratio=0.493)
+ 230031 ms  circ  +53364 реплика 0 original «Hi! Welcome to Mikafe.»: файл из blob прогрева http:421ca9ee-4506-4175-a82d- sound=true
+ 230031 ms  circ  +53364 файл «Hi! Welcome to Mikafe.»: play() (muted=false paused=true rs=4 t=0 dur=2.11 src=blob) rate=0.88
+ 230032 ms  circ  +53365 файл «Hi! Welcome to Mikafe.»: зазвучал через 1 мс (muted=false paused=false rs=4 t=0 dur=2.11 src=blob)
+ 230032 ms  circ  +53365 файл «Hi! Welcome to Mikafe.»: play() ok (muted=false paused=false rs=4 t=0 dur=2.11 src=blob)
+ 232294 ms  circ  +55627 файл «Hi! Welcome to Mikafe.»: часы: остаток 174 мс (t=1.96)
+ 232435 ms  circ  +55768 файл «Hi! Welcome to Mikafe.»: ended за 2403 мс (muted=false paused=true rs=4 t=2.11 dur=2.11 src=blob)
+ 234929 ms  circ  +58262 режиссёр уничтожен (был ended 0)
+ 234929 ms  circ  +58262 режиссёр создан: 1 реплик, loop=false
+ 234936 ms  circ  +58269 рендерер: на экране (ratio=0.382)
+ 236197 ms  circ  +59530 реплика 0 original «What can I get you?»: файл из blob прогрева http:a0bd02c1-7870-4a0f-b47c- sound=true
+ 236197 ms  circ  +59530 файл «What can I get you?»: play() (muted=false paused=true rs=4 t=0 dur=1.22 src=blob) rate=0.88
+ 236550 ms  circ  +59883 файл «What can I get you?»: зазвучал через 353 мс (muted=false paused=false rs=4 t=0 dur=1.22 src=blob)
+ 236551 ms  circ  +59884 файл «What can I get you?»: play() ok (muted=false paused=false rs=4 t=0 dur=1.22 src=blob)
+ 237806 ms  circ  +61139 файл «What can I get you?»: часы: остаток 173 мс (t=1.07)
+ 237941 ms  circ  +61274 файл «What can I get you?»: ended за 1744 мс (muted=false paused=true rs=4 t=1.22 dur=1.22 src=blob)
+ 240554 ms  circ  +63887 режиссёр уничтожен (был ended 0)
+ 240554 ms  circ  +63887 режиссёр создан: 1 реплик, loop=false
+ 240562 ms  circ  +63895 рендерер: на экране (ratio=0.382)
+ 241817 ms  circ  +65150 реплика 0 original «Sure!»: файл из blob прогрева http:dc89dd13-5f5f-4851-aaa9- sound=true
+ 241817 ms  circ  +65150 файл «Sure!»: play() (muted=false paused=true rs=4 t=0 dur=0.79 src=blob) rate=0.88
+ 242169 ms  circ  +65502 файл «Sure!»: зазвучал через 352 мс (muted=false paused=false rs=4 t=0 dur=0.79 src=blob)
+ 242169 ms  circ  +65502 файл «Sure!»: play() ok (muted=false paused=false rs=4 t=0 dur=0.79 src=blob)
+ 242920 ms  circ  +66253 файл «Sure!»: часы: остаток 186 мс (t=0.63)
+ 243069 ms  circ  +66402 файл «Sure!»: ended за 1252 мс (muted=false paused=true rs=4 t=0.79 dur=0.79 src=blob)
+ 243079 ms  circ  +66412 режиссёр уничтожен (был ended 0)
+ 243079 ms  circ  +66412 режиссёр создан: 1 реплик, loop=false
+ 243085 ms  circ  +66418 рендерер: на экране (ratio=0.382)
+ 243364 ms  circ  +66697 реплика 0 original «Small or large for you?»: файл из blob прогрева http:492c2865-c4de-4991-92c0- sound=true
+ 243365 ms  circ  +66698 файл «Small or large for you?»: play() (muted=false paused=true rs=4 t=0 dur=1.87 src=blob) rate=0.88
+ 243615 ms  circ  +66948 файл «Small or large for you?»: зазвучал через 250 мс (muted=false paused=false rs=4 t=0 dur=1.87 src=blob)
+ 243616 ms  circ  +66949 файл «Small or large for you?»: play() ok (muted=false paused=false rs=4 t=0 dur=1.87 src=blob)
+ 245626 ms  circ  +68959 файл «Small or large for you?»: часы: остаток 155 мс (t=1.74)
+ 245743 ms  circ  +69076 файл «Small or large for you?»: ended за 2378 мс (muted=false paused=true rs=4 t=1.87 dur=1.87 src=blob)
+ 249038 ms  circ  +72371 рендерер: ВНЕ экрана (ratio=0)
+ 249039 ms  circ  +72372 режиссёр уничтожен (был ended 0)
+ 249040 ms  circ  +72373 режиссёр создан: 1 реплик, loop=false
+ 249048 ms  circ  +72381 рендерер: на экране (ratio=0.382)
+ 250302 ms  circ  +73635 реплика 0 original «Okay!»: файл из blob прогрева http:2975d64a-8e54-4463-9ca4- sound=true
+ 250302 ms  circ  +73635 файл «Okay!»: play() (muted=false paused=true rs=4 t=0 dur=0.74 src=blob) rate=0.88
+ 250654 ms  circ  +73987 файл «Okay!»: зазвучал через 352 мс (muted=false paused=false rs=4 t=0 dur=0.74 src=blob)
+ 250654 ms  circ  +73987 файл «Okay!»: play() ok (muted=false paused=false rs=4 t=0 dur=0.74 src=blob)
+ 251155 ms  circ  +74488 файл «Okay!»: часы: остаток 382 мс (t=0.41)
+ 251406 ms  circ  +74739 файл «Okay!»: часы: остаток 131 мс (t=0.63)
+ 251501 ms  circ  +74834 файл «Okay!»: ended за 1199 мс (muted=false paused=true rs=4 t=0.74 dur=0.74 src=blob)
+ 251510 ms  circ  +74843 режиссёр уничтожен (был ended 0)
+ 251510 ms  circ  +74843 режиссёр создан: 1 реплик, loop=false
+ 251518 ms  circ  +74851 рендерер: на экране (ratio=0.382)
+ 251798 ms  circ  +75131 реплика 0 original «And which one? Cheese or pe…»: файл из blob прогрева http:0ca55a4a-0244-46f8-83bf- sound=true
+ 251799 ms  circ  +75132 файл «And which one? Cheese or pe…»: play() (muted=false paused=true rs=4 t=0 dur=2.54 src=blob) rate=0.88
+ 252050 ms  circ  +75383 файл «And which one? Cheese or pe…»: зазвучал через 252 мс (muted=false paused=false rs=4 t=0 dur=2.54 src=blob)
+ 252051 ms  circ  +75384 файл «And which one? Cheese or pe…»: play() ok (muted=false paused=false rs=4 t=0 dur=2.54 src=blob)
+ 254827 ms  circ  +78160 файл «And which one? Cheese or pe…»: часы: остаток 153 мс (t=2.41)
+ 254944 ms  circ  +78277 файл «And which one? Cheese or pe…»: ended за 3145 мс (muted=false paused=true rs=4 t=2.54 dur=2.54 src=blob)
+ 258028 ms  circ  +81361 режиссёр уничтожен (был ended 0)
+ 258028 ms  circ  +81361 режиссёр создан: 1 реплик, loop=false
+ 258032 ms  circ  +81365 рендерер: на экране (ratio=0.382)
+ 259292 ms  circ  +82625 реплика 0 original «Good choice!»: файл из blob прогрева http:34e169ab-cf23-453d-8d1a- sound=true
+ 259293 ms  circ  +82626 файл «Good choice!»: play() (muted=false paused=true rs=4 t=0 dur=1.08 src=blob) rate=0.88
+ 259645 ms  circ  +82978 файл «Good choice!»: зазвучал через 351 мс (muted=false paused=false rs=4 t=0 dur=1.08 src=blob)
+ 259645 ms  circ  +82978 файл «Good choice!»: play() ok (muted=false paused=false rs=4 t=0 dur=1.08 src=blob)
+ 260647 ms  circ  +83980 файл «Good choice!»: часы: остаток 260 мс (t=0.85)
+ 260871 ms  circ  +84204 файл «Good choice!»: ended за 1578 мс (muted=false paused=true rs=4 t=1.08 dur=1.08 src=blob)
+ 260881 ms  circ  +84214 режиссёр уничтожен (был ended 0)
+ 260882 ms  circ  +84215 режиссёр создан: 1 реплик, loop=false
+ 260889 ms  circ  +84222 рендерер: на экране (ratio=0.382)
+ 261169 ms  circ  +84502 реплика 0 original «Would you like some chocola…»: файл из blob прогрева http:1d35b52a-a253-4e44-aac5- sound=true
+ 261169 ms  circ  +84502 файл «Would you like some chocola…»: play() (muted=false paused=true rs=4 t=0 dur=1.8 src=blob) rate=0.88
+ 261420 ms  circ  +84753 файл «Would you like some chocola…»: зазвучал через 251 мс (muted=false paused=false rs=4 t=0 dur=1.8 src=blob)
+ 261420 ms  circ  +84753 файл «Would you like some chocola…»: play() ok (muted=false paused=false rs=4 t=0 dur=1.8 src=blob)
+ 263178 ms  circ  +86511 файл «Would you like some chocola…»: часы: остаток 326 мс (t=1.51)
+ 263430 ms  circ  +86763 файл «Would you like some chocola…»: часы: остаток 73 мс (t=1.74)
+ 263466 ms  circ  +86799 файл «Would you like some chocola…»: ended за 2297 мс (muted=false paused=true rs=4 t=1.8 dur=1.8 src=blob)
+ 265610 ms  circ  +88943 режиссёр уничтожен (был ended 0)
+ 265611 ms  circ  +88944 режиссёр создан: 1 реплик, loop=false
+ 265613 ms  circ  +88946 рендерер: на экране (ratio=0.382)
+ 266873 ms  circ  +90206 реплика 0 original «Good choice!»: файл из blob прогрева http:34e169ab-cf23-453d-8d1a- sound=true
+ 266873 ms  circ  +90206 файл «Good choice!»: play() (muted=false paused=true rs=4 t=0 dur=1.08 src=blob) rate=0.88
+ 267224 ms  circ  +90557 файл «Good choice!»: зазвучал через 351 мс (muted=false paused=false rs=4 t=0 dur=1.08 src=blob)
+ 267224 ms  circ  +90557 файл «Good choice!»: play() ok (muted=false paused=false rs=4 t=0 dur=1.08 src=blob)
+ 268225 ms  circ  +91558 файл «Good choice!»: часы: остаток 265 мс (t=0.85)
+ 268453 ms  circ  +91786 файл «Good choice!»: ended за 1579 мс (muted=false paused=true rs=4 t=1.08 dur=1.08 src=blob)
+ 268464 ms  circ  +91797 режиссёр уничтожен (был ended 0)
+ 268464 ms  circ  +91797 режиссёр создан: 1 реплик, loop=false
+ 268471 ms  circ  +91804 рендерер: на экране (ratio=0.382)
+ 268751 ms  circ  +92084 реплика 0 original «A salad then? Very healthy!»: файл из blob прогрева http:0d3a57cc-6671-48a5-8e6e- sound=true
+ 268751 ms  circ  +92084 файл «A salad then? Very healthy!»: play() (muted=false paused=true rs=4 t=0 dur=2.11 src=blob) rate=0.88
+ 269003 ms  circ  +92336 файл «A salad then? Very healthy!»: зазвучал через 251 мс (muted=false paused=false rs=4 t=0 dur=2.11 src=blob)
+ 269003 ms  circ  +92336 файл «A salad then? Very healthy!»: play() ok (muted=false paused=false rs=4 t=0 dur=2.11 src=blob)
+ 271270 ms  circ  +94603 файл «A salad then? Very healthy!»: часы: остаток 171 мс (t=1.96)
+ 271411 ms  circ  +94744 файл «A salad then? Very healthy!»: ended за 2660 мс (muted=false paused=true rs=4 t=2.11 dur=2.11 src=blob)
+ 274189 ms  circ  +97522 режиссёр уничтожен (был ended 0)
+ 274190 ms  circ  +97523 режиссёр создан: 1 реплик, loop=false
+ 274191 ms  circ  +97524 рендерер: на экране (ratio=0.382)
+ 275451 ms  circ  +98784 реплика 0 original «Okay!»: файл из blob прогрева http:2975d64a-8e54-4463-9ca4- sound=true
+ 275451 ms  circ  +98784 файл «Okay!»: play() (muted=false paused=true rs=4 t=0 dur=0.74 src=blob) rate=0.88
+ 275803 ms  circ  +99136 файл «Okay!»: зазвучал через 352 мс (muted=false paused=false rs=4 t=0 dur=0.74 src=blob)
+ 275804 ms  circ  +99137 файл «Okay!»: play() ok (muted=false paused=false rs=4 t=0 dur=0.74 src=blob)
+ 276303 ms  circ  +99636 файл «Okay!»: часы: остаток 382 мс (t=0.41)
+ 276554 ms  circ  +99887 файл «Okay!»: часы: остаток 134 мс (t=0.63)
+ 276654 ms  circ  +99987 файл «Okay!»: ended за 1202 мс (muted=false paused=true rs=4 t=0.74 dur=0.74 src=blob)
+ 276672 ms  circ  +100005 рендерер: ВНЕ экрана (ratio=0)
+ 276675 ms  circ  +100008 режиссёр уничтожен (был ended 0)
+ 276675 ms  circ  +100008 режиссёр создан: 1 реплик, loop=false
+ 276685 ms  circ  +100018 рендерер: на экране (ratio=0.382)
+ 276971 ms  circ  +100304 реплика 0 original «A coffee then? Only one dol…»: файл из blob прогрева http:4542c461-2af4-4998-884f- sound=true
+ 276971 ms  circ  +100304 файл «A coffee then? Only one dol…»: play() (muted=false paused=true rs=4 t=0 dur=2.04 src=blob) rate=0.88
+ 277222 ms  circ  +100555 файл «A coffee then? Only one dol…»: зазвучал через 251 мс (muted=false paused=false rs=4 t=0 dur=2.04 src=blob)
+ 277223 ms  circ  +100556 файл «A coffee then? Only one dol…»: play() ok (muted=false paused=false rs=4 t=0 dur=2.04 src=blob)
+ 279242 ms  circ  +102575 файл «A coffee then? Only one dol…»: часы: остаток 335 мс (t=1.75)
+ 279494 ms  circ  +102827 файл «A coffee then? Only one dol…»: часы: остаток 84 мс (t=1.97)
+ 279541 ms  circ  +102874 файл «A coffee then? Only one dol…»: ended за 2570 мс (muted=false paused=true rs=4 t=2.04 dur=2.04 src=blob)
+ 281800 ms  circ  +105133 режиссёр уничтожен (был ended 0)
+ 281800 ms  circ  +105133 режиссёр создан: 1 реплик, loop=false
+ 281802 ms  circ  +105135 рендерер: на экране (ratio=0.382)
+ 283062 ms  circ  +106395 реплика 0 original «Sure!»: файл из blob прогрева http:dc89dd13-5f5f-4851-aaa9- sound=true
+ 283062 ms  circ  +106395 файл «Sure!»: play() (muted=false paused=true rs=4 t=0 dur=0.79 src=blob) rate=0.88
+ 283413 ms  circ  +106746 файл «Sure!»: зазвучал через 351 мс (muted=false paused=false rs=4 t=0 dur=0.79 src=blob)
+ 283414 ms  circ  +106747 файл «Sure!»: play() ok (muted=false paused=false rs=4 t=0 dur=0.79 src=blob)
+ 284164 ms  circ  +107497 файл «Sure!»: часы: остаток 189 мс (t=0.63)
+ 284314 ms  circ  +107647 файл «Sure!»: ended за 1252 мс (muted=false paused=true rs=4 t=0.79 dur=0.79 src=blob)
+ 284328 ms  circ  +107661 рендерер: ВНЕ экрана (ratio=0)
+ 284331 ms  circ  +107664 режиссёр уничтожен (был ended 0)
+ 284331 ms  circ  +107664 режиссёр создан: 1 реплик, loop=false
+ 284341 ms  circ  +107674 рендерер: на экране (ratio=0.382)
+ 284619 ms  circ  +107952 реплика 0 original «Here you go! See you soon!»: файл из blob прогрева http:52c2c730-5a06-4e3a-a69a- sound=true
+ 284619 ms  circ  +107952 файл «Here you go! See you soon!»: play() (muted=false paused=true rs=4 t=0 dur=1.7 src=blob) rate=0.88
+ 284871 ms  circ  +108204 файл «Here you go! See you soon!»: зазвучал через 252 мс (muted=false paused=false rs=4 t=0 dur=1.7 src=blob)
+ 284871 ms  circ  +108204 файл «Here you go! See you soon!»: play() ok (muted=false paused=false rs=4 t=0 dur=1.7 src=blob)
+ 286630 ms  circ  +109963 файл «Here you go! See you soon!»: часы: остаток 208 мс (t=1.52)
+ 286799 ms  circ  +110132 файл «Here you go! See you soon!»: ended за 2180 мс (muted=false paused=true rs=4 t=1.7 dur=1.7 src=blob)
+ 292541 ms  audio {"выход":"кафе пройдено","касание":true,"до":"сессия playback; контексты: sounds running 2 мин, game running 1 мин"}
+ 292757 ms  audio {"звуки":"элементы <audio> созданы этим касанием; AudioContext не создан — его создаст первое касание в чате","сейчас":"сессия auto; контексты: нет контекстов"}
+ 292815 ms  audio {"сброс":"закрыто контекстов 2 (sounds, game) за 274 мс","после":"сессия auto; контексты: нет контекстов","ctxЗвуков":null}
+ 296995 ms  circ  +120328 режиссёр уничтожен (был ended 0)
+ 297001 ms  dots  показаны (шаг 7)
+ 297018 ms  sound зазвучал typing-1 (0.00 с), ctx null
+ 298424 ms  dots  скрыты
+ 298424 ms  msg   {"n":8,"kind":"voice","text":"ну вот мы и вернулись, я всё записал, см","busy":true,"ctx":null,"mic":"игровой поток нет, открытых потоков 0"}
+ 298424 ms  busy  кружок / голосовое играет
+ 298772 ms  sound зазвучал message-in (0.05 с), ctx null
+ 301895 ms  tap   {"на":"playerAudioBtn","micBusy":false,"ctx":null,"mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: нет контекстов"}
+ 301895 ms  audio {"звуки":"AudioContext звуков создан этим касанием (suspended)","сейчас":"сессия auto; контексты: sounds suspended 0 с"}
+ 302171 ms  audio {"звуки":"контекст звуков после конца касания: suspended → running"}
+ 302281 ms  audio {"звуки":"контекст звуков после конца касания: suspended → running"}
+ 306082 ms  busy  доиграло — очередь свободна
+ 306084 ms  dots  показаны (шаг 8)
+ 306084 ms  sound зазвучал typing-1 (1.15 с), ctx running
+ 307501 ms  dots  скрыты
+ 307501 ms  msg   {"n":9,"kind":"text","text":"Спасибо, большая пицца с двумя начинками","busy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+ 307724 ms  sound зазвучал message-in (0.03 с), ctx running
+ 308994 ms  dots  показаны (шаг 9)
+ 308994 ms  sound зазвучал typing-1 (1.15 с), ctx running
+ 310413 ms  dots  скрыты
+ 310413 ms  msg   {"n":10,"kind":"text","text":"⭐☆⭐ Две из трёх: без подсказок получилос","busy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+ 310643 ms  sound зазвучал message-in (0.03 с), ctx running
+ 310828 ms  dots  показаны (шаг 10)
+ 310828 ms  sound зазвучал typing-1 (1.15 с), ctx running
+ 312262 ms  dots  скрыты
+ 312262 ms  msg   {"n":11,"kind":"report","text":"","busy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+ 312466 ms  sound зазвучал message-in (0.03 с), ctx running
+ 314861 ms  dots  показаны (шаг 11)
+ 314862 ms  sound зазвучал typing-1 (1.15 с), ctx running
+ 316264 ms  circ  {"кружок":"closing","реплики":[{"текст":"вот это и есть живая речь, …","файл":"blob","длит":7.48,"доСлова":0,"хвост":0}],"одинФайл":"свой","докачка":0}
+ 316264 ms  dots  скрыты
+ 316264 ms  msg   {"n":12,"kind":"circle","text":"","busy":true,"ctx":"running","mic":"игровой поток нет, открытых потоков 0"}
+ 316264 ms  busy  кружок / голосовое играет
+ 316496 ms  sound зазвучал message-in (0.03 с), ctx running
+ 317112 ms  tap   {"на":"dlgRepWords","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 15 с"}
+ 319003 ms  tap   {"на":"playerText","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 17 с"}
+ 320138 ms  tap   {"на":"circleFrame","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 18 с"}
+ 320176 ms  circ  +0 #1 тап (через 143509 мс после прошлого) → раскрыть: 200→354 px (×1.77), tx=88 ty=154, слоем поверх ленты (видимая часть 65…800)
+ 320177 ms  circ  +1 #1 раскрытие: статус=ended ended=true soundBlocked=false → restart через 260 мс
+ 320177 ms  circ  +1 жест: разблокировка аудио сцен (unlocked=false, ios=true, muted=false paused=true rs=4 t=6.86 dur=11.7 src=blob)
+ 320189 ms  circ  +13 #1 раскрыт при статусе ended → авто-сворачивание через 700 мс, если статус не сменится
+ 320191 ms  circ  место (раскрыт при статусе ended → авто-сворачивание через 700 мс, ): {"к":[13,-12,200,200],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"частично","tr":"translateX(88px) translateY(154.33px) scale(1.77)"}
+ 320191 ms  circ  +15 аудио сцен (spare): прогрев тишиной ОТКАЗ AbortError (muted=false paused=false rs=0 t=0 dur=? src=data)
+ 320191 ms  circ  +15 аудио сцен (общий <audio>): прогрев тишиной ОТКАЗ AbortError (muted=true paused=false rs=0 t=0 dur=? src=blob)
+ 320325 ms  circ  прогрев файла (в тапе): ok за 139 мс, rs=0 — режиссёра ещё нет: элемент освобождён, реплика загрузит файл заново
+ 320448 ms  circ  +272 #1 команда restart: живого рендерера ещё нет — ждём до 0,5 с
+ 320478 ms  circ  +302 #1 кружок дорос → живой SVG можно монтировать
+ 320478 ms  circ  место (кружок дорос → живой SVG можно монтировать): {"к":[24,65,354,354],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(154.33px) scale(1.77)"}
+ 320483 ms  circ  +307 режиссёр создан: 1 реплик, loop=false
+ 320483 ms  circ  +307 #1 состояние: idle 1/1 timer run=0 (ended 1 было 135993 мс)
+ 320483 ms  circ  место (состояние: idle 1/1 timer run=0 (ended 1 было 135993 мс)): {"к":[24,65,354,354],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(154.33px) scale(1.77)"}
+ 320484 ms  circ  +308 #1 авто-сворачивание отменено через 293 мс
+ 320484 ms  circ  место (авто-сворачивание отменено через 293 мс): {"к":[24,65,354,354],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(154.33px) scale(1.77)"}
+ 320496 ms  circ  +320 рендерер: на экране (ratio=1)
+ 320499 ms  circ  +323 #1 команда restart → режиссёр (ждали 50 мс) (статус idle)
+ 320500 ms  circ  +324 реплика 0 original «модуль почти позади, круто …»: файл из blob прогрева http:adf496a0-39c5-4a28-94a3- sound=true
+ 320500 ms  circ  +324 файл «модуль почти позади, круто …»: play() (muted=false paused=true rs=0 t=0 dur=? src=blob) rate=1
+ 320516 ms  circ  +340 #1 состояние: playing 1/1 audio run=1 (idle 1 было 33 мс)
+ 320516 ms  circ  место (состояние: playing 1/1 audio run=1 (idle 1 было 33 мс)): {"к":[24,65,354,354],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(154.33px) scale(1.77)"}
+ 320625 ms  circ  +449 файл «модуль почти позади, круто …»: зазвучал через 125 мс (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+ 320625 ms  circ  +449 файл «модуль почти позади, круто …»: play() ok (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+ 320663 ms  circ  +487 #1 кольцо: анимация создана: T=11660 мс (один файл), звук на 24 мс, старт кольца через 76 мс
+ 320830 ms  circ  движение (раскрытие): до {"к":[13,-12,200,200],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"частично","tr":""} → после {"к":[24,65,354,354],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(154.33px) scale(1.77)"}; кадры t:y/ширина/scrollTop [40:87.7/200/679 49:88.1/200.4/679 53:88.5/200.9/679 74:93.1/205.4/679 86:97.1/209.4/679 103:104.3/216.6/679 120:112.9/225.1/679 136:122.1/234.4/679 154:133.7/245.9/679 170:144.9/257.1/679 186:156.9/269.1/679 203:170.5/282.7/679 220:184.9/297/679 236:199.1/311.2/679 253:215/327.1/679 271:232.7/344.7/679 287:242/354/679 305:242/354/679 320:242/354/679 339:242/354/679 354:242/354/679 370:242/354/679 387:242/354/679 403:242/354/679 420:242/354/679 437:242/354/679 453:242/354/679 470:242/354/679 487:242/354/679 504:242/354/679 520:242/354/679 537:242/354/679 554:242/354/679 570:242/354/679 587:242/354/679 604:242/354/679 621:242/354/679 637:242/354/679 654:242/354/679]; скачки: нет
+ 322177 ms  circ  +2001 снимок {"p":0.122,"расх":76,"статус":"playing","t":1.52,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 324179 ms  circ  +4002 снимок {"p":0.294,"расх":69,"статус":"playing","t":3.52,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 326180 ms  circ  +6003 снимок {"p":0.465,"расх":61,"статус":"playing","t":5.52,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 328180 ms  circ  +8004 снимок {"p":0.638,"расх":54,"статус":"playing","t":7.52,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 330180 ms  circ  +10004 снимок {"p":0.81,"расх":46,"статус":"playing","t":9.52,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 332139 ms  circ  +11963 файл «модуль почти позади, круто …»: часы: остаток 222 мс (t=11.48)
+ 332181 ms  circ  +12005 снимок {"p":0.981,"расх":39,"статус":"playing","t":11.52,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 332390 ms  circ  +12214 файл «модуль почти позади, круто …»: часы: остаток 0 мс (t=11.7)
+ 332404 ms  circ  +12228 файл «модуль почти позади, круто …»: ended за 11904 мс (muted=false paused=true rs=4 t=11.7 dur=11.7 src=blob)
+ 332419 ms  circ  +12243 #1 состояние: ended 1/1 audio run=1 (playing 1 было 11902 мс)
+ 332419 ms  circ  место (состояние: ended 1/1 audio run=1 (playing 1 было 11902 мс)): {"к":[24,65,354,354],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(154.33px) scale(1.77)"}
+ 332421 ms  circ  +12245 кадр: поза успокаивается (4 частей) перед заморозкой
+ 332423 ms  circ  +12247 #1 раскрыт при статусе ended → авто-сворачивание через 700 мс, если статус не сменится
+ 332423 ms  circ  место (раскрыт при статусе ended → авто-сворачивание через 700 мс, ): {"к":[24,65,354,354],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(154.33px) scale(1.77)"}
+ 332423 ms  circ  +12247 #1 кольцо: ended на 1 → сразу в конец
+ 333124 ms  circ  +12948 #1 свернуть: авто после конца сцены
+ 333626 ms  circ  +13450 режиссёр: рендерер стал статичным → состояние сброшено в idle
+ 333631 ms  circ  +13455 режиссёр уничтожен (был ended 0)
+ 333767 ms  circ  движение (сворачивание — авто после конца сцены): до {"к":[24,65,354,354],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(154.33px) scale(1.77)"} → после {"к":[13,-12,200,200],"строка":[10,-17,382,210],"лента":{"top":679,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"частично","tr":""}; кадры t:y/ширина/scrollTop [9:242/354/679 26:240.2/352.2/679 41:236.6/348.6/679 58:231/343/679 74:223.5/335.5/679 91:214.6/326.7/679 108:204.5/316.5/679 124:193.9/306/679 143:180.3/292.5/679 160:167.2/279.4/679 176:154.1/266.3/679 191:141.3/253.5/679 208:125.9/238.2/679 224:110.8/223.1/679 243:91.9/204.2/679 260:87.7/200/679 276:87.7/200/679 291:87.7/200/679 308:87.7/200/679 324:87.7/200/679 341:87.7/200/679 357:87.7/200/679 374:87.7/200/679 391:87.7/200/679 407:87.7/200/679 424:87.7/200/679 441:87.7/200/679 458:87.7/200/679 474:87.7/200/679 491:87.7/200/679 510:87.7/200/679 526:87.7/200/679 543:87.7/200/679 559:87.7/200/679 576:87.7/200/679 593:87.7/200/679 609:87.7/200/679 626:87.7/200/679 643:87.7/200/679]; скачки: нет
+ 335041 ms  tap   {"на":"playerText","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 33 с"}
+ 337221 ms  tap   {"на":"circleFrame","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 35 с"}
+ 337251 ms  circ  +17075 жест: разблокировка аудио сцен (unlocked=false, ios=true, muted=false paused=true rs=4 t=11.7 dur=11.7 src=blob)
+ 337257 ms  circ  +17081 аудио сцен (spare): прогрев тишиной ОТКАЗ AbortError (muted=false paused=false rs=0 t=0 dur=? src=data)
+ 337257 ms  circ  +0 #1 тап (через 17081 мс после прошлого) → раскрыть: 200→354 px (×1.77), tx=88 ty=255, слоем поверх ленты (видимая часть 65…800)
+ 337258 ms  circ  +1 #1 раскрытие: статус=ended ended=true soundBlocked=false → restart через 260 мс
+ 337258 ms  circ  +1 жест: разблокировка аудио сцен (unlocked=false, ios=true, muted=false paused=true rs=4 t=11.7 dur=11.7 src=blob)
+ 337288 ms  circ  +31 #1 раскрыт при статусе ended → авто-сворачивание через 700 мс, если статус не сменится
+ 337289 ms  circ  место (раскрыт при статусе ended → авто-сворачивание через 700 мс, ): {"к":[13,-113,200,200],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"частично","tr":"translateX(88px) translateY(255.33px) scale(1.77)"}
+ 337289 ms  circ  +32 аудио сцен (spare): прогрев тишиной ОТКАЗ AbortError (muted=false paused=false rs=0 t=0 dur=? src=data)
+ 337289 ms  circ  +32 аудио сцен (общий <audio>): прогрев тишиной ОТКАЗ AbortError (muted=true paused=false rs=0 t=0 dur=? src=blob)
+ 337425 ms  circ  прогрев файла (в тапе): ok за 141 мс, rs=0 — режиссёра ещё нет: элемент освобождён, реплика загрузит файл заново
+ 337547 ms  circ  +290 #1 команда restart: живого рендерера ещё нет — ждём до 0,5 с
+ 337559 ms  circ  +302 #1 кружок дорос → живой SVG можно монтировать
+ 337560 ms  circ  место (кружок дорос → живой SVG можно монтировать): {"к":[23,52,343,343],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"частично","tr":"translateX(88px) translateY(255.33px) scale(1.77)"}
+ 337565 ms  circ  +308 режиссёр создан: 1 реплик, loop=false
+ 337565 ms  circ  +308 #1 состояние: idle 1/1 timer run=0 (ended 1 было 5147 мс)
+ 337565 ms  circ  место (состояние: idle 1/1 timer run=0 (ended 1 было 5147 мс)): {"к":[24,65,354,354],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(255.33px) scale(1.77)"}
+ 337566 ms  circ  +309 #1 авто-сворачивание отменено через 277 мс
+ 337566 ms  circ  место (авто-сворачивание отменено через 277 мс): {"к":[24,65,354,354],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(255.33px) scale(1.77)"}
+ 337578 ms  circ  +321 рендерер: на экране (ratio=1)
+ 337598 ms  circ  +341 #1 команда restart → режиссёр (ждали 50 мс) (статус idle)
+ 337598 ms  circ  +341 реплика 0 original «модуль почти позади, круто …»: файл из blob прогрева http:adf496a0-39c5-4a28-94a3- sound=true
+ 337598 ms  circ  +341 файл «модуль почти позади, круто …»: play() (muted=false paused=true rs=0 t=0 dur=? src=blob) rate=1
+ 337608 ms  circ  +351 #1 состояние: playing 1/1 audio run=1 (idle 1 было 43 мс)
+ 337608 ms  circ  место (состояние: playing 1/1 audio run=1 (idle 1 было 43 мс)): {"к":[24,65,354,354],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(255.33px) scale(1.77)"}
+ 337718 ms  circ  +461 файл «модуль почти позади, круто …»: зазвучал через 120 мс (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+ 337718 ms  circ  +461 файл «модуль почти позади, круто …»: play() ok (muted=false paused=false rs=4 t=0 dur=11.7 src=blob)
+ 337745 ms  circ  +488 #1 кольцо: анимация создана: T=11660 мс (один файл), звук на 8 мс, старт кольца через 92 мс
+ 337912 ms  circ  движение (раскрытие): до {"к":[13,-113,200,200],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"частично","tr":""} → после {"к":[24,65,354,354],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(255.33px) scale(1.77)"}; кадры t:y/ширина/scrollTop [59:-13.3/200/578 66:-12.8/200.3/578 71:-11.9/200.9/578 87:-6.6/204/578 104:2.3/209.4/578 121:14.1/216.6/578 137:27.5/224.6/578 154:43.6/234.4/578 172:62.8/245.9/578 188:81.4/257.1/578 204:101.3/269.1/578 221:123.8/282.7/578 237:146.1/296.2/578 254:171.1/311.2/578 271:197.3/327.1/578 288:224.9/343.7/578 306:242/354/578 321:242/354/578 338:242/354/578 355:242/354/578 371:242/354/578 388:242/354/578 404:242/354/578 421:242/354/578 440:242/354/578 455:242/354/578 471:242/354/578 488:242/354/578 504:242/354/578 521:242/354/578 538:242/354/578 554:242/354/578 571:242/354/578 588:242/354/578 605:242/354/578 621:242/354/578 638:242/354/578 655:242/354/578]; скачки: +306: уже стоял, сдвиг y 17 / размер 10
+ 339259 ms  circ  +2002 снимок {"p":0.121,"расх":77,"статус":"playing","t":1.5,"dur":11.7,"paused":false,"rs":4,"src":"blob"}
+ 339535 ms  tap   {"на":"circleBackdrop","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 38 с"}
+ 339633 ms  circ  +2376 #1 свернуть: тап по подложке
+ 339636 ms  circ  +2379 #1 сворачивание повтора → режиссёр на паузу, поза успокаивается
+ 339636 ms  circ  +2379 файл «модуль почти позади, круто …»: отменена на 2038 мс (звучала)
+ 339670 ms  circ  +2413 кадр: поза успокаивается (4 частей) перед заморозкой
+ 339671 ms  circ  +2414 #1 состояние: paused 1/1 audio run=1 (playing 1 было 2063 мс)
+ 339671 ms  circ  место (состояние: paused 1/1 audio run=1 (playing 1 было 2063 мс)): {"к":[24,65,354,354],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":""}
+ 339672 ms  circ  +2415 #1 кольцо: скорость 0 (стоит) — статус paused
+ 340134 ms  circ  +2877 режиссёр: рендерер стал статичным → состояние сброшено в idle
+ 340138 ms  circ  +2881 режиссёр уничтожен (был paused 0)
+ 340138 ms  circ  +2881 #1 кружок свернули посреди повтора (paused 1) → фиксируем ended
+ 340138 ms  circ  +2881 #1 состояние: ended 1/1 timer run=1 (paused 1 было 467 мс)
+ 340139 ms  circ  место (состояние: ended 1/1 timer run=1 (paused 1 было 467 мс)): {"к":[13,-113,200,200],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"частично","tr":""}
+ 340140 ms  circ  +2883 #1 кольцо: скорость 49.134594867848016× — ended на 0.157: доводка 9827 мс
+ 340281 ms  circ  движение (сворачивание — тап по подложке): до {"к":[24,65,354,354],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"целиком","tr":"translateX(88px) translateY(255.33px) scale(1.77)"} → после {"к":[13,-113,200,200],"строка":[10,-118,382,210],"лента":{"top":578,"sh":1520,"ch":759,"y":[53,812]},"окно":812,"виден":"частично","tr":""}; кадры t:y/ширина/scrollTop [37:242/354/578 43:241.6/353.7/578 46:241.1/353.5/578 62:236.5/350.7/578 79:228.2/345.7/578 96:216.8/338.8/578 112:203.9/331/578 129:188/321.4/578 146:170.3/310.7/578 163:150.9/299/578 179:131.2/287.2/578 196:109/273.8/578 213:85.4/259.6/578 230:60.6/244.6/578 246:36.1/229.8/578 263:8.7/213.3/578 280:-13.3/200/578 297:-13.3/200/578 315:-13.3/200/578 331:-13.3/200/578 349:-13.3/200/578 364:-13.3/200/578 381:-13.3/200/578 398:-13.3/200/578 415:-13.3/200/578 431:-13.3/200/578 447:-13.3/200/578 465:-13.3/200/578 481:-13.3/200/578 498:-13.3/200/578 514:-13.3/200/578 531:-13.3/200/578 548:-13.3/200/578 564:-13.3/200/578 581:-13.3/200/578 598:-13.3/200/578 614:-13.3/200/578 631:-13.3/200/578 648:-13.3/200/578]; скачки: нет
+ 341254 ms  tap   {"на":"dialog-chat-log","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 39 с"}
+ 342120 ms  tap   {"на":"sendLogPopText","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 40 с"}
+ 387304 ms  tap   {"на":"send-log-go","micBusy":false,"ctx":"running","mic":"игровой поток нет, открытых потоков 0","audio":"сессия auto; контексты: sounds running 1 мин"}
+
+ЗВУКИ ИНТЕРФЕЙСА (последние запросы):
+{"typing-1":{"запросов":12,"прозвучал":11,"проблем":1},"message-in":{"запросов":10,"прозвучал":10,"проблем":0}}
+{"звук":"typing-1","время":70977,"откуда":"печатает","состояниеCtx":null,"готовность":0,"длительность":null,"громкость":0.8,"заглушен":false,"перезапуск":false,"позиция":0,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":3959}
+{"звук":"message-in","время":72664,"откуда":"лента: новое сообщение","состояниеCtx":null,"готовность":0,"длительность":0.03,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":2854,"доигралЗа":3299}
+{"звук":"typing-1","время":93258,"откуда":"печатает","состояниеCtx":"running","путь":"webaudio","громкость":null,"готовность":null,"длительность":null,"заглушен":false,"перезапуск":false,"позиция":null,"вкладкаСкрыта":false,"итог":"прозвучал"}
+{"звук":"message-in","время":94843,"откуда":"лента: новое сообщение","состояниеCtx":"running","готовность":4,"длительность":0.05,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":14,"доигралЗа":111}
+{"звук":"typing-1","время":96167,"откуда":"печатает","состояниеCtx":"running","путь":"webaudio","громкость":null,"готовность":null,"длительность":null,"заглушен":false,"перезапуск":false,"позиция":null,"вкладкаСкрыта":false,"итог":"прозвучал"}
+{"звук":"message-in","время":97751,"откуда":"лента: новое сообщение","состояниеCtx":"running","готовность":4,"длительность":0.03,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0.03,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":16,"доигралЗа":174}
+{"звук":"typing-1","время":97994,"откуда":"печатает","состояниеCtx":"running","путь":"webaudio","громкость":null,"готовность":null,"длительность":null,"заглушен":false,"перезапуск":false,"позиция":null,"вкладкаСкрыта":false,"итог":"прозвучал"}
+{"звук":"message-in","время":99576,"откуда":"лента: новое сообщение","состояниеCtx":"running","готовность":4,"длительность":0.03,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0.03,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":15,"доигралЗа":174}
+{"звук":"typing-1","время":99819,"откуда":"печатает","состояниеCtx":"running","путь":"webaudio","громкость":null,"готовность":null,"длительность":null,"заглушен":false,"перезапуск":false,"позиция":null,"вкладкаСкрыта":false,"итог":"прозвучал"}
+{"звук":"typing-1","время":238856,"откуда":"печатает","состояниеCtx":null,"готовность":0,"длительность":1.15,"громкость":0.8,"заглушен":false,"перезапуск":true,"позиция":0,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":727,"доигралЗа":3642}
+{"звук":"message-in","время":240437,"откуда":"лента: новое сообщение","состояниеCtx":null,"готовность":4,"длительность":0.05,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":22,"доигралЗа":429}
+{"звук":"typing-1","время":240688,"откуда":"печатает","состояниеCtx":null,"готовность":4,"длительность":1.18,"громкость":0.8,"заглушен":false,"перезапуск":true,"позиция":0.5,"вкладкаСкрыта":false,"итог":"НЕ ПРОЗВУЧАЛ (не было playing)","доигралЗа":1810}
+{"звук":"typing-1","время":367071,"откуда":"печатает","состояниеCtx":null,"готовность":4,"длительность":0,"громкость":0.8,"заглушен":false,"перезапуск":false,"позиция":0,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":21,"доигралЗа":201}
+{"звук":"message-in","время":368670,"откуда":"лента: новое сообщение","состояниеCtx":null,"готовность":4,"длительность":0.05,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":175,"доигралЗа":457}
+{"звук":"typing-1","время":376158,"откуда":"печатает","состояниеCtx":"running","путь":"webaudio","громкость":null,"готовность":null,"длительность":null,"заглушен":false,"перезапуск":false,"позиция":null,"вкладкаСкрыта":false,"итог":"прозвучал"}
+{"звук":"message-in","время":377745,"откуда":"лента: новое сообщение","состояниеCtx":"running","готовность":4,"длительность":0.03,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0.03,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":53,"доигралЗа":182}
+{"звук":"typing-1","время":379068,"откуда":"печатает","состояниеCtx":"running","путь":"webaudio","громкость":null,"готовность":null,"длительность":null,"заглушен":false,"перезапуск":false,"позиция":null,"вкладкаСкрыта":false,"итог":"прозвучал"}
+{"звук":"message-in","время":380658,"откуда":"лента: новое сообщение","состояниеCtx":"running","готовность":4,"длительность":0.03,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0.03,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":59,"доигралЗа":209}
+{"звук":"typing-1","время":380902,"откуда":"печатает","состояниеCtx":"running","путь":"webaudio","громкость":null,"готовность":null,"длительность":null,"заглушен":false,"перезапуск":false,"позиция":null,"вкладкаСкрыта":false,"итог":"прозвучал"}
+{"звук":"message-in","время":382516,"откуда":"финал-диалог: итог","состояниеCtx":"running","готовность":4,"длительность":0.03,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0.03,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":23,"доигралЗа":183}
+{"звук":"typing-1","время":384935,"откуда":"печатает","состояниеCtx":"running","путь":"webaudio","громкость":null,"готовность":null,"длительность":null,"заглушен":false,"перезапуск":false,"позиция":null,"вкладкаСкрыта":false,"итог":"прозвучал"}
+{"звук":"message-in","время":386518,"откуда":"лента: новое сообщение","состояниеCtx":"running","готовность":4,"длительность":0.03,"громкость":1,"заглушен":false,"перезапуск":false,"позиция":0.03,"вкладкаСкрыта":false,"итог":"прозвучал","зазвучалЧерез":52,"доигралЗа":191}
