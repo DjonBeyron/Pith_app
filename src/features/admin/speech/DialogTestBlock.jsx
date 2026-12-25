@@ -4,7 +4,7 @@ import PitDialogFinal from '../../dialog/PitDialogFinal.jsx'
 import { MIKAFE_PARTS as MIKAFE } from '../../dialog/engine/mikafeParts.js'
 import { validateDialog } from '../../dialog/engine/dialogModel.js'
 import { unlockSceneAudio } from '../../scene/v2/sceneAudioUnlock.js'
-import { confirmMicBeforeStart } from '../../../shared/lib/micAccess.js'
+import { confirmMicForDialog } from '../../../shared/lib/micAccess.js'
 import { closeGameMic } from '../../../shared/lib/gameMic.js'
 import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
 import { savePitDialog } from '../../dialog/dialogApi.js'
@@ -40,7 +40,7 @@ export default function DialogTestBlock() {
   function start() {
     unlockSceneAudio()
     const go = () => { setResult(null); setRuns(n => n + 1); setOpen(true) }
-    Promise.resolve(confirmMicBeforeStart()).then(go, go)
+    Promise.resolve(confirmMicForDialog()).then(go, go)
   }
   function close() { setOpen(false); try { closeGameMic?.() } catch { /* микрофон уже закрыт */ } }
 

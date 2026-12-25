@@ -1,7 +1,8 @@
 import { leaveGameMic, shutAllMics } from '../../shared/lib/gameMicLeave.js'
 import { gameMicAlive } from '../../shared/lib/gameMic.js'
 import { pillWin } from './ui/bellSound.js'
-import { clog } from './ui/chatLog.js'
+import { clog, audioLine } from './ui/chatLog.js'
+import { soundCtxState } from '../../shared/lib/sounds.js'
 import { backToChatAudio } from './ui/chatAudioBack.js'
 import { listWordMemory } from '../../shared/api/memoryApi.js'
 import { weakWordsOf } from './lesson/weakWords.js'
@@ -89,7 +90,11 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   const pick = useCallback(id => { clog('pick', id); pillWin(); /* звук выбора один для обоих путей (владелец 2026-12-23), синтезом: файл интерфейса на iPhone запаздывал */ say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])
   const passEnd = useCallback(() => setPass(null), [])
-  useEffect(() => { if (gameMicAlive()) { clog('mic', 'финал открыт с живым потоком прошлой игры — закрываем по-настоящему'); shutAllMics('финал открыт: остался поток прошлой игры') } }, []) // журнал чата 2026-12-23: «игровой поток ЖИВ И ВКЛЮЧЁН» с первой секунды чата — точка микрофона горит, кружок Пита молчит
+  useEffect(() => { // журнал чата 2026-12-23: «игровой поток ЖИВ И ВКЛЮЧЁН» с первой секунды чата — точка микрофона горит, кружок Пита молчит. Открывал его тап «Начать» (теперь micAccess.confirmMicForDialog); здесь — страховка
+    const line = () => ({ ctxЗвуков: soundCtxState(), сейчас: audioLine() })
+    clog('audio', { вход: 'в финал', ...line() })
+    if (gameMicAlive()) { clog('mic', 'финал открыт с живым потоком прошлой игры — закрываем по-настоящему'); shutAllMics('финал открыт: остался поток прошлой игры', { onReset: () => clog('audio', { вход: 'после сброса', ...line() }) }) }
+  }, [])
   useEffect(() => { installGameAudioLife() }, []) // слежение за уходом в фон — с открытия финала, а не с первого звонка: иначе звонок после возврата из фона доверял «живому» на вид, но немому звуку (журнал владельца 2026-12-10: «нет звука и микрофон не работает»)
   useEffect(() => () => { dialogSound.end(); leaveGameMic('финал закрыт') }, []) // выход из финала — штатный выход из игры: через 2 с микрофон закрывается по-настоящему и аудиосессия сбрасывается (gameMicLeave.js)
   const ticket = !!finalTicket?.moduleId // объект finalTicket новый на каждый рендер — в зависимости берём только «даёт ли билет»

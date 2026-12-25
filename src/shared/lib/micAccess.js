@@ -2,6 +2,7 @@ import { sayPermission } from './speech/sayPermission.js'
 import { queryMicPermission } from './speech/speechSupport.js'
 import { pLog } from './debug.js'
 import { openGameMic, gameMicConstraints } from './gameMic.js'
+import { readMicGrantedAt } from './micGrantFlag.js'
 
 // Доступ к микрофону «заранее» — для нод, которым микрофон нужен посреди урока (игра «Повтори за диктором»). Звать из тапа (iOS показывает диалог только по жесту).
 // Диалог ОС вызывает getUserMedia; поток тут же закрывается — микрофон в этот момент нужен лишь для разрешения, дальше его открывает сам распознаватель (без диалога).
@@ -57,3 +58,10 @@ export async function confirmMicBeforeStart({ timeoutMs = MIC_CONFIRM_TIMEOUT_MS
     return r
   } catch { return 'unavailable' }
 }
+
+/**
+ * То же для финала-диалога (тап «Начать урок» / «Зайти»): микрофон сцена открывает сама в своём тапе (dialogSound.begin), поэтому тому, кто уже разрешал, заранее не открываем ничего.
+ * Открытый здесь поток финал закрывал на маунте, а вместе с ним iPhone-сброс сессии закрывал и контекст звуков, только что созданный этим тапом, — первый звук чата «печатает» пропадал
+ * (журнал владельца v3.3.589). Кто ещё ни разу не разрешал — как раньше: системный запрос сразу в тапе.
+ */
+export const confirmMicForDialog = (opts, store) => (readMicGrantedAt(store) ? Promise.resolve('granted') : confirmMicBeforeStart(opts))

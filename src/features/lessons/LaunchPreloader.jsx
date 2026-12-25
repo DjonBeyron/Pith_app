@@ -7,7 +7,7 @@ import useLaunchWatchdog from './useLaunchWatchdog.js'
 import { traceLaunch } from '../../shared/lib/launchTrace.js'
 import useLaunchTrace from './useLaunchTrace.js'
 import LaunchMicAsk from './LaunchMicAsk.jsx'
-import { confirmMicBeforeStart } from '../../shared/lib/micAccess.js'
+import { confirmMicBeforeStart, confirmMicForDialog } from '../../shared/lib/micAccess.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
 import ExamIntroDialog from './ExamIntroDialog.jsx'
 import LaunchCtaSlot from './LaunchCtaSlot.jsx'
@@ -220,7 +220,7 @@ export default function LaunchPreloader({
 
     // Игра «Повтори за диктором»: микрофон подтверждаем ДО урока — системный запрос (если доступа ещё нет) запускаем прямо в тапе, а урок стартует после ответа (любого:
     // без микрофона игра идёт вручную). Так диалог ОС не вылезает посреди урока
-    const micDone = pitDialog || nodes.some(n => n.type === 'rotate_phone') ? confirmMicBeforeStart() : null // финал-диалог тоже говорит в микрофон: запрос — в тапе «Начать», до сцены
+    const micDone = nodes.some(n => n.type === 'rotate_phone') ? confirmMicBeforeStart() : pitDialog ? confirmMicForDialog() : null // финал-диалог тоже говорит в микрофон, но открывает его сама сцена: здесь — только первый в жизни запрос
     // Ошибка старта не должна пропадать молча: пишем в debug-лог
     const start = () => {
       traceLaunch('onStart(payload) вызван')
