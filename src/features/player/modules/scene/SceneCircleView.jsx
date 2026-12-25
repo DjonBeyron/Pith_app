@@ -30,14 +30,14 @@ const WRAP = { flexWrap: 'wrap' } // окно отладки админа (Scene
 export default function SceneCircleView({
   scene, showBubbles, display = null, voice = null, crop = null, isHistory, ended = false, pending, status, index, run = 0, at, anchorMs = null, total = 0, mode = 'timer',
   paused, sound, rate, audioSrcOf = null, soundChip = false, bottomOffset = 0, onEnableSound, apiRef, rootRef, onState, onExpand, onFreeze,
-  trace = null, tag = null, clockRing = false, freezeIdle = false,
+  trace = null, tag = null, clockRing = false, freezeIdle = false, overlayExpand = false,
 }) {
   const [size, setSize] = useState(() => (typeof window !== 'undefined' ? getSmallPx() : 200))
   useLayoutEffect(() => {
     const w = rootRef.current?.clientWidth
     if (w) setSize(w)
   }, [rootRef])
-  const ex = useSceneCircleExpand({ rootRef, size, bottomOffset, onExpand, status, enabled: !isHistory, trace: trace ?? undefined })
+  const ex = useSceneCircleExpand({ rootRef, size, bottomOffset, onExpand, status, enabled: !isHistory, trace: trace ?? undefined, overlay: overlayExpand })
   const open = ex.expanded || ex.collapsing
   const frozenEnded = ended && !(open && ex.grown) // доигравшая: статичный кадр, пока кружок растёт (живой SVG — после роста)
   // Свернули повтор доигравшей сцены: рамка стала статичной, состояние ноды — «ended» (useScenePlayback.freeze)

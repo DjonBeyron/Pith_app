@@ -19,7 +19,7 @@ export const SCENE_COLLAPSE_AFTER_END_MS = 700
 const COLLAPSE_MS = 500 // как collapseTimer в useCircleExpand
 const NOOP = () => {}
 
-export function useSceneCircleExpand({ rootRef, size, bottomOffset, onExpand, status, enabled = true, trace = NOOP }) {
+export function useSceneCircleExpand({ rootRef, size, bottomOffset, onExpand, status, enabled = true, trace = NOOP, overlay = false }) { // overlay — раскрытие слоем поверх ленты (useCircleExpand)
   const [grown, setGrown] = useState(false)
   const growTimer = useRef(null)
   const traceRef = useRef(trace)
@@ -35,7 +35,7 @@ export function useSceneCircleExpand({ rootRef, size, bottomOffset, onExpand, st
   }, [])
   useEffect(() => () => { if (growTimer.current) clearTimeout(growTimer.current) }, [])
 
-  const ex = useCircleExpand({ wrapRef: rootRef, dims: { w: size }, bottomOffset, onExpand: onExpandGrow, onCollapse: onCollapseGrow, onTrace: trace })
+  const ex = useCircleExpand({ wrapRef: rootRef, dims: { w: size }, bottomOffset, onExpand: onExpandGrow, onCollapse: onCollapseGrow, onTrace: trace, overlay })
   const { expanded } = ex
   // collapse в useCircleExpand — новая функция на каждый рендер: эффекты держат её через ref, таймер не перезапускается
   const collapseRef = useRef(ex.collapse)

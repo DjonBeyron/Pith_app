@@ -1,12 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
 import { getLessonMuted } from '../../lessonVolume.js'
+import { overlayTarget } from './circleOverlay.js'
+import { CIRCLE_ANIM_MS, moveHistoryRows } from './circleHistoryRows.js'
+
+export { CIRCLE_ANIM_MS, CIRCLE_ANIM_EASE, moveHistoryRows } from './circleHistoryRows.js'
 
 const EDGE_GAP = 24
-// Одна кривая и длительность на всё: сам кружок (.circleWrap, circle.css — те же 0.24s и кривая) и сдвиг сообщений
-// истории выше него. Рассинхрона по таймингу нет по построению
-export const CIRCLE_ANIM_MS = 240
-export const CIRCLE_ANIM_EASE = 'cubic-bezier(0.4,0,1,1)'
-const ROW_TRANSITION = `transform ${CIRCLE_ANIM_MS}ms ${CIRCLE_ANIM_EASE}`
 const NO_VIDEO = { current: null } // кружок без <video> (нода scene): видео-ветки ниже пропускаются
 const NO_DONE = { current: true }
 const NOOP = () => {}
@@ -15,30 +14,11 @@ export function getSmallPx() {
   return Math.min(window.innerWidth * 0.5, 200)
 }
 
-// Сдвиг сообщений истории выше кружка. Анимируем (transition + слой композитора) только те строки, что реально видны
-// в рамке плеера ± сдвиг: в длинном чате выше кружка десятки строк, и transform с transition на каждой делал из них
-// отдельные слои — на слабом Android это лишние десятки текстур/растеров на каждый тап. Остальные (за экраном) получают то
-// же значение мгновенно, без transition: глазом не видно, слоя нет. Чтение прямоугольников — одной пачкой до записей стилей.
-// transform: строка значения ('' — вернуть на место).
-export function moveHistoryRows(rows, transform, { top, bottom, spread }) {
-  const rects = rows.map(el => el.getBoundingClientRect())
-  const animated = []
-  rows.forEach((el, i) => {
-    const r = rects[i]
-    const visible = r.bottom > top - spread && r.top < bottom + spread
-    if (visible) { el.style.willChange = 'transform'; el.style.transition = ROW_TRANSITION; animated.push(el) }
-    else el.style.transition = 'none'
-    el.style.transform = transform
-  })
-  return animated
-}
-
 // will-change живёт только на время анимации: после неё слой отпускается, и браузер перерастеризует кружок в итоговом
 // масштабе (с вечным will-change картинка осталась бы размытой, растянутой из маленькой текстуры)
 function releaseLayers(els) {
   els.forEach(el => { if (el) el.style.willChange = '' })
 }
-
 // Раскрытие кружка на весь экран по тапу и обратно (свайпом вниз или тапом
 // по фону): геометрия анимации (куда расти, на сколько сдвинуть соседние
 // сообщения — FLIP-техника через MutationObserver) + собственно состояние
@@ -48,13 +28,15 @@ function releaseLayers(els) {
 // а о раскрытии/закрытии сообщают onExpand/onCollapse (там — пуск/звук режиссёра сцены).
 // onTrace(msg) — трасса решений по каждому тапу (кружок сцены: sceneTrace.js): раскрыть / свернуть (и почему) / пропущен (и почему),
 // геометрия роста, свайп. Видео-кружок трассу не передаёт — NOOP
+// overlay (необязательно, кружок Пита в чате финала-диалога) — раскрытый кружок ложится СЛОЕМ ПОВЕРХ ленты: летит в видимую часть ленты (между шапкой и нижней
+// панелью), историю не сдвигает и следующую строку не обходит. Высота прокрутки и scrollTop ленты при этом не меняются (сдвиг строк вверх раздвигал
+// scrollHeight перевёрнутой ленты на время раскрытия). По умолчанию — прежний рост на месте со сдвигом истории (уроки, видео-кружок)
 export function useCircleExpand({
-  wrapRef, vRef = NO_VIDEO, dims, bottomOffset, doneFiredRef = NO_DONE, stopRaf = NOOP, onDone, onExpand, onCollapse, onTrace = NOOP,
+  wrapRef, vRef = NO_VIDEO, dims, bottomOffset, doneFiredRef = NO_DONE, stopRaf = NOOP, onDone, onExpand, onCollapse, onTrace = NOOP, overlay = false,
 }) {
   const [expanded, setExpanded] = useState(false)
   const [collapsing, setCollapsing] = useState(false)
   const [expandTransform, setExpandTransform] = useState(null)
-
   const expandedRef   = useRef(false)
   const animatingRef  = useRef(false)
   const lastTapRef    = useRef(0)
@@ -76,7 +58,6 @@ export function useCircleExpand({
       animRowsRef.current = []
     }, CIRCLE_ANIM_MS + 80)
   }
-
   function handleTap() {
     const now = performance.now()
     const sinceLast = lastTapRef.current ? `через ${Math.round(now - lastTapRef.current)} мс после прошлого` : 'первый'
@@ -94,7 +75,6 @@ export function useCircleExpand({
     const s = dims?.w ?? getSmallPx()
     const rect = wrapRef.current.getBoundingClientRect()
     const centerY = rect.top + s / 2
-
     // Границы раскрытия — рамка плеера, а не окно: на телефоне .lessonPlayer
     // и так во весь экран (цифры те же, что были), на десктопе плеер живёт в
     // «телефоне» 420px, и по окну кружок раздувался на весь монитор
@@ -105,6 +85,7 @@ export function useCircleExpand({
     const boxBottom = box?.bottom ?? window.innerHeight
     const boxWidth  = box?.width  ?? window.innerWidth
 
+    if (overlay) { expandOver({ s, rect, boxLeft, boxTop, boxBottom, boxWidth, sinceLast }); return }
     const row = wrapRef.current.closest('.playerMsgRow')
     // Each .playerMsgRow is wrapped in a key-div; go up to playerFeedInner
     const inner = row?.closest('.playerFeedInner')
@@ -160,6 +141,26 @@ export function useCircleExpand({
       ? `translateX(${tx}px) translateY(${ty}px) scale(${ratio})`
       : `translateX(${tx}px) scale(${ratio})`)
     onTrace(`тап (${sinceLast}) → раскрыть: ${Math.round(s)}→${Math.round(expandW)} px (×${ratio.toFixed(2)}), tx=${Math.round(tx)} ty=${Math.round(ty)}, строк выше ${prevRowsRef.current.length}`)
+    startExpanded()
+  }
+
+  // Слой поверх ленты: цель — видимая часть ленты, как можно ближе к своему месту; строки истории не трогаем
+  function expandOver({ s, rect, boxLeft, boxTop, boxBottom, boxWidth, sinceLast }) {
+    const t = overlayTarget({
+      size: s, rect, box: { left: boxLeft, top: boxTop, bottom: boxBottom - bottomOffset, width: boxWidth },
+      feed: wrapRef.current.closest('.playerFeed')?.getBoundingClientRect() ?? null, viewH: window.visualViewport?.height ?? window.innerHeight,
+    })
+    expandWRef.current = t.width
+    halfGrowRef.current = 0
+    prevRowsRef.current = []
+    wrapRef.current.style.willChange = 'transform'
+    scheduleRelease()
+    setExpandTransform(`translateX(${t.tx}px) translateY(${t.ty}px) scale(${t.ratio})`)
+    onTrace(`тап (${sinceLast}) → раскрыть: ${Math.round(s)}→${Math.round(t.width)} px (×${t.ratio.toFixed(2)}), tx=${Math.round(t.tx)} ty=${Math.round(t.ty)}, слоем поверх ленты (видимая часть ${Math.round(t.top)}…${Math.round(t.bottom)})`)
+    startExpanded()
+  }
+
+  function startExpanded() {
     setExpanded(true)
     expandedRef.current = true
     animatingRef.current = true

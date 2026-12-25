@@ -33,7 +33,7 @@ import { sceneAudioSrcOf } from './sceneNodeAudio.js'
 // clockRing — кольцо кружка строго по часам звука (useSceneClockRing.js) вместо оценок и якорей; по умолчанию выключено — уроки как раньше.
 // freezeIdle — кружок с запуском вручную до первого тапа — статичный кадр без режиссёра и анимаций (как доигравший); retryShortLine — сорванная реплика
 // (файл есть, а кончилась мгновенно) запускается заново один раз (sceneLineRetry.js). Обе опции по умолчанию выключены.
-export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownSrcOf = null, clockRing = false, freezeIdle = false, retryShortLine = false, oneLine = false, onDone, adminPreview = false, pending = false, bottomOffset = 0 }) {
+export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownSrcOf = null, clockRing = false, freezeIdle = false, retryShortLine = false, oneLine = false, overlayExpand = false, onDone, adminPreview = false, pending = false, bottomOffset = 0 }) {
   const sceneData = node.typeData?.scene
   const std = useMemo(() => resolveSceneNode(sceneData, { fill: false }), [sceneData])
   const raw = useMemo(() => (oneLine ? resolveSceneNode(sceneData, { fill: false, minLines: 1 }) : std), [sceneData, oneLine, std]) // oneLine — сцене разрешена одна реплика (кружок финала из склеенного файла)
@@ -63,7 +63,7 @@ export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownS
   return (
     <>
       {resolved.mode === 'circle'
-        ? <SceneCircleView {...common} {...live} clockRing={clockRing} freezeIdle={freezeIdle && resolved.start === 'manual'} bottomOffset={bottomOffset} onExpand={pb.expandPlay} onFreeze={pb.freeze} trace={pb.trace} tag={pb.tag} soundChip={pb.soundChip} />
+        ? <SceneCircleView {...common} {...live} clockRing={clockRing} freezeIdle={freezeIdle && resolved.start === 'manual'} overlayExpand={overlayExpand} bottomOffset={bottomOffset} onExpand={pb.expandPlay} onFreeze={pb.freeze} trace={pb.trace} tag={pb.tag} soundChip={pb.soundChip} />
         : <SceneBubbleView {...common} {...live} onTap={pb.handleTap} />}
       {pb.fsOpen && (
         <SceneFullscreenView
