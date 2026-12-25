@@ -1,0 +1,188 @@
+Pithy — журнал финала-диалога, v3.3.590
+время: 2026-12-25T13:28:55.115Z
+диалог: {"id":"mikafe-pizza","seed":0,"turns":11,"voiceLines":430}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×638 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"id":"mikafe-pizza","seed":0,"turns":11,"voiceLines":430}
+      0 ms  say   {"who":"npc","kind":"ask","text":"Hi! Welcome to Mikafe."}
+      0 ms  phase {"phase":"speaking","turn":"hello","lights":0}
+   1623 ms  sound {"buffers":430,"of":430}
+   3053 ms  ui    открыт попап отправки лога
+   3054 ms  sound {"hush":"голоса заглушены: окно комментария"}
+   3391 ms  lag   {"freeze":340,"at":"speaking мия:away"}
+   5005 ms  lag   {"fps":55,"over50":2,"over100":1,"worst":340,"at":"speaking мия:away"}
+  10014 ms  lag   {"fps":59,"over50":1,"over100":0,"worst":59,"at":"speaking мия:away"}
+  27335 ms  ui    попап лога закрыт — звук игры перезапущен
+  27335 ms  sound {"hush":"голоса возвращены"}
+  30173 ms  sound {"loud":"голоса буферами игры","chain":"чистая (без обработки игры)","files":430,"slow":"свой <audio> в цепочке"}
+  30173 ms  ui    звонок на стойке — Мия выходит
+  30189 ms  lag   {"freeze":352,"at":"speaking"}
+  30189 ms  lag   {"fps":56,"over50":2,"over100":1,"worst":352,"at":"speaking"}
+  30481 ms  sound {"start":"granted","needsTap":false}
+  30488 ms  mia   {"say":"Hi! Welcome to Mikafe.","audio":"файл","duration":2.11}
+  30546 ms  mic   {"warm":65}
+  31024 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  31034 ms  mia   {"status":"playing","mode":"audio","ms":31045,"audio":{"paused":false,"err":null,"ready":4}}
+  33431 ms  mia   {"status":"ended","mode":"audio","ms":33442,"audio":{"paused":true,"err":null,"ready":4}}
+  33431 ms  mia   {"end":"ended","ms":33442}
+  33433 ms  phase {"phase":"listening","turn":"hello","lights":0}
+  33654 ms  mic   {"auto":"старт","engine":"vosk"}
+  33655 ms  mic   {"vosk":"mic","ms":1,"micMs":0}
+  33660 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  33698 ms  mic   {"vosk":"audio","ms":44,"rms":0}
+  33698 ms  mic   {"vosk":"gate","ms":44,"open":true,"rms":0}
+  34040 ms  mic   {"vosk":"gate","ms":385,"open":false,"rms":0.0007}
+  34978 ms  mic   {"vosk":"gate","ms":1324,"open":true,"rms":0.0041}
+  35063 ms  mic   {"vosk":"voice","ms":1409,"rms":0.0161}
+  35121 ms  mic   {"voice":1467,"level":0.27}
+  35349 ms  mic   {"vosk":"partial","ms":1694,"text":"hello"}
+  35350 ms  mic   {"hear":"Hello"}
+  35901 ms  mic   {"lock":"hello","ms":550}
+  35912 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  35912 ms  mia   {"say":"What can I get you?","audio":"файл","duration":1.22}
+  35916 ms  you   {"who":"you","kind":"intent","text":"hello","intent":"hi"}
+  35916 ms  say   {"who":"npc","kind":"ask","text":"What can I get you?"}
+  35916 ms  phase {"phase":"speaking","turn":"order","lights":0}
+  37177 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  37183 ms  mia   {"status":"playing","mode":"audio","ms":1271,"audio":{"paused":true,"err":null,"ready":4}}
+  37535 ms  mia   {"status":"playing","mode":"audio","ms":1623,"audio":{"paused":false,"err":null,"ready":4}}
+  38931 ms  mia   {"status":"ended","mode":"audio","ms":3019,"audio":{"paused":true,"err":null,"ready":4}}
+  38931 ms  mia   {"end":"ended","ms":3019}
+  38935 ms  phase {"phase":"listening","turn":"order","lights":0}
+  39163 ms  mic   {"auto":"старт","engine":"vosk"}
+  39166 ms  mic   {"vosk":"mic","ms":3,"micMs":0}
+  39171 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  39209 ms  mic   {"vosk":"audio","ms":46,"rms":0}
+  39209 ms  mic   {"vosk":"gate","ms":46,"open":true,"rms":0}
+  39549 ms  mic   {"vosk":"gate","ms":385,"open":false,"rms":0.0008}
+  39592 ms  mic   {"vosk":"voice","ms":428,"rms":0.0102}
+  39592 ms  mic   {"vosk":"gate","ms":428,"open":true,"rms":0.0102}
+  39638 ms  mic   {"voice":475,"level":0.24}
+  39833 ms  mic   {"vosk":"partial","ms":670,"text":"i"}
+  39834 ms  mic   {"hear":"I"}
+  40093 ms  mic   {"vosk":"partial","ms":929,"text":"a pizza"}
+  40094 ms  mic   {"hear":"A pizza"}
+  40351 ms  mic   {"vosk":"partial","ms":1188,"text":"a pizza please"}
+  40352 ms  mic   {"hear":"A pizza please"}
+  40902 ms  mic   {"lock":"a pizza please","ms":550}
+  40916 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  40916 ms  mia   {"say":"Sure!","audio":"файл","duration":0.79}
+  40919 ms  you   {"who":"you","kind":"intent","text":"a pizza please","intent":"pizza"}
+  40919 ms  say   {"who":"npc","kind":"react","text":"Sure!"}
+  40920 ms  say   {"who":"npc","kind":"ask","text":"Small or large for you?"}
+  40920 ms  phase {"phase":"speaking","turn":"size","lights":0}
+  42180 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  42187 ms  mia   {"status":"playing","mode":"audio","ms":1271,"audio":{"paused":true,"err":null,"ready":4}}
+  42535 ms  mia   {"status":"playing","mode":"audio","ms":1619,"audio":{"paused":false,"err":null,"ready":4}}
+  43433 ms  mia   {"status":"ended","mode":"audio","ms":2517,"audio":{"paused":true,"err":null,"ready":4}}
+  43433 ms  mia   {"end":"ended","ms":2517}
+  43447 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  43447 ms  mia   {"say":"Small or large for you?","audio":"файл","duration":1.87}
+  43736 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  43737 ms  mia   {"status":"playing","mode":"audio","ms":290,"audio":{"paused":true,"err":null,"ready":4}}
+  43993 ms  mia   {"status":"playing","mode":"audio","ms":546,"audio":{"paused":false,"err":null,"ready":4}}
+  46116 ms  mia   {"status":"ended","mode":"audio","ms":2669,"audio":{"paused":true,"err":null,"ready":4}}
+  46116 ms  mia   {"end":"ended","ms":2669}
+  46119 ms  phase {"phase":"listening","turn":"size","lights":0}
+  46339 ms  mic   {"auto":"старт","engine":"vosk"}
+  46341 ms  mic   {"vosk":"mic","ms":2,"micMs":0}
+  46346 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  46383 ms  mic   {"vosk":"audio","ms":44,"rms":0}
+  46383 ms  mic   {"vosk":"gate","ms":44,"open":true,"rms":0}
+  46725 ms  mic   {"vosk":"gate","ms":386,"open":false,"rms":0.0012}
+  46810 ms  mic   {"vosk":"gate","ms":470,"open":true,"rms":0.0052}
+  46852 ms  mic   {"vosk":"voice","ms":513,"rms":0.0312}
+  46856 ms  mic   {"voice":517,"level":0.23}
+  47266 ms  mic   {"vosk":"partial","ms":926,"text":"a large"}
+  47267 ms  mic   {"hear":"A large"}
+  47817 ms  mic   {"lock":"a large","ms":550}
+  47828 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  47828 ms  mia   {"say":"Okay!","audio":"файл","duration":0.74}
+  47830 ms  you   {"who":"you","kind":"intent","text":"a large","intent":"large"}
+  47830 ms  say   {"who":"npc","kind":"react","text":"Okay!"}
+  47830 ms  say   {"who":"npc","kind":"ask","text":"And which one? Cheese or pepperoni?"}
+  47830 ms  phase {"phase":"speaking","turn":"taste","lights":0}
+  49092 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  49097 ms  mia   {"status":"playing","mode":"audio","ms":1269,"audio":{"paused":true,"err":null,"ready":4}}
+  49445 ms  mia   {"status":"playing","mode":"audio","ms":1617,"audio":{"paused":false,"err":null,"ready":4}}
+  50294 ms  mia   {"status":"ended","mode":"audio","ms":2466,"audio":{"paused":true,"err":null,"ready":4}}
+  50294 ms  mia   {"end":"ended","ms":2466}
+  50301 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  50301 ms  mia   {"say":"And which one? Cheese or pepperoni?","audio":"файл","duration":2.54}
+  50589 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  50593 ms  mia   {"status":"playing","mode":"audio","ms":292,"audio":{"paused":true,"err":null,"ready":4}}
+  50845 ms  mia   {"status":"playing","mode":"audio","ms":544,"audio":{"paused":false,"err":null,"ready":4}}
+  53734 ms  mia   {"status":"ended","mode":"audio","ms":3433,"audio":{"paused":true,"err":null,"ready":4}}
+  53734 ms  mia   {"end":"ended","ms":3433}
+  53741 ms  phase {"phase":"listening","turn":"taste","lights":0}
+  53961 ms  mic   {"auto":"старт","engine":"vosk"}
+  53963 ms  mic   {"vosk":"mic","ms":1,"micMs":0}
+  53967 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  54007 ms  mic   {"vosk":"audio","ms":44,"rms":0}
+  54007 ms  mic   {"vosk":"gate","ms":44,"open":true,"rms":0}
+  54346 ms  mic   {"vosk":"gate","ms":383,"open":false,"rms":0.0008}
+  54815 ms  mic   {"vosk":"gate","ms":853,"open":true,"rms":0.0073}
+  54858 ms  mic   {"vosk":"voice","ms":895,"rms":0.0134}
+  54953 ms  mic   {"voice":992,"level":0.18}
+  55651 ms  mic   {"vosk":"partial","ms":1688,"text":"both"}
+  55652 ms  mic   {"hear":"Both"}
+  56376 ms  mic   {"vosk":"partial","ms":2414,"text":"both please"}
+  56377 ms  mic   {"hear":"Both please"}
+  56849 ms  mic   {"vosk":"result","ms":2887,"text":"both please","kept":"both please","by":"endpoint","firstPartialMs":1688,"audioStartMs":1,"gatedMs":299,"voiceMs":1237,"lostVoiceMs":0,"agcMax":11.3,"maxGapMs":45,"words":"both:1 please:0.75"}
+  56851 ms  mic   {"phase":"run→passed","engine":"vosk","ms":2890,"heard":"both please","by":"endpoint"}
+  56860 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  56861 ms  mia   {"say":"Good choice!","audio":"файл","duration":1.08}
+  56863 ms  you   {"who":"you","kind":"intent","text":"both please","intent":"both"}
+  56863 ms  say   {"who":"npc","kind":"react","text":"Good choice!"}
+  56863 ms  say   {"who":"npc","kind":"ask","text":"Would you like some chocolate cake?"}
+  56863 ms  phase {"phase":"speaking","turn":"dessert","lights":0}
+  58124 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  58128 ms  mia   {"status":"playing","mode":"audio","ms":1268,"audio":{"paused":true,"err":null,"ready":4}}
+  58477 ms  mia   {"status":"playing","mode":"audio","ms":1617,"audio":{"paused":false,"err":null,"ready":4}}
+  59707 ms  mia   {"status":"ended","mode":"audio","ms":2847,"audio":{"paused":true,"err":null,"ready":4}}
+  59707 ms  mia   {"end":"ended","ms":2847}
+  59713 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  59713 ms  mia   {"say":"Would you like some chocolate cake?","audio":"файл","duration":1.8}
+  59998 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  60000 ms  mia   {"status":"playing","mode":"audio","ms":287,"audio":{"paused":true,"err":null,"ready":4}}
+  60252 ms  mia   {"status":"playing","mode":"audio","ms":539,"audio":{"paused":false,"err":null,"ready":4}}
+  62299 ms  mia   {"status":"ended","mode":"audio","ms":2586,"audio":{"paused":true,"err":null,"ready":4}}
+  62299 ms  mia   {"end":"ended","ms":2586}
+  62305 ms  phase {"phase":"listening","turn":"dessert","lights":0}
+  62525 ms  mic   {"auto":"старт","engine":"vosk"}
+  62528 ms  mic   {"vosk":"mic","ms":3,"micMs":0}
+  62533 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  62570 ms  mic   {"vosk":"audio","ms":45,"rms":0}
+  62570 ms  mic   {"vosk":"gate","ms":45,"open":true,"rms":0}
+  63552 ms  mic   {"vosk":"voice","ms":1027,"rms":0.0192}
+  63601 ms  mic   {"voice":1076,"level":0.26}
+  64178 ms  mic   {"vosk":"partial","ms":1653,"text":"no"}
+  64179 ms  mic   {"hear":"No"}
+  64646 ms  mic   {"vosk":"partial","ms":2121,"text":"no thanks"}
+  64647 ms  mic   {"hear":"No thanks"}
+  65198 ms  mic   {"lock":"no thanks","ms":550}
+  65210 ms  mia   {"status":"idle","mode":"timer","ms":0,"audio":{"paused":true,"err":null,"ready":4}}
+  65210 ms  mia   {"say":"Really? Why not?","audio":"файл","duration":1.56}
+  65214 ms  you   {"who":"you","kind":"intent","text":"no thanks","intent":"dessert-no"}
+  65214 ms  say   {"who":"npc","kind":"echo","text":"Really? Why not?"}
+  65214 ms  phase {"phase":"speaking","turn":"dessert","lights":0}
+  65214 ms  ui    опоры хода «dessert»: I'm trying to… | … save money | … eat less sugar | … eat healthy | Yes, please
+  66474 ms  sound {"voice":"буфер игры","ctx":"running","rate":0.88}
+  66480 ms  mia   {"status":"playing","mode":"audio","ms":1270,"audio":{"paused":true,"err":null,"ready":4}}
+  66827 ms  mia   {"status":"playing","mode":"audio","ms":1617,"audio":{"paused":false,"err":null,"ready":4}}
+  68600 ms  mia   {"status":"ended","mode":"audio","ms":3390,"audio":{"paused":true,"err":null,"ready":4}}
+  68600 ms  mia   {"end":"ended","ms":3390}
+  68606 ms  phase {"phase":"listening","turn":"dessert","lights":0}
+  68826 ms  mic   {"auto":"старт","engine":"vosk"}
+  68829 ms  mic   {"vosk":"mic","ms":2,"micMs":0}
+  68832 ms  mic   {"phase":"idle→run","engine":"vosk"}
+  68871 ms  mic   {"vosk":"audio","ms":44,"rms":0}
+  68871 ms  mic   {"vosk":"gate","ms":44,"open":true,"rms":0}
+  69212 ms  mic   {"vosk":"gate","ms":385,"open":false,"rms":0.0006}
+  70876 ms  mic   {"vosk":"gate","ms":2049,"open":true,"rms":0.0071}
+  71588 ms  ui    открыт попап отправки лога
+  71588 ms  sound {"hush":"голоса заглушены: окно комментария"}
+  85246 ms  lag   {"fps":59,"over50":1,"over100":0,"worst":60,"at":"listening подсказки облачко"}
+ 112804 ms  ui    попап лога закрыт — звук игры перезапущен
