@@ -4,6 +4,7 @@ import { levelAt } from '../../../shared/lib/audioEnvelope.js'
 import { createMouthClock, mouthLeadSec, mouthLevelAt, rateOf } from './mouthClock.js'
 import { createMouthDiag } from './mouthDiag.js'
 import { sceneTrace, sceneTraceEnabled } from './sceneTrace.js'
+import { voiceEnvReadyAt } from '../../../shared/lib/voiceEnv.js'
 
 // Рот в такт файлу озвучки: опрос audio.currentTime → визема (mouthRhythm.js)
 // → apply(shape) (в useSceneDirectorV2 это setMouth на DOM-группе кота — без
@@ -62,6 +63,8 @@ export function createMouthSync(audio, timings, apply, {
   let held = 'closed', heldAt = -Infinity, openAt = -Infinity // рот по громкости: текущая форма, когда сменилась и когда рот открылся из закрытого
   const clock = createMouthClock()
   let diag = null, leadS = 0
+  // Огибающая подхвачена посреди реплики (досчиталась после старта): рот продолжает с той формы, что была по таймингам слов, — без лишнего закрытия на такт
+  let began = null, picked = null, lastShape = 'closed' // began — время стены первого старта; picked — { wall, at } первого такта по огибающей
   let round = null // дорожка букв для округлых форм (строится при первой надобности, сбрасывается с новыми таймингами)
   const roundAt = t => { round ??= buildCodeTrack(current); const c = codeAtTrack(round, t); return c === 'E' || c === 'F' ? c : null }
 
@@ -83,6 +86,7 @@ export function createMouthSync(audio, timings, apply, {
       apply(r.code); open = r.code !== 'X'
       if (r.word >= 0 && r.word !== lastWord) { lastWord = r.word; v2.onWord?.(r.word) }
     } else if (lvNow()) {
+      if (!picked) { picked = { wall, at }; if (lastShape !== 'closed') { held = lastShape; heldAt = wall; openAt = wall } }
       const s = envNext(held, mouthLevelAt(sec => levelAt(lvNow(), sec), at, leadS)) // открыться — по громкости «через упреждение», закрыться — «через половину»
       // из закрытого — сразу; «приоткрыт → широко» сразу после открытия (резкое начало звука) — тоже сразу; закрыться — не раньше ENV_CLOSE_MS после открытия; прочие смены — через ENV_HOLD_MS
       const free = held === 'closed' || (s === 'open' && heldAt === openAt)
@@ -91,7 +95,7 @@ export function createMouthSync(audio, timings, apply, {
     } else {
       // Подсказка индекса слова — только вперёд; seek назад сбрасывает её
       const shape = visemeAt(current, t, hint)
-      apply(shape); open = shape !== 'closed'
+      apply(shape); open = shape !== 'closed'; lastShape = shape
       if (current?.length) hint = Math.max(0, indexHint(current, t, hint))
     }
     diag?.sample(wall, raw, at, open)
@@ -114,7 +118,7 @@ export function createMouthSync(audio, timings, apply, {
       if (active) return
       active = true
       hint = 0; lastT = -1; lastMove = now(); lastWord = -1; held = 'closed'; heldAt = -Infinity; openAt = -Infinity
-      picker?.reset(); clock.reset()
+      picker?.reset(); clock.reset(); began ??= now()
       leadS = lead ?? mouthLeadSec({ pollMs, rate: rateOf(audio), audio })
       if (!diag && sceneTraceEnabled()) diag = createMouthDiag() // одна сводка на реплику: пауза и продолжение её не обнуляют
       tick()
@@ -130,7 +134,9 @@ export function createMouthSync(audio, timings, apply, {
       clear()
       apply('closed')
       if (diag) { // реплика кончилась или оборвана — строка «рот: …» в трассу
-        const line = diag.report({ audio, lv: v2 ? null : lvNow(), gateAt: ENV_HALF_AT, leadSec: leadS, pollMs })
+        const env = v2 ? null : lvNow(), ready = voiceEnvReadyAt(env)
+        const envNote = !env || !picked ? null : picked.wall - began < 50 ? `огибающая готова ${ready != null && ready <= began ? `за ${Math.round(began - ready)} мс до старта` : 'к старту'}` : `огибающая подхвачена на ${Math.round(picked.at * 1000)} мс реплики`
+        const line = diag.report({ audio, lv: env, gateAt: ENV_HALF_AT, leadSec: leadS, pollMs, envNote, envFrom: picked?.at ?? 0 })
         diag = null
         if (line) sceneTrace(line)
       }

@@ -89,6 +89,30 @@ describe('mouthSync — рот по громкости: упреждение и 
   })
 })
 
+describe('mouthSync — огибающая досчиталась посреди реплики', () => {
+  it('рот подхватывает её без закрытия на такт; в итоге реплики — «подхвачена на N мс», а когда была готова заранее — «готова за N мс до старта»', async () => {
+    const { setVoiceEnv, dropVoiceEnv } = await import('../../../shared/lib/voiceEnv.js')
+    const { setSceneTraceEnabled, sceneTraceLines, resetSceneTrace } = await import('./sceneTrace.js')
+    setSceneTraceEnabled(true); resetSceneTrace()
+    const lv = { hz: 40, levels: Float32Array.from({ length: 80 }, () => 1) }
+    const play = (late, startWall) => {
+      const audio = { currentTime: 0, paused: false, seeking: false, readyState: 4, playbackRate: 1 }
+      const seen = []; let wall = startWall, frame = null, cur = late ? null : lv
+      const sync = createMouthSync(audio, [{ word: 'а', start: 0, end: 2 }], s => seen.push(s), { raf: f => { frame = f; return 1 }, caf: () => {}, now: () => wall, isHidden: () => false, lv: () => cur })
+      sync.start()
+      for (let ms = 16; ms < 1000; ms += 16) { wall = startWall + ms; audio.currentTime = ms / 1000; if (late && ms >= 400) cur = lv; frame() }
+      sync.stop()
+      return seen.slice(0, -1)
+    }
+    setVoiceEnv(['test:env'], lv)
+    expect(play(true, 1e9)).not.toContain('closed') // по таймингам рот был открыт — на подхвате не захлопнулся
+    expect(sceneTraceLines().at(-1)).toMatch(/рот к огибающей: лаг -?\d+ мс \(совп\. \d+ %\); огибающая подхвачена на 400 мс реплики/)
+    play(false, 2e9)
+    expect(sceneTraceLines().at(-1)).toMatch(/огибающая готова за \d+ мс до старта/)
+    dropVoiceEnv(['test:env'])
+  })
+})
+
 describe('mouthDiag — строка «рот: …»', () => {
   it('лучший сдвиг рта к огибающей находится со знаком: минус — рот раньше', () => {
     const lv = { hz: 40, levels: Float32Array.from({ length: 160 }, (_, i) => (Math.floor(i / 12) % 2 ? 1 : 0)) }

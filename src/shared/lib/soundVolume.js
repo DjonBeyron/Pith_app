@@ -66,11 +66,11 @@ export const canBoostPlay = () => !isIos() || canGainPlay()
 // не работает (iOS с Audio Session API), усиление — везде, где Web Audio допустим
 export const needsGain = volume => (volume > 1 ? canBoostPlay() : volume < 1 && canGainPlay())
 
-let sessionSet = false
+// Не «один раз на страницу»: выход из игры / финала возвращает сессии тип 'auto' (gameMicLeave.js), и Web Audio снова молчит при беззвучном режиме iPhone —
+// «звука в чате вообще нет» (владелец 2026-12-25; журнал чата: все звуки «зазвучали», сессия auto). Ставим 'playback' каждый раз, когда тип 'auto';
+// чужой тип (игра держит 'play-and-record') не трогаем
 function setPlaybackSession() {
-  if (sessionSet) return
-  sessionSet = true
-  try { nav().audioSession.type = 'playback' } catch { /* API нет или запрещён — играем как есть */ }
+  try { const s = nav()?.audioSession; if (s && s.type === 'auto') s.type = 'playback' } catch { /* API нет или запрещён — играем как есть */ }
 }
 
 const buffers = new Map()     // name → Promise<AudioBuffer>; источники пересоздаются на каждый play

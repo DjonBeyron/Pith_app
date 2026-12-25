@@ -12,15 +12,11 @@ const run = (length, stopAt = 20000) => {
   return { at, cancel }
 }
 
-describe('loopTyping: «печатает» на всё время точек', () => {
-  it('обычные точки — один раз; длинные — повторы с паузой, без хвоста за концом', () => {
+describe('loopTyping: «печатает» один раз, сколько бы ни шли точки', () => {
+  it('обычные, длинные и бессрочные точки — один звук', () => {
     expect(run(1400).at).toHaveLength(1)
-    expect(run(5040).at).toHaveLength(3)
-    expect(run(6384).at).toHaveLength(4)
+    expect(run(6384).at).toHaveLength(1)
+    expect(run(Infinity).at).toHaveLength(1)
   })
-  it('без срока — не больше шести; остановка отменяет звук', () => {
-    const r = run(Infinity)
-    expect(r.at).toHaveLength(6)
-    expect(r.cancel).toHaveBeenCalledTimes(1)
-  })
+  it('остановка отменяет звук', () => expect(run(1400).cancel).toHaveBeenCalledTimes(1))
 })

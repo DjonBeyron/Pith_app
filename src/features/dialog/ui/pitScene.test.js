@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pitCircleData, warmPitCircle } from './pitScene.js'
+import { pitCircleData, warmPitCircle, warmCircleEnv } from './pitScene.js'
 import { resolveSceneNode } from '../../scene/v2/sceneNode.js'
 import { planSceneDurations } from '../../player/modules/scene/sceneProgressPlan.js'
 
@@ -21,5 +21,15 @@ describe('кружок Пита в чате финала', () => {
     expect(n).toBe(2)
     expect(asked).toEqual(['u1', 'u3'])
     expect(warmPitCircle([{ audio: 'u1' }], null, { cache, allowed: () => false })).toBe(0)
+  })
+  it('огибающая файлов кружка заказывается заранее и вне очереди: из blob прогрева / кэша сцен, иначе по ссылке; готовая, склейка и запрет докачки без blob — нет', async () => {
+    const asked = [], loaded = []
+    const request = (keys, bytes, o) => { asked.push({ keys, urgent: o.urgent }); bytes() }
+    const deps = { cache: { resolve: u => (u === 'https://x/c.mp3' ? 'blob:cache' : null) }, envOf: u => (u === 'https://x/ready.mp3' ? {} : null), request, load: u => { loaded.push(u); return Promise.resolve(new ArrayBuffer(4)) } }
+    const lines = [{ audio: 'https://x/a.mp3' }, { audio: 'https://x/b.mp3' }, { audio: 'https://x/c.mp3' }, { audio: 'https://x/ready.mp3' }, { audio: 'https://x/a.mp3#join-2-zz' }, { text: 'без файла' }]
+    expect(warmCircleEnv(lines, u => (u === 'https://x/a.mp3' ? 'blob:warm' : null), { ...deps, allowed: () => true })).toBe(3)
+    expect(asked).toEqual([{ keys: ['https://x/a.mp3', 'blob:warm'], urgent: true }, { keys: ['https://x/b.mp3'], urgent: true }, { keys: ['https://x/c.mp3', 'blob:cache'], urgent: true }])
+    expect(loaded).toEqual(['blob:warm', 'https://x/b.mp3', 'blob:cache'])
+    expect(warmCircleEnv([{ audio: 'https://x/b.mp3' }], null, { ...deps, allowed: () => false })).toBe(0)
   })
 })

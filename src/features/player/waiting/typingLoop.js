@@ -1,23 +1,13 @@
-// Звук «печатает» на всё время длинных точек (чат финала): «ту-ту-ту», короткая пауза, снова. Повтор не начинается, если не успеет доиграть до конца точек;
-// опоздавший старт глушится, а при уходе точек звук останавливается (shared/lib/soundGate.js) — после прихода сообщения он не звучит. Уроки этим не пользуются.
+// Звук «печатает» у длинных точек (чат финала). ПРАВИЛО ВЛАДЕЛЬЦА (2026-12-25, для всего приложения): звук печатания звучит ОДИН раз на появление точек и не повторяется —
+// если точки держатся дольше, дольше идёт только их анимация. Опоздавший старт глушится, при уходе точек звук останавливается (shared/lib/soundGate.js).
 import { playSound } from '../../../shared/lib/sounds.js'
 import { soundGate } from '../../../shared/lib/soundGate.js'
 
-export const TYPING_SOUND_MS = 1150 // длина typing-1.mp3
-export const TYPING_GAP_MS = 250
 export const MAX_LATE_MS = 250
-const MAX_REPEATS = 6 // точки без срока (ждём итог с сервера) не тарахтят бесконечно
 
-/** until() — performance.now() конца точек (Infinity — срока нет). Возвращает остановку */
-export function loopTyping(until, { play = playSound, gateOf = soundGate, now = () => performance.now() } = {}) {
-  let gate = null, timer = 0, count = 0
-  const tick = () => {
-    if (count > 0 && (count >= MAX_REPEATS || until() - now() < TYPING_SOUND_MS)) return
-    count += 1
-    gate = gateOf(MAX_LATE_MS)
-    play('typing-1', 'печатает', { gate })
-    timer = setTimeout(tick, TYPING_SOUND_MS + TYPING_GAP_MS)
-  }
-  tick()
-  return () => { clearTimeout(timer); gate?.cancel() }
+/** Один «печатает» с воротами опоздания. Возвращает остановку (точки ушли — звук глушится) */
+export function loopTyping(_until, { play = playSound, gateOf = soundGate } = {}) {
+  const gate = gateOf(MAX_LATE_MS)
+  play('typing-1', 'печатает', { gate })
+  return () => gate?.cancel()
 }

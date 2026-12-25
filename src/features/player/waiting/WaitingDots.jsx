@@ -16,14 +16,9 @@ import { loopTyping } from './typingLoop.js'
 // обратная CSS-анимация (playerWaitingRowOut, см. feed.css) — то же число
 // зашито в её длительность, держи оба места синхронно.
 const EXIT_MS = 150
-// Звук «печатает»: тихие щелчки с затуханием, записанным в сам файл (на iOS
-// громкость HTMLAudio не регулируется). Пауза затянулась (ждём прогрев
-// файлов, useGraphPlayer.js) — второй, ещё тише; дальше тишина. 1900 мс —
-// заведомо после конца первого (1,45 с) и обычной паузы 1400 мс с учётом
-// задержки монтирования (замер: p90 показа точек 1646 мс при CPU×4)
-const SOUND_2_AT_MS = 1900
+// Звук «печатает»: тихие щелчки с затуханием, записанным в сам файл (на iOS громкость HTMLAudio не регулируется)
 
-// soundUntil (чат финала, необязательный) — до какого performance.now() продержатся точки: «печатает» повторяется всё это время и не звучит после них (typingLoop.js). Без него — как в уроках.
+// soundUntil (чат финала, необязательный) — до какого performance.now() продержатся точки: опоздавший «печатает» глушится и не звучит после них (typingLoop.js). Без него — как в уроках.
 export default function WaitingDots({ visible, soundUntil }) {
   const until = useRef(soundUntil)
   useEffect(() => { until.current = soundUntil }, [soundUntil])
@@ -46,14 +41,11 @@ export default function WaitingDots({ visible, soundUntil }) {
     return () => clearTimeout(id)
   }, [state])
 
-  // Звук — на каждое появление; тихий второй — если точки держатся дольше
-  // обычной паузы (ждём прогрев следующей ноды)
+  // Звук — на каждое появление точек, ОДИН раз (правило владельца 2026-12-25 для всего приложения): точки держатся дольше — дольше только анимация
   useEffect(() => {
     if (state !== 'shown') return
     if (until.current !== undefined) return loopTyping(() => until.current)
-    playSound('typing-1', 'печатает')
-    const id = setTimeout(() => playSound('typing-2', 'печатает: ждём файлы'), SOUND_2_AT_MS)
-    return () => clearTimeout(id)
+    playSound('typing-1', 'печатает') // один раз: второй, «ждём файлы» (typing-2), убран — владелец 2026-12-25: «звук печатания не должен дублироваться»
   }, [state])
 
   if (state === 'hidden') return null

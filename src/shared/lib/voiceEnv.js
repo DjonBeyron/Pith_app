@@ -29,6 +29,48 @@ export async function computeVoiceEnv(arrayBuffer, Ctx = globalThis.OfflineAudio
   try { const a = await new Ctx(1, 1, DECODE_RATE).decodeAudioData(arrayBuffer); return levelsOf(a.getChannelData(0), a.sampleRate) } catch { return null }
 }
 
-export function setVoiceEnv(keys, lv) { if (lv) for (const k of keys) if (k) reg.set(k, lv) }
+const readyAt = new WeakMap() // огибающая → когда положена в список (performance.now()): диагностика рта пишет, успела ли она к старту реплики
+export function setVoiceEnv(keys, lv) { if (!lv) return; if (!readyAt.has(lv)) readyAt.set(lv, globalThis.performance?.now?.() ?? Date.now()); for (const k of keys) if (k) reg.set(k, lv) }
 export const voiceEnvOf = key => (key ? reg.get(key) ?? null : null)
+export const voiceEnvReadyAt = lv => (lv && typeof lv === 'object' ? readyAt.get(lv) ?? null : null)
 export function dropVoiceEnv(keys) { for (const k of keys) reg.delete(k) }
+
+// Очередь расчёта (журнал iPhone 2026-12-25: первый запуск кружка — «рот не по огибающей», через 39 с — по огибающей). Раньше каждый скачанный файл карты озвучки (их десятки)
+// сразу шёл в decodeAudioData, декодирования вставали в очередь браузера в порядке докачки, и огибающая файла кружка ждала их все — дольше, чем длится сам кружок.
+// Теперь расчёты идут ПО ОДНОМУ (главный поток между ними свободен: декодирование — вне его, свёртка в уровни — единицы миллисекунд на файл), а срочный (urgent — файл кружка,
+// который вот-вот нажмут) встаёт в голову очереди и ждёт не больше одного чужого декодирования. Повторная просьба о том же адресе новую работу не заводит (и может поднять её в голову).
+// bytes() → ArrayBuffer | Promise; keep() → false — результат уже не нужен (чат закрыли): в список не кладётся.
+const queue = [], byKey = new Map()
+let busy = false
+function pump(compute) {
+  if (busy || !queue.length) return
+  busy = true
+  const job = queue.shift()
+  Promise.resolve().then(job.bytes).then(compute).catch(() => null).then(lv => {
+    for (const k of job.keys) if (byKey.get(k) === job) byKey.delete(k)
+    if (lv && job.keeps.some(f => f())) setVoiceEnv(job.keys, lv)
+    busy = false
+    job.done(lv)
+    pump(compute)
+  })
+}
+/** Посчитать огибающую файла и положить по адресам keys. → Promise<огибающая | null> */
+export function requestVoiceEnv(keys, bytes, { urgent = false, keep = () => true, compute = computeVoiceEnv } = {}) {
+  const ks = keys.filter(Boolean)
+  const have = ks.map(voiceEnvOf).find(Boolean)
+  if (have) { setVoiceEnv(ks, have); return Promise.resolve(have) }
+  let job = ks.map(k => byKey.get(k)).find(Boolean)
+  if (job) {
+    for (const k of ks) if (!job.keys.includes(k)) job.keys.push(k)
+    job.keeps.push(keep)
+    const i = queue.indexOf(job)
+    if (urgent && i > 0) { queue.splice(i, 1); queue.unshift(job) }
+  } else {
+    job = { keys: [...ks], bytes, keeps: [keep] }
+    job.promise = new Promise(r => { job.done = r })
+    if (urgent) queue.unshift(job); else queue.push(job)
+  }
+  for (const k of ks) byKey.set(k, job)
+  pump(compute)
+  return job.promise
+}

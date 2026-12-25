@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { dlog } from './dialogLog.js'
-import { computeVoiceEnv, setVoiceEnv, dropVoiceEnv } from '../../../shared/lib/voiceEnv.js'
+import { requestVoiceEnv, dropVoiceEnv } from '../../../shared/lib/voiceEnv.js'
 
 // Прогрев озвучки диалога (журнал с iPhone, v3.3.411: файл Мии грузился ~1 с после старта реплики, а страховка конца реплики срабатывала раньше конца звука и обрывала её):
 // пока идёт чат перед сценой, все файлы озвучки скачиваются в blob (по 4 параллельно) — сцена получает локальные ссылки (audioSrcOf у SceneRenderer), реплики играют сразу.
@@ -28,7 +28,7 @@ export function useVoiceWarm(voice, first = null) { // first — адреса р
           if (!live) continue
           const src = URL.createObjectURL(blob)
           map.current.set(url, src); setDone(n => n + 1)
-          blob.arrayBuffer().then(computeVoiceEnv).then(lv => { if (map.current.get(url) === src) setVoiceEnv([url, src], lv) }).catch(() => {}) // огибающая громкости: рот по звуку (voiceEnv.js)
+          requestVoiceEnv([url, src], () => blob.arrayBuffer(), { keep: () => map.current.get(url) === src }) // огибающая громкости: рот по звуку (voiceEnv.js); по одному файлу за раз, кружок — вне очереди (pitScene.warmCircleEnv)
         } catch { /* CORS / сеть: этот файл поиграет по прямой ссылке */ }
       }
     }
