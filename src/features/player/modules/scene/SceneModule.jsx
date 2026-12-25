@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { resolveSceneNode } from '../../../scene/v2/sceneNode.js'
+import { clockRingFits } from './sceneClockRingFit.js'
 import { useSceneUserValues } from '../../../scene/v2/useSceneUserValues.js'
 import { sceneNodeKey } from '../../../scene/v2/warmUserScenes.js'
 import SceneFallback from './SceneFallback.jsx'
@@ -30,17 +31,22 @@ import { sceneAudioSrcOf } from './sceneNodeAudio.js'
 // lessonFiles — файлы урока с прогревом (withBlobs): озвучка реплик (audioUrl)
 // играет из blob, если он уже скачан (sceneNodeAudio.js), иначе по ссылке.
 // audioSrcOf — готовая функция «ссылка → blob» вместо lessonFiles (чат финала-диалога: свой прогрев озвучки, useVoiceWarm); не задана — как раньше, из lessonFiles.
-// clockRing — кольцо кружка строго по часам звука (useSceneClockRing.js) вместо оценок и якорей; по умолчанию выключено — уроки как раньше.
-// freezeIdle — кружок с запуском вручную до первого тапа — статичный кадр без режиссёра и анимаций (как доигравший); retryShortLine — сорванная реплика
-// (файл есть, а кончилась мгновенно) запускается заново один раз (sceneLineRetry.js). Обе опции по умолчанию выключены.
-export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownSrcOf = null, clockRing = false, freezeIdle = false, retryShortLine = false, oneLine = false, overlayExpand = false, onDone, adminPreview = false, pending = false, bottomOffset = 0 }) {
+// clockRing — кольцо кружка по часам звука (useSceneClockRing.js) вместо оценок и якорей: true / false — явно, по умолчанию (null) — само, где сцене это подходит
+// (sceneClockRingFit.js). retryShortLine — сорванная реплика (файл есть, а кончилась мгновенно) запускается заново один раз (sceneLineRetry.js): по умолчанию у кружка.
+// overlayExpand — кружок раскрывается слоем поверх ленты, историю не сдвигает (circle/useCircleExpand.js overlay): по умолчанию включено.
+// freezeIdle — кружок с запуском вручную до первого тапа — статичный кадр без режиссёра и анимаций (как доигравший); oneLine — сцене разрешена одна реплика. Обе — только финал-диалог.
+export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownSrcOf = null, clockRing = null, freezeIdle = false, retryShortLine = null, oneLine = false, overlayExpand = true, onDone, adminPreview = false, pending = false, bottomOffset = 0 }) {
   const sceneData = node.typeData?.scene
   const std = useMemo(() => resolveSceneNode(sceneData, { fill: false }), [sceneData])
   const raw = useMemo(() => (oneLine ? resolveSceneNode(sceneData, { fill: false, minLines: 1 }) : std), [sceneData, oneLine, std]) // oneLine — сцене разрешена одна реплика (кружок финала из склеенного файла)
   const isHistory = !!node.isHistory
   const user = useSceneUserValues(raw.scene, { key: sceneNodeKey(node), enabled: !isHistory })
   const resolved = useMemo(() => (user.scene === raw.scene ? raw : { ...raw, scene: user.scene }), [raw, user.scene])
-  const pb = useScenePlayback({ resolved, pending, isHistory, onDone, ready: user.ready || isHistory, retryShortLine })
+  // Кружок-сцена урока по умолчанию (владелец 2026-12-25: «распространить на другие уроки»): раскрытие слоем поверх ленты, перезапуск сорванной реплики и — где сцене
+  // хватает часов одного файла (sceneClockRingFit.js) — кольцо по часам звука. Явный проп (true / false) сильнее; сцена пузырём — как раньше
+  const circle = resolved.mode === 'circle'
+  const ring = useMemo(() => clockRing ?? (circle && clockRingFits(resolved.scene, resolved.voice)), [clockRing, circle, resolved.scene, resolved.voice])
+  const pb = useScenePlayback({ resolved, pending, isHistory, onDone, ready: user.ready || isHistory, retryShortLine: retryShortLine ?? circle })
   const audioSrcOf = useMemo(() => ownSrcOf ?? sceneAudioSrcOf(lessonFiles), [ownSrcOf, lessonFiles])
 
   if (!resolved.scene) {
@@ -63,7 +69,7 @@ export default function SceneModule({ node, lessonFiles = null, audioSrcOf: ownS
   return (
     <>
       {resolved.mode === 'circle'
-        ? <SceneCircleView {...common} {...live} clockRing={clockRing} freezeIdle={freezeIdle && resolved.start === 'manual'} overlayExpand={overlayExpand} bottomOffset={bottomOffset} onExpand={pb.expandPlay} onFreeze={pb.freeze} trace={pb.trace} tag={pb.tag} soundChip={pb.soundChip} />
+        ? <SceneCircleView {...common} {...live} clockRing={ring} freezeIdle={freezeIdle && resolved.start === 'manual'} overlayExpand={overlayExpand} bottomOffset={bottomOffset} onExpand={pb.expandPlay} onFreeze={pb.freeze} trace={pb.trace} tag={pb.tag} soundChip={pb.soundChip} />
         : <SceneBubbleView {...common} {...live} onTap={pb.handleTap} />}
       {pb.fsOpen && (
         <SceneFullscreenView

@@ -98,7 +98,7 @@ async function ensureRunning(ctx) {
 
 // AudioBufferSource → GainNode(gain = volume) → destination. Возвращает
 // длительность звука (сек). Бросает, если ctx не запустился — звать HTMLAudio
-export async function playWithGain(ctx, name, url, volume) {
+export async function playWithGain(ctx, name, url, volume, gate = null) { // gate — soundGate.js: опоздавший звук не запускаем, запущенный можно остановить
   setPlaybackSession()
   const buffer = await loadGainBuffer(ctx, name, url)
   await ensureRunning(ctx)
@@ -108,6 +108,8 @@ export async function playWithGain(ctx, name, url, volume) {
   gain.gain.value = volume
   source.connect(gain)
   gain.connect(outputOf(ctx, { kind: 'интерфейс' }) ?? ctx.destination)
+  if (gate?.stale()) return buffer.duration
+  gate?.source(source)
   source.start(0)
   return buffer.duration
 }

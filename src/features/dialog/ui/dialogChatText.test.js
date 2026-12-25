@@ -29,10 +29,10 @@ describe('introMessages: диалог перед кафе', () => {
     expect(rulesStarsText({ turns: [] })).toMatch(/главную фразу модуля/)
     expect(rulesStarsText({ scene: { brief: { steps: [{ ru: 'а' }] } } })).toMatch(/как я прошу/)
   })
-  it('билет — вторым сообщением после паузы 1,5 с и только когда финал его даёт; повторный визит — без билета', () => {
+  it('билет — вторым сообщением следом и только когда финал его даёт; повторный визит — без билета', () => {
     const t = introMessages(MIKAFE, { ticket: true })
     expect(t.map(x => x.id)).toEqual(['hi', 'rulesStars', 'ticket', ...(t.length > 3 ? ['ask'] : [])])
-    expect(t[2]).toMatchObject({ text: TICKET_TEXT, pause: 1500 })
+    expect(t[2]).toMatchObject({ text: TICKET_TEXT })
     expect(TICKET_TEXT).toMatch(/золотой билет.*до конца.*с подсказками.*один раз/)
     const again = introMessages({ ...MIKAFE, visit: 2, visitIntro: undefined }, { ticket: true })
     expect(again.map(x => x.id)).toContain('rulesStars')
@@ -85,7 +85,7 @@ describe('outroMessages: разбор по настоящей статистик
   it('есть звёзды — перед «картинкой» Пит говорит текстом, сколько и почему (владелец 2026-12-23)', () => {
     const m = outro({ summary: summary({ stars: { list: [true, true, false], count: 2, total: 3 } }) })
     expect(m.map(x => x.id)).toEqual(['back', 'order', 'stars', 'report', 'closing'])
-    expect(m[2]).toMatchObject({ kind: 'text', pause: 1500, text: expect.stringMatching(/^⭐⭐☆ Две из трёх/) })
+    expect(m[2]).toMatchObject({ kind: 'text', text: expect.stringMatching(/^⭐⭐☆ Две из трёх/) })
   })
   it('из текстов в разборе только рассказ о заказе (и звёзды): ни замечания, ни слова о фразе', () => {
     const wish = { ...MIKAFE, wish: { intents: ['both'] } }

@@ -6,12 +6,12 @@ import { subscribeSceneTrace, sceneTraceLines } from '../../scene/v2/sceneTrace.
 // в журнал чата. Здесь к этим событиям добавляется ГЕОМЕТРИЯ, строками `circ`:
 //  · «место» — на каждое событие: кружок [x, y, ширина, высота], строка его сообщения, лента { scrollTop, scrollHeight, clientHeight }, высота видимой области
 //    (visualViewport), виден ли кружок целиком, его transform (из style — вычисленный стиль не читается);
-//  · «движение» — раскрытие и сворачивание покадрово (длительность анимации + 400 мс): t:центрY/ширина/scrollTop каждого кадра одной строкой по окончании, «до» и «после»,
+//  · «движение» — раскрытие и сворачивание покадрово (длительность анимации + 400 мс): число кадров и самый длинный кадр, t:центрY/ширина/scrollTop (через кадр) одной строкой по окончании, «до» и «после»,
 //    и найденные скачки: шаг назад по ходу, сдвиг после того как кружок встал, смена scrollTop или высоты ленты во время анимации;
 //  · «лента сама» — scrollTop ленты изменился не от пальца, пока кружок раскрыт или летит.
 // Геометрия читается только в моменты событий и во время этих коротких анимаций (постоянного цикла нет); чтение — в начале кадра, до записи стилей; кольцо не трогается.
 export const MOVE_TAIL_MS = 400
-const ANIM_MS = 240 // circle/useCircleExpand.js CIRCLE_ANIM_MS
+const ANIM_MS = 300 // полёт кружка слоем поверх ленты (scene.css .playerSceneCircle[data-overlay])
 const FINGER_MS = 1500 // после касания лента может доезжать по инерции — это «от пальца»
 const r0 = v => Math.round(v)
 const box = r => (r ? [r0(r.left), r0(r.top), r0(r.width), r0(r.height)] : null)
@@ -74,12 +74,16 @@ export function startCircleMoveLog({
     const r = rec
     rec = null
     const jumps = moveJumps(r.frames)
-    log('circ', `движение (${r.what}): до ${r.before} → после ${place()}; кадры t:y/ширина/scrollTop [${r.frames.map(f => `${f.t}:${f.y}/${f.w}/${f.st}`).join(' ')}]; скачки: ${jumps.length ? jumps.join('; ') : 'нет'}`)
+    log('circ', `движение (${r.what}): до ${r.before} → после ${place()}; кадров ${r.n ?? 0}, самый длинный ${r.longest ?? 0} мс; кадры (через один) t:y/ширина/scrollTop [${r.frames.map(f => `${f.t}:${f.y}/${f.w}/${f.st}`).join(' ')}]; скачки: ${jumps.length ? jumps.join('; ') : 'нет'}`)
   }
   const tick = () => {
     frame = 0
     if (!rec || !el?.isConnected) { finish(); return }
-    const b = el.getBoundingClientRect(), t = r0(now() - rec.t0)
+    const t = r0(now() - rec.t0)
+    rec.n = (rec.n ?? 0) + 1
+    rec.longest = Math.max(rec.longest ?? 0, t - (rec.lastT ?? t)); rec.lastT = t // кадры считаются все, а геометрия читается через кадр: чтение не должно само стоить плавности
+    if (rec.n % 2 === 0 && t < ANIM_MS + MOVE_TAIL_MS) { frame = raf(tick); return }
+    const b = el.getBoundingClientRect()
     rec.frames.push({ t, y: r0((b.top + b.height / 2) * 10) / 10, w: r0(b.width * 10) / 10, st: r0(feed?.scrollTop ?? 0), sh: feed?.scrollHeight ?? 0 })
     if (t >= ANIM_MS + MOVE_TAIL_MS) finish(); else frame = raf(tick)
   }

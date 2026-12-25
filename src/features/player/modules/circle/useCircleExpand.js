@@ -153,8 +153,7 @@ export function useCircleExpand({
     expandWRef.current = t.width
     halfGrowRef.current = 0
     prevRowsRef.current = []
-    wrapRef.current.style.willChange = 'transform'
-    scheduleRelease()
+    // will-change кружку не ставим: с ним слой остаётся текстурой МАЛЕНЬКОГО кружка, растянутой в 1,7 раза, и становится резким скачком уже после полёта; переход transform и так идёт на композиторе
     setExpandTransform(`translateX(${t.tx}px) translateY(${t.ty}px) scale(${t.ratio})`)
     onTrace(`тап (${sinceLast}) → раскрыть: ${Math.round(s)}→${Math.round(t.width)} px (×${t.ratio.toFixed(2)}), tx=${Math.round(t.tx)} ty=${Math.round(t.ty)}, слоем поверх ленты (видимая часть ${Math.round(t.top)}…${Math.round(t.bottom)})`)
     startExpanded()
@@ -203,7 +202,7 @@ export function useCircleExpand({
     }
 
     if (flipObserver.current) { flipObserver.current.disconnect(); flipObserver.current = null }
-    if (wrapRef.current) wrapRef.current.style.willChange = 'transform'
+    if (wrapRef.current && !overlay) wrapRef.current.style.willChange = 'transform'
     const stage = wrapRef.current?.closest('.lessonPlayer')?.getBoundingClientRect()
     animRowsRef.current = moveHistoryRows(prevRowsRef.current, '', {
       top: stage?.top ?? 0, bottom: stage?.bottom ?? window.innerHeight, spread: halfGrowRef.current,

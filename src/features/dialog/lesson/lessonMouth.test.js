@@ -25,6 +25,25 @@ describe('рот Пита в репетиции', () => {
   })
 })
 
+describe('рот Пита в репетиции — упреждение и итог рта', () => {
+  it('по огибающей рот открывается раньше звука на упреждение, закрывается не раньше его конца; в конце реплики — строка «рот: …»', async () => {
+    let tickFn = null, wall = 0
+    const mouth = [], diag = []
+    const el = { currentTime: 0, playbackRate: 1, pause() {}, play: () => Promise.resolve(), addEventListener() {}, removeEventListener() {} }
+    const env = { hz: 40, levels: Float32Array.from({ length: 80 }, (_, i) => (i >= 20 && i < 40 ? 1 : 0)) } // звук с 0,5 до 1,0 с
+    const v = createLessonVoice({ voice: { [lessonKey('hi')]: { url: 'u', duration: 2 } }, getEl: () => el, sound: { wait: async () => {}, prepare: () => 'audio' }, envOf: () => env, onMouth: lv => mouth.push({ open: lv > 0.12, t: el.currentTime }), onDiag: l => diag.push(l), now: () => wall, setTick: fn => { tickFn = fn; return 1 }, clearTick() {} })
+    v.say('hi'); await tick(); await tick(); await tick()
+    for (let ms = 40; ms <= 1400; ms += 40) { wall = ms; el.currentTime = ms / 1000; tickFn() }
+    const opened = mouth.find(m => m.open).t, closed = mouth.find(m => !m.open && m.t > 0.6).t
+    expect(opened).toBeLessThan(0.5); expect(opened).toBeGreaterThanOrEqual(0.4)
+    expect(closed).toBeGreaterThanOrEqual(0.96); expect(closed).toBeLessThanOrEqual(1.04)
+    v.stop()
+    expect(diag).toHaveLength(1)
+    expect(diag[0]).toMatch(/^рот: часы <audio>\.currentTime, опрос таймер 40 мс; шаг часов мин\/ср\/макс 40\/40\/40 мс/)
+    expect(diag[0]).toMatch(/рот к огибающей: лаг -\d+ мс/)
+  })
+})
+
 describe('английские слова — рот по звучанию', () => {
   const codes = word => buildCodeTrack(forMouth([{ word, start: 0, end: 1 }])).map(s => s.code)
   it('«Hi», «Mikafe», «bye» — широкое «а»; «to» — трубочка; «please» — зубы на «и»', () => {

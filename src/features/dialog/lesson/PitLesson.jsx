@@ -56,6 +56,7 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
     const release = voskRuntime.acquire('lesson')
     const speech = createLessonVoice({
       voice: live.current.voice, srcOf: u => live.current.srcOf?.(u), onWay: (way, src) => { if (way !== wayRef.current) { wayRef.current = way; llog('sound', `голос: ${way === 'buffer' ? 'буфер' : way === 'slow' ? 'свой <audio>' : 'общий <audio>'}, ${soundOn('clean') ? 'без обработки' : 'цепочка игры'}, файл ${String(src).startsWith('blob:') ? 'прогрет' : 'по сети'}`) } },
+      onDiag: line => llog('mouth', line), // итог рта реплики: шаг часов звука и сдвиг рта к громкости (scene/v2/mouthDiag.js)
       onMouth: (lv, code = null) => { const c = cat.current; if (!c) return; if (lv == null) { c.mouth(0); c.talking(false); c.look.lineEnd() } else { c.talking(true); c.mouth(lv, code) } }, // code — округлая форма по буквам (lessonVoice.js)
     })
     llogReset({ dialog: dialogId, steps: lesson.steps?.length ?? 0, beats: beats.length, screen: `${globalThis.innerWidth}x${globalThis.innerHeight}`, dpr: globalThis.devicePixelRatio })

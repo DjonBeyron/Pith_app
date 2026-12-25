@@ -9,7 +9,6 @@ import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 import { turnLabel } from './dialogStats.js'
 import { lessonOf } from '../lesson/lessonScript.js'
 import { starsText } from './dialogStarsText.js'
-import { PAUSE_MS } from './dialogChatPace.js'
 import { orderText } from './dialogOrderText.js'
 import { MIKAFE_ID } from '../engine/mikafeBrief.js'
 import { circleText } from '../circleText.js'
@@ -49,7 +48,7 @@ export function rulesStarsText(dialog, short = false) {
 export const TICKET_TEXT = 'Чтобы получить золотой билет 🎟, достаточно довести разговор до конца, даже с подсказками. Билет даётся один раз за модуль'
 
 const rulesStars = (dialog, short = false) => ({ id: 'rulesStars', kind: 'text', text: rulesStarsText(dialog, short) })
-const ticketNote = { id: 'ticket', kind: 'text', text: TICKET_TEXT, pause: PAUSE_MS } // следом за правилами: тишина, потом точки
+const ticketNote = { id: 'ticket', kind: 'text', text: TICKET_TEXT } // следом за правилами; точки перед ним идут, пока читают правила (dialogChatPace.dotsMs)
 
 /** Свои сообщения автора: правила и билет — после первого кружка (нет кружка — в конце); своя схема правил или свой текст со звёздами — правила не дублируем */
 function withRules(list, dialog, ticket) {
@@ -137,7 +136,7 @@ export function reportData({ stats, summary, reward = null, dialog = null }) {
 export const backMessage = dialog => ({ id: 'back', kind: 'voice', bare: true, text: outroText(dialog, 'back') })
 
 /**
- * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-19): голосовое «вернулись» без текста (сводка ждёт, пока его дослушают) → текстом: что принёс ученик (dialogOrderText.js) → после паузы ≈1,5 с: звёзды и почему (dialogStarsText.js; владелец 2026-12-23) → «картинка» с итогом
+ * Разбор Пита после сцены — продолжение истории, начатой кружком до кафе (владелец 2026-12-19): голосовое «вернулись» без текста (сводка ждёт, пока его дослушают) → текстом: что принёс ученик (dialogOrderText.js) → пока читают (dialogChatPace.js): звёзды и почему (dialogStarsText.js; владелец 2026-12-23) → «картинка» с итогом
  * (report) → через 4 с (dialogChatPace.js) мотивирующий кружок, и всё. Других текстовых строк (замечание, слово о фразе) в разборе нет — всё это в «картинке»;
  * их заготовки в OUTRO_TEXT остаются для холста финала. Кроме этих двух текстом идёт только служебная строка о сбое начислений.
  * @param {{ stats: object, summary: object, reward?: object, dialog?: object }} a
@@ -145,7 +144,7 @@ export const backMessage = dialog => ({ id: 'back', kind: 'voice', bare: true, t
 export function outroMessages({ stats, summary, reward = null, dialog = null }) {
   const order = orderText(summary, dialog, { done: outroText(dialog, 'wishDone'), missed: outroText(dialog, 'wishMissed') })
   const stars = starsText(summary, dialog)
-  const texts = [order && { id: 'order', kind: 'text', text: order }, stars && { id: 'stars', kind: 'text', text: stars, ...(order ? { pause: PAUSE_MS } : {}) }].filter(Boolean) // звёзды — после тишины ≈1,5 с и точек
+  const texts = [order && { id: 'order', kind: 'text', text: order }, stars && { id: 'stars', kind: 'text', text: stars }].filter(Boolean)
   const out = [backMessage(dialog), ...texts, { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
   if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и пройди финал ещё раз', tone: 'muted' })
   const closing = stats.skipped.length ? 'assisted' : stats.helps > 0 ? 'helped' : 'clean'

@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><title>mouth sync</title>
+<style>html,body{margin:0;background:#0e1013;color:#fff;font-family:system-ui}button{font-size:20px;margin:20px}</style></head>
+<body><button id="go">go</button><pre id="out"></pre>
+<script type="module">
+// Стенд замера «рот ↔ звук» (dev, в сборку не входит): синтетический WAV (тишина → пачки тона с резкими фронтами), настоящие mouthSync / audioLine / lessonVoice /
+// dialogBufferAudio. Скрипт (Playwright) жмёт #go (жест — звук разрешён) и зовёт window.runMouth({ path, lowPower, step }) → { fronts, ends, ev: [{ w, t, raw, open }] }:
+// w — performance.now() записи рта, t — истинное время файла в этот миг, raw — что показали часы элемента, open — рот открыт.
+// path: 'audio' — кружок / сцена (<audio>, mouthSync), 'buffer' — кафе (буфер Web Audio, mouthSync), 'lesson' / 'lessonBuffer' — репетиция (lessonVoice).
+// step = { stepMs, stallMs } — «ступенчатые» часы, как у <audio> на iPhone: currentTime обновляется раз в stepMs, первые stallMs после playing стоят.
+import { playLineAudio } from '/src/features/scene/v2/audioLine.js'
+import { levelsOf, setVoiceEnv } from '/src/shared/lib/voiceEnv.js'
+import { createLessonVoice } from '/src/features/dialog/lesson/lessonVoice.js'
+import { lessonKey } from '/src/features/dialog/lesson/lessonScript.js'
+import { createBufferAudio, loadVoiceBuffer, voiceLag } from '/src/features/dialog/ui/dialogBufferAudio.js'
+import { getGameCtx, unlockGameCtx, peekGameCtx } from '/src/shared/lib/gameAudioCtx.js'
+import { HALF_AT } from '/src/shared/lib/mouthLevels.js'
+import { subscribeSceneTrace, sceneTraceLines } from '/src/features/scene/v2/sceneTrace.js'
+
+const RATE = 24000
+const BURSTS = [[0.06, 0.31], [0.613, 0.927], [1.241, 1.533], [1.869, 2.117], [2.452, 2.781], [3.094, 3.407], [3.733, 4.021], [4.358, 4.689], [5.012, 5.297]] // фронты не кратны окну огибающей (25 мс)
+const DUR = 5.6
+function synth() {
+  const pcm = new Float32Array(Math.round(DUR * RATE))
+  for (const [a, b] of BURSTS) for (let i = Math.round(a * RATE); i < Math.round(b * RATE); i++) pcm[i] = 0.5 * Math.sin(i * 2 * Math.PI * 330 / RATE)
+  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  w(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, RATE, true); v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, pcm.length * 2, true)
+  for (let i = 0; i < pcm.length; i++) v.setInt16(44 + i * 2, Math.round(pcm[i] * 32767), true)
+  return { pcm, src: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })) }
+}
+const file = synth()
+const env = levelsOf(file.pcm, RATE)
+setVoiceEnv([file.src], env)
+const real = new Audio()
+real.preload = 'auto'
+
+// «Ступенчатые» часы поверх настоящего элемента
+function stepped(el, { stepMs = 0, stallMs = 0 } = {}) {
+  if (!stepMs && !stallMs) return el
+  let held = 0, heldAt = -1e9, playAt = null
+  el.addEventListener('playing', () => { playAt ??= performance.now() })
+  const cur = () => {
+    const now = performance.now(), t = el.currentTime
+    if (el.paused || playAt == null) { held = t; return t }
+    if (now - playAt < stallMs) return Math.min(t, 0.02)
+    if (now - heldAt >= stepMs) { held = t; heldAt = now }
+    return held
+  }
+  return new Proxy(el, { get: (o, k) => (k === 'currentTime' ? cur() : typeof o[k] === 'function' ? o[k].bind(o) : o[k]), set: (o, k, v) => { o[k] = v; if (k === 'src') playAt = null; return true } })
+}
+// Истинное время буфера, которое сейчас СЛЫШНО: позиция вывода контекста (getOutputTimestamp) минус старт буфера
+function bufferTruth(t0) {
+  const c = peekGameCtx(), ts = c.getOutputTimestamp?.()
+  if (!ts || !ts.performanceTime) return c.currentTime - t0 - (c.outputLatency || 0)
+  return ts.contextTime + (performance.now() - ts.performanceTime) / 1000 - t0
+}
+
+window.runMouth = async ({ path = 'audio', lowPower = false, step = null } = {}) => {
+  const ev = [], ticks = []
+  let truth = () => real.currentTime, el = stepped(real, step ?? {}), last = null
+  const rec = open => { if (open === last) return; last = open; ev.push({ w: performance.now(), t: truth(), raw: el.currentTime, open }) }
+  const info = {}
+  const offTrace = subscribeSceneTrace(() => { const l = sceneTraceLines().at(-1); if (/\] рот: /.test(l)) info.diag = l.replace(/^\[[\d.]+\]\s*/, '') })
+  if (path === 'buffer' || path === 'lessonBuffer') {
+    unlockGameCtx(); const c = getGameCtx(); await c.resume()
+    await loadVoiceBuffer(file.src)
+    let t0 = 0
+    const fake = createBufferAudio({ leadMs: 0, preMs: 0, hold: null })
+    fake.addEventListener('playing', () => { t0 = c.currentTime })
+    truth = () => bufferTruth(t0)
+    el = stepped(fake, step ?? {})
+    Object.assign(info, { outputLatency: c.outputLatency, baseLatency: c.baseLatency, voiceLag: voiceLag(c), sampleRate: c.sampleRate })
+  }
+  // шаг часов элемента: как часто меняется currentTime (опрос каждый кадр)
+  let on = true, pv = -1, pw = 0
+  const watch = () => { if (!on) return; const t = el.currentTime, w = performance.now(); if (t !== pv) { if (pv >= 0) ticks.push({ dw: w - pw, dt: (t - pv) * 1000 }); pv = t; pw = w } requestAnimationFrame(watch) }
+  await new Promise(done => {
+    const end = () => { on = false; done() }
+    if (path === 'audio' || path === 'buffer') {
+      el.src = file.src
+      playLineAudio({ audioUrl: file.src, text: 'ля ля ля ля ля ля ля ля ля', audioMeta: { durationSec: DUR } }, el, { src: file.src, lowPower, lv: () => env, applyMouth: s => rec(s !== 'closed' && s !== 'X'), onEnd: end, onFail: r => { info.fail = r; end() } })
+    } else {
+      const text = 'стенд рта'
+      const voice = createLessonVoice({ voice: { [lessonKey(text)]: { url: file.src, duration: DUR } }, getEl: () => el, sound: { ready: async () => {}, wait: async () => {}, prepare: () => 'audio' }, onMouth: lv => rec(lv != null && lv >= HALF_AT), onDiag: l => { info.diag = l } })
+      voice.say(text).then(end)
+    }
+    requestAnimationFrame(watch)
+  })
+  offTrace()
+  return { fronts: BURSTS.map(b => b[0]), ends: BURSTS.map(b => b[1]), ev, ticks, info }
+}
+document.getElementById('go').onclick = () => { window.unlocked = true; real.play().catch(() => {}); real.pause(); unlockGameCtx() }
+</script></body></html>

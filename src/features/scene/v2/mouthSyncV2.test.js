@@ -16,7 +16,7 @@ function harness({ lv = null, onWord = vi.fn() } = {}) {
   const codes = []
   const sync = createMouthSync(audio, timings, c => codes.push(c), {
     raf: f => { frame = f; return 1 }, caf: () => { frame = null }, timers: globalThis, now: () => wall, isHidden: () => false,
-    v2: { lv, onWord },
+    v2: { lv, onWord }, lead: 0, // без упреждения (mouthClock.js): проверяется раскладка кодов по точному времени
   })
   const step = (t, dt = 16) => { wall += dt; audio.currentTime = t; const f = frame; frame = null; f?.() }
   return { audio, sync, codes, step, onWord }

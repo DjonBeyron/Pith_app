@@ -1,10 +1,16 @@
 // Голос Пита в уроке: одна реплика за раз через общий <audio> сцен (в сцене финала — буфер игры, dialogSound.prepare). say(text, { rate, onTime }) → промис: true — договорил, false — оборвали (stop).
 // onTime(мс звука, длительность мс) — часы печати фразы и заливки пилюли; onMouth(уровень 0…1 | null — конец, код формы рта по букве 'A'…'H' | null) — рот Пита по огибающей громкости файла (voiceEnv.js);
 // огибающая ещё не посчитана — по таймингам слов озвучки (рот открыт только внутри слова), нет и их — ровное «бормотание».
+// Время рта — сглаженные часы с упреждением (scene/v2/mouthClock.js): между обновлениями часов элемента время досчитывается по performance.now(), рот открывается на
+// упреждение раньше звука (такт TICK_MS + кадр до экрана иначе давали опоздание до 50 мс — стенд _stand/final/mouth.html), закрывается с половиной упреждения. Печать фразы (onTime) идёт по часам как есть.
+// Итог реплики — строка «рот: …» (mouthDiag.js) в onDiag (журнал репетиции) — по ней виден настоящий сдвиг на телефоне.
 // Нет озвучки реплики — тишина на время чтения (часы идут так же: текст печатается, урок не встаёт). Зависания нет: реплика кончается не позже своей длительности + запас.
 import { getSceneAudioElement } from '../../scene/v2/sceneAudioUnlock.js'
 import { voiceEnvOf } from '../../../shared/lib/voiceEnv.js'
 import { buildCodeTrack, codeAtTrack } from '../../scene/v2/mouthVisemes.js'
+import { createMouthClock, mouthLeadSec, mouthLevelAt } from '../../scene/v2/mouthClock.js'
+import { createMouthDiag } from '../../scene/v2/mouthDiag.js'
+import { HALF_AT } from '../../../shared/lib/mouthLevels.js'
 import { dialogSound } from '../ui/dialogSound.js'
 import { lessonKey } from './lessonScript.js'
 import { forMouth } from './lessonSayAs.js'
@@ -18,7 +24,7 @@ const murmur = ms => 0.35 + 0.35 * Math.abs(Math.sin(ms / 90))
 export const wordLevel = (words, sec) => (words.some(w => sec >= w.start && sec < (w.end ?? w.start + 0.25)) ? murmur(sec * 1000) : 0)
 export const readMs = text => Math.min(6000, Math.max(900, String(text ?? '').length * 65))
 
-export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}, onWay = null, getEl = getSceneAudioElement, sound = dialogSound, envOf = voiceEnvOf, now = () => performance.now(), setTick = setInterval, clearTick = clearInterval } = {}) {
+export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}, onWay = null, onDiag = null, getEl = getSceneAudioElement, sound = dialogSound, envOf = voiceEnvOf, now = () => performance.now(), setTick = setInterval, clearTick = clearInterval } = {}) {
   let cur = null // { finish }
   const hitOf = text => { const h = voice?.[lessonKey(text)]; return h?.url ? h : null }
   function stop() { cur?.finish(false) }
@@ -33,6 +39,7 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
       if (cur !== me) return
       cur = null
       clearTick(timer)
+      if (me.diag) { try { const line = me.diag(); if (line) onDiag(line) } catch { /* диагностика не мешает уроку */ } }
       if (el) { try { el.removeEventListener('ended', onEnd); el.removeEventListener('error', onEnd); if (!ok || el.ended === false) el.pause(); el.playbackRate = 1 } catch { /* элемент уже убран */ } }
       onMouth(null)
       done(ok)
@@ -65,12 +72,18 @@ export function createLessonVoice({ voice = {}, srcOf = null, onMouth = () => {}
     // (кот показывает код только при уровне от HALF_AT, wordLaneCatVoice.mouth), а «с» — зубы, «л» — язык, «м / б / п» — губы. Между словами кода нет — рот по громкости.
     const track = words.length && words[0]?.word != null ? buildCodeTrack(forMouth(words)) : null
     const formAt = sec => { const c = track ? codeAtTrack(track, sec) : null; return c && c !== 'X' ? c : null }
+    const mclock = createMouthClock(), lead = mouthLeadSec({ pollMs: TICK_MS, rate, audio: el }), diag = el && onDiag ? createMouthDiag() : null
+    const levelOf = sec => (env ? env.levels[Math.min(env.levels.length - 1, Math.max(0, Math.floor(sec * env.hz)))] ?? 0 : words.length ? wordLevel(words, sec) : murmur(sec * 1000))
+    if (diag) me.diag = () => diag.report({ audio: el, lv: env, gateAt: HALF_AT, leadSec: lead, pollMs: TICK_MS })
     timer = setTick(() => {
-      const ms = clock()
-      if (began == null && (ms > 0 || now() - t0 > LOAD_MS)) began = now()
+      const ms = clock(), wall = now()
+      if (began == null && (ms > 0 || wall - t0 > LOAD_MS)) began = wall
       onTime?.(ms, total)
       env ??= src ? envOf(src) ?? envOf(hit.url) : null // огибающая считается при прогреве и может досчитаться уже во время реплики: ищем на каждом такте, пока не нашлась
-      onMouth(began == null ? 0 : env ? env.levels[Math.min(env.levels.length - 1, Math.floor((ms / 1000) * env.hz))] ?? 0 : words.length ? wordLevel(words, ms / 1000) : murmur(ms), began == null ? null : formAt(ms / 1000))
+      const at = el ? mclock.read(ms / 1000, wall, rate) : ms / 1000, ahead = at + lead // at — время файла сейчас (досчитанное между обновлениями часов), ahead — с упреждением рта
+      const lv = began == null ? 0 : mouthLevelAt(levelOf, at, lead) // открыться — по громкости «через упреждение», закрыться — «через половину»
+      onMouth(lv, began == null ? null : formAt(ahead))
+      diag?.sample(wall, ms / 1000, at, lv >= HALF_AT)
       if (lastEnd > 0 && ms >= lastEnd + TIGHT_MS) { me.finish(true); return }
       if (began != null && (now() - began) * rate > total + (src ? TAIL_MS : 0)) me.finish(true)
     }, TICK_MS)

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { playSound } from '../../../shared/lib/sounds.js'
+import { loopTyping } from './typingLoop.js'
 
 // Индикатор «учитель печатает» — рисуется на время фиксированной паузы
 // TYPING_DELAY_MS перед следующим сообщением (см. useGraphPlayer.js,
@@ -22,7 +23,10 @@ const EXIT_MS = 150
 // задержки монтирования (замер: p90 показа точек 1646 мс при CPU×4)
 const SOUND_2_AT_MS = 1900
 
-export default function WaitingDots({ visible }) {
+// soundUntil (чат финала, необязательный) — до какого performance.now() продержатся точки: «печатает» повторяется всё это время и не звучит после них (typingLoop.js). Без него — как в уроках.
+export default function WaitingDots({ visible, soundUntil }) {
+  const until = useRef(soundUntil)
+  useEffect(() => { until.current = soundUntil }, [soundUntil])
   // 'shown' | 'closing' | 'hidden'. visible пришёл другим, чем в прошлый
   // рендер — подстраиваем состояние прямо тут (паттерн из доков React,
   // как в PlayerTopBar.jsx), а не через setState в эффекте
@@ -46,6 +50,7 @@ export default function WaitingDots({ visible }) {
   // обычной паузы (ждём прогрев следующей ноды)
   useEffect(() => {
     if (state !== 'shown') return
+    if (until.current !== undefined) return loopTyping(() => until.current)
     playSound('typing-1', 'печатает')
     const id = setTimeout(() => playSound('typing-2', 'печатает: ждём файлы'), SOUND_2_AT_MS)
     return () => clearTimeout(id)

@@ -60,7 +60,7 @@ export default function SceneCircleView({
     scene, voice, rate, sound, status, index, run, at, anchorMs, kind: 'ring', enabled: !isHistory && !clockRing, trace,
   })
   // clockRing — то же кольцо строго по часам звука (кружок финала-диалога): оценки, якоря и WAAPI выше выключены
-  useSceneClockRing({ ringRef, scene, rate, status, index, run, at, mode, enabled: !isHistory && clockRing, trace })
+  useSceneClockRing({ ringRef, scene, rate, sound, status, index, run, at, mode, cut: settle, enabled: !isHistory && clockRing, trace })
   const wrapStyle = {
     width: size + 'px', height: size + 'px',
     ...(ex.expanded ? { transform: ex.expandTransform ?? undefined, zIndex: 10 } : {}),
@@ -77,7 +77,7 @@ export default function SceneCircleView({
           onClick={isHistory ? undefined : ex.handleTap} role={isHistory ? undefined : 'button'} tabIndex={isHistory ? undefined : 0}
           onTouchStart={isHistory ? undefined : ex.onTouchStart} onTouchEnd={isHistory ? undefined : ex.onTouchEnd}
           onKeyDown={isHistory ? undefined : e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); ex.handleTap() } }}
-          data-status={isHistory ? 'history' : status} data-expanded={ex.expanded ? '' : undefined}
+          data-status={isHistory ? 'history' : status} data-expanded={ex.expanded ? '' : undefined} data-overlay={overlayExpand ? '' : undefined}
         >
           <div className="circleFrame">
             <div className="playerSceneCircleInner" style={INNER_STYLE}>

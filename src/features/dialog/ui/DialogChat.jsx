@@ -15,7 +15,7 @@ import { startCircleMoveLog } from './circleMoveLog.js'
 import { createCircleWarm } from './circleWarm.js'
 import { useCircleJoin, joinSrcOf, prepareCircleJoin, releaseCircleJoins } from './circleJoin.js'
 import { withVoice, circleVoiceLines } from '../dialogVoice.js'
-import { typingMs, gapMs, restMs, beforeDotsMs, PANEL_MS, FIRST_SOUND_WAIT_MS } from './dialogChatPace.js'
+import { typingMs, gapMs, restMs, beforeDotsMs, dotsMs, FIRST_SOUND_WAIT_MS } from './dialogChatPace.js'
 import { playSound, preloadSounds, unlockAudio, onSoundPlayed, soundCtxState, whenSoundReady } from '../../../shared/lib/sounds.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
@@ -133,31 +133,34 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   useLayoutEffect(() => { shownAt.current = performance.now() }, [shown])
   const dots = useRef({ step: -1, at: 0 }) // с какого момента точки идут для текущего шага
   useEffect(() => { dots.current = dotsOn ? { step: shown, at: performance.now() } : { step: -1, at: 0 } }, [dotsOn, shown])
-  // Первые точки ждут звук «печатает» (на iPhone холодный элемент стартует ~1 с, и звук раздавался под конец точек), но не дольше FIRST_SOUND_WAIT_MS
-  const [armed, setArmed] = useState(quick)
+  // Точки показываются, когда звук «печатает» готов (без AudioContext холодный <audio> на iPhone стартует 0,7–4 с), но не дольше FIRST_SOUND_WAIT_MS; опоздавший звук потом не играет (soundGate.js)
+  const wantsDots = !busy && (next ? next.kind !== 'me' : toPanel)
+  const [armed, setArmed] = useState(-1)
+  const [until, setUntil] = useState(0) // до какого performance.now() продержатся точки: столько же повторяется их звук
   useEffect(() => {
-    if (quick) return undefined
+    if (quick || !wantsDots) return undefined
     let live = true
-    const go = () => { if (live) setArmed(true) }
+    const go = () => { if (live) setArmed(shown) }
     const t = setTimeout(go, FIRST_SOUND_WAIT_MS)
-    whenSoundReady('typing-1').then(go)
+    ;(soundCtxState() === 'running' ? Promise.resolve() : whenSoundReady('typing-1')).then(go)
     return () => { live = false; clearTimeout(t) }
-  }, [quick])
+  }, [shown, wantsDots, quick])
   useEffect(() => {
-    if (quick || busy || (!next && !toPanel) || (shown === 0 && !armed)) return undefined
+    if (quick || busy || (!next && !toPanel) || (wantsDots && armed !== shown)) return undefined
     // Точки гаснут с приходом сообщения и возвращаются, только когда оно село (владелец 2026-12-21: «двойной звук точек»): раньше они гасли и тем же кадром включались снова — второй звук «печатает» и рывок анимации
     const settle = shown > 0 && next?.kind !== 'me' ? Math.max(0, MSG_SLIDE_MS + DOTS_REST_MS - (performance.now() - shownAt.current)) : 0
     const on = dots.current.step === shown
     const gap = on ? 0 : Math.max(settle, next ? beforeDotsMs(gapMs(next, messages[shown - 1]), performance.now() - shownAt.current) : 0)
     const waited = on ? performance.now() - dots.current.at : 0
-    const d = setTimeout(() => setDotsFor(shown), gap)
+    const length = restMs(next ? typingMs(next, shown === 0, messages[shown - 1]) : dotsMs(messages[shown - 1]), waited)
+    const d = setTimeout(() => { setDotsFor(shown); setUntil(performance.now() + length) }, gap)
     const t = setTimeout(() => {
       if (!next) { setPanelFor(shown); return }
       setShown(n => n + 1)
       if (BLOCKING.has(next.kind)) setBusy(true)
-    }, gap + restMs(next ? typingMs(next, shown === 0) : PANEL_MS, waited))
+    }, gap + length)
     return () => { clearTimeout(d); clearTimeout(t) }
-  }, [shown, busy, next, toPanel, messages, quick, armed])
+  }, [shown, busy, next, toPanel, messages, quick, armed, wantsDots])
   // Звук нового сообщения играет сама лента (к посадке пузыря); «картинка»-итог — не пузырь, лента её не озвучивает: тот же звук в тот же момент — отсюда
   useEffect(() => { if (quick || messages[shown - 1]?.kind !== 'report') return undefined; const t = setTimeout(() => playSound('message-in', 'финал-диалог: итог'), MSG_SOUND_AT); return () => clearTimeout(t) }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
   // Журнал чата (chatLog.js): что появилось и что прозвучало — по времени; уходит кнопкой «📤» (админ)
@@ -209,7 +212,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
         </div>
       </PlayerFeed>
       {admin && <SendLogButton className="dlgChatLogBtn" label="📤" title="Журнал чата в GitHub" prefill={`[финал ${dialogId}, чат]`} send={(comment, opts) => sendLogs({ comment, ...opts, journal: chatJournal() })} data-no-unlock="" data-testid="dialog-chat-log" />}
-      <WaitingDots visible={dotsOn} />
+      <WaitingDots visible={dotsOn} soundUntil={waitDots ? Infinity : until} />
       {hadChoice && <DialogChoice choice={choice} open={pick} onPick={pickOne} onReveal={showMe} />}
       <div className={`dlgChatPanel${ready ? ' is-on' : ''}`}>
         {button && <button type="button" className="dlgChatBtn" disabled={!ready || button.disabled} onClick={button.onClick} data-testid="dialog-chat-btn">{button.label}</button>}

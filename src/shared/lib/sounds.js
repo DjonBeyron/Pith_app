@@ -203,15 +203,16 @@ export function playSound(name, where = null, opts = null) {
   // игнорируется — играем через Web Audio с GainNode. Громкость > 1 (усиление) —
   // тоже Web Audio: <audio>.volume выше 1.0 не бывает. Громкость 1 (по умолчанию)
   // и всё остальное — прежний путь <audio>
-  if (ctx && needsGain(volume)) { playGain(name, where, volume); return }
-  playHtml(name, where, volume)
+  if (ctx && needsGain(volume)) { playGain(name, where, volume, opts?.gate); return }
+  playHtml(name, where, volume, opts?.gate)
 }
 
-function playGain(name, where, volume) {
+function playGain(name, where, volume, gate) {
   const rec = traceSoundRequest(name, null, { откуда: where, состояниеCtx: ctx.state, путь: 'webaudio', громкость: volume })
   logSound('audiocontext', name)
-  playWithGain(ctx, name, soundUrl(name), volume)
+  playWithGain(ctx, name, soundUrl(name), volume, gate)
     .then(duration => {
+      if (gate?.stale()) { rec.итог = 'отменён: опоздал'; return }
       traceSoundStarted(rec); rec.итог = 'прозвучал'
       notifyPlayed(name, duration)
       pLog(`[sound] ${name} OK webaudio ×${volume}${where ? ` (${where})` : ''}`)
@@ -219,11 +220,12 @@ function playGain(name, where, volume) {
     .catch(e => {
       traceSoundFailed(rec, e.message)
       pLog(`[sound] ${name} webaudio FAILED: ${e.message} — играем <audio> (громкость не применится)`)
-      playHtml(name, where, volume)
+      playHtml(name, where, volume, gate)
     })
 }
 
-function playHtml(name, where, volume) {
+function playHtml(name, where, volume, gate) {
+  if (gate?.stale()) return // уже не нужен (отказ Web Audio пришёл поздно)
   let audio = htmlCache[name]
   if (!audio) {
     audio = new Audio(soundUrl(name))
@@ -245,8 +247,9 @@ function playHtml(name, where, volume) {
   // других уроках нет звуков». Выбрасывает кэш только прерывание сессии
   // (onCtxStateChange), пересоздаёт — следующий жест
   logElementSound('audio-play', name, audio)
+  gate?.element(audio, rec)
   audio.play()
-    .then(() => { traceSoundStarted(rec); notifyPlayed(name, audio.duration); pLog(`[sound] ${name} OK${where ? ` (${where})` : ''}`) })
+    .then(() => { if (gate && !gate.started()) return; traceSoundStarted(rec); notifyPlayed(name, audio.duration); pLog(`[sound] ${name} OK${where ? ` (${where})` : ''}`) })
     .catch(e => { traceSoundFailed(rec, e.message); pLog(`[sound] ${name} FAILED: ${e.message}`) })
 }
 
@@ -258,15 +261,16 @@ function playHtml(name, where, volume) {
 // элемент стоит на 0 → playSound не делает seek (currentTime > 0 — тот самый повторный декод).
 // Не трогает элемент, который сейчас играет; если playSound успел вклиниться посреди прогрева —
 // прогрев ничего не останавливает (playSound снимает метку и сам включает звук)
-const warming = new Set()
+const warming = new Map() // name → промис идущего прогрева: второй ждущий не считает звук готовым раньше срока
 export function warmSound(name) {
   const audio = htmlCache[name]
-  if (!audio || !audio.paused || warming.has(name) || isMicBusy()) return
-  warming.add(name)
+  if (warming.has(name)) return warming.get(name)
+  if (!audio || !audio.paused || isMicBusy()) return
   audio.muted = true
   logElementSound('audio-play', `warm:${name}`, audio)
   let done
   const warmed = new Promise(resolve => { done = resolve })
+  warming.set(name, warmed)
   const finish = () => {
     if (warming.delete(name)) { audio.pause(); audio.currentTime = 0 }
     audio.muted = false

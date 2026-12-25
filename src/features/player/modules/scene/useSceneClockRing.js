@@ -17,7 +17,7 @@ import { ringTimeline, soundPos, catchRate, catchMs, jointRate, ringEnd, soundUs
 //    в журнале iPhone v3.3.583 первый updatePlaybackRate(1.15) сдвинул кольцо вперёд на ~470 мс = 0,15 × прошедшее время (скорость применилась
 //    к старому времени старта). После каждой смены скорости следующая сверка проверяет, что положение не прыгнуло, и пишет в журнал, если прыгнуло;
 //  · часы звука опрашивает таймер (не покадровый цикл): раз в POLL_MS, к концу файла и на стыке чаще; сама сверка — в одном кадре после таймера; стиль и атрибуты узлов кольца по ходу не пишутся и не читаются;
-//  · 'ended' — остаток < 2 % сразу, иначе доводка за 200 мс; 'idle' и новый проход (повтор, перезапуск сорванной реплики) — 0 и новая анимация.
+//  · 'ended' — остаток < 2 % сразу в конец; остановили, не доиграв (свернули повтор), — кольцо не доезжает, а гаснет (data-cut, scene.css); 'idle' и новый проход (повтор, перезапуск сорванной реплики) — 0 и новая анимация.
 // Журналу чата (circleLog.js) положение отдаёт clockRingProbe() — из currentTime анимации.
 export const POLL_MS = 500
 export const JOINT_POLL_MS = 100
@@ -45,13 +45,13 @@ const r3 = v => String(Math.round(v * 1000) / 1000)
 
 // ringRef — тот же элемент кольца, что у useSceneProgress (SceneCircleView); getAudio/timers/now/raf/caf — для тестов
 export function useSceneClockRing({
-  ringRef, scene, rate = 1, status, index, run = 0, at, mode = 'timer', enabled = false, trace = null,
+  ringRef, scene, rate = 1, sound = true, status, index, run = 0, at, mode = 'timer', cut = false, enabled = false, trace = null,
   getAudio = getSceneAudioElement, timers = globalThis, now = () => performance.now(),
   raf = cb => requestAnimationFrame(cb), caf = id => cancelAnimationFrame(id),
 }) {
   const s = useRef({ anims: null, delay: 0, steps: false, rate: 1, last: null, wasLive: false, fixing: false, chk: null, err: null, total: 0, prev: { status: 'idle', index: 0, run: -1 } })
   const live = useRef(null)
-  useEffect(() => { live.current = { scene, rate, mode, at, trace } }, [scene, rate, mode, at, trace])
+  useEffect(() => { live.current = { scene, rate, sound, mode, at, trace } }, [scene, rate, sound, mode, at, trace])
 
   useEffect(() => {
     const el = ringRef.current
@@ -62,12 +62,13 @@ export function useSceneClockRing({
     st.total = tl.total
     const each = fn => { for (const a of st.anims ?? []) { try { fn(a) } catch { /* анимация уже снята */ } } }
     const pos = () => { const t = st.anims?.[0]?.currentTime; return typeof t === 'number' ? Math.min(tl.total, Math.max(0, t - st.delay)) : 0 }
-    const drop = v => { each(a => a.cancel()); st.anims = null; st.last = null; st.err = null; st.chk = null; st.rate = 1; st.wasLive = false; st.fixing = false; setRingValue(el, v) }
+    const k = () => { const r = Number(live.current.rate); return r > 0 ? r : 1 } // скорость воспроизведения урока: звук идёт в k раз быстрее — и кольцо тоже
+    const drop = v => { delete el.dataset.cut; each(a => a.cancel()); st.anims = null; st.last = null; st.err = null; st.chk = null; st.rate = 1; st.wasLive = false; st.fixing = false; setRingValue(el, v) }
     const setRate = (r, why) => {
       if (r === st.rate || !st.anims) return
       st.chk = { at: now(), pos: pos(), rate: r }
       st.rate = r
-      each(a => { a.playbackRate = r })
+      each(a => { a.playbackRate = r * k() })
       say(`скорость ${r === STOP ? '0 (стоит)' : `${r}×`} — ${why}`)
     }
     const prev = st.prev
@@ -77,7 +78,9 @@ export function useSceneClockRing({
     if (status === 'ended') {
       if (!st.anims) { setRingValue(el, 1); return undefined } // доиграла без анимации (нет WAAPI, перемонтирование) — сразу полное
       const e = ringEnd(pos(), tl.total)
-      if (e.finish) { say(`ended на ${r3(pos() / tl.total)} → сразу в конец`); each(a => a.finish()) } else setRate(e.rate, `ended на ${r3(pos() / tl.total)}: доводка ${Math.round(e.left)} мс`)
+      if (e.finish) { say(`ended на ${r3(pos() / tl.total)} → сразу в конец`); each(a => a.finish()) }
+      else if (st.last && st.last.sound + (now() - st.last.at) >= tl.total - 300) setRate(e.rate, `ended на ${r3(pos() / tl.total)}: звук доиграл, доводка ${Math.round(e.left)} мс`)
+      else { el.dataset.cut = ''; setRate(STOP, `ended на ${r3(pos() / tl.total)}: остановлен, не доиграв (осталось ${Math.round(e.left)} мс) — кольцо гаснет`) } // не доводим до полного: кружок остановили
       el.dataset.progress = '1'
       return undefined
     }
@@ -112,7 +115,7 @@ export function useSceneClockRing({
       let obs
       if (audio) {
         const ct = audio.currentTime ?? 0
-        obs = { index, live: audio.paused === false && !audio.muted && !String(audio.src ?? '').startsWith('data:') && ct > 0 && ct !== lastT, frac: audioFrac(audio, plan[index]) }
+        obs = { index, live: audio.paused === false && (!audio.muted || C.sound === false) && !String(audio.src ?? '').startsWith('data:') && ct > 0 && ct !== lastT, frac: audioFrac(audio, plan[index]) }
         lastT = ct
       } else {
         obs = { index, live: true, frac: (n - (typeof C.at === 'number' ? C.at : n)) / lineDurationMs(C.scene, C.scene?.timeline?.[index], { rate: C.rate }) }
@@ -125,7 +128,7 @@ export function useSceneClockRing({
           const made = []
           st.delay = START_LAG_MS - sound
           animateRing(el, 0, [{ to: 1, ms: tl.total }], { animate: (node, kf, o) => { const a = node.animate(kf, { ...o, fill: 'both', delay: st.delay }); made.push(a); return a } })
-          if (made.length) st.anims = made; else st.steps = true
+          if (made.length) { st.anims = made; if (k() !== 1) each(a => { a.playbackRate = k() }) } else st.steps = true
           say(`анимация создана: T=${tl.total} мс (${plan.length === 1 ? 'один файл' : `файлы [${plan.join(',')}], без стыков`}), звук на ${Math.round(sound)} мс, старт кольца через ${Math.max(0, Math.round(st.delay))} мс${made.length ? '' : ' — WAAPI нет, кольцо ступенями'}`)
         }
       } else {
@@ -158,6 +161,11 @@ export function useSceneClockRing({
     sync()
     return () => { timers.clearTimeout(id); if (frame) caf(frame); stopFix() }
   }, [enabled, status, index, run, ringRef]) // eslint-disable-line react-hooks/exhaustive-deps -- getAudio/timers/now/raf/caf — инъекции тестов; сцена и режим читаются из live
+
+  useEffect(() => { // cut — кружок сворачивают посреди повтора (SceneCircleView settle): кольцо гаснет сразу, не дожидаясь статуса ended
+    const el = ringRef.current
+    if (enabled && cut && el && s.current.anims?.[0]?.playState === 'running') el.dataset.cut = '' // доехавшее кольцо уходит обычным путём (scene.css, статус ended)
+  }, [enabled, cut, ringRef])
 
   useEffect(() => {
     if (!enabled) return undefined

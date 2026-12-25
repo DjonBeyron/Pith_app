@@ -1,6 +1,9 @@
 import { visemeAt } from './mouthRhythm.js'
 import { buildCodeTrack, createCodePicker, codeAtTrack } from './mouthVisemes.js'
 import { levelAt } from '../../../shared/lib/audioEnvelope.js'
+import { createMouthClock, mouthLeadSec, mouthLevelAt, rateOf } from './mouthClock.js'
+import { createMouthDiag } from './mouthDiag.js'
+import { sceneTrace, sceneTraceEnabled } from './sceneTrace.js'
 
 // Рот в такт файлу озвучки: опрос audio.currentTime → визема (mouthRhythm.js)
 // → apply(shape) (в useSceneDirectorV2 это setMouth на DOM-группе кота — без
@@ -17,7 +20,12 @@ import { levelAt } from '../../../shared/lib/audioEnvelope.js'
 // Рот по громкости самого файла (опция lv = { hz, levels } | null, без v2; владелец 2026-12-08, Мия в кафе: «рот неверно подстраивается под звуки»): форма берётся
 // из огибающей звука в момент currentTime (тихо — закрыт, средне — приоткрыт, громко — открыт), а не из таймингов слов: они бывают сдвинуты или приблизительны.
 // Чтобы рот не дёргался на каждом провале громкости внутри слова (v3.3.479): пороги с запасом (гистерезис, envNext), между «открыт» и «приоткрыт» форма держится
-// ENV_HOLD_MS, закрывается рот только после ENV_CLOSE_MS; открывается из тишины сразу — начало звука не опаздывает.
+// ENV_HOLD_MS; открывается из тишины сразу, и сразу же после открытия может стать «широко» (резкое начало звука); закрывается — как только стало тихо, но не раньше
+// ENV_CLOSE_MS после ОТКРЫТИЯ (короткая вспышка не мигает). Раньше выдержка закрытия считалась от любой последней смены формы, и на резком конце звука шаг
+// «открыт → приоткрыт» заново взводил её: рот закрывался на 70–110 мс позже звука, а на резком начале «широко» наступало только через 110 мс после «приоткрыт»
+// (замер на стенде _stand/final/mouth.html, владелец 2026-12-25: «слегка не синхронно»).
+// Часы и упреждение (mouthClock.js): время файла между обновлениями currentTime досчитывается по performance.now() (ступенчатые часы iPhone), рот рисуется на lead раньше
+// звука (lead — опция, секунды файла; по умолчанию mouthLeadSec: кадр до экрана + фаза опроса), закрывается с половиной упреждения. Итог реплики — строка «рот: …» в трассе (mouthDiag.js).
 // Округлый рот (владелец 2026-12-23: «будто рта буквы О нет»): громкость не отличает «о» от «а», поэтому КОГДА рот открыт — решает громкость, а ФОРМУ на «о / у / w» даёт дорожка букв
 // (mouthVisemes.buildCodeTrack по таймингам слов): пока рот по громкости открыт и по буквам сейчас E (округлён) или F (трубочка) — в apply уходит этот код; иначе прежние три формы.
 // Таймеры/rAF/часы инъектируются для тестов.
@@ -37,7 +45,7 @@ export function envNext(held, level) {
 
 export function createMouthSync(audio, timings, apply, {
   raf = globalThis.requestAnimationFrame, caf = globalThis.cancelAnimationFrame, timers = globalThis,
-  now = () => (globalThis.performance?.now?.() ?? Date.now()), pollMs = 0, v2 = null, lv = null,
+  now = () => (globalThis.performance?.now?.() ?? Date.now()), pollMs = 0, v2 = null, lv = null, lead = null,
   isHidden = () => (typeof document !== 'undefined' && document.hidden),
 } = {}) {
   let active = false
@@ -51,7 +59,9 @@ export function createMouthSync(audio, timings, apply, {
   let picker = v2 ? mkPicker(timings) : null
   let lastWord = -1
   const lvNow = () => (typeof lv === 'function' ? lv() : lv) // огибающая может появиться уже во время реплики (считается при прогреве)
-  let held = 'closed', heldAt = -Infinity // рот по громкости: текущая форма и когда сменилась
+  let held = 'closed', heldAt = -Infinity, openAt = -Infinity // рот по громкости: текущая форма, когда сменилась и когда рот открылся из закрытого
+  const clock = createMouthClock()
+  let diag = null, leadS = 0
   let round = null // дорожка букв для округлых форм (строится при первой надобности, сбрасывается с новыми таймингами)
   const roundAt = t => { round ??= buildCodeTrack(current); const c = codeAtTrack(round, t); return c === 'E' || c === 'F' ? c : null }
 
@@ -64,22 +74,27 @@ export function createMouthSync(audio, timings, apply, {
 
   function tick() {
     if (!active) return
-    const t = audio.currentTime
-    if (stalled(t, now())) apply(picker ? 'X' : 'closed')
-    else if (picker) {
+    const raw = audio.currentTime, wall = now()
+    if (stalled(raw, wall)) { clock.reset(); apply(picker ? 'X' : 'closed'); schedule(); return }
+    const at = clock.read(raw, wall, rateOf(audio)), t = at + leadS // at — время файла сейчас, t — с упреждением
+    let open
+    if (picker) {
       const r = picker.pick(t)
-      apply(r.code)
+      apply(r.code); open = r.code !== 'X'
       if (r.word >= 0 && r.word !== lastWord) { lastWord = r.word; v2.onWord?.(r.word) }
     } else if (lvNow()) {
-      const s = envNext(held, levelAt(lvNow(), t)), wall = now()
-      if (s !== held && wall - heldAt >= (held === 'closed' ? 0 : s === 'closed' ? ENV_CLOSE_MS : ENV_HOLD_MS)) { held = s; heldAt = wall }
-      apply((held !== 'closed' && roundAt(t)) || held)
+      const s = envNext(held, mouthLevelAt(sec => levelAt(lvNow(), sec), at, leadS)) // открыться — по громкости «через упреждение», закрыться — «через половину»
+      // из закрытого — сразу; «приоткрыт → широко» сразу после открытия (резкое начало звука) — тоже сразу; закрыться — не раньше ENV_CLOSE_MS после открытия; прочие смены — через ENV_HOLD_MS
+      const free = held === 'closed' || (s === 'open' && heldAt === openAt)
+      if (s !== held && (free || wall - (s === 'closed' ? openAt + ENV_CLOSE_MS : heldAt + ENV_HOLD_MS) >= 0)) { if (held === 'closed') openAt = wall; held = s; heldAt = wall }
+      apply((held !== 'closed' && roundAt(t)) || held); open = held !== 'closed'
     } else {
       // Подсказка индекса слова — только вперёд; seek назад сбрасывает её
       const shape = visemeAt(current, t, hint)
-      apply(shape)
+      apply(shape); open = shape !== 'closed'
       if (current?.length) hint = Math.max(0, indexHint(current, t, hint))
     }
+    diag?.sample(wall, raw, at, open)
     schedule()
   }
 
@@ -98,8 +113,10 @@ export function createMouthSync(audio, timings, apply, {
     start() {
       if (active) return
       active = true
-      hint = 0; lastT = -1; lastMove = now(); lastWord = -1; held = 'closed'; heldAt = -Infinity
-      picker?.reset()
+      hint = 0; lastT = -1; lastMove = now(); lastWord = -1; held = 'closed'; heldAt = -Infinity; openAt = -Infinity
+      picker?.reset(); clock.reset()
+      leadS = lead ?? mouthLeadSec({ pollMs, rate: rateOf(audio), audio })
+      if (!diag && sceneTraceEnabled()) diag = createMouthDiag() // одна сводка на реплику: пауза и продолжение её не обнуляют
       tick()
     },
     // Тайминги могут уточниться после старта (loadedmetadata → длительность файла)
@@ -112,6 +129,11 @@ export function createMouthSync(audio, timings, apply, {
       active = false
       clear()
       apply('closed')
+      if (diag) { // реплика кончилась или оборвана — строка «рот: …» в трассу
+        const line = diag.report({ audio, lv: v2 ? null : lvNow(), gateAt: ENV_HALF_AT, leadSec: leadS, pollMs })
+        diag = null
+        if (line) sceneTrace(line)
+      }
     },
     isActive: () => active,
   }
