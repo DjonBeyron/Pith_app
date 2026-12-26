@@ -1,0 +1,676 @@
+ЖУРНАЛ РЕПЕТИЦИИ С ПИТОМ
+Pithy — журнал финала-диалога, v3.3.591
+время: 2026-12-26T06:42:34.907Z
+диалог: {}
+устройство: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1
+экран: 402×638 @3, режим приложения: домашний экран (PWA)
+слабое устройство (lite): нет, язык: en-US
+распознавание: SpeechRecognition есть, getUserMedia есть
+      0 ms  start {"dialog":"mikafe-pizza","steps":12,"beats":102,"screen":"402x812","dpr":3}
+     29 ms  anim  start plsnFadeIn plsnTop
+    332 ms  anim  end plsnFadeIn plsnTop 300мс
+   2199 ms  anim  start plsnCatUp 
+   2840 ms  st    {"belt":0,"lane":"none","phase":"talk","at":0,"picked":-1,"pills":[]}
+   2840 ms  say   ▶ пройдём весь разговор в кафе по шагам, я показываю, ты повто
+   2840 ms  sound голос: буфер, без обработки, файл прогрет
+   2849 ms  anim  start plsnIn plsnPills
+   2849 ms  anim  end plsnCatUp  650мс
+   3750 ms  anim  end plsnIn plsnPills 900мс
+   5037 ms  lag   {"fps":58,"over50":1,"over100":0,"worst":52,"at":""}
+   7465 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 40/44/44 мс (103 изм. за 105 тактов), скачок вперёд до 1 мс; первое изменение через 40 мс, за первые 500 мс набрали 512 мс; ход 1×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -37 мс (совп. 93 %); формы: 48 смен (10.5 в с), дольше всего E 308 мс на 0.95 с; доли: E 22 %, D 18 %, closed 18 %, B 17 %, open 7 %, C 7 %, A 6 %, G 3 %, F 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+   7465 ms  say   ■ пройдём весь разговор в 
+   7465 ms  say   ▶ итак, ты заходишь, и тебе говорят
+  10355 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (58 изм. за 66 тактов), скачок вперёд до 1 мс; первое изменение через 288 мс, за первые 500 мс набрали 258 мс; ход 0.912×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -37 мс (совп. 100 %); формы: 23 смен (8.1 в с), дольше всего B 220 мс на 0.74 с; доли: closed 33 %, B 23 %, D 14 %, E 14 %, C 9 %, G 3 %, A 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  10355 ms  say   ■ итак, ты заходишь, и теб
+  10355 ms  st    {"belt":1,"top":"0/4"}
+  10357 ms  belt  {"n":1,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":0},"topOld":"нет","topNew":"нет"}}
+  10357 ms  anim  start plsnBelt plsnThreads
+  10357 ms  anim  start plsnBelt plsnThreadsL
+  10357 ms  anim  start plsnFadeIn plsnTop
+  10357 ms  anim  start plsnIn plsnPills
+  10535 ms  say   ▶ Hi! Welcome to Mikafe.
+  10576 ms  st    {"top":"1/4"}
+  10621 ms  anim  end plsnFadeIn plsnTop 250мс
+  11272 ms  anim  end plsnBelt plsnThreads 900мс
+  11272 ms  anim  end plsnBelt plsnThreadsL 900мс
+  11272 ms  anim  end plsnIn plsnPills 900мс
+  11393 ms  st    {"top":"2/4"}
+  11672 ms  belt  {"n":1,"end":"время","ms":1315,"frames":80,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  11877 ms  st    {"top":"3/4"}
+  11965 ms  st    {"top":"4/4"}
+  12824 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (44 изм. за 52 тактов), скачок вперёд до 1 мс; первое изменение через 290 мс, за первые 500 мс набрали 261 мс; ход 0.889×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -42 мс (совп. 98 %); формы: 17 смен (7.6 в с), дольше всего D 220 мс на 0.04 с; доли: closed 41 %, D 18 %, B 12 %, F 8 %, C 6 %, A 6 %, open 4 %, H 4 %, G 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  12824 ms  say   ■ Hi! Welcome to Mikafe.
+  12824 ms  say   ▶ это значит, привет, добро пожаловать в Микафе
+  16133 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (67 изм. за 75 тактов), скачок вперёд до 1 мс; первое изменение через 289 мс, за первые 500 мс набрали 258 мс; ход 0.922×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -50 мс (совп. 100 %); формы: 24 смен (7.4 в с), дольше всего B 264 мс на 2.28 с; доли: closed 31 %, B 19 %, E 18 %, D 16 %, A 8 %, C 4 %, G 4 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  16133 ms  say   ■ это значит, привет, добр
+  16133 ms  st    {"belt":2,"lane":"in","at":1,"pills":["Hi","Hello","Hey"]}
+  16137 ms  belt  {"n":2,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":3},"topOld":"нет","topNew":"нет"}}
+  16139 ms  anim  start plsnBelt plsnThreads
+  16139 ms  anim  start plsnBelt plsnThreadsL
+  16139 ms  anim  start plsnIn plsnPills
+  17039 ms  anim  end plsnBelt plsnThreads 900мс
+  17039 ms  anim  end plsnBelt plsnThreadsL 900мс
+  17039 ms  anim  end plsnIn plsnPills 900мс
+  17083 ms  st    {"lane":"hold"}
+  17084 ms  say   ▶ ответить можно по-разному, я скажу так
+  17439 ms  belt  {"n":2,"end":"время","ms":1303,"frames":79,"worst":18,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  19685 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (51 изм. за 59 тактов), скачок вперёд до 1 мс; первое изменение через 289 мс, за первые 500 мс набрали 261 мс; ход 0.902×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -40 мс (совп. 100 %); формы: 24 смен (9.5 в с), дольше всего B 220 мс на 0.26 с; доли: closed 25 %, B 24 %, E 14 %, D 14 %, F 7 %, C 5 %, A 5 %, open 3 %, G 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  19685 ms  say   ■ ответить можно по-разном
+  19685 ms  st    {"pills":["Hi [demo pick]","Hello","Hey"]}
+  20085 ms  st    {"pills":["Hi [demo]","Hello","Hey"]}
+  20085 ms  say   ▶ Hi
+  21016 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (13 изм. за 21 тактов), скачок вперёд до 1 мс; первое изменение через 291 мс, за первые 500 мс набрали 261 мс; ход 0.71×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот к огибающей: лаг -32 мс (совп. 100 %); формы: 3 смен (3.5 в с), дольше всего D 308 мс на 0.13 с; доли: closed 54 %, D 36 %, B 10 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  21016 ms  say   ■ Hi
+  21016 ms  st    {"pills":["Hi [demo done]","Hello","Hey"]}
+  21016 ms  say   ▶ это значит, привет
+  21023 ms  anim  start plsnShake plsnPill
+  21523 ms  anim  end plsnShake plsnPill 500мс
+  22832 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (33 изм. за 41 тактов), скачок вперёд до 1 мс; первое изменение через 285 мс, за первые 500 мс набрали 258 мс; ход 0.858×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -50 мс (совп. 98 %); формы: 9 смен (5.2 в с), дольше всего B 264 мс на 0.92 с; доли: closed 49 %, B 33 %, E 10 %, D 5 %, G 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  22832 ms  say   ■ это значит, привет
+  22832 ms  st    {"pills":["Hi","Hello","Hey"]}
+  22832 ms  say   ▶ теперь ты, выбери любую и скажи
+  25770 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (59 изм. за 67 тактов), скачок вперёд до 1 мс; первое изменение через 285 мс, за первые 500 мс набрали 258 мс; ход 0.914×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -40 мс (совп. 100 %); формы: 21 смен (7.3 в с), дольше всего B 220 мс на 1.89 с; доли: closed 36 %, B 27 %, F 9 %, C 8 %, A 8 %, D 8 %, open 5 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  25770 ms  say   ■ теперь ты, выбери любую 
+  25770 ms  st    {"phase":"you"}
+  26776 ms  st    {"picked":2,"pills":["Hi","Hello","Hey [lit]"]}
+  26776 ms  say   ▶ попробуй сказать
+  26791 ms  anim  start plsnPick plsnPill
+  27132 ms  anim  start plsnCharge plsnPill
+  27132 ms  anim  end plsnPick plsnPill 340мс
+  28285 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 43/44/45 мс (26 изм. за 34 тактов), скачок вперёд до 1 мс; первое изменение через 288 мс, за первые 500 мс набрали 261 мс; ход 0.826×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -55 мс (совп. 100 %); формы: 9 смен (6.3 в с), дольше всего F 176 мс на 0.35 с; доли: closed 45 %, D 15 %, F 12 %, B 12 %, A 9 %, E 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  28285 ms  say   ■ попробуй сказать
+  28285 ms  say   ▶ Hey
+  29018 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 40/43/44 мс (15 изм. за 17 тактов), скачок вперёд до 1 мс; первое изменение через 41 мс, за первые 500 мс набрали 507 мс; ход 0.998×; досчёт ср/макс 1/2 мс; упреждение 55 мс; рот по огибающей (мало тактов для сдвига); формы: 3 смен (4.4 в с), дольше всего C 255 мс на 0.12 с; доли: closed 57 %, C 37 %, B 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  29018 ms  say   ■ Hey
+  29359 ms  st    {"pills":["Hi","Hello","Hey [lit ear]"]}
+  29366 ms  anim  cancel plsnCharge plsnPill
+  29366 ms  anim  start plsnGo plsnPill
+  29366 ms  anim  start plsnOk plsnMic
+  29666 ms  anim  end plsnOk plsnMic 300мс
+  29766 ms  anim  end plsnGo plsnPill 400мс
+  30560 ms  st    {"phase":"talk","pills":["Hi","Hello","Hey [done]"]}
+  30566 ms  anim  start plsnWin plsnPill
+  30566 ms  anim  start plsnExhale plsnPill
+  30700 ms  anim  start plsnOk plsnOk
+  30812 ms  anim  start plsnExhale plsnPill
+  31041 ms  anim  end plsnOk plsnOk 350мс
+  31175 ms  anim  end plsnWin plsnPill 600мс
+  31375 ms  anim  end plsnExhale plsnPill 800мс
+  31460 ms  st    {"picked":-1}
+  31460 ms  say   ▶ поздоровались, теперь к делу. тебя спросят, что принести
+  31591 ms  anim  end plsnExhale plsnPill 800мс
+  35285 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (77 изм. за 87 тактов), скачок вперёд до 1 мс; первое изменение через 379 мс, за первые 500 мс набрали 162 мс; ход 0.907×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -50 мс (совп. 97 %); формы: 36 смен (9.6 в с), дольше всего B 308 мс на 2.63 с; доли: B 25 %, closed 23 %, C 15 %, E 13 %, D 7 %, A 6 %, open 6 %, H 4 %, F 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  35285 ms  say   ■ поздоровались, теперь к 
+  35285 ms  st    {"belt":3,"lane":"out","pills":[],"old":3,"oldTop":1,"top":"0/5"}
+  35287 ms  belt  {"n":3,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":3},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  35292 ms  anim  start plsnBelt plsnThreads
+  35292 ms  anim  start plsnBelt plsnThreadsL
+  35292 ms  anim  start plsnOut plsnTop.plsnTop--old
+  35292 ms  anim  start plsnIn plsnTop.plsnTop--in
+  35292 ms  anim  start plsnOut plsnPills.plsnPills--old
+  35292 ms  anim  start plsnIn plsnPills
+  35465 ms  say   ▶ What can I get you?
+  35505 ms  st    {"top":"1/5"}
+  35972 ms  st    {"top":"2/5"}
+  36148 ms  st    {"top":"3/5"}
+  36192 ms  anim  end plsnBelt plsnThreads 900мс
+  36192 ms  anim  end plsnBelt plsnThreadsL 900мс
+  36192 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+  36192 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  36192 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+  36192 ms  anim  end plsnIn plsnPills 900мс
+  36235 ms  st    {"lane":"none","old":null,"oldTop":null}
+  36236 ms  st    {"top":"4/5"}
+  36500 ms  st    {"top":"5/5"}
+  36592 ms  belt  {"n":3,"end":"время","ms":1306,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":755,"oldGoneAt":955}
+  36997 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (27 изм. за 35 тактов), скачок вперёд до 1 мс; первое изменение через 292 мс, за первые 500 мс набрали 263 мс; ход 0.832×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот к огибающей: лаг -37 мс (совп. 100 %); формы: 9 смен (6.1 в с), дольше всего D 176 мс на 0.22 с; доли: closed 44 %, open 15 %, B 12 %, D 12 %, C 9 %, F 9 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  36997 ms  say   ■ What can I get you?
+  36997 ms  say   ▶ это значит, что вам принести
+  39047 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (39 изм. за 47 тактов), скачок вперёд до 1 мс; первое изменение через 288 мс, за первые 500 мс набрали 261 мс; ход 0.877×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -55 мс (совп. 98 %); формы: 15 смен (7.5 в с), дольше всего B 220 мс на 1.05 с; доли: closed 32 %, B 29 %, E 15 %, D 11 %, A 7 %, C 7 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  39047 ms  say   ■ это значит, что вам прин
+  39047 ms  st    {"belt":4,"lane":"in","at":2,"pills":["A pizza, please","One pizza, please"]}
+  39049 ms  belt  {"n":4,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":2},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+  39059 ms  anim  start plsnBelt plsnThreads
+  39059 ms  anim  start plsnBelt plsnThreadsL
+  39059 ms  anim  start plsnIn plsnPills
+  39959 ms  anim  end plsnBelt plsnThreads 900мс
+  39959 ms  anim  end plsnBelt plsnThreadsL 900мс
+  39959 ms  anim  end plsnIn plsnPills 900мс
+  39997 ms  st    {"lane":"hold"}
+  39997 ms  say   ▶ я закажу себе пиццу
+  40359 ms  belt  {"n":4,"end":"время","ms":1311,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  41764 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (32 изм. за 40 тактов), скачок вперёд до 1 мс; первое изменение через 291 мс, за первые 500 мс набрали 263 мс; ход 0.853×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -55 мс (совп. 98 %); формы: 7 смен (4.1 в с), дольше всего D 440 мс на 0.13 с; доли: closed 35 %, D 26 %, B 21 %, C 13 %, A 5 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  41764 ms  say   ■ я закажу себе пиццу
+  41765 ms  st    {"pills":["A pizza, please [demo pick]","One pizza, please"]}
+  42165 ms  st    {"pills":["A pizza, please [demo]","One pizza, please"]}
+  42165 ms  say   ▶ A pizza, please
+  43668 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (27 изм. за 34 тактов), скачок вперёд до 1 мс; первое изменение через 248 мс, за первые 500 мс набрали 266 мс; ход 0.828×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -50 мс (совп. 97 %); формы: 9 смен (6.3 в с), дольше всего B 264 мс на 0.66 с; доли: closed 36 %, B 25 %, C 15 %, A 9 %, D 9 %, H 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  43668 ms  say   ■ A pizza, please
+  43668 ms  st    {"pills":["A pizza, please [demo done]","One pizza, please"]}
+  43668 ms  say   ▶ это переводится как, пиццу, пожалуйста
+  43677 ms  anim  start plsnShake plsnPill
+  44177 ms  anim  end plsnShake plsnPill 500мс
+  46738 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (62 изм. за 70 тактов), скачок вперёд до 1 мс; первое изменение через 288 мс, за первые 500 мс набрали 261 мс; ход 0.918×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -27 мс (совп. 97 %); формы: 23 смен (7.6 в с), дольше всего E 220 мс на 0.31 с; доли: closed 31 %, B 20 %, E 16 %, D 13 %, F 10 %, A 4 %, C 1 %, open 1 %, H 1 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  46738 ms  say   ■ это переводится как, пиц
+  46738 ms  st    {"pills":["A pizza, please","One pizza, please"]}
+  46738 ms  say   ▶ твоя очередь
+  48188 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (25 изм. за 33 тактов), скачок вперёд до 1 мс; первое изменение через 286 мс, за первые 500 мс набрали 261 мс; ход 0.823×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот к огибающей: лаг -35 мс (совп. 100 %); формы: 8 смен (5.8 в с), дольше всего D 176 мс на 0.22 с; доли: closed 46 %, E 16 %, D 13 %, B 10 %, C 10 %, open 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  48188 ms  say   ■ твоя очередь
+  48188 ms  st    {"phase":"you"}
+  49496 ms  st    {"picked":0,"pills":["A pizza, please [lit ear]","One pizza, please"]}
+  49511 ms  anim  start plsnGo plsnPill
+  49511 ms  anim  start plsnOk plsnMic
+  49815 ms  anim  end plsnOk plsnMic 300мс
+  49915 ms  anim  end plsnGo plsnPill 400мс
+  52465 ms  st    {"phase":"talk","pills":["A pizza, please [done]","One pizza, please"]}
+  52467 ms  anim  start plsnWin plsnPill
+  52467 ms  anim  start plsnExhale plsnPill
+  52599 ms  anim  start plsnOk plsnOk
+  52699 ms  anim  start plsnExhale plsnPill
+  52949 ms  anim  end plsnOk plsnOk 350мс
+  53066 ms  anim  end plsnWin plsnPill 600мс
+  53266 ms  anim  end plsnExhale plsnPill 800мс
+  53365 ms  st    {"picked":-1}
+  53365 ms  st    {"belt":5,"lane":"out","pills":[],"old":2,"oldTop":1,"top":"0/1"}
+  53367 ms  belt  {"n":5,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":2},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  53367 ms  anim  start plsnBelt plsnThreads
+  53367 ms  anim  start plsnBelt plsnThreadsL
+  53367 ms  anim  start plsnOut plsnTop.plsnTop--old
+  53367 ms  anim  start plsnIn plsnTop.plsnTop--in
+  53367 ms  anim  start plsnOut plsnPills.plsnPills--old
+  53367 ms  anim  start plsnIn plsnPills
+  54266 ms  anim  end plsnBelt plsnThreads 900мс
+  54266 ms  anim  end plsnBelt plsnThreadsL 900мс
+  54266 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+  54266 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  54266 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+  54266 ms  anim  end plsnIn plsnPills 900мс
+  54315 ms  st    {"lane":"none","old":null,"oldTop":null}
+  54315 ms  say   ▶ Sure!
+  54356 ms  st    {"top":"1/1"}
+  54682 ms  belt  {"n":5,"end":"время","ms":1315,"frames":80,"worst":18,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":81,"oldGoneAt":949}
+  55319 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (13 изм. за 23 тактов), скачок вперёд до 1 мс; первое изменение через 381 мс, за первые 500 мс набрали 165 мс; ход 0.634×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот к огибающей: лаг -22 мс (совп. 100 %); формы: 3 смен (3.1 в с), дольше всего E 264 мс на 0.03 с; доли: closed 63 %, E 28 %, B 9 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  55319 ms  say   ■ Sure!
+  55319 ms  say   ▶ это значит, конечно
+  57004 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (30 изм. за 38 тактов), скачок вперёд до 1 мс; первое изменение через 286 мс, за первые 500 мс набрали 258 мс; ход 0.846×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -45 мс (совп. 100 %); формы: 10 смен (6.2 в с), дольше всего B 264 мс на 0.48 с; доли: B 36 %, closed 34 %, E 16 %, C 8 %, D 5 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  57004 ms  say   ■ это значит, конечно
+  57004 ms  say   ▶ у тебя отлично получается, давай я скрою перевод
+  61329 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (90 изм. за 98 тактов), скачок вперёд до 1 мс; первое изменение через 288 мс, за первые 500 мс набрали 261 мс; ход 0.942×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -30 мс (совп. 97 %); формы: 30 смен (7.1 в с), дольше всего B 308 мс на 0.48 с; доли: closed 29 %, D 16 %, B 16 %, E 13 %, C 11 %, F 8 %, open 4 %, A 2 %, H 1 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  61329 ms  say   ■ у тебя отлично получаетс
+  61329 ms  ui    перевод скрыт Питом
+  61329 ms  say   ▶ и не буду его проговаривать
+  63382 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (39 изм. за 47 тактов), скачок вперёд до 1 мс; первое изменение через 287 мс, за первые 500 мс набрали 258 мс; ход 0.876×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг 0 мс (совп. 98 %); формы: 14 смен (7 в с), дольше всего F 176 мс на 0.43 с; доли: closed 34 %, C 15 %, B 11 %, E 11 %, F 9 %, A 7 %, open 4 %, G 4 %, D 4 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  63382 ms  say   ■ и не буду его проговарив
+  63382 ms  say   ▶ ты можешь вернуть его вот на эту кнопку
+  63384 ms  anim  start plsnTrBloom plsnTrMorph
+  63996 ms  anim  start plsnTrWave plsnTrMorph
+  64246 ms  anim  end plsnTrBloom plsnTrMorph 850мс
+  64297 ms  anim  start plsnTrPulse plsnTrMorph
+  64797 ms  anim  start plsnTrWave plsnTrMorph
+  65905 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (49 изм. за 57 тактов), скачок вперёд до 1 мс; первое изменение через 286 мс, за первые 500 мс набрали 258 мс; ход 0.898×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -70 мс (совп. 96 %); формы: 19 смен (7.8 в с), дольше всего C 308 мс на 0.39 с; доли: closed 30 %, C 23 %, B 16 %, E 16 %, A 5 %, F 4 %, open 4 %, D 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  65905 ms  say   ■ ты можешь вернуть его во
+  65913 ms  anim  cancel plsnTrPulse plsnTrMorph
+  65913 ms  anim  cancel plsnTrWave plsnTrMorph
+  65913 ms  anim  cancel plsnTrWave plsnTrMorph
+  67005 ms  say   ▶ пицца будет, но какая? сейчас у тебя уточнят размер
+  67164 ms  anim  start plsnTrBlink plsnTrMorph
+  67864 ms  anim  end plsnTrBlink plsnTrMorph 700мс
+  71617 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 43/44/45 мс (97 изм. за 105 тактов), скачок вперёд до 1 мс; первое изменение через 291 мс, за первые 500 мс набрали 263 мс; ход 0.946×; досчёт ср/макс 1/2 мс; упреждение 55 мс; рот к огибающей: лаг -50 мс (совп. 99 %); формы: 32 смен (7 в с), дольше всего D 264 мс на 1.45 с; доли: closed 33 %, B 22 %, D 22 %, E 10 %, A 5 %, F 4 %, C 4 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  71617 ms  say   ■ пицца будет, но какая? с
+  71617 ms  st    {"belt":6,"oldTop":1,"top":"0/5"}
+  71618 ms  belt  {"n":6,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  71631 ms  anim  start plsnBelt plsnThreads
+  71631 ms  anim  start plsnBelt plsnThreadsL
+  71631 ms  anim  start plsnOut plsnTop.plsnTop--old
+  71631 ms  anim  start plsnIn plsnTop.plsnTop--in
+  71631 ms  anim  start plsnIn plsnPills
+  71797 ms  say   ▶ Small or large for you?
+  71837 ms  st    {"top":"1/5"}
+  72531 ms  anim  end plsnBelt plsnThreads 900мс
+  72531 ms  anim  end plsnBelt plsnThreadsL 900мс
+  72531 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+  72531 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  72531 ms  anim  end plsnIn plsnPills 900мс
+  72567 ms  st    {"oldTop":null}
+  72612 ms  st    {"top":"2/5"}
+  72832 ms  st    {"top":"3/5"}
+  72931 ms  belt  {"n":6,"end":"время","ms":1313,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  73184 ms  st    {"top":"4/5"}
+  73360 ms  st    {"top":"5/5"}
+  73902 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (40 изм. за 48 тактов), скачок вперёд до 1 мс; первое изменение через 291 мс, за первые 500 мс набрали 263 мс; ход 0.879×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -27 мс (совп. 98 %); формы: 14 смен (6.8 в с), дольше всего E 220 мс на 0.13 с; доли: closed 29 %, E 24 %, open 15 %, B 9 %, H 6 %, D 6 %, F 6 %, A 4 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  73902 ms  say   ■ Small or large for you?
+  73902 ms  st    {"belt":7,"lane":"in","at":3,"pills":["Small, please","Large, please"]}
+  73904 ms  belt  {"n":7,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":2},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+  73915 ms  anim  start plsnBelt plsnThreads
+  73915 ms  anim  start plsnBelt plsnThreadsL
+  73915 ms  anim  start plsnIn plsnPills
+  74815 ms  anim  end plsnBelt plsnThreads 900мс
+  74815 ms  anim  end plsnBelt plsnThreadsL 900мс
+  74815 ms  anim  end plsnIn plsnPills 900мс
+  74852 ms  st    {"lane":"hold"}
+  74852 ms  say   ▶ теперь ты
+  75215 ms  belt  {"n":7,"end":"время","ms":1311,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  76174 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (22 изм. за 30 тактов), скачок вперёд до 1 мс; первое изменение через 292 мс, за первые 500 мс набрали 263 мс; ход 0.802×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот к огибающей: лаг -37 мс (совп. 100 %); формы: 6 смен (4.8 в с), дольше всего B 264 мс на 0.48 с; доли: closed 55 %, B 31 %, A 7 %, C 7 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  76174 ms  say   ■ теперь ты
+  76174 ms  st    {"phase":"you"}
+  78350 ms  st    {"picked":0,"pills":["Small, please [lit]","Large, please"]}
+  78350 ms  say   ▶ скажи вслух
+  78366 ms  anim  start plsnPick plsnPill
+  78707 ms  anim  start plsnCharge plsnPill
+  78707 ms  anim  end plsnPick plsnPill 340мс
+  79904 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (25 изм. за 35 тактов), скачок вперёд до 1 мс; первое изменение через 376 мс, за первые 500 мс набрали 159 мс; ход 0.764×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот к огибающей: лаг -50 мс (совп. 100 %); формы: 8 смен (5.4 в с), дольше всего B 176 мс на 0.16 с; доли: closed 46 %, B 24 %, G 9 %, F 9 %, D 6 %, H 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  79904 ms  say   ■ скажи вслух
+  79904 ms  say   ▶ Small, please
+  81187 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 40/43/44 мс (27 изм. за 29 тактов), скачок вперёд до 1 мс; первое изменение через 40 мс, за первые 500 мс набрали 507 мс; ход 0.999×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -80 мс (совп. 97 %); формы: 8 смен (6.6 в с), дольше всего B 396 мс на 0.64 с; доли: B 36 %, E 21 %, closed 15 %, H 11 %, A 11 %, open 7 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  81187 ms  say   ■ Small, please
+  81527 ms  st    {"pills":["Small, please [lit ear]","Large, please"]}
+  81541 ms  anim  cancel plsnCharge plsnPill
+  81541 ms  anim  start plsnGo plsnPill
+  81541 ms  anim  start plsnOk plsnMic
+  81845 ms  anim  end plsnOk plsnMic 300мс
+  81945 ms  anim  end plsnGo plsnPill 400мс
+  83027 ms  st    {"phase":"talk","pills":["Small, please [done]","Large, please"]}
+  83030 ms  anim  start plsnWin plsnPill
+  83030 ms  anim  start plsnExhale plsnPill
+  83162 ms  anim  start plsnOk plsnOk
+  83274 ms  anim  start plsnExhale plsnPill
+  83504 ms  anim  end plsnOk plsnOk 350мс
+  83637 ms  anim  end plsnWin plsnPill 600мс
+  83837 ms  anim  end plsnExhale plsnPill 800мс
+  83928 ms  st    {"picked":-1}
+  83928 ms  st    {"belt":8,"lane":"out","pills":[],"old":2,"oldTop":1,"top":"0/1"}
+  83930 ms  belt  {"n":8,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":2},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  83937 ms  anim  start plsnBelt plsnThreads
+  83937 ms  anim  start plsnBelt plsnThreadsL
+  83937 ms  anim  start plsnOut plsnTop.plsnTop--old
+  83937 ms  anim  start plsnIn plsnTop.plsnTop--in
+  83937 ms  anim  start plsnOut plsnPills.plsnPills--old
+  83937 ms  anim  start plsnIn plsnPills
+  84837 ms  anim  end plsnBelt plsnThreads 900мс
+  84837 ms  anim  end plsnBelt plsnThreadsL 900мс
+  84837 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+  84837 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  84837 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+  84837 ms  anim  end plsnIn plsnPills 900мс
+  84878 ms  st    {"lane":"none","old":null,"oldTop":null}
+  84878 ms  say   ▶ Okay!
+  84918 ms  st    {"top":"1/1"}
+  85237 ms  belt  {"n":8,"end":"время","ms":1308,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":1,"pxOffAt":374,"oldGoneAt":958}
+  86091 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (17 изм. за 27 тактов), скачок вперёд до 1 мс; первое изменение через 382 мс, за первые 500 мс набрали 165 мс; ход 0.691×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -32 мс (совп. 100 %); формы: 5 смен (4.4 в с), дольше всего E 132 мс на 0.03 с; доли: closed 61 %, B 16 %, E 12 %, C 12 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  86091 ms  say   ■ Okay!
+  86091 ms  say   ▶ с размером решили, остался вкус. только учти, носители часто
+  93026 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (150 изм. за 158 тактов), скачок вперёд до 1 мс; первое изменение через 285 мс, за первые 500 мс набрали 258 мс; ход 0.964×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -30 мс (совп. 99 %); формы: 52 смен (7.6 в с), дольше всего E 352 мс на 5.41 с; доли: closed 34 %, B 25 %, E 14 %, D 9 %, F 5 %, H 4 %, C 4 %, A 3 %, open 2 %, G 1 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  93026 ms  say   ■ с размером решили, остал
+  93027 ms  st    {"belt":9,"oldTop":1,"top":"0/3"}
+  93028 ms  belt  {"n":9,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+  93038 ms  anim  start plsnBelt plsnThreads
+  93039 ms  anim  start plsnBelt plsnThreadsL
+  93039 ms  anim  start plsnOut plsnTop.plsnTop--old
+  93039 ms  anim  start plsnIn plsnTop.plsnTop--in
+  93039 ms  anim  start plsnIn plsnPills
+  93207 ms  say   ▶ Cheese or pepperoni?
+  93939 ms  anim  end plsnBelt plsnThreads 900мс
+  93939 ms  anim  end plsnBelt plsnThreadsL 900мс
+  93939 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+  93939 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+  93939 ms  anim  end plsnIn plsnPills 900мс
+  93977 ms  st    {"oldTop":null}
+  94339 ms  belt  {"n":9,"end":"время","ms":1312,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+  94626 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (25 изм. за 32 тактов), скачок вперёд до 17 мс; первое изменение через 248 мс, за первые 500 мс набрали 359 мс; ход 1.102×; досчёт ср/макс 1/2 мс; упреждение 74 мс; рот к огибающей: лаг -40 мс (совп. 94 %); формы: 12 смен (8.9 в с), дольше всего B 308 мс на 0 с; доли: closed 35 %, B 29 %, E 13 %, A 10 %, C 10 %, open 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  94626 ms  say   ■ Cheese or pepperoni?
+  94626 ms  say   ▶ если не расслышал, вполне нормально переспросить
+  98218 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (74 изм. за 82 тактов), скачок вперёд до 1 мс; первое изменение через 286 мс, за первые 500 мс набрали 258 мс; ход 0.93×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -30 мс (совп. 98 %); формы: 28 смен (7.9 в с), дольше всего B 308 мс на 0.13 с; доли: closed 32 %, B 27 %, C 11 %, E 11 %, D 6 %, H 6 %, A 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+  98218 ms  say   ■ если не расслышал, вполн
+  98218 ms  st    {"belt":10,"lane":"in","at":4,"pills":["Sorry?","Again, please","Slowly, please"]}
+  98221 ms  belt  {"n":10,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":3},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+  98223 ms  anim  start plsnBelt plsnThreads
+  98223 ms  anim  start plsnBelt plsnThreadsL
+  98223 ms  anim  start plsnIn plsnPills
+  99123 ms  anim  end plsnBelt plsnThreads 900мс
+  99123 ms  anim  end plsnBelt plsnThreadsL 900мс
+  99123 ms  anim  end plsnIn plsnPills 900мс
+  99168 ms  st    {"lane":"hold"}
+  99168 ms  say   ▶ теперь ты
+  99523 ms  belt  {"n":10,"end":"время","ms":1303,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+ 100491 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (22 изм. за 30 тактов), скачок вперёд до 1 мс; первое изменение через 291 мс, за первые 500 мс набрали 263 мс; ход 0.802×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот к огибающей: лаг -37 мс (совп. 100 %); формы: 6 смен (4.8 в с), дольше всего B 264 мс на 0.48 с; доли: closed 55 %, B 31 %, A 7 %, C 7 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 100491 ms  say   ■ теперь ты
+ 100491 ms  st    {"phase":"you"}
+ 103543 ms  st    {"picked":0,"pills":["Sorry? [lit]","Again, please","Slowly, please"]}
+ 103543 ms  say   ▶ повтори за мной
+ 103557 ms  anim  start plsnPick plsnPill
+ 103882 ms  anim  start plsnCharge plsnPill
+ 103882 ms  anim  end plsnPick plsnPill 340мс
+ 105226 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (28 изм. за 38 тактов), скачок вперёд до 1 мс; первое изменение через 375 мс, за первые 500 мс набрали 159 мс; ход 0.784×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот к огибающей: лаг -50 мс (совп. 97 %); формы: 10 смен (6.2 в с), дольше всего B 176 мс на 0.34 с; доли: closed 45 %, E 16 %, B 16 %, D 8 %, A 8 %, G 5 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 105226 ms  say   ■ повтори за мной
+ 105226 ms  say   ▶ Sorry?
+ 106010 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 40/43/45 мс (16 изм. за 18 тактов), скачок вперёд до 1 мс; первое изменение через 40 мс, за первые 500 мс набрали 504 мс; ход 1×; досчёт ср/макс 0/1 мс; упреждение 55 мс; рот по огибающей (мало тактов для сдвига); формы: 4 смен (5.5 в с), дольше всего B 257 мс на 0.16 с; доли: B 41 %, closed 36 %, E 17 %, open 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 106010 ms  say   ■ Sorry?
+ 106350 ms  st    {"pills":["Sorry? [lit ear]","Again, please","Slowly, please"]}
+ 106366 ms  anim  cancel plsnCharge plsnPill
+ 106366 ms  anim  start plsnGo plsnPill
+ 106366 ms  anim  start plsnOk plsnMic
+ 106670 ms  anim  end plsnOk plsnMic 300мс
+ 106770 ms  anim  end plsnGo plsnPill 400мс
+ 107509 ms  st    {"phase":"talk","pills":["Sorry? [done]","Again, please","Slowly, please"]}
+ 107520 ms  anim  start plsnWin plsnPill
+ 107520 ms  anim  start plsnExhale plsnPill
+ 107653 ms  anim  start plsnOk plsnOk
+ 107753 ms  anim  start plsnExhale plsnPill
+ 107995 ms  anim  end plsnOk plsnOk 350мс
+ 108128 ms  anim  end plsnWin plsnPill 600мс
+ 108328 ms  anim  end plsnExhale plsnPill 800мс
+ 108410 ms  st    {"picked":-1}
+ 108410 ms  say   ▶ тебе повторят медленнее
+ 108545 ms  anim  end plsnExhale plsnPill 800мс
+ 110380 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (35 изм. за 45 тактов), скачок вперёд до 1 мс; первое изменение через 378 мс, за первые 500 мс набрали 162 мс; ход 0.819×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -40 мс (совп. 98 %); формы: 14 смен (7.3 в с), дольше всего C 132 мс на 0.21 с; доли: closed 43 %, B 18 %, C 16 %, A 9 %, E 7 %, D 7 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 110380 ms  say   ■ тебе повторят медленнее
+ 110380 ms  st    {"belt":11,"lane":"out","pills":[],"old":3,"oldTop":1}
+ 110383 ms  belt  {"n":11,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":3},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+ 110395 ms  anim  start plsnBelt plsnThreads
+ 110395 ms  anim  start plsnBelt plsnThreadsL
+ 110395 ms  anim  start plsnOut plsnTop.plsnTop--old
+ 110395 ms  anim  start plsnIn plsnTop.plsnTop--in
+ 110395 ms  anim  start plsnOut plsnPills.plsnPills--old
+ 110395 ms  anim  start plsnIn plsnPills
+ 110560 ms  say   ▶ Cheese or pepperoni?
+ 110608 ms  st    {"top":"1/3"}
+ 111296 ms  anim  end plsnBelt plsnThreads 900мс
+ 111296 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 111296 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+ 111296 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+ 111296 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+ 111296 ms  anim  end plsnIn plsnPills 900мс
+ 111330 ms  st    {"lane":"none","old":null,"oldTop":null}
+ 111428 ms  st    {"top":"2/3"}
+ 111648 ms  st    {"top":"3/3"}
+ 111696 ms  belt  {"n":11,"end":"время","ms":1313,"frames":79,"worst":24,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":763,"oldGoneAt":963}
+ 112777 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 43/44/45 мс (42 изм. за 50 тактов), скачок вперёд до 0 мс; первое изменение через 292 мс, за первые 500 мс набрали 211 мс; ход 0.707×; досчёт ср/макс 0/1 мс; упреждение 44 мс; рот к огибающей: лаг -67 мс (совп. 96 %); формы: 12 смен (5.6 в с), дольше всего B 528 мс на 0.03 с; доли: B 33 %, closed 32 %, E 12 %, A 10 %, C 8 %, open 4 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 112777 ms  say   ■ Cheese or pepperoni?
+ 112778 ms  say   ▶ вот теперь понятно, о чём спрашивают
+ 115431 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (52 изм. за 60 тактов), скачок вперёд до 1 мс; первое изменение через 286 мс, за первые 500 мс набрали 258 мс; ход 0.904×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -45 мс (совп. 98 %); формы: 24 смен (9.3 в с), дольше всего C 176 мс на 0.48 с; доли: closed 26 %, E 22 %, B 22 %, C 10 %, D 9 %, A 5 %, G 3 %, open 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 115431 ms  say   ■ вот теперь понятно, о чё
+ 115431 ms  st    {"belt":12,"lane":"in","at":5,"pills":["Cheese, please","Pepperoni, please","Both, please"]}
+ 115434 ms  belt  {"n":12,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":3},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+ 115446 ms  anim  start plsnBelt plsnThreads
+ 115446 ms  anim  start plsnBelt plsnThreadsL
+ 115446 ms  anim  start plsnIn plsnPills
+ 116346 ms  anim  end plsnBelt plsnThreads 900мс
+ 116346 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 116346 ms  anim  end plsnIn plsnPills 900мс
+ 116381 ms  st    {"lane":"hold"}
+ 116381 ms  say   ▶ мне нужны обе, это both, пополам
+ 116746 ms  belt  {"n":12,"end":"время","ms":1313,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+ 119217 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (56 изм. за 64 тактов), скачок вперёд до 1 мс; первое изменение через 291 мс, за первые 500 мс набрали 261 мс; ход 0.91×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -25 мс (совп. 98 %); формы: 20 смен (7.3 в с), дольше всего E 176 мс на 1.23 с; доли: closed 33 %, E 27 %, C 13 %, A 8 %, open 6 %, F 5 %, B 5 %, H 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 119217 ms  say   ■ мне нужны обе, это both,
+ 119217 ms  say   ▶ а ты какую возьмёшь
+ 120902 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (30 изм. за 38 тактов), скачок вперёд до 1 мс; первое изменение через 286 мс, за первые 500 мс набрали 258 мс; ход 0.846×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -50 мс (совп. 100 %); формы: 9 смен (5.6 в с), дольше всего E 176 мс на 0.7 с; доли: closed 51 %, B 14 %, D 11 %, E 11 %, F 8 %, G 5 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 120902 ms  say   ■ а ты какую возьмёшь
+ 120903 ms  st    {"phase":"you"}
+ 122253 ms  st    {"picked":2,"pills":["Cheese, please","Pepperoni, please","Both, please [lit]"]}
+ 122253 ms  say   ▶ попробуй сказать
+ 122268 ms  anim  start plsnPick plsnPill
+ 122610 ms  anim  start plsnCharge plsnPill
+ 122610 ms  anim  end plsnPick plsnPill 340мс
+ 123860 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (27 изм. за 37 тактов), скачок вперёд до 1 мс; первое изменение через 376 мс, за первые 500 мс набрали 159 мс; ход 0.777×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -42 мс (совп. 100 %); формы: 8 смен (5.1 в с), дольше всего D 176 мс на 0.65 с; доли: closed 52 %, B 14 %, D 11 %, A 8 %, F 8 %, E 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 123860 ms  say   ■ попробуй сказать
+ 123860 ms  say   ▶ Both, please
+ 124932 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 40/43/44 мс (22 изм. за 24 тактов), скачок вперёд до 1 мс; первое изменение через 40 мс, за первые 500 мс набрали 507 мс; ход 0.997×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -42 мс (совп. 96 %); формы: 7 смен (7.1 в с), дольше всего B 220 мс на 0.55 с; доли: closed 44 %, B 22 %, E 17 %, H 13 %, A 4 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 124932 ms  say   ■ Both, please
+ 125272 ms  st    {"pills":["Cheese, please","Pepperoni, please","Both, please [lit ear]"]}
+ 125277 ms  anim  cancel plsnCharge plsnPill
+ 125277 ms  anim  start plsnGo plsnPill
+ 125277 ms  anim  start plsnOk plsnMic
+ 125577 ms  anim  end plsnOk plsnMic 300мс
+ 125677 ms  anim  end plsnGo plsnPill 400мс
+ 126988 ms  st    {"phase":"talk","pills":["Cheese, please","Pepperoni, please","Both, please [done]"]}
+ 126994 ms  anim  start plsnWin plsnPill
+ 126994 ms  anim  start plsnExhale plsnPill
+ 127127 ms  anim  start plsnOk plsnOk
+ 127227 ms  anim  start plsnExhale plsnPill
+ 127469 ms  anim  end plsnOk plsnOk 350мс
+ 127602 ms  anim  end plsnWin plsnPill 600мс
+ 127802 ms  anim  end plsnExhale plsnPill 800мс
+ 127889 ms  st    {"picked":-1}
+ 127889 ms  st    {"belt":13,"lane":"out","pills":[],"old":3,"oldTop":1,"top":"0/2"}
+ 127892 ms  belt  {"n":13,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":3},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+ 127902 ms  anim  start plsnBelt plsnThreads
+ 127902 ms  anim  start plsnBelt plsnThreadsL
+ 127902 ms  anim  start plsnOut plsnTop.plsnTop--old
+ 127902 ms  anim  start plsnIn plsnTop.plsnTop--in
+ 127902 ms  anim  start plsnOut plsnPills.plsnPills--old
+ 127902 ms  anim  start plsnIn plsnPills
+ 128802 ms  anim  end plsnBelt plsnThreads 900мс
+ 128802 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 128802 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+ 128802 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+ 128802 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+ 128802 ms  anim  end plsnIn plsnPills 900мс
+ 128839 ms  st    {"lane":"none","old":null,"oldTop":null}
+ 128839 ms  say   ▶ Good choice!
+ 128879 ms  st    {"top":"1/2"}
+ 129203 ms  belt  {"n":13,"end":"время","ms":1311,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":94,"oldGoneAt":961}
+ 129479 ms  st    {"top":"2/2"}
+ 130259 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (22 изм. за 32 тактов), скачок вперёд до 1 мс; первое изменение через 381 мс, за первые 500 мс набрали 165 мс; ход 0.741×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -32 мс (совп. 100 %); формы: 6 смен (4.4 в с), дольше всего B 220 мс на 0.12 с; доли: closed 54 %, B 26 %, E 13 %, F 3 %, open 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 130259 ms  say   ■ Good choice!
+ 130260 ms  say   ▶ пицца уже готовится, но это ещё не всё. обычно в кафе предла
+ 133756 ms  ui    перевод открыт
+ 137379 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 43/44/45 мс (154 изм. за 162 тактов), скачок вперёд до 1 мс; первое изменение через 288 мс, за первые 500 мс набрали 261 мс; ход 0.965×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -42 мс (совп. 96 %); формы: 62 смен (8.8 в с), дольше всего C 264 мс на 1.85 с; доли: B 22 %, closed 19 %, C 19 %, E 14 %, D 8 %, open 7 %, G 4 %, A 4 %, F 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 137379 ms  say   ■ пицца уже готовится, но 
+ 137379 ms  st    {"belt":14,"oldTop":1,"top":"0/6"}
+ 137381 ms  belt  {"n":14,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+ 137387 ms  anim  start plsnBelt plsnThreads
+ 137387 ms  anim  start plsnBelt plsnThreadsL
+ 137387 ms  anim  start plsnOut plsnTop.plsnTop--old
+ 137387 ms  anim  start plsnIn plsnTop.plsnTop--in
+ 137387 ms  anim  start plsnIn plsnPills
+ 137560 ms  say   ▶ Would you like some chocolate cake?
+ 137600 ms  st    {"top":"1/6"}
+ 138067 ms  st    {"top":"2/6"}
+ 138199 ms  st    {"top":"3/6"}
+ 138287 ms  anim  end plsnBelt plsnThreads 900мс
+ 138287 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 138287 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+ 138287 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+ 138287 ms  anim  end plsnIn plsnPills 900мс
+ 138330 ms  st    {"oldTop":null}
+ 138375 ms  st    {"top":"4/6"}
+ 138595 ms  st    {"top":"5/6"}
+ 138687 ms  belt  {"n":14,"end":"время","ms":1307,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+ 139079 ms  st    {"top":"6/6"}
+ 139718 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (41 изм. за 49 тактов), скачок вперёд до 1 мс; первое изменение через 291 мс, за первые 500 мс набрали 263 мс; ход 0.882×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -35 мс (совп. 100 %); формы: 16 смен (7.6 в с), дольше всего E 264 мс на 0.75 с; доли: closed 37 %, D 15 %, B 13 %, E 13 %, C 11 %, F 6 %, H 4 %, A 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 139718 ms  say   ■ Would you like some choc
+ 139718 ms  say   ▶ это значит, не желаете шоколадного торта
+ 142552 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (57 изм. за 65 тактов), скачок вперёд до 1 мс; первое изменение через 285 мс, за первые 500 мс набрали 258 мс; ход 0.912×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -5 мс (совп. 98 %); формы: 19 смен (6.8 в с), дольше всего C 264 мс на 1.05 с; доли: E 30 %, C 20 %, closed 18 %, B 17 %, D 9 %, open 5 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 142552 ms  say   ■ это значит, не желаете ш
+ 142552 ms  st    {"belt":15,"lane":"in","at":6,"pills":["Yes, please","No, thanks"]}
+ 142555 ms  belt  {"n":15,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":2},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+ 142555 ms  anim  start plsnBelt plsnThreads
+ 142555 ms  anim  start plsnBelt plsnThreadsL
+ 142555 ms  anim  start plsnIn plsnPills
+ 143455 ms  anim  end plsnBelt plsnThreads 900мс
+ 143455 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 143455 ms  anim  end plsnIn plsnPills 900мс
+ 143503 ms  st    {"lane":"hold"}
+ 143503 ms  say   ▶ а ты решай сам
+ 143855 ms  belt  {"n":15,"end":"время","ms":1300,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+ 145086 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (28 изм. за 36 тактов), скачок вперёд до 1 мс; первое изменение через 289 мс, за первые 500 мс набрали 261 мс; ход 0.836×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -42 мс (совп. 100 %); формы: 9 смен (5.9 в с), дольше всего C 176 мс на 0.39 с; доли: closed 42 %, D 29 %, B 12 %, C 12 %, open 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 145086 ms  say   ■ а ты решай сам
+ 145086 ms  st    {"phase":"you"}
+ 145841 ms  st    {"picked":0,"pills":["Yes, please [lit]","No, thanks"]}
+ 145841 ms  say   ▶ скажи вслух
+ 145855 ms  anim  start plsnPick plsnPill
+ 146197 ms  anim  start plsnCharge plsnPill
+ 146197 ms  anim  end plsnPick plsnPill 340мс
+ 147293 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 43/44/45 мс (25 изм. за 33 тактов), скачок вперёд до 1 мс; первое изменение через 289 мс, за первые 500 мс набрали 261 мс; ход 0.821×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -35 мс (совп. 100 %); формы: 7 смен (5 в с), дольше всего B 176 мс на 0.17 с; доли: closed 43 %, B 19 %, D 10 %, G 10 %, H 10 %, F 10 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 147293 ms  say   ■ скажи вслух
+ 147294 ms  say   ▶ Yes, please
+ 148392 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 40/43/44 мс (23 изм. за 25 тактов), скачок вперёд до 1 мс; первое изменение через 40 мс, за первые 500 мс набрали 504 мс; ход 0.998×; досчёт ср/макс 1/2 мс; упреждение 55 мс; рот к огибающей: лаг -42 мс (совп. 96 %); формы: 7 смен (6.8 в с), дольше всего B 264 мс на 0.55 с; доли: B 34 %, closed 26 %, C 19 %, open 9 %, H 9 %, A 4 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 148392 ms  say   ■ Yes, please
+ 148733 ms  st    {"pills":["Yes, please [lit ear]","No, thanks"]}
+ 148747 ms  anim  cancel plsnCharge plsnPill
+ 148747 ms  anim  start plsnGo plsnPill
+ 148747 ms  anim  start plsnOk plsnMic
+ 149047 ms  anim  end plsnOk plsnMic 300мс
+ 149147 ms  anim  end plsnGo plsnPill 400мс
+ 150149 ms  st    {"phase":"talk","pills":["Yes, please [done]","No, thanks"]}
+ 150164 ms  anim  start plsnWin plsnPill
+ 150164 ms  anim  start plsnExhale plsnPill
+ 150298 ms  anim  start plsnOk plsnOk
+ 150398 ms  anim  start plsnExhale plsnPill
+ 150648 ms  anim  end plsnOk plsnOk 350мс
+ 150764 ms  anim  end plsnWin plsnPill 600мс
+ 150964 ms  anim  end plsnExhale plsnPill 800мс
+ 151050 ms  st    {"picked":-1}
+ 151050 ms  say   ▶ а отказаться можно вот так
+ 151198 ms  anim  end plsnExhale plsnPill 800мс
+ 153256 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (40 изм. за 50 тактов), скачок вперёд до 1 мс; первое изменение через 377 мс, за первые 500 мс набрали 159 мс; ход 0.837×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -62 мс (совп. 98 %); формы: 17 смен (8 в с), дольше всего E 220 мс на 1.08 с; доли: closed 38 %, D 21 %, E 21 %, B 19 %, A 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 153256 ms  say   ■ а отказаться можно вот т
+ 153256 ms  st    {"belt":16,"lane":"out","pills":[],"old":2,"oldTop":1,"top":"3/3"}
+ 153259 ms  belt  {"n":16,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":2},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+ 153265 ms  anim  start plsnBelt plsnThreads
+ 153265 ms  anim  start plsnBelt plsnThreadsL
+ 153265 ms  anim  start plsnOut plsnTop.plsnTop--old
+ 153265 ms  anim  start plsnIn plsnTop.plsnTop--in
+ 153265 ms  anim  start plsnOut plsnPills.plsnPills--old
+ 153265 ms  anim  start plsnIn plsnPills
+ 154165 ms  anim  end plsnBelt plsnThreads 900мс
+ 154165 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 154165 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+ 154165 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+ 154165 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+ 154165 ms  anim  end plsnIn plsnPills 900мс
+ 154206 ms  st    {"lane":"none","old":null,"oldTop":null}
+ 154207 ms  say   ▶ отказ звучит мягче, если объяснить причину. для этого есть у
+ 154565 ms  belt  {"n":16,"end":"время","ms":1307,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":106,"oldGoneAt":956}
+ 161328 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (154 изм. за 162 тактов), скачок вперёд до 1 мс; первое изменение через 289 мс, за первые 500 мс набрали 261 мс; ход 0.965×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -35 мс (совп. 99 %); формы: 46 смен (6.5 в с), дольше всего B 396 мс на 2.46 с; доли: B 33 %, closed 26 %, D 11 %, F 11 %, C 8 %, A 4 %, E 3 %, open 2 %, H 1 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 161328 ms  say   ■ отказ звучит мягче, если
+ 161328 ms  st    {"belt":17,"lane":"in","at":7,"pills":["I'm trying to"]}
+ 161330 ms  belt  {"n":17,"start":{"threads":{"t":0,"state":"running","pills":0},"old":"нет","neu":{"t":0,"state":"running","pills":1},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+ 161333 ms  anim  start plsnBelt plsnThreads
+ 161333 ms  anim  start plsnBelt plsnThreadsL
+ 161333 ms  anim  start plsnIn plsnPills
+ 162233 ms  anim  end plsnBelt plsnThreads 900мс
+ 162233 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 162233 ms  anim  end plsnIn plsnPills 900мс
+ 162278 ms  st    {"lane":"hold"}
+ 162278 ms  say   ▶ повтори это начало, оно нам ещё пригодится
+ 162633 ms  belt  {"n":17,"end":"время","ms":1303,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+ 165402 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (63 изм. за 71 тактов), скачок вперёд до 1 мс; первое изменение через 289 мс, за первые 500 мс набрали 261 мс; ход 0.919×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -52 мс (совп. 97 %); формы: 22 смен (7.2 в с), дольше всего E 220 мс на 1.4 с; доли: closed 28 %, B 23 %, E 17 %, C 13 %, D 11 %, G 3 %, A 3 %, H 1 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 165402 ms  say   ■ повтори это начало, оно 
+ 165402 ms  st    {"phase":"you"}
+ 166118 ms  st    {"picked":0,"pills":["I'm trying to [lit]"]}
+ 166118 ms  say   ▶ повтори за мной
+ 166133 ms  anim  start plsnPick plsnPill
+ 166475 ms  anim  start plsnCharge plsnPill
+ 166475 ms  anim  end plsnPick plsnPill 340мс
+ 167703 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (28 изм. за 36 тактов), скачок вперёд до 1 мс; первое изменение через 287 мс, за первые 500 мс набрали 258 мс; ход 0.835×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -42 мс (совп. 100 %); формы: 9 смен (5.9 в с), дольше всего B 220 мс на 0.3 с; доли: closed 45 %, B 20 %, E 12 %, D 9 %, A 9 %, G 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 167703 ms  say   ■ повтори за мной
+ 167703 ms  say   ▶ I'm trying to
+ 168906 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 40/43/45 мс (25 изм. за 27 тактов), скачок вперёд до 1 мс; первое изменение через 40 мс, за первые 500 мс набрали 507 мс; ход 0.999×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -35 мс (совп. 100 %); формы: 9 смен (8 в с), дольше всего B 176 мс на 0.38 с; доли: B 50 %, closed 19 %, F 16 %, D 8 %, open 4 %, A 4 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 168906 ms  say   ■ I'm trying to
+ 169246 ms  st    {"pills":["I'm trying to [lit ear]"]}
+ 169259 ms  anim  cancel plsnCharge plsnPill
+ 169259 ms  anim  start plsnGo plsnPill
+ 169259 ms  anim  start plsnOk plsnMic
+ 169563 ms  anim  end plsnOk plsnMic 300мс
+ 169663 ms  anim  end plsnGo plsnPill 400мс
+ 173316 ms  st    {"phase":"talk","pills":["I'm trying to [done]"]}
+ 173322 ms  anim  start plsnWin plsnPill
+ 173322 ms  anim  start plsnExhale plsnPill
+ 173455 ms  anim  start plsnOk plsnOk
+ 173555 ms  anim  start plsnExhale plsnPill
+ 173805 ms  anim  end plsnOk plsnOk 350мс
+ 173922 ms  anim  end plsnWin plsnPill 600мс
+ 174122 ms  anim  end plsnExhale plsnPill 800мс
+ 174216 ms  st    {"picked":-1}
+ 174216 ms  say   ▶ дальше называешь, что именно ты стараешься делать
+ 174355 ms  anim  end plsnExhale plsnPill 800мс
+ 177674 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (69 изм. за 79 тактов), скачок вперёд до 1 мс; первое изменение через 379 мс, за первые 500 мс набрали 162 мс; ход 0.898×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -62 мс (совп. 96 %); формы: 28 смен (8.2 в с), дольше всего B 440 мс на 1.48 с; доли: B 31 %, closed 25 %, D 14 %, C 14 %, H 4 %, open 4 %, G 3 %, E 3 %, A 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 177674 ms  say   ■ дальше называешь, что им
+ 177674 ms  st    {"belt":18,"lane":"in","at":8,"pills":["I'm trying to save money","I'm trying to eat less sugar"],"old":1}
+ 177677 ms  belt  {"n":18,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":1},"neu":{"t":0,"state":"running","pills":2},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+ 177689 ms  anim  start plsnBelt plsnThreads
+ 177689 ms  anim  start plsnBelt plsnThreadsL
+ 177689 ms  anim  start plsnOut plsnPills.plsnPills--old
+ 177689 ms  anim  start plsnIn plsnPills
+ 178589 ms  anim  end plsnBelt plsnThreads 900мс
+ 178589 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 178589 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+ 178589 ms  anim  end plsnIn plsnPills 900мс
+ 178624 ms  st    {"lane":"hold","old":null}
+ 178624 ms  say   ▶ выбери свою причину и скажи целиком
+ 178990 ms  belt  {"n":18,"end":"время","ms":1313,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0.2,"pxOffAt":746,"oldGoneAt":963}
+ 181644 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (61 изм. за 69 тактов), скачок вперёд до 1 мс; первое изменение через 291 мс, за первые 500 мс набрали 263 мс; ход 0.917×; досчёт ср/макс 1/3 мс; упреждение 55 мс; рот к огибающей: лаг -40 мс (совп. 99 %); формы: 22 смен (7.4 в с), дольше всего B 264 мс на 0.88 с; доли: B 37 %, closed 20 %, F 12 %, C 9 %, D 6 %, E 4 %, A 3 %, G 3 %, open 3 %, H 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 181644 ms  say   ■ выбери свою причину и ск
+ 181644 ms  st    {"phase":"you"}
+ 183575 ms  st    {"picked":0,"pills":["I'm trying to save money [lit]","I'm trying to eat less sugar"]}
+ 183575 ms  say   ▶ попробуй сказать
+ 183590 ms  anim  start plsnPick plsnPill
+ 183919 ms  anim  start plsnCharge plsnPill
+ 183919 ms  anim  end plsnPick plsnPill 340мс
+ 185183 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (27 изм. за 37 тактов), скачок вперёд до 1 мс; первое изменение через 374 мс, за первые 500 мс набрали 157 мс; ход 0.776×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -47 мс (совп. 100 %); формы: 8 смен (5.1 в с), дольше всего D 176 мс на 0.64 с; доли: closed 52 %, B 14 %, D 11 %, A 8 %, F 8 %, E 6 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 185183 ms  say   ■ попробуй сказать
+ 185183 ms  say   ▶ I'm trying to save money
+ 186700 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 40/44/44 мс (33 изм. за 35 тактов), скачок вперёд до 1 мс; первое изменение через 40 мс, за первые 500 мс набрали 507 мс; ход 0.999×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -22 мс (совп. 97 %); формы: 14 смен (9.5 в с), дольше всего B 176 мс на 0.29 с; доли: B 32 %, closed 21 %, D 21 %, C 9 %, A 9 %, open 6 %, F 3 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 186700 ms  say   ■ I'm trying to save money
+ 187040 ms  st    {"pills":["I'm trying to save money [lit ear]","I'm trying to eat less sugar"]}
+ 187053 ms  anim  cancel plsnCharge plsnPill
+ 187053 ms  anim  start plsnGo plsnPill
+ 187053 ms  anim  start plsnOk plsnMic
+ 187357 ms  anim  end plsnOk plsnMic 300мс
+ 187458 ms  anim  end plsnGo plsnPill 400мс
+ 189567 ms  st    {"phase":"talk","pills":["I'm trying to save money [done]","I'm trying to eat less sugar"]}
+ 189575 ms  anim  start plsnWin plsnPill
+ 189575 ms  anim  start plsnExhale plsnPill
+ 189708 ms  anim  start plsnOk plsnOk
+ 189820 ms  anim  start plsnExhale plsnPill
+ 190050 ms  anim  end plsnOk plsnOk 350мс
+ 190183 ms  anim  end plsnWin plsnPill 600мс
+ 190383 ms  anim  end plsnExhale plsnPill 800мс
+ 190468 ms  st    {"picked":-1}
+ 190468 ms  say   ▶ а теперь всё вместе, отказ и причина одной фразой. тебе снов
+ 190600 ms  anim  end plsnExhale plsnPill 800мс
+ 196094 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (118 изм. за 128 тактов), скачок вперёд до 1 мс; первое изменение через 379 мс, за первые 500 мс набрали 162 мс; ход 0.938×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -32 мс (совп. 98 %); формы: 49 смен (8.8 в с), дольше всего B 264 мс на 1.97 с; доли: closed 21 %, B 19 %, C 15 %, D 14 %, E 13 %, A 6 %, G 6 %, open 4 %, F 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 196094 ms  say   ■ а теперь всё вместе, отк
+ 196094 ms  st    {"belt":19,"lane":"out","pills":[],"old":2,"oldTop":1,"top":"0/6"}
+ 196097 ms  belt  {"n":19,"start":{"threads":{"t":0,"state":"running","pills":0},"old":{"t":0,"state":"running","pills":2},"neu":{"t":0,"state":"running","pills":0},"topOld":{"t":0,"state":"running","pills":0},"topNew":{"t":0,"state":"running","pills":0}}}
+ 196101 ms  anim  start plsnBelt plsnThreads
+ 196101 ms  anim  start plsnBelt plsnThreadsL
+ 196101 ms  anim  start plsnOut plsnTop.plsnTop--old
+ 196101 ms  anim  start plsnIn plsnTop.plsnTop--in
+ 196101 ms  anim  start plsnOut plsnPills.plsnPills--old
+ 196101 ms  anim  start plsnIn plsnPills
+ 196275 ms  say   ▶ Would you like some chocolate cake?
+ 196315 ms  st    {"top":"1/6"}
+ 196783 ms  st    {"top":"2/6"}
+ 196915 ms  st    {"top":"3/6"}
+ 197001 ms  anim  end plsnBelt plsnThreads 900мс
+ 197001 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 197001 ms  anim  end plsnOut plsnTop.plsnTop--old 900мс
+ 197001 ms  anim  end plsnIn plsnTop.plsnTop--in 900мс
+ 197001 ms  anim  end plsnOut plsnPills.plsnPills--old 900мс
+ 197001 ms  anim  end plsnIn plsnPills 900мс
+ 197045 ms  st    {"lane":"none","old":null,"oldTop":null}
+ 197091 ms  st    {"top":"4/6"}
+ 197311 ms  st    {"top":"5/6"}
+ 197401 ms  belt  {"n":19,"end":"время","ms":1304,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":87,"oldGoneAt":954}
+ 197795 ms  st    {"top":"6/6"}
+ 198433 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (41 изм. за 49 тактов), скачок вперёд до 1 мс; первое изменение через 292 мс, за первые 500 мс набрали 263 мс; ход 0.881×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -35 мс (совп. 100 %); формы: 16 смен (7.6 в с), дольше всего E 264 мс на 0.75 с; доли: closed 37 %, D 15 %, B 13 %, E 13 %, C 10 %, F 6 %, H 4 %, A 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 198433 ms  say   ■ Would you like some choc
+ 198433 ms  st    {"belt":20,"lane":"in","at":9,"pills":["No thanks, I'm trying to save money","No thanks, I'm trying to eat less sugar"]}
+ 198435 ms  anim  start plsnBelt plsnThreads
+ 198435 ms  anim  start plsnBelt plsnThreadsL
+ 198435 ms  anim  start plsnIn plsnPills
+ 198440 ms  belt  {"n":20,"start":{"threads":{"t":2,"state":"running","pills":0},"old":"нет","neu":{"t":2,"state":"running","pills":2},"topOld":"нет","topNew":{"t":900,"state":"finished","pills":0}}}
+ 199334 ms  anim  end plsnBelt plsnThreads 900мс
+ 199334 ms  anim  end plsnBelt plsnThreadsL 900мс
+ 199334 ms  anim  end plsnIn plsnPills 900мс
+ 199383 ms  st    {"lane":"hold"}
+ 199383 ms  say   ▶ теперь ты, целиком
+ 199751 ms  belt  {"n":20,"end":"время","ms":1311,"frames":79,"worst":17,"over32":0,"over50":0,"animSpreadMs":0,"animSpreadAt":0,"pxOff":0,"pxOffAt":0,"oldGoneAt":null}
+ 201305 ms  mouth рот: часы буфера Web Audio, опрос таймер 40 мс; шаг часов мин/ср/макс 44/44/44 мс (36 изм. за 44 тактов), скачок вперёд до 1 мс; первое изменение через 292 мс, за первые 500 мс набрали 263 мс; ход 0.867×; досчёт ср/макс 1/1 мс; упреждение 55 мс; рот к огибающей: лаг -37 мс (совп. 95 %); формы: 12 смен (6.4 в с), дольше всего B 220 мс на 0.48 с; доли: closed 41 %, B 33 %, C 14 %, A 5 %, H 5 %, E 2 %; вывод: outputLatency 15 мс, baseLatency 3 мс
+ 201305 ms  say   ■ теперь ты, целиком
+ 201305 ms  st    {"phase":"you"}
+ 202005 ms  ui    открыт попап отправки журнала — репетиция на паузе, слух остановлен
+ 205227 ms  lag   {"fps":57,"over50":1,"over100":1,"worst":230,"at":"belt 20 hold you"}
+ 249988 ms  ui    попап журнала закрыт — звук игры перезапущен
