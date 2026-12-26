@@ -24,6 +24,9 @@
 /* Репетиция под переходом: не видна, пока Пит не выскочил и чат не погас */
 .dlgLessonWrap { transition: opacity 0.4s ease; }
 .dlgLessonWrap.is-hidden { opacity: 0; pointer-events: none; }
+/* Конец репетиции: вместе с нырком Пита весь её экран растворяется, а под ним уже стоит экран загрузки кафе (.dlgPass.is-under, z-index 2000) — без своего проявления и въезда */
+.dlgLessonWrap.is-leaving { position: absolute; inset: 0; z-index: 2001; opacity: 0; pointer-events: none; transition: opacity 0.56s ease-in; }
+.dlgPass.is-under, .dlgPass.is-under .dlgPassBox { animation: none; }
 
 /* Сцена кафе: лёгкий наезд к обычному виду (заливка backwards — после анимации у сцены снова свой transform, вложенные fixed-окна не съезжают) */
 .dlgSceneIn { width: 100%; height: 100%; transform-origin: 50% 46%; animation: dlgSceneZoom 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }

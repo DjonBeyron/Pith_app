@@ -41,10 +41,10 @@
 .plsnDots i[data-at] { scale: 1.35; }
 
 .plsnTop { top: calc(var(--wl-top) + 52px); left: 12%; right: 12%; min-height: 76px; z-index: 3; text-align: center; pointer-events: none; }
-.plsnEn { margin: 0; font-size: clamp(18px, 5.4vw, 23.4px); font-weight: 800; line-height: 1.2; }
+.plsnEn { margin: 0; font-size: clamp(14.4px, 4.32vw, 18.72px); font-weight: 800; line-height: 1.2; }
 .plsnEn span { opacity: 0; transition: opacity 0.12s ease; }
 .plsnEn span[data-on] { opacity: 1; }
-.plsnTrLine { position: relative; margin-top: 4px; min-height: 26px; display: flex; align-items: center; justify-content: center; } /* строка перевода: перевод ровно по центру (как английская фраза); кнопка — вне потока, слева */
+.plsnTrLine { position: relative; margin-top: 3px; min-height: 26px; display: flex; align-items: center; justify-content: center; } /* строка перевода: перевод ровно по центру (как английская фраза); кнопка — вне потока, слева */
 .plsnRu { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 12px; text-align: center; font-family: 'Comfortaa', sans-serif; font-weight: 700; font-size: 14px; line-height: 1.25; color: rgba(255, 255, 255, 0.5); opacity: 0; transform: translateY(4px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .plsnRu[data-on] { opacity: 1; transform: none; }
 /* Кнопка перевода — ОДИН элемент, который морфится (владелец 2026-12-21: «не исчезает, а морфинг»): рамка .plsnTrO и заливка .plsnTrF — слои с clip-path (пилюля → круг 24 px, радиус не искажается), положение — translate (центр под строкой → слева от перевода).

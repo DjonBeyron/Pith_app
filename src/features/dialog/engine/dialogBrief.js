@@ -16,3 +16,7 @@ export function stepStatus(s, ids, turnId, over = false, taken = false) {
   const failed = !done && ids.some(id => s.fail?.includes(id))
   return { ru: s.ru, done, failed }
 }
+// Что анимировать в этот раз (владелец 2026-12-26): только отметки, полученные ПРЯМО СЕЙЧАС. Строки «0/1» по шагам до и после ответа → номера новых галочек и новых крестиков;
+// крестик, поставленный раньше «под капотом», при следующем показе списка просто стоит — зачёркивание не «догоняется»
+const turnedOn = (was, now) => [...now].map((c, k) => (c === '1' && was[k] !== '1' ? k : -1)).filter(k => k >= 0)
+export const freshMarks = (wasDone, done, wasFail, fail) => ({ fresh: new Set(turnedOn(wasDone, done)), failFresh: new Set(turnedOn(wasFail, fail)) })

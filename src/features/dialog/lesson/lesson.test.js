@@ -229,9 +229,9 @@ describe('фраза сверху уезжает с пилюлями', () => {
   it('когда пилюли первого прохода уезжают, прошлая фраза сверху уезжает в oldTop; keep оставляет её', async () => {
     const r = rig({ off: true, onShow: (s, run) => { if (s.phase === 'you' && s.picked < 0 && s.pills.length) queueMicrotask(() => run.tap(s.fork ? 1 : 0)) } })
     await r.run.start()
-    const gone = r.states.find(s => s.oldTop && s.old.length) // отвеченная пилюля и её фраза уезжают тем же ходом, что привозит следующую фразу
+    const gone = r.states.find(s => s.oldTop && s.old.length) // отвеченная пилюля и её фраза уезжают сразу после засчитанного ответа
     expect(gone?.oldTop?.text).toBe('Hi! Welcome to Mikafe.')
-    expect(gone.top.text).toBe('What can I get you?')
+    expect(gone.top).toBe(null)
     expect(r.states.at(-1).oldTop).toBe(null)
   })
 })

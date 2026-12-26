@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { briefSteps } from './dialogBrief.js'
+import { briefSteps, freshMarks } from './dialogBrief.js'
 import { MIKAFE_PARTS } from './mikafeParts.js'
 
 describe('briefSteps — просьба Пита по шагам', () => {
@@ -26,5 +26,19 @@ describe('briefSteps — просьба Пита по шагам', () => {
     expect(f(['hi', 'pizza', 'large', 'cheese', 'half-no'])).toEqual(['done', 'done', 'failed', 'open'])
     expect(f(['hi', 'pizza', 'large', 'both'])).toEqual(['done', 'done', 'done', 'open'])
     expect(f(['hi', 'pizza', 'large', 'half-yes']).includes('failed')).toBe(false)
+  })
+})
+
+describe('что анимировать в списке просьбы', () => {
+  const list = s => [...s]
+  it('старый крестик «под капотом» не догоняется анимацией при следующей галочке', () => {
+    const m = freshMarks('000', '010', '100', '100')
+    expect(list(m.fresh)).toEqual([1])
+    expect(list(m.failFresh)).toEqual([])
+  })
+  it('крестик, полученный этим же ответом, анимируется; прежние галочки — нет', () => {
+    const m = freshMarks('010', '011', '000', '100')
+    expect(list(m.fresh)).toEqual([2])
+    expect(list(m.failFresh)).toEqual([0])
   })
 })

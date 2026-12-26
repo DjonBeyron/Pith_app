@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { MIKAFE_LESSON } from './mikafeLesson.js'
 import { lessonOf, lessonBeats } from './lessonScript.js'
-import { createLessonRun } from './lessonRun.js'
+import { createLessonRun, DONE_MS } from './lessonRun.js'
 
 const tick = () => new Promise(r => setTimeout(r, 0))
 
@@ -23,21 +23,23 @@ describe('ходы ленты', () => {
     const { moves } = await play()
     for (const m of moves) expect(m.out || m.in || m.oldTop !== m.top).toBeTruthy()
   })
-  it('два хода не идут вокруг одной реплики: ответ уезжает тем же ходом, что привозит следующую фразу', async () => {
+  it('после реакции Пита лента не поднимается второй раз: сказанное уезжает сразу, следующая фраза проявляется на месте', async () => {
     const { log, moves } = await play()
-    // «только увезти» бывает один раз — в самом конце разговора
-    const bare = moves.filter(m => !m.in && !m.top)
-    expect(bare.length).toBeLessThanOrEqual(1)
-    if (bare.length) expect(moves.at(-1)).toBe(bare[0])
     const from = log.indexOf('поздоровались, теперь к делу. тебя спросят, что принести')
-    const prev = log.slice(0, from).findLast(x => typeof x === 'object')
-    expect(prev.in).toBe(3) // до реплики ничего не уезжало: последний ход — приезд ответов «Hi / Hello / Hey»
-    expect(log.slice(from).find(x => typeof x === 'object')).toEqual({ out: 3, in: 0, oldTop: 'Hi! Welcome to Mikafe.', top: 'What can I get you?' })
+    expect(log[from - 1]).toEqual({ out: 3, in: 0, oldTop: 'Hi! Welcome to Mikafe.', top: null }) // ход — ДО реплики Пита
+    expect(log.slice(from).find(x => typeof x === 'object')).toMatchObject({ out: 0, in: 2, top: 'What can I get you?' }) // следующий ход уже привозит ответы
+    expect(moves.filter(m => !m.in && !m.out && !m.oldTop)).toHaveLength(1) // пустым экраном лента едет один раз — первая фраза разговора
   })
-  it('шаг «ответ → реакция Пита → следующая фраза»: три хода (реплика бариста, следующий вопрос, ответы)', async () => {
+  it('нет слов Пита между ответом и репликой бариста — один ход: увозит ответ и привозит «Sure!»', async () => {
     const { log } = await play()
-    const at = t => log.indexOf(t)
-    const moves = log.slice(at('твоя очередь')).filter(x => typeof x === 'object').slice(0, 3)
+    const moves = log.slice(log.indexOf('твоя очередь')).filter(x => typeof x === 'object').slice(0, 3)
     expect(moves.map(m => [m.out, m.in, m.top])).toEqual([[2, 0, 'Sure!'], [0, 0, 'Small or large for you?'], [0, 2, 'Small or large for you?']])
+  })
+  it('лента идёт через короткую выдержку после засчитанного ответа, не дожидаясь реплики Пита', async () => {
+    expect(DONE_MS).toBeGreaterThanOrEqual(450)
+    expect(DONE_MS).toBeLessThanOrEqual(600)
+    const { log } = await play()
+    const at = log.indexOf('а отказаться можно вот так')
+    expect(log[at - 1]).toMatchObject({ out: 2, in: 0 })
   })
 })

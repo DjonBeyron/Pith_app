@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { Check, Heart, X } from 'lucide-react'
+import { freshMarks } from '../engine/dialogBrief.js'
 import pitHead from '../../../shared/assets/pitHead.webp?inline' // картинка (6,6 КБ) вшита в код: ни сети, ни кэша — аватар на месте с первым кадром (владелец 2026-12-21: «пустой круг»)
 
 // Пит «на связи» в сцене финала (владелец 2026-12-11): аватар в правом верхнем углу (голова в кружке, уши и зелёная точка «онлайн» выходят за кружок) и его ПРОСЬБА —
@@ -15,6 +16,7 @@ function PitTask({ task = null, steps = null, up = false, open = false, onToggle
   const doneKey = steps?.map(s => (s.done ? 1 : 0)).join('') ?? ''
   const wasKey = useRef(doneKey)
   const failKey = steps?.map(s => (s.failed ? 1 : 0)).join('') ?? ''
+  const wasFail = useRef(failKey) // крестики до этого ответа; обновляется эффектом ПОСЛЕ показа галочек — тот читает прошлое значение
   const [seenFail, setSeenFail] = useState('') // проваленные шаги, которые уже можно показать: провал сам ничего не открывает и не звучит (владелец 2026-12-21), его видно только с очередной галочкой или когда список открыт рукой
   const reveal = () => setSeenFail(prev => [...failKey].map((c, k) => (c === '1' || prev[k] === '1' ? 1 : 0)).join(''))
   useEffect(() => { if (open) reveal() }, [open, failKey]) // eslint-disable-line react-hooks/exhaustive-deps, react-hooks/set-state-in-effect
@@ -22,13 +24,14 @@ function PitTask({ task = null, steps = null, up = false, open = false, onToggle
   useEffect(() => {
     const was = wasKey.current
     wasKey.current = doneKey
-    const fresh = [...doneKey].map((c, k) => (c === '1' && was[k] !== '1' ? k : -1)).filter(k => k >= 0)
-    if (!fresh.length) return undefined
-    setFlash({ key: doneKey, fresh: new Set(fresh), failFresh: new Set([...failKey].map((c, k) => (c === '1' && seenFail[k] !== '1' ? k : -1)).filter(k => k >= 0)) })
+    const marks = freshMarks(was, doneKey, wasFail.current, failKey)
+    if (!marks.fresh.size) return undefined
+    setFlash({ key: doneKey, ...marks })
     reveal()
     const t = setTimeout(() => setFlash(null), FLASH_MS)
     return () => clearTimeout(t)
   }, [doneKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { wasFail.current = failKey }, [failKey])
   const auto = !!flash && !hold
   useEffect(() => {
     if (!open && !auto) return undefined

@@ -27,7 +27,7 @@ const soundLines = () => {
 /** Звуки интерфейса в журнал: что зазвучало (каким путём и через сколько) и что заглушено воротами. Возвращает отписку */
 export function startSoundLog(subs = { played: onSoundPlayed, dropped: onSoundDropped, state: soundCtxState }) {
   const late = ms => (ms == null ? '' : ` через ${ms} мс`)
-  const offPlayed = subs.played((name, d, info) => clog('sound', `зазвучал ${name}${d ? ` (${d.toFixed(2)} с)` : ''}${info ? `, путь ${info.путь}${late(info.задержка)}` : ''}, ctx ${subs.state()}`))
+  const offPlayed = subs.played((name, d, info) => clog('sound', `зазвучал ${name}${d ? ` (${d.toFixed(2)} с)` : ''}${info ? `, путь ${info.путь}${info.копия == null ? '' : info.копия === 1 ? ' (копия в памяти)' : ` (усиленная копия ×${info.копия})`}${late(info.задержка)}` : ''}, ctx ${subs.state()}`))
   const offDropped = subs.dropped((name, info) => clog('sound', `${name} заглушён: опоздал или уже не нужен${info.задержка == null ? '' : `, ${info.задержка} мс от запроса`} (путь ${info.путь}, причина: ${info.причина})`))
   return () => { offPlayed(); offDropped() }
 }

@@ -1425,6 +1425,8 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `ui/circleLog.js` | Журнал кружка Пита в чате: трасса от тапа до конца и ежесекундный снимок кольца и часов файла (+ тест `circleLog.test.js`) |
 | `ui/circleWarm.js` | Прогрев файла первой реплики кружка Пита на общем `<audio>` до тапа и в самом тапе (+ тест `circleWarm.test.js`) |
 | `ui/circleJoin.js` | Склейка реплик кружка Пита в один WAV-файл (декодирование, пауза 180 мс, тайминги слов со сдвигом, огибающая рта, кэш); при неудаче кружок играет по отдельным файлам (+ тест `circleJoin.test.js`) |
+| `ui/LessonWrap.jsx` | Обёртка репетиции в финале: растворяет её целиком, когда Пит ныряет (под ней — экран загрузки кафе) |
+| `ui/lessonDive.js` | Ловит начало нырка Пита в конце репетиции (`data-pit="dive"`; + тест `lessonDive.test.js`) |
 | `ui/circleMoveLog.js` | Трассер движений кружка Пита в чате финала: место на каждое событие, покадровая траектория раскрытия / сворачивания, смена прокрутки не от пальца (+ тест `circleMoveLog.test.js`) |
 | `ui/dialogOrderText.js` | Первое сообщение Пита после кафе: что ученик принёс, благодарность или огорчение (+ тест `dialogOrderText.test.js`) |
 | `features/player/modules/scene/useSceneClockRing.js` | Кольцо прогресса кружка напрямую от часов `<audio>` (режим `clockRing`, включён только у кружка финала; + тест `sceneClockRing.test.js`) |
@@ -3398,6 +3400,8 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `soundGestureTrace.js` (+ `soundGestureTrace.test.js`) | Трасса жеста «включить звук» в ленте для DBG: кольцо 30 строк (какой тап, порядок unlock/play, исход каждого `play()` — ok/NotAllowedError/AbortError, состояние media-элемента); `straceGesture`, `strace`, `straceOutcome`, `mediaState`; строки дублируются в `fdbg` |
 | `soundVolume.js` | Громкость звуков интерфейса: состояние `getSoundVolume/setSoundVolumes` (нет ключа = 1), определение `canGainPlay` (есть `navigator.audioSession`) / `volumeUnsupported` (iOS без него) и путь Web Audio для iPhone — `playWithGain` (декодированный буфер в кэше → AudioBufferSource → GainNode → destination, `audioSession.type='playback'` при первом использовании); `<audio>.volume` на iOS игнорируется |
 | `soundGate.js` | (shared/lib) «Ворота» звука: опоздавший старт (позже 250 мс) или отменённый запрос глушится (`playSound opts.gate`; + тест) |
+| `soundCopies.js` | (shared/lib) Копии звуков интерфейса в памяти для `<audio>` без AudioContext: усиленная копия тихого звука, файл в памяти (+ тест `soundCopies.test.js`) |
+| `wavEncode.js` | (shared/lib) Общий кодировщик WAV 16 бит (склейка кружка, копии звуков) |
 | `soundsReady.test.js` | (shared/lib) Тест: «пустой» элемент звука перезагружается, заглушённый звук сообщает о себе |
 | `audioSettings.js` | Глобальные настройки звука (громкость звуков интерфейса + чувствительность эквалайзера 0.3…3): состояние, зеркало в localStorage (`pithy_ui_sound_volume`/`pithy_eq_sensitivity`), `prefetchAudioSettings()` на старте (ShellV2), локальные правки + `saveUiSoundVolumes/saveEqSensitivity` через `audioSettingsApi.js` (+ `audioSettings.test.js`, `soundsVolume.test.js`) |
 | `soundsMuted.test.js` | Тест беззвучного режима колоды: звуки интерфейса молчат (даже `Audio` не создаётся), после снятия — звучат |

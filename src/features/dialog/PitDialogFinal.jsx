@@ -6,13 +6,14 @@ import { soundCtxState } from '../../shared/lib/sounds.js'
 import { backToChatAudio } from './ui/chatAudioBack.js'
 import { listWordMemory } from '../../shared/api/memoryApi.js'
 import { weakWordsOf } from './lesson/weakWords.js'
-import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { installGameAudioLife } from '../../shared/lib/gameAudioLife.js'
 import DialogScreen from './ui/DialogScreen.jsx'
 import DialogChat from './ui/DialogChat.jsx'
 import { finishDialog } from './ui/dialogFinish.js'
 import { introMessages, outroMessages, backMessage, goMessage, departLabel } from './ui/dialogChatText.js'
 import DialogPassage from './ui/DialogPassage.jsx'
+import LessonWrap from './ui/LessonWrap.jsx'
 import { buildStats } from './ui/dialogStats.js'
 import { loadDialogVoice } from './dialogVoiceStore.js'
 import { useVoiceWarm } from './ui/useVoiceWarm.js'
@@ -80,7 +81,11 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
     setLessonOn({ ready: Promise.all([sound, new Promise(r => setTimeout(r, 1100 + PICK_MS))]).then(([v]) => v), shown: false }) // Пит начинает говорить, когда переход отыграл
     leave('lesson')
   }, [given, voice, srcOf, leave])
+  const backRef = useRef(false) // вышли стрелкой: этот нырок Пита — не в кафе
+  const [under, setUnder] = useState(false) // экран загрузки кафе стоит под растворяющейся репетицией
+  const onDive = useCallback(() => { if (backRef.current) return false; setUnder(true); setPass('cafe'); return true }, [])
   const endLesson = useCallback(res => {
+    backRef.current = !res?.done
     if (res?.done) { dialogSound.end(); saveLesson(given.id, res.picks); setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     backToChatAudio('репетиция на паузе') // стрелка «назад» — касание: микрофон закрыт по-настоящему, звуки чата созданы заново (ui/chatAudioBack.js)
     setResume({ step: res?.step ?? 0, picks: res?.picks ?? {}, tr: res?.tr })
@@ -89,7 +94,7 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
   }, [given.id, say])
   const pick = useCallback(id => { clog('pick', id); pillWin(); /* звук выбора один для обоих путей (владелец 2026-12-23), синтезом: файл интерфейса на iPhone запаздывал */ say('me', id === 'lesson' ? (paused ? LESSON_TEXT.resumeLesson : LESSON_TEXT.pickLesson) : (paused ? LESSON_TEXT.resumeCafe : LESSON_TEXT.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, leave])
   const arrive = useCallback(() => { if (pass === 'cafe') { setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass])
-  const passEnd = useCallback(() => setPass(null), [])
+  const passEnd = useCallback(() => { setPass(null); setUnder(false) }, [])
   useEffect(() => { // журнал чата 2026-12-23: «игровой поток ЖИВ И ВКЛЮЧЁН» с первой секунды чата — точка микрофона горит, кружок Пита молчит. Открывал его тап «Начать» (теперь micAccess.confirmMicForDialog); здесь — страховка
     const line = () => ({ ctxЗвуков: soundCtxState(), сейчас: audioLine() })
     clog('audio', { вход: 'в финал', ...line() })
@@ -125,11 +130,11 @@ export default function PitDialogFinal({ dialog: given, lessonId, finalTicket = 
         <DialogChat admin={isRealAdmin} dialogId={dialog.id ?? ''} messages={messages} voice={voice} srcOf={srcOf} title={dialog.title} onGo={goCafe} goReady={voiceReady && !pass} cards={before ? null : CARDS_OFF}
           choice={before ? choice : null} waiting={stage === 'outro' && !result} onFinishTap={result && !finish ? openFinish : null} onClose={before ? onClose : onSummaryClose} />
       </div>
-      {before && lessonOn && <div className={`dlgLessonWrap${lessonOn.shown ? '' : ' is-hidden'}`}><PitLesson shown={lessonOn.shown && !pass} lesson={lesson} weakWords={weak} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></div>}
+      {before && lessonOn && <LessonWrap hidden={!lessonOn.shown} onDive={onDive}><PitLesson shown={lessonOn.shown && !pass} lesson={lesson} weakWords={weak} resume={resume} voice={voice} srcOf={srcOf} ready={lessonOn.ready} admin={isRealAdmin} dialogId={dialog.id ?? ''} onDone={endLesson} onClose={endLesson} /></LessonWrap>}
       {(stage === 'scene' || stage === 'exit') && <div className={`dlgSceneIn${stage === 'exit' ? ' is-out' : ''}`}><DialogScreen dialog={dialog} admin={isRealAdmin} srcOf={srcOf} onDone={sceneDone} onClose={onClose} /></div>}
       {finish && result && <LessonSummary earnedXp={result.reward?.awarded ?? 0} baseXp={result.baseXp} onClose={onSummaryClose} />}
       {stale && (lessonOn || stage === 'scene') && <button type="button" className="dlgResume" onPointerDown={dialogSound.gesture} data-testid="dialog-resume"><b>Пауза</b><span>Нажми, чтобы продолжить</span></button>}
-      {pass && <DialogPassage key={pass} kind={pass} title={departLabel(dialog)} ready={pass !== 'cafe' || voiceReady} onArrive={arrive} onEnd={passEnd} />}
+      {pass && <DialogPassage key={pass} kind={pass} under={under} title={departLabel(dialog)} ready={pass !== 'cafe' || voiceReady} onArrive={arrive} onEnd={passEnd} />}
     </div>
   )
 }

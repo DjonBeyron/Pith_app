@@ -4,6 +4,7 @@ import { onLessonOpenChange, isLessonOpen } from './lessonOpen.js'
 import { resetPrimed } from './primedAudio.js'
 import { APP_VERSION } from './version.js'
 import { getSoundVolume, onSoundVolumeChange, needsGain, loadGainBuffer, playWithGain, gainBufferReady } from './soundVolume.js'
+import * as copies from './soundCopies.js'
 import { suppressSound, isMicBusy, silenceReasons } from './soundQuiet.js'
 import { createTracked } from './audioContextRegistry.js'
 import { logSound, logElementSound } from './soundLog.js' // диагностика: любое воспроизведение страницей пишется в кольцо soundLog.js (корреляция с «глухим» микрофоном)
@@ -133,8 +134,14 @@ export function preloadSounds(opts) {
     htmlCache[name] = a
     pLog(`[sound] preload ${name}`)
   })
+  copies.makeElements()
   warmGainBuffers()
 }
+
+/** Копии звуков в памяти для пути <audio> без запущенного контекста (soundCopies.js): усиление уже в файле. Элементы создаст ближайший preloadSounds (в касании) */
+export const prepareSoundCopies = names => copies.prepare(names.map(n => [n, soundUrl(n)]))
+// Копия играет только без запущенного контекста; с ним всё по-прежнему (Web Audio / обычный элемент)
+const copyFor = name => (ctx?.state === 'running' ? null : copies.element(name))
 
 // Звуки с громкостью, требующей Web Audio (< 1 на iOS с Audio Session API, > 1
 // усиление — см. playSound): заранее декодируем их буферы, чтобы первый звук не ждал
@@ -238,7 +245,8 @@ function playGain(name, where, volume, gate) {
 
 function playHtml(name, where, volume, gate) {
   if (gate?.stale()) { notifyDropped(name, { путь: 'audio', задержка: null, причина: 'не нужен или опоздал ещё до запуска <audio>' }); return } // отказ Web Audio пришёл поздно
-  let audio = htmlCache[name]
+  const copy = copyFor(name)
+  let audio = copy ?? htmlCache[name]
   if (!audio) {
     audio = new Audio(soundUrl(name))
     htmlCache[name] = audio
@@ -246,7 +254,7 @@ function playHtml(name, where, volume, gate) {
   }
   // Вклинились посреди прогрева (warmSound): он больше не ставит на паузу, звук включаем сами
   if (warming.delete(name)) audio.muted = false
-  const vol = volume > 1 ? 1 : volume   // <audio>.volume — только 0..1 (выше бросает IndexSizeError)
+  const vol = volume > 1 || (copy && copies.gainOf(name) !== 1) ? 1 : volume   // <audio>.volume — только 0..1 (выше бросает IndexSizeError)
   if (audio.volume !== vol) audio.volume = vol   // Android/десктоп; на iOS игнорируется
   const rec = traceSoundRequest(name, audio, { откуда: where, состояниеCtx: ctx?.state ?? null })
   // Элемент после беззвучного прогрева на iPhone остаётся «пустым» (duration = 0): play() кончается мгновенно и без звука — перезагружаем (журнал чата 2026-12-25)
@@ -265,7 +273,7 @@ function playHtml(name, where, volume, gate) {
   const asked = now(), readyState = audio.readyState
   audio.play()
     .then(() => {
-      const info = { путь: 'audio', задержка: Math.round(now() - asked) }
+      const info = { путь: 'audio', задержка: Math.round(now() - asked), ...(copy ? { копия: copies.gainOf(name) } : {}) }
       if (gate && !gate.started()) { notifyDropped(name, { ...info, причина: `элемент был готов на ${readyState ?? '?'} из 4` }); return }
       traceSoundStarted(rec); notifyPlayed(name, audio.duration, info); pLog(`[sound] ${name} OK${where ? ` (${where})` : ''}`)
     })
@@ -309,6 +317,7 @@ export function whenSoundReady(name) {
 }
 
 function whenElementReady(name) {
+  if (copyFor(name)) return Promise.resolve() // копия в памяти уже загружена в касании
   let audio = htmlCache[name]
   if (!audio) {
     audio = htmlCache[name] = new Audio(soundUrl(name))
@@ -324,5 +333,6 @@ function evictAll(why) {
   names.forEach(n => delete htmlCache[n])
   lateMade.clear()
   warming.clear()
+  copies.dropElements()
   pLog(`[sound] кэш звуков сброшен (${why}): ${names.join(', ')}`)
 }

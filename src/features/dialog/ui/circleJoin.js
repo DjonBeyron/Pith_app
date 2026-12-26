@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { wavWriter } from '../../../shared/lib/wavEncode.js'
 import { clog } from './chatLog.js'
 import { sceneAudioCache } from '../../scene/v2/sceneAudioCache.js'
 import { levelsOf, setVoiceEnv, dropVoiceEnv } from '../../../shared/lib/voiceEnv.js'
@@ -11,6 +12,7 @@ import { levelsOf, setVoiceEnv, dropVoiceEnv } from '../../../shared/lib/voiceEn
 // в WAV 16 бит → blob. Кружок получает одну реплику: адрес-ключ (адрес первой реплики + #join-…: схема сцены требует адрес проекта; сам файл отдаёт joinSrcOf),
 // точная длина по числу сэмплов, тайминги слов всех реплик со сдвигом, огибающая громкости для рта считается тут же по готовым сэмплам.
 // Не вышло (нет OfflineAudioContext, файл не скачался / не декодировался) — кружок играет по отдельным файлам, как раньше. Итог — строка circ журнала чата.
+export { encodeWav } from '../../../shared/lib/wavEncode.js'
 export const JOIN_GAP_MS = 180
 export const JOIN_RATES = [24000, 22050] // речь: 24 кГц хватает (10 с ≈ 0,5 МБ); 22 050 — если браузер не даёт 24 000 (на ней же считается огибающая рта)
 const MAX_WORDS = 80 // предел схемы сцены (sceneVoice.js MAX_WORD_TIMINGS)
@@ -33,20 +35,6 @@ export function joinPcm(parts, rate, gapMs = JOIN_GAP_MS) {
   return { pcm, offsets, lengths, durationMs: Math.round(pcm.length / rate * 1000) }
 }
 
-/** Моно-сэмплы −1…1 → WAV 16 бит (ArrayBuffer) */
-export function encodeWav(pcm, rate) {
-  const { buf, fill } = wavWriter(pcm, rate)
-  fill(0, pcm.length)
-  return buf
-}
-function wavWriter(pcm, rate) {
-  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf)
-  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)) }
-  str(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
-  v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, pcm.length * 2, true)
-  const out = new Int16Array(buf, 44)
-  return { buf, fill(from, to) { for (let i = from; i < to; i++) { const s = pcm[i]; out[i] = s >= 1 ? 32767 : s <= -1 ? -32768 : Math.round(s * 32767) } } }
-}
 const CHUNK = 48000 // 2 с звука за один заход: кодирование не держит главный поток дольше нескольких миллисекунд (слабый телефон — CPU 4×)
 
 /** Единственная реплика склеенного кружка: текст подряд, адрес-ключ, точная длина, слова всех реплик со сдвигом на начало реплики в склейке */

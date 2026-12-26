@@ -16,7 +16,7 @@ import { createCircleWarm } from './circleWarm.js'
 import { useCircleJoin, joinSrcOf, prepareCircleJoin, releaseCircleJoins } from './circleJoin.js'
 import { withVoice, circleVoiceLines } from '../dialogVoice.js'
 import { typingMs, gapMs, restMs, beforeDotsMs, dotsMs, FIRST_SOUND_WAIT_MS } from './dialogChatPace.js'
-import { playSound, preloadSounds, unlockAudio, soundCtxState, whenSoundReady } from '../../../shared/lib/sounds.js'
+import { playSound, preloadSounds, unlockAudio, prepareSoundCopies, soundCtxState, whenSoundReady } from '../../../shared/lib/sounds.js'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
 import { clog, clogReset, chatJournal, micLine, audioLine, startSoundLog } from './chatLog.js'
@@ -165,6 +165,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   }, [shown, busy, next, toPanel, messages, quick, armed, wantsDots])
   // Звук нового сообщения играет сама лента (к посадке пузыря); «картинка»-итог — не пузырь, лента её не озвучивает: тот же звук в тот же момент — отсюда
   useEffect(() => { if (quick || messages[shown - 1]?.kind !== 'report') return undefined; const t = setTimeout(() => playSound('message-in', 'финал-диалог: итог'), MSG_SOUND_AT); return () => clearTimeout(t) }, [shown, quick]) // eslint-disable-line react-hooks/exhaustive-deps -- звук на новое сообщение, а не на смену списка
+  useEffect(() => { if (!quick) prepareSoundCopies(['typing-1', 'message-in']) }, [quick]) // и отсюда: финал, открытый мимо экрана запуска (повторный визит)
   // Журнал чата (chatLog.js): что появилось и что прозвучало — по времени; уходит кнопкой «📤» (админ)
   useEffect(() => { clogReset({ id: dialogId, messages: messages.length }); clog('mic', micLine()); const stopCircle = startCircleLog(); const stopMove = startCircleMoveLog(); const off = startSoundLog(); return () => { off(); stopCircle(); stopMove(); releaseCircleJoins() } }, []) // eslint-disable-line react-hooks/exhaustive-deps -- один раз на чат
   useEffect(() => { for (const m of messages) if (m.kind === 'circle') prepareCircleJoin(circleVoiceLines(m.lines, voice), srcOf) }, [messages, voice, srcOf]) // переходное: кружки без цельного файла склеиваются заранее, ещё до своего появления в ленте

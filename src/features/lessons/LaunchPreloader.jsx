@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { usePlayerPreload } from '../player/usePlayerPreload.js'
 import { pLog } from '../../shared/lib/debug.js'
-import { preloadSounds, warmSound } from '../../shared/lib/sounds.js'
+import { preloadSounds, warmSound, prepareSoundCopies } from '../../shared/lib/sounds.js'
 import { unlockSafely } from './launchUnlock.js'
 import useLaunchWatchdog from './useLaunchWatchdog.js'
 import { traceLaunch } from '../../shared/lib/launchTrace.js'
@@ -95,6 +95,7 @@ export default function LaunchPreloader({
   // Start decoding UI sounds while lesson files are loading — no gesture needed for decode.
   // By the time the user taps "Start", AudioBuffers are ready and AudioContext just needs resume().
   useEffect(() => { preloadSounds() }, [])
+  useEffect(() => { if (pitDialog) prepareSoundCopies(['typing-1', 'message-in']) }, [pitDialog]) // копии звуков чата финала — на случай, когда контекста нет (после кафе)
 
   // Preload teacher logo separately (not part of the node graph)
   const logoBlobRef             = useRef(null) // holds blob URL so cleanup can revoke it
