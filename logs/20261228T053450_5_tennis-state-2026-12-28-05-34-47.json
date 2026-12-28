@@ -1,0 +1,376 @@
+{
+ "member": 1,
+ "me": {
+  "gender": "m",
+  "city": "Хабаровск",
+  "birthYear": null,
+  "cardColor": "plum",
+  "cardPattern": "lines",
+  "tableSlots": {},
+  "ownTables": [],
+  "verified": false,
+  "today": {
+   "from": 12.5,
+   "to": 21
+  },
+  "todayOn": 1798380000000,
+  "seenAgo": 0,
+  "widgets": {
+   "main": "users",
+   "hidden": []
+  },
+  "frame": "",
+  "name": "Игрок-я",
+  "level": "amateur",
+  "face": {
+   "kind": "funny",
+   "id": "kudri"
+  },
+  "shirt": "#f08a3c",
+  "pose": "forehand",
+  "districts": [
+   "Центральный"
+  ],
+  "slots": [
+   "0-morning"
+  ],
+  "freeUntil": 1798382189613,
+  "favouriteClubs": [],
+  "showClubs": true,
+  "id": "me"
+ },
+ "tables": [
+  {
+   "id": "raketka",
+   "kind": "club",
+   "name": "Ракетка",
+   "district": "Центральный",
+   "address": "ул. Примерная, 12",
+   "phone": "номер-убран",
+   "price": 600,
+   "open": 9,
+   "close": 22,
+   "mode": "link",
+   "note": "",
+   "city": "Хабаровск"
+  },
+  {
+   "id": "topspin",
+   "kind": "club",
+   "name": "Топспин",
+   "district": "Краснофлотский",
+   "address": "ул. Образцовая, 5",
+   "phone": "номер-убран",
+   "price": 500,
+   "open": 9,
+   "close": 21,
+   "mode": "link",
+   "note": "",
+   "city": "Хабаровск"
+  },
+  {
+   "id": "setka",
+   "kind": "club",
+   "name": "Сетка",
+   "district": "Центральный",
+   "address": "пр. Условный, 40",
+   "phone": "номер-убран",
+   "price": 450,
+   "open": 10,
+   "close": 22,
+   "mode": "call",
+   "note": "",
+   "city": "Хабаровск"
+  },
+  {
+   "id": "podacha",
+   "kind": "club",
+   "name": "Подача",
+   "district": "Индустриальный",
+   "address": "ул. Учебная, 8",
+   "phone": "номер-убран",
+   "price": 400,
+   "open": 9,
+   "close": 21,
+   "mode": "call",
+   "note": "",
+   "city": "Хабаровск"
+  },
+  {
+   "id": "zarechye",
+   "kind": "club",
+   "name": "Заречье",
+   "district": "Кировский",
+   "address": "наб. Тестовая, 3",
+   "phone": "номер-убран",
+   "price": 550,
+   "open": 10,
+   "close": 22,
+   "mode": "call",
+   "note": "",
+   "city": "Хабаровск"
+  },
+  {
+   "id": "park",
+   "kind": "street",
+   "name": "Стол в парке",
+   "district": "Центральный",
+   "address": "Парк Примерный, у пруда",
+   "phone": "",
+   "price": 0,
+   "open": 8,
+   "close": 21,
+   "mode": "free",
+   "note": "Сетка есть, ракетки приносите свои",
+   "city": "Хабаровск"
+  },
+  {
+   "id": "dvor",
+   "kind": "street",
+   "name": "Стол во дворе",
+   "district": "Индустриальный",
+   "address": "ул. Учебная, 15, во дворе",
+   "phone": "",
+   "price": 0,
+   "open": 8,
+   "close": 21,
+   "mode": "free",
+   "note": "Сетки нет, принесите свою",
+   "city": "Хабаровск"
+  }
+ ],
+ "matches": [
+  {
+   "guestId": "irina",
+   "clubId": "topspin",
+   "backupClubId": "raketka",
+   "start": 1798444800000,
+   "callerId": "me",
+   "style": "train",
+   "comment": "Мячи у меня есть. Ракетка у меня есть",
+   "reason": "",
+   "id": "5c723011-bcb6-45e0-a33f-598e23a06c3f",
+   "hostId": "me",
+   "createdAt": 1798433830848,
+   "status": "no_table",
+   "tableBy": "club",
+   "bookedName": null,
+   "checkIns": {
+    "me": {
+     "at": 1798444507256,
+     "verified": true
+    },
+    "irina": {
+     "at": 1798444511258,
+     "verified": true
+    }
+   },
+   "result": null,
+   "closedBy": "me",
+   "messages": []
+  },
+  {
+   "guestId": "vera",
+   "clubId": "zarechye",
+   "backupClubId": "raketka",
+   "start": 1798437600000,
+   "callerId": "me",
+   "style": "fun",
+   "comment": "",
+   "reason": "",
+   "id": "b0f7d9cc-2642-4558-959c-c429f264368b",
+   "hostId": "me",
+   "createdAt": 1798431760244,
+   "status": "cancelled",
+   "tableBy": null,
+   "bookedName": null,
+   "checkIns": {},
+   "result": null,
+   "closedBy": "me",
+   "messages": [],
+   "callBy": 1798434321142
+  },
+  {
+   "guestId": "semen",
+   "clubId": "setka",
+   "backupClubId": "zarechye",
+   "start": 1798509600000,
+   "callerId": "me",
+   "style": "fun",
+   "comment": "",
+   "id": "9653800a-80c1-4cb4-be9f-f78d4f82a6d0",
+   "hostId": "me",
+   "createdAt": 1798430295677,
+   "status": "cancelled",
+   "tableBy": null,
+   "bookedName": null,
+   "checkIns": {},
+   "result": null,
+   "closedBy": "me",
+   "messages": [],
+   "callBy": 1798437021142
+  },
+  {
+   "guestId": "semen",
+   "clubId": "setka",
+   "backupClubId": "zarechye",
+   "start": 1799906400000,
+   "callerId": "me",
+   "style": "fun",
+   "comment": "",
+   "id": "cc6de720-ae4a-46dd-a01e-d2cdbbecb2cb",
+   "hostId": "me",
+   "createdAt": 1798418617265,
+   "status": "cancelled",
+   "tableBy": null,
+   "bookedName": null,
+   "checkIns": {},
+   "result": null,
+   "closedBy": "me",
+   "messages": []
+  },
+  {
+   "guestId": "semen",
+   "clubId": "setka",
+   "backupClubId": "zarechye",
+   "start": 1798437600000,
+   "callerId": "me",
+   "style": "fun",
+   "comment": "",
+   "id": "bafa2c51-ac22-4956-8d85-c97066738fcf",
+   "hostId": "me",
+   "createdAt": 1798388438783,
+   "status": "cancelled",
+   "tableBy": null,
+   "bookedName": null,
+   "checkIns": {},
+   "result": null,
+   "closedBy": "me",
+   "messages": []
+  },
+  {
+   "guestId": "stepan",
+   "clubId": "setka",
+   "backupClubId": "raketka",
+   "start": 1798416000000,
+   "callerId": "me",
+   "id": "de3631cf-81ef-443f-92ae-b2af62a88c7c",
+   "hostId": "me",
+   "createdAt": 1798385055518,
+   "status": "no_table",
+   "tableBy": null,
+   "bookedName": null,
+   "checkIns": {},
+   "result": null,
+   "closedBy": null,
+   "messages": []
+  },
+  {
+   "id": "invite-galina",
+   "hostId": "galina",
+   "guestId": "me",
+   "clubId": "setka",
+   "backupClubId": "raketka",
+   "start": 1798416000000,
+   "createdAt": 1798268557333,
+   "status": "expired",
+   "callerId": "galina",
+   "tableBy": null,
+   "bookedName": null,
+   "checkIns": {},
+   "result": null,
+   "closedBy": null,
+   "messages": []
+  }
+ ],
+ "posts": [
+  {
+   "id": "p1",
+   "kind": "club",
+   "at": 1798265577066,
+   "title": "Ракетка",
+   "text": "Сегодня свободны столы с 12 до 16. Ракетки и мячи дадим.",
+   "clubId": "raketka",
+   "likes": 6,
+   "liked": false
+  },
+  {
+   "id": "p2",
+   "kind": "result",
+   "at": 1798257177066,
+   "title": "Артём и Олег, счёт 3:2",
+   "text": "Победа: Артём",
+   "playerIds": [
+    "artem",
+    "oleg"
+   ],
+   "likes": 14,
+   "liked": false
+  },
+  {
+   "id": "p3",
+   "kind": "news",
+   "at": 1798181577066,
+   "title": "Как получить медаль",
+   "text": "Отметьтесь в клубе кнопкой «Я на месте» и вместе подтвердите итог. Тогда игра засчитается.",
+   "likes": 9,
+   "liked": false
+  },
+  {
+   "id": "p4",
+   "kind": "result",
+   "at": 1798174377066,
+   "title": "Галина и Тамара, счёт 3:1",
+   "text": "Победа: Галина",
+   "playerIds": [
+    "galina",
+    "tamara"
+   ],
+   "likes": 21,
+   "liked": false
+  }
+ ],
+ "seenHints": [
+  "play",
+  "invite",
+  "presence",
+  "call",
+  "arrive"
+ ],
+ "hidden": [],
+ "prefs": {
+  "games": "list",
+  "calendar-sample": false,
+  "feed": "club",
+  "cabinet": "look",
+  "rating": "mine",
+  "calendar": "week",
+  "invite-days": "week",
+  "filter": {
+   "city": "Хабаровск",
+   "online": false,
+   "trusted": false,
+   "strength": {
+    "from": null,
+    "to": null
+   },
+   "age": {
+    "from": null,
+    "to": null
+   },
+   "price": {
+    "from": null,
+    "to": null
+   },
+   "districts": [],
+   "text": ""
+  },
+  "look": "background",
+  "game-style": "train",
+  "notes": [
+   "Мячи у меня есть",
+   "Ракетка у меня есть"
+  ]
+ },
+ "shift": 10569269
+}
