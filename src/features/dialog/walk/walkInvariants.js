@@ -32,10 +32,18 @@ export function edgeChecks(dialog, base, bad) {
     if (!prefix(was.got, now.got)) fail('принятые ответы переписаны', was.turnId)
     for (const [k, v] of Object.entries(was.counters)) if ((now.counters[k] ?? 0) < v) fail('счётчик уменьшился', k)
     const before = marks(dialog, was), after = marks(dialog, now)
+    // ни один шаг не закрывается сам: в принятые ответы попадает только то, что ученик сказал (или подтвердил «yes»), а галочка и крестик появляются только с ними или с приходом на ход (reach)
+    const spoken = res.judge?.kind === 'intent' ? res.judge.intent.id : res.judge?.side === 'yes' ? was.confirm?.intent : null
+    for (const id of (now.got ?? []).slice((was.got ?? []).length)) if (id !== spoken) fail('ответ засчитан без слов ученика', id)
+    const rows = dialog.scene?.brief?.steps ?? []
     before.forEach((m, i) => {
+      if (spoken == null && !rows[i].reach && (after[i].done !== m.done || after[i].failed !== m.failed)) fail('шаг просьбы изменился сам', m.ru)
       if (m.done && !after[i].done) fail('галочка просьбы снялась', m.ru)
       if (m.failed && !after[i].failed) fail('крестик просьбы пропал или стал галочкой', m.ru)
     })
+    if (was.model?.[was.turnId] && now.turnId !== was.turnId && spoken == null) fail('ход с образцом ушёл без ответа ученика', was.turnId)
+    for (const id of Object.keys(now.model ?? {})) if (!now.nudged?.[id]) fail('образец Пита не на экране', id)
+    if (now.assisted.length > was.assisted.length && now.assisted.some(x => x.forced && !now.model?.[x.turn] && now.turnId === x.turn)) fail('подсказка снята, а образца не видно', was.turnId)
     if (hintsUsed(now) < hintsUsed(was)) fail('подсказок стало меньше', was.turnId)
     if (now.done) {
       const stars = starsInfo(now, dialog)

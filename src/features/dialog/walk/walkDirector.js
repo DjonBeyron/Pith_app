@@ -35,7 +35,7 @@ export function actionsOf(dialog, state) {
   const seen = new Set(COMMON)
   const add = text => { if (text && !seen.has(text)) { seen.add(text); out.push({ kind: 'say', text }) } }
   for (const it of intentsToTry(dialog, turn)) { add(it.ideal); if (it.target && it.ideal) add(broken(it.ideal)) }
-  if (state.nudged?.[turn.id]) for (const o of nudgeOptions(turn, isParts(dialog), dialog.lesson)?.items ?? []) if (!o.stem) add(o.full ?? o.text)
+  if (state.nudged?.[turn.id]) for (const o of nudgeOptions(turn, isParts(dialog), dialog.lesson, state.model?.[turn.id])?.items ?? []) if (!o.stem) add(o.full ?? o.text)
   return [...out, { kind: 'idle' }, { kind: 'repeat' }, { kind: 'help' }]
 }
 
@@ -77,9 +77,9 @@ export function stateKey(dialog, s) {
   const hits = ['target', 'transfer'].map(role => { const h = s.targetHits.find(x => x.role === role); return h ? Math.min(h.help, 1) : null }) // разбор берёт первое попадание роли
   const bought = boughtOf(dialog, got)
   return JSON.stringify([
-    t, s.done, foldTries(s.attempts[t] ?? 0), !!s.rephrased[t], Math.min(s.helpLevel[t] ?? 0, 1), !!s.nudged?.[t], s.confirm?.intent ?? null,
+    t, s.done, foldTries(s.attempts[t] ?? 0), !!s.rephrased[t], Math.min(s.helpLevel[t] ?? 0, 1), !!s.nudged?.[t], !!s.model?.[t], s.confirm?.intent ?? null,
     Object.entries(s.counters).map(([k, v]) => [k, Math.min(v, 2)]).sort(), (s.said ?? []).filter(f => fillersAhead(dialog, t).has(f)).sort(), Math.min(hintsUsed(s), 2), hits,
-    steps.map(x => (x.done ? 1 : x.failed ? 2 : 0)), orderText({ got: got.filter(id => !BUYS(dialog).has(id)).sort() }, dialog, { done: 'd', missed: 'm {что} {заказ}' }), Math.min(bought.length, 2), !!s.assisted.length,
+    steps.map(x => (x.done ? 1 : x.failed ? 2 : 0)), orderText({ got: got.filter(id => !BUYS(dialog).has(id)).sort(), chosen: s.chosen }, dialog, { done: 'd', missed: 'm {что} {заказ}', chosen: 'c' }), Math.min(bought.length, 2), !!s.assisted.length,
   ])
 }
 

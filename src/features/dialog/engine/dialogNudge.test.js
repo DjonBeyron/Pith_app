@@ -14,9 +14,13 @@ describe('«Микафе» для новичка', () => {
     expect(validateDialog(D)).toEqual([])
     for (const t of D.turns) expect(t.ask[0].text.split(/[.!?]\s*/).filter(Boolean).at(-1).split(/\s+/).length).toBeLessThanOrEqual(5)
   })
-  it('молча сцена доходит до конца: тупиков нет', () => {
+  it('молча сцена не тупик: обычный ход решает Мия, на ходе с фразой ждёт — образец на пилюле, по ней идём дальше', () => {
     let r = beginDialog(D)
-    for (let i = 0; i < 40 && !r.done; i++) r = hear(r.state, D, '')
+    for (let i = 0; i < 40 && !r.done; i++) {
+      r = hear(r.state, D, '')
+      const at = D.turns.find(t => t.id === r.state.turnId)
+      if (r.state.model?.[at.id]) r = hear(r.state, D, nudgeOptions(at, false, D.lesson, true).items[0].text.toLowerCase())
+    }
     expect(r.done).toBe(true)
   })
 })

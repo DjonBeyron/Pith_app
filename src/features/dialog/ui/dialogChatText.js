@@ -30,6 +30,7 @@ export const OUTRO_VOICE = {
   clean: 'вот это и есть живая речь, без подсказок и без запинок, фраза теперь твоя',
   helped: 'с подсказкой тоже считается, главное что фраза прозвучала, повтори её ещё раз без подсказки',
   assisted: 'в одном месте мне пришлось подсказать целиком, это нормально, повтори фразу вслух ещё раз',
+  unsaid: 'сегодня часть ответов прозвучала не от тебя, это нормально, в следующий раз скажи их вслух', // собеседник выбирал за ученика (summary.chosen): хвалить «живую речь» нечестно
 }
 
 const custom = list => list.map((m, i) => (typeof m === 'string' ? { id: `i${i}`, kind: 'text', text: m } : { id: `i${i}`, kind: 'text', ...m }))
@@ -109,6 +110,7 @@ export const OUTRO_TEXT = {
   phraseMissed: 'фраза {фраза} пока не прозвучала, загляни {куда} ещё раз, она уже близко',
   wishDone: 'и всё ровно как я просил, спасибо тебе', // просьба Пита (dialog.wish) исполнена
   wishMissed: 'вышло не совсем как я просил, эх. но разговор на английском прошёл без меня, и это уже успех', // не исполнена: Пит грустит, но хвалит — сцену это не ломает (владелец 2026-12-11)
+  wishChosen: 'Тут решили за тебя, вслух это не прозвучало: {что}. В следующий раз скажи это вслух, я в тебя верю', // часть просьбы выбрал собеседник (softPick), а не сказал ученик
   ...OUTRO_VOICE,
   bye: 'ты молодец, до встречи', // вторая реплика кружка в конце (кружку нужно минимум две реплики)
 }
@@ -157,12 +159,14 @@ export const backMessage = dialog => ({ id: 'back', kind: 'voice', bare: true, t
  * @param {{ stats: object, summary: object, reward?: object, dialog?: object }} a
  */
 export function outroMessages({ stats, summary, reward = null, dialog = null }) {
-  const order = orderText(summary, dialog, { done: outroText(dialog, 'wishDone'), missed: outroText(dialog, 'wishMissed') })
+  const order = orderText(summary, dialog, { done: outroText(dialog, 'wishDone'), missed: outroText(dialog, 'wishMissed'), chosen: outroText(dialog, 'wishChosen') })
   const stars = starsText(summary, dialog)
   const texts = [order && { id: 'order', kind: 'text', text: order }, stars && { id: 'stars', kind: 'text', text: stars }].filter(Boolean)
   const out = [backMessage(dialog), ...texts, { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
   if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и нажми «Повторить» в итоге урока', tone: 'muted' })
-  const closing = stats.skipped.length ? 'assisted' : (summary.stars?.hints ?? stats.helps) > 0 ? 'helped' : 'clean' // подсказки — один счёт на звезду, карточку, кружок и билет (dialogStars.hintsUsed)
+  const hinted = (summary.stars?.hints ?? stats.helps) > 0 // подсказки — один счёт на звезду, карточку, кружок и билет (dialogStars.hintsUsed)
+  const unsaid = summary.chosen?.length && (!hinted || (stats.goals.target === null && stats.goals.transfer === null)) // «без подсказок» и «фраза прозвучала» — только про сказанное самим
+  const closing = stats.skipped.length ? 'assisted' : unsaid ? 'unsaid' : hinted ? 'helped' : 'clean'
   out.push({ id: 'closing', kind: 'circle', lines: closingLines(dialog, closing) }) // в конце — мотивирующий кружок Пита
   return out
 }

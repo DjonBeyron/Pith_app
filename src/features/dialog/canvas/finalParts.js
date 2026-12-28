@@ -98,8 +98,8 @@ export function chatAfter(dialog) {
   const v = (key, when) => ({ key, when, text: outroText(dialog, key), own: !!String(dialog?.outro?.[key] ?? '').trim() })
   return [
     { id: 'back', title: 'Возврат в чат (голосовое Пита)', variants: [v('back', 'всегда')] },
-    ...(dialog?.wish?.intents?.length ? [{ id: 'wish', title: 'Что принёс ученик (просьба Пита)', variants: [v('wishDone', 'просьба исполнена'), v('wishMissed', 'принесли не то: грустит, но хвалит')] }] : []),
+    ...(dialog?.wish?.intents?.length ? [{ id: 'wish', title: 'Что принёс ученик (просьба Пита)', variants: [v('wishDone', 'просьба исполнена'), v('wishMissed', 'принесли не то: грустит, но хвалит'), v('wishChosen', 'часть просьбы выбрала Мия ({что} — что именно)')] }] : []),
     { id: 'reward', title: 'Награда', variants: [{ key: null, when: 'всегда', text: '«Картинка»-итог от Пита: звёзды, что сказано, части фразы, подсказки, +XP и золотой билет 🎟 (собирается из статистики)', own: false }] },
-    { id: 'closing', title: 'Кружок в конце: заключение и прощание', voice: true, variants: [v('clean', 'без подсказок'), v('helped', 'с подсказками'), v('assisted', 'был образец целиком'), v('bye', 'всегда, второй репликой')] },
+    { id: 'closing', title: 'Кружок в конце: заключение и прощание', voice: true, variants: [v('clean', 'без подсказок'), v('helped', 'с подсказками'), v('assisted', 'был образец целиком'), v('unsaid', 'часть ответов выбрала Мия'), v('bye', 'всегда, второй репликой')] },
   ]
 }

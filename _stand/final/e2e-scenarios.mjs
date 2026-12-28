@@ -44,6 +44,9 @@ export const SCENARIOS = [
   { name: 'отказ микрофона', micDenied: true, run: straight() },
   { name: 'CPU 4×: идеальный проход «Микафе»', d: 'parts', cpu: 4, run: straight() },
   { name: 'финал «Завтрак»: собеседник Пит, без предмета', npc: 'pit', run: straight() },
+  { // три неудачи на фразе (режим без частей): образец встаёт пилюлей, сцена ждёт ответа; звезда за фразу не горит
+    name: 'образец Пита после трёх неудач («Микафе» для новичка)', d: 'easy', run: straight({ stars: 2 }, { skipLesson: true, cafe: (v, n) => (v.turn === 'both' && n < 3 ? 'junk' : v.turn === 'both' && v.hints !== v.turn ? 'wait' : 'good') }),
+  },
 ]
 
 /** Начисления не дошли: предупреждение, повтор, потом «пройдено» один раз */

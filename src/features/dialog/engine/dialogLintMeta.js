@@ -16,9 +16,9 @@ const isPrice = id => /^\d+$/.test(String(id ?? '').trim())
 const TURN_LINES = ['ask', 'reprompt', 'rephrase', 'choices', 'giveUp', 'pick'], INTENT_LINES = ['react', 'recast', 'nearRecast', 'nearPrompt', 'confirm']
 const INTRO_KINDS = ['text', 'voice', 'circle', 'rules']
 /** Заготовки разбора (ui/dialogChatText.js → OUTRO_TEXT; совпадение сторожит тест). Голосом звучат back и кружок в конце (заключение + bye) */
-export const OUTRO_KEYS = ['back', 'inexact', 'unclear', 'skippedSome', 'note', 'phraseSelf', 'phraseHelped', 'phraseMissed', 'wishDone', 'wishMissed', 'clean', 'helped', 'assisted', 'bye']
+export const OUTRO_KEYS = ['back', 'inexact', 'unclear', 'skippedSome', 'note', 'phraseSelf', 'phraseHelped', 'phraseMissed', 'wishDone', 'wishMissed', 'wishChosen', 'clean', 'helped', 'assisted', 'unsaid', 'bye']
 /** Какие из них плеер показывает на самом деле (outroMessages): остальные лежат в JSON без дела */
-export const OUTRO_LIVE = ['back', 'wishDone', 'wishMissed', 'clean', 'helped', 'assisted', 'bye']
+export const OUTRO_LIVE = ['back', 'wishDone', 'wishMissed', 'wishChosen', 'clean', 'helped', 'assisted', 'unsaid', 'bye']
 const MAX_OUTRO_TEXT = 200, MAX_CIRCLE = 300
 const ID_FORMAT = /^[a-z0-9]+(-[a-z0-9]+)*$/i
 /** Картинки и переводы ходов (первый визит или второй: at — начало пути) */
@@ -91,8 +91,8 @@ export function lintMeta(d, opts = {}) {
   else for (const [k, v] of Object.entries(d.outro ?? {})) {
     if (!OUTRO_KEYS.includes(k)) { p.push(warn(`outro.${k}`, `неизвестная заготовка разбора «${k}» — плеер её не покажет (есть: ${OUTRO_LIVE.join(', ')})`)); continue }
     if (typeof v !== 'string') { p.push(err(`outro.${k}`, 'заготовка разбора должна быть текстом')); continue }
-    if (['wishDone', 'wishMissed'].includes(k) && v.length > MAX_OUTRO_TEXT) p.push(err(`outro.${k}`, `текст в чате слишком длинный (${v.length} знаков из ${MAX_OUTRO_TEXT}) — сократите до одной-двух фраз`))
-    if (['back', 'clean', 'helped', 'assisted', 'bye'].includes(k) && v.length > MAX_CIRCLE) p.push(err(`outro.${k}`, `реплика голосом слишком длинная (${v.length} знаков из ${MAX_CIRCLE}) — она озвучивается одним файлом`))
+    if (['wishDone', 'wishMissed', 'wishChosen'].includes(k) && v.length > MAX_OUTRO_TEXT) p.push(err(`outro.${k}`, `текст в чате слишком длинный (${v.length} знаков из ${MAX_OUTRO_TEXT}) — сократите до одной-двух фраз`))
+    if (['back', 'clean', 'helped', 'assisted', 'unsaid', 'bye'].includes(k) && v.length > MAX_CIRCLE) p.push(err(`outro.${k}`, `реплика голосом слишком длинная (${v.length} знаков из ${MAX_CIRCLE}) — она озвучивается одним файлом`))
   }
   return p
 }

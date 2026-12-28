@@ -65,7 +65,13 @@ describe('возврат к нужной реплике', () => {
     r = say(r.state, "I'm try to please both")
     expect(r.say.map(l => l.who)).toContain('coach')
     expect(r.say.find(l => l.kind === 'model').text).toBe("I'm trying to please both")
+    expect(r.say.some(l => l.who === 'npc')).toBe(true) // видимое: Мия переспрашивает, образец — пилюлей
+    expect(r.state).toMatchObject({ turnId: 'both', model: { both: true }, nudged: { both: true } })
+    r = say(r.state, '') // молчание после образца ход не двигает
+    expect(r.state.turnId).toBe('both')
+    r = say(r.state, "I'm trying to please both")
     expect(r.state.turnId).toBe('drink')
+    expect(summarize(r.state).assisted).toEqual([{ turn: 'both', forced: true }])
   })
   it('целевой ход, непонятный ответ три раза: переспрос → варианты → образец, огонёк тратится на образец', () => {
     let r = run('a pizza please', 'large', 'both')
@@ -74,7 +80,7 @@ describe('возврат к нужной реплике', () => {
     r = say(r.state, 'bicycle')
     expect(r.state.turnId).toBe('both')
     r = say(r.state, 'cloud')
-    expect(r.state.turnId).toBe('drink')
+    expect(r.state.turnId).toBe('both')
     const sum = summarize(r.state)
     expect(sum.lights.used).toBe(1)
     expect(sum.assisted).toEqual([{ turn: 'both', forced: true }])
@@ -216,5 +222,15 @@ describe('ветки по сцене', () => {
     const again = say(end.state, 'hello')
     expect(again.done).toBe(true)
     expect(again.say).toEqual([])
+  })
+})
+
+describe('выбор Мии заданий не закрывает', () => {
+  it('молчание на обычном ходу: ответ в chosen, а не в got; шаг просьбы открыт, разбор называет это её выбором', () => {
+    let r = run('a pizza please')
+    for (const w of ['banana', 'bicycle']) r = say(r.state, w)
+    const sum = summarize(r.state, MIKAFE)
+    expect(sum.got).not.toContain('large')
+    expect(sum.chosen).toEqual([expect.any(String)])
   })
 })

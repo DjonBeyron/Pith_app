@@ -43,7 +43,9 @@ export function frameOptions(open) {
 
 /** Варианты хода: { lead: 'можно сказать' | 'начни так', items: [{ text, ru, icon? }] } или null (подсказывать нечего).
  *  parts — режим частей (dialogParts.js): ВСЕ ведущие дальше ответы хода целиком вместе с их другими формами intent.also (до трёх, в порядке автора), с картинкой ответа (intent.icon) и БЕЗ перевода (владелец 2026-12-09: после репетиции перевод — уже лишняя подпорка) */
-export function nudgeOptions(turn, parts = false, lesson = null) {
+export function nudgeOptions(turn, parts = false, lesson = null, model = false) { // model — образец показан (state.model): фраза хода целиком
+  const phrase = model ? turnTarget(turn) : null
+  if (phrase) return { lead: 'скажи так', items: [item(phrase, turn.intents?.find(i => i.ideal === phrase)?.ru ?? '')] }
   if (turn?.nudge) { const l = lineOf(turn.nudge); return { lead: 'подсказка', items: [item(l.text, l.ru ?? '')] } }
   const intents = turn?.intents ?? []
   if (parts) {

@@ -31,7 +31,7 @@ export function checkOutcomes(dialog, run, bad) {
   for (const node of run.nodes) {
     if (!node.state.done) continue
     const s = node.state
-    const key = JSON.stringify([(s.got ?? []).slice().sort(), s.sampled?.length > 1, s.assisted.length, s.targetHits.map(h => `${h.role}${h.help > 0}`)])
+    const key = JSON.stringify([(s.got ?? []).slice().sort(), (s.chosen ?? []).slice().sort(), s.sampled?.length > 1, s.assisted.length, s.targetHits.map(h => `${h.role}${h.help > 0}`)])
     if (seen.has(key)) continue
     seen.add(key)
     const path = run.path(node), r = replay(dialog, path)

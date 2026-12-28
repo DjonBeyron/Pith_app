@@ -25,5 +25,5 @@ describe('обход сцены: все пути', () => {
     checkOutcomes(dialog, run, bad)
     expect(bad.list()).toEqual([])
     console.log(`[обход] ${name}: состояний ${run.nodes.length}, переходов ${run.edges}, концов ${finals.length}`)
-  }, 60000)
+  }, 240000) // «выбрала Мия» — третий исход шага рядом с галочкой и крестиком: у режима частей состояний ~100 тысяч
 })

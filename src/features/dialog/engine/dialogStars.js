@@ -40,7 +40,9 @@ function second(state, dialog) {
   }
   const hasTarget = (dialog?.turns ?? []).some(t => (t.intents ?? []).some(i => i.target))
   const said = (state.targetHits ?? []).some(h => h.role === 'target' && h.help < MAX_LEVEL)
-  return { brief: false, missed: NO_BRIEF_STAR2 === 'target' && hasTarget && !said ? 'target' : null }
+  const wish = dialog?.wish?.intents ?? []
+  const byMia = (state.chosen ?? []).some(id => wish.includes(id)) && !got.some(id => wish.includes(id)) // просьбу «исполнил» только выбор Мии
+  return { brief: false, missed: NO_BRIEF_STAR2 === 'target' && hasTarget && !said ? 'target' : byMia ? 'tasks' : null }
 }
 
 export function starsInfo(state, dialog) {

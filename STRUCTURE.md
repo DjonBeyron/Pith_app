@@ -1438,6 +1438,10 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `canvas/finalTab/FinalSceneForm.jsx` | Панель «Сцена» редактора финала: id, фраза, задание, просьба Пита, wish |
 | `canvas/finalTab/FinalLessonJson.jsx` | Поле JSON шагов репетиции с проверкой линтером перед записью |
 | `scripts/final-gate.mjs` | Шлюз финала: `node scripts/final-gate.mjs файл.json` — линтер + круговой путь холста, «замечаний нет» |
+| `dialog/engine/dialogAid.js` | Помощь в сцене: пилюли после молчания, «Пит, помоги», образец после трёх неудач (ход ждёт ответа) |
+| `dialog/engine/dialogSpeak.js` | Реплики режиссёра и вопрос хода |
+| `dialog/engine/dialogAnswerTexts.js` | Все принимаемые ответы хода — для букв клавиатуры |
+| `dialog/ui/dialogMiaChoice.test.js` | Тест итога, когда всё выбрал собеседник |
 | `dialog/walk/walkDirector.js` | Обход режиссёра сцены по всем действиям ученика (сквозные тесты финала, слой 1) |
 | `dialog/walk/walkInvariants.js` | Проверки на каждом шаге обхода: нет тупиков, звёзды, отметки просьбы |
 | `dialog/walk/walkOutcomes.js` | Тексты после сцены для каждого конца обхода |

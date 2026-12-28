@@ -31,6 +31,7 @@ import { nudgeOptions, BRANCH_MAX } from '../engine/dialogNudge.js'
 import { isParts } from '../engine/dialogParts.js'
 import { briefSteps } from '../engine/dialogBrief.js'
 import { boughtOf } from '../engine/dialogBought.js'
+import { answerTexts } from '../engine/dialogAnswerTexts.js'
 import { fixHomophones, capFirst } from './dialogHeardFix.js'
 import { useWordTip } from './wordTip.js'
 import { useMiaGone } from './miaGone.js'
@@ -143,12 +144,13 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   // Опоры хода — варианты ответа столбиком слева от Мии (DialogVisual): включаются после заминки, долгого молчания или тапа по Питу (run.nudged); до этого слева пусто — ученик пробует сам
   const parts = isParts(dialog)
   const options = useMemo(() => {
-    const all = run.nudged && turn ? nudgeOptions(turn, parts, dialog.lesson)?.items ?? null : null
+    const all = run.nudged && turn ? nudgeOptions(turn, parts, dialog.lesson, run.model)?.items ?? null : null
     const fresh = all && run.said?.length ? all.filter(o => !run.said.some(f => o.text.toLowerCase().includes(f))) : all // уже сказанную причину Мия второй раз не примет — среди вариантов её нет
     const kept = fresh?.some(o => !o.stem) ? fresh : all // остались бы одни «I'm trying to…» без веток — показываем всё
     return kept ? [...kept.filter(o => !o.branch && !o.agree), ...kept.filter(o => o.branch).slice(0, BRANCH_MAX), ...kept.filter(o => o.agree)] : kept
-  }, [run.nudged, run.said, turn, parts, dialog.lesson])
-  const hints = useMemo(() => (turn ? nudgeOptions(turn, parts, dialog.lesson)?.items?.map(o => o.full ?? o.text) ?? null : null), [turn, parts, dialog.lesson]) // буквы всех подсказок хода горят на клавиатуре ответа текстом
+  }, [run.nudged, run.model, run.said, turn, parts, dialog.lesson])
+  const hints = useMemo(() => (turn ? nudgeOptions(turn, parts, dialog.lesson)?.items?.map(o => o.full ?? o.text) ?? null : null), [turn, parts, dialog.lesson]) // подсказки хода — для исправления созвучий распознавания текстом
+  const keys = useMemo(() => (turn ? answerTexts(turn, parts, dialog.lesson) : null), [turn, parts, dialog.lesson]) // а горят буквы всех принимаемых ответов хода, не только подсказок
   const side = panelUp && !finished && !!(options?.length || (turn?.visual?.items?.length && (!parts || run.nudged)))
   useEffect(() => { if (options?.length && turn) dlog('ui', `опоры хода «${turn.id}»: ${options.map(o => o.text).join(' | ')}`) }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
   // Долгое молчание без попытки: на первом ходу Пит сначала говорит, что слово можно нажать (перевод), потом — варианты; на остальных сразу варианты
@@ -187,7 +189,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
       <PitToasts notes={notes} hideKey={`${answers}-${taskSeen}-${mia === 'gone' ? 1 : 0}`} onLive={setPitMsg} onWord={onWord} />
       <PitTask task={task} steps={steps} up={hello} open={sheet} hold={pitMsg} onShow={() => setTaskSeen(n => n + 1)} onToggle={() => { const show = pitMsg || !(sheet || hello); if (pitMsg) setTaskSeen(n => n + 1); dlog('ui', `просьба Пита: ${show ? 'показана' : 'скрыта'}`); setSheet(show); setHello(false) }} />
       <div className={`dlgPanel${panelUp ? ' is-up' : ''}${typing ? ' is-type' : ''}`} ref={panelRef} aria-hidden={!panelUp} inert={!listening || undefined}>
-        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} onVoice={voiced} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
+        {turn && <DialogListener key={`${run.attempt}-${micKey}`} turn={turn} hints={hints} keys={keys} listening={listening && !logOpen} typing={typing} onHeard={onHeard} onBusy={onBusy} onCancel={micOff} onIgnore={onIgnore} onStart={onMicStart} onVoice={voiced} auto={autoAt !== run.npcKey} onAuto={onAuto} />}
         {kept && !listening && !typing && <p className="dlgHeard dlgHeard--kept" key={answers} aria-hidden="true">{kept}</p>}
         <div className="dlgActions">
           <button type="button" className="dlgBtn dlgBtn--type" data-popup-pass="" onClick={() => { dlog('ui', `ввод текстом: ${typing ? 'выкл' : 'вкл'}`); setTyping(t => !t) }} disabled={!listening} aria-pressed={typing} aria-label={typing ? 'Микрофон' : 'Ответить текстом'} title={typing ? 'Микрофон' : 'Ответить текстом'} data-testid="dialog-type-toggle">

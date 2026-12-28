@@ -32,11 +32,11 @@ const AUTO_MS = 220 // было 650 мс (журнал владельца 2026-1
 // слушатель на каждую попытку (key), поэтому счёт неудач «Сказать фразу» (три тишины подряд закрывают микрофон) тут не копится.
 // listening — ждём ответа (панель выехала): пока говорит Мия/Пит, круг заблокирован, попап разрешения не всплывает. Слушатель смонтирован всегда, чтобы панель
 // не «пустела» при уезде вниз. typing — режим «ответить текстом» (кнопка в нижней панели; владелец 2026-12-01): круг-микрофон ПЛАВНО заменяется окном ввода на том же месте, ничего не
-// поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно. С v3.3.546 ввод — клавиатурой приложения (DialogKeys: горят буквы подсказок хода hints), системная клавиатура не вызывается.
+// поднимается; нет распознавания (Firefox, отказ микрофона) — окно ввода тоже доступно. С v3.3.546 ввод — клавиатурой приложения (DialogKeys: горят буквы принимаемых ответов хода keys), системная клавиатура не вызывается.
 // АВТОМИКРОФОН (владелец 2026-12-03): Мия договорила — запись включается САМА (auto), если доступ к микрофону уже выдан и в этом запуске он уже работал по тапу; на iPhone — только когда
 // слушает Vosk (системное распознавание iOS без жеста не стартует и может записать «отказ»). Сбой движка (не «тишина») ответом тоже не считается — ни после автозапуска, ни после тапа. Автозапись, в которую ничего не сказали, ответом НЕ считается: микрофон просто гаснет (серый),
 // дальше — по тапу. Запись гасится и тогда, когда очередь ушла от ученика (заговорила Мия или Пит). Пока идёт запись, на месте надписи печатается то, что слышит распознавание (interim).
-function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null, onIgnore = null, onStart = null, onVoice = null }) { // onVoice() — слышен голос или пришёл текст: отсчёт молчания до подсказок начинается заново // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
+function DialogListener({ turn, hints = null, keys = null, onHeard, onCancel = null, onBusy = null, listening = true, typing = false, auto = false, onAuto = null, onIgnore = null, onStart = null, onVoice = null }) { // onVoice() — слышен голос или пришёл текст: отсчёт молчания до подсказок начинается заново // onBusy(true) — ученик УЖЕ говорит (экран не показывает подсказку «молчишь» поверх говорящего)
   const data = useMemo(() => withFirstTail(dialogSayData(turn)), [turn]) // одиночное «Hi» не застревает в Vosk + путь звука записи в журнал (dialogMicTrace.js)
   const sp = useSayPhrase({ data, mic: dialogSound.mic }) // поток микрофона игры (без эхоподавления), открытый тапом по звонку
   const pop = useHudPopupExit(sp.phase === 'explain')
@@ -124,7 +124,7 @@ function DialogListener({ turn, hints = null, onHeard, onCancel = null, onBusy =
         </div>
         <p className="dlgHeard" aria-live="off" data-testid="dialog-heard">{heardLive.split(/\s+/).filter(Boolean).map((w, i) => <span key={i}>{w} </span>)}</p>
       </div>
-      <DialogKeys hints={hints} on={typing && listening} onSend={t => { dlog('you', { typed: true }); onHeard(t) }} onBusy={setTypingNow} />
+      <DialogKeys hints={keys} on={typing && listening} onSend={t => { dlog('you', { typed: true }); onHeard(t) }} onBusy={setTypingNow} />
       {pop.shown && <SayMicPopup kind={sp.explainKind} closing={pop.closing} onConfirm={sp.confirmExplain} onCancel={sp.cancelExplain} />}
     </div>
   )
