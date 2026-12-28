@@ -1427,6 +1427,18 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `ui/circleJoin.js` | Склейка реплик кружка Пита в один WAV-файл (декодирование, пауза 180 мс, тайминги слов со сдвигом, огибающая рта, кэш); при неудаче кружок играет по отдельным файлам (+ тест `circleJoin.test.js`) |
 | `ui/LessonWrap.jsx` | Обёртка репетиции в финале: растворяет её целиком, когда Пит ныряет (под ней — экран загрузки кафе) |
 | `ui/lessonDive.js` | Ловит начало нырка Пита в конце репетиции (`data-pit="dive"`; + тест `lessonDive.test.js`) |
+| `ui/useDialogEnd.js` | Начисления после сцены кафе: итог, повтор при сбое, единый счёт подсказок |
+| `ui/useChatFinish.js` | Конец чата финала: итог сам после досмотра кружка, кнопка «Итог», голосовое не запирает разбор |
+| `ui/finalSummary.js` | Что финал передаёт в экран итога урока (XP, звёзды, билет; + тест `finalEnd.test.js`) |
+| `canvas/finalRoundTripCheck.js` | Проверка «диалог → ноды холста → диалог без потерь», называет изменившиеся поля (+ тест `finalRoundTrip.test.js`) |
+| `canvas/finalMetaEdit.js` | Правка id, частей фразы, шагов просьбы, wish и репетиции из JSON (+ тест `finalMetaEdit.test.js`) |
+| `engine/dialogLintMeta.js` | Линтер обвязки финала: id, название, сцена, просьба, картинки, переводы, side, intro, outro (+ тест `dialogLint.test.js`) |
+| `engine/dialogLintLesson.js` | Линтер репетиции: шаги, пилюли, фразы по сцене, ключ в целевой фразе |
+| `engine/dialogIconNames.js` | Имена картинок и виды картинки хода без React — для линтера и шлюза (+ тест `dialogIconNames.test.js`) |
+| `dialogImport.test.js` | (dialog) Тест импорта финала из разных обёрток JSON |
+| `canvas/finalTab/FinalSceneForm.jsx` | Панель «Сцена» редактора финала: id, фраза, задание, просьба Пита, wish |
+| `canvas/finalTab/FinalLessonJson.jsx` | Поле JSON шагов репетиции с проверкой линтером перед записью |
+| `scripts/final-gate.mjs` | Шлюз финала: `node scripts/final-gate.mjs файл.json` — линтер + круговой путь холста, «замечаний нет» |
 | `ui/circleMoveLog.js` | Трассер движений кружка Пита в чате финала: место на каждое событие, покадровая траектория раскрытия / сворачивания, смена прокрутки не от пальца (+ тест `circleMoveLog.test.js`) |
 | `ui/dialogOrderText.js` | Первое сообщение Пита после кафе: что ученик принёс, благодарность или огорчение (+ тест `dialogOrderText.test.js`) |
 | `features/player/modules/scene/useSceneClockRing.js` | Кольцо прогресса кружка напрямую от часов `<audio>` (режим `clockRing`, включён только у кружка финала; + тест `sceneClockRing.test.js`) |

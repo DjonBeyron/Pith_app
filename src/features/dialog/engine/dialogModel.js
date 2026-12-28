@@ -14,6 +14,8 @@ import { expandPattern } from './dialogPattern.js'
 import { asList, linesOf } from './dialogLines.js'
 import { isParts } from './dialogParts.js'
 import { circleText } from '../circleText.js'
+import { lintMeta } from './dialogLintMeta.js'
+import { lintLesson } from './dialogLintLesson.js'
 
 export const DIALOG_FORMAT = 'pit-dialog'
 export const DIALOG_VERSION = 1
@@ -97,8 +99,13 @@ export function reachable(dialog) {
   return seen
 }
 
-/** @returns {{ level: 'error'|'warn', path: string, text: string }[]} — пусто = диалог годится */
+/** @returns {{ level: 'error'|'warn', path: string, text: string }[]} — пусто = диалог годится. Сцена (ходы, фраза) — здесь; обвязка (id, просьба Пита, картинки, переводы, чат) — dialogLintMeta.js; репетиция — dialogLintLesson.js */
 export function validateDialog(d) {
+  const p = validateScene(d)
+  return p.some(x => x.path === '' || (x.path === 'turns' && x.text === 'нет ходов')) ? p : [...p, ...lintMeta(d), ...lintLesson(d)]
+}
+
+function validateScene(d) {
   const p = []
   if (!d || typeof d !== 'object') return [err('', 'диалог не объект')]
   if (d.format !== DIALOG_FORMAT) p.push(err('format', `format должен быть «${DIALOG_FORMAT}»`))
@@ -180,7 +187,7 @@ export function validateDialog(d) {
   if (d.revisit) { // второе содержание сцены (визит через два дня): проверяется как самостоятельный диалог с той же целевой фразой; покрытие слов модуля с него не спрашиваем
     const { revisit, ...base } = d
     const sub = { ...base, intro: undefined, gloss: undefined, start: revisit.start ?? revisit.turns?.[0]?.id, turns: revisit.turns, target: { ...(d.target ?? {}), words: [] } }
-    for (const x of validateDialog(sub)) p.push({ ...x, path: `revisit.${x.path}`, text: `второй визит: ${x.text}` })
+    for (const x of validateScene(sub)) p.push({ ...x, path: `revisit.${x.path}`, text: `второй визит: ${x.text}` })
   }
   for (const [path, list] of [['intro', d.intro], ['revisit.intro', d.revisit?.intro]]) for (const m of Array.isArray(list) ? list : []) { // свои кружки автора
     const n = m?.kind === 'circle' ? circleText(m.lines).length : 0

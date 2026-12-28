@@ -39,7 +39,7 @@ export default function TicketBadge() {
           <div className={`energyPop ticketPop${closing ? ' energyPop--out' : ''}`}>
             <b>Золотой билет</b>
             <div className="energyPopHelpRow"><TicketIcon style={{ width: 13, height: 13 }} /> Доступ к супергонке = 1 билет (списывается при открытии)</div>
-            <div className="energyPopHelpRow"><GraduationCap size={13} /> Получить: пройди Финал модуля, раскрыв не больше 3 переводов</div>
+            <div className="energyPopHelpRow"><GraduationCap size={13} /> Получить: пройди Финал модуля до конца (в финале-разговоре подсказки не мешают, в финале-уроке — не больше 3 переводов)</div>
             <div className="energyPopHelpRow"><Gem size={13} /> С одного модуля билет дают только один раз</div>
             <div className="energyPopNext">У тебя: {count}</div>
           </div>

@@ -79,6 +79,17 @@
   color: #9aa3ad;
 }
 
+.summaryRetryBtn {
+  display: block;
+  margin: 8px auto 0;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: #b6fe3b;
+  color: #101a08;
+  font-weight: 800;
+}
+
 .summaryTicketClean {
   display: flex;
   align-items: center;

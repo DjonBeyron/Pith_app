@@ -106,8 +106,9 @@ describe('холст финала: ноды собираются обратно 
     expect(turn(back(edit('mia:order:pick', n => { n.triggers[0].then = 'say:size:large'; return n })), 'order').pickIntent).toBeUndefined() // чужой ответ не принимается
     d = back(edit('go', n => { n.typeData.dlg_go.label = 'В Микафе'; n.triggers[0].then = 'ask:size'; return n }))
     expect([d.scene.go, d.start]).toEqual(['В Микафе', 'size'])
-    d = back(edit('out:goal', n => { n.typeData.dlg_outro.texts.phraseSelf = 'Фраза {фраза} твоя'; return n }))
-    expect(d.outro).toEqual({ phraseSelf: 'Фраза {фраза} твоя' })
+    d = back(edit('out:closing', n => { n.typeData.dlg_outro.texts.bye = 'до встречи в кафе'; return n }))
+    expect(d.outro).toEqual({ bye: 'до встречи в кафе' })
+    expect(nodes.some(n => n.key === 'out:goal' || n.key === 'out:note')).toBe(false) // заготовки, которые плеер не показывает, на холст не выводятся
   })
   it('чат до сцены собирается по связям: правка текста, новая нода в цепочке, отвязанная нода в диалог не попадает', () => {
     const { nodes } = dialogToNodes(MIKAFE, 1)

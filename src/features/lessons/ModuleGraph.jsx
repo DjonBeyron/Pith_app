@@ -327,6 +327,7 @@ export default function ModuleGraph({
         {/* ── FINAL ── */}
         <MgFinalNode
           lesson={final_}
+          stars={completedIds.has(final_.id) ? (stars?.get(final_.id) ?? 0) : 0}
           finalOpen={finalOpen}
           shine={startDoneShown && !finalOpen}
           onPlay={onPlay}

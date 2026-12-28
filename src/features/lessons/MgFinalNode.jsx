@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Lock, LockOpen, KeyRound, Play } from 'lucide-react'
 import MgNodeGlow from './MgNodeGlow.jsx'
+import MgStars from './MgStars.jsx'
 
 // Контур пятиугольника — тот же path, что в clip-path (lessons.css).
 const FINAL_PATH = 'M 17.4 154.0 L 28.6 78.4 A 43.8 43.8 0 0 1 72.0 40.6 L 198.0 40.6 A 43.8 43.8 0 0 1 241.8 78.4 L 252.6 154.0 A 43.8 43.8 0 0 1 232.0 197.4 L 158.2 242.8 A 43.8 43.8 0 0 1 112.0 242.8 L 38.2 197.4 A 43.8 43.8 0 0 1 17.4 154.0 Z'
@@ -34,7 +35,7 @@ function KeyIcon() {
 export default function MgFinalNode({
   lesson, finalOpen, xpUnlock, earnedShow, xpPct,
   shine = false, // манящий блик: только после диагностики и пока финал закрыт
-  renaming, renameInput, btns, nodeRef, knobRef, flashRef, onHover, onClick, onPlay,
+  renaming, renameInput, btns, nodeRef, knobRef, flashRef, onHover, onClick, onPlay, stars = 0,
 }) {
   const [unlockAnim,    setUnlockAnim]    = useState(false)
   const [burst,         setBurst]         = useState(false)
@@ -114,7 +115,7 @@ export default function MgFinalNode({
                   >
                     <Play size={16} fill="currentColor" />
                   </button>
-                  <span className="mgFinalOpenText">Финальный урок открыт!</span>
+                  {stars > 0 ? <MgStars value={stars} /> : <span className="mgFinalOpenText">Финальный урок открыт!</span>}
                 </>
               ) : (
               <>

@@ -8,6 +8,7 @@ import DialogRulesCard from './DialogRulesCard.jsx'
 import DialogChatVoice from './DialogChatVoice.jsx'
 import DialogReportCard from './DialogReportCard.jsx'
 import DialogChoice from './DialogChoice.jsx'
+import { useChatFinish, useVoiceRelease } from './useChatFinish.js'
 import { useDeferredArrival } from '../../player/modules/useDeferredArrival.js'
 import { pitCircleData, warmPitCircle } from './pitScene.js'
 import { circleInfo, startCircleLog } from './circleLog.js'
@@ -28,7 +29,7 @@ import { isMicBusy } from '../../../shared/lib/soundQuiet.js'
 // (настоящий кружок урока — нода `scene` в режиме circle) | rules (схема) | report { data } («картинка»-итог после кафе, DialogReportCard).
 // me { text } — ответ ученика пузырём справа. choice — { options: [{ id, text }], onPick(id) }: панель «выбери слово» у нижнего края, когда всё показано (панель и механика урока — DialogChoice.jsx).
 // waiting — Пит «печатает», хотя новых сообщений пока нет (после кафе, пока считается итог). Чат один на весь финал: после кафе в него дописываются сообщения разбора.
-// onFinishTap — разбор показан и кружок досмотрен: тап по чату (мимо шапки и кнопок) зовёт его один раз — финал показывает итог урока (PitDialogFinal).
+// onFinishTap — открыть итог урока (финал, PitDialogFinal): кружок досмотрен — сам через паузу или тапом по чату; кружок не запускали / свернули — кнопкой «Итог» (useChatFinish.js). afterScene — идёт разбор после кафе.
 // go { title, text } — карточка перехода в сцену прямо в чате (вид ссылки на урок, свой цвет): onGo — тап по ней, goReady — озвучка загружена.
 // voice — карта озвучки (dialog.voice, по тексту), srcOf — прогретые файлы; button — { label, onClick, disabled? } панелью у нижнего края, когда всё показано; quick — без пауз (тесты).
 const PANEL_H = 84 // место под нижнюю панель с кнопкой: лента держит его распоркой, как распорки панелей ответа в уроке
@@ -42,9 +43,9 @@ const SHIFT_MS = 280, SHIFT_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const calm = () => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch { return false } }
 
 // srcOf — прогретая озвучка (blob): реплики кружка играют из памяти, как голосовые (раньше кружок её не получал, и первая реплика шла по сети — тишина после тапа и буферизация посреди реплики)
-function CircleMsg({ msg, voice, srcOf = null, onDone: release }) {
+function CircleMsg({ msg, voice, srcOf = null, onDone: release }) { // release(id) — очередь чата свободна
   const fin = useRef(false)
-  const onDone = useCallback(() => { if (fin.current) return; fin.current = true; release() }, [release]) // один раз: запасной таймер досмотренного кружка не снимал бы «занято» со следующего голосового
+  const onDone = useCallback(() => { if (fin.current) return; fin.current = true; release(msg.id) }, [release, msg.id]) // один раз: запасной таймер досмотренного кружка не снимал бы «занято» со следующего голосового
   // Нода кружка зависит от СОДЕРЖАНИЯ реплик (текст, файл, длина), а не от ссылок на msg / voice: карта озвучки догружается из настроек уже при открытом чате, а сообщения разбора
   // пересобираются на каждый рендер экрана уроков (finalTicket — новый объект) — кружок получал новую сцену, режиссёр пересоздавался и обрывал играющую реплику (стенд: «режиссёр уничтожен (был playing 0)»)
   const fresh = circleVoiceLines(msg.lines, voice) // один кружок — один файл (circleText.js); пока цельного нет — реплики со старыми файлами
@@ -97,10 +98,11 @@ function MeMsg({ text, arriving }) {
 // Одно сообщение ленты. memo: приход нового сообщения, точки «печатает» и смена панели не перерисовывают уже стоящие (голосовое и кружок получали новые объекты пропсов на каждый рендер чата).
 const Row = memo(function Row({ m, voice, srcOf, onGo, card, onDone, arriving = false }) {
   const voiceLine = useMemo(() => (m.kind === 'voice' ? withVoice({ text: m.text }, voice) : null), [m, voice])
+  const heard = useCallback(() => onDone(m.id), [onDone, m.id])
   if (m.kind === 'go') return <GoMsg msg={m} onGo={onGo} card={card} />
   if (m.kind === 'circle') return <CircleMsg msg={m} voice={voice} srcOf={srcOf} onDone={onDone} />
   if (m.kind === 'report') return <div><DialogReportCard data={m.data} /></div>
-  if (m.kind === 'voice') return <DialogChatVoice id={m.id} text={m.text} bare={!!m.bare} voiceLine={voiceLine} srcOf={srcOf} onDone={onDone} />
+  if (m.kind === 'voice') return <DialogChatVoice id={m.id} text={m.text} bare={!!m.bare} voiceLine={voiceLine} srcOf={srcOf} onDone={heard} />
   if (m.kind === 'me') return <MeMsg text={m.text} arriving={arriving} />
   return (
     <div>
@@ -113,9 +115,11 @@ const Row = memo(function Row({ m, voice, srcOf, onGo, card, onDone, arriving = 
   )
 })
 
-function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, cards = null, choice = null, waiting = false, onClose = null, onFinishTap = null, quick = false, title = '', teacherName = 'Пит', admin = false, dialogId = '' }) {
+function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, cards = null, choice = null, waiting = false, onClose = null, onFinishTap = null, afterScene = false, quick = false, title = '', teacherName = 'Пит', admin = false, dialogId = '' }) {
   const [shown, setShown] = useState(quick ? messages.length : 0)
-  const [busy, setBusy] = useState(false)
+  const [busyId, setBusy] = useState(null) // id кружка / голосового, которое держит очередь
+  const busy = busyId !== null
+  const rootRef = useRef(null)
   const [dotsFor, setDotsFor] = useState(-1) // для какого по счёту шага уже идут точки «печатает»
   const [panelFor, setPanelFor] = useState(quick ? messages.length : -1) // после какого по счёту сообщения панель выбора уже можно поднимать (точки перед ней отыграли)
   const next = messages[shown]
@@ -159,7 +163,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
     const t = setTimeout(() => {
       if (!next) { setPanelFor(shown); return }
       setShown(n => n + 1)
-      if (BLOCKING.has(next.kind)) setBusy(true)
+      if (BLOCKING.has(next.kind)) setBusy(next.id)
     }, gap + length)
     return () => { clearTimeout(d); clearTimeout(t) }
   }, [shown, busy, next, toPanel, messages, quick, armed, wantsDots])
@@ -172,8 +176,12 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   useEffect(() => { clog('dots', dotsOn ? `показаны (шаг ${shown}${waitDots ? ', ждём итог' : toPanel ? ', перед панелью' : ''})` : 'скрыты') }, [dotsOn]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const m = messages[shown - 1]; if (m) clog('msg', { n: shown, kind: m.kind, text: String(m.text ?? m.title ?? '').slice(0, 40), busy: BLOCKING.has(m.kind), ctx: soundCtxState(), mic: micLine() }) }, [shown]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (shown > 0) clog('busy', busy ? 'кружок / голосовое играет' : 'доиграло — очередь свободна') }, [busy]) // eslint-disable-line react-hooks/exhaustive-deps
-  const release = useCallback(() => setBusy(false), [])
-  const ready = idle && !!button
+  const release = useCallback(id => setBusy(b => (b === id ? null : b)), []) // по id: дослушанное позже голосовое не освобождает очередь, занятую следующим кружком
+  useVoiceRelease(rootRef, afterScene && busyId === 'back' ? busyId : null, release)
+  const last = messages[messages.length - 1]
+  const finishBtn = useChatFinish(rootRef, { onFinish: onFinishTap, done: idle && !waiting && messages.length > 0, lastCircle: !quick && shown === messages.length && last?.kind === 'circle' && busyId === last.id ? last.id : null })
+  const action = finishBtn ? { label: 'Итог', onClick: onFinishTap } : button
+  const ready = finishBtn || (idle && !!button)
   const pick = !busy && !next && !!choice && panelFor === shown
   useEffect(() => { if (hadChoiceLog.current !== pick) { hadChoiceLog.current = pick; clog('panel', pick ? 'панель выбора поднята' : 'панель выбора убрана') } }, [pick])
   const spacerH = ready ? PANEL_H : 0
@@ -206,7 +214,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   const goCard = useMemo(() => ({ ready: goReady, ...cards?.go }), [goReady, cards])
   const rows = useMemo(() => messages.slice(0, upto), [messages, upto])
   return (
-    <div className="lessonPlayer dlgChatRoot" data-testid="dialog-chat" data-over={over ? '' : undefined} onPointerDownCapture={wake} onTouchEndCapture={wakeEnd} onClickCapture={wakeEnd} onClick={over ? tapEnd : undefined}>
+    <div ref={rootRef} className="lessonPlayer dlgChatRoot" data-testid="dialog-chat" data-over={over ? '' : undefined} onPointerDownCapture={wake} onTouchEndCapture={wakeEnd} onClickCapture={wakeEnd} onClick={over ? tapEnd : undefined}>
       <PlayerTopBar title={title} onClose={onClose ?? (() => {})} teacherName={teacherName} progress={0} />
       <PlayerFeed panelOpen={spacerH > 0 || pick}>
         <div className="dlgFeedShift" ref={shift} data-no-slide={quick ? 'true' : undefined}>
@@ -218,7 +226,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
       <WaitingDots visible={dotsOn} soundUntil={waitDots ? Infinity : until} />
       {hadChoice && <DialogChoice choice={choice} open={pick} onPick={pickOne} onReveal={showMe} />}
       <div className={`dlgChatPanel${ready ? ' is-on' : ''}`}>
-        {button && <button type="button" className="dlgChatBtn" disabled={!ready || button.disabled} onClick={button.onClick} data-testid="dialog-chat-btn">{button.label}</button>}
+        {action && <button type="button" className="dlgChatBtn" disabled={!ready || action.disabled} onClick={e => { e.stopPropagation(); action.onClick() }} data-testid="dialog-chat-btn">{action.label}</button>}
       </div>
     </div>
   )

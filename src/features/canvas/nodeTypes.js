@@ -1,7 +1,7 @@
 import {
   MessageSquare, Mic, PlayCircle, Video, Image, Smile,
   Info, Pin, SpellCheck, Layers, Images, UserPlus, Table2, SmilePlus, Link2, Smartphone,
-  PenLine, Keyboard, Speech, Cat, DoorOpen, MessageCircleQuestion, MessageCircleReply, MessageCircleWarning, ClipboardCheck,
+  PenLine, Keyboard, Speech, Cat, DoorOpen, Bot, MessageCircleQuestion, MessageCircleReply, MessageCircleWarning, ClipboardCheck,
 } from 'lucide-react'
 
 // Справочник типов нод канваса (вынесен из NodeTypeSelect.jsx: react-refresh
@@ -35,6 +35,7 @@ export const NODE_TYPES = [
 // Ноды сцены финала-диалога. В список типов обычного урока НЕ входят: доступны только на холсте вкладки «Финал» (FinalCanvas.jsx отдаёт FINAL_NODE_TYPES
 // через NodeTypeListContext.js), в уроке их нет ни в меню, ни в плеере. Сами ноды — те же CanvasNode (nano / mini / max, порты, связи), свой только редактор содержимого.
 export const DIALOG_NODE_TYPES = [
+  { value: 'dlg_auto',  label: 'Пит: сообщение приложения (авто)', icon: Bot,              color: '#8a90a0', group: 'dialog' },
   { value: 'dlg_go',    label: 'Кнопка: в сцену',          icon: DoorOpen,               color: '#8a90a0', group: 'dialog' },
   { value: 'dlg_ask',   label: 'Мия спрашивает',           icon: MessageCircleQuestion,  color: '#5b8def', group: 'dialog' },
   { value: 'dlg_say',   label: 'Ответ ученика',            icon: MessageCircleReply,     color: '#3fbf7f', group: 'dialog' },
@@ -54,7 +55,7 @@ export const TYPE_SHORT = {
   word_choice: 'Слово', phrase_assembly: 'Фраза', fill_blanks: 'Пропуски', type_word: 'Печать', say_phrase: 'Речь', table: 'Таблица',
   photo_choice: 'Фото-выбор', registration: 'Регистрация',
   lesson_ref: 'Ссылка', rotate_phone: 'Поверни',
-  dlg_go: 'В сцену', dlg_ask: 'Мия', dlg_say: 'Ответ', dlg_mia: 'Если не так', dlg_outro: 'Разбор',
+  dlg_auto: 'Авто', dlg_go: 'В сцену', dlg_ask: 'Мия', dlg_say: 'Ответ', dlg_mia: 'Если не так', dlg_outro: 'Разбор',
 }
 
 // true для первого элемента новой группы (кроме самой первой) — используется

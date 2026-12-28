@@ -18,7 +18,8 @@ export function visitPart(dialog, visit = 1) {
 
 /** Куда ведёт правило next: список id ходов и 'end' (правила со счётчиком раскрываются во все свои goto) */
 export function targetsOf(rule) {
-  const list = asList(rule).map(r => (typeof r === 'object' && r ? r.goto : r)).map(g => (g == null ? 'end' : g))
+  const flat = n => asList(n).flatMap(r => { const g = typeof r === 'object' && r ? r.goto : r; return Array.isArray(g) ? flat(g) : [g == null ? 'end' : g] }) // goto — id или вложенный список правил
+  const list = flat(rule)
   return list.length ? [...new Set(list)] : ['end']
 }
 
@@ -81,11 +82,15 @@ export function turnEvents(turn, dialog = null) {
   return out
 }
 
-/** Чат с Питом до кафе для визита: сообщения как у ученика ([{ id, kind: 'text'|'voice'|'circle'|'rules', text?, lines? }]), подпись кнопки. own — сообщения заданы автором */
+/** Сообщения, которые плеер первого визита ставит САМ и к своему вступлению автора (dialogChatText.js: withRules, вопрос о репетиции): задание, билет, «порепетируем…» */
+const AUTO_IDS = ['rulesStars', 'ticket', 'ask']
+
+/** Чат с Питом до кафе для визита: сообщения как у ученика ([{ id, kind: 'text'|'voice'|'circle'|'rules', text?, lines?, auto? }]), подпись кнопки. own — сообщения заданы автором.
+ *  auto — сообщение ставит плеер: в dialog.intro его писать нельзя (иначе при игре оно встанет второй раз). На втором визите плеер к своему вступлению ничего не добавляет — авто там нет */
 export function chatBefore(dialog, visit = 1) {
   const view = visit === 2 ? visitDialog(dialog, 2) ?? { ...dialog, visit: 2 } : dialog
   const own = visit === 2 ? (dialog?.revisit?.intro ?? []).length > 0 : (dialog?.intro ?? []).length > 0
-  return { messages: introMessages(view), own, go: goLabel(dialog) }
+  return { messages: introMessages(view).map(m => (visit !== 2 && AUTO_IDS.includes(m.id) ? { ...m, auto: true } : m)), own, go: goLabel(dialog) }
 }
 
 /** Шаги разбора Пита после кафе: у каждого шага варианты по статистике — { key (ключ dialog.outro), when (когда звучит), text, own }. voice — шаг звучит голосовым */
@@ -93,9 +98,7 @@ export function chatAfter(dialog) {
   const v = (key, when) => ({ key, when, text: outroText(dialog, key), own: !!String(dialog?.outro?.[key] ?? '').trim() })
   return [
     { id: 'back', title: 'Возврат в чат (голосовое Пита)', variants: [v('back', 'всегда')] },
-    ...(dialog?.wish?.intents?.length ? [{ id: 'wish', title: 'Просьба Пита', variants: [v('wishDone', 'просьба исполнена'), v('wishMissed', 'принесли не то: грустит, но хвалит')] }] : []),
-    { id: 'goal', title: 'Про фразу', variants: [v('phraseSelf', 'сказана без помощи'), v('phraseHelped', 'сказана с подсказкой'), v('phraseMissed', 'не прозвучала')] },
-    { id: 'note', title: 'Одно замечание на следующий раз', variants: [v('skippedSome', 'Пит дал образец целиком'), v('inexact', 'был неточный ответ'), v('note', 'пропускался артикль'), v('unclear', 'Мия переспрашивала')] },
+    ...(dialog?.wish?.intents?.length ? [{ id: 'wish', title: 'Что принёс ученик (просьба Пита)', variants: [v('wishDone', 'просьба исполнена'), v('wishMissed', 'принесли не то: грустит, но хвалит')] }] : []),
     { id: 'reward', title: 'Награда', variants: [{ key: null, when: 'всегда', text: '«Картинка»-итог от Пита: звёзды, что сказано, части фразы, подсказки, +XP и золотой билет 🎟 (собирается из статистики)', own: false }] },
     { id: 'closing', title: 'Кружок в конце: заключение и прощание', voice: true, variants: [v('clean', 'без подсказок'), v('helped', 'с подсказками'), v('assisted', 'был образец целиком'), v('bye', 'всегда, второй репликой')] },
   ]

@@ -129,7 +129,7 @@ export function reportData({ stats, summary, reward = null, dialog = null }) {
   const main = parts[0] ?? dialog?.target?.phrase
   if (main) goals.push({ label: main, state: stateOf(stats.goals.target) })
   if (stats.goals.transfer !== null || dialog?.turns?.some(t => t.role === 'transfer')) goals.push({ label: parts.length > 1 ? `${parts.at(-1)} …` : 'фраза в новой ситуации', state: stateOf(stats.goals.transfer) })
-  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3, list: summary.stars.list ?? null } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0 } // про билет в сводке не говорим вообще (владелец 2026-12-19)
+  return { title: dialog?.title || 'Кафе', stars: summary.stars ? { count: summary.stars.count, total: summary.stars.total ?? 3, list: summary.stars.list ?? null } : null, said: stats.said ?? [], saidRu: stats.saidRu ?? {}, gaps: stats.gaps ?? [], order: stats.order ?? [], words: moduleWords(dialog, stats.spoken ?? []), goals, helps: summary.stars?.hints ?? stats.helps ?? 0, unclear: stats.unclear ?? 0, xp: reward?.awarded > 0 ? reward.awarded : 0 } // про билет в сводке не говорим вообще (владелец 2026-12-19)
 }
 
 /** Голосовое «вернулись» — первое сообщение разбора, БЕЗ расшифровки (bare: только плеер). От итога не зависит: финал показывает его сразу, пока сервер считает начисления */
@@ -146,8 +146,8 @@ export function outroMessages({ stats, summary, reward = null, dialog = null }) 
   const stars = starsText(summary, dialog)
   const texts = [order && { id: 'order', kind: 'text', text: order }, stars && { id: 'stars', kind: 'text', text: stars }].filter(Boolean)
   const out = [backMessage(dialog), ...texts, { id: 'report', kind: 'report', data: reportData({ stats, summary, reward, dialog }) }]
-  if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и пройди финал ещё раз', tone: 'muted' })
-  const closing = stats.skipped.length ? 'assisted' : stats.helps > 0 ? 'helped' : 'clean'
+  if (reward?.failed) out.push({ id: 'fail', kind: 'text', text: 'начисления не дошли до сервера, проверь связь и нажми «Повторить» в итоге урока', tone: 'muted' })
+  const closing = stats.skipped.length ? 'assisted' : (summary.stars?.hints ?? stats.helps) > 0 ? 'helped' : 'clean' // подсказки — один счёт на звезду, карточку, кружок и билет (dialogStars.hintsUsed)
   out.push({ id: 'closing', kind: 'circle', lines: closingLines(dialog, closing) }) // в конце — мотивирующий кружок Пита
   return out
 }

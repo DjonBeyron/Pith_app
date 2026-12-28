@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { lineOf, asList } from '../../dialog/engine/dialogLines.js'
 
-// Поля бокового редактора холста финала: строка текста, имя (id) с записью по уходу из поля, список реплик «английский + перевод», выбор «куда дальше».
+// Поля бокового редактора холста финала: строка текста, имя (id) и поле с записью по уходу из него (CommitField), список реплик «английский + перевод», выбор «куда дальше».
 // field — имя поля диалога: по нему правка прокручивается к нужному месту, когда на холсте нажали ноду события (FinalCanvas.jsx).
 export function TextField({ label, value, onChange, placeholder, area }) {
   const Tag = area ? 'textarea' : 'input'
@@ -21,6 +21,20 @@ export function IdField({ label, value, onCommit }) {
     <label className="fcField">
       <span>{label}</span>
       <input value={draft ?? value} spellCheck={false} onChange={e => setDraft(e.target.value.replace(/[^a-z0-9_-]/gi, ''))} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+    </label>
+  )
+}
+
+/** Поле, которое пишется в диалог по уходу из него или по Enter (списки через запятую, id финала, JSON): правка мимо доски пересобирает её, поэтому не на каждую букву */
+export function CommitField({ label, value, onCommit, placeholder, hint, area, rows = 3, testId }) {
+  const [draft, setDraft] = useState(null)
+  const commit = () => { if (draft != null && draft !== (value ?? '')) onCommit(draft); setDraft(null) }
+  const Tag = area ? 'textarea' : 'input'
+  return (
+    <label className="fcField">
+      <span>{label}</span>
+      <Tag value={draft ?? value ?? ''} placeholder={placeholder} rows={area ? rows : undefined} spellCheck={false} data-testid={testId} onChange={e => setDraft(e.target.value)} onBlur={commit} onKeyDown={e => { if (e.key === 'Enter' && !area) e.currentTarget.blur() }} />
+      {hint && <small className="fcHint">{hint}</small>}
     </label>
   )
 }

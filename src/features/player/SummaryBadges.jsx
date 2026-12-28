@@ -38,7 +38,7 @@ export function TicketBlock({ ticket, hintLimit }) {
 
 // ── Звёзды: результат обычного урока (между Стартом и Финалом) ────────────
 // stars — { earned: 1..3, best: лучший на сервере (0 = не знаем) }, null вне
-// обычного урока. Показываем заработанные сейчас; если раньше было лучше —
+// обычного урока; stars.label — своя подпись (финал-диалог). Показываем заработанные сейчас; если раньше было лучше —
 // подпись, что рекорд не побит.
 export function StarsBlock({ stars }) {
   if (!stars?.earned) return null
@@ -50,7 +50,7 @@ export function StarsBlock({ stars }) {
         ))}
       </div>
       <div className="summaryStarsLabel">
-        {stars.earned === 3 ? 'Идеально — без ошибок!'
+        {stars.label ? stars.label : stars.earned === 3 ? 'Идеально — без ошибок!'
           : stars.earned === 2 ? 'Хорошо! 3 звезды — за урок без ошибок'
           : 'Урок пройден. Меньше ошибок — больше звёзд'}
         {stars.best > stars.earned && (

@@ -1,19 +1,26 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 const m = vi.hoisted(() => ({
-  getProfile: vi.fn(), completeLesson: vi.fn(), bump: vi.fn(), award: vi.fn(), refresh: vi.fn(), firstDay: vi.fn(),
+  getProfile: vi.fn(), completeLesson: vi.fn(), bump: vi.fn(), award: vi.fn(), refresh: vi.fn(), firstDay: vi.fn(), session: vi.fn(), saveStars: vi.fn(), visit: vi.fn(), localStars: vi.fn(), localXp: vi.fn(),
 }))
 vi.mock('../../../shared/api/profileApi.js', () => ({ getProfile: m.getProfile, completeLesson: m.completeLesson }))
 vi.mock('../../../shared/api/streakApi.js', () => ({ bumpStreakOnLesson: m.bump }))
 vi.mock('../../../shared/api/ticketApi.js', () => ({ awardModuleTicket: m.award }))
 vi.mock('../../../shared/api/profileCache.js', () => ({ refreshProfile: m.refresh }))
 vi.mock('../../streak/firstDaySignal.js', () => ({ markFirstDay: m.firstDay }))
+vi.mock('../../../shared/api/viewSession.js', () => ({ viewSession: m.session }))
+vi.mock('../../../shared/api/starsApi.js', () => ({ saveLessonStars: m.saveStars }))
+vi.mock('../../../shared/api/dialogVisitsApi.js', () => ({ markDialogVisit: m.visit }))
+vi.mock('../../../shared/lib/lessonStars.js', () => ({ setLocalStars: m.localStars }))
+vi.mock('../../../shared/lib/localProfile.js', () => ({ addLocalXp: m.localXp }))
 
-import { finishDialog } from './dialogFinish.js'
+import { finishDialog, finishInTime, mergeReward } from './dialogFinish.js'
 import { ticketLine, noteLine, independenceLine } from './dialogResultText.js'
 
 beforeEach(() => {
   Object.values(m).forEach(f => f.mockReset())
+  m.session.mockResolvedValue({ user: { id: 'u' } })
+  m.visit.mockResolvedValue({ ok: true })
   m.getProfile.mockResolvedValue({ xp: 10 })
   m.completeLesson.mockResolvedValue(12)
   m.bump.mockResolvedValue({ incremented: false })
@@ -42,21 +49,54 @@ describe('finishDialog', () => {
     await finishDialog({ lessonId: 'L1' })
     expect(m.firstDay).toHaveBeenCalled()
   })
-  it('гость: на сервер ничего не уходит', async () => {
-    m.getProfile.mockResolvedValue(null)
-    const r = await finishDialog({ lessonId: 'L1', finalTicket: { moduleId: 'M1' } })
-    expect(r).toEqual({ guest: true, awarded: 0, ticket: null })
+  it('гость (нет сессии): на сервер ничего не уходит, XP урока — локально', async () => {
+    m.session.mockResolvedValue(null)
+    const r = await finishDialog({ lessonId: 'L1', finalTicket: { moduleId: 'M1' }, stars: 2, lessonXp: 20 })
+    expect(r).toEqual({ guest: true, awarded: 20, ticket: null })
     expect(m.completeLesson).not.toHaveBeenCalled()
     expect(m.award).not.toHaveBeenCalled()
+    expect(m.localXp).toHaveBeenCalledWith(20)
+    expect(m.localStars).toHaveBeenCalledWith('L1', 2)
+  })
+  it('звёзды — локально и на сервер после зачёта урока', async () => {
+    const order = []
+    m.completeLesson.mockImplementation(async () => { order.push('complete'); return 0 })
+    m.saveStars.mockImplementation(async () => { order.push('stars'); return 3 })
+    await finishDialog({ lessonId: 'L1', stars: 3 })
+    expect(order).toEqual(['complete', 'stars'])
+    expect(m.localStars).toHaveBeenCalledWith('L1', 3)
+    expect(m.saveStars).toHaveBeenCalledWith('L1', 3)
   })
   it('без lessonId (предпросмотр) начислений нет', async () => {
     const r = await finishDialog({ finalTicket: null })
     expect(m.completeLesson).not.toHaveBeenCalled()
     expect(r.awarded).toBe(0)
   })
-  it('сбой сети не бросает — итог помечен failed', async () => {
-    m.completeLesson.mockRejectedValue(new Error('net'))
+  // Настоящие API на сбое не бросают: getProfile и awardModuleTicket отдают null, completeLesson — 0 и зовёт onError
+  it('сбой сети: залогиненный не становится гостем', async () => {
+    m.getProfile.mockResolvedValue(null)
+    expect(await finishDialog({ lessonId: 'L1' })).toEqual({ guest: false, awarded: 0, ticket: null, failed: true })
+  })
+  it('ошибка зачёта урока, билета или визита — итог помечен failed', async () => {
+    m.completeLesson.mockImplementation(async (_id, { onError }) => { onError(); return 0 })
     expect(await finishDialog({ lessonId: 'L1' })).toMatchObject({ awarded: 0, failed: true })
+    m.completeLesson.mockResolvedValue(12)
+    m.award.mockResolvedValue(null)
+    expect(await finishDialog({ lessonId: 'L1', finalTicket: { moduleId: 'M1' } })).toMatchObject({ awarded: 12, failed: true })
+    m.visit.mockResolvedValue({ ok: false, reason: 'net' })
+    expect(await finishDialog({ lessonId: 'L1', moduleId: 'M1' })).toMatchObject({ failed: true })
+    expect(await finishDialog({ lessonId: 'L1', moduleId: 'M1', visit: 2 })).toMatchObject({ failed: true })
+  })
+  it('уже начисленный урок (0 XP без ошибки) — не сбой', async () => {
+    m.completeLesson.mockResolvedValue(0)
+    expect((await finishDialog({ lessonId: 'L1' })).failed).toBeUndefined()
+  })
+  it('сервер молчит — через потолок ожидания failed', async () => {
+    expect(await finishInTime({}, { ms: 5, finish: () => new Promise(() => {}) })).toMatchObject({ failed: true })
+  })
+  it('повтор не теряет уже полученные билет и XP', () => {
+    const r = mergeReward({ awarded: 12, ticket: { ok: true }, failed: true }, { awarded: 0, ticket: { ok: false, reason: 'already' } })
+    expect(r).toEqual({ awarded: 12, ticket: { ok: true } })
   })
 })
 

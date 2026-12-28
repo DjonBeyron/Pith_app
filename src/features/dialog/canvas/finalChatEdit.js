@@ -5,8 +5,11 @@ import { chatBefore } from './finalParts.js'
 const clone = x => JSON.parse(JSON.stringify(x))
 const bare = m => (m.kind === 'circle' ? { kind: 'circle', lines: (m.lines ?? []).filter(Boolean) } : m.kind === 'rules' ? { kind: 'rules' } : { kind: m.kind ?? 'text', text: m.text ?? '', ...(m.tone ? { tone: m.tone } : {}) })
 
-/** Сообщения до кафе списком для правки: свои или стандартные, уже без служебных id */
-export const introList = (dialog, visit) => chatBefore(dialog, visit).messages.map(bare)
+/** Сообщения до кафе списком для правки: свои или стандартные, уже без служебных id и без тех, что плеер ставит сам (auto) */
+export const introList = (dialog, visit) => chatBefore(dialog, visit).messages.filter(m => !m.auto).map(bare)
+
+/** То же, но со всеми полями сообщений автора (tone, bare…): с этим сравнивает обратная сборка холста, чтобы не трогать вступление без правок */
+export const introRaw = (dialog, visit) => chatBefore(dialog, visit).messages.filter(m => !m.auto).map(msg => { const { id: _id, auto: _a, ...m } = msg; return m })
 
 /** Записать список сообщений до кафе; пустой список возвращает стандартные */
 export function setIntro(dialog, visit, list) {

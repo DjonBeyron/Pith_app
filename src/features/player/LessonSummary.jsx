@@ -10,7 +10,7 @@ import { sendWordToMemory } from '../learn/memoryFresh.js'
 // ── Main component ─────────────────────────────────────────────────────────
 // newWord — урок-слово пройден впервые: карточка «Новое слово во временной
 // памяти», по «Закрыть» слово улетает во вкладку «Память» (там загорается точка)
-export default function LessonSummary({ earnedXp = 0, baseXp = 0, ticket = null, hintLimit = 3, stars = null, newWord = null, onClose }) {
+export default function LessonSummary({ earnedXp = 0, baseXp = 0, ticket = null, hintLimit = 3, stars = null, newWord = null, warn = null, onClose }) { // warn — { text, onRetry, busy }: начисления не дошли (финал-диалог)
   const totalXp   = baseXp + earnedXp
   const prevLevel = getCurrentLevel(baseXp)
   const newLevel  = getCurrentLevel(totalXp)
@@ -42,6 +42,13 @@ export default function LessonSummary({ earnedXp = 0, baseXp = 0, ticket = null,
 
           <StarsBlock stars={stars} />
           <TicketBlock ticket={ticket} hintLimit={hintLimit} />
+
+          {warn && (
+            <div className="summaryTicketBlock summaryTicketLost" data-testid="summary-warn">
+              {warn.text}
+              <button type="button" className="summaryRetryBtn" onClick={warn.onRetry} disabled={warn.busy}>{warn.busy ? 'Отправляю…' : 'Повторить'}</button>
+            </div>
+          )}
 
           {levelUp && (
             <div className={`summaryLevelUpBlock${done ? ' summaryLevelUpBlockVisible' : ''}`}>

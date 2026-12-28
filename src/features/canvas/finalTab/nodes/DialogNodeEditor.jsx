@@ -1,7 +1,7 @@
 import NodeTypeSelect from '../../NodeTypeSelect.jsx'
 import DlgTriggers from './DlgTriggers.jsx'
 import { Txt, Lines, Check } from './DlgFields.jsx'
-import { out } from '../../../dialog/canvas/finalNodeModel.js'
+import { out, AUTO_NOTE } from '../../../dialog/canvas/finalNodeModel.js'
 import { OUTRO_TEXT } from '../../../dialog/ui/dialogChatText.js'
 import '../../../../styles/canvas/dialog-nodes.css'
 
@@ -26,6 +26,10 @@ export default function DialogNodeEditor({ node, onUpdate, updateTypeData, chang
   return (
     <div className="nodeContentEditor dlgEditor">
       <NodeTypeSelect value={node.type} onChange={changeType} />
+      {node.type === 'dlg_auto' && (<>
+        <p className="dlgAuto">{AUTO_NOTE}.</p>
+        {d.content && <p className="dlgHint">{d.content}</p>}
+      </>)}
       {node.type === 'dlg_go' && (<>
         <p className="dlgHint">Кнопка под последним сообщением Пита. По нажатию чат сворачивается и открывается сцена; после сцены ученик возвращается в этот же чат.</p>
         <Txt label="Подпись кнопки" value={d.label} placeholder={d.labelAuto} onChange={v => set({ label: v })} />
@@ -47,6 +51,7 @@ export default function DialogNodeEditor({ node, onUpdate, updateTypeData, chang
         <Txt area rows={3} label="Что принимаем (шаблон на строку)" value={d.say} placeholder="(a)? pizza (please)?" onChange={v => set({ say: v })} />
         <p className="dlgHint">(слово)? — необязательное, a|b — любое из двух, ** — слово из списка ниже.</p>
         <Txt label="Образцовый ответ" value={d.ideal} onChange={v => set({ ideal: v })} />
+        <Txt label="Перевод ответа (виден в вариантах слева от Мии)" value={d.ru} placeholder="большую, пожалуйста" onChange={v => set({ ru: v })} />
         <Txt label="Слова вместо ** (через запятую)" value={d.fillers} onChange={v => set({ fillers: v })} />
         {FLAGS.map(([k, t]) => <Check key={k} label={t} checked={d[k]} onChange={on => flag(k, on)} />)}
         <Lines label="Мия отвечает" lines={d.react} onChange={v => set({ react: v })} />

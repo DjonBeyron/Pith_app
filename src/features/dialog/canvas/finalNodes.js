@@ -1,15 +1,14 @@
 // Финал-диалог → настоящие ноды холста урока (вкладка «Финал»). Тот же формат, что у урока: { id, seq, x, y, size, type, triggers: [{ id, if, then }], typeData }.
-//  • чат Пита до сцены — обычные ноды урока: текст, голосовое, видеосообщение, системное (схема правил), связаны триггерами, как в уроке;
+//  • чат Пита до сцены — обычные ноды урока: текст, голосовое, видеосообщение, системное (схема правил), связаны триггерами, как в уроке; сообщения, которые плеер
+//    ставит сам (задание, билет, вопрос о репетиции), — ноды «авто» (dlg_auto) без связей: видны на своём месте, не правятся и в диалог не пишутся;
 //  • «Кнопка: в сцену» → ходы сцены: «Мия спрашивает» с выходами на каждый ответ ученика и на каждое событие (молчит, не понят 1–3-й раз),
 //    «Ответ ученика» с выходом «дальше», «Мия: ответ не по сценарию»; после сцены — цепочка «Разбор Пита».
 // Положение нод: сохранённое (dialog.canvas.v1 / v2 — его пишет finalNodesCompile.js) или авто-раскладка слева направо. Обратно в диалог — finalNodesCompile.js. Чистые функции.
-import { asList, linesOf } from '../engine/dialogLines.js'
 import { makeDefaultTriggers } from '../../canvas/nodeDefaults.js'
 import { renumber, NODE_SLOT } from '../../canvas/nodeGraph.js'
 import { visitPart, orderTurns, turnEvents, chatBefore, chatAfter, targetsOf } from './finalParts.js'
-import { out, RULES_NOTE, nodeSummary } from './finalNodeModel.js'
+import { out, RULES_NOTE, nodeSummary, lines, askData, sayData } from './finalNodeModel.js'
 
-const lines = list => { const l = linesOf(list).map(x => ({ text: x.text ?? '', ru: x.ru ?? '' })); return l.length ? l : [{ text: '', ru: '' }] }
 const EVENT_OUT = { rephrase: 'dlg_silent', reprompt: 'dlg_miss1', pick: 'dlg_miss2', choices: 'dlg_miss2', giveUp: 'dlg_miss3', model: 'dlg_miss3' }
 const H = { text: 340, audio: 420, circle: 320, system: 340, go: 340 } // высоты развёрнутых нод чата (замер на доске) для авто-раскладки // оценка высоты ноды для авто-раскладки
 const MINI_W = 255, SAY_DX = MINI_W + 70
@@ -36,15 +35,22 @@ export function dialogToNodes(dialog, visit = 1) {
   }
   const zone = (id, label, color, x, y, width, height) => zones.push({ id, label, color, x: x - 26, y: y - 54, width: width + 52, height: height + 80 })
   const askKey = id => (id === 'end' || id == null ? 'out:back' : `ask:${id}`)
+  // Правило со счётчиком: выход на каждую ветку; rule — путь ветки («0», «1», у вложенного списка goto — «0.0», «0.1»), по нему обратная сборка возвращает связь на место
+  const ruleOuts = (rule, path = []) => rule.flatMap((r, i) => { const g = typeof r === 'object' && r ? r.goto : r, p = [...path, i]; return Array.isArray(g) ? ruleOuts(g, p) : [out('dlg_next', askKey(g), { rule: p.join('.') })] })
 
   // ── чат Пита до сцены: обычные ноды урока ──
   const before = chatBefore(dialog, visit)
   let y = 0
-  before.messages.forEach((m, i) => {
-    const next = i + 1 < before.messages.length ? `chat:${i + 1}` : 'go'
+  const own = before.messages.filter(m => !m.auto).length
+  let k = 0
+  before.messages.forEach(m => {
+    // Сообщение ставит плеер: нода «авто» стоит на своём месте в ленте, но в цепочку связей не входит — её удаление ничего не рвёт, в dialog.intro она не пишется
+    if (m.auto) { const n = mk(`auto:${m.id}`, 'dlg_auto', 0, y, 'mini', { content: m.text ?? '', auto: true, slot: m.id }, []); y += miniH(n) + 40; return }
+    const i = k++, next = k < own ? `chat:${k}` : 'go'
     const type = m.kind === 'voice' ? 'audio' : m.kind === 'circle' ? 'circle' : m.kind === 'rules' ? 'system' : 'text'
-    const data = type === 'audio' ? { file_id: null, text: m.text ?? '' } : type === 'circle' ? { file_id: null, crop: { x: 0, y: 0, scale: 1 }, lines: m.lines ?? [] }
-      : type === 'system' ? { content: RULES_NOTE, rules: true } : { content: m.text ?? '', replyToSeq: null, hardWrap: false }
+    const { id: _id, ...raw } = m // сообщение как в JSON: поля, которых нет в ноде (tone, bare), вернутся из него
+    const data = type === 'audio' ? { file_id: null, text: m.text ?? '', raw } : type === 'circle' ? { file_id: null, crop: { x: 0, y: 0, scale: 1 }, lines: m.lines ?? [], raw }
+      : type === 'system' ? { content: RULES_NOTE, rules: true } : { content: m.text ?? '', replyToSeq: null, hardWrap: false, raw }
     mk(`chat:${i}`, type, 0, y, 'max', data, makeDefaultTriggers(type, next))
     y += H[type] + 40
   })
@@ -70,16 +76,15 @@ export function dialogToNodes(dialog, visit = 1) {
       } else if (e.ev === 'nearPrompt' || e.ev === 'nearRecast') near[e.ev] = { id: mia(`mia:${turn.id}:${e.ev}`, e, []).id, intentId: e.intentId }
     }
     trig.push(...answers)
-    const { intents: _i, ...raw } = turn
-    const ask = mk(`ask:${turn.id}`, 'dlg_ask', x, top, 'mini', { id: turn.id, label: turn.label ?? '', role: turn.role ?? '', ask: lines(turn.ask), visualKind: turn.visual?.kind ?? '', visualItems: (turn.visual?.items ?? []).join(', '), raw }, trig)
+    const ask = mk(`ask:${turn.id}`, 'dlg_ask', x, top, 'mini', askData(turn), trig)
     drop(ask, 26)
     for (const n of nodes.filter(k => k.key.startsWith(`mia:${turn.id}:`))) drop(n) // события хода — под вопросом, в порядке лестницы
     let sy = top
     for (const it of turn.intents ?? []) {
       const rule = it.next ?? turn.next
-      const tr = it.retry ? [] : Array.isArray(rule) ? rule.map((r, idx) => out('dlg_next', askKey(targetsOf([r])[0]), { rule: idx })) : [out('dlg_next', askKey(targetsOf(rule)[0]))]
+      const tr = it.retry ? [] : Array.isArray(rule) ? ruleOuts(rule) : [out('dlg_next', askKey(targetsOf(rule)[0]))]
       if (it.target || it.transfer) tr.push(out('dlg_near1', near.nearPrompt?.intentId === it.id ? near.nearPrompt.id : null), out('dlg_near2', near.nearRecast?.intentId === it.id ? near.nearRecast.id : null))
-      const sn = mk(`say:${turn.id}:${it.id}`, 'dlg_say', x + SAY_DX, sy, 'mini', { id: it.id, say: asList(it.say).join('\n'), ideal: it.ideal ?? '', fillers: (it.fillers ?? []).join(', '), target: !!it.target, transfer: !!it.transfer, retry: !!it.retry, react: lines(it.react), recast: linesOf(it.recast).length ? lines(it.recast) : [], raw: it, rule: Array.isArray(rule) ? rule : null }, tr)
+      const sn = mk(`say:${turn.id}:${it.id}`, 'dlg_say', x + SAY_DX, sy, 'mini', sayData(it, rule), tr)
       sy += miniH(sn) + 22
     }
     const h = Math.max(ey, sy) - top

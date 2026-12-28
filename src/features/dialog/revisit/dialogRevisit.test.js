@@ -100,7 +100,7 @@ describe('память слов и темп Мии', () => {
   it('слова и глубина помощи уходят на сервер и из финала, и из повторного визита', () => {
     const fin = read('../ui/dialogFinish.js')
     expect(fin.split('lights: hints, words })').length - 1).toBe(2)
-    expect(read('../PitDialogFinal.jsx')).toContain('help: targetHelp(summary), words: phraseWords(given)')
+    expect(read('../ui/useDialogEnd.js')).toContain('help: targetHelp(summary), words: phraseWords(dialog)')
     expect(read('../../../shared/api/dialogVisitsApi.js')).toContain("if (error && words?.length) ({ data, error } = await supabase.rpc('dialog_visit_done', base))") // старая функция без p_words
   })
   it('Мия говорит медленнее только при низком уровне слуха; подписи и страховка идут в том же темпе', () => {

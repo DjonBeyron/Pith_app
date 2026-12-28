@@ -183,7 +183,7 @@ export default function CurriculumView({ curriculumId, curriculumTitle, isPro = 
       <PitDialogFinal
         dialog={playerData.pitDialog} lessonId={playingLessonId} finalTicket={isFinalNow ? { moduleId: curriculumId } : null}
         moduleId={user && lessons.length > 0 && playingLessonId === lessons[lessons.length - 1].id ? curriculumId : null}
-        onClose={() => setPlayerData(null)} onSummaryClose={finishPlayer}
+        onClose={() => setPlayerData(null)} onSummaryClose={finishPlayer} lessonXp={playerData.lessonXp ?? 0}
       />
     )
   }

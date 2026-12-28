@@ -285,7 +285,7 @@ export default function LaunchPreloader({
           onGhost={() => pick('start')}
         />
       ) : examIntro ? (
-        <ExamIntroDialog canStart={canStart} onStart={() => handleStart()} />
+        <ExamIntroDialog dialog={!!pitDialog} canStart={canStart} onStart={() => handleStart()} />
       ) : mayResume ? (
         <LaunchCtaSlot
           // pctLabel — см. LaunchSkeleton.jsx: пустая строка в скрытом <span>

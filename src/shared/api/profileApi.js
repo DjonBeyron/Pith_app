@@ -59,11 +59,11 @@ export async function startLesson(lessonId, { timeoutMs = START_LESSON_TIMEOUT_M
 // Начисляет XP за урок через серверный RPC. Клиент передаёт только id урока —
 // сумму награды считает сервер по своей копии урока, ровно один раз (повтор → 0).
 // Возвращает фактически начисленный XP.
-export async function completeLesson(lessonId) {
+export async function completeLesson(lessonId, { onError = null } = {}) { // onError — ошибка запроса: 0 без неё значит «уже начислено»
   if (!lessonId) return 0
 
   const { data, error } = await supabase.rpc('complete_lesson', { p_lesson_id: lessonId })
-  if (error) { console.error('[XP] complete_lesson RPC error:', error.message); return 0 }
+  if (error) { console.error('[XP] complete_lesson RPC error:', error.message); onError?.(error); return 0 }
   return data ?? 0
 }
 

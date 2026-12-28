@@ -53,8 +53,9 @@ export default function RaceTicketGate({ race, phase, myEntry, onEnter, onClose 
         </p>
         <p className={`racePopupText rtGateStatus${allowed ? '' : ' rtGateStatusOff'}`}>{status}</p>
         <p className="racePopupText rtGateHow">
-          <b>Как получить билет:</b> пройди Финал любого модуля, используя не
-          больше 3 подсказок. С одного модуля — только один билет.
+          <b>Как получить билет:</b> пройди Финал любого модуля до конца (в
+          финале-разговоре подсказки не мешают, в финале-уроке — не больше 3
+          подсказок). С одного модуля — только один билет.
         </p>
         {err && <p className="racePopupText rtGateStatusOff">{err}</p>}
         {allowed && (

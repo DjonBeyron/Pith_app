@@ -31,7 +31,7 @@ function withPart(dialog, visit, fn) {
 /** Заменить ссылку на ход во всех next (строка, список правил со счётчиком) */
 function mapNext(rule, fn) {
   if (rule == null) return rule
-  if (Array.isArray(rule)) return rule.map(r => (typeof r === 'object' && r ? { ...r, goto: fn(r.goto) } : fn(r)))
+  if (Array.isArray(rule)) return rule.map(r => (typeof r === 'object' && r ? { ...r, goto: Array.isArray(r.goto) ? mapNext(r.goto, fn) : fn(r.goto) } : fn(r))) // goto — id или вложенный список правил
   return fn(rule)
 }
 function relink(part, from, to) {

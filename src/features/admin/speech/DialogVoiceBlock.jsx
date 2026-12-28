@@ -71,7 +71,7 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
     setBusy(''); setStep(null); refreshQuota()
   }
   async function reset() {
-    if (!window.confirm('Сбросить всю озвучку «Микафе»? Диалог перестанет на неё ссылаться, а сами файлы удалятся с сервера при следующей записи диалога в урок.')) return
+    if (!window.confirm(`Сбросить всю озвучку «${dialog?.title || dialog?.id || 'диалога'}»? Диалог перестанет на неё ссылаться, а сами файлы удалятся с сервера при следующей записи диалога в урок.`)) return
     try { setTrash(await addToVoiceTrash(dialog, Object.values(voice ?? {}).map(v => v?.url))); await saveDialogVoice(dialog, {}); onVoice({}); setInfo('Озвучка сброшена') } catch (e) { setInfo(`Не получилось: ${e?.message ?? e}`) }
   }
   const left = q => (q ? `осталось ${Math.max(0, q.limit - q.used)} символов из ${q.limit}` : '…')

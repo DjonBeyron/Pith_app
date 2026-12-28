@@ -10,7 +10,7 @@ import { listWordMemory } from '../../shared/api/memoryApi.js'
 async function loadStarsMap(user, lessons) {
   const merged = new Map(getLocalStars())
   if (user && lessons.length > 2) {
-    const server = await fetchMyLessonStars(lessons.slice(1, -1).map(l => l.id))
+    const server = await fetchMyLessonStars(lessons.slice(1).map(l => l.id)) // и финал: звёзды финала-диалога
     server.forEach((v, id) => merged.set(id, Math.max(v, merged.get(id) ?? 0)))
   }
   return merged

@@ -57,6 +57,7 @@ const DEFAULT_TRIGGER = {
 // сохранить (уходит в первый триггер).
 // Ноды сцены финала-диалога: выходы заданы типом ноды (что означает каждый — dialog/canvas/finalNodeModel.js)
 const DIALOG_TRIGGERS = {
+  dlg_auto: [],
   dlg_go: ['dlg_tap'],
   dlg_ask: ['dlg_answer', 'dlg_silent', 'dlg_miss1', 'dlg_miss2', 'dlg_miss3'],
   dlg_say: ['dlg_next'],
