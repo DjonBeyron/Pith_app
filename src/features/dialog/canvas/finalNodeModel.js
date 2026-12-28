@@ -55,12 +55,12 @@ const cut = s => String(s ?? '').trim()
 const plain = say => cut(say).replace(/\([^()]*\)\?/g, ' ').replace(/\(([^()|]*)\|[^()]*\)/g, '$1').replace(/[()]/g, '').replace(/\s+/g, ' ').trim() // шаблон простыми словами: «(a)? (large|big) (one)?» → «large»
 
 /** Что делает нода сцены — одной-двумя строками для свёрнутой ноды: [{ who, text }]. Свёрнутая нода урока показывает только тип; у нод сцены без этого не видно, что случится */
-export function nodeSummary(n) {
+export function nodeSummary(n, npc = 'Мия') { // npc — имя собеседника сцены из данных финала (scene.npc / scene.names): на холсте другого финала вместо «Мия» стоит его собеседник
   const d = dataOf(n)
-  if (n.type === 'dlg_ask') return [{ who: 'Мия спрашивает', text: cut(d.ask?.[0]?.text) || '— вопроса нет —' }]
+  if (n.type === 'dlg_ask') return [{ who: `${npc} спрашивает`, text: cut(d.ask?.[0]?.text) || '— вопроса нет —' }]
   if (n.type === 'dlg_say') return [{ who: d.target ? 'Ученик · целевая фраза' : d.transfer ? 'Ученик · перенос' : 'Ученик', text: cut(d.ideal) || plain(String(d.say ?? '').split('\n')[0]) || '— ответа нет —' },
-    { who: d.retry ? 'Мия (ход не двигается)' : 'Мия', text: cut(d.react?.[0]?.text) || '—' }]
-  if (n.type === 'dlg_mia') return [{ who: `Если: ${cut(d.what) || 'ответ не по сценарию'}`, text: '' }, { who: d.auto ? 'Мия (стандартная реплика)' : 'Мия', text: cut(d.lines?.[0]?.text) || '—' },
+    { who: d.retry ? `${npc} (ход не двигается)` : npc, text: cut(d.react?.[0]?.text) || '—' }]
+  if (n.type === 'dlg_mia') return [{ who: `Если: ${cut(d.what) || 'ответ не по сценарию'}`, text: '' }, { who: d.auto ? `${npc} (стандартная реплика)` : npc, text: cut(d.lines?.[0]?.text) || '—' },
     { who: (n.triggers ?? []).some(t => t.if === 'dlg_pickto') ? '→ сама выбирает ответ, сцена идёт дальше' : '→ снова ждёт ответ ученика', text: '' }]
   if (n.type === 'dlg_outro') return [{ who: `Пит в чате${d.voice ? ' · голосовое' : ''}`, text: cut(d.title) }]
   if (n.type === 'dlg_auto') return [{ who: 'Пит · авто (ставит приложение)', text: cut(d.content) }]

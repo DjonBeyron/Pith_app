@@ -12,6 +12,7 @@ import DialogVoiceLines from './DialogVoiceLines.jsx'
 import '../../../styles/admin-speech.css'
 import '../../../styles/dialog-voice-lines.css'
 import { saveDialogVoice, loadVoiceTrash, addToVoiceTrash } from '../../dialog/dialogVoiceStore.js'
+import { ownUrls } from '../../dialog/dialogVoiceInherit.js'
 
 // «Озвучить Микафе» (Админ → «Голос» → тест финала-диалога): реплики Мии — голосом Мии (второй аккаунт ElevenLabs, тот же голос и ключи, что в игре «Встряхни
 // память»; выбрать голос можно в блоке «Голос Мии»), подсказки Пита — голосом Пита. Файл → R2 → карта озвучки лежит в настройках приложения
@@ -71,8 +72,8 @@ export default function DialogVoiceBlock({ dialog, voice, onVoice }) {
     setBusy(''); setStep(null); refreshQuota()
   }
   async function reset() {
-    if (!window.confirm(`Сбросить всю озвучку «${dialog?.title || dialog?.id || 'диалога'}»? Диалог перестанет на неё ссылаться, а сами файлы удалятся с сервера при следующей записи диалога в урок.`)) return
-    try { setTrash(await addToVoiceTrash(dialog, Object.values(voice ?? {}).map(v => v?.url))); await saveDialogVoice(dialog, {}); onVoice({}); setInfo('Озвучка сброшена') } catch (e) { setInfo(`Не получилось: ${e?.message ?? e}`) }
+    if (!window.confirm(`Сбросить всю озвучку «${dialog?.title || dialog?.id || 'диалога'}»? Диалог перестанет на неё ссылаться, а сами файлы удалятся с сервера при следующей записи диалога в урок (унаследованные от другого финала и нужные другим урокам — останутся).`)) return
+    try { setTrash(await addToVoiceTrash(dialog, ownUrls(voice))); await saveDialogVoice(dialog, {}); onVoice({}); setInfo('Озвучка сброшена') } catch (e) { setInfo(`Не получилось: ${e?.message ?? e}`) }
   }
   const left = q => (q ? `осталось ${Math.max(0, q.limit - q.used)} символов из ${q.limit}` : '…')
   const errs = Object.entries(failed)

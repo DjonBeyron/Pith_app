@@ -2,10 +2,10 @@
 import { npcById } from '../npcs/npcRegistry.js'
 import { placeById } from '../places/placeRegistry.js'
 import { migrateDialog } from './migrateDialog.js'
+import { isSampleCopy } from './sampleCopy.js'
 
 const NO_NPC = { name: 'собеседник', to: 'к собеседнику', dat: 'собеседнику', acc: 'собеседника', gen: 'собеседника', with: 'с собеседником', pron: 'ему', end: '' }
 const NO_PLACE = { title: 'сценка', to: 'в сценку', at: 'на месте', acc: 'сценку', sign: '' }
-export const PICKUP_KINDS = ['halves', 'sizes', 'menu'] // ходы «про еду»: у финала без scene.pickup предмет в конце есть, только если они есть
 
 export const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1)
 const filled = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => typeof v === 'string' && v.trim()))
@@ -32,8 +32,8 @@ export function textOf(dialog, key, fallback) {
   return typeof own === 'string' && own.trim() ? own : fallback
 }
 
-/** Предмет в конце сцены: scene.pickup, а без него — по опорам ходов */
-export const pickupOf = dialog => migrateDialog(dialog)?.scene?.pickup ?? ((dialog?.turns ?? []).some(t => PICKUP_KINDS.includes(t.visual?.kind)) ? 'pizzaBox' : 'none')
+/** Предмет в конце сцены: scene.pickup. Не указан — коробка пиццы только у копии образца «Микафе», у остальных предмета нет (линтер просит указать явно) */
+export const pickupOf = dialog => migrateDialog(dialog)?.scene?.pickup ?? (isSampleCopy(dialog) ? 'pizzaBox' : 'none')
 
 /** Подписи выбора вокруг репетиции */
 export function lessonText(dialog) {

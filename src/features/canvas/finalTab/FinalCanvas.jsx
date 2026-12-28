@@ -5,6 +5,8 @@ import FinalSceneForm from './FinalSceneForm.jsx'
 import FinalPlaceForm from './FinalPlaceForm.jsx'
 import { NodeTypeListContext } from '../NodeTypeListContext.js'
 import { FINAL_NODE_TYPES } from '../nodeTypes.js'
+import { FinalNpcContext } from './FinalNpcContext.js'
+import { npcNames } from '../../dialog/data/dialogNames.js'
 import { dialogToNodes } from '../../dialog/canvas/finalNodes.js'
 import { nodesToDialog } from '../../dialog/canvas/finalNodesCompile.js'
 import { visitPart } from '../../dialog/canvas/finalParts.js'
@@ -69,9 +71,9 @@ export default function FinalCanvas({ dialog, onChange, ref }) {
         <span className="fcNote">Ноды как в уроке: тяните, сворачивайте «‹», связи тяните от кружка, «+» над нодой добавляет следующую.</span>
       </div>
       <div className="fcBody">
-        <NodeTypeListContext.Provider value={FINAL_NODE_TYPES}>
+        <FinalNpcContext.Provider value={npcNames(dialog).name}><NodeTypeListContext.Provider value={FINAL_NODE_TYPES}>
           <CanvasBoard ref={boardRef} key={`${visit}:${board.rev}`} initialNodes={board.nodes} initialZones={board.zones} onNodesChange={onNodes} onZonesChange={onZones} emitDelayMs={250} />
-        </NodeTypeListContext.Provider>
+        </NodeTypeListContext.Provider></FinalNpcContext.Provider>
         {edit && <FinalNodeWindow key={edit.node.id} node={edit.node} allNodes={edit.all} onUpdate={p => boardRef.current?.updateNode(edit.node.id, p)} onClose={() => setEdit(null)} />}
         {side && (
           <aside className="fcSide" aria-label="Сцена">

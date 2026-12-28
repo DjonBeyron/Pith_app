@@ -37,9 +37,9 @@ export const NODE_TYPES = [
 export const DIALOG_NODE_TYPES = [
   { value: 'dlg_auto',  label: 'Пит: сообщение приложения (авто)', icon: Bot,              color: '#8a90a0', group: 'dialog' },
   { value: 'dlg_go',    label: 'Кнопка: в сцену',          icon: DoorOpen,               color: '#8a90a0', group: 'dialog' },
-  { value: 'dlg_ask',   label: 'Мия спрашивает',           icon: MessageCircleQuestion,  color: '#5b8def', group: 'dialog' },
+  { value: 'dlg_ask',   label: 'Собеседник спрашивает',    icon: MessageCircleQuestion,  color: '#5b8def', group: 'dialog' },
   { value: 'dlg_say',   label: 'Ответ ученика',            icon: MessageCircleReply,     color: '#3fbf7f', group: 'dialog' },
-  { value: 'dlg_mia',   label: 'Мия: если ответа нет или он не понят', icon: MessageCircleWarning,  color: '#e2605c', group: 'dialog' },
+  { value: 'dlg_mia',   label: 'Собеседник: если ответа нет или он не понят', icon: MessageCircleWarning,  color: '#e2605c', group: 'dialog' },
   { value: 'dlg_outro', label: 'Разбор Пита после сцены',  icon: ClipboardCheck,         color: '#b6fe3b', group: 'dialog' },
 ]
 // Что можно поставить на холст финала: сообщения чата Пита (те же ноды, что в уроке) и ноды сцены

@@ -1,15 +1,15 @@
 import { useCallback, useRef } from 'react'
 import { glossOf } from '../engine/dialogGloss.js'
-import { MIKAFE_ID } from '../engine/mikafeBrief.js'
+import { isSampleCopy } from '../data/sampleCopy.js'
 import { MIKAFE_PARTS } from '../engine/mikafeParts.js'
 
 // Тап по слову в облачке Мии (владелец 2026-12-21): Пит показывает перевод ИМЕННО этого слова — маленькой плашкой «слово — перевод» (PitToasts, word), а слово в облачке, пока плашка на экране, выделено цветом.
-// Перевод всей фразы по тапу убран. Словарик — dialog.gloss; у сохранённой копии «Микафе» без слова — словарик из кода (как список дел). Перевода нет — ничего не показываем (не выдумываем).
+// Перевод всей фразы по тапу убран. Словарик — dialog.gloss; у настоящей копии образца «Микафе» (его id и его ходы) без слова — словарик из кода (как список дел). Перевода нет — ничего не показываем (не выдумываем).
 
 /** Нажатое слово → { word, text } | null */
 export function wordTipOf(dialog, raw) {
   const word = String(raw ?? '').trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')
-  const ru = word ? glossOf(dialog, word) || (dialog?.id === MIKAFE_ID ? glossOf(MIKAFE_PARTS, word) : '') : ''
+  const ru = word ? glossOf(dialog, word) || (isSampleCopy(dialog) ? glossOf(MIKAFE_PARTS, word) : '') : ''
   return ru ? { word, text: `${word} — ${ru}` } : null
 }
 

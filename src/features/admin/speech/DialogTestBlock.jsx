@@ -9,6 +9,7 @@ import { closeGameMic } from '../../../shared/lib/gameMic.js'
 import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
 import { savePitDialog, readPitDialog } from '../../dialog/dialogApi.js'
 import DialogVoiceBlock from './DialogVoiceBlock.jsx'
+import { isSampleCopy } from '../../dialog/data/sampleCopy.js'
 import { loadDialogVoice } from '../../dialog/dialogVoiceStore.js'
 
 // Админ → «Голос» → «Финал-диалог»: пройти диалог всей цепочкой (образец «Микафе» — engine/mikafeParts.js; выбран модуль, в финале которого уже лежит диалог, — играется и озвучивается ОН) — чат Пита → кафе → чат с разбором — без урока и модуля. Тап по кнопке — жест:
@@ -36,6 +37,9 @@ export default function DialogTestBlock() {
   const errors = problems.filter(p => p.level === 'error').length
   async function put(sample) {
     if (!finalOf) return
+    const there = own?.of === finalOf ? own.dialog : await readPitDialog(finalOf).catch(() => undefined) // что лежит в финале СЕЙЧАС: чужой финал образцом не затираем
+    if (sample && there === undefined) { setSaved('Не получилось проверить, что лежит в финале модуля, — образец не записан'); return }
+    if (sample && there && !isSampleCopy(there)) { setSaved(`⚠ В финале этого модуля лежит свой диалог «${there.title || there.id}» — образец поверх него не пишется. Замените его во вкладке «Финал» канваса (⇄), если это и нужно.`); return }
     const dialog = sample ? { ...MIKAFE, voice: await loadDialogVoice(MIKAFE).catch(() => ({})) } : null // в финал пишется образец со своей озвучкой, даже если сейчас играется диалог модуля
     const what = dialog ? 'ЗАПИСАТЬ образец «Микафе» в финал' : 'УБРАТЬ диалог из финала'
     if (!window.confirm(`${what} модуля «${mods.find(m => m.id === modId)?.title}»? Игроки этого модуля увидят ${dialog ? 'диалог вместо чат-финала' : 'обычный чат-финал'}.`)) return
@@ -65,7 +69,7 @@ export default function DialogTestBlock() {
           <option value="">— финал какого модуля —</option>
           {mods.map(m => <option key={m.id} value={m.id}>{m.title || m.id}</option>)}
         </select>
-        <button type="button" className="aspChip" disabled={!finalOf} onClick={() => put(true)}>Записать образец «Микафе» в финал</button>
+        <button type="button" className="aspChip" disabled={!finalOf || (own?.of === finalOf && !!own.dialog && !isSampleCopy(own.dialog))} title="Только в пустой финал или поверх копии образца: свой финал образцом не затирается" onClick={() => put(true)}>Записать образец «Микафе» в финал</button>
         <button type="button" className="aspChip" disabled={!finalOf} onClick={() => put(false)}>Убрать из финала</button>
       </div>
       {saved && <p className="aspHint" role="status" data-testid="dialog-attach-note">{saved}</p>}

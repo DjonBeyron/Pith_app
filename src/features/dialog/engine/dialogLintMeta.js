@@ -4,9 +4,9 @@
 //  • свой чат до сцены (вид сообщений) и заготовки разбора после (известные ключи, длина). Репетиция — dialogLintLesson.js. Чистые функции, без React.
 import { asList, linesOf } from './dialogLines.js'
 import { VISUAL_KINDS, isKnownIcon } from './dialogIconNames.js'
-import { MIKAFE_ID } from './mikafeBrief.js'
 import { rulesStarsText, TICKET_TEXT, askText } from '../ui/dialogChatText.js'
 import { lintPlace } from './dialogLintPlace.js'
+import { lintOwn } from './dialogLintOwn.js'
 
 const CYRILLIC = /[Ѐ-ӿ]/
 const err = (path, text) => ({ level: 'error', path, text })
@@ -21,15 +21,6 @@ export const OUTRO_KEYS = ['back', 'inexact', 'unclear', 'skippedSome', 'note', 
 export const OUTRO_LIVE = ['back', 'wishDone', 'wishMissed', 'clean', 'helped', 'assisted', 'bye']
 const MAX_OUTRO_TEXT = 200, MAX_CIRCLE = 300
 const ID_FORMAT = /^[a-z0-9]+(-[a-z0-9]+)*$/i
-/** Ходы образцов «Микафе» (три версии образца с одним id и их второй визит): по ним видно, что под этим id лежит уже другой диалог — своих ходов больше половины */
-const MIKAFE_TURNS = [
-  ['hello', 'order', 'size', 'taste', 'half', 'dessert', 'drink', 'salad', 'coffee', 'bye', 'bye-more'],
-  ['order', 'size', 'taste', 'both', 'drink', 'dessert', 'why', 'bigbill', 'recall', 'bill'],
-  ['hello', 'order', 'size', 'taste', 'both', 'dessert', 'why', 'bill'],
-  ['drinks', 'both2', 'bigcake', 'bye'],
-]
-const isMikafeScene = ids => MIKAFE_TURNS.some(s => ids.filter(id => s.includes(id)).length * 2 >= ids.length)
-
 /** Картинки и переводы ходов (первый визит или второй: at — начало пути) */
 function lintTurns(turns, at, p) {
   ;(turns ?? []).forEach((t, ti) => {
@@ -47,16 +38,14 @@ function lintTurns(turns, at, p) {
   })
 }
 
-/** @returns {{ level, path, text }[]} */
-export function lintMeta(d) {
+/** @param {{ takenIds?: string[] }} [opts] takenIds — id финалов других уроков (нет списка — уникальность id не проверяется) @returns {{ level, path, text }[]} */
+export function lintMeta(d, opts = {}) {
   const p = []
   // id и название
   const id = str(d.id)
   if (!id) p.push(err('id', 'у финала нет id — по нему хранятся озвучка и замечания'))
   else if (!ID_FORMAT.test(id)) p.push(err('id', `id «${id}»: только латиница, цифры и дефис (например cafe-pizza)`))
-  else if (id === MIKAFE_ID) {
-    if (!isMikafeScene((d.turns ?? []).map(t => t?.id))) p.push(warn('id', `id «${MIKAFE_ID}» — это образец «Микафе», а ходы уже другие: новый финал с этим id делит с «Микафе» озвучку и замечания — дайте свой id`))
-  }
+  p.push(...lintOwn(d, opts))
   if (!str(d.title)) p.push(err('title', 'нет названия финала (title) — оно стоит на кнопке перехода и в итоге'))
   // сцена и просьба Пита
   if (!d.scene || typeof d.scene !== 'object' || Array.isArray(d.scene)) p.push(err('scene', 'нет сцены (scene: { place, npc, coach, brief })'))

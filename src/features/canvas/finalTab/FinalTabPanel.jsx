@@ -14,7 +14,12 @@ import { parseDialogJson } from '../../dialog/dialogImport.js'
 import { savePitDialog, readPitDialog, dialogPrint } from '../../dialog/dialogApi.js'
 import { migrateDialog } from '../../dialog/data/migrateDialog.js'
 import { loadDialogVoice } from '../../dialog/dialogVoiceStore.js'
-import { voiceStats } from '../../dialog/dialogVoice.js'
+import { voiceStats, collectVoiceLines } from '../../dialog/dialogVoice.js'
+import { pruneVoice, markInherited } from '../../dialog/dialogVoiceInherit.js'
+import { loadOtherFinals, takenIdsOf } from '../../dialog/dialogOthers.js'
+import { isSampleCopy } from '../../dialog/data/sampleCopy.js'
+import { newFinalDialog, copyAsNew, freeId } from '../../dialog/data/newFinal.js'
+import { patchId } from '../../dialog/canvas/finalMetaEdit.js'
 import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
 import { unlockSceneAudio } from '../../scene/v2/sceneAudioUnlock.js'
 import '../../../styles/canvas/final-tab.css'
@@ -40,15 +45,17 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
   const [saving, setSaving] = useState(false)
   const [play, setPlay] = useState(0)
   const [tab, setTab] = useState('canvas')
+  const [taken, setTaken] = useState(null) // id финалов ДРУГИХ уроков (null — ещё не прочитаны / сбой): занятый id — ошибка проверки, запись закрыта
   const mod = mods.find(m => m.id === modId) ?? null
   const finalId = mod?.lesson_ids?.at(-1) ?? null
-  const parsed = useMemo(() => parseDialogJson(json), [json])
+  const parsed = useMemo(() => parseDialogJson(json, taken ? { takenIds: taken } : {}), [json, taken])
   const dialog = parsed.dialog
 
   const loadFinal = useCallback(async (list, id) => {
-    setModId(id); setNote(''); setSaved('')
+    setModId(id); setNote(''); setSaved(''); setTaken(null)
     const fin = list.find(m => m.id === id)?.lesson_ids?.at(-1)
     if (!fin) return
+    loadOtherFinals(fin).then(f => setTaken(takenIdsOf(f))).catch(() => {}) // не прочиталось — уникальность id проверится ещё раз при записи
     try {
       const d = migrateDialog(await readPitDialog(fin)) // копия старого формата открывается уже с текстами в данных
       setJson(d ? JSON.stringify(d, null, 2) : ''); setSaved(snap(d, d?.voice ?? {}))
@@ -65,30 +72,47 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
     return () => { live = false }
   }, [dialog?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setDialog = d => setJson(JSON.stringify(d, null, 2)) // правка с холста: JSON — единственный источник
+  const setDialog = d => { // правка с холста: JSON — единственный источник. Сменили id — вся озвучка (и свежая из настроек прежнего id) едет в диалог унаследованной: звучит, но файлы оригинала копия не удаляет
+    const moved = dialog && d?.id !== dialog.id ? { ...d, voice: markInherited({ ...(d.voice ?? {}), ...voice }) } : d
+    setJson(JSON.stringify(moved, null, 2))
+  }
+  const live = useMemo(() => (dialog ? pruneVoice(voice, collectVoiceLines(dialog).map(l => l.key)) : {}), [dialog, voice]) // в урок пишутся только реплики этого диалога: записи убранных реплик и чужого финала остаются в настройках, файлы не трогаются
   // «📤»: слова владельца о финале (и сам диалог файлом) уходят в GitHub, ветка logs — по ним правится диалог и свод правил (FinalRules.jsx)
   const sendNote = (comment, opts) => sendLogs({ comment, ...opts, journal: { name: `pithy-final-${dialog?.id ?? 'empty'}.json`, text: json || '(диалога нет)' }, debugLines: [], last: null })
-  const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...dialog, voice }, null, 2)], { type: 'application/json' })); a.download = `${dialog.id ?? 'final'}.pit-dialog.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+  const download = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ ...dialog, voice: live }, null, 2)], { type: 'application/json' })); a.download = `${dialog.id ?? 'final'}.pit-dialog.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
   async function save(remove) {
     if (!finalId) return
     const what = remove ? 'УБРАТЬ диалог из финала' : 'ЗАПИСАТЬ диалог в финал'
     if (!window.confirm(`${what} модуля «${mod.title}»? Игроки этого модуля увидят ${remove ? 'обычный чат-финал' : 'диалог вместо чат-финала'}.`)) return
     setSaving(true)
     try {
-      await savePitDialog(finalId, remove ? null : { ...dialog, voice }); setSaved(remove ? '' : snap(dialog, voice))
-      setNote(remove ? `✓ Убрано и проверено: финал снова чат-урок · ${stamp()}` : `✓ Записано и проверено: сервер вернул тот же диалог, ходов ${dialog.turns?.length ?? 0}, озвучено реплик ${Object.keys(voice).length} · ${stamp()}`)
+      if (!remove) { // id финала свободен? Проверяем по свежему списку: за время правки его мог занять другой урок
+        const ids = await loadOtherFinals(finalId).then(takenIdsOf).catch(() => null)
+        if (ids) setTaken(ids)
+        if (ids?.includes(dialog.id)) { setNote(`⚠ НЕ записано: id «${dialog.id}» уже занят финалом другого урока — дайте этому финалу свой id (кнопка ниже)`); setSaving(false); return }
+        if (!ids && !window.confirm('Не удалось проверить, свободен ли id финала (нет связи с сервером?). Если такой же id у финала другого урока, они разделят озвучку и замечания. Записать всё равно?')) { setSaving(false); return }
+      }
+      await savePitDialog(finalId, remove ? null : { ...dialog, voice: live }); setSaved(remove ? '' : snap(dialog, live))
+      setNote(remove ? `✓ Убрано и проверено: финал снова чат-урок · ${stamp()}` : `✓ Записано и проверено: сервер вернул тот же диалог, ходов ${dialog.turns?.length ?? 0}, озвучено реплик ${Object.keys(live).length} · ${stamp()}`)
     } catch (e) { setNote(`⚠ НЕ записано: ${e?.message ?? e}`) }
     setSaving(false)
   }
   const onFile = async e => { const f = e.target.files?.[0]; if (f) { setJson(await f.text()); setNote(`Загружен файл «${f.name}» — в финал ещё не записан (💾)`); e.target.value = '' } }
   const errors = parsed.problems.filter(p => p.level === 'error').length
   const warns = parsed.problems.length - errors
-  const dirty = !!finalId && !!dialog && voiceOf === dialog.id && snap(dialog, voice) !== saved // как точка на «Сохранить» у обычного урока: есть что отправить на сервер
+  const dirty = !!finalId && !!dialog && voiceOf === dialog.id && snap(dialog, live) !== saved // как точка на «Сохранить» у обычного урока: есть что отправить на сервер
   const unvoiced = useMemo(() => { if (!dialog || voiceOf !== dialog.id) return 0; const v = voiceStats(dialog, voice); return v.mia.total - v.mia.done + v.pit.total - v.pit.done }, [dialog, voice, voiceOf]) // неозвученные реплики: Мия в сцене будет МОЛЧАТЬ (журнал владельца v3.3.443)
   const check = dialog ? { tone: errors ? 'err' : warns ? 'warn' : '', text: errors ? `Ошибок: ${errors}` : warns ? `Замечаний: ${warns}` : 'Проверка чиста' } : null
-  const takeSample = () => { setJson(JSON.stringify({ ...MIKAFE, sampleRev: SAMPLE_REV }, null, 2)); setNote('Загружен образец «Микафе» — в финал ещё не записан (💾)') }
-  const stale = !!dialog && dialog.id === MIKAFE.id && dialog.sampleRev !== SAMPLE_REV && snap({ ...dialog, sampleRev: undefined }, {}) !== SAMPLE // диалог взят из ПРЕЖНЕЙ версии образца: предлагаем свежую. Свои правки после загрузки образца (холст, «Разбор») плашку не возвращают (владелец 2026-12-11)
-  const empty = <p className="ftEmpty">Диалога нет: выберите модуль слева вверху, либо возьмите образец «Микафе» или импортируйте .json (кнопка ⇄).</p>
+  const takeSample = () => { // образец ЗАМЕНЯЕТ диалог на экране: о своём финале спрашиваем всегда, о копии образца — тоже (правки автора в ней пропадут)
+    if (dialog && !window.confirm(isSampleCopy(dialog) ? 'Заменить диалог свежим образцом «Микафе»? Ваши правки в этой копии пропадут.' : `На экране ваш финал «${dialog.title || dialog.id}» — это НЕ образец. Заменить его образцом «Микафе»? Весь текст финала пропадёт.`)) return
+    if (taken?.includes(MIKAFE.id)) { setNote(`⚠ Образец не загружен: id «${MIKAFE.id}» уже занят финалом другого урока. Возьмите «Новый финал» или откройте тот финал и сделайте «Копию как новый»`); return }
+    setJson(JSON.stringify({ ...MIKAFE, sampleRev: SAMPLE_REV }, null, 2)); setNote('Загружен образец «Микафе» — в финал ещё не записан (💾)')
+  }
+  const takeNew = () => { if (dialog && !window.confirm('Начать новый пустой финал? Диалог на экране заменится каркасом (в уроке ничего не изменится, пока не нажмёте 💾).')) return; setJson(JSON.stringify(newFinalDialog(taken ?? []), null, 2)); setNote('Новый финал: замените заглушки «ЗАПОЛНИТЕ» своим текстом (панель «Сцена», ноды, «Репетиция») — до этого запись закрыта') }
+  const takeCopy = () => { const c = copyAsNew(dialog, voice, taken ?? []); setJson(JSON.stringify(c, null, 2)); setNote(`Копия под новым id «${c.id}»: озвучка работает как унаследованная (файлы оригинала копия не удаляет). В финал ещё не записана (💾)`) }
+  const idTaken = !!dialog && !!taken?.includes(dialog.id)
+  const stale = !!dialog && isSampleCopy(dialog) && dialog.sampleRev !== SAMPLE_REV && snap({ ...dialog, sampleRev: undefined }, {}) !== SAMPLE // НАСТОЯЩАЯ копия образца (его id и его ходы) взята из ПРЕЖНЕЙ версии: предлагаем свежую; свой финал с тем же id плашку не получает. Свои правки после загрузки образца (холст, «Разбор») плашку не возвращают (владелец 2026-12-11)
+  const empty = <p className="ftEmpty">Диалога нет: выберите модуль слева вверху, либо начните «Новый финал», возьмите образец «Микафе» или импортируйте .json (кнопка ⇄).</p>
 
   return createPortal(
     <div className="ftPage" role="region" aria-label="Финал модуля — диалог Пита">
@@ -96,15 +120,16 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
         onSave={() => save(false)} onRemove={() => save(true)} onPlay={() => { unlockSceneAudio(); setPlay(n => n + 1) }} onClose={onClose} check={check} unvoiced={unvoiced} sendNote={sendNote} onNote={setNote} />
       {(note || parsed.error) && <p className={`canvasSyncStatus${parsed.error || note.startsWith('⚠') ? ' ftNote--err' : ''}`} role="status">{parsed.error ?? note}</p>}
       {stale && <p className="canvasSyncStatus ftNote--err">Вышла новая версия образца «Микафе»{dialog.lesson ? '' : ' — в нём нет «Урока с Питом»'}. Новый образец заменит текст диалога (озвучка совпавших реплик останется), потом запишите 💾. <button type="button" className="ftSampleBtn" onClick={takeSample} data-testid="final-take-sample">Загрузить новый образец</button></p>}
+      {idTaken && <p className="canvasSyncStatus ftNote--err" data-testid="final-id-taken">id «{dialog.id}» уже занят финалом другого урока: по id хранятся озвучка, замечания и отметки ученика. Запись закрыта, пока id не свой. <button type="button" className="ftSampleBtn" onClick={() => setDialog(patchId(dialog, freeId(dialog.id, taken)))} data-testid="final-new-id">Дать новый id</button></p>}
       <div className="ftMain">
         {tab === 'canvas' && (dialog ? <FinalCanvas dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'review' && (dialog ? <FinalReview dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'lesson' && (dialog ? <FinalLessonEditor dialog={dialog} onChange={setDialog} /> : empty)}
         {tab === 'voice' && (dialog ? <div className="ftPad"><DialogVoiceBlock dialog={dialog} voice={voice} onVoice={setVoice} /></div> : empty)}
         {tab === 'rules' && <FinalRules />}
-        {tab === 'json' && <FinalJson json={json} onJson={setJson} canExport={!!dialog} onExport={download} onFile={onFile} onSample={takeSample} />}
+        {tab === 'json' && <FinalJson json={json} onJson={setJson} canExport={!!dialog} onExport={download} onFile={onFile} onSample={takeSample} onNew={takeNew} onCopy={dialog ? takeCopy : null} />}
       </div>
-      {play > 0 && dialog && <div className="dlgOverlay"><PitDialogFinal key={play} dialog={{ ...dialog, voice }} lessonId={null} finalTicket={null} onClose={() => setPlay(0)} onSummaryClose={() => setPlay(0)} /></div>}
+      {play > 0 && dialog && <div className="dlgOverlay"><PitDialogFinal key={play} dialog={{ ...dialog, voice: live }} lessonId={null} finalTicket={null} onClose={() => setPlay(0)} onSummaryClose={() => setPlay(0)} /></div>}
     </div>,
     document.body,
   )

@@ -28,5 +28,5 @@ export async function savePitDialog(lessonId, dialog) {
   const back = await readPitDialog(lessonId)
   if (dialogPrint(back) !== dialogPrint(dialog)) { dbg('[DB WARN] pitDialog verify mismatch', lessonId); throw new Error('Записал, но сервер вернул другое — запись не подтвердилась, попробуйте ещё раз') }
   dbg('[DB OK] pitDialog saved and verified', lessonId)
-  if (dialog) await purgeVoiceTrash(dialog) // запись подтверждена: прежние файлы озвучки, которых нет в записанной карте, удаляем с сервера (не бросает)
+  if (dialog) await purgeVoiceTrash(dialog, { lessonId }) // чужие файлы (финалы других уроков) не трогаются; запись подтверждена: прежние файлы озвучки, которых нет в записанной карте, удаляем с сервера (не бросает)
 }

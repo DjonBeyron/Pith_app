@@ -51,7 +51,7 @@ describe('buildStats: настоящая статистика', () => {
   it('подпись хода: своя (label) или по роли', () => {
     expect(turnLabel({ turns: [{ id: 'x', label: 'про друзей' }] }, 'x')).toBe('про друзей')
     expect(turnLabel(MIKAFE, 'drink')).toBe('про напиток')
-    expect(turnLabel({ turns: [{ id: 'z', role: 'choice' }] }, 'z')).toBe('про выбор')
-    expect(turnLabel(MIKAFE, 'nope')).toBe('в диалоге')
+    expect(turnLabel({ turns: [{ id: 'z', role: 'choice' }] }, 'z')).toBe('на вопросе с выбором')
+    expect(turnLabel(MIKAFE, 'nope')).toBe('в разговоре')
   })
 })

@@ -95,7 +95,7 @@ export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, on
       const { file, wordTimings, exact } = who === 'mia' && speaker === 'mia' ? await speak(say || text, miaVoiceSpec()) : await speak(say || text)
       const blob = URL.createObjectURL(file)
       const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
-      const prev = map[key]?.url
+      const prev = map[key]?.inherited ? null : map[key]?.url // унаследованный файл (копия финала) принадлежит оригиналу — в корзину не идёт
       const timed = timingsFromTts(wordTimings, duration)
       map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(who === 'mia' && speaker !== 'mia' ? { npc: speaker } : {}), ...(say ? { say, mouth: timed } : {}), ...(exact && timed.length ? { exact: true } : {}), ...(by ? { by } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
       if (prev && prev !== url && !replaced.includes(prev)) replaced.push(prev)

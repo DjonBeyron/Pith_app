@@ -1387,7 +1387,6 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `lesson/lessonVoice.js` | Голос Пита в уроке: реплика через звук сцены финала, часы для печати фразы и заливки пилюли, рот по громкости файла; нет озвучки — тишина на время чтения. |
 | `lesson/lessonHear.js` | Слух урока поверх слушателя фраз игры (`pitrace/racePhraseListener.js`): слушает выбранную пилюлю, без выбора сообщает «говорит, не выбрав»; слуха нет — урок касаниями. |
 | `lesson/lessonLog.js` | Журнал репетиции с Питом (+ тест): ходы ленты пилюль (кадры, расхождение анимаций), смены состояния, реплики Пита, лаги; файл `pithy-lesson-…` уходит в GitHub кнопкой 📤 в репетиции (админ). |
-| `lesson/lessonStore.js` | Тексты чата вокруг репетиции (выбор «репетиция / кафе», карточка, реплики), порог `PASS_PART` и запись «пройдена» (localStorage). |
 | `lesson/PitLesson.jsx` | Экран «урока с Питом» в стиле игры «Встряхни память»: лента, пилюли-капсулы встают в центре, фраза кафе сверху печатается в такт голосу, Пит внизу. |
 | `lesson/LessonPills.jsx` | Столбик пилюль репетиции (текущие или уезжающие прошлые): сказанные слова закрашиваются по словам, значок микрофона и галочка не перекрывают текст, подпись «нажми / слушай Пита / говори». |
 | `lesson/lesson.test.js` | Тесты сценария, хода, слуха и голоса урока. |
@@ -1439,6 +1438,15 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `canvas/finalTab/FinalSceneForm.jsx` | Панель «Сцена» редактора финала: id, фраза, задание, просьба Пита, wish |
 | `canvas/finalTab/FinalLessonJson.jsx` | Поле JSON шагов репетиции с проверкой линтером перед записью |
 | `scripts/final-gate.mjs` | Шлюз финала: `node scripts/final-gate.mjs файл.json` — линтер + круговой путь холста, «замечаний нет» |
+| `dialog/data/sampleCopy.js` | `isSampleCopy` / `hasSampleTurns`: копия образца = его id и его ходы |
+| `dialog/data/newFinal.js` | Каркас «Новый финал», «Копия как новый», свободный id |
+| `dialog/data/breakfastFinal.js` | Пробный финал «Завтрак» — только для тестов независимости |
+| `dialog/data/independence.test.js` | Итоговый тест: второй финал ничего не делит с «Микафе» |
+| `dialog/dialogOthers.js` | Финалы других уроков: занятые id и чужие адреса озвучки |
+| `dialog/dialogVoiceInherit.js` | Пометка унаследованной озвучки копии, свои адреса, чистка карты до реплик диалога |
+| `dialog/engine/dialogLintOwn.js` | Линтер независимости: id, предмет, заглушки, тексты образца, ссылки wish, подписи ходов (+ тест) |
+| `canvas/finalTab/FinalWishJson.jsx` | JSON-поле «разбор принесённого» (wish.misses/item) с проверкой |
+| `canvas/finalTab/FinalNpcContext.js` | Имя собеседника для подписей нод холста |
 | `canvas/finalTab/FinalPlaceForm.jsx` | Форма «Место, собеседник, предмет, тексты Пита» в панели «Сцена» |
 | `canvas/finalTab/lesson/FinalLessonEditor.jsx` | Вкладка «Репетиция» редактора финала: черновик, лента карточек, запись |
 | `canvas/finalTab/lesson/LessonAddStep.jsx` | Добавить шаг: пустой или из реплики сцены |

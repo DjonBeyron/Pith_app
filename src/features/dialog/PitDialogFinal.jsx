@@ -22,7 +22,8 @@ import { useVoiceWarm } from './ui/useVoiceWarm.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
 import PitLesson from './lesson/PitLesson.jsx'
 import { lessonOf, lessonVoiceLines } from './lesson/lessonScript.js'
-import { saveLesson } from './lesson/lessonStore.js'
+import { collectVoiceLines } from './dialogVoice.js'
+import { pruneVoice } from './dialogVoiceInherit.js'
 import { lessonText, placeNames } from './data/dialogNames.js'
 import { migrateDialog } from './data/migrateDialog.js'
 import { dialogSound } from './ui/dialogSound.js'
@@ -58,7 +59,8 @@ export default function PitDialogFinal({ dialog: source, lessonId, finalTicket =
   }, [given])
   const dialog = useMemo(() => ({ ...given, voice }), [given, voice])
   const lessonUrls = useMemo(() => lessonVoiceLines(given).map(l => voice[l.key]?.url).filter(Boolean), [given, voice])
-  const { srcOf } = useVoiceWarm(voice, lessonUrls) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
+  const warm = useMemo(() => pruneVoice(voice, collectVoiceLines(given).map(l => l.key)), [given, voice]) // прогреваются только реплики ЭТОГО диалога: записи, оставшиеся в карте от другого финала или от убранных реплик, не качаются
+  const { srcOf } = useVoiceWarm(warm, lessonUrls) // файлы озвучки скачиваются, пока идёт чат перед сценой: реплики играют сразу, без секунды ожидания (журнал v3.3.411)
   const [{ entry, save }] = useState(() => checkpoint)
   const [stage, setStage] = useState(entry.stage) // intro → scene → exit (сцена растворяется) → outro
   const [finish, setFinish] = useState(false) // итог урока поверх чата: разбор досмотрен (сам через паузу, тап, кнопка «Итог» или стрелка)
@@ -92,14 +94,14 @@ export default function PitDialogFinal({ dialog: source, lessonId, finalTicket =
   const onDive = useCallback(() => { if (backRef.current) return false; setUnder(true); setPass('cafe'); return true }, [])
   const endLesson = useCallback(res => {
     backRef.current = !res?.done
-    if (res?.done) { dialogSound.end(); saveLesson(given.id, res.picks); setLessonDone(true); save({ stage: 'cafe', lessonDone: true, resume: null }); setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
+    if (res?.done) { dialogSound.end(); setLessonDone(true); save({ stage: 'cafe', lessonDone: true, resume: null }); setPass('cafe'); return } // репетиция пройдена (одна волна, владелец 2026-12-18): Пит сказал «пошли за пиццей» — сразу переход в кафе; репетиция стоит под переходом, пока он не закроет экран
     backToChatAudio('репетиция на паузе') // стрелка «назад» — касание: микрофон закрыт по-настоящему, звуки чата созданы заново (ui/chatAudioBack.js)
     const at = { step: res?.step ?? 0, picks: res?.picks ?? {}, tr: res?.tr }
     setResume(at)
     save({ stage: 'chat', resume: at })
     setPaused(true)
     setTimeout(() => { setLessonOn(null); say('text', labels.paused) }, DIVE_MS) // Пит успевает нырнуть вниз (PitLesson), потом репетиция снимается и чат «печатает» — уже на виду (владелец 2026-12-23: «звук точек слышу, а чата ещё не вижу»)
-  }, [given.id, say, save, labels])
+  }, [say, save, labels])
   const onStep = useCallback(at => save({ stage: 'lesson', resume: at }), [save])
   const pick = useCallback(id => { clog('pick', id); pillWin(); /* звук выбора один для обоих путей (владелец 2026-12-23), синтезом: файл интерфейса на iPhone запаздывал */ say('me', id === 'lesson' ? (paused ? labels.resumeLesson : labels.pickLesson) : (paused || lessonDone ? labels.resumeCafe : labels.pickCafe)); if (id === 'lesson') startLesson(); else leave('cafe') }, [say, startLesson, paused, lessonDone, leave, labels])
   const arrive = useCallback(() => { if (pass === 'cafe') { save({ stage: 'cafe' }); setStage('scene'); setLessonOn(null) } else setLessonOn(l => (l ? { ...l, shown: true } : l)) }, [pass, save])

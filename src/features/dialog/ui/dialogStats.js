@@ -1,9 +1,9 @@
 // Настоящая статистика прохождения для разбора Пита в чате (владелец 2026-12-01: «что сказано неточно, что пропущено, сколько раз обращались к Питу за помощью»): считается по журналу
 // разговора (dialogRun.log) и итогу режиссёра (summary) — без ощущений. Чистая функция; тексты из неё собирает dialogChatText.outroMessages.
 // label хода — человеческое имя (turn.label у автора, иначе по роли) — чтобы в чате было «на вопросе про друзей», а не «ход taste».
-const ROLE_LABEL = { warmup: 'про заказ', choice: 'про выбор', target: 'про твою фразу', transfer: 'про десерт', close: 'про счёт' }
+const ROLE_LABEL = { warmup: 'в начале разговора', choice: 'на вопросе с выбором', target: 'на главной фразе', transfer: 'на похожем вопросе', close: 'в конце разговора' } // без слов про заказ и десерт: финал может быть о чём угодно; линтер просит дать ходу свою подпись
 
-export const turnLabel = (dialog, id) => { const t = dialog?.turns?.find(x => x.id === id); return t?.label || ROLE_LABEL[t?.role] || 'в диалоге' }
+export const turnLabel = (dialog, id) => { const t = dialog?.turns?.find(x => x.id === id); return t?.label || ROLE_LABEL[t?.role] || 'в разговоре' }
 
 
 const isHelp = l => l.kind === 'help' || (l.kind === 'side' && l.intent === 'help')

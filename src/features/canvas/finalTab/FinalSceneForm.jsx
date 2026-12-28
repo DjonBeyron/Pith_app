@@ -1,4 +1,5 @@
 import { TextField, CommitField } from './FinalFields.jsx'
+import FinalWishJson from './FinalWishJson.jsx'
 import { patchMeta } from '../../dialog/canvas/finalEdit.js'
 import { patchId, patchTarget, patchBriefStep, addBriefStep, removeBriefStep, setWish, listOf, listText, answerIds } from '../../dialog/canvas/finalMetaEdit.js'
 
@@ -12,7 +13,7 @@ export default function FinalSceneForm({ dialog, visit, brief, onChange }) {
     <div className="fcForm" data-testid="final-scene-form">
       <h4>Сцена</h4>
       <CommitField label="id финала (латиница, цифры, дефис)" value={dialog.id} placeholder="cafe-pizza" testId="final-id" onCommit={v => onChange(patchId(dialog, v))}
-        hint="По id хранятся озвучка и замечания: сменили id — озвучку нужно записать заново. У нового финала id свой, не «mikafe-pizza»." />
+        hint="По id хранятся озвучка, замечания и отметки ученика; id занят финалом другого урока — запись закрыта. Сменили id — прежняя озвучка остаётся рабочей как унаследованная (её файлы этот финал не удаляет), новые реплики озвучиваются уже под новым id." />
       <TextField label="Название" value={dialog.title} onChange={v => onChange(patchMeta(dialog, visit, { title: v }))} />
       <TextField label="Целевая фраза" value={dialog.target?.phrase} onChange={v => onChange(patchMeta(dialog, visit, { phrase: v }))} />
       <TextField label="Перевод фразы" value={dialog.target?.ru} onChange={v => onChange(patchMeta(dialog, visit, { ru: v }))} />
@@ -38,6 +39,7 @@ export default function FinalSceneForm({ dialog, visit, brief, onChange }) {
         </div>
         <CommitField label="Просьба Пита исполнена, если принят один из ответов (id через запятую)" value={listText(dialog.wish?.intents)} placeholder="both, half-yes" onCommit={v => onChange(setWish(dialog, listOf(v)))}
           hint="От этого зависит текст Пита после сцены: рад или грустит, но хвалит. Пусто — просьбы нет." />
+        <FinalWishJson dialog={dialog} onChange={onChange} />
         <p className="fcHint">Репетиция перед сценой правится на вкладке «Репетиция» (кнопка в шапке): шаги карточками, JSON шагов — там же, внизу.</p>
       </>)}
     </div>

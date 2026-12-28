@@ -100,9 +100,9 @@ export function reachable(dialog) {
 }
 
 /** @returns {{ level: 'error'|'warn', path: string, text: string }[]} — пусто = диалог годится. Сцена (ходы, фраза) — здесь; обвязка (id, просьба Пита, картинки, переводы, чат) — dialogLintMeta.js; репетиция — dialogLintLesson.js */
-export function validateDialog(d) {
+export function validateDialog(d, opts = {}) { // opts.takenIds — id финалов других уроков (dialogLintOwn.js)
   const p = validateScene(d)
-  return p.some(x => x.path === '' || (x.path === 'turns' && x.text === 'нет ходов')) ? p : [...p, ...lintMeta(d), ...lintLesson(d)]
+  return p.some(x => x.path === '' || (x.path === 'turns' && x.text === 'нет ходов')) ? p : [...p, ...lintMeta(d, opts), ...lintLesson(d)]
 }
 
 function validateScene(d) {
