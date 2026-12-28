@@ -182,7 +182,7 @@ export function createLessonRun({ beats, noTap = '', tries = [], resume = null, 
   }
   // Продолжение после выхода (resume = { step — сколько шагов уже пройдено, picks }; владелец 2026-12-19): пройденные шаги не повторяются — идём с доли сразу за последним засчитанным ответом
   function resumeAt() {
-    const n = Math.min(resume?.step ?? 0, steps.length - 1)
+    const n = Math.min(resume?.step ?? 0, steps.length) // все шаги засчитаны (вышел на прощании) — идём с реплик после последнего ответа, его не спрашиваем снова
     const k = n > 0 ? beats.findLastIndex(b => b.t === 'you' && b.step === steps[n - 1]) : -1
     if (k < 0) return 0
     Object.assign(picks, resume.picks ?? {})

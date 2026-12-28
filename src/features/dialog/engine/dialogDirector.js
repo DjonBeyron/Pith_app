@@ -212,7 +212,7 @@ export function hear(state, dialog, heard) {
   if (j.kind === 'intent') { s.confirm = null; onIntent(s, out, dialog, turn, j) }
   else if (asked && j.kind === 'side' && (j.side === 'yes' || j.side === 'no')) onConfirmReply(s, out, dialog, turn, j)
   else if (j.kind === 'near') onFail(s, out, dialog, turn, j.intent, heard)
-  else if (j.kind === 'side' && j.side === 'help') h = help(s, out, turn, dialog)
+  else if (j.kind === 'side' && j.side === 'help') { h = help(s, out, turn, dialog); nudge(s, turn) } // реплики Пита сцена не показывает (DialogScreen): помощь, сказанная словом, видна пилюлями — иначе ученик платил за подсказку, которой не видел
   else if (j.kind === 'side') {
     if (j.side === 'repeat') { const from = out.length; speak(s, out, 'npc', 'repeat', turn.ask, `${turn.id}:repeat`); for (const l of out.slice(from)) if (l.who === 'npc') l.slow = true } // «Sorry? / Again, please / Slowly, please» — тот же вопрос медленнее, как живой человек (бесплатно)
     else { speak(s, out, 'npc', 'side', dialog.side?.[j.side] ?? SIDE_REACT[j.side], `side:${j.side}`); askTurn(s, out, turn, 'rephrase') } // вернуть к вопросу хода другими словами — бесплатно

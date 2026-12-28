@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>final e2e</title>
+<style>html,body,#root{margin:0;height:100%;background:#0e1013;color:#fff;font-family:system-ui}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд сквозного прохождения финала (e2e-run.mjs; в сборку не входит): настоящий вход в финал с чекпойнтом (PitDialogFinalEntry), подставной слух Vosk; сервер и озвучку подменяет скрипт перехватом сети.
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import Entry from '/src/features/dialog/checkpoint/PitDialogFinalEntry.jsx'
+import { MIKAFE_PARTS } from '/src/features/dialog/engine/mikafeParts.js'
+import { MIKAFE_EASY } from '/src/features/dialog/engine/mikafeEasy.js'
+import { breakfastFinal } from '/src/features/dialog/data/breakfastFinal.js'
+import { visitDialog } from '/src/features/dialog/revisit/dialogRevisit.js'
+import { collectVoiceLines } from '/src/features/dialog/dialogVoice.js'
+import { sampleOf } from '/src/features/dialog/engine/dialogParts.js'
+import { dialogJournal } from '/src/features/dialog/ui/dialogLog.js'
+import { voskRuntime } from '/src/shared/lib/vosk/voskRuntime.js'
+import { voskRuntimeRu } from '/src/shared/lib/vosk/voskRuntimes.js'
+import { setPhraseListener } from '/src/features/pitrace/racePhraseListener.js'
+import { createPhraseListener, stubSay } from '/src/features/pitrace/racePhraseListenStub.js'
+
+const q = new URLSearchParams(location.search)
+class Rec { constructor() { this.h = {} } setWords() {} on(ev, cb) { this.h[ev] = cb } remove() {} acceptWaveform() {} retrieveFinalResult() { this.h.result?.({ result: { text: '', result: [] } }) } }
+for (const rt of [voskRuntime, voskRuntimeRu]) { rt.acquire = () => () => {}; rt.whenSettled = async () => ({ ok: true }); rt.warmNow = () => {}; rt.getModel = () => ({ KaldiRecognizer: Rec }); rt.evict = () => true; rt.expect = () => {} }
+voskRuntimeRu.checkCached = async () => true
+setPhraseListener(q.get('mic') === 'denied' ? () => { throw new Error('not-allowed') } : createPhraseListener)
+
+const source = { parts: MIKAFE_PARTS, easy: MIKAFE_EASY, breakfast: breakfastFinal() }[q.get('d') || 'breakfast']
+const visit = Number(q.get('visit') || 1)
+let dialog = visitDialog(source, visit)
+if (q.get('npc')) dialog = { ...dialog, scene: { ...dialog.scene, npc: q.get('npc') } }
+const voice = {}
+collectVoiceLines(dialog).forEach((l, i) => { voice[l.key] = { url: `https://pub-stand.r2.dev/v${i}.wav`, duration: 0.45, who: l.who, ...(q.get('npc') && l.who === 'mia' ? { npc: q.get('npc') } : {}) } })
+dialog = { ...dialog, voice }
+
+const root = createRoot(document.getElementById('root'))
+const state = window.__final = { closed: 0, passed: 0, done: [], stubSay, journal: () => dialogJournal().text }
+/** Что ответить на ходу кафе: ответ из просьбы Пита, затем отказ с причиной, затем ответ по умолчанию */
+state.answerOf = (id, used = []) => {
+  const turn = dialog.turns.find(t => t.id === id)
+  const good = new Set([...(dialog.wish?.intents ?? []), ...(dialog.scene?.brief?.steps ?? []).flatMap(s => s.got ?? [])])
+  const all = (turn?.intents ?? []).filter(i => !i.retry).map(i => ({ ...i, ideal: sampleOf(i).replace('…', 'save money') })) // открытая причина — своя
+  const open = all.filter(i => !i.fresh || !used.includes(i.ideal)) // причину дважды не принимают
+  return (open.find(i => good.has(i.id)) ?? open.find(i => i.transfer && !i.buy) ?? open.find(i => i.id === turn.pickIntent) ?? open[0])?.ideal ?? null
+}
+const unmount = () => root.render(null)
+state.mount = () => root.render(React.createElement(Entry, {
+  dialog, lessonId: 'L1', moduleId: 'M1', finalTicket: visit > 1 ? null : { moduleId: 'M1' }, lessonXp: 20,
+  onDone: s => state.done.push({ stars: s.stars?.count, hints: s.stars?.hints }),
+  onClose: () => { state.closed++; unmount() },
+  onSummaryClose: () => { state.passed++; unmount() },
+}))
+state.mount()
+</script></body></html>

@@ -1438,6 +1438,22 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `canvas/finalTab/FinalSceneForm.jsx` | Панель «Сцена» редактора финала: id, фраза, задание, просьба Пита, wish |
 | `canvas/finalTab/FinalLessonJson.jsx` | Поле JSON шагов репетиции с проверкой линтером перед записью |
 | `scripts/final-gate.mjs` | Шлюз финала: `node scripts/final-gate.mjs файл.json` — линтер + круговой путь холста, «замечаний нет» |
+| `dialog/walk/walkDirector.js` | Обход режиссёра сцены по всем действиям ученика (сквозные тесты финала, слой 1) |
+| `dialog/walk/walkInvariants.js` | Проверки на каждом шаге обхода: нет тупиков, звёзды, отметки просьбы |
+| `dialog/walk/walkOutcomes.js` | Тексты после сцены для каждого конца обхода |
+| `dialog/walk/walkMemo.js` | Кэш разбора ответов для скорости обхода |
+| `dialog/walk/walk.samples.js` | Список диалогов, которые проходит обход |
+| `dialog/walk/walkScene.test.js` | Слой 1: все пути сцены каждого образца |
+| `dialog/walk/walkAnswers.test.js` | Предложенные ответы принимаются и набираются с клавиатуры |
+| `dialog/walk/rehearsalRig.js` | Репетиция без интерфейса для тестов |
+| `dialog/walk/rehearsal.test.js` | Слой 2: проход репетиции, паузы, продолжение |
+| `_stand/final/e2e.html` | Стенд сквозного прохода финала |
+| `_stand/final/e2e-run.mjs` | Запуск сквозных сценариев финала в Chromium: `node _stand/final/e2e-run.mjs [номера]` |
+| `_stand/final/e2e-env.mjs` | Vite и подставные сеть/озвучка для сквозных сценариев |
+| `_stand/final/e2e-driver.mjs` | «Ученик» сквозных сценариев |
+| `_stand/final/e2e-scenarios.mjs` | Сценарии прохождения |
+| `_stand/final/e2e-breaks.mjs` | Сценарии с выходами, сбоями, чекпойнтом |
+| `_stand/final/e2e-checks.mjs` | Общие проверки сценариев |
 | `dialog/data/sampleCopy.js` | `isSampleCopy` / `hasSampleTurns`: копия образца = его id и его ходы |
 | `dialog/data/newFinal.js` | Каркас «Новый финал», «Копия как новый», свободный id |
 | `dialog/data/breakfastFinal.js` | Пробный финал «Завтрак» — только для тестов независимости |
