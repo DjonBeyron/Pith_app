@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import FinalHeader from './FinalHeader.jsx'
 import FinalCanvas from './FinalCanvas.jsx'
 import FinalReview from './FinalReview.jsx'
+import FinalLessonEditor from './lesson/FinalLessonEditor.jsx'
 import FinalRules from './FinalRules.jsx'
 import FinalJson from './FinalJson.jsx'
 import { sendLogs } from '../../../shared/lib/logUpload.js'
@@ -11,6 +12,7 @@ import PitDialogFinal from '../../dialog/PitDialogFinalLazy.jsx'
 import { MIKAFE_PARTS as MIKAFE } from '../../dialog/engine/mikafeParts.js'
 import { parseDialogJson } from '../../dialog/dialogImport.js'
 import { savePitDialog, readPitDialog, dialogPrint } from '../../dialog/dialogApi.js'
+import { migrateDialog } from '../../dialog/data/migrateDialog.js'
 import { loadDialogVoice } from '../../dialog/dialogVoiceStore.js'
 import { voiceStats } from '../../dialog/dialogVoice.js'
 import { loadCurricula } from '../../../shared/lib/curriculaApi.js'
@@ -48,7 +50,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
     const fin = list.find(m => m.id === id)?.lesson_ids?.at(-1)
     if (!fin) return
     try {
-      const d = await readPitDialog(fin)
+      const d = migrateDialog(await readPitDialog(fin)) // копия старого формата открывается уже с текстами в данных
       setJson(d ? JSON.stringify(d, null, 2) : ''); setSaved(snap(d, d?.voice ?? {}))
       setNote(d ? `На сервере в финале модуля: диалог «${d.id ?? '?'}», ходов ${d.turns?.length ?? 0}, озвучено реплик ${Object.keys(d.voice ?? {}).length}` : 'На сервере в финале этого модуля диалога НЕТ (там чат-урок) — загрузите JSON или образец (⇄) и запишите (💾)')
     } catch (e) { setNote(`Не получилось загрузить финал: ${e?.message ?? e}`) }
@@ -97,6 +99,7 @@ export default function FinalTabPanel({ onClose, moduleId = null }) {
       <div className="ftMain">
         {tab === 'canvas' && (dialog ? <FinalCanvas dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
         {tab === 'review' && (dialog ? <FinalReview dialog={dialog} voice={voice} onChange={setDialog} /> : empty)}
+        {tab === 'lesson' && (dialog ? <FinalLessonEditor dialog={dialog} onChange={setDialog} /> : empty)}
         {tab === 'voice' && (dialog ? <div className="ftPad"><DialogVoiceBlock dialog={dialog} voice={voice} onVoice={setVoice} /></div> : empty)}
         {tab === 'rules' && <FinalRules />}
         {tab === 'json' && <FinalJson json={json} onJson={setJson} canExport={!!dialog} onExport={download} onFile={onFile} onSample={takeSample} />}

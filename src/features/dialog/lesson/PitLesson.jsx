@@ -36,7 +36,7 @@ const VOICE_RMS = 0.012 // такой кусок звука — ученик г�
 const PIT_DELAY_MS = 120, PIT_JUMP_MS = 650 // Пит выскакивает из-за нижнего края: пауза после того, как репетиция стала видна, и длительность прыжка (plsnCatUp в dialog-lesson.css)
 const PIT_DIVE_MS = 500 // репетиция пройдена: Пит ныряет за нижний край (plsnCatDive), и только потом переход в кафе
 // admin — кнопка 📤: журнал репетиции (lessonLog.js: ходы ленты, анимации, кадры) в GitHub; dialogId — для пометки замечания.
-export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf = null, ready = null, admin = false, dialogId = '', resume = null, shown = true, onDone, onClose }) {
+export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf = null, ready = null, admin = false, dialogId = '', resume = null, shown = true, onDone, onClose, onStep = null }) { // onStep({ step, picks, tr }) — засчитан шаг (чекпойнт финала)
   const [st, setSt] = useState(null)
   const [trOpen, setTrOpen] = useState(() => { if (resume?.tr?.mode === 'icon') trSet(resume.tr.open); else if (resume?.tr || (resume?.step ?? 0) < RESUME_ICON) trSet(true); return trIsOpen() }) // перевод: открыт/закрыт на всю сессию приложения (lessonTranslate.js); с начала репетиции открыт — первые переводы показаны, потом Пит его скрывает
   const toggleTr = () => { const v = !trIsOpen(); trSet(v); setTrOpen(v); llog('ui', `перевод ${v ? 'открыт' : 'закрыт'}`); runRef.current?.touch() }
@@ -50,8 +50,8 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
   const pushLevel = useEarWaves(rootRef, earOn)
   const beats = useMemo(() => lessonBeats(lesson), [lesson])
   const marks = useMemo(() => planMarks(lesson, { weak: weakWords }), [lesson, weakWords]) // выделенное слово каждой фразы и пилюли — план на всю репетицию (markPlan.js); weakWords — слова «Моей памяти», ещё не окрепшие
-  const live = useRef({ voice, srcOf, onDone, resume })
-  useEffect(() => { live.current = { voice, srcOf, onDone, resume } })
+  const live = useRef({ voice, srcOf, onDone, resume, onStep })
+  useEffect(() => { live.current = { voice, srcOf, onDone, resume, onStep } })
   useEffect(() => {
     let dead = false
     const release = voskRuntime.acquire('lesson')
@@ -67,7 +67,7 @@ export default function PitLesson({ lesson, weakWords = NO_WORDS, voice, srcOf =
     const voiced = { ...speech, warm, say: async (text, o) => { if (gate.current) { await gate.current.p; if (dead) return false } llog('say', `▶ ${String(text).slice(0, 60)}`); const r = await speech.say(text, o); llog('say', `■ ${String(text).slice(0, 24)}`); return r } }
     let run = null, diveTimer = 0
     const hear = createLessonHear({ onWord: (i, d) => run?.heard.word(i, d), onPhrase: i => run?.heard.phrase(i), onStray: (i, whole) => run?.heard.stray(i, whole), onLevel: rms => { pushLevel.current(rms); if (rms >= VOICE_RMS) run?.heard.voice() }, onOff: why => { pLog(`[lesson] слух выключен: ${why}`); run?.heard.off() } })
-    run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, resume: live.current.resume, idle: lesson.idle, hideTr: lesson.hideTr, tr: { isOpen: trIsOpen, hide: () => { trSet(false); setTrOpen(false); llog('ui', 'перевод скрыт Питом') } }, voice: voiced, hear, show: s => { if (dead) return; const d = stateDiff(prev.current, s); if (Object.keys(d).length) llog('st', d); prev.current = s; setSt(s); setEarOn(s.phase === 'you' && s.pills.some(p => p.s === 'lit ear')) } })
+    run = createLessonRun({ beats, noTap: lesson.noTap, tries: lesson.tries, resume: live.current.resume, idle: lesson.idle, hideTr: lesson.hideTr, tr: { isOpen: trIsOpen, hide: () => { trSet(false); setTrOpen(false); llog('ui', 'перевод скрыт Питом') } }, voice: voiced, hear, show: s => { if (dead) return; const d = stateDiff(prev.current, s); if (Object.keys(d).length) llog('st', d); prev.current = s; setSt(s); if (d.dots) live.current.onStep?.({ step: s.dots.filter(x => x === 2).length, picks: run?.picks() ?? {}, tr: { mode: s.trMode === 'icon' || s.trMode === 'morph' ? 'icon' : 'none', open: trIsOpen() } }); setEarOn(s.phase === 'you' && s.pills.some(p => p.s === 'lit ear')) } })
     runRef.current = run; hearRef.current = hear
     // Пит начинает говорить сразу, как запущен звук (владелец 2026-12-10: «долго молчит на старте») — слух проверяется рядом и урок не держит
     voskRuntime.whenSettled(VOSK_WAIT_MS).catch(() => null).then(vosk => {

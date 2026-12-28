@@ -4,6 +4,7 @@
 //  • путь короткий: приветствие → заказ → размер → вкус → ЦЕЛЕВАЯ ФРАЗА → десерт (перенос рамки «I'm trying to…») → счёт;
 //  • помощь в самой сцене: тап по слову Мии — перевод (gloss), после заминки над микрофоном варианты ответа с переводом (intent.ru). Второй визит — тот же, что у эталона.
 import { MIKAFE } from './mikafeSample.js'
+import { MIKAFE_TEXTS, MIKAFE_NAMES, MIKAFE_ORDER, MIKAFE_OUTRO } from './mikafeData.js'
 
 const TARGET = "I'm trying to please both"
 const FILL = ['save money', 'eat less sugar', 'eat healthy', 'lose weight']
@@ -16,7 +17,7 @@ export const MIKAFE_EASY = {
   v: 1,
   id: 'mikafe-pizza',
   title: 'Микафе',
-  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: 'Сегодня заказываешь пиццу друзьям: Аня любит сырную, Том пепперони. С собой 20 долларов' } },
+  scene: { place: 'cafe', npc: 'mia', coach: 'pit', pickup: 'pizzaBox', names: MIKAFE_NAMES, brief: { ru: 'Сегодня заказываешь пиццу друзьям: Аня любит сырную, Том пепперони. С собой 20 долларов' } },
   target: { phrase: TARGET, ru: 'Я пытаюсь угодить обоим', words: ['pizza', 'large', 'friends', 'cheese', 'pepperoni', 'cake', 'trying', 'please'] },
   // Словарик: перевод слова Мии по тапу (engine/dialogGloss.js); все слова её реплик — тест dialogNudge.test.js
   gloss: {
@@ -123,5 +124,8 @@ export const MIKAFE_EASY = {
       next: 'end',
     },
   ],
+  texts: MIKAFE_TEXTS,
+  wish: { intents: ['both'], ...MIKAFE_ORDER },
+  outro: MIKAFE_OUTRO,
   revisit: MIKAFE.revisit,
 }

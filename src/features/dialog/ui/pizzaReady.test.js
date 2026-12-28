@@ -5,8 +5,8 @@ import { MIKAFE_PARTS } from '../engine/mikafeParts.js'
 const T = MIKAFE_PARTS.turns
 describe('pizzaReady', () => {
   it('коробки нет, пока идёт заказ и пока Мия не заговорила прощальную реплику', () => {
-    expect(pizzaReady(T, false)).toBe(false)
-    expect(pizzaReady(T, true)).toBe(true)
+    expect(pizzaReady({ turns: T }, false)).toBe(false)
+    expect(pizzaReady({ turns: T }, true)).toBe(true)
   })
   it('прощальная реплика — вопрос закрывающего хода; реакция на прошлый ответ и уточнения — нет', () => {
     for (const id of ['bye', 'bye-more']) {
@@ -16,7 +16,7 @@ describe('pizzaReady', () => {
     for (const id of ['hello', 'order', 'size', 'taste', 'dessert']) expect(isFarewell(T, id, { kind: 'ask' })).toBe(false)
   })
   it('диалог закончен — коробка есть; в диалоге без выбора пиццы — нет', () => {
-    expect(pizzaReady(T, false, true)).toBe(true)
-    expect(pizzaReady([{ id: 'a' }, { id: 'b' }], true, true)).toBe(false)
+    expect(pizzaReady({ turns: T }, false, true)).toBe(true)
+    expect(pizzaReady({ turns: [{ id: 'a' }, { id: 'b' }] }, true, true)).toBe(false)
   })
 })

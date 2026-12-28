@@ -96,7 +96,7 @@ function MeMsg({ text, arriving }) {
 }
 
 // Одно сообщение ленты. memo: приход нового сообщения, точки «печатает» и смена панели не перерисовывают уже стоящие (голосовое и кружок получали новые объекты пропсов на каждый рендер чата).
-const Row = memo(function Row({ m, voice, srcOf, onGo, card, onDone, arriving = false }) {
+const Row = memo(function Row({ m, voice, srcOf, onGo, card, onDone, arriving = false, place = null }) {
   const voiceLine = useMemo(() => (m.kind === 'voice' ? withVoice({ text: m.text }, voice) : null), [m, voice])
   const heard = useCallback(() => onDone(m.id), [onDone, m.id])
   if (m.kind === 'go') return <GoMsg msg={m} onGo={onGo} card={card} />
@@ -108,20 +108,21 @@ const Row = memo(function Row({ m, voice, srcOf, onGo, card, onDone, arriving = 
     <div>
       <div className="playerMsgRow dlgRow">
         <div className={`playerMsgBubble playerMsgBubble--text${m.kind === 'rules' ? ' dlgBubbleRules' : ''}`}>
-          {m.kind === 'rules' ? <DialogRulesCard /> : <p className={`playerText${m.tone ? ` dlgText--${m.tone}` : ''}`}>{m.text}</p>}
+          {m.kind === 'rules' ? <DialogRulesCard place={place} /> : <p className={`playerText${m.tone ? ` dlgText--${m.tone}` : ''}`}>{m.text}</p>}
         </div>
       </div>
     </div>
   )
 })
 
-function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, cards = null, choice = null, waiting = false, onClose = null, onFinishTap = null, afterScene = false, quick = false, title = '', teacherName = 'Пит', admin = false, dialogId = '' }) {
-  const [shown, setShown] = useState(quick ? messages.length : 0)
+function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo = null, goReady = true, cards = null, choice = null, waiting = false, onClose = null, onFinishTap = null, afterScene = false, quick = false, title = '', teacherName = 'Пит', admin = false, dialogId = '', place = null, history = 0, onSettled = null }) { // history — столько сообщений при открытии уже показаны (чекпойнт); onSettled — всё показано и доиграло
+  const [start] = useState(() => (quick ? messages.length : Math.min(history, messages.length)))
+  const [shown, setShown] = useState(start)
   const [busyId, setBusy] = useState(null) // id кружка / голосового, которое держит очередь
   const busy = busyId !== null
   const rootRef = useRef(null)
   const [dotsFor, setDotsFor] = useState(-1) // для какого по счёту шага уже идут точки «печатает»
-  const [panelFor, setPanelFor] = useState(quick ? messages.length : -1) // после какого по счёту сообщения панель выбора уже можно поднимать (точки перед ней отыграли)
+  const [panelFor, setPanelFor] = useState(start || -1) // после какого по счёту сообщения панель выбора уже можно поднимать (точки перед ней отыграли)
   const next = messages[shown]
   const typing = !busy && !!next
   const toPanel = !busy && !next && !!choice && panelFor !== shown // панель выбора — как следующая нода урока: после последнего сообщения точки, потом подъём
@@ -130,6 +131,8 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
   useEffect(() => { if (landed === shown) return undefined; const t = setTimeout(() => setLanded(shown), quick ? 0 : MSG_SLIDE_MS); return () => clearTimeout(t) }, [shown, landed, quick])
   const idle = !typing && !busy && !next && landed === shown
   const waitDots = waiting && idle
+  const settled = idle && shown === messages.length && shown > 0
+  useEffect(() => { if (settled) onSettled?.() }, [settled, onSettled])
   if (waitDots && dotsFor !== shown) setDotsFor(shown) // ждём итог: эти же точки продолжатся перед его первым сообщением — без гашения и второго звука «печатает»
   const dotsOn = waitDots || ((toPanel || (typing && next.kind !== 'me')) && dotsFor === shown)
   const hadChoiceLog = useRef(false)
@@ -218,7 +221,7 @@ function DialogChat({ messages, voice = null, srcOf = null, button = null, onGo 
       <PlayerTopBar title={title} onClose={onClose ?? (() => {})} teacherName={teacherName} progress={0} />
       <PlayerFeed panelOpen={spacerH > 0 || pick}>
         <div className="dlgFeedShift" ref={shift} data-no-slide={quick ? 'true' : undefined}>
-          {rows.map((m, i) => <Row key={m.id} m={m} voice={voice} srcOf={srcOf} onGo={onGo} card={m.kind === 'go' ? goCard : null} onDone={release} arriving={meHold && m.kind === 'me' && i === rows.length - 1} />)}
+          {rows.map((m, i) => <Row key={m.id} place={place} m={m} voice={voice} srcOf={srcOf} onGo={onGo} card={m.kind === 'go' ? goCard : null} onDone={release} arriving={meHold && m.kind === 'me' && i === rows.length - 1} />)}
           <div className="dlgChatSpacer" style={{ height: spacerH }} aria-hidden="true" />
         </div>
       </PlayerFeed>

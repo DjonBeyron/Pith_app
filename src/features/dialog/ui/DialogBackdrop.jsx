@@ -1,13 +1,13 @@
 import { memo } from 'react'
 
-// Задняя стена «Микафе» за Мией (владелец 2026-12-04: «стена должна быть ближе и что-то похожее на кафе»): штатный фон сцены в финале выключен (там за головой Мии был пол зала),
+// Задняя стена кафе за собеседником (sign — надпись на доске) (владелец 2026-12-04: «стена должна быть ближе и что-то похожее на кафе»): штатный фон сцены в финале выключен (там за головой Мии был пол зала),
 // вместо него — близкая стена бара: меловая доска с меню, полка с банками, чашками и бутылками, задняя стойка с кофемашиной и витриной, две лампы.
 // Рисунок привязан к линии столешницы (низ — её верхний край) и ужимается на низких экранах; полка и задняя стойка уходят за края. Статика: ни анимаций, ни слушателей.
 const cup = (x, y, c) => <path key={`c${x}`} d={`M${x} ${y - 12} h14 v6 a6 6 0 0 1 -6 6 h-2 a6 6 0 0 1 -6 -6 Z M${x + 14} ${y - 10} h2 a3 3 0 0 1 0 6 h-2`} fill={c} stroke={c} strokeWidth="1.6" strokeLinejoin="round" />
 const jar = (x, y, c) => <g key={`j${x}`} transform={`translate(${x} ${y}) scale(0.78) translate(${-x} ${-y})`}><rect x={x} y={y - 30} width="20" height="30" rx="4" fill="#e9f3f2" opacity="0.9" /><rect x={x + 2} y={y - 20} width="16" height="18" rx="3" fill={c} /><rect x={x - 1} y={y - 35} width="22" height="6" rx="2" fill="#a67c52" /></g>
 const bottle = (x, y, c) => <path key={`b${x}`} d={`M${x} ${y} v-24 q0 -6 4 -8 v-10 h5 v10 q4 2 4 8 v24 Z`} fill={c} transform={`translate(${x} ${y}) scale(1.15) translate(${-x} ${-y})`} />
 
-function DialogBackdrop() {
+function DialogBackdrop({ sign = 'CAFE' }) {
   return (
     <div className="dlgBack" aria-hidden="true">
       <svg className="dlgBackArt" viewBox="0 0 430 460" preserveAspectRatio="xMidYMax meet">
@@ -16,7 +16,7 @@ function DialogBackdrop() {
         <path d="M40 78 L50 50 H74 L84 78 Z M346 78 L356 50 H380 L390 78 Z" fill="#2f3542" /><ellipse cx="62" cy="79" rx="13" ry="4" fill="#ffe9a8" /><ellipse cx="368" cy="79" rx="13" ry="4" fill="#ffe9a8" />
         {/* меловая доска с меню */}
         <rect x="128" y="24" width="174" height="112" rx="6" fill="#8a6a3f" /><rect x="135" y="31" width="160" height="98" rx="3" fill="#2e3a36" />
-        <text x="215" y="56" fontSize="19" fontWeight="800" textAnchor="middle" fill="#fff8e8" fontFamily="Montserrat, sans-serif" letterSpacing="2">MIKAFE</text>
+        <text x="215" y="56" fontSize="19" fontWeight="800" textAnchor="middle" fill="#fff8e8" fontFamily="Montserrat, sans-serif" letterSpacing="2" {...(sign.length > 9 ? { textLength: 150, lengthAdjust: 'spacingAndGlyphs' } : {})}>{sign}</text>
         <path d="M150 66 H280" stroke="#ffd257" strokeWidth="2" strokeLinecap="round" />
         <path d="M150 82 H222 M150 97 H208 M150 112 H230" stroke="#d7e2dc" strokeWidth="3" strokeLinecap="round" opacity="0.8" /><path d="M258 82 H280 M258 97 H280 M258 112 H280" stroke="#ffd257" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
         {/* полка */}

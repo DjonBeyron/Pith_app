@@ -3,13 +3,6 @@
 // После репетиции Пит пишет, что репетиция на паузе, и выбор «Продолжить репетицию» / «К Мии в кафе» появляется снова; «Продолжить» идёт с шага, на котором вышли (lessonRun: resume).
 const KEY = 'pithy_dlg_lesson_v1'
 export const PASS_PART = 0.3
-export const LESSON_TEXT = {
-  pickLesson: 'Порепетировать',
-  pickCafe: 'Сразу в кафе',
-  resumeLesson: 'Продолжить репетицию',
-  resumeCafe: 'К Мии в кафе',
-  paused: 'репетиция на паузе. можно продолжить репетицию или сразу пойти к Мии',
-}
 const readAll = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {} } catch { return {} } }
 export function saveLesson(id, picks = {}) {
   const all = readAll()

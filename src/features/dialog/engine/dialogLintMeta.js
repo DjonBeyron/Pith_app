@@ -5,7 +5,8 @@
 import { asList, linesOf } from './dialogLines.js'
 import { VISUAL_KINDS, isKnownIcon } from './dialogIconNames.js'
 import { MIKAFE_ID } from './mikafeBrief.js'
-import { rulesStarsText, TICKET_TEXT, INTRO_ASK } from '../ui/dialogChatText.js'
+import { rulesStarsText, TICKET_TEXT, askText } from '../ui/dialogChatText.js'
+import { lintPlace } from './dialogLintPlace.js'
 
 const CYRILLIC = /[Ѐ-ӿ]/
 const err = (path, text) => ({ level: 'error', path, text })
@@ -54,7 +55,7 @@ export function lintMeta(d) {
   if (!id) p.push(err('id', 'у финала нет id — по нему хранятся озвучка и замечания'))
   else if (!ID_FORMAT.test(id)) p.push(err('id', `id «${id}»: только латиница, цифры и дефис (например cafe-pizza)`))
   else if (id === MIKAFE_ID) {
-    if (!isMikafeScene((d.turns ?? []).map(t => t?.id))) p.push(warn('id', `id «${MIKAFE_ID}» — это образец «Микафе», а ходы уже другие: новый финал с этим id получит список задач Пита из кода, тексты про пиццу и общую с «Микафе» озвучку — дайте свой id`))
+    if (!isMikafeScene((d.turns ?? []).map(t => t?.id))) p.push(warn('id', `id «${MIKAFE_ID}» — это образец «Микафе», а ходы уже другие: новый финал с этим id делит с «Микафе» озвучку и замечания — дайте свой id`))
   }
   if (!str(d.title)) p.push(err('title', 'нет названия финала (title) — оно стоит на кнопке перехода и в итоге'))
   // сцена и просьба Пита
@@ -71,9 +72,11 @@ export function lintMeta(d) {
     if (s && !asList(s.got).length && !s.turn && !s.reach && !s.take) p.push(err(sp, `шаг «${str(s?.ru)}»: не сказано, чем он закрывается (got — ответы, turn / reach — ход, take — заказ забран)`))
   }
   if (d.wish != null) {
-    if (!Array.isArray(d.wish?.intents) || !d.wish.intents.length) p.push(err('wish.intents', 'просьба Пита (wish) без списка ответов, которые её исполняют'))
-    else for (const x of d.wish.intents) if (!intentIds.has(x)) p.push(err('wish.intents', `ответа «${x}» в сцене нет — просьба Пита не исполнится никогда`))
+    const detailed = d.wish?.misses || d.wish?.item // подробный разбор заказа: список ответов не обязателен
+    if (!detailed && (!Array.isArray(d.wish?.intents) || !d.wish.intents.length)) p.push(err('wish.intents', 'просьба Пита (wish) без списка ответов, которые её исполняют'))
+    else for (const x of asList(d.wish.intents)) if (!intentIds.has(x)) p.push(err('wish.intents', `ответа «${x}» в сцене нет — просьба Пита не исполнится никогда`))
   }
+  p.push(...lintPlace(d))
   // картинки и переводы
   lintTurns(d.turns, 'turns', p)
   lintTurns(d.revisit?.turns, 'revisit.turns', p)
@@ -85,7 +88,7 @@ export function lintMeta(d) {
   for (const [path, list] of [['intro', d.intro], ['revisit.intro', d.revisit?.intro]]) {
     if (list == null) continue
     if (!Array.isArray(list)) { p.push(err(path, 'свой чат до сцены должен быть списком сообщений')); continue }
-    const auto = path === 'intro' ? [rulesStarsText(d), TICKET_TEXT, INTRO_ASK] : [] // первый визит: это плеер ставит сам и к своему вступлению автора
+    const auto = path === 'intro' ? [rulesStarsText(d), TICKET_TEXT, askText(d)] : [] // первый визит: это плеер ставит сам и к своему вступлению автора
     list.forEach((m, i) => {
       if (auto.includes(str(typeof m === 'string' ? m : m?.text))) p.push(err(`${path}[${i}]`, `сообщение «${str(typeof m === 'string' ? m : m.text).slice(0, 40)}…» приложение ставит само — в чате оно встанет дважды; уберите его из своего чата`))
       if (typeof m === 'string') return

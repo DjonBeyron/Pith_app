@@ -1,4 +1,5 @@
 import { memo, useMemo } from 'react'
+import { npcNames } from '../data/dialogNames.js'
 import { buildReview } from './reviewModel.js'
 
 // «Чего не хватает» финалу-диалогу (правая колонка «Разбора»): короткая сводка и списки — замечания проверки, нет перевода, нет картинки хода, не озвучено. Всё на месте — одна зелёная строка.
@@ -17,7 +18,7 @@ function DialogGaps({ dialog, voice }) {
       {item('Замечания проверки', gaps.problems, p => <><b className={p.level === 'error' ? 'drvBad' : 'drvWarn'}>{p.level === 'error' ? 'ошибка' : 'замечание'}</b>: {p.text}</>, true)}
       {item('Нет перевода', gaps.noRu, g => <><i>{g.where}</i>: «{g.text}»</>, true)}
       {item('Нет картинки хода', gaps.noVisual, id => <>ход «{id}»</>, true)}
-      {item('Не озвучено', gaps.noVoice, g => <>{g.who === 'pit' ? 'Пит' : 'Мия'}: «{g.text}»</>, false, summary.noVoice)}
+      {item('Не озвучено', gaps.noVoice, g => <>{g.who === 'pit' ? 'Пит' : npcNames(dialog).name}: «{g.text}»</>, false, summary.noVoice)}
     </div>
   )
 }

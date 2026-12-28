@@ -150,7 +150,7 @@ describe('карточка запуска урока', () => {
     expect(read('./CurriculumView.jsx')).toContain("lessonTitle={lessons.find(l => l.id === launchId)?.title ?? ''}")
     expect(read('./LaunchSkeleton.jsx')).toContain('<LaunchEnergyRow info={info} />')
     // Расчёт энергии поднят из предзагрузчика в саму карточку
-    expect(card).toContain('const info = launchEnergyInfo({ retake, energyFree, openedAt })')
+    expect(card).toContain('const info = launchEnergyInfo({ retake, energyFree: energyFree || finalStarted(user?.id, lessonId), openedAt })')
     expect(card).not.toContain('const payingCase = !!profile')
   })
 

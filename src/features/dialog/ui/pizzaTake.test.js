@@ -22,7 +22,7 @@ describe('«Забери пиццу»', () => {
     expect(briefSteps(MIKAFE_PARTS, all, 'end', true, true).map(x => x.done)).toEqual([true, true, true, true])
   })
   it('сохранённая копия «Микафе» со старым списком получает шаги из кода', () => {
-    const old = { ...MIKAFE_PARTS, scene: { ...MIKAFE_PARTS.scene, brief: { ...MIKAFE_PARTS.scene.brief, steps: [{ ru: 'старый', got: ['pizza'] }] } } }
+    const old = { ...MIKAFE_PARTS, texts: undefined, scene: { ...MIKAFE_PARTS.scene, brief: { ...MIKAFE_PARTS.scene.brief, steps: [{ ru: 'старый', got: ['pizza'] }] } } }
     expect(briefSteps(old, [], 'hello').map(x => x.ru)).toEqual(BRIEF_STEPS.map(s => s.ru))
   })
 })

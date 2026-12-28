@@ -32,7 +32,7 @@ describe('панель «Сцена»: правка обвязки финала'
     expect(none.scene.brief.ru).toBe(P.scene.brief.ru)
   })
   it('просьба Пита: список ответов; пусто — просьбы нет; подсказка знает ответы сцены', () => {
-    expect(setWish(P, ['both']).wish).toEqual({ intents: ['both'] })
+    expect(setWish(P, ['both']).wish).toEqual({ ...P.wish, intents: ['both'] })
     expect('wish' in setWish(P, [])).toBe(false)
     expect(answerIds(P).find(a => a.id === 'large')).toEqual({ id: 'large', turn: 'size', label: 'Large, please' })
     expect(answerIds(P).some(a => a.id === 'dessert-no')).toBe(false) // ответ-возврат шаг не закрывает

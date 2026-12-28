@@ -127,7 +127,7 @@ function validateScene(d) {
   const corpus = []
   d.turns.forEach((t, ti) => {
     const at = `turns[${ti}]`
-    if (!linesOf(t.ask).length) p.push(err(`${at}.ask`, 'нет вопроса Мии'))
+    if (!linesOf(t.ask).length) p.push(err(`${at}.ask`, 'нет вопроса собеседника'))
     if (!t.visual && !(t.id === d.start && t.role === 'warmup') && t.role !== 'close') p.push( // первый ход-приветствие (Hi! → Hi) и прощание (role close) картинки не требуют: выбора в них нет
       warn(`${at}.visual`, 'нет картинки хода — правило: каждый вопрос визуален'))
     if (!(t.intents ?? []).length) p.push(err(`${at}.intents`, 'нет допустимых ответов'))
@@ -154,13 +154,13 @@ function validateScene(d) {
       for (const f of INTENT_LINE_FIELDS) for (const l of linesOf(it[f])) {
         corpus.push(...tokenize(l.text))
         if (CYRILLIC.test(l.text)) p.push(err(`${ip}.${f}`, `русский в реплике: «${l.text}»`))
-        if (target.length && (f === 'nearPrompt' || (f === 'react' && it.retry)) && revealsTarget(tokenize(l.text), target)) p.push(warn(`${ip}.${f}`, 'реплика Мии произносит целевую фразу за ученика — он повторит за ней, а не вспомнит; оставь только начало («So you are trying to…?»)'))
+        if (target.length && (f === 'nearPrompt' || (f === 'react' && it.retry)) && revealsTarget(tokenize(l.text), target)) p.push(warn(`${ip}.${f}`, 'реплика собеседника произносит целевую фразу за ученика — он повторит за ней, а не вспомнит; оставь только начало («So you are trying to…?»)'))
       }
       if (it.transfer && (it.fillers ?? []).length) { transferTurns++; if ((it.fillers ?? []).some(x => (t.visual?.items ?? []).includes(x))) transferShown++ }
       if (it.target) { targetIntents++; if (!it.ideal) p.push(warn(ip, 'у целевого интента нет ideal — не будет «почти» и автоподсказок')) }
       if (it.transfer) hasTransfer = true
       if (it.target || it.transfer) said.push(tokenize(`${it.ideal ?? ''} ${srcs.map(x => String(x).replace(/[()|?*]/g, ' ')).join(' ')}`))
-      if (parts && !it.retry && it.hint !== false && !it.ru) p.push(warn(ip, 'у ответа нет перевода (ru) — вариант слева от Мии будет без перевода'))
+      if (parts && !it.retry && it.hint !== false && !it.ru) p.push(warn(ip, 'у ответа нет перевода (ru) — вариант слева от собеседника будет без перевода'))
       for (const n of nextIds({ next: it.next })) if (!idSet.has(n)) p.push(err(`${ip}.next`, `хода «${n}» нет`))
     })
     for (const n of nextIds({ next: t.next })) if (!idSet.has(n)) p.push(err(`${at}.next`, `хода «${n}» нет`))
@@ -170,7 +170,7 @@ function validateScene(d) {
   if (!hasTransfer && !parts) p.push(warn('turns', 'нет хода-переноса (transfer): без него фраза остаётся заученной'))
   if (transferTurns && !transferShown) p.push(warn('turns', 'слова для переноса нигде не показаны картинками хода (visual.items): ученик может их не знать и уйдёт в подсказки на главном ходу'))
   const loose = target.length && !parts ? looseWords(d, target) : []
-  if (loose.length) p.push(warn('target.phrase', `слова целевой фразы нигде не звучат отдельно от неё: ${loose.join(', ')} — дайте их Мии или в ответ другого хода`))
+  if (loose.length) p.push(warn('target.phrase', `слова целевой фразы нигде не звучат отдельно от неё: ${loose.join(', ')} — дайте их собеседнику или в ответ другого хода`))
   if (idSet.has(d.start) && targetIntents && !parts) {
     if (canSkip(d, 'target')) p.push(warn('turns', 'до конца можно дойти, ни разу не сказав целевую фразу: на каком-то пути её можно обойти'))
     if (hasTransfer && canSkip(d, 'transfer')) p.push(warn('turns', 'до конца можно дойти, минуя перенос: на каком-то пути рамку фразы можно не сказать'))
@@ -183,7 +183,7 @@ function validateScene(d) {
   for (const w of d.target?.words ?? []) {
     if (!tokenize(w).every(x => have.has(x))) p.push(warn('target.words', `слово модуля «${w}» не встречается в диалоге`))
   }
-  if (d.gloss) { const miss = missingGloss(d); if (miss.length) p.push(warn('gloss', `в словарике нет перевода слов Мии: ${miss.slice(0, 12).join(', ')}${miss.length > 12 ? '…' : ''}`)) } // словарик начат — должен покрывать все слова Мии (перевод по тапу)
+  if (d.gloss) { const miss = missingGloss(d); if (miss.length) p.push(warn('gloss', `в словарике нет перевода слов собеседника: ${miss.slice(0, 12).join(', ')}${miss.length > 12 ? '…' : ''}`)) } // словарик начат — должен покрывать все слова Мии (перевод по тапу)
   if (d.revisit) { // второе содержание сцены (визит через два дня): проверяется как самостоятельный диалог с той же целевой фразой; покрытие слов модуля с него не спрашиваем
     const { revisit, ...base } = d
     const sub = { ...base, intro: undefined, gloss: undefined, start: revisit.start ?? revisit.turns?.[0]?.id, turns: revisit.turns, target: { ...(d.target ?? {}), words: [] } }

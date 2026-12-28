@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { orderText } from './dialogOrderText.js'
 import { MIKAFE_PARTS as D } from '../engine/mikafeParts.js'
 
-const say = got => orderText({ got }, D)
+const say = got => orderText({ got }, D, { done: D.outro.wishDone, missed: D.outro.wishMissed })
 
 describe('orderText: что ученик принёс', () => {
   it('всё как просил — рад', () => {

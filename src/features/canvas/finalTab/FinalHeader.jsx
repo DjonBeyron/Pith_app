@@ -2,7 +2,7 @@ import BackButton from '../../../shared/ui/BackButton.jsx'
 import SendLogButton from '../../../shared/ui/SendLogButton.jsx'
 
 // Шапка вкладки «Финал» — тот же вид и те же значки, что у шапки классического урока (CanvasHeaderActions.jsx; владелец 2026-12-03: «позаимствовать окно кнопок
-// классического урока»): 💾 с мигающей точкой (записать в финал), ▶ (сыграть финал), ⇄ (JSON: импорт, экспорт, образец), «Разбор», 🗑 (убрать из финала), ⚡ (озвучка),
+// классического урока»): 💾 с мигающей точкой (записать в финал), ▶ (сыграть финал), ⇄ (JSON: импорт, экспорт, образец), «Разбор», «Репетиция» (мини-редактор репетиции), 🗑 (убрать из финала), ⚡ (озвучка),
 // значок проверки, 📤 (замечание), дальше вкладки «Граф» (назад к уроку), «Финал» (холст, подсвечена), «Правила». Здесь только разметка — действия приходят готовыми.
 export default function FinalHeader({ mods, modId, onModule, tab, setTab, dialog, canSave, dirty, saving, onSave, onRemove, onPlay, onClose, check, unvoiced = 0, sendNote, onNote }) {
   const on = k => (tab === k ? ' canvasPageFilterOn' : '')
@@ -20,6 +20,7 @@ export default function FinalHeader({ mods, modId, onModule, tab, setTab, dialog
         <button type="button" className="canvasPagePlay" title="Сыграть финал, как его увидит игрок" onClick={onPlay} disabled={!dialog} data-testid="final-play">▶</button>
         <button type="button" className={`canvasPageShare${on('json')}`} title="JSON диалога: импорт, экспорт, образец «Микафе»" onClick={() => setTab('json')}>⇄</button>
         <button type="button" className={`canvasPageShare canvasPageReview${on('review')}`} title="Разбор: все реплики сцены и Пита, ветки, замечания проверки" onClick={() => setTab('review')}>Разбор</button>
+        <button type="button" className={`canvasPageShare canvasPageReview${on('lesson')}`} title="Репетиция с Питом перед сценой: шаги, фразы, пилюли" onClick={() => setTab('lesson')} data-testid="final-lesson-tab">Репетиция</button>
         <button type="button" className="canvasPageShare canvasPageClear" title="Убрать диалог из финала: финал снова обычный чат-урок" onClick={onRemove} disabled={!modId}>🗑</button>
         <button type="button" className={`canvasPageBatchGen${on('voice')}`} title={unvoiced ? `Не озвучено реплик: ${unvoiced} — в сцене они прозвучат без голоса. Открыть озвучку` : 'Озвучка реплик Мии и Пита: всё озвучено'} onClick={() => setTab('voice')}>⚡{unvoiced > 0 && <b className="ftBadge">{unvoiced}</b>}</button>
         {check && <button type="button" className={`ftCheck${check.tone ? ` is-${check.tone}` : ''}`} onClick={() => setTab('review')} title="Проверка диалога — подробности в «Разборе»">{check.text}</button>}

@@ -9,6 +9,8 @@ import LaunchDebugPanel from './LaunchDebugPanel.jsx'
 import LaunchSkeleton from './LaunchSkeleton.jsx'
 import LaunchPreloader from './LaunchPreloader.jsx'
 import LaunchEnergyRow from './LaunchEnergyRow.jsx'
+import { finalStarted } from './finalStart.js'
+import { useAuth } from '../../shared/lib/useAuth.js'
 import { launchEnergyInfo } from './launchEnergy.js'
 import { getLessonProgress, clearLessonProgress } from '../../shared/lib/lessonProgressApi.js'
 import { getCompletedLessons } from '../../shared/lib/completedLessons.js'
@@ -34,7 +36,8 @@ export default function LessonLaunchCard({ lessonId, lessonTitle = '', retake = 
   // предзагрузчике: сама строка энергии рисуется с первого кадра, ещё до него
   const [dissolving, setDissolving] = useState(false)
   // Не зависит от сценария — профиль уже в кэше, остальное пропсы
-  const info = launchEnergyInfo({ retake, energyFree, openedAt })
+  const { user } = useAuth()
+  const info = launchEnergyInfo({ retake, energyFree: energyFree || finalStarted(user?.id, lessonId), openedAt }) // финал с чекпойнтом: заход уже оплачен (finalStart.js)
 
   // Минимум 1.2с каркаса (LaunchSkeleton), даже если всё готово раньше:
   // без этого на лёгком уроке (файлов почти нет) кнопка «мигала» — успевала

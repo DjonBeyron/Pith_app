@@ -1,3 +1,4 @@
+import { plural } from '../../../shared/lib/plural.js'
 import { memo } from 'react'
 import DialogReportSaid from './DialogReportSaid.jsx'
 import { Check, LifeBuoy, Minus, Star } from 'lucide-react'
@@ -15,7 +16,7 @@ function DialogReportCard({ data }) {
           <span className="dlgRepTitle">{data.title}<small>разбор Пита</small></span>
           {data.stars && <span className="dlgRepStars" aria-label={`звёзд: ${data.stars.count} из ${data.stars.total}`}>{Array.from({ length: data.stars.total }, (_, i) => <Star key={i} size={20} data-on={(data.stars.list ? data.stars.list[i] : i < data.stars.count) ? '' : undefined} />)}</span>}
         </header>
-        {data.said.length > 0 && <DialogReportSaid said={data.said} ru={data.saidRu} />}
+        {data.said.length > 0 && <DialogReportSaid said={data.said} ru={data.saidRu} at={data.at} />}
         {data.gaps?.length > 0 && (
           <section className="dlgRepBlock" data-testid="dialog-report-gaps">
             <h5>Не прозвучало</h5>
@@ -45,8 +46,8 @@ function DialogReportCard({ data }) {
           </section>
         )}
         <div className="dlgRepNums">
-          <span><b>{data.helps}</b>подсказок</span>
-          <span><b>{data.unclear}</b>переспросов</span>
+          <span><b>{data.helps}</b>{plural(data.helps, 'подсказка', 'подсказки', 'подсказок')}</span>
+          <span><b>{data.unclear}</b>{plural(data.unclear, 'переспрос', 'переспроса', 'переспросов')}</span>
           {data.xp > 0 && <span className="dlgRepXp"><b>+{data.xp}</b>XP</span>}
         </div>
         <figcaption className="dlgRepSign">составил Пит</figcaption>

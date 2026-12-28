@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { loadFinalNotes, saveFinalNotes, makeNote, buildFinalNotes, notesComment, notesKey } from './finalNotes.js'
 
 const store = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k), m } }
-const D = { id: 'mikafe', title: 'Микафе', turns: [] }
+const D = { id: 'mikafe', title: 'Микафе', scene: { npc: 'mia' }, turns: [] }
 
 describe('замечания «Разбора» финала', () => {
   it('хранятся по id диалога; пустой список стирает запись', () => {

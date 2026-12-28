@@ -1439,6 +1439,42 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `canvas/finalTab/FinalSceneForm.jsx` | Панель «Сцена» редактора финала: id, фраза, задание, просьба Пита, wish |
 | `canvas/finalTab/FinalLessonJson.jsx` | Поле JSON шагов репетиции с проверкой линтером перед записью |
 | `scripts/final-gate.mjs` | Шлюз финала: `node scripts/final-gate.mjs файл.json` — линтер + круговой путь холста, «замечаний нет» |
+| `canvas/finalTab/FinalPlaceForm.jsx` | Форма «Место, собеседник, предмет, тексты Пита» в панели «Сцена» |
+| `canvas/finalTab/lesson/FinalLessonEditor.jsx` | Вкладка «Репетиция» редактора финала: черновик, лента карточек, запись |
+| `canvas/finalTab/lesson/LessonAddStep.jsx` | Добавить шаг: пустой или из реплики сцены |
+| `canvas/finalTab/lesson/LessonFields.jsx` | Поля редактора репетиции и список замечаний |
+| `canvas/finalTab/lesson/LessonSettingsCard.jsx` | Общие настройки репетиции |
+| `canvas/finalTab/lesson/LessonStepCard.jsx` | Карточка шага репетиции |
+| `canvas/finalTab/lesson/StepAsk.jsx` | Реплика собеседника шага: выбор из сцены, перевод, флаги |
+| `canvas/finalTab/lesson/StepPills.jsx` | Пилюли шага, пример Пита, пары слов |
+| `dialog/canvas/finalLessonEdit.js` | Модель правки репетиции: шаги, пилюли, пары, шаг из реплики сцены, запись |
+| `dialog/canvas/finalLessonEdit.test.js` | Тест |
+| `dialog/canvas/finalPlaceEdit.js` | Правки места/собеседника/текстов из формы редактора |
+| `dialog/checkpoint/PitDialogFinalEntry.jsx` | Вход в финал с чекпойнтом: что открыть при повторном входе |
+| `dialog/checkpoint/finalCheckpoint.js` | Чекпойнт финала: этап, шаг репетиции, неначисленный итог; локально, 24 ч |
+| `dialog/checkpoint/finalCheckpoint.test.js` | Тест |
+| `dialog/data/__snapshots__/mikafeSnapshot.test.js.snap` | Тест |
+| `dialog/data/dialogNames.js` | Формы названия места и имени собеседника, общие тексты финала из данных |
+| `dialog/data/migrateDialog.js` | Мягкий перенос старых сохранённых финалов на новые поля (тексты, место, собеседник) |
+| `dialog/data/mikafeSnapshot.test.js` | Тест |
+| `dialog/data/newFinal.test.js` | Тест |
+| `dialog/engine/dialogLintPlace.js` | Линтер места, собеседника, предмета и форм имён |
+| `dialog/engine/mikafeData.js` | Тексты образца «Микафе», вынесенные из общего кода |
+| `dialog/npcs/mia.js` | Собеседник Мия |
+| `dialog/npcs/npcRegistry.js` | Реестр собеседников финала |
+| `dialog/npcs/npcViews.js` | Сцены собеседников |
+| `dialog/npcs/pit.js` | Собеседник Пит |
+| `dialog/npcs/pitNpcScene.js` | Сцена Пита-собеседника за стойкой |
+| `dialog/pickups/pickupRegistry.js` | Реестр предметов в конце сцены (коробка пиццы / ничего) |
+| `dialog/pickups/pickupViews.js` | Вид предметов в конце сцены |
+| `dialog/places/cafe.js` | Описание места «кафе» |
+| `dialog/places/placeRegistry.js` | Реестр мест финала (id → описание) |
+| `dialog/places/placeViews.jsx` | Вид места: стена, вывеска, значки |
+| `lessons/PitFinalPlayer.jsx` | Общий плеер финала-диалога для схемы модуля и прямой ссылки |
+| `lessons/finalModule.js` | Награды финала и поиск модуля урока-финала |
+| `lessons/finalStart.js` | Старт финала: по живому чекпойнту энергия второй раз не списывается |
+| `lessons/finalStart.test.js` | Тест |
+| `styles/canvas/final-lesson.css` | Стили мини-редактора репетиции |
 | `ui/circleMoveLog.js` | Трассер движений кружка Пита в чате финала: место на каждое событие, покадровая траектория раскрытия / сворачивания, смена прокрутки не от пальца (+ тест `circleMoveLog.test.js`) |
 | `ui/dialogOrderText.js` | Первое сообщение Пита после кафе: что ученик принёс, благодарность или огорчение (+ тест `dialogOrderText.test.js`) |
 | `features/player/modules/scene/useSceneClockRing.js` | Кольцо прогресса кружка напрямую от часов `<audio>` (режим `clockRing`, включён только у кружка финала; + тест `sceneClockRing.test.js`) |

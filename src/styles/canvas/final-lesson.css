@@ -1,0 +1,53 @@
+/* Мини-редактор репетиции финала (features/canvas/finalTab/lesson/): лента в стиле «Разбора» (пузыри и цвета — dialog-review.css, классы drv*), здесь — только поля правки внутри пузырей и карточки шагов. */
+.fle { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; background: #000; color: #dfe2ea; font-size: 14px; }
+.fleBar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 14px; border-bottom: 1px solid #22252c; background: #0c0e12; }
+.fleSave { position: relative; padding: 7px 14px; border-radius: 9px; border: 1px solid #b6fe3b; background: #1a2210; color: #b6fe3b; font-size: 13px; font-weight: 700; cursor: pointer; }
+.fleSave:disabled { border-color: #2a2d35; background: #14171c; color: #6a6f78; cursor: default; }
+.fleDot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #ffd75f; }
+.fleStatus { font-size: 12.5px; color: #8a90a0; }
+.fle .fleFeed { flex: 1 1 0; min-height: 0; overflow-y: auto; border: 0; gap: 12px; width: 100%; max-width: 720px; margin: 0 auto; box-sizing: border-box; padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.fleStepWrap { display: flex; flex-direction: column; gap: 12px; }
+.fleCard { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #2a2d35; border-radius: 14px; background: #0c0e12; }
+.fleCard.has-err { border-color: #7a2f2f; }
+.fleCardTop { display: flex; align-items: center; gap: 8px; }
+.fleCardTop em { flex: none; font-style: normal; font-size: 11px; font-weight: 700; color: #b6fe3b; letter-spacing: 0.04em; }
+.fleActs { display: flex; gap: 4px; margin-left: auto; }
+.fleIco { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 7px; border: 1px solid #2a2d35; background: #1a1d22; color: #dfe2ea; font-size: 13px; cursor: pointer; }
+.fleIco:disabled { opacity: 0.35; cursor: default; }
+.fleSettings > summary, .flePairs > summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: #cfd4de; }
+.flePairs > summary { font-weight: 400; font-size: 11.5px; color: #8a90a0; }
+.fleKey { background: #1a2210; border-color: #33451a; }
+.fleHint { margin: 0; font-size: 11.5px; color: #8a90a0; }
+.fleLbl { margin: 0; align-self: flex-end; font-size: 11px; font-weight: 700; color: #8a90a0; }
+
+/* пузыри-поля: в «Разборе» пузырь узкий и кликабельный, здесь — во всю доступную ширину, без курсора-руки */
+.fle .fleMsg { cursor: default; max-width: 88%; width: 88%; box-sizing: border-box; gap: 5px; }
+.fle .drvPitMsg.fleMsg { align-self: flex-start; }
+.fle .drvPitMsg.fleMsg i { font-size: 11px; }
+.fleField { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: #9aa1b0; min-width: 0; }
+.fleField input, .fleField textarea, .fleField select, .fleIn, .fleAddSel { width: 100%; min-width: 0; box-sizing: border-box; padding: 6px 8px; border-radius: 7px; border: 1px solid #2a2d35; background: #0c0e12; color: #e6e9f0; font: inherit; font-size: 14px; line-height: 1.35; }
+.fleField textarea { resize: vertical; }
+.fleField input:focus, .fleField textarea:focus, .fleField select:focus, .fleIn:focus { outline: none; border-color: #b6fe3b; }
+.fleIn--ru { color: #9aa1b0; font-size: 13px; }
+.fleIn--pit { color: #6fb9bd; font-size: 12.5px; border-style: dashed; }
+.fleId { flex: 1 1 0; max-width: 180px; font-size: 12.5px; padding: 4px 8px; }
+.fleFlags { display: flex; flex-direction: column; gap: 5px; }
+.fleFlag { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; color: #cfd4de; line-height: 1.35; }
+.fleFlag small { color: #8a90a0; font-size: 11.5px; }
+.fleField--rate { flex-direction: row; align-items: center; gap: 8px; }
+.fleField--rate input { width: 76px; }
+.fleProblems { margin: 0; padding-left: 16px; font-size: 12.5px; line-height: 1.4; }
+
+.flePills { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.flePillRow, .flePair { display: flex; align-items: center; gap: 4px; }
+.flePair { margin-top: 5px; }
+.flePairs { align-self: stretch; }
+.fleAdd { align-self: flex-end; margin-top: 4px; }
+.fleAddStep { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.fleAddSel { width: auto; max-width: min(100%, 320px); font-size: 12px; color: #b6fe3b; padding: 3px 8px; }
+
+@media (max-width: 520px) {
+  .fle .fleFeed { padding: 10px; }
+  .fle .fleMsg { max-width: 96%; width: 96%; }
+  .fleId { max-width: 110px; }
+}

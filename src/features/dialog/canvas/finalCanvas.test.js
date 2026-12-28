@@ -107,7 +107,7 @@ describe('холст финала: ноды собираются обратно 
     d = back(edit('go', n => { n.typeData.dlg_go.label = 'В Микафе'; n.triggers[0].then = 'ask:size'; return n }))
     expect([d.scene.go, d.start]).toEqual(['В Микафе', 'size'])
     d = back(edit('out:closing', n => { n.typeData.dlg_outro.texts.bye = 'до встречи в кафе'; return n }))
-    expect(d.outro).toEqual({ bye: 'до встречи в кафе' })
+    expect(d.outro).toEqual({ ...MIKAFE.outro, bye: 'до встречи в кафе' })
     expect(nodes.some(n => n.key === 'out:goal' || n.key === 'out:note')).toBe(false) // заготовки, которые плеер не показывает, на холст не выводятся
   })
   it('чат до сцены собирается по связям: правка текста, новая нода в цепочке, отвязанная нода в диалог не попадает', () => {
@@ -144,7 +144,7 @@ describe('холст финала: правка чата вокруг сцены
     expect('go' in patchGo(patchGo(MIKAFE, 'В кафе'), '').scene).toBe(false)
     const o = patchOutro(MIKAFE, 'back', 'Ну как?')
     expect(outroText(o, 'back')).toBe('Ну как?')
-    expect('outro' in patchOutro(o, 'back', '')).toBe(false)
+    expect(patchOutro(o, 'back', '').outro).toEqual(MIKAFE.outro)
     expect(outroText(patchOutro(MIKAFE, 'helpSome', 'Звал меня {сколько}'), 'helpSome', { сколько: '2 раза' })).toBe('Звал меня 2 раза')
   })
 })

@@ -10,6 +10,7 @@
 // Образец для редактора финала (⇄ «Образец») и стенда. Прежний образец в режиме целой фразы — mikafeEasy.js.
 import { MIKAFE_LESSON } from '../lesson/mikafeLesson.js'
 import { BRIEF_STEPS } from './mikafeBrief.js'
+import { MIKAFE_TEXTS, MIKAFE_NAMES, MIKAFE_ORDER, MIKAFE_OUTRO } from './mikafeData.js'
 
 const FILL = ['save money', 'eat less sugar', 'eat healthy', 'drink less soda', 'drink less coffee', 'sleep better', 'lose weight', 'be quick', 'eat less']
 const PRE = "(no|nope|sorry)? (thanks|thank you)? (i'm|i am|am) trying to"
@@ -53,7 +54,8 @@ export const MIKAFE_PARTS = {
   v: 1,
   id: 'mikafe-pizza',
   title: 'Микафе',
-  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: 'Возьми мне пиццу, обе: сырную и пепперони. Больше ничего не бери', steps: BRIEF_STEPS } },
+  scene: { place: 'cafe', npc: 'mia', coach: 'pit', pickup: 'pizzaBox', names: MIKAFE_NAMES, brief: { ru: 'Возьми мне пиццу, обе: сырную и пепперони. Больше ничего не бери', steps: BRIEF_STEPS } },
+  texts: MIKAFE_TEXTS,
   target: { phrase: "I'm trying to please both", ru: 'Я пытаюсь угодить обоим', parts: ["I'm trying to", 'both'], words: ['pizza', 'large', 'cheese', 'pepperoni', 'cake', 'trying', 'both'] },
   gloss: {
     a: 'один (артикль)', and: 'и', both: 'обе, оба', bye: 'пока', cake: 'торт', can: 'можем', cheese: 'сыр, сырная', chocolate: 'шоколадный', choice: 'выбор', do: 'делать', dollars: 'долларов', for: 'для', get: 'принести, взять',
@@ -64,14 +66,14 @@ export const MIKAFE_PARTS = {
     yes: 'да', you: 'вы, ты',
   },
   // Разбор Пита после сцены — про части фразы, а не про фразу целиком
-  // Своего кружка у образца нет (владелец 2026-12-17): идёт стандартный — похвала за модуль, «захотелось пиццы», задача, приглашение на репетицию (ui/dialogChatText.js → INTRO_LINES).
+  // Своего кружка у образца нет (владелец 2026-12-17): идёт обычный — похвала за модуль, «захотелось пиццы», задача, приглашение на репетицию (слова — texts.hello, engine/mikafeData.js).
   // Точная просьба Пита («обе, больше ничего») — в scene.brief: плашка «Пит просит» в сцене.
   lesson: MIKAFE_LESSON, // «урок с Питом» перед кафе (lesson/): весь разговор по шагам
   outro: {
-    wishDone: 'и пицца как я просил, обе, и ничего лишнего. спасибо тебе', wishMissed: 'пицца не совсем та, я хотел обе, эх. но заказ на английском сделан без меня, и это уже успех',
+    ...MIKAFE_OUTRO,
     phraseSelf: 'слово {фраза} прозвучало без подсказки, по делу', phraseHelped: 'слово {фраза} прозвучало с моей подсказкой', phraseMissed: 'слово {фраза} пока не прозвучало, в следующий раз попробуй взять обе',
   },
-  wish: { intents: ['both', 'both-too', 'half-yes'] }, // просьба Пита исполнена, если принят один из этих ответов (обе пиццы); нет — Пит грустит, но хвалит: сцену это не ломает
+  wish: { intents: ['both', 'both-too', 'half-yes'], ...MIKAFE_ORDER }, // просьба Пита исполнена, если принят один из этих ответов (обе пиццы); нет — Пит грустит, но хвалит: сцену это не ломает
   start: 'hello',
   side: { thanks: [{ text: 'Of course.', ru: 'Разумеется.' }], again: [{ text: 'I know! But why not this one?', ru: 'Знаю! А это почему нет?' }, { text: 'Yes, you said that. Another reason?', ru: 'Да, это вы говорили. Другая причина?' }] },
   // Сцена идёт по тем же шести фразам, что и «урок с Питом» (lesson/mikafeLesson.js), в том же порядке и с теми же короткими ответами бариста. Выбор везде свободный: любой понятный ответ ведёт дальше.

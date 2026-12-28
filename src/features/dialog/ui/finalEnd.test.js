@@ -4,7 +4,8 @@ import { finalSummaryProps } from './finalSummary.js'
 import { outroMessages } from './dialogChatText.js'
 import { buildStats } from './dialogStats.js'
 import { starsInfo } from '../engine/dialogStars.js'
-import { watchIdle } from './useChatFinish.js'
+import { watchIdle, VOICE_SKIP_OFFSET_MS } from './useChatFinish.js'
+import { starsText } from './dialogStarsText.js'
 
 // Один счёт подсказок (dialogStars.hintsUsed) — на звезду, карточку-итог, кружок-прощание и билет
 const state = sampled => ({ done: true, sampled, assisted: [], got: [], targetHits: [] })
@@ -41,5 +42,24 @@ describe('watchIdle', () => {
     expect(late).not.toHaveBeenCalled()
     on = false; vi.advanceTimersByTime(900)
     expect(late).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('ровно одна подсказка — честные тексты', () => {
+  it('Пит не говорит «без подсказок»', () => {
+    const one = starsText({ stars: starsInfo(state(['a']), {}) })
+    expect(one).toMatch(/всего с одной подсказкой/)
+    expect(one).not.toMatch(/без подсказок/)
+    expect(starsText({ stars: starsInfo(state([]), {}) })).toMatch(/без подсказок/)
+  })
+  it('голосовое ждём 20 секунд, пока его не запустили', () => {
+    vi.useFakeTimers()
+    const skip = vi.fn()
+    watchIdle(() => false, skip, { first: VOICE_SKIP_OFFSET_MS })
+    vi.advanceTimersByTime(19500)
+    expect(skip).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(900)
+    expect(skip).toHaveBeenCalled()
+    vi.useRealTimers()
   })
 })

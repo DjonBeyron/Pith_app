@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { introMessages, outroMessages, backMessage, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, INTRO_ASK, rulesStarsText, TICKET_TEXT, OUTRO_TEXT } from './dialogChatText.js'
+import { introMessages, outroMessages, backMessage, reportData, goLabel, goMessage, chatVoiceLines, OUTRO_VOICE, INTRO_LINES, INTRO_REHEARSE, askText, rulesStarsText, TICKET_TEXT, OUTRO_TEXT } from './dialogChatText.js'
 import { buildStats } from './dialogStats.js'
 import { MIKAFE } from '../engine/mikafeSample.js'
 
@@ -57,10 +57,11 @@ describe('introMessages: диалог перед кафе', () => {
   })
   it('голосовые строки чата: кружок целиком, голосовое «вернулись» и три кружка в конце (заключение + прощание одним текстом)', () => {
     const lines = chatVoiceLines(MIKAFE)
-    expect(lines).toEqual([INTRO_LINES.join(', ').replace('?,', '?'), OUTRO_TEXT.back, ...Object.values(OUTRO_VOICE).map(v => `${v}, ${OUTRO_TEXT.bye}`)])
+    expect(lines).toEqual([MIKAFE.texts.hello.join(', ').replace('?,', '?'), OUTRO_TEXT.back, ...Object.values(OUTRO_VOICE).map(v => `${v}, ${OUTRO_TEXT.bye}`)])
   })
   it('кружок начинается не с приветствия, а с похвалы за модуль (это его конец), дальше — нужда и задача', () => {
-    expect(m[0].lines).toEqual(INTRO_LINES)
+    expect(m[0].lines).toEqual(MIKAFE.texts.hello)
+    expect(introMessages({ turns: [] })[0].lines).toEqual(INTRO_LINES) // без своего вступления — нейтральный текст
     expect(INTRO_LINES.join(' ')).not.toMatch(/привет/i)
     expect(INTRO_LINES[0]).toMatch(/модуль почти позади/)
   })
@@ -68,8 +69,8 @@ describe('introMessages: диалог перед кафе', () => {
     const withLesson = introMessages({ ...MIKAFE, lesson: { steps: [{ pills: [{ en: 'Hi', ru: 'привет' }] }] } })
     expect(withLesson.map(x => x.kind)).toEqual(['circle', 'text', 'text'])
     expect(withLesson[0].lines.at(-1)).toBe(INTRO_REHEARSE)
-    expect(withLesson[2].text).toBe(INTRO_ASK)
-    expect(INTRO_ASK.length).toBeLessThanOrEqual(40)
+    expect(withLesson[2].text).toBe('порепетируем или сразу в кафе?')
+    expect(askText(MIKAFE).length).toBeLessThanOrEqual(40)
   })
 })
 

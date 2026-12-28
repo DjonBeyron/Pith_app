@@ -26,13 +26,14 @@ import { takeFirstDay } from '../streak/firstDaySignal.js'
 import BackButton from '../../shared/ui/BackButton.jsx'
 import { useAdmin } from '../../app/AdminContext.jsx'
 import { useAuth } from '../../shared/lib/useAuth.js'
-import { weekKey, MODULE_DONE_WEEK_KEY } from '../race/useRaceState.js'
 import { getLastEditorMode } from '../../shared/lib/lastEditorMode.js'
 import { isModuleUnlocked, unlockModule } from '../../shared/lib/moduleUnlock.js'
 import { useModuleAdminActions } from './useModuleAdminActions.js'
 import { useModuleAutoPlay } from './useModuleAutoPlay.js'
 import { LEGEND_SEEN_KEY } from './priorityLegendSeen.js'
-import PitDialogFinal from '../dialog/PitDialogFinalLazy.jsx'
+import PitFinalPlayer from './PitFinalPlayer.jsx'
+import { markModuleDoneWeek } from './finalModule.js'
+import { finalStartApi } from './finalStart.js'
 
 // Экран одного модуля: схема Старт → уроки → Финал, запуск уроков через
 // карточку прогрева, плеер, приоритеты анализа знаний. Используется и во
@@ -153,7 +154,7 @@ export default function CurriculumView({ curriculumId, curriculumTitle, isPro = 
     // Финальный урок = модуль пройден: пометка недели для попапа
     // «доступна супергонка». Про-модуль — не в счёт (он сам про гонку)
     if (!isPro && lessons.length > 0 && playingLessonId === lessons[lessons.length - 1].id) {
-      localStorage.setItem(MODULE_DONE_WEEK_KEY, weekKey())
+      markModuleDoneWeek()
       // Момент успеха: первое прохождение Финала → мягкое предложение
       // Pro (только залогиненным без подписки и не админам)
       const p = getCachedProfile()
@@ -177,14 +178,10 @@ export default function CurriculumView({ curriculumId, curriculumTitle, isPro = 
   }
 
   // Финал-диалог (lessons.script.pitDialog, features/dialog): вместо чат-плеера — сцена с Мией и Питом на созвоне
-  const isFinalNow = !isPro && user && lessons.length > 0 && playingLessonId === lessons[lessons.length - 1].id
   if (playerData?.pitDialog) {
     return (
-      <PitDialogFinal
-        dialog={playerData.pitDialog} lessonId={playingLessonId} finalTicket={isFinalNow ? { moduleId: curriculumId } : null}
-        moduleId={user && lessons.length > 0 && playingLessonId === lessons[lessons.length - 1].id ? curriculumId : null}
-        onClose={() => setPlayerData(null)} onSummaryClose={finishPlayer} lessonXp={playerData.lessonXp ?? 0}
-      />
+      <PitFinalPlayer playerData={playerData} lessonId={playingLessonId} user={user} module={{ id: curriculumId, lessonIds: lessons.map(l => l.id), isPro }}
+        onClose={() => setPlayerData(null)} onSummaryClose={finishPlayer} />
     )
   }
 
@@ -322,6 +319,7 @@ export default function CurriculumView({ curriculumId, curriculumTitle, isPro = 
           energyFree={lessons.length > 0 &&
             (launchId === lessons[0].id || launchId === lessons[lessons.length - 1].id)}
           onStart={data => startLessonOptimistic(launchId, {
+            api: finalStartApi(user?.id, !!data.pitDialog),
             // Плеер — сразу, ответ сервера (энергия: бесплатный урок или -1) идёт параллельно (launchStart.js)
             open: () => { setPlayingLessonId(launchId); setLaunchId(null); setPlayerData(data) },
             // «Начал модуль» для «Моих уроков»: только залогиненный и только при запуске стартового урока (первого в схеме)

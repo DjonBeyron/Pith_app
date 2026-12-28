@@ -1,11 +1,9 @@
 import { TextField, CommitField } from './FinalFields.jsx'
-import FinalLessonJson from './FinalLessonJson.jsx'
 import { patchMeta } from '../../dialog/canvas/finalEdit.js'
 import { patchId, patchTarget, patchBriefStep, addBriefStep, removeBriefStep, setWish, listOf, listText, answerIds } from '../../dialog/canvas/finalMetaEdit.js'
-import { MIKAFE_ID } from '../../dialog/engine/mikafeBrief.js'
 
 // Боковая панель «Сцена» холста финала: всё, чего нет в нодах, — id и название финала, целевая фраза (перевод, части, слова модуля), задание Пита, шаги его просьбы
-// (текст шага и ответы сцены, которые его закрывают), ответы, исполняющие просьбу (wish), и репетиция (JSON-ом — FinalLessonJson.jsx). Правка уходит наверх новым диалогом (onChange).
+// (текст шага и ответы сцены, которые его закрывают), ответы, исполняющие просьбу (wish), (репетиция — отдельная вкладка: lesson/FinalLessonEditor.jsx). Правка уходит наверх новым диалогом (onChange).
 // Шаги, просьба и репетиция — у первого визита; у второго — только его задание.
 export default function FinalSceneForm({ dialog, visit, brief, onChange }) {
   const steps = dialog.scene?.brief?.steps ?? []
@@ -26,7 +24,6 @@ export default function FinalSceneForm({ dialog, visit, brief, onChange }) {
         <div className="fcLines" data-testid="final-brief-steps">
           <div className="fcLinesTop"><span>Просьба Пита по шагам</span><button type="button" onClick={() => onChange(addBriefStep(dialog))} aria-label="Добавить шаг просьбы">+</button></div>
           <p className="fcHint">Шаг — короткое действие («Взять большую порцию») и id ответов сцены, которые его закрывают. Все шаги закрыты и ничего лишнего не куплено — вторая звезда.</p>
-          {dialog.id === MIKAFE_ID && steps.length > 0 && <p className="fcHint fcErr">У финала с id «{MIKAFE_ID}» сцена берёт список задач из кода приложения — правка шагов здесь на игру не влияет. Дайте финалу свой id.</p>}
           {steps.map((s, i) => (
             <div className="fcStep" key={i}>
               <div className="fcStepTop"><b>{i + 1}.</b><button type="button" onClick={() => onChange(removeBriefStep(dialog, i))} aria-label={`Убрать шаг ${i + 1}`}>×</button></div>
@@ -41,7 +38,7 @@ export default function FinalSceneForm({ dialog, visit, brief, onChange }) {
         </div>
         <CommitField label="Просьба Пита исполнена, если принят один из ответов (id через запятую)" value={listText(dialog.wish?.intents)} placeholder="both, half-yes" onCommit={v => onChange(setWish(dialog, listOf(v)))}
           hint="От этого зависит текст Пита после сцены: рад или грустит, но хвалит. Пусто — просьбы нет." />
-        <FinalLessonJson dialog={dialog} onChange={onChange} />
+        <p className="fcHint">Репетиция перед сценой правится на вкладке «Репетиция» (кнопка в шапке): шаги карточками, JSON шагов — там же, внизу.</p>
       </>)}
     </div>
   )

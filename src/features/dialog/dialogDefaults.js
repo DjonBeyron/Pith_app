@@ -7,8 +7,6 @@ export const PIT_GREETING = 'Нужна помощь? Пиши мне'
 
 /** Ученик ткнул пальцем в картинку варианта (пицца, кола…): картинки — не кнопки, отвечают голосом. Пит говорит это в мини-чате, бесплатно */
 export const PIT_POKE = 'Не тыкай пальцем — скажи ей, что нужно'
-export const PIT_SORRY_TIP = 'Не расслышал Мию? Скажи ей «Sorry?», она повторит медленнее'
-export const PIT_WORD_TIP = 'Не понимаешь слово Мии? Нажми на него, покажу перевод'
 export const pitPoke = dialog => (typeof dialog?.pit?.poke === 'string' && dialog.pit.poke.trim()) || PIT_POKE
 
 /** Приветствие мини-чата этого диалога: своё (dialog.pit.hello) или стандартное */

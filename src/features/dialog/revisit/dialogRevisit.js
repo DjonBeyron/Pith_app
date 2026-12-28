@@ -4,6 +4,7 @@
 //  • визит 3 — через VISIT3_DAYS дней после финала: первый сценарий целиком. Если во втором визите понадобилась глубокая помощь (фраза с пропуском или образец),
 //    третий приходит раньше — через EARLY_DAYS дня после второго («понадобилась помощь — вернётся раньше»).
 // Визит ждёт WINDOW_DAYS дней и пропадает без последствий: он необязательный. Сразу два визита одного модуля не предлагаем (старший не раньше, чем закрыт или просрочен младший).
+import { migrateDialog } from '../data/migrateDialog.js'
 import { tokenize } from '../../../shared/lib/speech/speechMatch.js'
 
 // rows — строки dialog_visits [{ module_id, visit, help, done_at }]; today — 'YYYY-MM-DD' по часам устройства.
@@ -47,12 +48,15 @@ export const hasRevisit = dialog => Array.isArray(dialog?.revisit?.turns) && dia
  * Диалог визита. 2 — второе содержание (dialog.revisit: { brief, start, turns }); нет его — null (визит 2 не предлагается). 3 — первый сценарий.
  * id остаётся прежним: озвучка одна на диалог (карта «текст реплики → файл»), реплики второго содержания лежат в ней же.
  */
-export function visitDialog(dialog, visit) {
+export function visitDialog(source, visit) {
+  const dialog = migrateDialog(source)
   if (!dialog) return null
   if (visit === 2) {
     if (!hasRevisit(dialog)) return null
-    const { revisit, ...base } = dialog
-    return { ...base, start: revisit.start ?? revisit.turns[0].id, turns: revisit.turns, scene: { ...(base.scene ?? {}), brief: revisit.brief ?? base.scene?.brief }, visit: 2, ...(revisit.intro?.length ? { visitIntro: revisit.intro } : {}) }
+    const { revisit, wish, ...base } = dialog
+    const answers = new Set(revisit.turns.flatMap(t => (t.intents ?? []).map(i => i.id)))
+    const own = revisit.wish ?? (wish?.intents?.some(id => answers.has(id)) ? wish : null) // просьба первого визита про другие ответы во втором не действует
+    return { ...base, start: revisit.start ?? revisit.turns[0].id, turns: revisit.turns, scene: { ...(base.scene ?? {}), brief: revisit.brief ?? base.scene?.brief }, ...(own ? { wish: own } : {}), ...(revisit.outro ? { outro: { ...base.outro, ...revisit.outro } } : {}), visit: 2, ...(revisit.intro?.length ? { visitIntro: revisit.intro } : {}) }
   }
   const { revisit: _unused, ...base } = dialog
   return { ...base, visit }

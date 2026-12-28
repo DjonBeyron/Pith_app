@@ -10,6 +10,7 @@ import { miaVoice } from '../pitrace/mia/miaVoice.js'
 import { chatVoiceLines } from './ui/dialogChatText.js'
 import { circleText } from './circleText.js'
 import { voiceKey, spokenText } from './dialogVoiceKey.js'
+import { npcById } from './npcs/npcRegistry.js'
 import { lessonVoiceLines } from './lesson/lessonScript.js'
 
 export { voiceKey, spokenText }
@@ -38,8 +39,9 @@ export function collectVoiceLines(dialog) {
 /** Сводка: сколько реплик озвучено и сколько символов осталось озвучить → { mia: {done,total}, pit: {done,total}, chars } */
 export function voiceStats(dialog, voice = {}) {
   const lines = collectVoiceLines(dialog)
-  const stat = who => { const l = lines.filter(x => x.who === who); return { done: l.filter(x => voice[x.key]?.url).length, total: l.length } }
-  return { mia: stat('mia'), pit: stat('pit'), chars: lines.filter(x => !voice[x.key]?.url).reduce((n, x) => n + x.text.length, 0) }
+  const speaker = npcVoiceOf(dialog)
+  const stat = who => { const l = lines.filter(x => x.who === who); return { done: l.filter(x => fits(voice[x.key], who, speaker)).length, total: l.length } }
+  return { mia: stat('mia'), pit: stat('pit'), chars: lines.filter(x => !fits(voice[x.key], x.who, speaker)).reduce((n, x) => n + x.text.length, 0) }
 }
 
 /** Чем озвучено уже готовое: { eleven, qwen, moss, old } — old: записи без поля by (озвучены раньше) */
@@ -49,10 +51,15 @@ export function voiceBySummary(dialog, voice = {}) {
   return out
 }
 
+/** Каким голосом должны звучать реплики собеседника: 'mia' | 'pit' (по записи реестра scene.npc) */
+export const npcVoiceOf = dialog => npcById(dialog?.scene?.npc)?.voice ?? 'mia'
+/** Файл реплики годится, если записан тем голосом, что нужен сейчас (записи без поля npc — голос Мии) */
+const fits = (entry, who, speaker) => !!entry?.url && (who !== 'mia' || (entry.npc ?? 'mia') === speaker)
+
 /** Реплика с озвучкой из карты: { ...line, audio, words, duration } (нет озвучки — как была) */
-export function withVoice(line, voice) {
+export function withVoice(line, voice, speaker = null) { // speaker — голос собеседника сцены: файл чужого голоса (сменили собеседника, не переозвучили) не играет
   const hit = line ? voice?.[voiceKey(line.text)] : null
-  return hit?.url ? { ...line, audio: hit.url, ...(hit.words?.length ? { words: hit.words } : {}), ...(hit.mouth?.length ? { mouth: hit.mouth } : {}), ...(hit.exact ? { exact: true } : {}), ...(hit.duration ? { duration: hit.duration } : {}) } : line
+  return hit?.url && (!speaker || fits(hit, hit.who, speaker)) ? { ...line, audio: hit.url, ...(hit.words?.length ? { words: hit.words } : {}), ...(hit.mouth?.length ? { mouth: hit.mouth } : {}), ...(hit.exact ? { exact: true } : {}), ...(hit.duration ? { duration: hit.duration } : {}) } : line
 }
 
 /**
@@ -78,18 +85,19 @@ export async function voiceDialog({ dialog, voice = {}, speak, upload, probe, on
   const failed = {}
   const replaced = []
   let done = 0
-  const todo = collectVoiceLines(dialog).filter(l => (force || !map[l.key]?.url) && (!only || only === l.who) && (!keys || keys.includes(l.key)))
+  const speaker = npcVoiceOf(dialog)
+  const todo = collectVoiceLines(dialog).filter(l => (force || !fits(map[l.key], l.who, speaker)) && (!only || only === l.who) && (!keys || keys.includes(l.key)))
   let at = 0
   for (const { key, text, who } of todo) {
     onStep(text, at++, todo.length) // (текст, сколько реплик уже пройдено, сколько всего) — для честной полосы прогресса
     try {
       const say = sayOf(map, key) // «как сказать»: свой текст для диктора (ударение, произношение) — на экране реплика остаётся прежней
-      const { file, wordTimings, exact } = who === 'mia' ? await speak(say || text, miaVoiceSpec()) : await speak(say || text)
+      const { file, wordTimings, exact } = who === 'mia' && speaker === 'mia' ? await speak(say || text, miaVoiceSpec()) : await speak(say || text)
       const blob = URL.createObjectURL(file)
       const [url, duration] = await Promise.all([upload(file), probe(blob)]).finally(() => URL.revokeObjectURL(blob))
       const prev = map[key]?.url
       const timed = timingsFromTts(wordTimings, duration)
-      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(say ? { say, mouth: timed } : {}), ...(exact && timed.length ? { exact: true } : {}), ...(by ? { by } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
+      map[key] = { url, duration: Math.round(duration * 100) / 100, words: say ? [] : timed, text, who, ...(who === 'mia' && speaker !== 'mia' ? { npc: speaker } : {}), ...(say ? { say, mouth: timed } : {}), ...(exact && timed.length ? { exact: true } : {}), ...(by ? { by } : {}) } // со своим текстом слова не совпадут с показанными: в words не берём (расшифровка чата), а рот и печать облачка идут по mouth
       if (prev && prev !== url && !replaced.includes(prev)) replaced.push(prev)
       done++
       await onSave?.({ ...map }, [...replaced]) // КОПИЯ: карта дополняется на месте, а экран кладёт её в состояние — тот же объект React считает «ничего не изменилось», и счётчик озвученного застывал после первой реплики (владелец 2026-12-10: «озвучивает не все»)

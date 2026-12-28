@@ -2,6 +2,7 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'r
 import CanvasBoard from '../CanvasBoard.jsx'
 import FinalNodeWindow from './FinalNodeWindow.jsx'
 import FinalSceneForm from './FinalSceneForm.jsx'
+import FinalPlaceForm from './FinalPlaceForm.jsx'
 import { NodeTypeListContext } from '../NodeTypeListContext.js'
 import { FINAL_NODE_TYPES } from '../nodeTypes.js'
 import { dialogToNodes } from '../../dialog/canvas/finalNodes.js'
@@ -76,6 +77,7 @@ export default function FinalCanvas({ dialog, onChange, ref }) {
           <aside className="fcSide" aria-label="Сцена">
             <button type="button" className="fcSideClose" onClick={() => setSide(false)} aria-label="Закрыть">×</button>
             <FinalSceneForm dialog={dialog} visit={visit} brief={part.brief} onChange={outside} />
+            <FinalPlaceForm dialog={dialog} onChange={outside} />
           </aside>
         )}
       </div>

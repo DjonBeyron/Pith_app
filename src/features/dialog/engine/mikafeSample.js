@@ -13,12 +13,17 @@ const SAY_REASON = "(no)? (thanks|thank you)? i'm trying to **"
 const TARGET = "I'm trying to please both"
 const NEAR = { nearPrompt: [{ text: 'Sorry, you are trying to what?', ru: 'Простите, вы пытаетесь что?' }], nearRecast: [{ text: 'You are trying to please both, yes?', ru: 'Вы пытаетесь угодить обоим, да?' }] }
 
+import { MIKAFE_TEXTS, MIKAFE_NAMES, MIKAFE_ORDER, MIKAFE_OUTRO, MIKAFE_REVISIT } from './mikafeData.js'
+
 export const MIKAFE = {
   format: 'pit-dialog',
   v: 1,
   id: 'mikafe-pizza',
   title: 'Микафе',
-  scene: { place: 'cafe', npc: 'mia', coach: 'pit', brief: { ru: RU_BRIEF } },
+  scene: { place: 'cafe', npc: 'mia', coach: 'pit', pickup: 'pizzaBox', names: MIKAFE_NAMES, brief: { ru: RU_BRIEF } },
+  texts: MIKAFE_TEXTS,
+  wish: { intents: ['both'], ...MIKAFE_ORDER },
+  outro: MIKAFE_OUTRO,
   target: { phrase: TARGET, ru: 'Я пытаюсь угодить обоим', words: ['pizza', 'large', 'friends', 'cheese', 'pepperoni', 'cola', 'juice', 'dessert', 'cake', 'trying', 'please'] },
   start: 'order',
   side: { thanks: [{ text: 'Of course.', ru: 'Разумеется.' }] },
@@ -142,6 +147,7 @@ export const MIKAFE = {
   ],
   // Второй визит (через два дня, revisit/dialogRevisit.js): та же сцена и та же фраза, новое содержание — напитки родителям. Короче первого: выбор → цель → перенос → счёт.
   revisit: {
+    ...MIKAFE_REVISIT,
     brief: { ru: 'Сегодня берёшь напитки родителям: мама любит чай, папа кофе. Сладкое они не едят' },
     start: 'drinks',
     turns: [

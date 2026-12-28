@@ -8,9 +8,11 @@ import PitToasts from './PitToasts.jsx'
 import DialogTrButton from './DialogTrButton.jsx'
 import DialogVisual from './DialogVisual.jsx'
 import AdminAnswers from './AdminAnswers.jsx'
-import DialogBackdrop from './DialogBackdrop.jsx'
 import DialogCounter from './DialogCounter.jsx'
 import { pizzaReady, isFarewell } from './pizzaReady.js'
+import { npcNames, placeNames, pickupOf } from '../data/dialogNames.js'
+import { placeView } from '../places/placeViews.jsx'
+import { npcSceneOf } from '../npcs/npcViews.js'
 import { useLeavingLine } from './leavingLine.js'
 import { useTakePizza } from './pizzaTake.js'
 import { backToChatAudio } from './chatAudioBack.js'
@@ -45,7 +47,6 @@ import '../../../styles/dialog-panel.css'
 // «Назад» работает всегда: свой слой над всем (z-index выше попапов), попап микрофона её тап не глушит (data-popup-pass), Escape, лог нажатия (и что лежит поверх, если не прошло).
 // dialog — JSON pit-dialog; srcOf — прогретая озвучка (useVoiceWarm); onDone(summary, log) — диалог закончен; admin — кнопки админа (лог, «что сказать»).
 const BACK_MS = 1250 // возврат Мии из-под стойки: подъём 0,23 + 0,585 с, облачко — с 70 % подъёма (0,64 + 0,5 с), и запас
-const POKE_TEXT = 'скажи это Мии вслух', POKE_TYPE = 'напечатай ей ответ'
 
 export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = null, onDone, onClose }) {
   const run = useDialogRun(dialog, { seed })
@@ -53,9 +54,11 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const rootRef = useRef(null)
   const panelRef = useRef(null)
   const [typing, setTyping] = useState(false) // режим «ответить текстом»: панель вырастает под клавиатуру приложения (DialogKeys) и остаётся такой, пока ученик сам не вернётся к микрофону (владелец 2026-12-17)
+  const npc = useMemo(() => npcNames(dialog), [dialog])
+  const npcId = dialog.scene?.npc, { Backdrop } = placeView(dialog.scene?.place), pickup = pickupOf(dialog)
   useSceneFit(rootRef, panelRef, typing ? KB_EXTRA : 0) // панель выросла — сцена поднимается; // сдвиг и масштаб сцены по размерам экрана и панели: голова и ошейник Мии над панелью
   const logged = useRef(0)
-  const npcLine = useMemo(() => withVoice(run.npc, dialog.voice), [run.npc, dialog.voice]) // озвучка Мии из dialog.voice (по тексту реплики); нет озвучки — голос системы
+  const npcLine = useMemo(() => withVoice(run.npc, dialog.voice, npcId), [run.npc, dialog.voice, npcId]) // озвучка собеседника из dialog.voice (по тексту реплики); нет озвучки — голос системы
   const [sheet, setSheet] = useState(false) // просьба Пита открыта тапом по его аватару; ответ ученика её прячет
   const [logOpen, setLogOpen] = useState(false) // открыто окно комментария к логам (диктовка iPhone): микрофон сцены не включается сам и Мия не убегает
   const [micKey, setMicKey] = useState(0) // растёт, когда запись выключили повторным тапом: слушатель пересоздаётся (микрофон гаснет, ответа нет)
@@ -64,7 +67,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const [pitMsg, setPitMsg] = useState(false) // сообщения Пита на экране — окно «Просьба» уступает им место
   const [taskSeen, setTaskSeen] = useState(0) // растёт, когда окно просьбы показалось — сообщения Пита гаснут
   const calm = useCallback(() => { setSheet(false); setHello(false) }, []) // пришло сообщение Пита: окно просьбы, открытое рукой или в начале сцены, закрывается
-  const poke = useCallback(() => { calm(); dlog('ui', `тап по подсказке — Пит: ${typing ? 'напечатай' : 'скажи вслух'}`); setNotes(list => [...list, { id: `${list.length}`, text: typing ? POKE_TYPE : POKE_TEXT }]) }, [typing, calm]) // подсказка — не кнопка: Пит объясняет, что делать (владелец 2026-12-18)
+  const poke = useCallback(() => { calm(); dlog('ui', `тап по подсказке — Пит: ${typing ? 'напечатай' : 'скажи вслух'}`); setNotes(list => [...list, { id: `${list.length}`, text: typing ? `напечатай ${npc.pron} ответ` : `скажи это ${npc.dat} вслух` }]) }, [typing, calm, npc]) // подсказка — не кнопка: Пит объясняет, что делать (владелец 2026-12-18)
   const answers = useMemo(() => run.log.filter(l => l.who === 'you' && l.kind !== 'help' && l.kind !== 'repeat' && !(l.kind === 'side' && l.intent === 'help')).length, [run.log]) // настоящие ответы (не просьбы о помощи)
   useEffect(() => { setSheet(false); if (answers > 0) setHello(false) }, [answers]) // eslint-disable-line react-hooks/set-state-in-effect
   const coachAt = phase === 'speaking' && line?.who === 'coach' ? run.idx : -1, lineDone = run.lineDone
@@ -72,7 +75,7 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   const task = isParts(dialog) && dialog.scene?.brief?.ru ? dialog.scene.brief.ru : null // режим частей: просьба Пита — плашкой сверху в начале сцены (пару секунд), потом прячется в аватар; в его окне закреплена
   const [farewell, setFarewell] = useState(false) // Мия начала говорить прощальную реплику — под неё на стойку падает пицца
   const onSay = useCallback(said => { if (isFarewell(dialog.turns, run.turnId, said)) setFarewell(true) }, [dialog, run.turnId])
-  const hasPizza = pizzaReady(dialog.turns, farewell, phase === 'done')
+  const hasPizza = pizzaReady(dialog, farewell, phase === 'done')
   const finished = !!summary, summaryRef = useRef(null), logRef = useRef(null)
   useEffect(() => { summaryRef.current = summary; logRef.current = run.log })
   // Диалог закончен: пицца уезжает к ученику, пункт «Забери пиццу» отмечается, и только через паузу (pizzaTake.js) итог уходит наружу — ученик успевает увидеть и коробку, и галочку
@@ -168,10 +171,10 @@ export default function DialogScreen({ dialog, seed = 0, admin = false, srcOf = 
   return (
     <div className="dlg" data-phase={phase} data-mia={mia} data-back={back ? (back % 2 ? 'a' : 'b') : undefined} ref={rootRef} onPointerDownCapture={dialogSound.gesture} onScroll={e => { if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0 }}>
       <div className="dlgScene" onClick={wordTip.tap}>
-        <DialogBackdrop />
-        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} onStart={onSay} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={bub.tr} ghost={mia || back ? null : bub.ghost} back={!!back} />}
+        <Backdrop sign={placeNames(dialog).sign} />
+        {npcLine && <DialogMia key={run.npcKey} line={npcLine} at={run.npcAt} onEnded={run.lineDone} onStart={onSay} srcOf={srcOf} hold={!sound} outAt={outAt} paused={!rung} tr={bub.tr} ghost={mia || back ? null : bub.ghost} back={!!back} sceneOf={npcSceneOf(npcId)} />}
       </div>
-      <DialogCounter wait={!rung} call={mia === 'gone'} pizza={hasPizza} taking={taking} asking={asking} onTake={take} bought={bought} onRing={ring} />
+      <DialogCounter wait={!rung} call={mia === 'gone'} pizza={hasPizza} pickup={pickup} taking={taking} asking={asking} onTake={take} bought={bought} onRing={ring} />
       {onClose && <BackButton className="dlgClose" label="Выйти из сцены" data-popup-pass="" onPointerDown={closeDown} onClick={asking || taking ? take : onClose} data-testid="dialog-close" />}
       {admin && (
         <div className="dlgAdmin">
