@@ -74,10 +74,29 @@ describe('pushRaceStage', () => {
 
 describe('игра в учёте дня и недели', () => {
   const at = '2026-12-02T10:00:00'
-  it('бюджет дня: слово игры стоит как его карточки (слабое — 2, крепкое — 1)', () => {
-    const reviews = [{ source: 'game', step_before: 1, created_at: at, events: { acc: 90 } }, { source: 'game', step_before: 4, created_at: at }, { source: 'feed_catch', created_at: at }]
+  it('бюджет дня: слово игры «пора» стоит как его карточки (слабое — 2, крепкое — 1); слово не в срок бюджет не тратит (решение 2026-12-28)', () => {
+    const reviews = [
+      { source: 'game', outcome: 'good', applied: true, step_before: 1, created_at: at, events: { acc: 90 } }, // в срок: шаг сдвинут
+      { source: 'game', outcome: 'hard', step_before: 4, created_at: at, events: { due: true } },              // в срок: пометка сервера
+      { source: 'game', outcome: 'good', applied: false, step_before: 1, created_at: at },                     // не в срок
+      { source: 'game', outcome: 'again', applied: true, step_before: 2, created_at: at, events: { due: false } },
+      { source: 'feed_catch', created_at: at },
+    ]
     expect(cardsShownToday(reviews, '2026-12-02')).toBe(3)
     expect(cardsShownToday(reviews, '2026-12-03')).toBe(0)
+  })
+  it('без сети этап уходит в очередь (queue) и по слову не пишется; без queue — как раньше', async () => {
+    const outcomes = { cat: { word: 'cat', outcome: 'good', acc: 90, passes: 2 }, dog: { word: 'dog', outcome: 'again', acc: 0, passes: 1 } }
+    const queue = vi.fn(), fallback = vi.fn(async () => ({ ok: 0, failed: 2 }))
+    const r = await pushRaceStage({ gameId: 'g12345678', stage: 'words', outcomes, send: async () => ({ ok: false, reason: 'net' }), fallback, queue, log: quiet })
+    expect(queue).toHaveBeenCalledTimes(1)
+    expect(queue.mock.calls[0][0]).toMatchObject({ gameId: 'g12345678', stage: 'words' })
+    expect(queue.mock.calls[0][0].items).toHaveLength(Object.keys(outcomes).length)
+    expect(fallback).not.toHaveBeenCalled()
+    expect(r).toMatchObject({ ok: false, queued: true, written: 0 })
+    await pushRaceStage({ gameId: 'g12345678', stage: 'words', outcomes, send: async () => ({ ok: false, reason: 'rpc' }), fallback, queue, log: quiet }) // ошибка сервера — не в очередь
+    expect(queue).toHaveBeenCalledTimes(1)
+    expect(fallback).toHaveBeenCalledTimes(1)
   })
   it('итоги недели считают игру', () => {
     const w = weekSummary([{ source: 'game', word: 'cat', step_before: 1, step_after: 2, created_at: at }], '2026-12-02')

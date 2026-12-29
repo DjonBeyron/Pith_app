@@ -1,4 +1,4 @@
-/* Вход в игру «Встряхнём память» из «Моей памяти» (features/learn/race/): слой запуска, счётчик кнопки, подсказка «нужно ещё N слов». Кнопка — общий .sayLaunch (say-aloud.css).
+/* Вход в игру «Встряхни память» из «Моей памяти» (features/learn/race/): слой запуска, строка игры под главной кнопкой (.rcAlt), подсказка «игра откроется через N слов».
    Слой ниже сцены игры (.wl, z-index 10000) и выше вкладок; переменные акцента — как у сцены, чтобы кнопка «Начать» (.sayBtn) была того же цвета. */
 .rcSheet {
   --wl-accent: var(--lvl1, #b6fe3b);
@@ -36,8 +36,29 @@
   color: #aab2c0;
   text-align: left;
 }
-.rcLaunchCount { font-weight: 500; opacity: 0.8; }
 .rcNeed { margin: 10px 0 0; font-size: 13px; line-height: 1.35; color: #8a93a3; text-align: center; }
+.rcNeed--admin { margin-top: 4px; font-size: 12px; color: #6f7786; }
+/* Строка игры под главной кнопкой «Повторить» (RaceLaunch.jsx): заметно меньше главной — подпись и маленькая кнопка-пилюля. Высота зоны нажатия — 40px */
+.rcAlt { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; margin: 8px 0 0; font-size: 13px; line-height: 1.35; color: #8a93a3; }
+.rcAltLead { flex: none; }
+.rcAltBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--lvl1, #b6fe3b);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rcAltBtn > span { padding: 5px 0; border-bottom: 1px solid color-mix(in srgb, var(--lvl1, #b6fe3b) 45%, transparent); line-height: 1.2; }
+.rcAltBtn--go { padding: 0 12px; }
+.rcAltBtn--go > span { border-bottom: 0; }
+.rcAltBtn--go { min-height: 36px; margin: 2px 0; border: 1px solid color-mix(in srgb, var(--lvl1, #b6fe3b) 45%, transparent); border-radius: 999px; }
+.rcAltLink { min-height: 40px; padding: 0 4px; border: 0; background: none; color: #8a93a3; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .rcStages { margin: 0; max-width: 320px; font-size: 13px; line-height: 1.4; color: #8a93a3; }
 
 /* Карточка повторного визита в сцену финала («Мия зовёт в кафе», features/learn/revisit/) */
@@ -46,3 +67,4 @@
 .rcVisitTitle { margin: 0; font-weight: 700; color: #f2f3f7; }
 .rcVisitSub { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: #aab2c0; }
 .rcVisit .lrBtn { flex: none; }
+.lrMainDone .rcAlt { justify-content: flex-start; } /* «Памяти пора отдыхать»: справа спящий мозг — строка переносится, ровняем по левому краю, как текст */

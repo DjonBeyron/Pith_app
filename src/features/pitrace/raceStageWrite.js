@@ -3,7 +3,8 @@
 //  • capTap(outcomes, tap) — режим «Пальцами» шаг вверх не двигает: 'good' → 'hard' (тап по одной из трёх пилюль слишком легко угадать);
 //  • stageDelta(sent, outcomes) — что слать сейчас: слова, которых ещё не слали, и слова, чей исход стал 'again' (лучший исход задним числом не шлём: шаг уже сдвинут);
 //  • examOutcomes / withoutExam — экзамен Мии пишет свои слова сам (по зоне шкалы), до него они в память не идут;
-//  • pushRaceStage — один запрос memory_game_stage (слова + XP + серия, повтор безопасен по ключу игры); гость, нет миграции или сбой сети — по-старому, по слову (raceMemory.pushRaceMemory, без XP).
+//  • pushRaceStage — один запрос memory_game_stage (слова + XP + серия, повтор безопасен по ключу игры); гость, нет миграции или сбой сети — по-старому, по слову (raceMemory.pushRaceMemory, без XP);
+//    с параметром queue сбой сети (reason 'net…') не идёт по слову, а откладывается в очередь на досылку (shared/api/gameStageQueue.js).
 import { pLog } from '../../shared/lib/debug.js'
 import { sendGameStage } from '../../shared/api/gameStageApi.js'
 import { pushRaceMemory } from './raceMemory.js'
@@ -58,7 +59,7 @@ export function withoutExam(outcomes, plan) {
  * Записать этап: { gameId, stage, outcomes (только новое — stageDelta), lessonId } → { ok, server, xp, streak, capped, written }.
  * server: true — записал memory_game_stage (XP и серия настоящие); false — запасной путь по слову (XP нет).
  */
-export async function pushRaceStage({ gameId, stage, outcomes, lessonId = null, send = sendGameStage, fallback = pushRaceMemory, log = pLog } = {}) {
+export async function pushRaceStage({ gameId, stage, outcomes, lessonId = null, send = sendGameStage, fallback = pushRaceMemory, log = pLog, queue = null } = {}) { // queue({ gameId, stage, items }) — куда отложить этап без сети (по умолчанию нет: по слову, как раньше)
   const list = Object.values(outcomes ?? {})
   if (!list.length) return { ok: true, server: false, xp: 0, streak: null, capped: false, written: 0 }
   let res = null
@@ -68,6 +69,11 @@ export async function pushRaceStage({ gameId, stage, outcomes, lessonId = null, 
     return { ok: true, server: true, xp: res.repeat ? 0 : res.xp ?? 0, streak: res.streak ?? null, capped: (res.xp_today ?? 0) >= (res.xp_cap ?? Infinity), written: res.written ?? 0 }
   }
   if (res?.reason === 'vacation') { log(`[memory] этап «${stage}»: отпуск — игра в память не пишется`); return { ok: false, server: true, xp: 0, streak: null, capped: false, written: 0 } }
+  if (queue && String(res?.reason ?? '').startsWith('net')) { // сети нет: по слову тоже не уйдёт — этап ждёт в очереди и досылается при входе в «Мою память» (ключ игры не даст записать дважды)
+    queue({ gameId, stage, items: list.map(itemOf) })
+    log(`[memory] этап «${stage}»: нет сети — слов ${list.length} отложено, допишется при следующем входе в «Мою память»`)
+    return { ok: false, server: false, queued: true, xp: 0, streak: null, capped: false, written: 0 }
+  }
   log(`[memory] этап «${stage}»: общий запрос не прошёл (${res?.reason ?? 'ошибка'}) — пишу по слову, без XP`)
   const sum = await fallback({ outcomes, lessonId, log })
   return { ok: sum.failed === 0, server: false, xp: 0, streak: null, capped: false, written: sum.ok }

@@ -113,7 +113,9 @@ export function reviewGuestWord({ word, outcome, cardId = null, events = null, s
   write(MEM_KEY, mem)
   const since = addDays(today, -LOG_DAYS)
   const log = read(LOG_KEY, []).filter(r => localDate(r.created_at) >= since)
-  log.push({ word, outcome, source, step_before: prevStep, step_after: row.step, applied, events, created_at: new Date().toISOString() })
+  // Игра «Встряхни память»: было ли слово «пора» — по этой пометке бюджет дня не тратится словами не в срок (dailyPick.gameWordWasDue)
+  const ev = source === 'game' && (events == null || (typeof events === 'object' && !Array.isArray(events))) ? { ...events, due: !!cur.due_on && cur.due_on <= today } : events
+  log.push({ word, outcome, source, step_before: prevStep, step_after: row.step, applied, events: ev, created_at: new Date().toISOString() })
   write(LOG_KEY, log)
   return { ok: true, word, prev_step: prevStep, step: row.step, due_on: row.due_on, applied, settled, settled_on: row.settled_on }
 }

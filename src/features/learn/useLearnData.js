@@ -1,6 +1,6 @@
 import { isLessonOpen, onLessonOpenChange } from '../../shared/lib/lessonOpen.js'
 import { useState, useEffect, useCallback } from 'react'
-import { listWordMemory, listRecentReviews, getMemoryProfile, importGuestMemory, listPhraseRows } from '../../shared/api/memoryApi.js'
+import { listWordMemoryStrict, listRecentReviews, getMemoryProfile, importGuestMemory, listPhraseRows } from '../../shared/api/memoryApi.js'
 import { fetchStartedModules, importGuestSocial } from '../../shared/api/moduleSocialApi.js'
 import { fetchMyDoneLessonIds } from '../../shared/api/starsApi.js'
 import { getCompletedLessons } from '../../shared/lib/completedLessons.js'
@@ -20,6 +20,8 @@ import { buildLearnView } from './learnView.js'
 // возврате в приложение — дата могла смениться, и по сигналу «память изменилась»
 // (memoryChangedEvent.js: тест-инструменты админа — «＋ В обучение», «Прожить день»…): точка на
 // нижней панели и вкладка обновляются сразу, не дожидаясь захода на вкладку. view: null — загрузка
+// Сбой загрузки памяти (listWordMemoryStrict бросает) — error: true: вкладка пишет «не удалось загрузить» с кнопкой «Повторить», а не «Память пока пуста»;
+// прежние данные (view), если были, остаются на экране
 export function useLearnData(isLoggedIn) {
   const [view, setView] = useState(null)
   const [error, setError] = useState(false)
@@ -27,7 +29,7 @@ export function useLearnData(isLoggedIn) {
   const reload = useCallback(async () => {
     try {
       const [memory, curricula, lessons, reviews, { minutes, vacationSince }, phraseRows, startedIds, doneIds] = await Promise.all([
-        listWordMemory(), loadCurricula(), listLessonDeckFlags(), listRecentReviews(14), getMemoryProfile(), listPhraseRows(),
+        listWordMemoryStrict(), loadCurricula(), listLessonDeckFlags(), listRecentReviews(14), getMemoryProfile(), listPhraseRows(),
         fetchStartedModules().catch(() => new Set()), fetchMyDoneLessonIds().catch(() => []),
       ])
       const doneLessons = new Set([...getCompletedLessons(), ...doneIds])

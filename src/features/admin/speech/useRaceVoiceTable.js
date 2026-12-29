@@ -13,6 +13,7 @@ import { CAT_LINES } from '../../player/modules/rotate-phone/wordLaneCatLines.js
 import { auditVoice, raceCatalog } from './voiceAudit.js'
 import { lineRows, meaningVoiceRows, transVoiceRows, wholeRows, miaRows } from './raceVoiceTable.js'
 import { MIA_LINES, isMiaLine } from '../../pitrace/mia/miaLines.js'
+import { INTRO_LINES } from '../../pitrace/intro/introLines.js'
 
 // Данные и действия таблицы «Озвучка Пита» (RaceVoiceTable.jsx). Реплики — app_settings.rotate_cat_lines (озвучка voicePitLines: ElevenLabs → R2 → настройки, тот же путь, что «Озвучить реплики»),
 // смыслы, переводы и фразы целиком — библиотека слов word_audio (generateWordAudio, ключ ru:текст как у useTransVoice; фраза — phrase:<normText>, тот же английский голос диктора, что у слов). Каталог реплик берётся из raceLines.js как есть: новые реплики появляются в таблице сами.
@@ -59,7 +60,7 @@ export default function useRaceVoiceTable({ plan, list = RACE_LINES, onChange = 
   const audit = useMemo(() => auditVoice(raw, raceCatalog(), CAT_LINES), [raw]) // только реплики «Встряхнём память»; остальные игры — в «Старом»
   const groups = useMemo(() => {
     const meanings = meaningVoiceRows(plan, saved, lib), scenes = [] // ситуации говорил только вырезанный круг «Пойми»: в таблицу и в «не озвучено» не идут
-    return { whole: wholeRows(plan, lib), lines: lineRows(list, lines, audit.byId), mia: miaRows(MIA_LINES.filter(l => isMiaLine(l.id)), lines, audit.byId), pitMia: miaRows(MIA_LINES.filter(l => !isMiaLine(l.id)), lines, audit.byId), meanings, scenes, trans: transVoiceRows(plan, [...meanings, ...scenes], lib) }
+    return { whole: wholeRows(plan, lib), lines: lineRows(list, lines, audit.byId), mia: miaRows(MIA_LINES.filter(l => isMiaLine(l.id)), lines, audit.byId), pitMia: miaRows(MIA_LINES.filter(l => !isMiaLine(l.id)), lines, audit.byId), intro: lineRows(INTRO_LINES, lines, audit.byId), meanings, scenes, trans: transVoiceRows(plan, [...meanings, ...scenes], lib) }
   }, [plan, saved, lib, list, lines, audit])
 
   /** Озвучить строки (любых групп) заново; ошибки — по строкам */

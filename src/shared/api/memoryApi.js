@@ -25,15 +25,28 @@ const today = () => localDate(new Date())
 // память (миграция 20260926120000_memory_settled.sql); без неё — читаем без
 // колонки, постоянной памяти просто нет
 const MEMORY_COLS = 'word, step, due_on, last_reviewed_at, last_card_id, reviews, lapses'
-export async function listWordMemory() {
-  if (await isGuest()) return listGuestMemory()
+async function fetchWordMemory() {
   let { data, error } = await supabase.from('word_memory').select(`${MEMORY_COLS}, settled_on`)
   if (error && /settled_on/.test(error.message)) {
     dbg('[MEMORY] нет колонки settled_on — применить миграцию 20260926120000_memory_settled.sql')
     ;({ data, error } = await supabase.from('word_memory').select(MEMORY_COLS))
   }
+  return { data: data ?? [], error }
+}
+export async function listWordMemory() {
+  if (await isGuest()) return listGuestMemory()
+  const { data, error } = await fetchWordMemory()
   if (error) { console.error('[MEMORY] word_memory:', error.message); return [] }
-  return data ?? []
+  return data
+}
+
+// То же, но сбой загрузки — исключение, а не пустой список: вкладка «Моя память» не должна показывать
+// «Память пока пуста» (и звать пройти первый урок), когда память просто не загрузилась (useLearnData)
+export async function listWordMemoryStrict() {
+  if (await isGuest()) return listGuestMemory()
+  const { data, error } = await fetchWordMemory()
+  if (error) { console.error('[MEMORY] word_memory:', error.message); throw new Error(`word_memory: ${error.message}`) }
+  return data
 }
 
 // Есть ли слово в памяти: итог урока сравнивает до и после зачёта — слово

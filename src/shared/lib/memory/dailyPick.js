@@ -46,17 +46,30 @@ export function pickToday(memory, { today, budget, canReview = () => true }) {
 // reviews — журнал review_events; сегодняшние по дате устройства — сессии
 // повторения и «Помнишь?» в ленте (source 'review' | 'feed'); карточка —
 // уникальный cardId в ответах строки (возврат после ошибки — та же карточка);
-// source 'game' — слово игры «Встряхнём память»: карточек нет, считаем по ступени
+// source 'game' — слово игры «Встряхни память»: карточек нет. Бюджет тратит только
+// слово «пора», закрытое игрой (стоит столько карточек, сколько заняло бы в
+// повторении); слово НЕ в срок бюджет не трогает (решение владельца 2026-12-28) —
+// иначе после игры «Повторить» пропадала, хотя слова «пора» остались
 export function cardsShownToday(reviews, today) {
   let n = 0
   for (const r of reviews ?? []) {
     if (localDate(r.created_at) !== today) continue
-    if (r.source === 'game') { n += cardsForStep(r.step_before ?? 1); continue } // слово, сыгранное в «Встряхнём память», стоит столько карточек, сколько заняло бы в повторении
+    if (r.source === 'game') { if (gameWordWasDue(r)) n += cardsForStep(r.step_before ?? 1); continue }
     if (r.source !== 'review' && r.source !== 'feed') continue
     const ids = new Set((Array.isArray(r.events) ? r.events : []).map(e => e?.cardId))
     n += Math.max(1, ids.size)
   }
   return n
+}
+
+// Было ли слово игры «пора» в момент записи. Точно — пометка events.due (её ставит
+// сервер: миграция 20261228120000_game_stage_due.sql, и память гостя). Без пометки —
+// по журналу: верный ответ (good / hard) со сдвигом applied = true бывает только у слова
+// в срок; у 'again' applied всегда true, срок по нему не узнать — бюджет не тратим
+export function gameWordWasDue(r) {
+  const due = r?.events && !Array.isArray(r.events) ? r.events.due : undefined
+  if (typeof due === 'boolean') return due
+  return r?.applied === true && (r.outcome === 'good' || r.outcome === 'hard')
 }
 
 // 'YYYY-MM-DD' по часам устройства

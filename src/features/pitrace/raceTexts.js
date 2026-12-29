@@ -13,7 +13,7 @@ export function raceTexts(plan) {
 }
 
 /** Стартовая фраза по режиму: «Голосом» — race_start, «Пальцами» (tap) — race_start_tap */
-export const raceStartId = (tap = readTapMode()) => (tap ? 'race_start_tap' : 'race_start')
+export const raceStartId = (tap = readTapMode(), plan = null) => (plan?.intro ? (tap ? 'intro_start_tap' : 'intro_start') : tap ? 'race_start_tap' : 'race_start') // plan.intro — «знакомство» (первая игра): своё вступление, Пит объясняет игру
 
 /** Есть ли у плана стартовая фраза: полная гонка, режимы этапов (raceOnly.MODES) и один «Проход A» — да (она заменяет объявление этапа A); другой одиночный раунд — нет, там говорит его реплика */
 export const raceHasStart = plan => !plan.startAt && (!plan.round || isMode(plan.round) || plan.round === 'sprint') // старт с этапа (отладка, plan.startAt) — как одиночный раунд: без стартовой фразы
@@ -24,5 +24,5 @@ export const raceSoleStart = plan => !!(plan.round || plan.startAt) && !raceHasS
 /** Первые реплики гонки: стартовая фраза режима (если она есть у плана) и реплика первого акта (если есть) — к самому старту ждём только их */
 export function raceFirstLines(plan, acts, tap = readTapMode()) {
   const first = acts[0]?.line
-  return [...(raceHasStart(plan) ? [raceStartId(tap)] : []), ...(first ? [first] : [])]
+  return [...(raceHasStart(plan) ? [raceStartId(tap, plan)] : []), ...(first ? [first] : [])]
 }

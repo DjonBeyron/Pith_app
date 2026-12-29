@@ -5,6 +5,7 @@ import { localToday } from '../review/reviewDecks.js'
 import { onLearnHome } from '../../shared/lib/learnHomeEvent.js'
 import { listWordAudio } from '../../shared/lib/wordAudio/wordAudioApi.js'
 import { debugStepWord, debugDueToday } from '../../shared/api/memoryDebugApi.js'
+import { flushGameStageQueue } from '../../shared/api/gameStageQueue.js'
 import { findLadderWord } from './memoryLadder.js'
 import { unlockReviewAudio, loadReviewScreen, prefetchReviewScreen } from '../review/reviewLaunch.js'
 import { startOfReview } from '../review/reviewLevel.js'
@@ -25,7 +26,7 @@ import { askRemindOnce } from './remindAskOnce.js'
 import ProPaywall from '../pro/ProPaywall.jsx'
 
 const ReviewScreen = lazy(loadReviewScreen)
-const TimelineOpenButton = lazy(() => import('../timeline/TimelineOpenButton.jsx')) // таймлайн игры «Встряхнём память» — только админу, отдельным куском
+const TimelineOpenButton = lazy(() => import('../timeline/TimelineOpenButton.jsx')) // таймлайн игры «Встряхни память» — только админу, отдельным куском
 
 // Вкладка «Моя память» — отвечает на вопрос «что я помню?» (PROJECT.md →
 // «Вкладки»). Главный экран — шапка с главным действием и лестница памяти
@@ -57,8 +58,8 @@ export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth }) 
   useEffect(() => onLearnHome(() => setPage(null)), [])
   // Чанк экрана повторения качаем заранее — тап по «Повторить» не ждёт сеть
   useEffect(() => { if (visible) prefetchReviewScreen() }, [visible])
-  // Вернулись на вкладку — тихо обновить (урок мог добавить слово)
-  useEffect(() => { if (visible) reload() }, [visible, reload])
+  // Вернулись на вкладку — тихо обновить (урок мог добавить слово); этапы игры «Встряхни память», не ушедшие без сети, досылаются (успех сам шлёт «память изменилась»)
+  useEffect(() => { if (visible) { flushGameStageQueue(); reload() } }, [visible, reload])
 
   const isPro = !!(profile?.has_subscription || profile?.is_admin)
   const isAdmin = !!profile?.is_admin
@@ -94,7 +95,7 @@ export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth }) 
           <MemoryLevelPage ladder={ladder} level={page} onLevel={setPage} onWord={openWord} onBack={() => setPage(null)} />
         )}
         {!view && !error && <p className="lrNote">Загрузка…</p>}
-        {error && !view && <p className="lrNote">Не загрузилось. <button className="lrLink" onClick={reload}>Ещё раз</button></p>}
+        {error && !page && <p className="lrNote" role="alert" data-testid="learn-load-error">{view ? 'Не удалось обновить память — на экране прежние данные.' : 'Не удалось загрузить память. Проверь сеть.'} <button className="lrLink" onClick={reload}>Повторить</button></p>}
         {view && !page && (
           <>
             <MemoryLadder ladder={ladder} sleeping={view.sleeping} onOpen={setPage} onWord={openWord}>

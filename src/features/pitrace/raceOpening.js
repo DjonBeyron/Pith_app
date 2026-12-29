@@ -20,6 +20,7 @@ export const MORPH_MS = 600        // бар → плашка: последни�
 export const PLATE_HOLD_MS = 700   // плашка держится столько после конца речи, потом три ноты
 export const OPEN_FALLBACK_MS = 4000 // реплик нет вообще (не озвучены) — слова летят столько
 export const LAUNCH_WORD = 'запуска' // стартовая фраза «…запускаю конвейер слов»: на этом слове бар уже заряжен и появляется плашка этапа (владелец 2026-11-25); срок — по таймингам слов записи, без них — по месту слова в тексте (raceLineWord.wordAtMs)
+export const INTRO_LAUNCH_WORD = 'начина' // «знакомство» (plan.intro, первая игра нового пользователя): в её стартовой фразе нет «запускаю» — плашка этапа появляется на слове «Начинаю» («…Начинаю с простых слов», intro/introLines.js)
 export const LEAD_MS = 250         // реплика Пита — через столько после начала сцены / стадии (useRehearsalActs.LINE_AT_MS)
 
 /** Реплика, которая звучит сразу со стартом часов вместо стартовой фразы: у одиночного раунда без неё (Вершина, Спуск, Проход B) — реплика первой стадии (её объявление); иначе null (v3.3.131: у полной гонки, «Пинг-понг + финал» и «Прохода A» первой звучит race_start / race_start_tap).
@@ -43,7 +44,7 @@ export function openingPlan(plan, lines = null, rate = 1, tap = readTapMode()) {
     const t = stageTiming({ order: 'after', lead: LEAD, busyMs, lineMs: 0, pause: HOLD, minMs: 0, hasLine: false, quiet: false, plan: countdownPlan({ soft: true }) })
     const countAt = stageAt + (t.countAt ?? 0)
     const tail = Math.max(1000, speechEnd - MORPH_MS), startLine = hasStart ? lines?.[startId] : null
-    const launch = hasWord(startLine, LAUNCH_WORD) ? RACE_START_LEAD_MS + wordAtMs(startLine, startMs, LAUNCH_WORD) : null // «запускаю»: до этого слова плашки нет, слова заряжают бар; на нём бар полон и выскакивает плашка
+    const stem = plan.intro ? INTRO_LAUNCH_WORD : LAUNCH_WORD, launch = hasWord(startLine, stem) ? RACE_START_LEAD_MS + wordAtMs(startLine, startMs, stem) : null // «запускаю»: до этого слова плашки нет, слова заряжают бар; на нём бар полон и выскакивает плашка
     return { startMs, firstMs, early: true, stageAt, lineAt: 0, plateAt: launch ?? RACE_START_LEAD_MS, speechEnd, morphAt: launch == null ? tail : Math.max(1000, Math.min(tail, launch)), plateEnd: countAt, countAt, pause: HOLD }
   }
   const busyMs = startMs ? Math.max(0, RACE_START_LEAD_MS + startMs + silentPause(lines?.[startId], LINE_PAUSE_MS) - stageAt) : 0 // race_start начинается через RACE_START_LEAD_MS (сразу) и занимает Пита ещё на паузу после реплики

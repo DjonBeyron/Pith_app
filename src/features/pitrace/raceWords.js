@@ -39,6 +39,7 @@ export function translationOf(plan, text) {
 
 /** Слова «Разгона» по порядку выезда: [{ text, translation, due, confusers, idx, lane, speed }] */
 export function sprintWords(plan) {
+  if (plan.intro) return plan.words.filter(w => w.translation).map((w, idx) => ({ text: w.text, translation: w.translation, due: false, confusers: [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) })) // «знакомство» (intro/introPlan.js): лесенка слов плана как есть — порядок от простых к сложным, без перемешивания и добора
   const base = orderWarmup(warmupWords(plan), plan.seed).slice(0, SPRINT_MAX)
   const taken = new Set(base.map(w => key(w.text)))
   const rest = extrasOf(plan).filter(w => !taken.has(key(w.text)))
@@ -55,7 +56,7 @@ export function sprintWords(plan) {
  */
 export function catchWords(plan, words = sprintWords(plan)) {
   const rng = rngFor(plan.seed, 'race-catch')
-  return rngShuffle(rng, words).map((w, idx) => ({ text: w.text, translation: w.translation, shown: w.translation, trap: false, foreign: null, due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) }))
+  return (plan.intro ? words : rngShuffle(rng, words)).map((w, idx) => ({ text: w.text, translation: w.translation, shown: w.translation, trap: false, foreign: null, due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) }))
 }
 
 /** Слова лестницы «Вершины»: слова всех кусков фразы по порядку (ступень k — первые k слов) */

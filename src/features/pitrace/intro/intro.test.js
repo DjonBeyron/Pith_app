@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { INTRO_WORDS, INTRO_STEPS, INTRO_TOPICS, introWordsAt } from './introWords.js'
 import { startStair, stairWord, stairPills, stairAnswer, stairCeil, STAIR_TRIALS, STAIR_START, PILLS } from './introStair.js'
 import { introSignal, introMetrics, STEP_LEVEL, EAR_SHARE, INTRO_WEIGHT } from './introResult.js'
-import { introOffer, RETRY_MS } from './introOffer.js'
+import { introOffer } from './introOffer.js'
+import { emptyIntro, markDeclined, markDone } from '../../../shared/lib/intro/introState.js'
 import { applySignal, emptyLevel } from '../../../shared/lib/level/levelModel.js'
-import { CONFIDENT_SIGMA } from '../../../shared/lib/level/levelRules.js'
 
 const play = (pass, results, seed = 's1') => results.reduce((s, r) => stairAnswer(s, r, r === 'ok' ? 1500 : null), startStair(pass, seed))
 
@@ -99,19 +99,21 @@ describe('итог игры → уровень и метрики', () => {
 })
 
 describe('когда предлагать игру', () => {
-  const unsure = emptyLevel(), sure = { ear: { level: 0.5, sigma: CONFIDENT_SIGMA }, vocab: { level: 0.5, sigma: CONFIDENT_SIGMA } }
-  it('повод — сигнал трудности; спокойному зрителю — после четырёх досмотров', () => {
-    for (const trigger of ['too_fast', 'too_easy', 'quick_skips']) expect(introOffer({ trigger, level: unsure })).toEqual({ ok: true, reason: null })
-    expect(introOffer({ trigger: 'calm', level: unsure, watched: 3 })).toEqual({ ok: false, reason: 'not_yet' })
-    expect(introOffer({ trigger: 'calm', level: unsure, watched: 4 }).ok).toBe(true)
-    expect(introOffer({ level: unsure }).reason).toBe('not_yet')
+  const READY = { ok: true }, day = d => new Date(2026, 11, d, 12).getTime()
+  it('первое посещение — приглашение с замком; игра не собирается, действующий ученик, контрольная группа — без приглашения и замка', () => {
+    expect(introOffer({ ready: READY, now: day(1) })).toEqual({ ok: true, lock: true, manual: true, story: false, reason: null })
+    expect(introOffer({ ready: { ok: false }, now: day(1) })).toMatchObject({ ok: false, lock: false, reason: 'not_ready' })
+    expect(introOffer({ ready: READY, existing: true })).toMatchObject({ ok: false, lock: false, manual: true, reason: 'existing' })
+    expect(introOffer({ ready: READY, control: true })).toEqual({ ok: false, lock: false, manual: false, story: false, reason: 'control' })
   })
-  it('не предлагаем: пройдена, контрольная группа, уровень известен, три отказа, недавно предлагали', () => {
-    expect(introOffer({ trigger: 'too_fast', level: unsure, done: true }).reason).toBe('done')
-    expect(introOffer({ trigger: 'too_fast', level: unsure, control: true }).reason).toBe('control')
-    expect(introOffer({ trigger: 'too_fast', level: sure }).reason).toBe('confident')
-    expect(introOffer({ trigger: 'too_fast', level: unsure, declines: 3 }).reason).toBe('declined')
-    expect(introOffer({ trigger: 'too_fast', level: unsure, lastOfferAt: 1000, now: 1000 + RETRY_MS - 1 }).reason).toBe('recent')
-    expect(introOffer({ trigger: 'too_fast', level: unsure, lastOfferAt: 1000, now: 1000 + RETRY_MS }).ok).toBe(true)
+  it('после «не сейчас»: на следующий день, потом ещё через день, потом только вручную; пройдено — не предлагаем', () => {
+    let state = markDeclined(emptyIntro(), day(1))
+    expect(introOffer({ state, ready: READY, now: day(1) }).reason).toBe('later')
+    expect(introOffer({ state, ready: READY, now: day(2) })).toMatchObject({ ok: true, lock: false })
+    state = markDeclined(state, day(2))
+    expect(introOffer({ state, ready: READY, now: day(3) }).ok).toBe(true)
+    state = markDeclined(state, day(3))
+    expect(introOffer({ state, ready: READY, now: day(9) })).toMatchObject({ ok: false, manual: true, reason: 'manual' })
+    expect(introOffer({ state: markDone(emptyIntro(), day(1)), ready: READY, now: day(2) }).reason).toBe('done')
   })
 })

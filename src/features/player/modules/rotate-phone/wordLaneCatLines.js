@@ -4,6 +4,7 @@
 import { REHEARSAL_LINES, isStaleLine } from '../../../rehearsal/rehearsalLines.js'
 import { RACE_LINES } from '../../../pitrace/raceLines.js'
 import { MIA_LINES } from '../../../pitrace/mia/miaLines.js'
+import { INTRO_LINES } from '../../../pitrace/intro/introLines.js'
 import { SILENT_LINE_MS } from '../../../pitrace/raceSilentLine.js'
 
 const GAME_LINES = [
@@ -17,6 +18,7 @@ const GAME_LINES = [
   { id: 'well_done', text: 'Отлично!', when: 'конец игры, когда показан перевод' },
 ]
 export const CAT_LINES = [...GAME_LINES, ...REHEARSAL_LINES, ...RACE_LINES, ...MIA_LINES] // реплики «Гонки с Питом» (race/raceLines.js, ключи race_*) — там же; реплики Пита-тренера «Репетиции» (rehearsalLines.js) — тем же механизмом: каталог, редактор, озвучка, слоты
+CAT_LINES.splice(GAME_LINES.length + REHEARSAL_LINES.length, 0, ...INTRO_LINES) // реплики игры-знакомства (pitrace/intro/introLines.js, ключи intro_*) — перед репликами гонки: хвост каталога «гонка, потом Мия» и строка выше закреплены тестами, поэтому вставка отдельной строкой
 export const LINE_IDS = CAT_LINES.map(l => l.id)
 export const MAX_LINE_CHARS = 120
 export const lineKey = id => `line:${id}`

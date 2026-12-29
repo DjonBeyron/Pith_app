@@ -1438,6 +1438,35 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `canvas/finalTab/FinalSceneForm.jsx` | Панель «Сцена» редактора финала: id, фраза, задание, просьба Пита, wish |
 | `canvas/finalTab/FinalLessonJson.jsx` | Поле JSON шагов репетиции с проверкой линтером перед записью |
 | `scripts/final-gate.mjs` | Шлюз финала: `node scripts/final-gate.mjs файл.json` — линтер + круговой путь холста, «замечаний нет» |
+| `src/features/pitrace/raceLeave.js` | Выход посреди «Встряхни память»: доля пройденного (порог 30 %), запись только отыгранных слов, поля плана продолжения |
+| `src/features/pitrace/raceLeave.test.js` | Тесты выхода посреди игры |
+| `src/features/learn/race/raceResume.js` | Точка «Продолжить игру» до конца дня (хранится на устройстве, `pithy_race_resume_v1`) |
+| `src/features/learn/race/raceResume.test.js` | Тесты точки продолжения |
+| `src/features/learn/race/useRaceResume.js` | Хук: есть ли сегодня брошенная игра для кнопки «Продолжить игру» |
+| `src/shared/api/gameStageQueue.js` | Очередь этапов игры, не ушедших на сервер без сети (`pithy_game_stage_queue_v1`) |
+| `src/shared/api/gameStageQueue.test.js` | Тесты очереди этапов |
+| `supabase/migrations/20261228120000_game_stage_due.sql` | `memory_game_stage` с признаком `due`: игра честно засчитывает повтор только словам, которым пора |
+| `supabase/migrations/20261228130000_intro_state.sql` | Знакомство: колонки `intro_*` в профиле, RPC `set_intro_result`, ключ `intro_ladder`, событие `intro_game` |
+| `src/shared/lib/intro/introState.js` | Знакомство: модель состояния (новый → приглашён → сыгран → пройден), расписание повторного приглашения, хранилище на устройстве |
+| `src/shared/lib/intro/introState.test.js` | Тесты модели знакомства |
+| `src/shared/lib/intro/introTexts.js` | Тексты Пита для знакомства: приглашение в ленте, рассказ во вкладке «Моя память», текст про слова-ошибки |
+| `src/shared/api/introApi.js` | Состояние знакомства: устройство (гость) + профиль (RPC `set_intro_result`), перенос при входе |
+| `src/shared/api/introApi.test.js` | Тесты клиента знакомства |
+| `src/features/pitrace/intro/introLines.js` | Три реплики Пита в игре-знакомстве (`intro_start`, `intro_start_tap`, `intro_done`) |
+| `src/features/pitrace/intro/introFinish.js` | Конец игры-знакомства: реплика, сигналы «счёт» и «сказано» |
+| `src/features/pitrace/intro/introOutcome.js` | Итог знакомства: режим, метрики, слова-ошибки, сигнал уровня |
+| `src/features/pitrace/intro/introLadder.js` | Лесенка слов первой игры: настройка `intro_ladder` и запасной автоподбор из опубликованных модулей |
+| `src/features/pitrace/intro/introPlan.js` | План игры-знакомства из лесенки (два прохода конвейера, без записи в память) |
+| `src/features/pitrace/intro/introReady.js` | Можно ли сейчас собрать игру-знакомство `{ ok, why }` |
+| `src/features/pitrace/intro/introSession.js` | Логика слоя знакомства без интерфейса: начата, сыграна, брошена |
+| `src/features/pitrace/intro/IntroOverlay.jsx` | Слой игры-знакомства (для ленты): `onSaid` / `onDone` / `onClose` |
+| `src/features/pitrace/intro/introGame.test.jsx` | Тесты лесенки, плана, стадий знакомства и «обычная игра не меняется» |
+| `src/features/pitrace/intro/introSession.test.js` | Тесты логики слоя знакомства |
+| `_stand/race/intro.html` | Стенд игры-знакомства |
+| `_stand/race/shoot-intro.mjs` | Драйвер стенда знакомства (тап, голос, ошибки, выход) |
+| `_stand/race/learn-head.html` | Стенд шапки вкладки «Моя память» |
+| `_stand/race/shoot-learn-head.mjs` | Снимки шапки «Моей памяти» |
+| `_stand/race/shoot-leave.mjs` | Снимки выхода посреди игры |
 | `dialog/engine/dialogAid.js` | Помощь в сцене: пилюли после молчания, «Пит, помоги», образец после трёх неудач (ход ждёт ответа) |
 | `dialog/engine/dialogSpeak.js` | Реплики режиссёра и вопрос хода |
 | `dialog/engine/dialogAnswerTexts.js` | Все принимаемые ответы хода — для букв клавиатуры |

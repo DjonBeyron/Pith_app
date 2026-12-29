@@ -1,0 +1,90 @@
+// Прохождение игры-знакомства (первая игра «Встряхни память» нового пользователя) на стенде _stand/race/intro.html (Playwright, 375×812): голосом-заглушкой (window.__sayQueue) или тапом.
+// Цель каждого шага драйвер берёт из журнала игры («[race] голос: повтор N/M слово «…» … на пилюле «…»»): голосом — «говорит» слово (проход A) или перевод (проход B), тапом — касается пилюли с этой подписью.
+// MISS=2,5 — номера шагов прохода A (с нуля), на которых драйвер молчит (ошибки: две и больше — после прохода придёт Мия, её круг драйвер проходит так же); LEAVE=мс — выйти из игры через столько мс (брошенная игра).
+// Запуск: npx vite --port 5497 --strictPort; PW_CHROMIUM_PATH=… ASK=voice|tap OUT=каталог node _stand/race/shoot-intro.mjs   (QUERY=доп. параметры стенда, NAME=приставка снимков)
+import { chromium } from '@playwright/test'
+import { mkdirSync, writeFileSync } from 'node:fs'
+
+const BASE = process.env.BASE || 'http://127.0.0.1:5497/_stand/race/intro.html'
+const OUT = process.env.OUT || '/tmp/race-intro', ASK = process.env.ASK || 'voice', NAME = process.env.NAME || `intro-${ASK}`
+const MISS = new Set((process.env.MISS || '').split(',').filter(Boolean).map(Number)), LEAVE = Number(process.env.LEAVE || 0)
+mkdirSync(OUT, { recursive: true })
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+// Микрофон-заглушка: «речь» из файла — тон 400 мс через 100 мс тишины (а не гудки Chromium по умолчанию: короткий гудок игра честно отвергает как «голос короче слова»); какое слово «сказано», решает очередь window.__sayQueue
+const voiceWav = () => { const rate = 16000, n = rate * 4, buf = Buffer.alloc(44 + n * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) buf.writeInt16LE((i % (rate * 0.5)) < rate * 0.4 ? Math.round(Math.sin(2 * Math.PI * 220 * i / rate) * 7000) : 0, 44 + i * 2); return buf }
+writeFileSync(`${OUT}/mic-voice.wav`, voiceWav())
+const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH, args: ['--no-sandbox', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${OUT}/mic-voice.wav`, '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] })
+const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, permissions: ['microphone'] })
+await ctx.addInitScript(() => { localStorage.setItem('pithy_debug', '1'); localStorage.setItem('pithy_debug_console', '1') })
+const page = await ctx.newPage()
+const t0 = Date.now(), log = [], steps = []
+page.on('console', m => {
+  const t = m.text().replace('[PLAYER] ', '')
+  if (process.env.ALL === '1' || /\[race\]|\[intro\]|\[mia\]|\[boss\]|\[memory\]|\[cat\]/.test(t)) log.push(`${Date.now() - t0} ${t}`)
+  const g = t.match(/\[race\] голос: повтор \d+\/\d+ слово «(.*?)», (?:перевод «(.*?)»|говорит слово «.*?»), на пилюле «(.*?)»/) // проход A: на пилюле слово, Пит говорит перевод; проход B: на пилюле перевод, Пит говорит слово
+  const v = t.match(/\[race\] проход [AB]: «(.*?)» (верно|не успел)/) ?? t.match(/\[mia\].*?«(.*?)».*?(верно|не успел)/)
+  if (v) for (const x of steps) if (x.word === v[1] && x.done) x.closed = true
+  if (g) for (const x of steps) x.closed = true // новый шаг — прежние закрыты
+  if (g) steps.push({ n: steps.length, word: g[1], tr: g[2] ?? g[3], cap: g[3], at: Date.now(), done: false })
+})
+page.on('pageerror', e => { console.log('PAGEERROR', e.message); log.push(`PAGEERROR ${e.message}`) })
+const shots = new Set()
+const shot = async name => { if (shots.has(name)) return; shots.add(name); await page.screenshot({ path: `${OUT}/${NAME}-${name}.png` }); console.log('shot', `${OUT}/${NAME}-${name}.png`) }
+const root = () => page.evaluate(() => { const r = document.querySelector('[data-testid="wl"]'); return r ? { act: r.dataset.act, sid: r.dataset.sid } : null })
+
+await page.goto(`${BASE}?lines=1${process.env.QUERY ? `&${process.env.QUERY}` : ''}`)
+await page.waitForSelector('[data-testid="intro-begin"]:not([disabled])', { timeout: 60000 })
+console.log('лесенка:', JSON.stringify(await page.evaluate(() => ({ source: window.__ready.source, words: window.__ready.ladder.map(w => `${w.text} ${w.level}`), dropped: window.__ready.dropped }))))
+const TR = await page.evaluate(() => Object.fromEntries(window.__ready.ladder.map(w => [w.text, w.translation]))) // проход B голосом: на пилюле слово, говорить нужно перевод
+await shot('01-sheet')
+await page.click('[data-testid="intro-begin"]')
+await page.waitForSelector('[data-testid="race-ask-scene"]', { timeout: 10000 }); await sleep(700); await shot('02-ask')
+await page.click(`[data-testid="race-ask-${ASK}"]`)
+await page.waitForSelector('[data-testid="wl"]', { timeout: 15000 })
+const g0 = Date.now()
+await sleep(1500); await shot('03-start-line')
+let passA = 0, seenSid = new Set(), left = false
+const end = Date.now() + 240000
+while (Date.now() < end) {
+  if (await page.$('[data-testid="race-summary"]')) break
+  if (await page.evaluate(() => window.__intro)) break
+  const r = await root()
+  if (r?.sid && !seenSid.has(r.sid)) { seenSid.add(r.sid); if (/-ann$|-rev$|-end$/.test(r.sid)) { await sleep(900); await shot(`10-stage-${r.sid}`) } }
+  if (LEAVE && !left && Date.now() - g0 > LEAVE) { left = true; await shot('40-before-leave'); await page.click('[data-testid="wl-close"]'); await sleep(600); if (await page.$('[data-testid="wl-pause-exit"]')) { await shot('41-pause'); await page.click('[data-testid="wl-pause-exit"]') } continue }
+  const open = ASK === 'voice' ? steps.find(s => s.done && !s.closed && !s.skip) : null // голос: микрофон-заглушка Chromium гудит с паузами, и заход, попавший в паузу, игра честно не засчитывает («голос короче слова») — повторяем слово, пока шаг не закрыт
+  if (open && Date.now() - open.said > 450) { open.said = Date.now(); await page.evaluate(t => { if (!window.__sayQueue.length) window.__sayQueue.push(t) }, open.say) }
+  const st = steps.find(s => !s.done)
+  if (st && r && Date.now() - st.at > 700) { // новые пилюли шага уже на ленте (раньше внизу может ещё ехать чужой вариант прошлого шага с той же подписью)
+    const pill = await page.evaluate(cap => { const el = [...document.querySelectorAll('.wlPill[data-held][data-cap]:not([data-fail]):not([data-lock]):not([data-rise])')].filter(e => e.getAttribute('data-cap') === cap).map(e => e.getBoundingClientRect()).sort((x, y) => x.top - y.top)[0]; return el && el.top > 60 && el.bottom < 640 ? { x: el.left + el.width / 2, y: el.top + el.height / 2 } : null }, st.cap) // самая верхняя пилюля с этой подписью — новая (ниже может ещё уезжать чужой вариант прошлого шага)
+    if (pill) {
+      st.done = true
+      const inA = r.sid === 'sprint', skip = inA && MISS.has(passA)
+      if (inA) passA += 1
+      await shot(`20-pill-${r.sid}`)
+      if (skip) console.log(`шаг ${st.n} (${r.sid}): «${st.word}» — молчу (ошибка)`)
+      else if (ASK === 'tap') await page.touchscreen.tap(pill.x, pill.y)
+      else { st.say = r.act === 'catch' ? (TR[st.word] ?? st.tr).replace(/-/g, ' ') : st.word; st.said = Date.now(); await page.evaluate(t => window.__sayQueue.push(t), st.say) }
+      st.skip = skip
+      if (!skip) { await sleep(350); await shot(`21-answer-${r.sid}`) }
+    }
+  }
+  await sleep(70)
+}
+if (await page.$('[data-testid="race-summary"]')) {
+  await sleep(600); await shot('30-summary-hidden-while-line')
+  await page.waitForFunction(() => { const el = document.querySelector('[data-testid="race-summary"]'); return el && getComputedStyle(el).opacity === '1' && getComputedStyle(el).visibility !== 'hidden' }, null, { timeout: 20000 }).catch(() => {})
+  await sleep(1200); await shot('31-summary')
+  console.log('итог на экране:', JSON.stringify(await page.evaluate(() => ({ phrase: !!document.querySelector('[data-testid="race-summary-phrase"]'), xp: !!document.querySelector('[data-testid="race-summary-xp"]'), buttons: [...document.querySelectorAll('[data-testid="race-summary"] button')].map(b => b.textContent.trim()) }))))
+  const btn = await page.evaluateHandle(() => [...document.querySelectorAll('[data-testid="race-summary"] button')].find(b => /Дальше/.test(b.textContent)))
+  if (btn.asElement()) await btn.asElement().click()
+}
+await sleep(2500); await shot('50-after')
+const res = await page.evaluate(() => ({ intro: window.__intro, said: window.__said ?? null, state: JSON.parse(localStorage.getItem('pithy_intro_v1') || 'null'), resume: localStorage.getItem('pithy_race_resume_v1'), scroll: document.documentElement.scrollWidth }))
+writeFileSync(`${OUT}/${NAME}-log.txt`, log.join('\n')); writeFileSync(`${OUT}/${NAME}-result.json`, JSON.stringify(res, null, 1))
+const o = res.intro?.done
+console.log('стадии:', [...seenSid].join(' → '))
+console.log(o ? `ИТОГ: режим ${o.mode}, слов ${o.words.length}, ошибки: ${o.mistakes.map(w => `${w.word}(A:${w.a},B:${w.b},модуль ${w.moduleId},урок ${w.lessonId})`).join(', ') || 'нет'}; сигнал obs ${o.signal.obs.length}; метрики ${JSON.stringify(o.metrics).slice(0, 300)}` : `БЕЗ ИТОГА: ${JSON.stringify(res.intro)}`)
+console.log('onSaid:', JSON.stringify(res.said))
+console.log('состояние:', JSON.stringify({ step: res.state?.step, playedAt: !!res.state?.playedAt, result: !!res.state?.result }), '· точка «Продолжить игру»:', res.resume ?? 'нет', '· ширина страницы:', res.scroll)
+console.log('реплики знакомства и Мия в журнале:\n' + log.filter(l => /intro_|\[intro\]|\[mia\]|Мия|итог/.test(l)).map(l => l.slice(0, 260)).join('\n'))
+await ctx.close(); await browser.close()

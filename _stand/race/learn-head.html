@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>learn head</title>
+<style>body{margin:0;background:#0e1013;color:#fff;font-family:system-ui}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд шапки «Моей памяти» (dev, в сборку не входит): LearnMainAction на тестовой памяти, без Supabase. ?state=due|sleep|few|resume|empty, ?admin=1, ?unvoiced=1 (три слова без озвучки перевода).
+// Снимки — _stand/race/shoot-learn-head.mjs.
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import LearnMainAction from '/src/features/learn/LearnMainAction.jsx'
+import { DEFAULT_LOADERS } from '/src/features/pitrace/plan/racePlanSources.js'
+import { buildGamePlan } from '/src/features/pitrace/plan/racePlanGame.js'
+import { sprintWords } from '/src/features/pitrace/raceWords.js'
+import { ruKey } from '/src/features/pitrace/plan/racePlanReady.js'
+import { RESUME_KEY } from '/src/features/learn/race/raceResume.js'
+import { localDate } from '/src/shared/lib/memory/dailyPick.js'
+import { CURRICULA, LESSONS, row } from '/src/features/pitrace/plan/racePlanTestData.js'
+
+const params = new URLSearchParams(location.search)
+const state = params.get('state') || 'due'
+const ALL = ['nice', 'meet', 'you', 'where', 'from', 'how', 'old', 'good', 'morning', 'thank', 'see', 'later']
+const voiced = params.get('unvoiced') === '1' ? ALL.slice(3) : ALL
+const wordAudio = new Map(ALL.flatMap(w => [[w, { url: 'u' }], ...(voiced.includes(w) ? [[ruKey(`пер-${w}`), { url: 'u' }]] : [])]))
+const today = localDate(Date.now())
+const words = state === 'few' ? ALL.slice(0, 5) : ALL
+const memory = words.map((w, i) => row(w, i % 3 === 0 ? 5 : 2, { due_on: state !== 'sleep' && i < 9 ? '2000-01-01' : '2999-01-01' }))
+const deps = { memory, curricula: CURRICULA, lessons: LESSONS, startedIds: ['m1', 'm2', 'm3'], phraseRows: [], audioMap: {}, ruMap: {}, sceneMap: {}, wordAudio, today, who: 'guest', errors: [] }
+Object.assign(DEFAULT_LOADERS, { session: async () => null, memory: async () => memory, curricula: async () => CURRICULA, lessons: async () => LESSONS, startedIds: async () => deps.startedIds, phraseRows: async () => [], audioMap: async () => ({}), ruMap: async () => ({}), sceneMap: async () => ({}), wordAudio: async () => wordAudio })
+localStorage.removeItem(RESUME_KEY)
+if (state === 'resume') {
+  const { plan } = buildGamePlan(deps, { run: 1 })
+  localStorage.setItem(RESUME_KEY, JSON.stringify({ who: 'guest', day: today, stage: 'words', share: 0.4, sent: Object.fromEntries(sprintWords(plan).map(w => [w.text.toLowerCase(), 'good'])), plan, at: Date.now() }))
+}
+const picked = state === 'due' || state === 'resume' || state === 'few' ? words.slice(0, state === 'few' ? 2 : 4).map(w => ({ word: w, step: 2, cards: 2 })) : []
+const view = { vacation: null, empty: state === 'empty', today: { picked, phrase: null } }
+window.__started = 0
+createRoot(document.getElementById('root')).render(React.createElement('div', { className: 'lrRoot', style: { padding: '70px 16px 24px' } },
+  React.createElement(LearnMainAction, { view, isAdmin: params.get('admin') === '1', onStart: () => { window.__started++ }, onChanged: () => {} })))
+</script></body></html>

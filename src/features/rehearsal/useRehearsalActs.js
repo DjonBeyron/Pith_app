@@ -59,8 +59,8 @@ export function useRehearsalActs({ plan, stages, stage, at, stageObj, setS, sayL
   useEffect(() => {
     if (plan && !race) pLog(sessionLogLine(plan, buildActs(plan, { only: null }).acts))
   }, [plan, race])
-  const startLine = useMemo(() => (plan ? sessionLine(plan, race ? raceStartId() : 'rh_start') : null), [plan, race]) // вариант реплики вступления и итога — на всю сессию (rehearsalLines.js)
-  const doneLine = useMemo(() => (plan ? sessionLine(plan, race ? 'race_done' : 'rh_done') : null), [plan, race])
+  const startLine = useMemo(() => (plan?.intro ? raceStartId(undefined, plan) : plan ? sessionLine(plan, race ? raceStartId() : 'rh_start') : null), [plan, race]) // вариант реплики вступления и итога — на всю сессию (rehearsalLines.js); plan.intro («знакомство», первая игра нового пользователя) — своё вступление и своя реплика итога (pitrace/intro/introLines.js)
+  const doneLine = useMemo(() => (plan?.intro ? 'intro_done' : plan ? sessionLine(plan, race ? 'race_done' : 'rh_done') : null), [plan, race])
   const missRef = useRef(null) // реплика «над этим словом ещё поработаем» — несколько раз за сессию: свой поток от семени, повтор подряд запрещён
   const missLine = () => { missRef.current ??= { rng: rngFor(plan.seed, 'line:rh_warmup_miss'), last: {} }; return pickLine('rh_warmup_miss', missRef.current.rng, missRef.current.last) }
   // Вступление: Пит говорит про фразу, пока она падает (при запуске одного этапа «Шлифовки» его нет — rehearsalPrepare.hasIntroLine)
