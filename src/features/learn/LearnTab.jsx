@@ -159,7 +159,7 @@ export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth, in
           </Suspense>
         )}
         {showPro && <ProPaywall onClose={() => setShowPro(false)} />}
-        <MemoryStory open={visible} intro={intro?.story ?? null} onIntroDone={intro?.onStoryDone} skip={!!intro?.done} onDone={() => askRemindOnce(() => setAskRemind(true))} />
+        <MemoryStory open={visible} intro={intro?.story ?? null} onIntroDone={intro?.onStoryDone} skip={!!intro?.done} introXp={intro?.xp ?? null} onDone={() => askRemindOnce(() => setAskRemind(true))} />
         {askRemind && <RemindAskSheet onClose={() => setAskRemind(false)} />}
       </div>
       {/* Затемнение снизу — как у схемы модуля (moduleGraphEdge--bottom): то, что

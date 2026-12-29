@@ -25,7 +25,7 @@ export const STRONG = []                                   // сильный: в
 
 export const outcomeOf = (mistakes = ['keep', 'you']) => {
   const words = WORDS.map((w, i) => ({ word: w, translation: `пер-${w}`, level: 'A1', step: 1, moduleId: `nb-m${i}`, lessonId: `nb-l${i}`, a: mistakes.includes(w) ? 'wrong' : 'ok', b: 'ok', acc: mistakes.includes(w) ? 50 : 100 }))
-  return { v: 1, mode: 'tap', tapA: true, tapB: true, signal: { type: 'intro', obs: obsOf(mistakes) }, metrics: { words: 16, ok: 16 - mistakes.length, wrong: mistakes.length }, words, mistakes: mistakes.map(m => words.find(w => w.word === m)) }
+  return { v: 1, mode: 'tap', tapA: true, tapB: true, xp: 2 * (16 - mistakes.length), signal: { type: 'intro', obs: obsOf(mistakes) }, metrics: { words: 16, ok: 16 - mistakes.length, wrong: mistakes.length }, words, mistakes: mistakes.map(m => words.find(w => w.word === m)) }
 }
 
 const READY_JS = `export const WHY_TEXT = {}
@@ -69,8 +69,9 @@ export const shiftClock = (page, ms) => page.addInitScript(off => {
 
 // Профиль вошедшего с колонками знакомства и уровня и RPC set_intro_result / set_level_profile / memory_seed_word — как на сервере (сведение по максимуму).
 // seedOk: false — запись слова в память «не удалась» (ответ без ok)
-export function introServer({ seedOk = true } = {}) {
-  const row = { id: 'nb-user-1', intro_done_at: null, intro_skipped_at: null, intro_declines: 0, intro_result: null, intro_offered_at: null, intro_played_at: null }
+// xp: false — сервер без миграции XP (функции claim_intro_xp нет)
+export function introServer({ seedOk = true, xp = true } = {}) {
+  const row = { id: 'nb-user-1', xp: 100, intro_xp: null, intro_done_at: null, intro_skipped_at: null, intro_declines: 0, intro_result: null, intro_offered_at: null, intro_played_at: null }
   const seeded = []
   return {
     row, seeded,
@@ -89,6 +90,14 @@ export function introServer({ seedOk = true } = {}) {
       },
       // Профиль уровня (shared/api/levelApi.js): сервер хранит присланное — при следующем открытии приложение читает его отсюда
       set_level_profile: body => { Object.assign(row, { ear_level: body?.p_ear, ear_sigma: body?.p_ear_sigma, vocab_level: body?.p_vocab, vocab_sigma: body?.p_vocab_sigma }); return null },
+      // XP за игру-знакомство — как на сервере (миграция 20261229120000_intro_xp.sql): один раз на профиль, потолок 48, только сыгравшему
+      claim_intro_xp: body => {
+        if (!xp) return { message: 'Could not find the function public.claim_intro_xp', code: 'PGRST202' }
+        if (row.intro_xp != null) return { ok: true, xp: row.intro_xp, repeat: true }
+        if (!row.intro_played_at) return { ok: false, reason: 'not_played' }
+        row.intro_xp = Math.min(48, Math.max(0, body?.p_xp ?? 0)); row.xp += row.intro_xp
+        return { ok: true, xp: row.intro_xp, repeat: false }
+      },
       memory_seed_word: body => { if (!seedOk) return { ok: false, reason: 'stub' }; seeded.push(body?.p_word); return { ok: true, word: body?.p_word, created: true } },
     },
   }

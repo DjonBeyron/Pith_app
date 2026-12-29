@@ -10,7 +10,7 @@ import { rankFeed, moduleWords, phraseInfo } from './feedKnowledge.js'
 // Без памяти (rank null) оба пути отдают порядок админа — первая выдача ждёт
 // память до RANK_WAIT_MS (useFeedModules), дальше круг держит latchRank.
 
-// fit — уровень после игры-знакомства (feedLevelFit.js; null — нет): legacy ставит по нему фразы внутри ступеней памяти, weighted
+// fit — уровень слушателя, если о нём есть данные (feedLevelFit.js; null — нет): legacy ставит по нему фразы внутри ступеней памяти, weighted
 // считает сигнал level_fit с его весом из конфига, хотя в админке он ещё «собираем» (ctx.force).
 export function buildRankCtx(rank, fit = null) {
   const lessonWord = rank?.lessonWord

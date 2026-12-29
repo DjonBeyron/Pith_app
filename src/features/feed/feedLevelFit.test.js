@@ -1,16 +1,17 @@
 import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 
+vi.mock('../../shared/lib/intro/introState.js', () => ({ readIntro: () => ({ result: null }) }))
 vi.mock('../../shared/lib/level/levelFeed.js', () => ({ getLevel: () => ({ ear: { level: 0.5, sigma: 0.35, n: 0 }, vocab: { level: 0.5, sigma: 0.35, n: 0 }, updatedAt: 0 }), subscribeLevel: () => () => {} }))
 vi.mock('../../shared/api/difficultyApi.js', () => ({ MIN_DIFFICULTY_VOTES: 5 }))
 
-const { fitLevel } = await import('./feedLevelFit.js')
+const { fitLevel, introLevelAt } = await import('./feedLevelFit.js')
 const { rankFeed } = await import('./feedKnowledge.js')
 const { rankFeedByConfig } = await import('./feedRankEngine.js')
 const { normalizeConfig, activeWeights } = await import('../../shared/lib/ranking/feedConfig.js')
 
-// Этап 5 знакомства: уровень из игры ставит фразы ленты. Слабому — лёгкие первыми, сильному — посложнее; у тех, кто знакомство не
-// проходил, порядок прежний (уровень в порядок не идёт).
+// Уровень слушателя ставит фразы ленты у всех, у кого в профиле уровня есть данные (решение владельца 2026-12-29). Слабому — лёгкие
+// первыми, сильному — посложнее; уровня нет — порядок прежний.
 const lvl = (ear, n = 4) => ({ ear: { level: ear, sigma: 0.15, n }, vocab: { level: ear, sigma: 0.15, n }, updatedAt: 1 })
 // Порядок админа начинается с трудных: сложность 3, 2, 1, 3, 2, 1…
 const mods = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, difficultyAdmin: 3 - (i % 3), difficultyVotes: 0, lessonIds: [] }))
@@ -18,13 +19,18 @@ const ids = list => list.map(m => m.id)
 const diffs = list => list.map(m => m.difficultyAdmin)
 const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
 
-describe('fitLevel — когда уровень идёт в порядок ленты', () => {
-  it('знакомство не пройдено или уровень не учтён — null', () => {
-    expect(fitLevel({ intro: { result: null }, level: lvl(0.2) })).toBeNull()
-    expect(fitLevel({ intro: { result: { signal: {} } }, level: lvl(0.2) })).toBeNull()
+describe('fitLevel — когда уровень идёт в порядок ленты (у всех, у кого он есть)', () => {
+  it('есть хотя бы одно наблюдение по оси слуха — уровень идёт в порядок, знакомство для этого не нужно', () => { const l = lvl(0.2, 1); expect(fitLevel({ level: l })).toBe(l) })
+  it('уровень пуст (новый человек, вышел из аккаунта) или не известен — null: порядок прежний', () => {
+    expect(fitLevel({ level: lvl(0.5, 0) })).toBeNull()
+    expect(fitLevel({ level: null })).toBeNull()
+    expect(fitLevel({ level: { vocab: { level: 0.2, sigma: 0.1, n: 3 } } })).toBeNull()
+    expect(fitLevel()).toBeNull() // настоящий источник в этом тесте — пустой уровень
   })
-  it('уровень учтён и в нём есть наблюдения — он', () => { const l = lvl(0.2); expect(fitLevel({ intro: { result: { levelAt: 5 } }, level: l })).toBe(l) })
-  it('отметка есть, а уровень пуст (вышел из аккаунта — уровень устройства сброшен) — null', () => expect(fitLevel({ intro: { result: { levelAt: 5 } }, level: lvl(0.5, 0) })).toBeNull())
+  it('introLevelAt — отметка «уровень игры-знакомства учтён»', () => {
+    expect(introLevelAt({ result: { levelAt: 5 } })).toBe(5)
+    expect(introLevelAt({ result: { signal: {} } })).toBe(0); expect(introLevelAt({ result: null })).toBe(0)
+  })
 })
 
 describe('порядок ленты по уровню — прежний движок (legacy)', () => {
@@ -77,11 +83,16 @@ describe('сторожа по исходникам', () => {
     const fit = read('./feedLevelFit.js'), mod = read('./useFeedModules.js')
     expect(fit).toContain('if (visible) return undefined')
     expect(fit).toContain('return subscribeLevel(take)')
-    expect(mod).toContain('const fit = useFitLevel(visible)')
+    expect(mod).toContain('const { fit, introAt } = useFitLevel(visible)')
     expect(mod).toContain('rank, config, fit),')
     expect(mod).toContain('[modules, startedIds, rank, config, fit],')
-    expect(mod).toContain('useFitJump(fit, ranked, setPinnedId)') // уровень появился — лента встаёт на первую фразу нового порядка
-    expect(fit).toContain('if (!was && fit && ranked[0]) jumpTo(ranked[0].id)')
+  })
+  it('на первую фразу нового порядка лента встаёт только по свежей отметке игры-знакомства, а не когда уровень появился или сменился', () => {
+    const fit = read('./feedLevelFit.js'), mod = read('./useFeedModules.js')
+    expect(mod).toContain('useFitJump(introAt, ranked, setPinnedId)')
+    expect(fit).toContain('if (!was && introAt && Date.now() - introAt < JUMP_FRESH_MS && ranked[0]) jumpTo(ranked[0].id)')
+    expect(fit).toContain('}, [introAt])')
+    expect(fit).not.toMatch(/jumpTo\([^)]*\)[^\n]*\n[^\n]*\[fit\]/)
   })
   it('хук знакомства применяет уровень игры через introLevel (один раз), а не сам', () => {
     const hook = read('../intro/useIntroFlow.js')

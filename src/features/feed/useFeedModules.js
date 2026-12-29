@@ -38,7 +38,7 @@ export function useFeedModules(startedIds, visible = true, freshRank = null) {
   const [latchedConfig, setLatchedConfig] = useState(freshConfig)
   const config = latchRank(latchedConfig, freshConfig, visible)
   if (config !== latchedConfig) setLatchedConfig(config)
-  const fit = useFitLevel(visible) // уровень после игры-знакомства (feedLevelFit.js); null — порядок прежний
+  const { fit, introAt } = useFitLevel(visible) // уровень слушателя для порядка ленты (feedLevelFit.js); null — данных нет, порядок прежний
   const [loaded, setModules] = useState(null) // null = загрузка
   const [error, setError] = useState('')
   const [rankWaitOver, setRankWaitOver] = useState(false)
@@ -135,7 +135,7 @@ export function useFeedModules(startedIds, visible = true, freshRank = null) {
     () => rankFeedByConfig((modules ?? []).filter(m => !startedIds.has(m.id)), rank, config, fit),
     [modules, startedIds, rank, config, fit],
   )
-  useFitJump(fit, ranked, setPinnedId) // уровень появился после игры-знакомства — лента встаёт на первую фразу нового порядка
+  useFitJump(introAt, ranked, setPinnedId) // игра-знакомство только что сыграна — лента встаёт на первую фразу нового порядка
   // «Лесенка» второго визита: 5 фраз по нарастанию сложности первыми, остальные как были (ladder/, невидима)
   const laddered = useLadderFeed(ranked)
   // Песочница админа (scene/sandbox/): один синтетический модуль В НАЧАЛО круга, мимо ранжирования и латча

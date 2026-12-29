@@ -21,6 +21,7 @@ import '../../../styles/learn-race.css'
 //  • onClose({ started, aborted }) — слой закрыт без сыгранной игры: started — «Начать» нажимали; aborted — вышел посреди игры.
 //  • closable={false} — без крестика (замок первого посещения: отказаться можно только кнопкой «Не сейчас» приглашения в ленте).
 // «Сыграна до итога» — пришёл счёт игры (introFinish.onIntroResult шлёт его на экране итога): выход раньше счёта не шлёт, поэтому брошенная игра итогом не станет. Логика — introSession.js.
+const readHudXp = () => parseInt(document.querySelector('[data-testid="wl-xp"]')?.textContent ?? '', 10) || 0 // счётчик XP игры (WordLaneXp.jsx): «N XP»
 const words = n => `${n} ${plural(n, 'слово', 'слова', 'слов')}`
 
 export default function IntroOverlay({ ready = null, onDone, onSaid, onClose, closable = true, forceDebug = false, askAuto = null, deps = {} }) {
@@ -38,7 +39,7 @@ export default function IntroOverlay({ ready = null, onDone, onSaid, onClose, cl
   const startRef = useRef(null)
   const [ses] = useState(() => { // ход игры: сыграна / брошена (introSession.js); свежие колбэки и лесенку слой кладёт в его коробку
     const box = { onDone: null, onSaid: null, onClose: null, ladder: [] }
-    return { box, ...createIntroSession({ api, ladder: () => box.ladder, handlers: () => box, log: pLog }) }
+    return { box, ...createIntroSession({ api, ladder: () => box.ladder, handlers: () => box, log: pLog, hud: readHudXp }) }
   })
   useEffect(() => { Object.assign(ses.box, { onDone, onSaid, onClose, ladder: game?.ladder ?? [] }) })
   useEffect(() => onIntroResult(ses.result), [ses])

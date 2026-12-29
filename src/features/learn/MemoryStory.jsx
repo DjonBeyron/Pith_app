@@ -14,10 +14,10 @@ import { memoryStorySeen, markMemoryStorySeen } from './memoryStoryFlag.js'
 // onDone — рассказ закончен или закрыт (флаг уже поставлен)
 // intro — рассказ-знакомство после первой игры (features/intro): { lines, cta, audioUrl, voiced } — показывается вместо обычного
 // и независимо от флага; закрыть можно только кнопкой в конце (onIntroDone вместо onDone), «Дальше» листает по одной фразе. skip — знакомство пройдено:
-// обычный рассказ этому человеку уже не нужен
+// обычный рассказ этому человеку уже не нужен; introXp — XP за игру-знакомство, если он действительно начислен (метка под Питом)
 const SHOWN = 3 // не больше трёх строк на экране: текущая и две прошедшие бледнее
 
-export default function MemoryStory({ open, onDone, intro = null, onIntroDone, skip = false }) {
+export default function MemoryStory({ open, onDone, intro = null, onIntroDone, skip = false, introXp = null }) {
   const { lines, audioUrl, cta } = intro ?? MEMORY_STORY
   const voiced = intro?.voiced
   const [show, setShow] = useState(() => !memoryStorySeen())
@@ -54,6 +54,7 @@ export default function MemoryStory({ open, onDone, intro = null, onIntroDone, s
     <div className="lrSheetBack" onClick={intro ? undefined : close} data-testid={intro ? 'intro-story' : undefined}>
       <div className="lrSheet memStory" role="dialog" aria-label="Пит рассказывает о Памяти" onClick={e => e.stopPropagation()}>
         <div className="memStoryPit"><PitAvatar size={56} /></div>
+        {intro && introXp > 0 && <p className="memStoryXp" data-testid="intro-story-xp">+{introXp} XP за первую игру</p>}
         <div className="memStoryLines" aria-live="polite">
           {lines.slice(from, idx + 1).map((text, k) => (
             <p key={from + k} className={`memStoryLine${from + k === idx ? ' memStoryLine--now' : ''}`}>{text}</p>

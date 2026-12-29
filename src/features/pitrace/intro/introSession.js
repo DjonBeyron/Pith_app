@@ -7,14 +7,14 @@
 // handlers() отдаёт свежие колбэки на момент события (слой держит их в ref).
 import { introOutcome } from './introOutcome.js'
 
-export function createIntroSession({ api, ladder = () => [], handlers = () => ({}), log = () => {} }) {
+export function createIntroSession({ api, ladder = () => [], handlers = () => ({}), log = () => {}, hud = () => 0 }) { // hud() — показание счётчика XP игры на момент итога
   let outcome = null, started = false, told = false
   return {
     start() { started = true; outcome = null; told = false; api.introPlaying() },
     result({ res, tap, ru }) {
       if (!started) return null
-      outcome = introOutcome(res, ladder(), { tap, ru })
-      log(`[intro] игра сыграна: режим ${outcome.mode}, ошибок ${outcome.mistakes.length} из ${outcome.words.length}`)
+      outcome = introOutcome(res, ladder(), { tap, ru, hud: hud() })
+      log(`[intro] игра сыграна: режим ${outcome.mode}, ошибок ${outcome.mistakes.length} из ${outcome.words.length}, на счётчике ${outcome.xp} XP`)
       api.introPlayed(outcome)
       return outcome
     },

@@ -16,6 +16,7 @@ writeFileSync(`${OUT}/mic-voice.wav`, voiceWav())
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH, args: ['--no-sandbox', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${OUT}/mic-voice.wav`, '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] })
 const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, permissions: ['microphone'] })
 await ctx.addInitScript(() => { localStorage.setItem('pithy_debug', '1'); localStorage.setItem('pithy_debug_console', '1') })
+await ctx.addInitScript(() => { window.__hudMax = 0; setInterval(() => { const n = parseInt(document.querySelector('[data-testid="wl-xp"]')?.textContent ?? '', 10) || 0; if (n > window.__hudMax) window.__hudMax = n }, 200) }) // что показывал счётчик XP игры
 const page = await ctx.newPage()
 const t0 = Date.now(), log = [], steps = []
 page.on('console', m => {
@@ -95,11 +96,13 @@ if (process.env.FLOW === '1') { // после реплики Пита: слой 
   console.log('после «В ленту»:', JSON.stringify(await page.evaluate(() => ({ ...window.__flow, learnBtn: !!document.querySelector('[data-testid="stand-learn"]'), memoryBtn: !!document.querySelector('[data-nav="learn"]'), game: !!document.querySelector('[data-testid="wl"]'), guestMemory: Object.keys(JSON.parse(localStorage.getItem('pithy_guest_memory_v1') || '{}')), seeded: JSON.parse(localStorage.getItem('pithy_intro_v1')).result?.seeded, levelAt: !!JSON.parse(localStorage.getItem('pithy_intro_v1')).result?.levelAt, levelFor: JSON.parse(localStorage.getItem('pithy_intro_v1')).result?.levelFor, level: JSON.parse(localStorage.getItem('pithy_level_v1') || 'null') }))))
 }
 await sleep(2500); await shot('50-after')
+const hudMax = await page.evaluate(() => window.__hudMax ?? 0) // наибольшее показание счётчика XP за игру (следит наблюдатель ниже)
 const res = await page.evaluate(() => ({ intro: window.__intro, said: window.__said ?? null, state: JSON.parse(localStorage.getItem('pithy_intro_v1') || 'null'), resume: localStorage.getItem('pithy_race_resume_v1'), scroll: document.documentElement.scrollWidth }))
 writeFileSync(`${OUT}/${NAME}-log.txt`, log.join('\n')); writeFileSync(`${OUT}/${NAME}-result.json`, JSON.stringify(res, null, 1))
 const o = res.intro?.done
 console.log('стадии:', [...seenSid].join(' → '))
-console.log(o ? `ИТОГ: режим ${o.mode}, слов ${o.words.length}, ошибки: ${o.mistakes.map(w => `${w.word}(A:${w.a},B:${w.b},модуль ${w.moduleId},урок ${w.lessonId})`).join(', ') || 'нет'}; сигнал obs ${o.signal.obs.length}; метрики ${JSON.stringify(o.metrics).slice(0, 300)}` : `БЕЗ ИТОГА: ${JSON.stringify(res.intro)}`)
+console.log(`XP: счётчик игры показывал ${hudMax}, в итоге на устройстве ${res.state?.result?.xp ?? 'нет'}`)
+console.log(o ? `ИТОГ: XP ${o.xp}, режим ${o.mode}, слов ${o.words.length}, ошибки: ${o.mistakes.map(w => `${w.word}(A:${w.a},B:${w.b},модуль ${w.moduleId},урок ${w.lessonId})`).join(', ') || 'нет'}; сигнал obs ${o.signal.obs.length}; метрики ${JSON.stringify(o.metrics).slice(0, 300)}` : `БЕЗ ИТОГА: ${JSON.stringify(res.intro)}`)
 console.log('onSaid:', JSON.stringify(res.said))
 console.log('состояние:', JSON.stringify({ step: res.state?.step, playedAt: !!res.state?.playedAt, result: !!res.state?.result }), '· точка «Продолжить игру»:', res.resume ?? 'нет', '· ширина страницы:', res.scroll)
 console.log('реплики знакомства и Мия в журнале:\n' + log.filter(l => /intro_|\[intro\]|\[mia\]|Мия|итог/.test(l)).map(l => l.slice(0, 260)).join('\n'))

@@ -106,3 +106,21 @@ test('вошедший: уровень игры уходит в профиль (
   expect((await level(page)).ear.level).toBeCloseTo(sent.p_ear, 6)
   expect(diffOf(await firstPhrase(page))).toBe(1)
 })
+
+test('уровень действует и без знакомства: у гостя с низким уровнем первой идёт лёгкая фраза, с пустым уровнем — порядок админа', async ({ page }) => {
+  // знакомство трижды отклонено — Пит сам не зовёт и ленту не запирает (обычная сессия)
+  const declined = { v: 1, step: 'none', declines: 3, offers: 3, visits: 4, lastVisitAt: Date.now(), lastOfferAt: Date.now() - 1000, lastDeclineAt: Date.now() - 1000 }
+  await prepareNewbie(page, { stub: { tables: { curricula: curriculaWithDifficulty } } })
+  await stubIntroModules(page)
+  await page.addInitScript(([s]) => {
+    if (!localStorage.getItem('pithy_intro_v1')) localStorage.setItem('pithy_intro_v1', s)
+    if (sessionStorage.getItem('lvl')) localStorage.setItem('pithy_level_v1', JSON.stringify({ ear: { level: 0.15, sigma: 0.15, n: 4 }, vocab: { level: 0.2, sigma: 0.15, n: 4 }, updatedAt: 1 }))
+  }, [JSON.stringify(declined)])
+  await openFeed(page)
+  expect(await firstPhrase(page)).toBe(0) // уровня нет — порядок админа (первая фраза трудная)
+  await expect(invite(page)).toHaveCount(0)
+  await page.evaluate(() => sessionStorage.setItem('lvl', '1')) // следующее открытие — с уровнем в хранилище устройства
+  await page.reload()
+  const n = await firstPhrase(page)
+  expect(diffOf(n), `первая фраза №${n}`).toBe(1)
+})

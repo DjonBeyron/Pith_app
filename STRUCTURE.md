@@ -1486,6 +1486,13 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/feed/feedLevelFit.test.js` | Тесты порядка ленты по уровню в обоих движках |
 | `src/shared/lib/level/levelFeedSignal.test.js` | Тесты применения внешнего сигнала и итога чтения профиля уровня |
 | `e2e/newbie-intro-level.spec.js` | Сценарии: слабый и сильный результат знакомства → разная лента; повторное открытие сигнал не применяет |
+| `supabase/migrations/20261229120000_intro_xp.sql` | Колонка `intro_xp` и функция `claim_intro_xp`: XP за игру-знакомство, один раз на профиль, потолок 48 |
+| `src/shared/lib/intro/introXp.js` | XP знакомства без сети: потолок, сколько показал счётчик, начислено ли, когда просить сервер |
+| `src/shared/api/introXpApi.js` | Запрос `claim_intro_xp`; гость, сбой и сервер без миграции — мягкий отказ |
+| `src/features/intro/introXpSync.js` | Начислить XP знакомства один раз и поставить отметку `result.xpGot` |
+| `src/features/intro/introXp.test.jsx` | Тесты XP знакомства: расчёт, однократность, гость, экран, сторожа |
+| `src/features/pitrace/intro/IntroXpRow.jsx` | Строка XP на итоге игры-знакомства — только когда XP начислен |
+| `e2e/newbie-intro-xp.spec.js` | Сценарии начисления XP за знакомство: вошедший, второе устройство, сервер без миграции, гость |
 | `dialog/engine/dialogAid.js` | Помощь в сцене: пилюли после молчания, «Пит, помоги», образец после трёх неудач (ход ждёт ответа) |
 | `dialog/engine/dialogSpeak.js` | Реплики режиссёра и вопрос хода |
 | `dialog/engine/dialogAnswerTexts.js` | Все принимаемые ответы хода — для букв клавиатуры |

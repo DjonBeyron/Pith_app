@@ -8,6 +8,8 @@ import { flowView, isExisting, needsReady, storyOf, READY_WAIT_MS, SEED_WAIT_MS,
 import { seedMistakes, seedWithin } from './introSeed.js'
 import { onRequestIntro, trackIntro } from './introEvents.js'
 import { syncIntroLevel } from './introLevel.js'
+import { syncIntroXp } from './introXpSync.js'
+import { grantedXp } from '../../shared/lib/intro/introXp.js'
 
 // Знакомство в оболочке (ShellV2): один хук ведёт весь сценарий — приглашение в ленте, игра, вкладка «Моя память» с рассказом
 // Пита, замки. Решения — чистые функции introFlow.js; здесь только загрузка, запись и переходы.
@@ -43,8 +45,9 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
 
   // Уровень из игры — в профиль уровня, один раз (introLevel.js): сразу после игры, при открытии с несведённым итогом, после входа гостя
   useEffect(() => {
-    if (!state?.result?.signal) return
+    if (!state?.result) return
     syncIntroLevel(userId).then(s => { if (s) setState(s) })
+    syncIntroXp(userId).then(s => { if (s) setState(s) }) // XP со счётчика игры — в профиль, один раз (introXpSync.js); гостю — когда войдёт
   }, [state, userId])
 
   const completed = useMemo(() => getCompletedLessons().size, [view]) // eslint-disable-line react-hooks/exhaustive-deps -- перечитываем вместе с памятью
@@ -138,7 +141,7 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
   return {
     lock: flow.lock && !navLocked, navLocked, manual: flow.manual,
     memoryForce: navLocked || flow.story || flow.done, memoryPop: pop,
-    learn: { story, onStoryDone: finishStory, done: flow.done },
+    learn: { story, onStoryDone: finishStory, done: flow.done, xp: grantedXp(state) },
     host,
   }
 }

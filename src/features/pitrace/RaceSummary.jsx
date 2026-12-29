@@ -8,13 +8,14 @@ import { isMode } from './raceOnly.js'
 import RacePhrasesWeak from './RacePhrasesWeak.jsx'
 import RaceJournalLinks from './RaceJournalLinks.jsx'
 import { useShowDebugUi } from '../player/useShowDebugUi.js'
+import IntroXpRow from './intro/IntroXpRow.jsx'
 
 // Итог гонки (CONCEPT_RACE.md, «Финиш») — плашка в стиле итога репетиции (RehearsalSummary.jsx: узор .wlTurn, блеск от центра, полёт при выходе rehearsalExit.js): разгон N/M, слух N/3, вершина — медаль, спуск ✓ / ✗, XP,
 // над ними метрики (RaceMetrics.jsx, raceMetrics.js): точность по этапам, среднее время ответа, самое медленное слово, ловушки; под счётом «Самые слабые слова» — чипы слов обоих этапов от слабых к сильным (raceWeak.js, не больше 8), цвет по слабости, перевод мелко;
 // в режимах этапов (raceOnly.MODES: «Пинг-понг + фразы + финал», «Пинг-понг + финал») строк «Вершина» и «Спуск» нет; был этап «Фразы» — строка «Фразы N/M» и под словами блок «Слабые фразы» (RacePhrasesWeak.jsx); вопрос «Ещё заезд?» и кнопки «Ещё заезд» (следующий план, run + 1) и «Нет». result — итог raceSim.reportRace или null, пока не посчитан; onAgain — null, если следующего плана нет (один раунд, шлифовка).
 // onShown — итог показан (один раз): карточка игры прогревает озвучку следующего плана. (Не путать с features/race/RaceSummary.jsx — итогом супер-урока недельной гонки: это другая функция.)
 // Экран итога на всю сцену (v3.3.118): заголовок «Встряхнём память: итог», счёт проходов, метрики двумя строками, список слов от слабых к сильным (строка: слово, перевод, пометка, цвет по слабости — стиль «Моей памяти»; у каждого слова — полоса точности RaceAccuracyBar.jsx, raceAccuracy.js), кнопки внизу.
-// «Знакомство» (plan.intro — первая игра нового пользователя, intro/introPlan.js): фразы у игры нет и XP она не даёт — этих строк нет, кнопка — «Дальше» (за игрой идёт вкладка «Моя память»). Обычная игра — без изменений.
+// «Знакомство» (plan.intro — первая игра нового пользователя, intro/introPlan.js): фразы у игры нет, а строка XP есть, только когда XP за игру действительно начислен (intro/IntroXpRow.jsx), кнопка — «Дальше» (за игрой идёт вкладка «Моя память»). Обычная игра — без изменений.
 // Под кнопками — «⬇ Скачать журнал игры · Скопировать» (RaceJournalLinks.jsx), только при отладочном интерфейсе: journal — dbg.enabled игры (RaceActs), или админ / player_debug_ui (useShowDebugUi, как «⬇ лог» в шапке).
 const mark = d => (d === 'ok' ? '✓' : d === 'miss' ? '✗' : '—')
 const EXAM_PIT = { free: 'свободен', mid: 'свободен', stay: 'остался в коробке' } // исход экзамена «Шкала памяти» (boss/bossTrophies.js): строки «Экзамен: трофеи N из M», «Забрала Мия K», «Пит …» — только если экзамен был (result.exam)
@@ -50,7 +51,7 @@ export default function RaceSummary({ plan, result, onAgain = null, onShown = nu
         {r?.exam && <div><dt>Забрала Мия</dt><dd data-testid="race-summary-exam-mia">{r.exam.lost}</dd></div>}
         {r?.exam && <div><dt>Пит</dt><dd data-testid="race-summary-exam-pit" data-outcome={r.exam.outcome}>{EXAM_PIT[r.exam.outcome]}</dd></div>}
         {plan?.starter && !r?.exam && plan.examLeft > 0 && <div><dt>До экзамена Мии</dt><dd data-testid="race-summary-exam-left">{`ещё ${plan.examLeft} ${plan.examLeft === 1 ? 'усвоенное слово' : 'усвоенных слова'}`}</dd></div>}
-        {!plan.intro && <div><dt>XP</dt><dd data-testid="race-summary-xp">{r ? `+${r.xp}${r.capped ? ' (потолок дня)' : ''}` : '…'}</dd></div>}
+        {plan.intro ? <IntroXpRow /> : <div><dt>XP</dt><dd data-testid="race-summary-xp">{r ? `+${r.xp}${r.capped ? ' (потолок дня)' : ''}` : '…'}</dd></div>}
       </dl>
       <RaceMetrics metrics={r?.metrics} />
       {r?.weak?.length > 0 && (
