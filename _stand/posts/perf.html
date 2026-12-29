@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>posts perf</title>
+<style>html,body,#root{height:100%!important;margin:0;overflow:hidden}body{background:#0e1013;color:#fff;font-family:system-ui}
+#list{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}#list>div{height:100%;scroll-snap-align:start;display:flex}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд замера постов (dev, в сборку не входит): ?n=60 копий слайда поста в прокручиваемой ленте — тяжелее настоящей ленты, где Swiper
+// держит в DOM только соседние слайды. ?mode=live — как в ленте: один пост на экране (active), соседние near, остальные вдали;
+// ?mode=all — худший случай: все копии развёрнуты полностью (все страницы карусели). Картинки — заглушки (ленивые).
+// window.__mount — мс от начала рендера до готового DOM; window.__setActive(i) — сменить пост на экране. Драйвер — _stand/posts/perf.mjs
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
+import '/src/index.css'
+import PostFeedSlide from '/src/features/posts/PostFeedSlide.jsx'
+import { POST_EXAMPLES } from '/src/features/admin/posts/postExamples.js'
+import { normalizePost } from '/src/features/posts/postModel.js'
+import { postModule } from '/src/features/posts/postFeedMix.js'
+import { supabase } from '/src/shared/api/supabase.js'
+
+supabase.from = () => ({ select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) })
+const params = new URLSearchParams(location.search), n = Number(params.get('n') || 60), all = params.get('mode') === 'all'
+const mods = Array.from({ length: n }, (_, i) => postModule({ ...normalizePost(POST_EXAMPLES[i % 3]), id: `p${i}` }))
+const h = React.createElement
+function List() {
+  const [cur, setCur] = React.useState(0)
+  React.useEffect(() => { window.__setActive = i => flushSync(() => setCur(i)) }, [])
+  return h('div', { id: 'list' }, mods.map((m, i) => h('div', { key: m.id }, h(PostFeedSlide, { module: m, active: all || i === cur, near: all || Math.abs(i - cur) <= 1, tabVisible: true, gradIdx: i % 4 }))))
+}
+const t0 = performance.now()
+const root = createRoot(document.getElementById('root'))
+flushSync(() => root.render(h(List)))
+window.__mount = Math.round((performance.now() - t0) * 10) / 10
+</script></body></html>

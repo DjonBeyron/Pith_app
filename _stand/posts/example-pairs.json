@@ -1,0 +1,60 @@
+{
+  "format": "pithy-post",
+  "v": 1,
+  "title": "Когда нужна пауза",
+  "showTranslation": "always",
+  "gameEnabled": true,
+  "slides": [
+    {
+      "type": "pairs",
+      "rows": [
+        {
+          "en": "Give me a minute",
+          "ru": "Дай мне минутку",
+          "img": "/posts/stub-pit.svg",
+          "play": true
+        },
+        {
+          "en": "I need a break",
+          "ru": "Мне нужен перерыв",
+          "img": "/posts/stub-pit.svg",
+          "play": true
+        }
+      ]
+    },
+    {
+      "type": "pairs",
+      "rows": [
+        {
+          "en": "Not now",
+          "ru": "Не сейчас",
+          "img": "/posts/stub-pit.svg",
+          "play": true
+        },
+        {
+          "en": "Maybe later",
+          "ru": "Может, позже",
+          "img": "/posts/stub-pit.svg",
+          "play": true
+        }
+      ]
+    },
+    {
+      "type": "pairs",
+      "rows": [
+        {
+          "en": "Count me out",
+          "ru": "Я пас",
+          "img": "/posts/stub-pit.svg",
+          "play": true
+        },
+        {
+          "en": "I'm in!",
+          "ru": "Я в деле!",
+          "img": "/posts/stub-pit.svg",
+          "play": true
+        }
+      ]
+    }
+  ]
+}

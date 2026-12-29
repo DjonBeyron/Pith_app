@@ -1,0 +1,81 @@
+{
+  "format": "pithy-post",
+  "v": 1,
+  "title": "Слова-склейки",
+  "showTranslation": "tap",
+  "gameEnabled": true,
+  "slides": [
+    {
+      "type": "formula",
+      "parts": [
+        {
+          "en": "breakfast",
+          "ru": "завтрак",
+          "img": "",
+          "play": false
+        },
+        {
+          "en": "lunch",
+          "ru": "обед",
+          "img": "",
+          "play": false
+        },
+        {
+          "en": "brunch",
+          "ru": "бранч",
+          "img": "",
+          "play": true
+        }
+      ],
+      "note": "Поздний завтрак, который плавно перешёл в обед."
+    },
+    {
+      "type": "formula",
+      "parts": [
+        {
+          "en": "smoke",
+          "ru": "дым",
+          "img": "",
+          "play": false
+        },
+        {
+          "en": "fog",
+          "ru": "туман",
+          "img": "",
+          "play": false
+        },
+        {
+          "en": "smog",
+          "ru": "смог",
+          "img": "",
+          "play": true
+        }
+      ],
+      "note": "Так называют грязный воздух над большим городом."
+    },
+    {
+      "type": "formula",
+      "parts": [
+        {
+          "en": "web",
+          "ru": "сеть",
+          "img": "",
+          "play": false
+        },
+        {
+          "en": "seminar",
+          "ru": "семинар",
+          "img": "",
+          "play": false
+        },
+        {
+          "en": "webinar",
+          "ru": "вебинар",
+          "img": "",
+          "play": true
+        }
+      ],
+      "note": "Занятие, которое идёт онлайн: все сидят дома, а учатся вместе."
+    }
+  ]
+}

@@ -28,6 +28,7 @@ import { onOpenModule } from '../../shared/lib/openModuleEvent.js'
 import { useFeedKnowledge } from './useFeedKnowledge.js'
 import { useFeedRecall } from './useFeedRecall.js'
 import { useFeedCatch } from './catch/useFeedCatch.js'
+import { useFeedPosts } from '../posts/useFeedPosts.js' // посты между роликами (features/posts)
 import { onFeedJump } from './catch/catchForce.js'
 import FeedEmptyState from './FeedEmptyState.jsx'
 import GuestSaveHint from './GuestSaveHint.jsx' // строка Пита гостю после первого лайка (B7)
@@ -86,17 +87,15 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
     return map
   }, [modules])
 
-  // Фильтр сложности применяется ДО виртуализатора: сужает саму ленту.
-  // Закреплённая фраза (deep-link/поворот из поиска) видна всегда — фильтр
-  // её не прячет, как и настоящий deep-link
-  const feedModules = useMemo(
+  // Фильтр сложности применяется ДО виртуализатора: сужает саму ленту. Закреплённая фраза (deep-link/поворот из поиска) видна
+  // всегда — фильтр её не прячет. Посты (features/posts) встают между роликами уже готового списка, мимо ранжирования и фильтра
+  const videoModules = useMemo(
     () => circleModules.filter(m => m.id === pinnedId || m.isSandbox || passesFeed(m, overallIdx.get(m.id) ?? 0)),
     [circleModules, pinnedId, passesFeed, overallIdx],
   )
+  const feedModules = useFeedPosts(videoModules, visible)
   const len = feedModules.length
-  // Лента реально на экране: вкладка оболочки открыта И выбраны «Рекомендации»
-  // Скрытой ленте FeedSwiper выключает жесты, колесо
-  // и клавиатуру, видео встаёт на паузу
+  // Лента реально на экране: вкладка оболочки открыта И выбраны «Рекомендации». Скрытой ленте FeedSwiper выключает жесты, колесо и клавиатуру
   const feedActive = visible && view === 'feed'
   // Индекс активного слайда круга. Живёт здесь, а не в FeedSwiper: экран
   // модуля («Изучить фразу») размонтирует ленту, и по возвращении она должна
@@ -143,7 +142,7 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
         slideKey={i}
         active={rel === 0}
         near={Math.abs(rel) <= 1} ahead={rel === 1}
-        tabVisible={feedActive}
+        tabVisible={feedActive} introLock={introLock}
         gradIdx={moduleOf(i, len) % 4}
         reaction={reactions[m.id]}
         likeCount={social?.likeCount?.[m.id] ?? 0}

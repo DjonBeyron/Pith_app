@@ -160,7 +160,7 @@ export function useRaceActs(args) {
     if (!on || running?.type !== 'summary') return undefined
     const t = setTimeout(() => {
       const res = reportRace({ plan, race: box.s }); setResult(mb.m.act === 'boss' && mb.m.total ? { ...res, exam: { ...examOf(mb.m, true), stay: miaStays(mb), bonus: bonusOf(mb.m) } } : res)
-      if (plan.intro) finishIntro({ plan, res, say: miaStays(mb) ? null : (id, o) => sayRef.current.sayLine?.(id, null, o) }) // «знакомство» (первая игра нового пользователя): счёт игры — слою знакомства, реплика итога без прощания (intro/introFinish.js); обычная игра сюда не заходит
+      if (plan.intro) finishIntro({ plan, res, say: miaStays(mb) || plan.post ? null : (id, o) => sayRef.current.sayLine?.(id, null, o) }) // «знакомство» (первая игра нового пользователя): счёт игры — слою знакомства, реплика итога без прощания (intro/introFinish.js); обычная игра сюда не заходит
       else if (miaStays(mb)) pLog('[race] итог: Пит остался в коробке — обычную реплику итога не играю (она оборвала бы «Тут темно и тесно…»)')
       else sayRef.current.sayLine?.(raceDoneLine({ plan, exam: mb.m.act === 'boss' && mb.m.total > 0, lines: sayRef.current.lines, old: res.gold ? 'race_done_gold' : 'race_done' }))
       mem.final(res).then(x => { if (x?.server) setResult(r => r && { ...r, xp: x.xp, capped: x.capped, streak: x.streak }) }) // память слов и НАСТОЯЩИЕ XP / серия (memory_game_stage); гость и стенд — прежняя симуляция XP

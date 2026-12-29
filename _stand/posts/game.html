@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>post game</title>
+<style>body{margin:0;background:#0e1013;color:#fff;font-family:system-ui}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд настоящей игры «Встряхни память» на словах поста (dev, в сборку не входит): слой PostGameOverlay на шести словах примера «Bored или boring?».
+// Без сети и без входа — как гость. ?ask=voice|tap — ответ на попап «Голосом / Пальцами» сам; ?debug=1 — отладочный HUD; ?xp=1 — на устройстве уже лежит
+// начисленный XP знакомства (строки XP в итоге игры поста всё равно быть не должно). Vosk — заглушка (как на стенде _stand/race/intro.html).
+// Итог: window.__post = { closed: true } — слой закрыт (игра доиграна или брошена). Драйвер — _stand/posts/shoot-game.mjs
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import PostGameOverlay from '/src/features/posts/PostGameOverlay.jsx'
+import { POST_EXAMPLES } from '/src/features/admin/posts/postExamples.js'
+import { normalizePost, phrasesOf } from '/src/features/posts/postModel.js'
+import { gameOf } from '/src/features/posts/postCheck.js'
+import { INTRO_LINES } from '/src/features/pitrace/intro/introLines.js'
+import { RACE_LINES } from '/src/features/pitrace/raceLines.js'
+import { MIA_LINES } from '/src/features/pitrace/mia/miaLines.js'
+import { supabase } from '/src/shared/api/supabase.js'
+import { listWordAudio } from '/src/shared/lib/wordAudio/wordAudioApi.js'
+import { voskRuntime } from '/src/shared/lib/vosk/voskRuntime.js'
+import { voskRuntimeRu } from '/src/shared/lib/vosk/voskRuntimes.js'
+import { ruKey } from '/src/features/pitrace/plan/racePlanReady.js'
+
+const params = new URLSearchParams(location.search)
+const wav = ms => { const rate = 8000, lead = 0.08, sec = lead + ms / 1000, n = Math.floor(rate * sec), buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf); const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 2, true)
+  for (let i = 0; i < n; i++) { const t = i / rate; v.setInt16(44 + i * 2, t >= lead ? Math.round(Math.sin(2 * Math.PI * 330 * t) * 9000) : 0, true) }
+  return { url: URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })), duration: sec } }
+const post = normalizePost(POST_EXAMPLES[1])
+const rows = phrasesOf(post).flatMap(p => [{ key: p.key, ...wav(300) }, ...(p.play ? [{ key: ruKey(p.ru), ...wav(400) }] : [])])
+const catLines = { lines: Object.fromEntries([...RACE_LINES, ...MIA_LINES, ...INTRO_LINES].map(l => { const w = wav(400 + 25 * l.text.length); return [l.id, { text: l.text, url: w.url, duration: w.duration }] })) }
+supabase.from = table => ({ select: () => ({ eq: () => (table === 'word_audio' ? Promise.resolve({ data: rows, error: null }) : { maybeSingle: () => Promise.resolve({ data: table === 'app_settings' ? { value: catLines } : null, error: null }) }) }) })
+const lib = await listWordAudio()
+if (params.get('xp') === '1') localStorage.setItem('pithy_intro_v1', JSON.stringify({ v: 1, step: 'done', playedAt: Date.now(), result: { xp: 30, xpGot: 30 } }))
+
+window.__sayQueue = []
+class Rec {
+  constructor() { this.h = {}; this.ended = false }
+  setWords() {} on(ev, cb) { this.h[ev] = cb } remove() {}
+  acceptWaveform() {
+    if (this.ended || !window.__sayQueue.length) return
+    const text = window.__sayQueue.shift(), words = text.split(' ').filter(Boolean)
+    this.ended = true
+    this.h.partialresult?.({ result: { partial: text } })
+    this.h.result?.({ result: { text, result: words.map((w, i) => ({ word: w, conf: 1, start: +(i * 0.3).toFixed(2), end: +(i * 0.3 + 0.25).toFixed(2) })) } })
+  }
+  retrieveFinalResult() { if (!this.ended) { this.ended = true; this.h.result?.({ result: { text: '', result: [] } }) } }
+}
+for (const rt of [voskRuntime, voskRuntimeRu]) { rt.acquire = () => () => {}; rt.whenSettled = async () => ({ ok: true }); rt.warmNow = () => {}; rt.getModel = () => ({ KaldiRecognizer: Rec }); rt.evict = () => true; rt.expect = () => {} }
+voskRuntimeRu.checkCached = async () => true
+
+const game = gameOf(post, lib)
+window.__game = { kind: game.kind, why: game.why, words: game.words.map(w => [w.text, w.translation]) }
+window.__post = null
+const ask = params.get('ask')
+createRoot(document.getElementById('root')).render(React.createElement(PostGameOverlay, { words: game.words, seed: 'stand', forceDebug: params.get('debug') === '1', askAuto: ['voice', 'tap'].includes(ask) ? ask : null, onClose: () => { window.__post = { closed: true } } }))
+</script></body></html>

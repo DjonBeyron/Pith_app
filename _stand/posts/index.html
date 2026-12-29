@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>posts admin</title>
+<style>body{margin:0;background:#0e1013;color:#fff;font-family:system-ui}#root{padding:12px}html,body,#root{height:auto!important;min-height:0!important;overflow:visible!important;position:static!important}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд конструктора постов (dev, в сборку не входит): вкладка Админ → «Посты» отдельно от админки, с настоящими запросами
+// (сеть подменяет сценарий e2e/newbie-posts.spec.js). Подтверждения (удалить, уйти без сохранения) на стенде отвечают «да».
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import AdminPostsTab from '/src/features/admin/posts/AdminPostsTab.jsx'
+createRoot(document.getElementById('root')).render(React.createElement(AdminPostsTab, { deps: { ask: () => true } }))
+</script></body></html>

@@ -1516,6 +1516,53 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/admin/ladder/ladderOwn.test.jsx` | Тесты своих слов формы и словаря уровней |
 | `src/features/intro/introOwnWords.test.js` | Тесты: игра из своих слов без модулей, память только для слов модулей, текст Пита |
 | `e2e/newbie-ladder-own.spec.js` | Форма со своими словами и приложение без модулей в браузере |
+| `src/features/posts/postModel.js` | Модель поста ленты: шаблоны слайдов, нормализация, статус, строка базы, JSON, ключ озвучки фразы |
+| `src/features/posts/postCheck.js` | Проверки поста: какая игра получится и почему, что озвучить, что мешает опубликовать |
+| `src/features/posts/postTexts.js` | Все тексты постов и конструктора в одном месте |
+| `src/features/posts/postFeedMix.js` | Место постов в ленте: «после каждых N роликов», какие посты видны |
+| `src/features/posts/postQuiz.js` | Логика мини-игры «Выбери перевод» (раунды, ответ, итог) |
+| `src/features/posts/postGamePlan.js` | План настоящей «Встряхни память» на словах поста (флаг `post`) |
+| `src/features/posts/postAudio.js` | Один общий проигрыватель озвучки фраз постов |
+| `src/features/posts/useFeedPosts.js` | Хук ленты: загружает посты и вставляет их между роликами |
+| `src/features/posts/PostPhrase.jsx` | Живая фраза: тап — звук, перевод по настройке |
+| `src/features/posts/PostPage.jsx` | Один слайд поста по шаблону (пары / фото с подписью / формула) |
+| `src/features/posts/PostCard.jsx` | Карточка-карусель поста: страницы, точки, счётчик |
+| `src/features/posts/PostFeedSlide.jsx` | Слайд поста в ленте с кнопкой «Прогнать слова» |
+| `src/features/posts/PostQuiz.jsx` | Окно мини-игры «Выбери перевод» |
+| `src/features/posts/PostGameOverlay.jsx` | Слой настоящей игры «Встряхни память» на словах поста |
+| `src/features/posts/postLogic.test.js` | Тесты логики постов |
+| `src/features/posts/postRender.test.jsx` | Тесты рендера постов и сторожа (производительность, ветки игры под флагом `post`) |
+| `src/shared/api/postsApi.js` | Запросы постов: список, сохранение, удаление, настройка шага, общий кэш для ленты |
+| `src/features/admin/posts/AdminPostsTab.jsx` | Вкладка Админ → «Посты»: список, создание, порядок, настройка шага |
+| `src/features/admin/posts/PostEditor.jsx` | Редактор поста: поля, слайды, предпросмотр, игра, статус, JSON |
+| `src/features/admin/posts/PostSlideEditor.jsx` | Редактор одного слайда по шаблону |
+| `src/features/admin/posts/PostPhraseField.jsx` | Поля одной фразы с галочкой «играет» и озвучкой |
+| `src/features/admin/posts/PostImageField.jsx` | Выбор, замена и удаление фото строки |
+| `src/features/admin/posts/PostJsonImport.jsx` | Окно «Загрузить пост из JSON» |
+| `src/features/admin/posts/postExamples.js` | Три примера постов (по одному на шаблон) |
+| `src/features/admin/posts/postEdit.js` | Чистые правки поста: слайды, строки, поля, «есть ли несохранённое» |
+| `src/features/admin/posts/postImageUpload.js` | Проверка, сжатие и загрузка фото поста в R2 |
+| `src/features/admin/posts/usePostVoice.js` | Озвучка фраз поста и прослушивание |
+| `src/features/admin/posts/usePostsAdmin.js` | Данные вкладки «Посты»: загрузка, сохранение, статус, копия, удаление, порядок |
+| `src/features/admin/posts/usePostDraft.js` | Несохранённые правки поста на устройстве |
+| `src/features/admin/posts/postsAdmin.test.jsx` | Тесты конструктора постов |
+| `src/styles/posts.css` | Стили поста в ленте (карточка и три шаблона) |
+| `src/styles/posts-quiz.css` | Стили мини-игры «Выбери перевод» |
+| `src/styles/posts-game.css` | Скрывает счётчик XP в игре поста |
+| `src/styles/posts-admin.css` | Стили конструктора постов |
+| `supabase/migrations/20261229130000_feed_posts.sql` | Таблица постов ленты `feed_posts` и права доступа |
+| `public/posts/stub-pit.svg` | Картинка-заглушка для примеров постов (квадрат) |
+| `public/posts/stub-pit-wide.svg` | Картинка-заглушка для примеров постов (широкая) |
+| `e2e/newbie-posts.spec.js` | Сценарии постов: конструктор, лента гостя, игра, без миграции |
+| `e2e/helpers/postsServer.js` | Сервер постов в памяти для сценариев |
+| `_stand/posts/index.html` | Стенд конструктора постов |
+| `_stand/posts/game.html` | Стенд настоящей игры на словах поста |
+| `_stand/posts/shoot-game.mjs` | Драйвер: проходит игру поста тапом |
+| `_stand/posts/perf.html` | Стенд замера постов при CPU 4× |
+| `_stand/posts/perf.mjs` | Драйвер замера постов |
+| `_stand/posts/example-pairs.json` | Пример поста «Пары» (JSON) |
+| `_stand/posts/example-photo.json` | Пример поста «Фото с подписью» (JSON) |
+| `_stand/posts/example-formula.json` | Пример поста «Формула» (JSON) |
 | `dialog/engine/dialogAid.js` | Помощь в сцене: пилюли после молчания, «Пит, помоги», образец после трёх неудач (ход ждёт ответа) |
 | `dialog/engine/dialogSpeak.js` | Реплики режиссёра и вопрос хода |
 | `dialog/engine/dialogAnswerTexts.js` | Все принимаемые ответы хода — для букв клавиатуры |

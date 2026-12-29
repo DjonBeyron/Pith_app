@@ -12,7 +12,7 @@ import { usePaceQuestion } from './pit/usePaceQuestion.js'
 export function useFeedTracking(module) {
   usePaceQuestion(!!module) // три быстрых пролистывания подряд → вопрос Пита (pit/); лента ушла с экрана — вопрос снимается
   const curRef = useRef(null) // { id, since }
-  const id = module && !module.isSandbox ? module.id : null // песочница админа (scene/sandbox/) в аналитику не пишется
+  const id = module && !module.isSandbox && !module.isPost ? module.id : null // песочница админа (scene/sandbox/) и посты (features/posts) в аналитику роликов не пишутся
 
   useEffect(() => {
     const start = () => { if (id) curRef.current = { id, since: Date.now() } }

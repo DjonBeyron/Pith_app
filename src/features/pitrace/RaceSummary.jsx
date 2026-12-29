@@ -51,7 +51,7 @@ export default function RaceSummary({ plan, result, onAgain = null, onShown = nu
         {r?.exam && <div><dt>Забрала Мия</dt><dd data-testid="race-summary-exam-mia">{r.exam.lost}</dd></div>}
         {r?.exam && <div><dt>Пит</dt><dd data-testid="race-summary-exam-pit" data-outcome={r.exam.outcome}>{EXAM_PIT[r.exam.outcome]}</dd></div>}
         {plan?.starter && !r?.exam && plan.examLeft > 0 && <div><dt>До экзамена Мии</dt><dd data-testid="race-summary-exam-left">{`ещё ${plan.examLeft} ${plan.examLeft === 1 ? 'усвоенное слово' : 'усвоенных слова'}`}</dd></div>}
-        {plan.intro ? <IntroXpRow /> : <div><dt>XP</dt><dd data-testid="race-summary-xp">{r ? `+${r.xp}${r.capped ? ' (потолок дня)' : ''}` : '…'}</dd></div>}
+        {plan.post ? null : <>{plan.intro ? <IntroXpRow /> : <div><dt>XP</dt><dd data-testid="race-summary-xp">{r ? `+${r.xp}${r.capped ? ' (потолок дня)' : ''}` : '…'}</dd></div>}</>}
       </dl>
       <RaceMetrics metrics={r?.metrics} />
       {r?.weak?.length > 0 && (
@@ -63,7 +63,7 @@ export default function RaceSummary({ plan, result, onAgain = null, onShown = nu
       <RacePhrasesWeak phrases={r?.phrases} />
       <div className="rhBtns rhBtns--row raceFinalBtns">
         {onAgain && <button type="button" className="wlNext" onClick={onAgain} disabled={leaving} data-testid="race-again">Ещё раз</button>}
-        <button type="button" className={onAgain ? 'wlNext rhGhost' : 'wlNext'} onClick={leave} disabled={leaving} data-testid="race-done">{onAgain ? 'Нет' : plan.intro ? 'Дальше' : 'Готово'}</button>
+        <button type="button" className={onAgain ? 'wlNext rhGhost' : 'wlNext'} onClick={leave} disabled={leaving} data-testid="race-done">{onAgain ? 'Нет' : plan.intro && !plan.post ? 'Дальше' : 'Готово'}</button>
       </div>
       {showJournal && <RaceJournalLinks />}
     </div>

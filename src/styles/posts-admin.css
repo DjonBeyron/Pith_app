@@ -1,0 +1,69 @@
+/* ── Админ → «Посты»: конструктор постов ленты (features/admin/posts) ──
+   Каркас и подсказки — общие классы админки (aeHead / aeTitle / aeRefresh / aeHint / aeError, primaryBtn). Рассчитано на 320 px:
+   кнопки переносятся, длинные слова ломаются, горизонтального скролла нет. Поля ввода — 16 px (iOS не приближает страницу). */
+.pstWrap { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 720px; }
+.pstEditor { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pstTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pstH { margin: 8px 0 0; font-size: 14px; font-weight: 700; color: #e8e8e8; }
+.pstHint { margin: 0; font-size: 12px; line-height: 1.35; color: #8a8f99; overflow-wrap: anywhere; }
+.pstWarn { margin: 0; padding: 10px 12px; border: 1px solid #6b5a1c; border-radius: 10px; background: #1d190e; font-size: 13px; color: #e0b34a; }
+.pstOk { margin: 0; font-size: 13px; color: #b6fe3b; }
+.pstErr { font-size: 12px; color: #f87171; overflow-wrap: anywhere; }
+.pstDirty { font-size: 12px; color: #e0b34a; }
+.pstBtns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.pstBtn { min-height: 36px; padding: 0 10px; border: 1px solid #2a2d35; border-radius: 8px; background: transparent; color: #ccc; font: inherit; font-size: 13px; cursor: pointer; }
+.pstBtn:disabled { opacity: 0.4; cursor: default; }
+.pstBtn--sq { min-width: 36px; padding: 0; }
+.pstBtn--del { color: #f87171; }
+.pstBtn--play { color: #b6fe3b; }
+.pstBtn--voice, .pstBtn--go { border-color: #4d6b1c; color: #e8e8e8; }
+.pstBtn--file { display: inline-flex; align-items: center; }
+.pstAdd { min-height: 40px; padding: 0 12px; border: 1px dashed #3a3e48; border-radius: 10px; background: transparent; color: #ccc; font: inherit; font-size: 14px; cursor: pointer; }
+.pstAdd:disabled { opacity: 0.5; cursor: default; }
+.pstAdd--voice { border-color: #4d6b1c; color: #b6fe3b; }
+.pstBtns .primaryBtn:disabled { opacity: 0.45; cursor: default; }
+
+.pstField { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pstLabel { font-size: 12px; color: #8a8f99; }
+.pstInput { min-width: 0; width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid #2a2d35; border-radius: 8px; background: #14161b; color: #e8e8e8; font: inherit; font-size: 16px; box-sizing: border-box; }
+.pstInput--num { width: 64px; text-align: center; }
+.pstArea { padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 13px; resize: vertical; }
+.pstSeg { display: flex; flex-wrap: wrap; gap: 4px; }
+.pstSegBtn { min-height: 36px; padding: 0 12px; border: 1px solid #2a2d35; border-radius: 8px; background: transparent; color: #aaa; font: inherit; font-size: 13px; cursor: pointer; }
+.pstSegBtn--on { border-color: #b6fe3b; background: rgba(182, 254, 59, 0.12); color: #b6fe3b; font-weight: 700; }
+.pstCheck { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; color: #e8e8e8; }
+.pstCheck input { width: 18px; height: 18px; accent-color: #b6fe3b; }
+
+.pstEvery { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #23262d; border-radius: 12px; background: #111318; }
+.pstEveryRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #ddd; }
+.pstList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pstItem { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid #23262d; border-radius: 12px; background: #111318; min-width: 0; }
+.pstItemMain { display: flex; flex-direction: column; gap: 4px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.pstItemTitle { font-size: 15px; font-weight: 700; color: #e8e8e8; overflow-wrap: anywhere; }
+.pstItemMeta { font-size: 12px; color: #8a8f99; }
+.pstStatus { font-size: 12px; font-weight: 700; color: #aaa; }
+.pstStatus--preview { color: #e0b34a; }
+.pstStatus--published { color: #b6fe3b; }
+
+.pstSlide { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #23262d; border-radius: 12px; background: #111318; min-width: 0; }
+.pstSlideHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.pstSlideName { font-size: 14px; font-weight: 700; color: #e8e8e8; }
+.pstRow { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #23262d; border-radius: 10px; background: #14161b; min-width: 0; }
+.pstRowName { font-size: 12px; font-weight: 700; color: #8fb4ff; }
+.pstPhrase { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pstVoice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pstNoVoice { font-size: 12px; color: #f87171; }
+.pstImg { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.pstImgThumb { flex-shrink: 0; width: 64px; height: 64px; border-radius: 10px; object-fit: cover; background: #1c2027; }
+.pstImgThumb--empty { background: repeating-linear-gradient(135deg, #1c2027 0 8px, #20252d 8px 16px); }
+.pstImgSide { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pstAddSlide { display: flex; flex-direction: column; gap: 6px; }
+.pstImport { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #2a2d35; border-radius: 12px; background: #0e1014; }
+
+/* Живой предпросмотр: та же карточка, что в ленте, в рамке «экрана» (высота как у свободного места ленты на низком телефоне) */
+.pstPreview { display: flex; width: 100%; max-width: 375px; height: 480px; padding: 10px; border: 1px solid #23262d; border-radius: 20px; background: linear-gradient(165deg, #12181f 0%, #0c1013 100%); box-sizing: border-box; }
+.pstGame { margin: 0; padding: 10px 12px; border: 1px solid #2a2d35; border-radius: 10px; background: #14161b; font-size: 13px; line-height: 1.4; color: #ddd; }
+.pstGame--race { border-color: #4d6b1c; background: #161d0e; color: #cfee9a; }
+.pstGame--none { border-color: #6b5a1c; background: #1d190e; color: #e0b34a; }
+.pstBlock { padding: 10px 12px; border: 1px solid #6b2a2a; border-radius: 10px; background: #1d1010; font-size: 13px; color: #f8a0a0; }
+.pstBlock ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }

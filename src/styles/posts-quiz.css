@@ -1,0 +1,54 @@
+/* ── Мини-игра поста «Выбери перевод» (features/posts/PostQuiz.jsx) ──
+   Окно по центру поверх ленты. Появление — «пружинка» (popSpringIn), скрытие — схлопывание с заливкой (hudPopOut / hudPopFlood):
+   стандарт анимаций окон приложения. Только transform и opacity; бесконечных анимаций нет. */
+.postQuiz {
+  position: fixed; inset: 0; z-index: 8000; display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(6, 8, 11, 0.72); animation: popFadeIn 0.2s backwards;
+}
+.postQuiz--out { pointer-events: none; opacity: 0; transition: opacity 0.34s ease; }
+.postQuizCard {
+  position: relative; width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  padding: 16px; border-radius: 20px; background: #14171c; border: 1px solid rgba(255, 255, 255, 0.08); color: #f2f3f7;
+  transform-origin: 50% 100%; animation: popSpringIn 0.45s backwards;
+}
+.postQuizCard--out { animation: hudPopOut 0.34s cubic-bezier(0.55, 0, 0.45, 1) forwards; }
+.postQuizCard--out::after { content: ''; position: absolute; inset: 0; border-radius: 20px; background: #14171c; opacity: 0; animation: hudPopFlood 0.34s cubic-bezier(0.55, 0, 0.45, 1) forwards; }
+.postQuizHead { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+.postQuizTitle { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: #aab2c0; }
+.postQuizStep { font-size: 13px; color: #8a93a1; font-variant-numeric: tabular-nums; }
+.postQuizX { flex-shrink: 0; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; }
+.postQuizWord {
+  display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 72px; padding: 12px; border: 0; border-radius: 16px;
+  background: rgba(182, 254, 59, 0.1); color: #fff; font: inherit; font-size: clamp(22px, 6.6vw, 28px); font-weight: 800; line-height: 1.15;
+  text-align: center; overflow-wrap: anywhere; cursor: pointer;
+}
+.postQuizWord svg { flex-shrink: 0; color: var(--lvl1, #b6fe3b); }
+.postQuizOpts { display: flex; flex-direction: column; gap: 8px; }
+.postQuizOpt {
+  min-height: 48px; padding: 8px 14px; border: 1px solid #2a2d35; border-radius: 14px; background: #1a1d22; color: #f2f3f7;
+  font: inherit; font-size: 16px; text-align: left; overflow-wrap: anywhere; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease;
+}
+.postQuizOpt:disabled { cursor: default; opacity: 0.6; }
+.postQuizOpt--right:disabled { opacity: 1; border-color: #b6fe3b; background: rgba(182, 254, 59, 0.16); color: #d9ff8f; }
+.postQuizOpt--wrong:disabled { opacity: 1; border-color: #f87171; background: rgba(248, 113, 113, 0.14); color: #fca5a5; }
+.postQuizSay { margin: 0; min-height: 20px; font-size: 14px; line-height: 1.4; color: #aab2c0; }
+.postQuizSay--ok { color: #b6fe3b; }
+.postQuizSay--bad { color: #fca5a5; }
+.postQuizNext {
+  min-height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--lvl1, #b6fe3b); color: #0d1500;
+  font: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+}
+.postQuizNext:disabled { opacity: 0.35; cursor: default; }
+.postQuizNext--ghost { background: transparent; border: 1px solid #3a3e48; color: #f2f3f7; }
+.postQuizDone { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0 4px; text-align: center; }
+.postQuizDoneTitle { margin: 0; font-size: 26px; font-weight: 800; }
+.postQuizScore { margin: 0; font-size: 18px; font-weight: 700; color: #b6fe3b; }
+.postQuizTone { margin: 0 0 8px; font-size: 14px; line-height: 1.4; color: #aab2c0; }
+.postQuizBtns { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
+.postQuizBtns .postQuizNext { flex: 1 1 130px; }
+@media (prefers-reduced-motion: reduce) {
+  .postQuizCard { animation: popFadeIn 0.2s backwards; }
+  .postQuizCard--out, .postQuizCard--out::after { animation: none; }
+  .postQuiz--out { transition: none; }
+}

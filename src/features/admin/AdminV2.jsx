@@ -27,6 +27,8 @@ import AdminUpdateCheck from './AdminUpdateCheck.jsx'
 const ScenesTab = lazy(() => lazyRetry(() => import('./scenes/ScenesTab.jsx'), 'admin-scenes'))
 // «Запуск» (наполнение против минимумов для новичка) — ленивый chunk: тянет сборку колод и правила игр ленты, нужен только админу
 const AdminLaunchTab = lazy(() => lazyRetry(() => import('./launch/AdminLaunchTab.jsx'), 'admin-launch'))
+// «Посты» (конструктор постов ленты: карусели с Питом, живые фразы, игра — posts/AdminPostsTab) — ленивый chunk, нужен только админу
+const AdminPostsTab = lazy(() => lazyRetry(() => import('./posts/AdminPostsTab.jsx'), 'admin-posts'))
 
 // Админ-раздел новой оболочки: субвкладки «Модули» (список с публикацией),
 // «Файлы» (таблица файлов R2), «Пуши» (рассылка), «Гонка» (супергонка),
@@ -46,7 +48,7 @@ const AdminLaunchTab = lazy(() => lazyRetry(() => import('./launch/AdminLaunchTa
 // через onModuleOpened, чтобы повторный заход в админку не открывал её снова
 // Какая субвкладка открыта — запоминается на этом устройстве: админка открывается там же, где её оставили
 const SUB_KEY = 'pithy_admin_sub_v1'
-const SUBS = ['modules', 'files', 'push', 'race', 'streak', 'teacher', 'errors', 'analytics', 'decks', 'review', 'catch', 'achievements', 'speech', 'localtts', 'start', 'signals', 'launch', 'scenes']
+const SUBS = ['modules', 'files', 'push', 'race', 'streak', 'teacher', 'errors', 'analytics', 'decks', 'review', 'catch', 'achievements', 'speech', 'localtts', 'start', 'signals', 'launch', 'scenes', 'posts']
 function storedSub() {
   try { const v = localStorage.getItem(SUB_KEY); return SUBS.includes(v) ? v : 'modules' } catch { return 'modules' }
 }
@@ -82,6 +84,9 @@ export default function AdminV2({ onOpenCanvas, onOpenProduction, onOpenCards, o
       <div className="avTabs">
         <button className={sub === 'modules' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('modules')}>
           Модули
+        </button>
+        <button className={sub === 'posts' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('posts')}>
+          Посты
         </button>
         <button className={sub === 'files' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('files')}>
           Файлы
@@ -163,6 +168,13 @@ export default function AdminV2({ onOpenCanvas, onOpenProduction, onOpenCards, o
         <div className="shellV2Panel">
           <Suspense fallback={<p className="aeHint" style={{ padding: 16 }}>Загрузка…</p>}>
             <AdminLaunchTab />
+          </Suspense>
+        </div>
+      )}
+      {sub === 'posts' && (
+        <div className="shellV2Panel">
+          <Suspense fallback={<p className="aeHint" style={{ padding: 16 }}>Загрузка…</p>}>
+            <AdminPostsTab />
           </Suspense>
         </div>
       )}
