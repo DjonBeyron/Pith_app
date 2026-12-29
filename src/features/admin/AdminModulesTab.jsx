@@ -7,6 +7,7 @@ import { sendPush } from '../../shared/api/pushApi.js'
 import CurriculumView from '../lessons/CurriculumView.jsx'
 import ModuleTitleEditor from './ModuleTitleEditor.jsx'
 import AdminDifficultyChip from './AdminDifficultyChip.jsx'
+import { difficultyMissingSummary } from './difficultyHint.js'
 import { dbg } from '../../shared/lib/debug.js'
 
 // Админ-вкладка «Модули» (ui v2, по макету admin.html): список модулей с
@@ -122,6 +123,8 @@ export default function AdminModulesTab({ onOpenCanvas, onOpenProduction, module
       <button className="amCreateBtn amCreatePro" onClick={() => handleCreate(true)} disabled={busy}>
         + Про-модуль (супер-урок гонки)
       </button>
+
+      {difficultyMissingSummary(rows) && <p className="amDiffWarn" role="status" data-testid="difficulty-missing">{difficultyMissingSummary(rows)}</p>}
 
       {rows === null ? (
         <div className="amEmpty">Загрузка...</div>
