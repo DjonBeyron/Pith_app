@@ -1506,6 +1506,8 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/admin/ladder/ladderOwn.js` | Свои слова в форме лесенки: проверка перед добавлением, статус озвучки, что осталось озвучить |
 | `src/features/admin/ladder/ladderPreset.js` | Готовый набор слов первой игры (8 слов A1–B2) для кнопки «Взять готовый набор» |
 | `src/shared/lib/wordAudio/sharedKeys.test.js` | Сторож: озвучка слов — одна общая библиотека, ключи одинаковы у уроков, игры, лесенки и постов |
+| `src/shared/lib/ttsBorrowAsk.js` | «Занять кредиты» при озвучке слов: у Пита кончились — вопрос «занять у Мии?» и повтор только упавшего (лесенка, посты) |
+| `src/shared/lib/ttsBorrowAsk.test.js` | Тесты вопроса о займе кредитов |
 | `src/features/admin/ladder/ladderLevels.js` | Подсказка уровня слова: словарь, иначе сложность фразы |
 | `src/features/admin/ladder/useLadderVoice.js` | Озвучка своих слов из формы общим путём библиотеки слов, прослушивание |
 | `src/features/admin/ladder/LadderOwnAdd.jsx` | «+ Своё слово»: слово, перевод, уровень с подсказкой словаря |
