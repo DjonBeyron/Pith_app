@@ -64,10 +64,11 @@ export function invitePrompt(again = false) {
 /**
  * Рассказ Пита во вкладке: четыре фразы и фраза про слова из игры — ТОЛЬКО по фактически положенным словам:
  * seeded — слова, которые записались в память; total — сколько ошибок было в игре. Ошибок не было — «сильное начало»;
- * ошибки были, но запись не удалась (нет сети) — Пит о словах молчит (не говорит, что положил).
+ * ошибки были, но запись не удалась (нет сети) — Пит о словах молчит (не говорит, что положил);
+ * ownOnly — все ошибки пришлись на свои слова лесенки (в уроках их нет, в память не кладутся): нейтральная фраза, без «положил» и без «ошибок не было».
  * → { lines, voiced (сколько первых строк покрывает файл озвучки), cta }
  */
-export function storyOf({ seeded = [], total = 0 } = {}) {
-  const tail = seeded.length ? mistakesText(seeded, total) : total === 0 ? INTRO_TEXTS.mistakesNone : null
+export function storyOf({ seeded = [], total = 0, ownOnly = false } = {}) {
+  const tail = seeded.length ? mistakesText(seeded, total) : total === 0 ? INTRO_TEXTS.mistakesNone : ownOnly ? INTRO_TEXTS.mistakesOwn : null
   return { lines: [...INTRO_TEXTS.story, ...(tail ? [tail] : [])], voiced: INTRO_TEXTS.story.length, cta: INTRO_TEXTS.toFeed }
 }

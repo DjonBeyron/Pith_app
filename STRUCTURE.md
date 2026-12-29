@@ -1502,6 +1502,20 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/styles/admin-ladder.css` | Стили карточки лесенки (рассчитано на 320) |
 | `e2e/newbie-ladder-form.spec.js` | Путь владельца по форме лесенки в браузере на заглушке сервера (375 / 320 / 1280) |
 | `_stand/ladder/index.html` | Стенд формы лесенки отдельно от админки |
+| `src/features/pitrace/intro/introLadderOwn.js` | Свои слова лесенки (нет в модулях): перевод из настройки, кандидат для игры, привязка к модулю, когда слово в нём появится |
+| `src/features/admin/ladder/ladderOwn.js` | Свои слова в форме лесенки: проверка перед добавлением, статус озвучки, что осталось озвучить |
+| `src/features/admin/ladder/ladderLevels.js` | Подсказка уровня слова: словарь, иначе сложность фразы |
+| `src/features/admin/ladder/useLadderVoice.js` | Озвучка своих слов из формы общим путём библиотеки слов, прослушивание |
+| `src/features/admin/ladder/LadderOwnAdd.jsx` | «+ Своё слово»: слово, перевод, уровень с подсказкой словаря |
+| `src/features/admin/ladder/LadderVoice.jsx` | У своего слова: что озвучено, послушать, озвучить |
+| `src/features/admin/ladder/cefr/cefrLookup.js` | Уровень слова по словарю CEFR-J с учётом форм слова |
+| `src/features/admin/ladder/cefr/loadCefr.js` | Ленивая загрузка словаря уровней и строка-ссылка на источник |
+| `src/features/admin/ladder/cefr/useCefr.js` | Словарь уровней для формы (null, пока грузится) |
+| `src/features/admin/ladder/cefr/cefrj-words.json` | Словарь уровней A1–B2 (CEFR-J Wordlist 1.5, 57 КБ) — отдельный кусок сборки только для админки |
+| `scripts/build-cefr-words.mjs` | Сборка `cefrj-words.json` из CSV словаря CEFR-J (источник и условия в шапке) |
+| `src/features/admin/ladder/ladderOwn.test.jsx` | Тесты своих слов формы и словаря уровней |
+| `src/features/intro/introOwnWords.test.js` | Тесты: игра из своих слов без модулей, память только для слов модулей, текст Пита |
+| `e2e/newbie-ladder-own.spec.js` | Форма со своими словами и приложение без модулей в браузере |
 | `dialog/engine/dialogAid.js` | Помощь в сцене: пилюли после молчания, «Пит, помоги», образец после трёх неудач (ход ждёт ответа) |
 | `dialog/engine/dialogSpeak.js` | Реплики режиссёра и вопрос хода |
 | `dialog/engine/dialogAnswerTexts.js` | Все принимаемые ответы хода — для букв клавиатуры |

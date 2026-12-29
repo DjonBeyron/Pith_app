@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { loadPlanDeps } from '../../pitrace/plan/racePlanSources.js'
 import { getAppSetting, saveAppSetting } from '../../../shared/api/appSettingsApi.js'
 import { LADDER_KEY } from '../../pitrace/intro/introLadder.js'
+import { useLadderVoice } from './useLadderVoice.js'
+import { useCefr } from './cefr/useCefr.js'
+import { poolWithDict, rowsWithDict, viewWithDict } from './ladderLevels.js'
 import { EMPTY_SETTING, ladderPool, ladderNow, rowsOfSetting, rowsOfAuto, settingOfRows, checkRows, viewRows, isDirty } from './ladderForm.js'
 
 // Состояние формы «Лесенка первой игры»: загрузка тех же данных, из которых лесенку собирает игра (racePlanSources.loadPlanDeps +
@@ -11,8 +14,10 @@ const DRAFT_KEY = 'pithy_admin_ladder_draft'
 const readDraft = () => { try { const v = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null'); return Array.isArray(v) ? rowsOfSetting(v) : null } catch { return null } }
 const writeDraft = rows => { try { if (rows) sessionStorage.setItem(DRAFT_KEY, JSON.stringify(rows)); else sessionStorage.removeItem(DRAFT_KEY) } catch { /* хранилище недоступно */ } }
 
-export function useLadderForm({ loadDeps = () => loadPlanDeps({ force: true }), loadSetting = () => getAppSetting(LADDER_KEY), save = v => saveAppSetting(LADDER_KEY, v), ask = text => window.confirm(text) } = {}) {
+export function useLadderForm({ loadDeps = () => loadPlanDeps({ force: true }), loadSetting = () => getAppSetting(LADDER_KEY), save = v => saveAppSetting(LADDER_KEY, v), ask = text => window.confirm(text), generate, loadDict } = {}) {
   const [data, setData] = useState(null) // null — загрузка; { deps, setting } | { error }
+  const voice = useLadderVoice(generate ? { generate } : undefined) // озвучка своих слов; voice.lib — свежая библиотека после каждой записи
+  const cefr = useCefr(loadDict) // словарь уровней (подсказки); null — ещё грузится или недоступен
   const [rows, setRows] = useState([])
   const [editing, setEditing] = useState(false)
   const [restored, setRestored] = useState(false) // строки подняты из несохранённого черновика
@@ -35,12 +40,13 @@ export function useLadderForm({ loadDeps = () => loadPlanDeps({ force: true }), 
     return () => { live = false }
   }, [tick]) // eslint-disable-line react-hooks/exhaustive-deps -- загрузчики задаются один раз (в тестах — свои)
 
-  const pool = useMemo(() => (data?.deps ? ladderPool(data.deps) : []), [data])
-  const now = useMemo(() => (data?.deps ? ladderNow(data.deps, data.setting, pool) : null), [data, pool])
+  const deps = useMemo(() => (data?.deps ? { ...data.deps, wordAudio: voice.lib ?? data.deps.wordAudio } : null), [data, voice.lib])
+  const pool = useMemo(() => (deps ? poolWithDict(ladderPool(deps), cefr) : []), [deps, cefr])
+  const now = useMemo(() => (deps ? ladderNow(deps, data.setting, pool) : null), [deps, data, pool])
   const saved = useMemo(() => rowsOfSetting(data?.setting), [data])
   const dirty = editing && isDirty(rows, saved)
-  const check = useMemo(() => checkRows(rows, pool), [rows, pool])
-  const view = useMemo(() => viewRows(rows, pool), [rows, pool])
+  const check = useMemo(() => checkRows(rows, pool, deps?.wordAudio), [rows, pool, deps])
+  const view = useMemo(() => viewWithDict(viewRows(rows, pool, deps?.wordAudio), cefr), [rows, pool, deps, cefr])
 
   useEffect(() => { if (data?.deps) writeDraft(dirty ? rows : null) }, [rows, dirty, data])
   useEffect(() => {
@@ -55,7 +61,7 @@ export function useLadderForm({ loadDeps = () => loadPlanDeps({ force: true }), 
 
   function takeAuto() {
     if (!sure('Заменить список автоподбором? Несохранённые правки пропадут.')) return
-    setMsg(null); setRows(rowsOfAuto(data.deps)); setEditing(true); setRestored(false)
+    setMsg(null); setRows(rowsWithDict(rowsOfAuto(deps), cefr)); setEditing(true); setRestored(false)
   }
   function startEmpty() { setMsg(null); setRows([]); setEditing(true) }
   function reload() {
@@ -79,5 +85,5 @@ export function useLadderForm({ loadDeps = () => loadPlanDeps({ force: true }), 
     if (await write(EMPTY_SETTING, 'Своя лесенка убрана — игра подбирает слова сама.')) { setRows([]); setEditing(false) }
   }
 
-  return { loading: data === null, error: data?.error ?? null, now, pool, rows, view, check, editing, dirty, restored, busy, msg, edit, takeAuto, startEmpty, reload, saveRows, resetToAuto, hasSaved: saved.length > 0 }
+  return { loading: data === null, error: data?.error ?? null, voice, cefr, now, pool, rows, view, check, editing, dirty, restored, busy, msg, edit, takeAuto, startEmpty, reload, saveRows, resetToAuto, hasSaved: saved.length > 0 }
 }

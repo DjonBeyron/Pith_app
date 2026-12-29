@@ -40,3 +40,12 @@
 .ldCandBad .ldLevel, .ldCandBad .ldMod { color: #f87171; }
 .ldBtns { display: flex; flex-wrap: wrap; gap: 8px; }
 .ldBtns .primaryBtn:disabled, .ldBtns .aeRefresh:disabled { opacity: 0.45; cursor: default; }
+.ldOwn { flex-shrink: 0; padding: 1px 6px; border-radius: 999px; background: rgba(120, 170, 255, 0.16); color: #8fb4ff; font-size: 11px; font-weight: 700; }
+.ldVoice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+.ldPlay { min-height: 32px; padding: 0 10px; border: 1px solid #2a2d35; border-radius: 8px; background: transparent; color: #b6fe3b; font: inherit; font-size: 12px; cursor: pointer; }
+.ldNoVoice { font-size: 12px; color: #f87171; }
+.ldVoiceOk { font-size: 12px; color: #777; }
+.ldVoiceBtn { color: #e8e8e8; border-color: #4d6b1c; }
+.ldOwnFields { display: flex; flex-wrap: wrap; gap: 6px; }
+.ldOwnFields .ldSearch { flex: 1 1 130px; }
+.ldCredit { margin: 0; font-size: 10px; color: #666; }

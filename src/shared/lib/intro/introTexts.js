@@ -18,6 +18,8 @@ export const INTRO_TEXTS = {
   ],
   /** Про слова-ошибки игры, которые Пит положил в память */
   mistakesNone: 'Ошибок в игре не было — сильное начало. Слова появятся здесь, как только начнёшь уроки.',
+  /** Ошибки были, но все — в своих словах лесенки (их нет в уроках, в память не кладутся): Пит не говорит ни «положил», ни «ошибок не было» */
+  mistakesOwn: 'Слова из игры были для знакомства — сюда я их не кладу. Здесь появятся слова из уроков, как только начнёшь.',
   mistakesFew: 'Я уже положил сюда слова, которые дались тебе труднее: {words}. С них и начнём.',
   mistakesMany: 'Я положил сюда несколько слов из игры — те, что были для тебя труднее всего. Остальные подтянем по дороге.',
   /** Кнопка в конце рассказа */
@@ -27,8 +29,13 @@ export const INTRO_TEXTS = {
 export const MISTAKES_FEW_MAX = 3 // до стольких слов Пит называет их поимённо
 export const MISTAKES_SEED_MAX = 4 // «несколько слов из игры»: больше в память за раз не кладём (предложение — владелец может поменять)
 
-/** Какие слова-ошибки класть в память: самые трудные первыми (introOutcome.mistakes уже так отсортированы), не больше MISTAKES_SEED_MAX */
-export const mistakesToSeed = mistakes => (Array.isArray(mistakes) ? mistakes : []).slice(0, MISTAKES_SEED_MAX)
+/** Ошибки, которые можно положить в память: только слова модулей — у них есть урок-слово (lessonId). У своих слов лесенки урока нет */
+export const seedableMistakes = mistakes => (Array.isArray(mistakes) ? mistakes : []).filter(m => m?.lessonId)
+/** Ошибки были, и все они — в своих словах лесенки (класть в память нечего) */
+export const onlyOwnMistakes = mistakes => Array.isArray(mistakes) && mistakes.length > 0 && seedableMistakes(mistakes).length === 0
+
+/** Какие слова-ошибки класть в память: слова модулей, самые трудные первыми (introOutcome.mistakes уже так отсортированы), не больше MISTAKES_SEED_MAX */
+export const mistakesToSeed = mistakes => seedableMistakes(mistakes).slice(0, MISTAKES_SEED_MAX)
 
 /** Текст Пита про слова-ошибки: words — слова, которые положены в память (строки или { word }); total — сколько ошибок было всего */
 export function mistakesText(words = [], total = words.length) {

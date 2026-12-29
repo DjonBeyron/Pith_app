@@ -3,7 +3,9 @@
 // Слово годится, если: оно слово опубликованного модуля с уроком-словом, не служебное (rehearsalStopWords), есть перевод (curricula.word_translations),
 // озвучены и слово, и перевод голосом Пита (word_audio: ключ слова и ключ `ru:перевод` — racePlanReady.voicedWord); перевод не повторяется (в режиме «Пальцами» переводы — это пилюли).
 // Откуда лесенка:
-//  1) настройка app_settings.intro_ladder (LADDER_KEY), её задаёт админ: { v: 1, words: [{ word: 'meet', level: 'A1', moduleId: '…' (необязательно) }, …] } — по порядку игры, уровень A1–B2;
+//  1) настройка app_settings.intro_ladder (LADDER_KEY), её задаёт админ: { v: 2, words: [{ word: 'meet', level: 'A1', moduleId: '…' (необязательно) }, …] } — по порядку игры, уровень A1–B2;
+//     СВОЁ слово (нет в модулях — заготовленный набор владельца, не зависит от модулей): { word, level, translation: 'перевод' } — перевод задаёт админ (introLadderOwn.js);
+//     записи v: 1 (без translation) читаются как раньше — это слова модулей;
 //     негодные слова пропускаются (dropped — почему); годных меньше LADDER_MIN — настройка не используется;
 //  2) запасной вариант — автоподбор: слова опубликованных модулей по возрастанию сложности модуля (curricula.difficulty_admin 1–3; нет — 2), потом по дате создания модуля и порядку слов;
 //     из списка берутся LADDER_MAX слов равномерно от самого простого к самому сложному. При одних и тех же данных — один и тот же набор у всех.
@@ -12,6 +14,7 @@ import { wordKey } from '../../../shared/lib/wordAudio/wordKey.js'
 import { isStopWord } from '../../rehearsal/rehearsalStopWords.js'
 import { moduleTranslations, moduleWordKeys } from '../plan/racePhraseOf.js'
 import { voicedWord } from '../plan/racePlanReady.js'
+import { ownTranslation, ownCandidate } from './introLadderOwn.js'
 
 export const LADDER_KEY = 'intro_ladder'
 export const LADDER_MIN = 6 // = raceWords.SPRINT_MIN: меньше слов в проходе не бывает
@@ -23,7 +26,7 @@ const BLOCKING = ['curricula', 'lessons', 'wordAudio']
 const cefrOf = v => { const s = String(v ?? '').trim().toUpperCase(); return CEFR.includes(s) ? s : null }
 export const stepOf = level => CEFR.indexOf(level) + 1 // ступень 1…4 для introResult (STEP_LEVEL)
 
-/** Настройка → [{ word (ключ слова), level, moduleId | null }] (без повторов слов, не больше LADDER_MAX); не настройка — [] */
+/** Настройка → [{ word (ключ слова), level, moduleId | null, translation? (только у своего слова) }] (без повторов слов, не больше LADDER_MAX); не настройка — [] */
 export function normalizeLadderSetting(raw) {
   const list = Array.isArray(raw) ? raw : Array.isArray(raw?.words) ? raw.words : []
   const seen = new Set(), out = []
@@ -31,14 +34,15 @@ export function normalizeLadderSetting(raw) {
     const word = wordKey(typeof x === 'string' ? x : x?.word)
     if (!word || seen.has(word)) continue
     seen.add(word)
-    out.push({ word, level: cefrOf(x?.level) ?? 'A1', moduleId: x?.moduleId != null && x.moduleId !== '' ? String(x.moduleId) : null })
+    const translation = ownTranslation(x?.translation)
+    out.push({ word, level: cefrOf(x?.level) ?? 'A1', moduleId: !translation && x?.moduleId != null && x.moduleId !== '' ? String(x.moduleId) : null, ...(translation ? { translation } : {}) })
     if (out.length >= LADDER_MAX) break
   }
   return out
 }
 
 /** Настройка для сохранения в app_settings (форма админки): то же, в формате { v, words } */
-export const ladderSetting = list => ({ v: 1, words: normalizeLadderSetting(list) })
+export const ladderSetting = list => ({ v: 2, words: normalizeLadderSetting(list) })
 
 /**
  * Слова опубликованных модулей, по возрастанию сложности: [{ text, translation, moduleId, moduleTitle, lessonId, difficulty, voiced, stop }] — каждое слово один раз (у самого простого модуля).
@@ -63,14 +67,15 @@ export function ladderCandidates(deps = {}) {
 }
 
 /** Почему слово не годится в лесенку (null — годится); этим же пользуется форма админки (admin/ladder/ladderForm.js) */
-export const whyNot = c => (!c ? 'нет среди слов опубликованных модулей (или нет перевода)' : c.stop ? 'служебное слово' : !c.lessonId ? 'нет урока-слова' : !c.voiced ? 'нет озвучки слова или перевода' : null)
-const item = (c, level) => ({ text: c.text, translation: c.translation, level, step: stepOf(level), moduleId: c.moduleId, lessonId: c.lessonId })
+export const whyNot = c => (!c ? 'нет среди слов опубликованных модулей (или нет перевода)' : c.stop ? 'служебное слово' : !c.lessonId && !c.own ? 'нет урока-слова' : !c.voiced ? 'нет озвучки слова или перевода' : null)
+const item = (c, level) => ({ text: c.text, translation: c.translation, level, step: stepOf(level), moduleId: c.moduleId, lessonId: c.lessonId, ...(c.own ? { own: true } : {}) })
 
-/** Лесенка по настройке: { ladder, dropped: [{ word, why }] } */
-export function resolveLadder(setting, candidates) {
+/** Лесенка по настройке: { ladder, dropped: [{ word, why }] }; lib — библиотека озвучки (Map word_audio): по ней проверяется озвучка своих слов */
+export function resolveLadder(setting, candidates, lib = null) {
   const ladder = [], dropped = [], used = new Set()
   for (const s of normalizeLadderSetting(setting)) {
-    const c = candidates.find(x => x.text === s.word && (!s.moduleId || x.moduleId === s.moduleId)) ?? candidates.find(x => x.text === s.word)
+    const c = s.translation ? ownCandidate(s, candidates, lib)
+      : candidates.find(x => x.text === s.word && (!s.moduleId || x.moduleId === s.moduleId)) ?? candidates.find(x => x.text === s.word)
     const why = whyNot(c) ?? (used.has(c.translation) ? 'такой перевод уже есть в лесенке' : null)
     if (why) { dropped.push({ word: s.word, why }); continue }
     used.add(c.translation)
@@ -97,7 +102,7 @@ export function introLadder(deps = {}, setting = null) {
   const failed = (Array.isArray(deps.errors) ? deps.errors : []).some(e => BLOCKING.includes(String(e).split(':')[0]))
   if (failed || !(deps.wordAudio instanceof Map)) return { ok: false, why: 'offline', ladder: [], source: null, dropped: [] }
   const candidates = ladderCandidates(deps)
-  const fromSetting = resolveLadder(setting, candidates)
+  const fromSetting = resolveLadder(setting, candidates, deps.wordAudio)
   if (fromSetting.ladder.length >= LADDER_MIN) return { ok: true, why: null, ladder: fromSetting.ladder, source: 'setting', dropped: fromSetting.dropped }
   const auto = autoLadder(candidates)
   if (auto.length >= LADDER_MIN) return { ok: true, why: null, ladder: auto, source: 'auto', dropped: fromSetting.dropped }

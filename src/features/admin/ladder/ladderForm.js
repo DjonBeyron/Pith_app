@@ -5,6 +5,7 @@
 import { wordKey } from '../../../shared/lib/wordAudio/wordKey.js'
 import { moduleTranslations, moduleWordKeys } from '../../pitrace/plan/racePhraseOf.js'
 import { ruKey } from '../../pitrace/plan/racePlanReady.js'
+import { isOwn, ownView } from './ladderOwn.js'
 import { CEFR, DIFF_CEFR, LADDER_MIN, LADDER_MAX, ladderCandidates, autoLadder, introLadder, normalizeLadderSetting, ladderSetting, whyNot } from '../../pitrace/intro/introLadder.js'
 
 export { CEFR, LADDER_MIN, LADDER_MAX }
@@ -57,18 +58,18 @@ export const settingOfRows = rows => ladderSetting(rows)
 export function ladderNow(deps, setting, pool = ladderPool(deps)) {
   const l = introLadder(deps, setting)
   const title = new Map(pool.map(p => [`${p.moduleId}:${p.word}`, p.moduleTitle]))
-  return { ok: l.ok, source: l.source, why: l.why, hasSetting: rowsOfSetting(setting).length > 0, dropped: l.dropped, words: l.ladder.map(w => ({ word: w.text, translation: w.translation, level: w.level, moduleTitle: title.get(`${w.moduleId}:${w.text}`) ?? '' })) }
+  return { ok: l.ok, source: l.source, why: l.why, hasSetting: rowsOfSetting(setting).length > 0, dropped: l.dropped, words: l.ladder.map(w => ({ word: w.text, translation: w.translation, level: w.level, own: !!w.own, moduleTitle: title.get(`${w.moduleId}:${w.text}`) ?? '' })) }
 }
 
-/** Строки формы для показа: к каждой — перевод, модуль и почему не годится (null — годится) */
-export function viewRows(rows, pool) {
+/** Строки формы для показа: к каждой — перевод, модуль и почему не годится (null — годится); lib — библиотека озвучки (для своих слов) */
+export function viewRows(rows, pool, lib = null) {
   const used = new Set()
   return rows.map(r => {
-    const c = pool.find(p => p.word === r.word)
+    const c = isOwn(r) ? ownView(r, pool, lib) : pool.find(p => p.word === r.word)
     let why = !c ? NOT_FOUND : c.why
     if (!why && used.has(c.translation)) why = 'такой перевод уже есть у слова выше — в игре переводы не должны повторяться'
     if (!why) used.add(c.translation)
-    return { ...r, translation: c?.translation ?? '', moduleTitle: c?.moduleTitle ?? '', why }
+    return { ...r, translation: c?.translation ?? '', moduleTitle: c?.moduleTitle ?? '', own: !!c?.own, voice: c?.voice ?? null, why }
   })
 }
 
@@ -76,12 +77,12 @@ export function viewRows(rows, pool) {
  * Можно ли сохранять и что подсказать: { count, block (почему нельзя, null — можно), warnings: [текст] }.
  * Запрет: слов не 6–8 или есть негодные (игра их пропустит, и слов станет меньше, чем видно в форме).
  */
-export function checkRows(rows, pool) {
-  const view = viewRows(rows, pool), bad = view.filter(r => r.why), count = rows.length
+export function checkRows(rows, pool, lib = null) {
+  const view = viewRows(rows, pool, lib), bad = view.filter(r => r.why), count = rows.length
   let block = null
   if (count < LADDER_MIN) block = `Нужно от ${LADDER_MIN} до ${LADDER_MAX} слов, сейчас ${count} — добавь ещё ${LADDER_MIN - count}`
   else if (count > LADDER_MAX) block = `Нужно от ${LADDER_MIN} до ${LADDER_MAX} слов, сейчас ${count} — убери ${count - LADDER_MAX}`
-  else if (bad.length) block = `Есть слова, которые игра не возьмёт: ${bad.map(r => r.word).join(', ')} — убери их или исправь причину`
+  else if (bad.length) block = `Есть слова, которые игра не возьмёт: ${bad.map(r => r.word).join(', ')} — убери их или исправь причину (она написана у слова)`
   const warnings = []
   const steps = rows.map(r => CEFR.indexOf(r.level))
   if (steps.some((s, i) => i > 0 && s < steps[i - 1])) warnings.push('Уровни идут не по возрастанию. Игра задаёт слова в этом порядке — лучше от простых к трудным.')
@@ -115,6 +116,6 @@ export function searchPool(pool, query, rows = []) {
     .sort((a, b) => Number(!!a.why) - Number(!!b.why) || CEFR.indexOf(a.level) - CEFR.indexOf(b.level) || a.word.localeCompare(b.word))
 }
 
-const sig = rows => JSON.stringify(rows.map(r => [r.word, r.level]))
+const sig = rows => JSON.stringify(rows.map(r => [r.word, r.level, r.translation ?? '']))
 /** Есть ли несохранённые изменения */
 export const isDirty = (rows, savedRows) => sig(rows) !== sig(savedRows)

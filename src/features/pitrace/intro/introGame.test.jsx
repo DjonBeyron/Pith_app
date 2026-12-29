@@ -193,6 +193,7 @@ describe('тексты ленты и вкладки (этапы 3–4)', () => {
     expect(mistakesText([])).toBe(INTRO_TEXTS.mistakesNone)
     expect(mistakesText([{ word: 'meet' }, { word: 'old' }])).toBe('Я уже положил сюда слова, которые дались тебе труднее: meet, old. С них и начнём.')
     expect(mistakesText(['a', 'b', 'c', 'd'], 6)).toBe(INTRO_TEXTS.mistakesMany); expect(mistakesText(['a', 'b'], 6)).toBe(INTRO_TEXTS.mistakesMany)
-    expect(mistakesToSeed([1, 2, 3, 4, 5, 6])).toEqual([1, 2, 3, 4]); expect(mistakesToSeed(null)).toEqual([])
+    const six = [1, 2, 3, 4, 5, 6].map(n => ({ word: `w${n}`, lessonId: `l${n}` }))
+    expect(mistakesToSeed(six)).toEqual(six.slice(0, 4)); expect(mistakesToSeed(null)).toEqual([])
   })
 })

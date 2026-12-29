@@ -10,6 +10,7 @@ import { onRequestIntro, trackIntro } from './introEvents.js'
 import { syncIntroLevel } from './introLevel.js'
 import { syncIntroXp } from './introXpSync.js'
 import { grantedXp } from '../../shared/lib/intro/introXp.js'
+import { onlyOwnMistakes } from '../../shared/lib/intro/introTexts.js'
 
 // Знакомство в оболочке (ShellV2): один хук ведёт весь сценарий — приглашение в ленте, игра, вкладка «Моя память» с рассказом
 // Пита, замки. Решения — чистые функции introFlow.js; здесь только загрузка, запись и переходы.
@@ -88,8 +89,9 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
     const job = already ? Promise.resolve({ words: outcome.seeded, total: outcome.mistakes?.length ?? 0, failed: 0 }) : (seed.current ?? seedMistakes(outcome))
     // Рассказ выезжает не сразу: сначала человек видит, как на панели появилась вкладка «Память» (шторка рассказа панель закрывает)
     Promise.all([seedWithin(job, SEED_WAIT_MS, outcome?.mistakes?.length ?? 0), new Promise(r => setTimeout(r, STORY_DELAY_MS))]).then(([r]) => {
-      setStory({ ...storyOf({ seeded: r.words, total: r.total }), audioUrl: INTRO_STORY.audioUrl })
-      if (!already && !r.late && (r.words.length || r.total === 0)) introPatchResult({ seeded: r.words, seededAt: Date.now() }).then(setState)
+      const ownOnly = onlyOwnMistakes(outcome?.mistakes) // все ошибки — в своих словах лесенки: класть нечего, и это не «запись не удалась»
+      setStory({ ...storyOf({ seeded: r.words, total: r.total, ownOnly }), audioUrl: INTRO_STORY.audioUrl })
+      if (!already && !r.late && (r.words.length || r.total === 0 || ownOnly)) introPatchResult({ seeded: r.words, seededAt: Date.now() }).then(setState)
     })
   }, [setTab])
 

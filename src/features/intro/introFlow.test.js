@@ -145,7 +145,7 @@ describe('знакомство: связка с оболочкой (сторож
   })
   it('слова пишутся в память, как только известен счёт; рассказ собирается по фактически положенным', () => {
     expect(hook).toContain('seed.current = seedMistakes(outcome)')
-    expect(hook).toContain('storyOf({ seeded: r.words, total: r.total })')
+    expect(hook).toContain('storyOf({ seeded: r.words, total: r.total, ownOnly })')
     expect(hook).toContain('introPatchResult({ seeded: r.words')
   })
   it('«В ленту»: обычный рассказ о «Памяти» помечен виденным, знакомство пройдено, вкладка «Уроки»', () => {
