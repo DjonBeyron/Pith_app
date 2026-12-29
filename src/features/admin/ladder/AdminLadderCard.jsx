@@ -45,6 +45,7 @@ export default function AdminLadderCard({ deps }) {
           {f.now.words.length > 0 && <LadderRows view={f.now.words.map(w => ({ ...w, why: null }))} />}
           <div className="ldBtns">
             <button className="primaryBtn" onClick={f.takeAuto} disabled={!f.now.ok} data-testid="ladder-use-auto">Взять автоподбор за основу</button>
+            <button className="aeRefresh" onClick={f.takePreset} data-testid="ladder-use-preset">Взять готовый набор (8 слов)</button>
             <button className="aeRefresh" onClick={f.startEmpty}>Собрать с пустого списка</button>
           </div>
         </>

@@ -132,3 +132,21 @@ describe('сторожа', () => {
     expect(read('./AdminLadderCard.jsx')).toContain('{CEFR_CREDIT}')
   })
 })
+
+describe('готовый набор лесенки', () => {
+  it('8 разных слов, годных как свои, уровни по возрастанию и совпадают со словарём, есть B2', async () => {
+    const { LADDER_PRESET, presetRows } = await import('./ladderPreset.js')
+    const { ownError } = await import('./ladderOwn.js')
+    const { cefrLevel, buildCefr } = await import('./cefr/cefrLookup.js')
+    const dict = buildCefr((await import('./cefr/cefrj-words.json')).default)
+    const rows = presetRows()
+    expect(rows).toHaveLength(8)
+    expect(new Set(rows.map(r => r.word)).size).toBe(8)
+    expect(new Set(rows.map(r => r.translation)).size).toBe(8)
+    LADDER_PRESET.forEach((d, i) => expect(ownError(d, rows.slice(0, i))).toBe(null))
+    const order = ['A1', 'A2', 'B1', 'B2'], lv = rows.map(r => order.indexOf(r.level))
+    expect(lv).toEqual([...lv].sort((a, b) => a - b))
+    expect(rows.some(r => r.level === 'B2')).toBe(true)
+    LADDER_PRESET.forEach(d => expect(cefrLevel(d.word, dict)?.level).toBe(d.level))
+  })
+})
