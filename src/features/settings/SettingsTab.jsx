@@ -3,6 +3,7 @@ import { soundUrl } from '../../shared/lib/sounds.js'
 import PushToggle from '../profile/PushToggle.jsx'
 import InstallSlides from '../../shared/ui/InstallSlides.jsx'
 import MemorySettings from '../learn/MemorySettings.jsx'
+import IntroManualRow from '../intro/IntroManualRow.jsx'
 
 // Настройки — единственная шестерёнка приложения (в профиле и у гостя).
 // learnView / onLearnChanged — раздел «Повторение» (MemorySettings)
@@ -23,6 +24,8 @@ export default function SettingsTab({ learnView = null, onLearnChanged = () => {
       </section>
 
       <MemorySettings view={learnView} isGuest={isGuest} onChanged={onLearnChanged} />
+
+      <IntroManualRow />
 
       <section className="settingsSection">
         <h2 className="settingsSectionTitle">Уведомления</h2>

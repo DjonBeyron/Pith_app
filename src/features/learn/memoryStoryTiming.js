@@ -13,6 +13,9 @@ export function defaultTotalMs(lines) {
   return Math.min(MAX_TOTAL_MS, Math.max(MIN_TOTAL_MS, raw))
 }
 
+// Темп чтения без зажима в 12–22 с: для рассказа-знакомства (длиннее обычного) и для строк после файла озвучки
+export const paceMs = lines => lines.reduce((s, l) => s + l.length, 0) * MS_PER_CHAR + lines.length * MS_PER_LINE
+
 // Строки делят totalMs пропорционально числу символов: [{ at, dur }] в мс от начала.
 // Пустой список — пустой массив (не делим на ноль)
 export function lineSchedule(lines, totalMs) {

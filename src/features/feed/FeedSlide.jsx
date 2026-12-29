@@ -42,7 +42,7 @@ export default function FeedSlide({
   module: mod, gradIdx, reaction, likeCount, saveCount = 0, repostCount = 0, tabVisible = true,
   active = false, near = false, ahead = false, slideKey,
   difficulty, myDifficulty, onVoteDifficulty,
-  soundOn, soundEverOn, onSoundOn, onSoundOff, onSoundBlocked, onToggleLike, onToggleSave, onLearn,
+  soundOn, soundEverOn, onSoundOn, onSoundOff, onSoundBlocked, onToggleLike, onToggleSave, onLearn, // onLearn = null — входа в модуль нет (замок знакомства, features/intro)
   showSlowHint = false, onSlowHintSeen,
   showRubHint = false, onRubHintSeen, onPhraseOpened, // обучающая подсказка «потри фразу» (useRubHint): показ, «воспользовался», «фраза открыта»
   knowledge = null, // { stepOf, settledOf } — память слов: цвет слов по ступеням (feedKnowledge.js)
@@ -216,7 +216,7 @@ export default function FeedSlide({
       />
 
       {/* Превью-статус модуля: виден в ленте, но учить пока нельзя (см. useFeedModules) */}
-      {!mod.previewOnly && (
+      {!mod.previewOnly && onLearn && (
         <button className="feedLearnBtn" onClick={onLearn}>
           <Zap fill="currentColor" />
           Изучить фразу

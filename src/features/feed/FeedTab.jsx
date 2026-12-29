@@ -39,11 +39,11 @@ import FeedGames from './games/FeedGames.jsx' // игры ленты (выбер
 // learnView — данные «Моего обучения»: по памяти слов лента подсвечивает
 // знакомое, ставит метки и выбирает порядок рекомендаций (feedKnowledge.js),
 // слово фразы со сроком «сегодня» дышит и по тапу проверяется прямо в переводе по словам
-// (useFeedRecall); «Ловля слов» — напечатать расслышанные слова фразы (catch/useFeedCatch); onLearnChanged — после ответа
-export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, learnView = null, onLearnChanged }) {
+// (useFeedRecall); «Ловля слов» — напечатать расслышанные слова фразы (catch/useFeedCatch); onLearnChanged — после ответа; introLock — замок знакомства
+// (features/intro): новичок ещё не ответил Питу на приглашение в первую игру — ролики листаются, но входов в модули, проверок слов, «Ловли», игр и подсказок нет
+export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, learnView = null, onLearnChanged, introLock = false }) {
   const [view, setView] = useState('feed') // feed | mine
-  // Открытый модуль (схема Старт → уроки → Финал) поверх ленты
-  const [openModule, setOpenModule] = useState(null)
+  const [openModule, setOpenModule] = useState(null) // открытый модуль (схема Старт → уроки → Финал) поверх ленты
   const [showDebug, setShowDebug] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
   // Авторизация из локальной сессии — мгновенно, не ждём fetchFeedSocial (иначе тап по лайку улетал в форму входа)
@@ -65,7 +65,7 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
     return onLessonsHome(() => { setOpenModule(null); refreshStarted() })
   }, [openModule, refreshStarted])
   // Просьба открыть модуль извне (мостик из итога повторения) — openModuleEvent.js
-  useEffect(() => onOpenModule(m => { if (m?.id) setOpenModule(m) }), [])
+  useEffect(() => onOpenModule(m => { if (m?.id && !introLock) setOpenModule(m) }), [introLock])
   // Поворот к фразе извне (pithy:feed-jump): вернуться из «Моих уроков» в «Рекомендации», закрыть схему модуля
   useEffect(() => onFeedJump(() => { setView('feed'); setOpenModule(null) }), [])
   const { rank, knowledgeOf } = useFeedKnowledge(learnView)
@@ -108,7 +108,7 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
   const { showHint: showSlowHint, markSeenNow: markSlowHintSeen } = useSlowMotionHint(activeIdx, soundReady)
   // Вторая подсказка — «потри фразу, чтобы появился перевод»: после пяти открытых фраз (useRubHint.js)
   const { showHint: showRubHint, markSeenNow: markRubHintSeen, noteOpened: noteRubOpened } = useRubHint(activeIdx)
-  useBehaviorHints(feedActive && !openModule ? activeIdx : -1, soundReady, handleSoundOn) // по поведению через шторку Пита (B2)
+  useBehaviorHints(feedActive && !openModule && !introLock ? activeIdx : -1, soundReady, handleSoundOn) // по поведению через шторку Пита (B2)
   // Аналитика: сколько видео фразы было на экране (feed_view)
   useFeedTracking(feedActive && !openModule && len > 0 && activeIdx >= 0 ? feedModules[moduleOf(activeIdx, len)] : null)
 
@@ -119,7 +119,7 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
   }
 
   // «Изучить фразу» → готовый экран модуля (схема, карточка прогрева, плеер)
-  if (openModule) {
+  if (openModule && !introLock) {
     return (
       <div className="feedModuleScreen">
         <CurriculumView
@@ -164,11 +164,11 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
         onPhraseOpened={noteRubOpened}
         onToggleLike={() => toggle(m.id, 'liked')}
         onToggleSave={() => toggle(m.id, 'saved')}
-        onLearn={() => { track('feed_learn', { module_id: m.id }); setOpenModule(m) }}
+        onLearn={introLock ? null : () => { track('feed_learn', { module_id: m.id }); setOpenModule(m) }}
         knowledge={knowledgeOf(m)}
-        recall={recall}
+        recall={introLock ? null : recall}
         onLearnChanged={onLearnChanged}
-        catchFeed={catchFeed}
+        catchFeed={introLock ? null : catchFeed}
         onLock={rel === 0 ? catchFeed.setLocked : undefined}
       />
     )
@@ -205,7 +205,7 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
           reactions={reactions}
           likeCounts={social?.likeCount}
           onToggle={toggle}
-          onOpen={m => setOpenModule(m)}
+          onOpen={m => { if (!introLock) setOpenModule(m) }}
           onOpenLesson={(lessonId, title) => openRef({ isModule: false, targetId: lessonId, targetTitle: title }, null)}
           onGoFeed={() => setView('feed')}
         />
@@ -234,7 +234,7 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
       </div>
 
       <GuestSaveHint activeIdx={activeIdx} user={user} onRequireAuth={onRequireAuth} />
-      <FeedGames learnView={learnView} enabled={feedActive} soundOn={soundReady} />
+      <FeedGames learnView={learnView} enabled={feedActive && !introLock} soundOn={soundReady} />
       {showDebug && <DebugPanel getFeedInfo={feedInfo} onClose={() => setShowDebug(false)} />}
       {showSearch && (
         <FeedSearchPanel

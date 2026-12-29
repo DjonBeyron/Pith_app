@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react'
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import FeedTab from '../features/feed/FeedTab.jsx'
 import ProfileV2 from '../features/profile/ProfileV2.jsx'
 import AuthTab from '../features/auth/AuthTab.jsx'
@@ -41,6 +41,9 @@ import { useMemoryFresh } from '../features/learn/memoryFresh.js'
 import { useMemoryTab } from '../features/learn/memoryTab.js'
 import { useShellOpenEvents } from './useShellOpenEvents.js'
 import { onProfileHome } from '../shared/lib/profileHomeEvent.js'
+import { useSplashGone } from './useSplashGone.js'
+import { useIntroFlow } from '../features/intro/useIntroFlow.js'
+import IntroHost from '../features/intro/IntroHost.jsx'
 
 // Код-сплиттинг: админка нужна только is_admin — обычный пользователь этот
 // chunk даже не скачивает (см. PROJECT.md, этап 2). Редакторы — там же, в
@@ -53,7 +56,7 @@ const AdminV2         = lazy(() => lazyRetry(() => import('../features/admin/Adm
 export default function ShellV2() {
   // Пуш повторения открывает приложение сразу в «Моей памяти» (?tab=learn,
   // миграция 20260925180000_push_review_due.sql)
-  const [tab, setTab] = useState(() => (new URLSearchParams(location.search).get('tab') === 'learn' ? 'learn' : 'feed'))
+  const [tab, setTabRaw] = useState(() => (new URLSearchParams(location.search).get('tab') === 'learn' ? 'learn' : 'feed'))
   // Canvas-редактор урока (админ, «✎» на схеме модуля) — оверлеем поверх
   // оболочки: лента под ним не размонтируется и не теряет позицию
   const [canvasLesson, setCanvasLesson] = useState(null)
@@ -75,20 +78,22 @@ export default function ShellV2() {
   // isAdmin — эффективный (гаснет в «режиме пользователя»), isRealAdmin — настоящий.
   // Настоящим держим только кнопку «Админ» и саму админку: иначе, включив режим,
   // выключить его было бы нечем
-  const { isAdmin, isRealAdmin, userMode, newbie } = useAdmin()
+  const { isAdmin, isRealAdmin, userMode, newbie, loading: adminLoading } = useAdmin()
   const { user } = useAuth()
   usePromptGroupSync(user?.id) // доля и группа контрольной группы без вопросов Пита (доля — на старте, группа — при входе)
   useLevelTracking(user?.id) // уровень по поведению: события журнала → модель, сохранение (A2)
   const { gate, closeGate } = useStreakGate() // ежедневное окно серии: показывать или нет — решает сервер (первый заход в сутки)
-  // Лого стартового сплэша уже улетело (событие из index.html). Пока оно на
-  // экране, ленту не паузим: сплэш снимается по первому кадру видео, и на
-  // паузе он висел бы до страховки в 3.5 секунды
-  const [splashGone, setSplashGone] = useState(() => !!window.__pithySplashGone)
+  const splashGone = useSplashGone() // лого стартового сплэша уже улетело: до этого ленту не паузим, знакомство не зовёт
   // «Моя память»: данные живут здесь — по ним же точка на вкладке
   const learn = useLearnData(!!user)
   const memoryFresh = useMemoryFresh(tab === 'learn') // точка на «Памяти»: есть что повторить сегодня или новое слово из урока
   // Вкладка «Память» у нового пользователя (нет слов) скрыта, с первым словом появляется и мерцает до нажатия; скрытая, но открытая — уводит на «Уроки» (memoryTab.js)
-  const memoryTab = useMemoryTab({ view: learn.view, fresh: memoryFresh, tab, setTab })
+  const { overlay: lessonOverlay, openRef } = useLessonNav()
+  // Знакомство (features/intro): приглашение Пита в ленте, первая игра, рассказ во вкладке «Память». Пока идёт рассказ, вкладки не переключаются
+  const intro = useIntroFlow({ userId: user?.id ?? null, view: learn.view, viewError: learn.error, tab, setTab: setTabRaw, hold: !splashGone || !!gate || !!lessonOverlay || adminLoading, admin: isRealAdmin && !newbie })
+  const navLocked = intro.navLocked
+  const setTab = useCallback(t => { if (!navLocked) setTabRaw(t) }, [navLocked])
+  const memoryTab = useMemoryTab({ view: learn.view, fresh: memoryFresh, tab, setTab, force: intro.memoryForce })
   const learnDot = !!(learn.view?.today.picked.length || learn.view?.today.phrase) || memoryFresh
   const learnSleeping = !learnDot && !!learn.view?.sleeping // всё повторено — мозг на вкладке спит
   const raceFlame = useRaceFlame() // активная супергонка — огонёк над кубком в панели
@@ -122,13 +127,6 @@ export default function ShellV2() {
     armMotionOnGesture()
   }, [])
 
-  useEffect(() => {
-    if (splashGone) return
-    const onGone = () => setSplashGone(true)
-    window.addEventListener('pithy:splash-gone', onGone)
-    return () => window.removeEventListener('pithy:splash-gone', onGone)
-  }, [splashGone])
-
   // Окно серии открыто и сплэш ушёл — лента под ним замолкает (у вернувшегося
   // пользователя звук может быть включён с прошлого раза). То же — пока сверху
   // лежит слой урока (LessonNavOverlay: закладка из «Моих уроков», переход по
@@ -136,11 +134,10 @@ export default function ShellV2() {
   // скелетон — блик все 10 минут урока (датчик на iPhone: video=4/1,
   // feedSkelShine весь урок). Пул видео при этом не размонтируется — только
   // паркуется, разблокировка звука остаётся
-  const { overlay: lessonOverlay, openRef } = useLessonNav()
   const feedPaused = (!!gate && splashGone) || !!lessonOverlay
 
   return (
-    <PromptHost feedActive={tab === 'feed'}>
+    <PromptHost feedActive={tab === 'feed' && !intro.host.invite}>
     <div className="shellV2">
       <OrientationGuard />
       <InstallPrompt />
@@ -171,10 +168,11 @@ export default function ShellV2() {
             onRequireAuth={() => setTab('profile')}
             learnView={learn.view}
             onLearnChanged={learn.reload}
+            introLock={intro.lock}
           />
         </div>
         <div className={tab === 'learn' ? 'shellV2Tab' : 'shellV2Tab shellV2TabHidden'}>
-          <LearnTab learn={learn} visible={tab === 'learn'} isLoggedIn={!!user} onRequireAuth={() => setTab('profile')} />
+          <LearnTab learn={learn} visible={tab === 'learn'} isLoggedIn={!!user} onRequireAuth={() => setTab('profile')} intro={intro.learn} />
         </div>
         <div className={`shellV2Tab shellV2Tab--pattern${tab === 'rating' ? '' : ' shellV2TabHidden'}`}>
           <RatingTab visible={tab === 'rating'} openRaceTick={raceOpenTick} />
@@ -214,7 +212,7 @@ export default function ShellV2() {
         )}
       </div>
 
-      <ShellNav tab={tab} setTab={setTab} memoryTab={memoryTab.state} onMemoryTap={memoryTab.onTap} memoryHello={memoryTab.hello} learnDot={learnDot} learnSleeping={learnSleeping} raceFlame={raceFlame} rewardsDot={rewardsDot} isRealAdmin={isRealAdmin} userMode={userMode || newbie} />
+      <ShellNav tab={tab} setTab={setTab} memoryTab={memoryTab.state} onMemoryTap={memoryTab.onTap} memoryHello={memoryTab.hello} memoryPop={intro.memoryPop} navLocked={navLocked} learnDot={learnDot} learnSleeping={learnSleeping} raceFlame={raceFlame} rewardsDot={rewardsDot} isRealAdmin={isRealAdmin} userMode={userMode || newbie} />
 
       {/* Админу во вкладке «Админ»: вернуться к уроку, который правил в прошлый раз (resumeToastVisible.js) */}
       {shouldShowResumeToast({ isAdmin, tab, resumeClosed, editorOpen: !!(canvasLesson || productionLesson || cardsLesson || wordCardLesson) }) && (
@@ -230,8 +228,10 @@ export default function ShellV2() {
           иначе два полноэкранных окна легли бы друг на друга */}
       {gate && <StreakGateOverlay state={gate.state} res={gate.res} onClose={closeGate} ready={splashGone} />}
 
+      <IntroHost {...intro.host} />
+
       {/* Попапы супергонки: анонс недели и итоги — поверх любой вкладки */}
-      {!gate && <RaceGlobalPopups onOpenRace={() => { setTab('rating'); setRaceOpenTick(t => t + 1) }} />}
+      {!gate && !navLocked && !intro.host.overlay && <RaceGlobalPopups onOpenRace={() => { setTab('rating'); setRaceOpenTick(t => t + 1) }} />}
 
       <LessonEditorOverlays
         canvasLesson={canvasLesson} setCanvasLesson={setCanvasLesson}

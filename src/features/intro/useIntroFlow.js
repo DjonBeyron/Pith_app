@@ -1,0 +1,137 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { beginIntroSession, introOffered, introDeclined, introPlaying, introAborted, introPlayed, introDone, introPatchResult } from '../../shared/api/introApi.js'
+import { readIntro } from '../../shared/lib/intro/introState.js'
+import { getCompletedLessons } from '../../shared/lib/completedLessons.js'
+import { markMemoryStorySeen } from '../learn/memoryStoryFlag.js'
+import { INTRO_STORY } from '../learn/memoryStoryText.js'
+import { flowView, isExisting, needsReady, storyOf, READY_WAIT_MS, SEED_WAIT_MS, STORY_DELAY_MS } from './introFlow.js'
+import { seedMistakes, seedWithin } from './introSeed.js'
+import { onRequestIntro, trackIntro } from './introEvents.js'
+
+// Знакомство в оболочке (ShellV2): один хук ведёт весь сценарий — приглашение в ленте, игра, вкладка «Моя память» с рассказом
+// Пита, замки. Решения — чистые функции introFlow.js; здесь только загрузка, запись и переходы.
+//   userId — вошедший (смена — вход/выход: состояние гостя сводится с профилем, introApi); view — learn.view (null — грузится; viewError — не загрузилась);
+//   tab / setTab — вкладка оболочки; hold — сейчас не время звать (стартовая заставка, окно серии, слой урока);
+//   admin — настоящий админ вне режима «новенький»: ему знакомство само не предлагается (запуск — вручную или «новеньким»).
+// Отдаёт:
+//   lock — замок ленты (FeedTab introLock); navLocked — нижняя панель заблокирована (идёт рассказ);
+//   memoryForce — вкладка «Память» видна, даже если слов нет; memoryPop — она только что появилась (анимация появления);
+//   learn — пропсы вкладки: { story, onStoryDone, done }; host — пропсы слоя приглашения и игры (IntroHost.jsx).
+// Проверку «игра собирается» (introReady тянет слова модулей и код плана игры) грузим отдельным куском и только новичку.
+const loadReady = () => import('../pitrace/intro/introReady.js').then(m => m.introReady())
+const expire = (p, ms, value) => Promise.race([p, new Promise(r => setTimeout(() => r(value), ms))])
+
+export function useIntroFlow({ userId = null, view = null, viewError = false, tab, setTab, hold = false, admin = false, deps = {} }) {
+  const askReady = deps.loadReady ?? loadReady // подмена для стенда (_stand/race/intro.html?flow=1)
+  const [state, setState] = useState(null)
+  const [ready, setReady] = useState(null)
+  const [now, setNow] = useState(() => Date.now())
+  const [overlay, setOverlay] = useState(null)  // null | 'invite' | 'manual' — слой игры открыт
+  const [story, setStory] = useState(null)      // рассказ во вкладке: { lines, voiced, cta, audioUrl }
+  const [toStory, setToStory] = useState(false) // игра сыграна: идём во вкладку (рассказ ждёт записи слов)
+  const [pop, setPop] = useState(false)
+  const seed = useRef(null)                     // запись слов-ошибок этой игры (обещание)
+  const shown = useRef(false)                   // приглашение этой сессии уже отмечено показанным
+
+  // Начало сессии и вход/выход: состояние с устройства, сведённое с профилем
+  useEffect(() => {
+    let live = true
+    beginIntroSession().then(s => { if (live) { setState(s); setNow(Date.now()) } })
+    return () => { live = false }
+  }, [userId])
+
+  const completed = useMemo(() => getCompletedLessons().size, [view]) // eslint-disable-line react-hooks/exhaustive-deps -- перечитываем вместе с памятью
+  const existing = isExisting(view, completed, viewError)
+  const want = needsReady({ state, existing, admin })
+  useEffect(() => {
+    if (!want || ready) return undefined
+    let live = true
+    expire(askReady().catch(() => ({ ok: false, why: 'offline' })), READY_WAIT_MS, { ok: false, why: 'offline' }).then(r => { if (live) setReady(r) })
+    return () => { live = false }
+  }, [want, ready, askReady])
+
+  const flow = useMemo(() => flowView({ state, ready, existing, admin, now, completed }), [state, ready, existing, admin, now, completed])
+  const busy = !!overlay || toStory || !!story
+  const invite = flow.invite && !hold && !busy && tab === 'feed'
+
+  // Приглашение на экране — отметить показ (один раз за сессию)
+  useEffect(() => {
+    if (!invite || shown.current) return
+    shown.current = true
+    trackIntro('offered', { again: flow.again })
+    introOffered().then(setState)
+  }, [invite, flow.again])
+
+  const decline = useCallback(() => {
+    trackIntro('declined', { again: flow.again })
+    introDeclined().then(s => { setState(s); setNow(Date.now()) })
+  }, [flow.again])
+
+  // Рассказ: слова-ошибки уже пишутся (seed) — ждём недолго и собираем текст по фактически положенным
+  const openStory = useCallback(outcome => {
+    setOverlay(null)
+    setToStory(true)
+    setPop(true)
+    setTab('learn')
+    setState(readIntro())
+    const already = Array.isArray(outcome?.seeded)
+    const job = already ? Promise.resolve({ words: outcome.seeded, total: outcome.mistakes?.length ?? 0, failed: 0 }) : (seed.current ?? seedMistakes(outcome))
+    // Рассказ выезжает не сразу: сначала человек видит, как на панели появилась вкладка «Память» (шторка рассказа панель закрывает)
+    Promise.all([seedWithin(job, SEED_WAIT_MS, outcome?.mistakes?.length ?? 0), new Promise(r => setTimeout(r, STORY_DELAY_MS))]).then(([r]) => {
+      setStory({ ...storyOf({ seeded: r.words, total: r.total }), audioUrl: INTRO_STORY.audioUrl })
+      if (!already && !r.late && (r.words.length || r.total === 0)) introPatchResult({ seeded: r.words, seededAt: Date.now() }).then(setState)
+    })
+  }, [setTab])
+
+  // Игра сыграна в прошлый раз, рассказ не досмотрен — сразу во вкладку, рассказ с начала
+  useEffect(() => {
+    if (flow.story && !busy && !hold) openStory(state.result) // eslint-disable-line react-hooks/set-state-in-effect -- продолжение сценария после перезапуска приложения
+  }, [flow.story, busy, hold, openStory, state])
+
+  const finishStory = useCallback(() => {
+    markMemoryStorySeen() // обычный рассказ о «Памяти» этому человеку уже не нужен
+    trackIntro('done')
+    setStory(null)
+    setToStory(false)
+    seed.current = null
+    introDone().then(setState)
+    setState(readIntro()) // на устройстве шаг уже «пройдено» (запись синхронная) — рассказ не откроется второй раз
+    setTab('feed')
+  }, [setTab])
+
+  // Знакомство пройдено (в том числе на другом устройстве) — обычный рассказ о «Памяти» не показываем
+  useEffect(() => { if (flow.done) markMemoryStorySeen() }, [flow.done])
+  // Запуск вручную (настройки): лента и слой игры
+  useEffect(() => onRequestIntro(() => {
+    const s = readIntro()
+    if (s.step === 'played' || s.step === 'done') return
+    setTab('feed')
+    setOverlay('manual')
+  }), [setTab])
+
+  const manual = overlay === 'manual'
+  const api = useMemo(() => ({
+    introPlaying: () => { trackIntro('started', { manual }); return introPlaying() },
+    introAborted: () => { trackIntro('aborted', { manual }); return introAborted() },
+    // Счёт игры известен (Пит ещё говорит итоговую реплику) — слова-ошибки пишутся в память сразу, к рассказу они уже там
+    introPlayed: outcome => {
+      seed.current = seedMistakes(outcome)
+      trackIntro('played', { manual, mode: outcome?.mode ?? '', words: outcome?.words?.length ?? 0, mistakes: outcome?.mistakes?.length ?? 0 })
+      return introPlayed(outcome)
+    },
+  }), [manual])
+
+  const host = {
+    invite, again: flow.again, onPlay: () => setOverlay('invite'), onDecline: decline,
+    overlay: !!overlay, ready: ready?.ok ? ready : null, api,
+    onSaid: openStory, onDone: openStory,
+    onClose: () => { setOverlay(null); setState(readIntro()) },
+  }
+  const navLocked = toStory || !!story
+  return {
+    lock: flow.lock && !navLocked, navLocked, manual: flow.manual,
+    memoryForce: navLocked || flow.story || flow.done, memoryPop: pop,
+    learn: { story, onStoryDone: finishStory, done: flow.done },
+    host,
+  }
+}

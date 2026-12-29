@@ -6,7 +6,7 @@ import { proof, shot, manual, textOf } from './helpers/newbieEvidence.js'
 import { NEED_TITLE } from '../src/shared/lib/vosk/voskReadyView.js'
 
 // Доказательный прогон: E — мини-игра «Скажи вслух» (PLAN_NEW_USER.md → этап E, решения 17 и 20, CHECK_NEW_USER.md п. 8).
-// Запуск: кнопка под главным действием вкладки «Память», видна при ≥3 словах с переводом. Модель Vosk в прогоне не скачана
+// Запуск: кнопка в листе слова вкладки «Память», видна при ≥3 словах с переводом. Модель Vosk в прогоне не скачана
 // (тихая загрузка выключена админским стопом, внешней сети нет) — игра обязана показать уведомление «Нужно скачать…», а не подставлять
 // системное распознавание и не просить микрофон. Сам раунд с голосом автоматически не проверить — запись «только руками» (manual).
 test.describe.configure({ mode: 'parallel' })
@@ -26,26 +26,36 @@ async function withWords(page, words = WORDS) {
   await expect(page.locator('.lrMain')).toBeVisible()
 }
 
-test('[E.launch] кнопка «Скажи вслух» на вкладке «Память» видна при трёх словах с переводом и не вытесняет главное действие', async ({ page }, testInfo) => {
+// Лист слова: с v3.3.598 «Скажи вслух» из шапки вкладки убрана (решение владельца) — живёт в листе слова и в итоге повторения
+async function openSheet(page) {
+  await page.getByText(WORDS[0][0], { exact: true }).first().click()
+  await expect(page.getByTestId('say-aloud-launch')).toBeVisible()
+}
+
+test('[E.launch] в шапке «Памяти» кнопки «Скажи вслух» нет, она в листе слова; главное действие на месте', async ({ page }, testInfo) => {
   await withWords(page)
-  const btn = page.getByTestId('say-aloud-launch')
-  await expect(btn).toBeVisible()
-  await expect(btn).toContainText('Скажи вслух')
+  await expect(page.getByTestId('say-aloud-launch')).toHaveCount(0)
   await expect(page.locator('.lrMain').getByRole('button', { name: 'Повторить' })).toBeVisible() // главное действие на месте
   await expectNoHScroll(page, 'на вкладке «Память»')
+  await openSheet(page)
+  const btn = page.getByTestId('say-aloud-launch')
+  await expect(btn).toContainText('Скажи вслух')
   await shot(page, testInfo, 'E.launch', 'кнопка-Скажи-вслух')
-  await proof(testInfo, 'E.launch', `Вкладка «Память»: ${await textOf(page.locator('.lrMain'))} + кнопка «${await textOf(btn)}» (слов с переводом: ${WORDS.length})`, { page })
+  await proof(testInfo, 'E.launch', `Лист слова «${WORDS[0][0]}»: кнопка «${await textOf(btn)}» (слов с переводом: ${WORDS.length}); в шапке вкладки её нет`, { page })
 })
 
 test('[E.launch] при двух словах кнопки нет (меньше трёх с переводом)', async ({ page }, testInfo) => {
   await withWords(page, WORDS.slice(0, 2))
+  await page.getByText(WORDS[0][0], { exact: true }).first().click()
+  await expect(page.locator('.lrSheetBack')).toBeVisible()
   await expect(page.getByTestId('say-aloud-launch')).toHaveCount(0)
-  await proof(testInfo, 'E.launch', 'Два слова в памяти — кнопки «Скажи вслух» нет, остальная вкладка на месте', { page })
+  await proof(testInfo, 'E.launch', 'Два слова в памяти — кнопки «Скажи вслух» нет и в листе слова', { page })
 })
 
 test('[E.vosk] модель Vosk не скачана → «Нужно скачать распознавание речи (≈39 МБ)» с кнопкой; микрофон не просят, системного распознавания нет', async ({ page }, testInfo) => {
   test.setTimeout(90_000)
   await withWords(page)
+  await openSheet(page)
   await page.getByTestId('say-aloud-launch').click()
   await expect(page.getByTestId('say-aloud')).toBeVisible()
   const notice = page.getByTestId('vosk-notice')

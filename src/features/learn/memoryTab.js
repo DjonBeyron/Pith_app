@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 //   loaded, !hasWords, !fresh           → hidden
 //   !loaded, tapped                     → normal  (старый пользователь: вкладка не мигает при загрузке)
 //   !loaded, !tapped, !fresh            → hidden  (новое устройство: не знаем, есть ли слова)
+//   force (знакомство: идёт рассказ Пита или знакомство пройдено, features/intro) → видна всегда, даже без слов; строки-приветствия нет
 // «Загружено» = learn.view собран (null — идёт загрузка).
 const KEY = 'pithy_memory_tab_seen_v1'
 export const HELLO_MS = 3000 // сколько висит строка «Здесь твои слова не потеряются»
@@ -22,8 +23,8 @@ export function markMemoryTabTapped() {
 }
 
 // 'hidden' | 'blink' | 'normal'
-export function memoryTabState({ hasWords, fresh, tapped, loaded }) {
-  const visible = fresh || (loaded ? hasWords : tapped)
+export function memoryTabState({ hasWords, fresh, tapped, loaded, force = false }) {
+  const visible = force || fresh || (loaded ? hasWords : tapped)
   if (!visible) return 'hidden'
   return tapped ? 'normal' : 'blink'
 }
@@ -37,11 +38,11 @@ export function shouldGreet(prev, hidden) {
 // Состояние вкладки + нажатие + приветствие. view — learn.view (null, пока грузится), fresh — точка
 // «новое слово» (useMemoryFresh), tab/setTab — активная вкладка оболочки: открытая «Память» (не нажатием: пуш,
 // мостик) гасит мерцание; скрытая, но открытая (слов не осталось) — уводит на «Уроки», пока данные грузятся — не трогаем
-export function useMemoryTab({ view, fresh, tab, setTab }) {
+export function useMemoryTab({ view, fresh, tab, setTab, force = false }) {
   const open = tab === 'learn'
   const [tapped, setTapped] = useState(isMemoryTabTapped)
   const loaded = !!view
-  const state = memoryTabState({ hasWords: loaded && !view.empty, fresh, tapped, loaded })
+  const state = memoryTabState({ hasWords: loaded && !view.empty, fresh, tapped, loaded, force })
   const hidden = state === 'hidden'
 
   // Приветствие: переход «скрыта → видна» после загрузки данных (состояние от прошлого рендера, без эффекта)
@@ -49,7 +50,7 @@ export function useMemoryTab({ view, fresh, tab, setTab }) {
   const [hello, setHello] = useState(false)
   if (prev.hidden !== hidden || prev.loaded !== loaded) {
     setPrev({ hidden, loaded })
-    if (shouldGreet(prev, hidden)) setHello(true)
+    if (shouldGreet(prev, hidden) && !force) setHello(true)
   }
   useEffect(() => {
     if (!hello) return undefined

@@ -3,6 +3,7 @@ import PitAvatar from '../../shared/ui/PitAvatar.jsx'
 import { track } from '../../shared/lib/analytics/track.js'
 import { MEMORY_INTRO_OPEN } from '../../shared/lib/analytics/eventNames.js'
 import { MEMORY_STORY } from './memoryStoryText.js'
+import { paceMs } from './memoryStoryTiming.js'
 import { startStory } from './memoryStoryPlayer.js'
 import { memoryStorySeen, markMemoryStorySeen } from './memoryStoryFlag.js'
 
@@ -11,22 +12,26 @@ import { memoryStorySeen, markMemoryStorySeen } from './memoryStoryFlag.js'
 // по таймеру). Внизу «Дальше» (пропустить) и после последней фразы — кнопка из текста рассказа.
 // open — вкладка на экране (в скрытой вкладке рассказ не идёт и не звучит);
 // onDone — рассказ закончен или закрыт (флаг уже поставлен)
+// intro — рассказ-знакомство после первой игры (features/intro): { lines, cta, audioUrl, voiced } — показывается вместо обычного
+// и независимо от флага; закрыть можно только кнопкой в конце (onIntroDone вместо onDone), «Дальше» листает по одной фразе. skip — знакомство пройдено:
+// обычный рассказ этому человеку уже не нужен
 const SHOWN = 3 // не больше трёх строк на экране: текущая и две прошедшие бледнее
 
-export default function MemoryStory({ open, onDone }) {
-  const { lines, audioUrl, cta } = MEMORY_STORY
+export default function MemoryStory({ open, onDone, intro = null, onIntroDone, skip = false }) {
+  const { lines, audioUrl, cta } = intro ?? MEMORY_STORY
+  const voiced = intro?.voiced
   const [show, setShow] = useState(() => !memoryStorySeen())
   const [idx, setIdx] = useState(0)
   const [done, setDone] = useState(false)
   const player = useRef(null)
-  const active = open && show
+  const active = open && (intro ? true : show && !skip)
 
   useEffect(() => {
     if (!active) return undefined
     track(MEMORY_INTRO_OPEN, { voice: !!audioUrl })
-    player.current = startStory({ lines, audioUrl, onLine: setIdx, onEnd: () => setDone(true) })
+    player.current = startStory({ lines, audioUrl, onLine: setIdx, onEnd: () => setDone(true), ...(voiced != null ? { voiced, totalMs: paceMs(lines) } : {}) })
     return () => { player.current?.stop(); player.current = null; setIdx(0); setDone(false) }
-  }, [active, lines, audioUrl])
+  }, [active, lines, audioUrl, voiced])
 
   if (!active) return null
 
@@ -37,9 +42,16 @@ export default function MemoryStory({ open, onDone }) {
     onDone?.()
   }
 
+  // Конец рассказа-знакомства: «Когда удобно учиться?» здесь не спрашиваем — человек идёт в ленту (features/intro)
+  function closeIntro() {
+    player.current?.stop()
+    setShow(false)
+    onIntroDone?.()
+  }
+
   const from = Math.max(0, idx - (SHOWN - 1))
   return (
-    <div className="lrSheetBack" onClick={close}>
+    <div className="lrSheetBack" onClick={intro ? undefined : close} data-testid={intro ? 'intro-story' : undefined}>
       <div className="lrSheet memStory" role="dialog" aria-label="Пит рассказывает о Памяти" onClick={e => e.stopPropagation()}>
         <div className="memStoryPit"><PitAvatar size={56} /></div>
         <div className="memStoryLines" aria-live="polite">
@@ -48,8 +60,8 @@ export default function MemoryStory({ open, onDone }) {
           ))}
         </div>
         {done
-          ? <button className="lrCta memStoryCta" onClick={close}>{cta}</button>
-          : <button className="lrBtn lrBtnGhost memStoryNext" onClick={() => player.current?.skip()}>Дальше</button>}
+          ? intro ? <button className="lrCta memStoryCta" onClick={closeIntro} data-testid="intro-story-cta">{cta}</button> : <button className="lrCta memStoryCta" onClick={close}>{cta}</button>
+          : <button className="lrBtn lrBtnGhost memStoryNext" onClick={() => (intro ? player.current?.next() : player.current?.skip())}>Дальше</button>}
       </div>
     </div>
   )

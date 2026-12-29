@@ -35,7 +35,7 @@ const TimelineOpenButton = lazy(() => import('../timeline/TimelineOpenButton.jsx
 // Данные — useLearnData (живёт в ShellV2: по ним же точка на вкладке).
 // Гость видит свою локальную память и подводку к входу. Настроек здесь нет:
 // минуты в день, «Отпуск» и итоги недели — в шестерёнке профиля (MemorySettings)
-export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth }) {
+export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth, intro = null }) { // intro — знакомство (features/intro/useIntroFlow): { story, onStoryDone, done }
   const { view, error, reload } = learn
   const [review, setReview] = useState(null) // null | { focus: string[] | null, start: { word, level } | null }
   const [page, setPage] = useState(null)     // null (главный экран) | 1..4 (страница уровней; 4 — постоянная память)
@@ -159,7 +159,7 @@ export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth }) 
           </Suspense>
         )}
         {showPro && <ProPaywall onClose={() => setShowPro(false)} />}
-        <MemoryStory open={visible} onDone={() => askRemindOnce(() => setAskRemind(true))} />
+        <MemoryStory open={visible} intro={intro?.story ?? null} onIntroDone={intro?.onStoryDone} skip={!!intro?.done} onDone={() => askRemindOnce(() => setAskRemind(true))} />
         {askRemind && <RemindAskSheet onClose={() => setAskRemind(false)} />}
       </div>
       {/* Затемнение снизу — как у схемы модуля (moduleGraphEdge--bottom): то, что

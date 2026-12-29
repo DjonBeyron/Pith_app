@@ -1,0 +1,22 @@
+/* Знакомство (features/intro): приглашение Пита в первую игру, появление вкладки «Память» после игры, замок нижней панели
+   на время рассказа Пита. Только transform и opacity. */
+
+/* Приглашение — шторка Пита (shared/ui/PromptSheet, kind 'intro'): текст длиннее обычных двух строк */
+.promptSheet--intro { --ps-accent: #b6fe3b; }
+.promptSheet--intro .promptSheetText { -webkit-line-clamp: 6; }
+
+/* Вкладка «Память» появляется после первой игры — стандартная «пружинка» приложения (pop-spring.css) */
+.shellV2NavBtn--pop {
+  transform-origin: 50% 100%;
+  animation: popSpringIn 0.45s backwards;
+}
+
+/* Идёт рассказ Пита: панель не нажимается, остальные вкладки приглушены */
+.shellV2Nav--locked { pointer-events: none; }
+.shellV2Nav--locked .shellV2NavBtn:not(.shellV2NavBtnActive) { opacity: 0.35; }
+
+/* Слабое устройство и «меньше движения» — без пружинки, только проявление */
+html.weak-device .shellV2NavBtn--pop { animation: popFadeIn 0.2s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .shellV2NavBtn--pop { animation: popFadeIn 0.2s ease-out backwards; }
+}

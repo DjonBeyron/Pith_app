@@ -1467,6 +1467,19 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `_stand/race/learn-head.html` | Стенд шапки вкладки «Моя память» |
 | `_stand/race/shoot-learn-head.mjs` | Снимки шапки «Моей памяти» |
 | `_stand/race/shoot-leave.mjs` | Снимки выхода посреди игры |
+| `src/features/intro/introFlow.js` | Знакомство в оболочке: чистые решения сценария (приглашение, замок ленты, рассказ, тексты рассказа) |
+| `src/features/intro/useIntroFlow.js` | Хук: ведёт знакомство в оболочке (приглашение, игра, вкладка, рассказ, запись состояния) |
+| `src/features/intro/introSeed.js` | Кладёт слова-ошибки первой игры в память и ждёт запись не дольше лимита |
+| `src/features/intro/introEvents.js` | Событие ручного запуска знакомства и запись шагов в журнал (`intro_game`) |
+| `src/features/intro/IntroHost.jsx` | Шторка-приглашение Пита и ленивый слой игры-знакомства |
+| `src/features/intro/IntroManualRow.jsx` | Строка настроек «Знакомство → Сыграть с Питом» (ручной запуск) |
+| `src/features/intro/introFlow.test.js` | Тесты решений сценария знакомства и сторожа по исходникам |
+| `src/features/learn/memoryStoryIntro.test.jsx` | Тесты рассказа-знакомства в `MemoryStory` и плеера |
+| `src/app/ShellNav.intro.test.jsx` | Тесты появления вкладки «Память» и блокировки панели на время рассказа |
+| `src/app/useSplashGone.js` | Хук «заставка ушла» (вынесен из `ShellV2`) |
+| `src/styles/intro.css` | Стили приглашения, появления вкладки и запертой панели навигации |
+| `e2e/newbie-intro.spec.js` | Сценарии знакомства в настоящем приложении на заглушке сервера (9 сценариев, 375 и 320) |
+| `e2e/helpers/introStubs.js` | Заглушки игры, часов и сервера для сценариев знакомства |
 | `dialog/engine/dialogAid.js` | Помощь в сцене: пилюли после молчания, «Пит, помоги», образец после трёх неудач (ход ждёт ответа) |
 | `dialog/engine/dialogSpeak.js` | Реплики режиссёра и вопрос хода |
 | `dialog/engine/dialogAnswerTexts.js` | Все принимаемые ответы хода — для букв клавиатуры |

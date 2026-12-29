@@ -33,6 +33,11 @@ const shot = async name => { if (shots.has(name)) return; shots.add(name); await
 const root = () => page.evaluate(() => { const r = document.querySelector('[data-testid="wl"]'); return r ? { act: r.dataset.act, sid: r.dataset.sid } : null })
 
 await page.goto(`${BASE}?lines=1${process.env.QUERY ? `&${process.env.QUERY}` : ''}`)
+if (process.env.FLOW === '1') { // весь сценарий: приглашение Пита в «ленте» → «Играем» → настоящая игра → вкладка «Память» и рассказ
+  await page.waitForSelector('.promptSheet--intro', { timeout: 60000 }); await sleep(900); await shot('00-invite')
+  console.log('до игры:', JSON.stringify(await page.evaluate(() => ({ ...window.__flow, learnBtn: !!document.querySelector('[data-testid="stand-learn"]'), memoryBtn: !!document.querySelector('[data-nav="learn"]') }))))
+  await page.click('.promptSheet--intro .promptSheetBtn')
+}
 await page.waitForSelector('[data-testid="intro-begin"]:not([disabled])', { timeout: 60000 })
 console.log('лесенка:', JSON.stringify(await page.evaluate(() => ({ source: window.__ready.source, words: window.__ready.ladder.map(w => `${w.text} ${w.level}`), dropped: window.__ready.dropped }))))
 const TR = await page.evaluate(() => Object.fromEntries(window.__ready.ladder.map(w => [w.text, w.translation]))) // проход B голосом: на пилюле слово, говорить нужно перевод
@@ -77,6 +82,17 @@ if (await page.$('[data-testid="race-summary"]')) {
   console.log('итог на экране:', JSON.stringify(await page.evaluate(() => ({ phrase: !!document.querySelector('[data-testid="race-summary-phrase"]'), xp: !!document.querySelector('[data-testid="race-summary-xp"]'), buttons: [...document.querySelectorAll('[data-testid="race-summary"] button')].map(b => b.textContent.trim()) }))))
   const btn = await page.evaluateHandle(() => [...document.querySelectorAll('[data-testid="race-summary"] button')].find(b => /Дальше/.test(b.textContent)))
   if (btn.asElement()) await btn.asElement().click()
+}
+if (process.env.FLOW === '1') { // после реплики Пита: слой игры снят, вкладка «Память» появилась, идёт рассказ
+  const tSaid = Date.now()
+  await page.waitForSelector('[data-nav="learn"]', { timeout: 15000 }); await sleep(250); await shot('60-tab-pop')
+  console.log('вкладка:', JSON.stringify(await page.evaluate(() => ({ ...window.__flow, story: !!window.__flow.story, pop: document.querySelector('[data-nav="learn"]').className, game: !!document.querySelector('[data-testid="wl"]'), sheet: !!document.querySelector('[data-testid="intro-sheet"]') }))))
+  await page.waitForSelector('[data-testid="intro-story"]', { timeout: 15000 }); console.log('рассказ через', Date.now() - tSaid, 'мс после появления итога'); await sleep(500); await shot('61-story')
+  const lines = []
+  for (let i = 0; i < 8; i++) { lines.push(await page.textContent('.memStoryLine--now')); if (await page.$('[data-testid="intro-story-cta"]')) break; await page.click('.memStoryNext'); await sleep(200) }
+  await shot('62-story-end'); console.log('рассказ:', JSON.stringify([...new Set(lines)]))
+  await page.click('[data-testid="intro-story-cta"]'); await sleep(800); await shot('63-feed-after')
+  console.log('после «В ленту»:', JSON.stringify(await page.evaluate(() => ({ ...window.__flow, learnBtn: !!document.querySelector('[data-testid="stand-learn"]'), memoryBtn: !!document.querySelector('[data-nav="learn"]'), game: !!document.querySelector('[data-testid="wl"]'), guestMemory: Object.keys(JSON.parse(localStorage.getItem('pithy_guest_memory_v1') || '{}')), seeded: JSON.parse(localStorage.getItem('pithy_intro_v1')).result?.seeded }))))
 }
 await sleep(2500); await shot('50-after')
 const res = await page.evaluate(() => ({ intro: window.__intro, said: window.__said ?? null, state: JSON.parse(localStorage.getItem('pithy_intro_v1') || 'null'), resume: localStorage.getItem('pithy_race_resume_v1'), scroll: document.documentElement.scrollWidth }))
