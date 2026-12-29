@@ -110,10 +110,16 @@ export function applySignal(level, signal, now = Date.now()) {
       return level
     }
     case 'intro': { // мини-игра «Знакомство» (pitrace/intro/introResult.introSignal): каждое слово — своё наблюдение со своим весом и осью
+      // Модель односторонняя и зависит от порядка, а игра идёт от простых слов к трудным, поэтому наблюдения игры считаем так:
+      //  • сначала промахи, потом верные ответы — иначе один промах на трудном слове в конце перечёркивал верные ответы на словах
+      //    попроще (они шли раньше и «ничего не сказали», пока уровень был выше них);
+      //  • ответ, который ничего нового не говорит (верно на слове ниже уровня, мимо на слове выше), пропускаем целиком — иначе
+      //    лёгкие слова «съедают» неопределённость, и трудное слово уже почти не двигает уровень: сильный оставался бы на середине.
+      const obs = (Array.isArray(s.obs) ? s.obs : []).filter(o => AXES.includes(o?.axis) && o.at >= 0 && o.weight > 0)
       let out = level
-      for (const o of Array.isArray(s.obs) ? s.obs : []) {
-        if (!AXES.includes(o?.axis) || !(o.at >= 0) || !(o.weight > 0)) continue
-        out = observeAxes(out, o.axis, o.at, !!o.ok, Math.min(1, o.weight) * w, now)
+      for (const o of [...obs.filter(x => !x.ok), ...obs.filter(x => x.ok)]) {
+        const ax = out[o.axis], told = o.ok ? o.at + MARGIN_OK > ax.level : o.at - MARGIN_FAIL < ax.level
+        if (told) out = observeAxes(out, o.axis, o.at, !!o.ok, Math.min(1, o.weight) * w, now)
       }
       return out
     }

@@ -7,6 +7,7 @@ import { INTRO_STORY } from '../learn/memoryStoryText.js'
 import { flowView, isExisting, needsReady, storyOf, READY_WAIT_MS, SEED_WAIT_MS, STORY_DELAY_MS } from './introFlow.js'
 import { seedMistakes, seedWithin } from './introSeed.js'
 import { onRequestIntro, trackIntro } from './introEvents.js'
+import { syncIntroLevel } from './introLevel.js'
 
 // Знакомство в оболочке (ShellV2): один хук ведёт весь сценарий — приглашение в ленте, игра, вкладка «Моя память» с рассказом
 // Пита, замки. Решения — чистые функции introFlow.js; здесь только загрузка, запись и переходы.
@@ -39,6 +40,12 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
     beginIntroSession().then(s => { if (live) { setState(s); setNow(Date.now()) } })
     return () => { live = false }
   }, [userId])
+
+  // Уровень из игры — в профиль уровня, один раз (introLevel.js): сразу после игры, при открытии с несведённым итогом, после входа гостя
+  useEffect(() => {
+    if (!state?.result?.signal) return
+    syncIntroLevel(userId).then(s => { if (s) setState(s) })
+  }, [state, userId])
 
   const completed = useMemo(() => getCompletedLessons().size, [view]) // eslint-disable-line react-hooks/exhaustive-deps -- перечитываем вместе с памятью
   const existing = isExisting(view, completed, viewError)

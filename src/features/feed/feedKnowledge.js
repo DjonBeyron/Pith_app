@@ -3,6 +3,7 @@ import { KNOW_STEP } from '../learn/learnView.js'
 import { levelOfStep } from '../../shared/lib/memory/memoryLevels.js'
 import { seeded } from '../../shared/lib/ranking/seeded.js'
 import { effectiveDifficulty } from '../../shared/lib/level/effectiveDifficulty.js'
+import { DIFF_TO_LEVEL } from '../../shared/lib/level/levelRules.js'
 
 // Лента и память слов (этап 6 системы повторения, PROJECT.md → «Лента»):
 // что во фразе знакомо, подсветка слов и порядок рекомендаций. Чистые функции:
@@ -55,21 +56,28 @@ export const daySeed = today => [...today].reduce((h, c) => (h * 31 + c.charCode
 // Среди равных — порядок админа. Каждая 6-я позиция — случайная фраза из
 // хвоста (чтобы лента не замыкалась на знакомом). Холодный старт (память
 // пуста) — порядок админа как есть.
-export function rankFeed(modules, { stepOf, lessonWord, skipped = new Set(), seed = 1 } = {}) {
-  if (!stepOf?.size || modules.length < 2) return modules
+// level — уровень слушателя после игры-знакомства (feedLevelFit.fitLevel; null — у всех остальных, порядок прежний). С ним внутри
+// каждой ступени памяти раньше идёт фраза, чья сложность «на слух» ближе к уровню ear (вместо «проще — раньше» у временных слов),
+// а холодный старт — весь по близости к уровню. Сложность не задана — считается «легко».
+export function rankFeed(modules, { stepOf, lessonWord, skipped = new Set(), seed = 1, level = null } = {}) {
+  const ear = level?.ear?.level ?? null
+  if ((!stepOf?.size && ear == null) || modules.length < 2) return modules
+  const cold = !stepOf?.size
+  const far = d => +Math.abs((DIFF_TO_LEVEL[d] ?? DIFF_TO_LEVEL[1]) - ear).toFixed(3)
   const skippedWords = new Set(modules.filter(m => skipped.has(m.id)).flatMap(m => moduleWords(m.lessonIds, lessonWord)))
   const scored = modules.map((m, i) => {
     const words = moduleWords(m.lessonIds, lessonWord)
-    const info = phraseInfo(words, stepOf)
+    const info = cold ? { newWords: [], shaky: [] } : phraseInfo(words, stepOf)
     let tier = 1
-    if (!words.length) tier = 2
+    if (cold) tier = 0
+    else if (!words.length) tier = 2
     else if (info.newWords.length === words.length) tier = 3
     else if (info.shaky.length || info.newWords.length <= 2) tier = 0
     if (skipped.has(m.id) || words.some(w => skippedWords.has(w))) tier += 1
     // Сложность — голоса от порога либо сложность админа (effectiveDifficulty); иначе сырая медиана curricula.difficulty; нет — «легко»
     return { m, i, tier, diff: effectiveDifficulty(m) ?? (Number(m.difficulty) || 1) }
   })
-  scored.sort((a, b) => a.tier - b.tier || (a.tier >= 3 ? a.diff - b.diff : 0) || a.i - b.i)
+  scored.sort((a, b) => a.tier - b.tier || (ear != null ? far(a.diff) - far(b.diff) : a.tier >= 3 ? a.diff - b.diff : 0) || a.i - b.i)
   const out = scored.map(s => s.m)
   const rand = seeded(seed)
   for (let pos = 5; pos < out.length - 1; pos += 6) {

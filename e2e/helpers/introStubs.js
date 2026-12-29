@@ -4,11 +4,28 @@
 //  • introReady.js  → «игра собирается» (лесенка из восьми слов) или настоящий модуль (тогда на заглушке бэкенда слов мало — игра не собирается);
 //  • IntroOverlay.jsx → экран с тремя кнопками: «сыграть» (introPlaying → introPlayed(итог) → onSaid(итог), как настоящий слой),
 //    «бросить» (introPlaying → introAborted → onClose), «закрыть» (onClose без игры). Итог игры — window.__introOutcome.
+import { curricula } from './newbieBackend.js'
+
 const WORDS = ['keep', 'you', 'nice', 'thank', 'where', 'good', 'morning', 'later']
+
+// Модули стенда со сложностью от админа: порядок админа начинается с трудных (3, 2, 1, 3, 2, 1…) — по первой фразе ленты видно,
+// на какой уровень она целится. Номер фразы — в адресе её ролика (?n=…)
+export const diffOf = n => 3 - (n % 3)
+export const curriculaWithDifficulty = curricula.map((m, i) => ({ ...m, difficulty_admin: diffOf(i) }))
+
+// Ступени слов лесенки (как у автоподбора: A1×4, A2×3, B1) и наблюдения для модели уровня — те же веса, что считает игра для
+// ответов тапом (pitrace/intro/introResult.js): верно 0,6, мимо 0,8; ось слуха — ×0,7
+const STEPS = [1, 1, 1, 1, 2, 2, 2, 3], AT = { 1: 0.2, 2: 0.4, 3: 0.6 }
+const obsOf = mistakes => ['vocab', 'ear'].flatMap(axis => WORDS.map((w, i) => {
+  const ok = !mistakes.includes(w), weight = (ok ? 0.6 : 0.8) * (axis === 'ear' ? 0.7 : 1)
+  return { axis, at: AT[STEPS[i]], ok, weight: +weight.toFixed(3) }
+}))
+export const WEAK = ['where', 'good', 'morning', 'later'] // слабый результат: мимо во всех словах A2 и B1 (в модулях стенда этих слов нет)
+export const STRONG = []                                   // сильный: всё верно
 
 export const outcomeOf = (mistakes = ['keep', 'you']) => {
   const words = WORDS.map((w, i) => ({ word: w, translation: `пер-${w}`, level: 'A1', step: 1, moduleId: `nb-m${i}`, lessonId: `nb-l${i}`, a: mistakes.includes(w) ? 'wrong' : 'ok', b: 'ok', acc: mistakes.includes(w) ? 50 : 100 }))
-  return { v: 1, mode: 'tap', tapA: true, tapB: true, signal: { type: 'intro', obs: [] }, metrics: { words: 16, ok: 16 - mistakes.length, wrong: mistakes.length }, words, mistakes: mistakes.map(m => words.find(w => w.word === m)) }
+  return { v: 1, mode: 'tap', tapA: true, tapB: true, signal: { type: 'intro', obs: obsOf(mistakes) }, metrics: { words: 16, ok: 16 - mistakes.length, wrong: mistakes.length }, words, mistakes: mistakes.map(m => words.find(w => w.word === m)) }
 }
 
 const READY_JS = `export const WHY_TEXT = {}
@@ -50,14 +67,15 @@ export const shiftClock = (page, ms) => page.addInitScript(off => {
   window.Date = Shifted
 }, ms)
 
-// Профиль вошедшего с колонками знакомства и RPC set_intro_result / memory_seed_word — как на сервере (сведение по максимуму).
+// Профиль вошедшего с колонками знакомства и уровня и RPC set_intro_result / set_level_profile / memory_seed_word — как на сервере (сведение по максимуму).
 // seedOk: false — запись слова в память «не удалась» (ответ без ok)
 export function introServer({ seedOk = true } = {}) {
   const row = { id: 'nb-user-1', intro_done_at: null, intro_skipped_at: null, intro_declines: 0, intro_result: null, intro_offered_at: null, intro_played_at: null }
   const seeded = []
   return {
     row, seeded,
-    tables: { user_profiles: () => [row] },
+    // Профиль уровня приложение читает запросом .single() — ему нужна одна строка-объект, остальным чтениям — список
+    tables: { user_profiles: query => (/ear_level/.test(query) ? row : [row]) },
     rpc: {
       set_intro_result: body => {
         const s = body?.p_state ?? {}
@@ -69,6 +87,8 @@ export function introServer({ seedOk = true } = {}) {
         row.intro_result = s.result ?? row.intro_result
         return { ok: true, ...row }
       },
+      // Профиль уровня (shared/api/levelApi.js): сервер хранит присланное — при следующем открытии приложение читает его отсюда
+      set_level_profile: body => { Object.assign(row, { ear_level: body?.p_ear, ear_sigma: body?.p_ear_sigma, vocab_level: body?.p_vocab, vocab_sigma: body?.p_vocab_sigma }); return null },
       memory_seed_word: body => { if (!seedOk) return { ok: false, reason: 'stub' }; seeded.push(body?.p_word); return { ok: true, word: body?.p_word, created: true } },
     },
   }

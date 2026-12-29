@@ -7,6 +7,7 @@ import { latchRank } from './feedKnowledge.js'
 import { setModuleLookup, lookupFromModules } from '../../shared/lib/level/levelFeed.js'
 import { MIN_DIFFICULTY_VOTES } from '../../shared/api/difficultyApi.js'
 import { rankFeedByConfig } from './feedRankEngine.js'
+import { useFitLevel, useFitJump } from './feedLevelFit.js'
 import { publishedFeedModules } from './feedModuleShape.js'
 import { onFeedJump } from './catch/catchForce.js'
 import { useAdmin } from '../../app/AdminContext.jsx'
@@ -37,6 +38,7 @@ export function useFeedModules(startedIds, visible = true, freshRank = null) {
   const [latchedConfig, setLatchedConfig] = useState(freshConfig)
   const config = latchRank(latchedConfig, freshConfig, visible)
   if (config !== latchedConfig) setLatchedConfig(config)
+  const fit = useFitLevel(visible) // уровень после игры-знакомства (feedLevelFit.js); null — порядок прежний
   const [loaded, setModules] = useState(null) // null = загрузка
   const [error, setError] = useState('')
   const [rankWaitOver, setRankWaitOver] = useState(false)
@@ -130,9 +132,10 @@ export function useFeedModules(startedIds, visible = true, freshRank = null) {
   // Круг рекомендаций — только не начатые модули, по карте памяти. Считается при
   // сборке списка (useMemo), не на каждый рендер; движок — по конфигу (feedRankEngine.js)
   const ranked = useMemo(
-    () => rankFeedByConfig((modules ?? []).filter(m => !startedIds.has(m.id)), rank, config),
-    [modules, startedIds, rank, config],
+    () => rankFeedByConfig((modules ?? []).filter(m => !startedIds.has(m.id)), rank, config, fit),
+    [modules, startedIds, rank, config, fit],
   )
+  useFitJump(fit, ranked, setPinnedId) // уровень появился после игры-знакомства — лента встаёт на первую фразу нового порядка
   // «Лесенка» второго визита: 5 фраз по нарастанию сложности первыми, остальные как были (ladder/, невидима)
   const laddered = useLadderFeed(ranked)
   // Песочница админа (scene/sandbox/): один синтетический модуль В НАЧАЛО круга, мимо ранжирования и латча

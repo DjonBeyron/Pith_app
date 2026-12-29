@@ -10,14 +10,17 @@ import { rankFeed, moduleWords, phraseInfo } from './feedKnowledge.js'
 // Без памяти (rank null) оба пути отдают порядок админа — первая выдача ждёт
 // память до RANK_WAIT_MS (useFeedModules), дальше круг держит latchRank.
 
-export function buildRankCtx(rank) {
+// fit — уровень после игры-знакомства (feedLevelFit.js; null — нет): legacy ставит по нему фразы внутри ступеней памяти, weighted
+// считает сигнал level_fit с его весом из конфига, хотя в админке он ещё «собираем» (ctx.force).
+export function buildRankCtx(rank, fit = null) {
   const lessonWord = rank?.lessonWord
   return {
     stepOf: rank?.stepOf,
     skipped: rank?.skipped ?? new Set(),
     seed: rank?.seed ?? 1,
     minDifficultyVotes: MIN_DIFFICULTY_VOTES,
-    level: getLevel(), // профиль уровня слушателя — для сигнала level_fit
+    level: fit ?? getLevel(), // профиль уровня слушателя — для сигнала level_fit
+    force: fit ? ['level_fit'] : [],
     analyze(m) {
       const words = moduleWords(m.lessonIds, lessonWord)
       return { words, info: rank?.stepOf ? phraseInfo(words, rank.stepOf) : { total: words.length, newWords: words, shaky: [] } }
@@ -25,8 +28,8 @@ export function buildRankCtx(rank) {
   }
 }
 
-export function rankFeedByConfig(modules, rank, config) {
-  if (config?.engine !== 'weighted') return rankFeed(modules, rank ?? undefined)
+export function rankFeedByConfig(modules, rank, config, fit = null) {
+  if (config?.engine !== 'weighted') return rankFeed(modules, fit ? { ...(rank ?? {}), level: fit } : rank ?? undefined)
   if (!rank || modules.length < 2) return modules
-  return rankModulesOrder(modules, buildRankCtx(rank), config)
+  return rankModulesOrder(modules, buildRankCtx(rank, fit), config)
 }

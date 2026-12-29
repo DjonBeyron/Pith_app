@@ -18,6 +18,7 @@ let off = null // отписка от onTrack, null — слежение вык�
 let timer = null
 let pending = false // есть изменения, не ушедшие на сервер
 let inflight = null // { user, promise } — идущая загрузка профиля
+let synced = null // { user, how } — итог последней загрузки (levelSync)
 const listeners = new Set()
 
 export function getLevel() {
@@ -65,14 +66,35 @@ function scheduleServerSave() {
   if (!timer) timer = setTimeout(flushServer, SERVER_SAVE_MS)
 }
 
-function handleEvent(name, props) {
-  const signal = signalFromEvent(name, props, lookup)
-  if (!signal) return
+function commit(signal) {
   const next = applySignal(getLevel(), signal)
-  if (next === getLevel()) return // неоднозначный сигнал — уровень не менялся
+  if (next === getLevel()) return false // неоднозначный сигнал — уровень не менялся
   setLevel(next)
   saveLevel(next)
   scheduleServerSave()
+  return true
+}
+
+function handleEvent(name, props) {
+  const signal = signalFromEvent(name, props, lookup)
+  if (signal) commit(signal)
+}
+
+// Сигнал не из журнала — итог игры-знакомства (features/intro/introLevel.js): в уровень сразу, вошедшему на сервер без ожидания
+// (после игры человек может закрыть приложение). → true — уровень сдвинулся
+export function applyLevelSignal(signal) {
+  const moved = commit(signal)
+  if (moved) flushServer()
+  return moved
+}
+
+// Чем кончилось последнее чтение профиля уровня для пользователя user ('' — гость): 'carried' — уровень устройства (гостя) ушёл в
+// пустой профиль, 'fetched' — взят уровень профиля (уровень устройства отброшен), 'local' — остался уровень устройства.
+// null — профиль этого пользователя не читали (другой пользователь или слежение не запущено)
+export function levelSync(user) {
+  const id = user || ''
+  if (inflight?.user === id) return inflight.promise
+  return Promise.resolve(synced?.user === id ? synced.how : null)
 }
 
 // Голос сложности (useFeedSocial): отдельного события в журнале нет (имя нужно вносить в белый список app_event_names)
@@ -87,18 +109,19 @@ async function syncProfile(user) {
   // Пока грузили, пришли сигналы (есть наблюдения) — локальный уровень свежее серверного, его и отправим.
   // Объект мог смениться и без сигналов (параллельная загрузка «гость → вошедший» успела записать пустой профиль):
   // тогда слать на сервер нечего — начальные 0.5/0.35 без единого наблюдения не должны затирать профиль
-  if (level !== before && hasObs(level)) { scheduleServerSave(); return }
+  if (level !== before && hasObs(level)) { scheduleServerSave(); return 'local' }
   if (user && !hasObs(fetched) && hasObs(before)) {
     saveLevelProfile(before).catch(() => { pending = true; scheduleServerSave() }) // перенос гостя
-    return
+    return 'carried'
   }
   setLevel(fetched)
   saveLevel(fetched)
+  return user ? 'fetched' : 'local'
 }
 
 function reload(user) {
   if (inflight?.user === user) return inflight.promise
-  const promise = syncProfile(user).catch(() => {}).finally(() => { if (inflight?.promise === promise) inflight = null })
+  const promise = syncProfile(user).catch(() => null).then(how => { if (inflight?.promise === promise) { inflight = null; synced = { user, how } } return how })
   inflight = { user, promise }
   return promise
 }
@@ -149,7 +172,7 @@ export function stopLevelTracking() {
 export function _resetLevelFeed() {
   stopLevelTracking()
   clearTimeout(timer)
-  level = null; timer = null; userId = ''; pending = false; inflight = null
+  level = null; timer = null; userId = ''; pending = false; inflight = null; synced = null
   lookup = { difficultyOf: () => null }
   listeners.clear()
 }

@@ -68,7 +68,11 @@ export async function saveIntro(state) {
   const uid = await userId()
   if (!uid || (local.owner && local.owner !== uid)) return local
   const back = await pushProfileIntro(local)
-  return back ? writeIntro(mergeIntro({ ...local, owner: uid }, back, uid)) : writeIntro({ ...local, owner: uid })
+  // Пока шёл запрос, на устройство могли записать ещё (отметки итога: слова положены, уровень учтён) — сводим ответ с тем, что на
+  // устройстве СЕЙЧАС, а не со снимком до запроса: иначе поздний ответ стёр бы отметку, и уровень игры применился бы второй раз
+  const cur = readIntro()
+  if (cur.owner && cur.owner !== uid) return cur
+  return back ? writeIntro(mergeIntro({ ...cur, owner: uid }, back, uid)) : writeIntro({ ...cur, owner: uid })
 }
 
 const act = fn => (...args) => saveIntro(fn(readIntro(), ...args))

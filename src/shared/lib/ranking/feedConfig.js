@@ -124,10 +124,11 @@ export function clampConfigStep(prevCfg, nextCfg, maxStep = 20) {
   return next
 }
 
-// Включённые live-сигналы с нормализованными весами (сумма = 1); пусто — если все 0
-export function activeWeights(config) {
+// Включённые live-сигналы с нормализованными весами (сумма = 1); пусто — если все 0.
+// force — id сигналов, которые считаются со своим весом, даже если выключены или ещё не live (их включает сама лента, не админ)
+export function activeWeights(config, force = []) {
   const cfg = normalizeConfig(config)
-  const on = Object.entries(cfg.signals).filter(([id, s]) => s.enabled && s.weight > 0 && isLiveSignal(id))
+  const on = Object.entries(cfg.signals).filter(([id, s]) => s.weight > 0 && ((s.enabled && isLiveSignal(id)) || force?.includes(id)))
   const total = on.reduce((acc, [, s]) => acc + s.weight, 0)
   return total > 0 ? new Map(on.map(([id, s]) => [id, s.weight / total])) : new Map()
 }

@@ -34,7 +34,7 @@ function reasonsOf(parts) {
 
 export function rankModules(modules, ctx = {}, config = null) {
   const cfg = normalizeConfig(config)
-  const weights = activeWeights(cfg)
+  const weights = activeWeights(cfg, ctx.force) // ctx.force — сигналы, которые лента считает и без тумблера (level_fit после игры-знакомства)
   const { items, full } = buildItems(modules ?? [], ctx)
   const ranked = items.map(item => {
     const parts = []

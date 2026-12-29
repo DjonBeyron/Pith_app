@@ -79,4 +79,16 @@ describe('вошедший', () => {
     viewSession.mockResolvedValue({ user: { id: 'u1' } }); select.mockResolvedValue({ data: null, error: { message: 'Failed to fetch' } }); rpc.mockResolvedValue({ data: null, error: { message: 'Failed to fetch' } })
     expect((await loadIntro()).step).toBe('offered'); expect((await introDeclined(T)).declines).toBe(1)
   })
+  it('поздний ответ сервера не стирает отметку, записанную на устройство, пока шёл запрос (уровень игры не применится второй раз)', async () => {
+    writeIntro({ ...emptyIntro(), owner: 'u1' })
+    viewSession.mockResolvedValue({ user: { id: 'u1' } })
+    const echo = p_state => ({ data: { ok: true, ...Object.fromEntries(Object.entries(p_state).map(([k, v]) => [`intro_${k}`, v])) }, error: null })
+    let release
+    rpc.mockImplementationOnce((_n, { p_state }) => new Promise(r => { release = () => r(echo(p_state)) })).mockImplementation(async (_n, { p_state }) => echo(p_state))
+    const slow = introPlayed({ mode: 'tap', signal: { type: 'intro', obs: [1] } }, T) // запрос «сыграно» завис
+    await vi.waitFor(() => expect(release).toBeTypeOf('function'))
+    await saveIntro({ ...readIntro(), result: { ...readIntro().result, levelAt: 5, levelFor: 'u1' } }) // тем временем уровень учтён
+    release(); await slow
+    expect(readIntro().result).toMatchObject({ mode: 'tap', levelAt: 5, levelFor: 'u1' })
+  })
 })
