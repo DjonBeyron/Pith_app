@@ -62,7 +62,8 @@ export function ladderCandidates(deps = {}) {
   return out
 }
 
-const whyNot = c => (!c ? 'нет среди слов опубликованных модулей (или нет перевода)' : c.stop ? 'служебное слово' : !c.lessonId ? 'нет урока-слова' : !c.voiced ? 'нет озвучки слова или перевода' : null)
+/** Почему слово не годится в лесенку (null — годится); этим же пользуется форма админки (admin/ladder/ladderForm.js) */
+export const whyNot = c => (!c ? 'нет среди слов опубликованных модулей (или нет перевода)' : c.stop ? 'служебное слово' : !c.lessonId ? 'нет урока-слова' : !c.voiced ? 'нет озвучки слова или перевода' : null)
 const item = (c, level) => ({ text: c.text, translation: c.translation, level, step: stepOf(level), moduleId: c.moduleId, lessonId: c.lessonId })
 
 /** Лесенка по настройке: { ladder, dropped: [{ word, why }] } */

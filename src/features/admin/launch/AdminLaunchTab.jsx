@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react'
 import { loadLaunchData } from './launchLoad.js'
 import { buildLaunchStats } from './launchStats.js'
 import LaunchRow from './LaunchRow.jsx'
+import AdminLadderCard from '../ladder/AdminLadderCard.jsx'
 import '../../../styles/admin-launch.css'
 
 // Админ → «Запуск»: готово ли наполнение, чтобы приложение жило для новых пользователей. Одна сводка сверху
 // («Готово к запуску: N из M условий») и список условий: сколько есть, сколько нужно минимум, сколько не хватает
 // и зачем это нужно; при нехватке раскрывается список конкретных фраз/слов. Пороги — launchThresholds.js,
 // подсчёт — launchStats.js (тот же отчёт печатает scripts/launch-stats.mjs для GitHub Actions).
+// Ниже — «Лесенка первой игры»: слова игры-знакомства для нового человека (ladder/AdminLadderCard.jsx).
 export default function AdminLaunchTab() {
   const [res, setRes] = useState(null) // null — загрузка; { stats } | { error }
   const [tick, setTick] = useState(0)
@@ -53,6 +55,8 @@ export default function AdminLaunchTab() {
           </div>
         </>
       )}
+
+      <AdminLadderCard />
     </div>
   )
 }

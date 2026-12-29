@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ladder form</title>
+<style>body{margin:0;background:#0e1013;color:#fff;font-family:system-ui}#root{padding:12px}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд формы «Лесенка первой игры» (dev, в сборку не входит): карточка из Админ → «Запуск» отдельно от админки, с настоящими
+// запросами (сеть подменяет сценарий e2e/newbie-ladder-form.spec.js). window.__introReady() — что соберёт игра-знакомство:
+// тем же кодом, что у игрока (pitrace/intro/introReady.js), со свежими данными.
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import AdminLadderCard from '/src/features/admin/ladder/AdminLadderCard.jsx'
+import { introReady } from '/src/features/pitrace/intro/introReady.js'
+import { clearPlanDepsCache } from '/src/features/pitrace/plan/racePlanSources.js'
+
+window.__introReady = async () => { clearPlanDepsCache(); const r = await introReady(); return { ok: r.ok, why: r.why, source: r.source, plan: !!r.plan, planWords: (r.plan?.words ?? []).map(w => w.text), ladder: r.ladder.map(w => [w.text, w.level]), dropped: r.dropped } }
+createRoot(document.getElementById('root')).render(React.createElement(AdminLadderCard))
+</script></body></html>

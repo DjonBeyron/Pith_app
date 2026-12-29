@@ -1493,6 +1493,15 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/intro/introXp.test.jsx` | Тесты XP знакомства: расчёт, однократность, гость, экран, сторожа |
 | `src/features/pitrace/intro/IntroXpRow.jsx` | Строка XP на итоге игры-знакомства — только когда XP начислен |
 | `e2e/newbie-intro-xp.spec.js` | Сценарии начисления XP за знакомство: вошедший, второе устройство, сервер без миграции, гость |
+| `src/features/admin/ladder/ladderForm.js` | Чистая логика формы «Лесенка первой игры»: слова для выбора с причинами негодности, проверка 6–8, предупреждения, поиск |
+| `src/features/admin/ladder/useLadderForm.js` | Состояние формы лесенки: загрузка, черновик правок, сохранение `intro_ladder`, возврат к автоподбору |
+| `src/features/admin/ladder/AdminLadderCard.jsx` | Карточка «Лесенка первой игры» во вкладке админки «Запуск» |
+| `src/features/admin/ladder/LadderRows.jsx` | Слова лесенки по порядку: уровень, вверх / вниз, убрать, причина негодности |
+| `src/features/admin/ladder/LadderPicker.jsx` | Выбор слова в лесенку с поиском; негодное взять нельзя |
+| `src/features/admin/ladder/ladderForm.test.jsx` | Тесты логики формы лесенки и рендера строк |
+| `src/styles/admin-ladder.css` | Стили карточки лесенки (рассчитано на 320) |
+| `e2e/newbie-ladder-form.spec.js` | Путь владельца по форме лесенки в браузере на заглушке сервера (375 / 320 / 1280) |
+| `_stand/ladder/index.html` | Стенд формы лесенки отдельно от админки |
 | `dialog/engine/dialogAid.js` | Помощь в сцене: пилюли после молчания, «Пит, помоги», образец после трёх неудач (ход ждёт ответа) |
 | `dialog/engine/dialogSpeak.js` | Реплики режиссёра и вопрос хода |
 | `dialog/engine/dialogAnswerTexts.js` | Все принимаемые ответы хода — для букв клавиатуры |

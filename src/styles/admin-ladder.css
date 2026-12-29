@@ -1,0 +1,42 @@
+/* ── Admin → Запуск → «Лесенка первой игры» (admin/ladder/AdminLadderCard.jsx, LadderRows.jsx, LadderPicker.jsx) ──
+   Каркас и подсказки — общие классы админки (admin-errors.css: aeHead/aeTitle/aeRefresh/aeHint/aeError). Рассчитано на 320 px:
+   управление строки переносится на свою строку, длинные слова ломаются, горизонтального скролла нет. */
+.ldCard { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding: 12px; border: 1px solid #23262d; border-radius: 12px; background: #111318; min-width: 0; max-width: 720px; }
+.ldNow { padding: 10px 12px; border-radius: 10px; border: 1px solid #2a2d35; background: #14161b; font-size: 13px; color: #ddd; }
+.ldNowOk { border-color: #4d6b1c; background: #161d0e; color: #b6fe3b; }
+.ldNowWarn { border-color: #6b5a1c; background: #1d190e; color: #e0b34a; }
+.ldNowBad { border-color: #6b2a2a; background: #1d1010; color: #f87171; }
+.ldCount { font-size: 13px; color: #aaa; }
+.ldCount b { color: #e8e8e8; }
+.ldWarn { margin: 0; font-size: 12px; color: #e0b34a; }
+.ldBlock { margin: 0; font-size: 13px; color: #f87171; }
+.ldOk { margin: 0; font-size: 13px; color: #b6fe3b; }
+
+.ldRows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ldRow { padding: 8px 10px; border: 1px solid #23262d; border-radius: 10px; background: #14161b; min-width: 0; }
+.ldRowBad { border-color: #6b2a2a; background: #1d1010; }
+.ldRowTop, .ldCandTop { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ldNum { flex-shrink: 0; width: 16px; font-size: 12px; color: #777; }
+.ldWord { font-size: 15px; font-weight: 700; color: #e8e8e8; overflow-wrap: anywhere; }
+.ldTr { flex: 1; min-width: 0; font-size: 13px; color: #aaa; overflow-wrap: anywhere; }
+.ldLevel { flex-shrink: 0; font-size: 12px; font-weight: 700; color: #b6fe3b; }
+.ldMod { margin-top: 2px; font-size: 11px; color: #777; overflow-wrap: anywhere; text-align: left; }
+.ldWhy { margin-top: 4px; font-size: 12px; color: #f87171; }
+.ldCtl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.ldLevels, .ldMoves { display: flex; gap: 3px; }
+.ldLvl, .ldBtn { min-width: 36px; min-height: 36px; padding: 0 6px; border: 1px solid #2a2d35; border-radius: 8px; background: transparent; color: #aaa; font: inherit; font-size: 13px; cursor: pointer; }
+.ldLvlOn { border-color: #b6fe3b; background: rgba(182, 254, 59, 0.12); color: #b6fe3b; font-weight: 700; }
+.ldDel { color: #f87171; }
+.ldLvl:disabled, .ldBtn:disabled { opacity: 0.35; cursor: default; }
+
+.ldAdd { min-height: 40px; border: 1px dashed #3a3e48; border-radius: 10px; background: transparent; color: #ccc; font: inherit; font-size: 14px; cursor: pointer; }
+.ldAdd:disabled { opacity: 0.5; cursor: default; }
+.ldPick { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #2a2d35; border-radius: 10px; background: #0e1014; min-width: 0; }
+.ldPickHead { display: flex; gap: 6px; }
+.ldSearch { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid #2a2d35; border-radius: 8px; background: #14161b; color: #e8e8e8; font: inherit; font-size: 16px; }
+.ldPickList { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
+.ldCand { display: flex; flex-direction: column; padding: 8px 10px; border: 1px solid #23262d; border-radius: 8px; background: #14161b; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.ldCand:disabled { opacity: 0.55; cursor: default; }
+.ldCandBad .ldLevel, .ldCandBad .ldMod { color: #f87171; }
+.ldBtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ldBtns .primaryBtn:disabled, .ldBtns .aeRefresh:disabled { opacity: 0.45; cursor: default; }
