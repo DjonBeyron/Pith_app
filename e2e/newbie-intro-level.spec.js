@@ -3,6 +3,7 @@ import { prepareNewbie } from './helpers/newbieSteps.js'
 import { SESSION_KEY, fakeSession, rpcCalls } from './helpers/newbieBackend.js'
 import { stubIntroModules, introServer, curriculaWithDifficulty, diffOf, WEAK, STRONG } from './helpers/introStubs.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
+import { startGame, anyPitSlide } from './helpers/introSteps.js'
 
 // Знакомство, этап 5: уровень из первой игры подстраивает ленту. Игру заменяет заглушка (helpers/introStubs.js) с настоящими по
 // форме наблюдениями уровня; модель уровня, отметка «учтено» и порядок ленты — настоящие. У модулей стенда сложность от админа
@@ -11,7 +12,6 @@ test.use({ viewport: { width: 375, height: 812 } })
 
 const SHOTS = process.env.SHOTS
 const shot = (page, name) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : null)
-const invite = page => page.locator('.promptSheet--intro')
 const story = page => page.getByTestId('intro-story')
 const level = page => page.evaluate(() => JSON.parse(localStorage.getItem('pithy_level_v1') ?? 'null'))
 const intro = page => page.evaluate(() => JSON.parse(localStorage.getItem('pithy_intro_v1') ?? 'null'))
@@ -23,8 +23,7 @@ const firstPhrase = async page => {
 }
 
 async function playIntro(page) {
-  await expect(invite(page)).toContainText(INTRO_TEXTS.invite, { timeout: 15_000 })
-  await invite(page).getByRole('button', { name: INTRO_TEXTS.play }).click()
+  await startGame(page)
   await page.getByTestId('fake-intro-play').click()
   await expect(story(page)).toBeVisible({ timeout: 8000 })
 }
@@ -72,7 +71,7 @@ test('сильный результат — первой идёт фраза п�
   await guest(page, STRONG)
   await playIntro(page)
   const after = await level(page)
-  expect(after.ear.level).toBeGreaterThan(0.55); expect(after.vocab.level).toBeGreaterThan(0.55)
+  expect(after.ear.level).toBeGreaterThan(0.5); expect(after.vocab.level).toBeGreaterThan(0.55) // слух чуть ниже словаря: три ролика, пролистанных до игры, — тоже сигнал уровня
   await finishStory(page)
   const n = await firstPhrase(page)
   expect(diffOf(n), `первая фраза №${n}`).toBe(2) // средняя: лесенка автоподбора кончается на B1, выше она не измеряет
@@ -118,7 +117,7 @@ test('уровень действует и без знакомства: у го�
   }, [JSON.stringify(declined)])
   await openFeed(page)
   expect(await firstPhrase(page)).toBe(0) // уровня нет — порядок админа (первая фраза трудная)
-  await expect(invite(page)).toHaveCount(0)
+  await expect(anyPitSlide(page)).toHaveCount(0)
   await page.evaluate(() => sessionStorage.setItem('lvl', '1')) // следующее открытие — с уровнем в хранилище устройства
   await page.reload()
   const n = await firstPhrase(page)

@@ -8,6 +8,7 @@ import { plural } from '../../../shared/lib/plural.js'
 import { introReady, WHY_TEXT } from './introReady.js'
 import { createIntroSession } from './introSession.js'
 import { onIntroResult, onIntroSaid } from './introFinish.js'
+import RaceLoadHints from '../load/RaceLoadHints.jsx'
 import '../../../styles/say-aloud.css'
 import '../../../styles/learn-race.css'
 
@@ -21,6 +22,7 @@ import '../../../styles/learn-race.css'
 //  • onClose({ started, aborted }) — слой закрыт без сыгранной игры: started — «Начать» нажимали; aborted — вышел посреди игры.
 //  • closable={false} — без крестика (замок первого посещения: отказаться можно только кнопкой «Не сейчас» приглашения в ленте).
 // «Сыграна до итога» — пришёл счёт игры (introFinish.onIntroResult шлёт его на экране итога): выход раньше счёта не шлёт, поэтому брошенная игра итогом не станет. Логика — introSession.js.
+const INTRO_HINT_PLAN = { intro: true } // пока план грузится, подсказки уже идут
 const readHudXp = () => parseInt(document.querySelector('[data-testid="wl-xp"]')?.textContent ?? '', 10) || 0 // счётчик XP игры (WordLaneXp.jsx): «N XP»
 const words = n => `${n} ${plural(n, 'слово', 'слова', 'слов')}`
 
@@ -58,6 +60,7 @@ export default function IntroOverlay({ ready = null, onDone, onSaid, onClose, cl
         {plan && <button type="button" className="sayBtn" onClick={start} disabled={!idle} data-testid="intro-begin">{idle ? 'Начать' : status.phase === 'wait' ? 'Готовлю игру…' : 'Игра идёт'}</button>}
         {node && <RotatePhoneModule node={node} bare forceDebug={forceDebug} startRef={startRef} onStatus={setStatus} onDone={ses.gameDone} askAuto={askAuto} />}
       </div>
+      <RaceLoadHints plan={plan ?? INTRO_HINT_PLAN} on={status.phase === 'wait' && (!game || !!plan)} />
       {(closable || (game && !plan)) && <button type="button" className="rcClose" onClick={ses.close} aria-label="Закрыть" data-testid="intro-close"><X size={20} /></button>}
     </div>,
     document.body,

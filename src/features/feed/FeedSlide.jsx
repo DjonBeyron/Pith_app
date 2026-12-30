@@ -20,6 +20,7 @@ import CatchCover from './catch/CatchCover.jsx'
 import SeedWordOffer from './seed/SeedWordOffer.jsx'
 import { useCatchSlowHint } from './catch/useCatchSlowHint.js'
 import { useCatchSlideGlue } from './catch/useCatchSlideGlue.js'
+import { coachText } from '../intro/feed/introFeed.js'
 import { track } from '../../shared/lib/analytics/track.js'
 import { FEED_PHRASE_OPEN } from '../../shared/lib/analytics/eventNames.js'
 
@@ -44,6 +45,7 @@ export default function FeedSlide({
   difficulty, myDifficulty, onVoteDifficulty,
   soundOn, soundEverOn, onSoundOn, onSoundOff, onSoundBlocked, onToggleLike, onToggleSave, onLearn, // onLearn = null — входа в модуль нет (замок знакомства, features/intro)
   showSlowHint = false, onSlowHintSeen,
+  coachIndex = -1, // знакомство: какой по счёту ролик новичка (0…2) — на нём одна подсказка (features/intro/feed/introFeed.coachText)
   showRubHint = false, onRubHintSeen, onPhraseOpened, // обучающая подсказка «потри фразу» (useRubHint): показ, «воспользовался», «фраза открыта»
   knowledge = null, // { stepOf, settledOf } — память слов: цвет слов по ступеням (feedKnowledge.js)
   recall = null,    // повторение слов фразы (useFeedRecall): что к повтору, запас вариантов, лимиты
@@ -80,6 +82,7 @@ export default function FeedSlide({
   // размонтирования накрытия (ct.finished), не в кадрах ухода (v3.2.1876: рывок). Не успела подготовиться — как раньше:
   // после ухода накрытия фраза проявляется fade 200мс
   const revealed = opened || ct.finished
+  const coach = coachText(coachIndex, revealed)
   useCatchPrepare({ ct, opened, rootRef, onPrepare: () => setRevealed(true) })
   const rise = ct.mounted && ct.done && opened // накрытие заливается и гаснет над уже подготовленной фразой
   // Склейка с накрытием (счётчики DBG, --catch-cover-h без setState, принудительное задание админа на открытой фразе,
@@ -152,6 +155,7 @@ export default function FeedSlide({
             и выкатывается, когда фразу потёрли */}
         <div className="feedPhraseStack" ref={stackRef}>
           <i className={plateCls} aria-hidden="true" />
+          {active && coach && !ct.mounted && <p className="feedRubHint feedCoach" data-testid="feed-coach">{coach}</p>}
           {showRubHint && revealed && !ct.mounted && trPhase === 'off' && !!mod.titleTranslation && <RubHint />}
           {surface === 'plain' ? (
             <div className="feedPhrase" {...rubProps}>{phraseWords}</div>

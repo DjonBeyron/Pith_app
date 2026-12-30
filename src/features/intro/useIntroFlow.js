@@ -4,7 +4,7 @@ import { readIntro } from '../../shared/lib/intro/introState.js'
 import { getCompletedLessons } from '../../shared/lib/completedLessons.js'
 import { markMemoryStorySeen } from '../learn/memoryStoryFlag.js'
 import { INTRO_STORY } from '../learn/memoryStoryText.js'
-import { flowView, isExisting, needsReady, storyOf, READY_WAIT_MS, SEED_WAIT_MS, STORY_DELAY_MS } from './introFlow.js'
+import { flowView, feedView, isExisting, needsReady, storyOf, READY_WAIT_MS, SEED_WAIT_MS, STORY_DELAY_MS } from './introFlow.js'
 import { seedMistakes, seedWithin } from './introSeed.js'
 import { onRequestIntro, trackIntro } from './introEvents.js'
 import { syncIntroLevel } from './introLevel.js'
@@ -12,13 +12,14 @@ import { syncIntroXp } from './introXpSync.js'
 import { grantedXp } from '../../shared/lib/intro/introXp.js'
 import { onlyOwnMistakes } from '../../shared/lib/intro/introTexts.js'
 
-// Знакомство в оболочке (ShellV2): один хук ведёт весь сценарий — приглашение в ленте, игра, вкладка «Моя память» с рассказом
-// Пита, замки. Решения — чистые функции introFlow.js; здесь только загрузка, запись и переходы.
+// Знакомство в оболочке (ShellV2): один хук ведёт весь сценарий — слайд-приглашение Пита в ленте (после трёх просмотренных
+// слайдов, feed/useIntroFeed.js), игра, вкладка «Моя память» с рассказом Пита, тихий режим первых слайдов. Решения — чистые функции introFlow.js; здесь только загрузка, запись и переходы.
 //   userId — вошедший (смена — вход/выход: состояние гостя сводится с профилем, introApi); view — learn.view (null — грузится; viewError — не загрузилась);
 //   tab / setTab — вкладка оболочки; hold — сейчас не время звать (стартовая заставка, окно серии, слой урока);
 //   admin — настоящий админ вне режима «новенький»: ему знакомство само не предлагается (запуск — вручную или «новеньким»).
 // Отдаёт:
-//   lock — замок ленты (FeedTab introLock); navLocked — нижняя панель заблокирована (идёт рассказ);
+//   feed — пропсы ленты (FeedTab intro): { warm — тихий режим первых слайдов, slide — слайд Пита, plate — плашка «Пит ждёт» };
+//   navLocked — нижняя панель заблокирована (идёт рассказ);
 //   memoryForce — вкладка «Память» видна, даже если слов нет; memoryPop — она только что появилась (анимация появления);
 //   learn — пропсы вкладки: { story, onStoryDone, done }; host — пропсы слоя приглашения и игры (IntroHost.jsx).
 // Проверку «игра собирается» (introReady тянет слова модулей и код плана игры) грузим отдельным куском и только новичку.
@@ -31,6 +32,8 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
   const [ready, setReady] = useState(null)
   const [now, setNow] = useState(() => Date.now())
   const [overlay, setOverlay] = useState(null)  // null | 'invite' | 'manual' — слой игры открыт
+  const [later, setLater] = useState(false)     // в этой сессии Питу уже ответили «позже» (кнопкой, пролистав слайд или бросив игру): слайд остаётся и объясняет, что можно вернуться
+  const [back, setBack] = useState(false)       // окно «игра не закончена — вернуться можно» после досрочного выхода
   const [story, setStory] = useState(null)      // рассказ во вкладке: { lines, voiced, cta, audioUrl }
   const [toStory, setToStory] = useState(false) // игра сыграна: идём во вкладку (рассказ ждёт записи слов)
   const [pop, setPop] = useState(false)
@@ -63,20 +66,22 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
 
   const flow = useMemo(() => flowView({ state, ready, existing, admin, now, completed }), [state, ready, existing, admin, now, completed])
   const busy = !!overlay || toStory || !!story
-  const invite = flow.invite && !hold && !busy && tab === 'feed'
+  const again = flow.again
 
-  // Приглашение на экране — отметить показ (один раз за сессию)
-  useEffect(() => {
-    if (!invite || shown.current) return
+  // Слайд Пита встал на экран — отметить показ (один раз за сессию)
+  const offered = useCallback(() => {
+    if (shown.current) return
     shown.current = true
-    trackIntro('offered', { again: flow.again })
+    trackIntro('offered', { again })
     introOffered().then(setState)
-  }, [invite, flow.again])
+  }, [again])
 
-  const decline = useCallback(() => {
-    trackIntro('declined', { again: flow.again })
+  // «Позже»: how — 'later' (кнопка «Не сейчас»), 'passed' (пролистал слайд), 'aborted' (вышел из игры досрочно)
+  const decline = useCallback((how = 'later') => {
+    setLater(true)
+    trackIntro('declined', { again, how })
     introDeclined().then(s => { setState(s); setNow(Date.now()) })
-  }, [flow.again])
+  }, [again])
 
   // Рассказ: слова-ошибки уже пишутся (seed) — ждём недолго и собираем текст по фактически положенным
   const openStory = useCallback(outcome => {
@@ -133,15 +138,27 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
     },
   }), [manual])
 
+  const play = useCallback(() => { setBack(false); setOverlay('invite') }, [])
+  const fv = feedView({ flow, state, existing, later })
+  const feed = {
+    warm: fv.warm,
+    slide: fv.slide ? { variant: fv.slide, onShown: offered, onPlay: play, onLater: () => decline('later'), onPassed: () => decline('passed') } : null,
+    plate: fv.plate && tab === 'feed' && !back && !busy && !hold ? { onPlay: play } : null,
+  }
   const host = {
-    invite, again: flow.again, onPlay: () => setOverlay('invite'), onDecline: decline,
     overlay: !!overlay, ready: ready?.ok ? ready : null, api,
     onSaid: openStory, onDone: openStory,
-    onClose: () => { setOverlay(null); setState(readIntro()) },
+    // Слой игры закрыт без итога: бросил посреди (или после «Начать») — это «позже», и Пит объясняет, что можно вернуться; крестик до «Начать» — просто назад к слайду
+    onClose: ({ started = false, aborted = false } = {}) => {
+      setOverlay(null)
+      setState(readIntro())
+      if (started || aborted) { decline('aborted'); setBack(true) }
+    },
+    back: back && !busy && !hold, onBackPlay: play, onBackClose: () => setBack(false),
   }
   const navLocked = toStory || !!story
   return {
-    lock: flow.lock && !navLocked, navLocked, manual: flow.manual,
+    feed, lock: fv.warm && !navLocked, navLocked, manual: flow.manual,
     memoryForce: navLocked || flow.story || flow.done, memoryPop: pop,
     learn: { story, onStoryDone: finishStory, done: flow.done, xp: grantedXp(state) },
     host,

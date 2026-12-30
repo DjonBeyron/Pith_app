@@ -37,7 +37,7 @@ describe('своё слово: проверка перед добавление�
     expect(ownError({ ...ok, translation: 'goal' }, rows)).toMatch(/по-русски/)
     expect(ownError({ ...ok, word: 'Cat' }, rows)).toMatch(/уже есть/)
     expect(ownError({ ...ok, level: null }, rows)).toMatch(/Выбери уровень/)
-    expect(ownError(ok, [...rows, { word: 'a1' }, { word: 'a2' }])).toMatch(/уже 8 слов/)
+    expect(ownError(ok, [...rows, ...Array.from({ length: 12 - rows.length }, (_, i) => ({ word: `a${i}` }))])).toMatch(/уже 12 слов/)
     expect(addOwnRow(rows, { ...ok, level: null })).toBe(rows)
   })
 })
@@ -138,17 +138,18 @@ describe('сторожа', () => {
 })
 
 describe('готовый набор лесенки', () => {
-  it('8 разных слов, годных как свои, уровни по возрастанию и совпадают со словарём, есть B2', async () => {
+  it('12 разных слов, годных как свои, уровни по возрастанию и совпадают со словарём, есть B2', async () => {
     const { LADDER_PRESET, presetRows } = await import('./ladderPreset.js')
     const { ownError } = await import('./ladderOwn.js')
     const { cefrLevel, buildCefr } = await import('./cefr/cefrLookup.js')
     const dict = buildCefr((await import('./cefr/cefrj-words.json')).default)
-    const rows = presetRows()
-    expect(rows).toHaveLength(8)
-    expect(new Set(rows.map(r => r.word)).size).toBe(8)
-    expect(new Set(rows.map(r => r.translation)).size).toBe(8)
+    const rows = presetRows(), order = ['A1', 'A2', 'B1', 'B2']
+    expect(rows).toHaveLength(12)
+    expect(new Set(rows.map(r => r.word)).size).toBe(12)
+    expect(new Set(rows.map(r => r.translation)).size).toBe(12)
+    for (const l of order) expect(rows.filter(r => r.level === l)).toHaveLength(3) // по три слова на уровень
     LADDER_PRESET.forEach((d, i) => expect(ownError(d, rows.slice(0, i))).toBe(null))
-    const order = ['A1', 'A2', 'B1', 'B2'], lv = rows.map(r => order.indexOf(r.level))
+    const lv = rows.map(r => order.indexOf(r.level))
     expect(lv).toEqual([...lv].sort((a, b) => a - b))
     expect(rows.some(r => r.level === 'B2')).toBe(true)
     LADDER_PRESET.forEach(d => expect(cefrLevel(d.word, dict)?.level).toBe(d.level))

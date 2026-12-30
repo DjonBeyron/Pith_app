@@ -29,7 +29,7 @@ for (const width of [375, 320]) {
     await expect(todo.locator('[data-id="intro"]')).toContainText('не готова')
     expect(await todo.getByTestId('launch-row').first().getAttribute('data-id')).toBe('intro') // с неё и начинать
     await expect(todo.locator('[data-status="ok"]')).toHaveCount(0) // на виду только невыполненное
-    await expect(page.getByTestId('ladder-head').getByRole('button')).toHaveText('Взять готовый набор (8 слов)') // одно действие
+    await expect(page.getByTestId('ladder-head').getByRole('button')).toHaveText('Взять готовый набор (12 слов)') // одно действие
     await expect(page.getByTestId('ladder-row')).toHaveCount(0)
     for (const b of await page.locator('#root button').all()) { const box = await b.boundingBox(); expect(box.height, await b.textContent()).toBeGreaterThanOrEqual(40) }
     await noScroll(page); await shot(page, `launch-${width}-a-unset`)
@@ -59,11 +59,11 @@ for (const width of [375, 320]) {
 
     // готовый набор → шаг 2: одна главная кнопка; красного в разделе игры нет (идёт настройка)
     await page.getByTestId('ladder-use-preset').click()
-    await expect(page.getByTestId('ladder-now')).toHaveText('Шаг 2 из 3 · озвучено 0 из 8')
-    await expect(page.getByTestId('ladder-head').getByRole('button', { name: /Озвучить всё/ })).toHaveText('🔊 Озвучить всё (осталось 8 слов)')
+    await expect(page.getByTestId('ladder-now')).toHaveText('Шаг 2 из 3 · озвучено 0 из 12')
+    await expect(page.getByTestId('ladder-head').getByRole('button', { name: /Озвучить всё/ })).toHaveText('🔊 Озвучить всё (осталось 12 слов)')
     await expect(help(page, 'voice')).toBeVisible()
     await page.getByTestId('ladder-voice-all').click()
-    await expect(page.getByTestId('ladder-progress')).toContainText(/Озвучиваю: \w+… \d+ из 16/)
+    await expect(page.getByTestId('ladder-progress')).toContainText(/Озвучиваю: \w+… \d+ из 24/)
 
     // озвучено, не сохранено: это состояние самое заметное; общий счёт ещё прежний — игра слов пока не использует
     await expect(page.getByTestId('ladder-now')).toHaveText('Шаг 3 из 3 · осталось сохранить', { timeout: 30_000 })
@@ -74,7 +74,7 @@ for (const width of [375, 320]) {
     await noScroll(page); await shot(page, `launch-${width}-b-unsaved`)
 
     await page.getByTestId('ladder-save').click()
-    await expect(page.getByTestId('ladder-now')).toHaveText('✓ Готова: 8 слов')
+    await expect(page.getByTestId('ladder-now')).toHaveText('✓ Готова: 12 слов')
     await expect(page.getByTestId('launch-part-game')).toHaveText('Первая игра: готова')
     expect(await count(page)).toEqual({ passed: before.passed + 1, total: before.total }) // счёт вырос на одно
     await expect(page.getByTestId('launch-part-content')).toHaveText(`Наполнение: ${before.passed + 1} из ${before.total}`)
@@ -89,7 +89,7 @@ for (const width of [375, 320]) {
 
     // раскрытия: слова, «Ещё действия», выполненные условия, строка наполнения
     await openWords(page)
-    await expect(page.getByTestId('ladder-row')).toHaveCount(8); await expect(page.locator('.ldRowBad')).toHaveCount(0)
+    await expect(page.getByTestId('ladder-row')).toHaveCount(12); await expect(page.locator('.ldRowBad')).toHaveCount(0)
     await page.getByRole('button', { name: 'Изменить pillow' }).click()
     await expect(page.getByTestId('ladder-row-edit')).toHaveCount(1)
     await noScroll(page); await shot(page, `launch-${width}-e-words`)

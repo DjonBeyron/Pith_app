@@ -63,17 +63,19 @@ const ask = params.get('ask')
 if (params.get('flow') === '1') {
   // ?flow=1 — весь сценарий знакомства с НАСТОЯЩЕЙ игрой (этапы 3–4): мини-оболочка из настоящих useIntroFlow, IntroHost, ShellNav, useMemoryTab и MemoryStory.
   // «Лента» — заглушка с кнопкой «Изучить фразу» (видна, когда замка нет). window.__flow — что сейчас: { tab, lock, navLocked, story, memoryTab }; рассказ показан — window.__intro = { flow: 'story' }
-  const [{ useIntroFlow }, { default: IntroHost }, { default: ShellNav }, { useMemoryTab }, { default: MemoryStory }] = await Promise.all([
-    import('/src/features/intro/useIntroFlow.js'), import('/src/features/intro/IntroHost.jsx'), import('/src/app/ShellNav.jsx'), import('/src/features/learn/memoryTab.js'), import('/src/features/learn/MemoryStory.jsx')])
+  const [{ default: IntroFeedSlide }, { default: IntroPlate }, { introModule }, { useIntroFlow }, { default: IntroHost }, { default: ShellNav }, { useMemoryTab }, { default: MemoryStory }] = await Promise.all([
+    import('/src/features/intro/feed/IntroFeedSlide.jsx'), import('/src/features/intro/feed/IntroPlate.jsx'), import('/src/features/intro/feed/introFeed.js'), import('/src/features/intro/useIntroFlow.js'), import('/src/features/intro/IntroHost.jsx'), import('/src/app/ShellNav.jsx'), import('/src/features/learn/memoryTab.js'), import('/src/features/learn/MemoryStory.jsx')])
   const h = React.createElement, VIEW = { empty: true, phraseList: [], startedPhrases: [] }, flowDeps = { loadReady: async () => ready }
   function Shell() {
     const [tab, setTabRaw] = React.useState('feed')
     const intro = useIntroFlow({ view: VIEW, tab, setTab: setTabRaw, deps: flowDeps })
     const setTab = t => { if (!intro.navLocked) setTabRaw(t) }
     const mem = useMemoryTab({ view: VIEW, fresh: false, tab, setTab, force: intro.memoryForce })
+    const slide = intro.feed.slide, onShown = slide?.onShown
+    React.useEffect(() => { if (tab === 'feed') onShown?.() }, [tab, onShown]) // на стенде слайд Пита стоит на экране сразу (в приложении — после трёх роликов ленты)
     React.useEffect(() => { window.__flow = { tab, lock: intro.lock, navLocked: intro.navLocked, story: intro.learn.story?.lines ?? null, memoryTab: mem.state, done: intro.learn.done }; if (intro.learn.story) window.__intro = { flow: 'story' } })
     return h('div', { className: 'shellV2' },
-      tab === 'feed' && h('div', { style: { padding: '120px 24px' }, 'data-testid': 'stand-feed' }, 'лента (заглушка)', !intro.lock && h('button', { className: 'feedLearnBtn', 'data-testid': 'stand-learn' }, 'Изучить фразу')),
+      tab === 'feed' && h('div', { style: { position: 'absolute', inset: 0 }, 'data-testid': 'stand-feed' }, slide ? h(IntroFeedSlide, { module: introModule(slide) }) : h('div', { style: { padding: '120px 24px' } }, 'лента (заглушка)'), !intro.lock && h('button', { className: 'feedLearnBtn', 'data-testid': 'stand-learn' }, 'Изучить фразу'), h(IntroPlate, { plate: slide ? null : intro.feed.plate })),
       tab === 'learn' && h('div', { className: 'lrRoot', 'data-testid': 'stand-learn-tab' }, h('h1', { className: 'lrTitle', style: { padding: 24 } }, 'Моя память')),
       h(MemoryStory, { open: tab === 'learn', intro: intro.learn.story ?? null, onIntroDone: intro.learn.onStoryDone, skip: intro.learn.done, onDone: () => {} }),
       h(ShellNav, { tab, setTab, memoryTab: mem.state, onMemoryTap: mem.onTap, memoryHello: mem.hello, memoryPop: intro.memoryPop, navLocked: intro.navLocked }),

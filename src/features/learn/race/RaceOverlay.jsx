@@ -12,6 +12,7 @@ import { normalizePlan } from '../../rehearsal/rehearsalPlan.js'
 import { pLog } from '../../../shared/lib/debug.js'
 import { plural } from '../../../shared/lib/plural.js'
 import { clearResume } from './raceResume.js'
+import RaceLoadHints from '../../pitrace/load/RaceLoadHints.jsx'
 import '../../../styles/learn-race.css'
 
 // Слой запуска игры «Встряхни память» из «Моей памяти» (portal в body; грузится отдельным куском по тапу кнопки RaceLaunch). Собирает прод-план из памяти (plan/racePlanGame.buildGamePlan) и держит
@@ -72,6 +73,7 @@ export default function RaceOverlay({ deps, isAdmin = false, resume = null, onCl
         )}
         {node && <RotatePhoneModule node={node} bare forceDebug={isAdmin} startRef={startRef} onStatus={setStatus} onDone={done} />}
       </div>
+      <RaceLoadHints plan={built.plan} on={!!built.plan && status.phase === 'wait'} />
       <button type="button" className="rcClose" onClick={() => onClose(playedRef.current)} aria-label="Закрыть" data-testid="race-sheet-close"><X size={20} /></button>
     </div>,
     document.body,

@@ -92,7 +92,7 @@ function feedRows(rows, live, scenes, lessonCards, reasons) {
   return out
 }
 
-// Строки по словам и играм (6–8): колоды, материал игр, озвучка
+// Строки по словам и играм (6–12): колоды, материал игр, озвучка
 function wordRows(free, lessonCards, wordAudio, reasons) {
   if (!lessonCards) return noData(WORD_ROWS, reasons.lessonCards || 'уроки не прочитались')
   const report = buildDeckReport(free, lessonCards)

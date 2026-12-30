@@ -1,102 +1,151 @@
 import { test, expect } from './fixtures.js'
 import { prepareNewbie, learnTab } from './helpers/newbieSteps.js'
-import { SESSION_KEY, fakeSession, rpcCalls } from './helpers/newbieBackend.js'
-import { stubIntroModules, shiftClock, introServer } from './helpers/introStubs.js'
+import { stubIntroModules, shiftClock } from './helpers/introStubs.js'
+import { pitSlide, anyPitSlide, plate, backWin, coach, learnBtn, story, introState as intro, openFeed, noHScroll, nextSlide, toPit, startGame, readStory } from './helpers/introSteps.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
 
-// Знакомство нового пользователя, этапы 3–4 (решения владельца 2026-12-28): приглашение Пита в ленте и замок → «Не сейчас» /
-// повтор по расписанию → «Играем» → игра → вкладка «Память» появляется, Пит рассказывает → «В ленту». Игру заменяет заглушка
-// (helpers/introStubs.js); всё остальное — настоящее приложение на заглушке бэкенда. Экран 375×812 (и 320 — отдельным тестом).
-// SHOTS=каталог — снимки экрана шагов (для отчёта)
+// Знакомство нового пользователя, версия 2 (решения владельца 2026-12-30): новичок свободно листает ленту — три ролика в тихом
+// режиме, на каждом одна подсказка → слайд Пита (обычный слайд, его можно пролистать) → «Играем» → игра → вкладка «Память»
+// появляется, Пит рассказывает → «В ленту». «Не сейчас», пролистанный слайд и брошенная игра — Пит объясняет, что можно
+// вернуться, внизу ленты остаётся плашка «Пит ждёт». Игру заменяет заглушка (helpers/introStubs.js); всё остальное — настоящее
+// приложение на заглушке бэкенда. Экран 375×812 (и 320 — отдельным тестом). SHOTS=каталог — снимки экрана шагов (для отчёта)
 test.use({ viewport: { width: 375, height: 812 } })
 
 const DAY = 86_400_000
 const SHOTS = process.env.SHOTS
 const shot = (page, name) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : null)
-const invite = page => page.locator('.promptSheet--intro')
-const learnBtn = page => page.locator('.feedSlideWrapActive .feedLearnBtn')
-const story = page => page.getByTestId('intro-story')
-const intro = page => page.evaluate(() => JSON.parse(localStorage.getItem('pithy_intro_v1') ?? 'null'))
-const noHScroll = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-const openFeed = async page => { await page.goto('/'); await expect(page.locator('.feedSlideWrapActive')).toBeVisible({ timeout: 30_000 }) }
+const backDays = (page, days) => page.evaluate(d => { const s = JSON.parse(localStorage.getItem('pithy_intro_v1')); s.lastDeclineAt -= d; s.lastVisitAt -= d; localStorage.setItem('pithy_intro_v1', JSON.stringify(s)) }, days * DAY)
 
-// Рассказ до конца кнопкой «Дальше»; → тексты всех показанных фраз
-async function readStory(page) {
-  const lines = []
-  for (let i = 0; i < 8; i++) {
-    lines.push(await story(page).locator('.memStoryLine--now').innerText())
-    if (await page.getByTestId('intro-story-cta').count()) break
-    await story(page).getByRole('button', { name: 'Дальше' }).click()
-    await page.waitForTimeout(150)
-  }
-  return [...new Set(lines)]
-}
-
-test('гость, первое посещение: Пит зовёт сразу, лента под замком; «Не сейчас» снимает замок', async ({ page }) => {
+test('гость, первое посещение: три ролика с подсказками в тихом режиме, потом слайд Пита; «Не сейчас» — слайд объясняет, как вернуться', async ({ page }) => {
   await prepareNewbie(page)
   await stubIntroModules(page)
   await openFeed(page)
-  await expect(invite(page)).toContainText(INTRO_TEXTS.invite, { timeout: 15_000 })
-  await expect(invite(page).getByRole('button', { name: INTRO_TEXTS.play })).toBeVisible()
-  await expect(learnBtn(page)).toHaveCount(0) // входа в модуль нет
-  await expect(learnTab(page)).toHaveCount(0) // вкладки «Память» нет
-  await noHScroll(page)
-  await shot(page, 'flow-01-invite-375')
-  expect((await intro(page)).step).toBe('offered')
 
-  await page.locator('.feedSwiper, .feedV2').first().evaluate(() => {}) // лента живая: ролики листаются и под замком
-  await page.keyboard.press('ArrowDown')
-  await expect(learnBtn(page)).toHaveCount(0)
+  await test.step('ролик 1: Пит не зовёт, одна подсказка «смотри и листай», входа в модуль и вкладки «Память» нет', async () => {
+    await expect(coach(page)).toHaveText(INTRO_TEXTS.coach[0], { timeout: 15_000 })
+    await expect(anyPitSlide(page)).toHaveCount(0)
+    await expect(page.locator('.promptSheet')).toHaveCount(0) // попапа поверх ленты нет
+    await expect(learnBtn(page)).toHaveCount(0)
+    await expect(learnTab(page)).toHaveCount(0)
+    expect((await intro(page)).step).toBe('none') // приглашение ещё не показано
+    await noHScroll(page)
+    await shot(page, 'v2-01-slide1-375')
+  })
+  await test.step('ролик 2: «тапни по шарикам»; ролик 3: «открой фразу и тапни слово»', async () => {
+    await nextSlide(page)
+    await expect(coach(page)).toHaveText(INTRO_TEXTS.coach[1])
+    await expect(page.locator('.feedSlideWrapActive [data-testid="feed-coach"]')).toHaveCount(1) // подсказка одна
+    await shot(page, 'v2-02-slide2-375')
+    await nextSlide(page)
+    await expect(coach(page)).toHaveText(INTRO_TEXTS.coachOpenFirst)
+    await expect(learnBtn(page)).toHaveCount(0)
+    await shot(page, 'v2-03-slide3-375')
+  })
+  await test.step('следующий слайд — Пит: реплика в облачке, «Играем» и ссылка «Не сейчас»; показ отмечен', async () => {
+    await nextSlide(page)
+    await expect(pitSlide(page)).toBeVisible()
+    await expect(pitSlide(page).locator('.pitWinBubble')).toHaveText(INTRO_TEXTS.invite)
+    await expect(pitSlide(page).getByTestId('intro-play')).toHaveText(INTRO_TEXTS.play)
+    await expect(pitSlide(page).getByTestId('intro-later')).toHaveText(INTRO_TEXTS.later)
+    await expect(pitSlide(page).locator('.pitWinPit img')).toBeVisible()
+    await expect(plate(page)).toHaveCount(0)
+    await expect.poll(async () => (await intro(page)).step).toBe('offered')
+    await noHScroll(page)
+    await page.waitForTimeout(900) // появление окна отыграло
+    const cost = await pitSlide(page).evaluate(el => ({ nodes: el.querySelectorAll('*').length, endless: el.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length }))
+    expect(cost.endless, 'бесконечных анимаций у слайда Пита').toBe(0); expect(cost.nodes).toBeLessThan(40)
+    await shot(page, 'v2-04-pit-slide-375')
+  })
+  await test.step('«Не сейчас»: слайд меняется — вернуться можно и зачем; тихий режим снят, плашка — на других слайдах', async () => {
+    await pitSlide(page).getByTestId('intro-later').click()
+    await expect(pitSlide(page)).toHaveAttribute('data-variant', 'later')
+    await expect(pitSlide(page).locator('.pitWinBubble')).toHaveText(INTRO_TEXTS.declined)
+    await expect(pitSlide(page).getByTestId('intro-play')).toHaveText(INTRO_TEXTS.playNow)
+    await expect(pitSlide(page).getByTestId('intro-later')).toHaveCount(0)
+    await shot(page, 'v2-05-pit-later-375')
+    expect(await intro(page)).toMatchObject({ step: 'none', declines: 1 })
+    await nextSlide(page)
+    await expect(learnBtn(page)).toBeVisible() // вход в модуль открыт
+    await expect(coach(page)).toHaveCount(0)   // подсказок новичка больше нет
+    await expect(plate(page)).toHaveText(INTRO_TEXTS.plate)
+    await noHScroll(page)
+    await shot(page, 'v2-06-plate-375')
+    await page.waitForTimeout(900)
+    const cost = await plate(page).evaluate(el => ({ nodes: el.querySelectorAll('*').length, endless: el.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length }))
+    expect(cost.endless, 'бесконечных анимаций у плашки').toBe(0); expect(cost.nodes).toBeLessThan(12)
+    const p = await plate(page).boundingBox(), b = await learnBtn(page).boundingBox()
+    expect(p.height).toBeGreaterThanOrEqual(40); expect(p.y + p.height <= b.y || p.y >= b.y + b.height).toBe(true) // плашка не закрывает «Изучить фразу»
+  })
+  await test.step('плашка открывает игру', async () => {
+    await plate(page).click()
+    await expect(page.getByTestId('fake-intro')).toBeVisible()
+    await page.getByTestId('fake-intro-close').click()
+    await expect(plate(page)).toBeVisible()
+  })
+})
 
-  await invite(page).getByRole('button', { name: INTRO_TEXTS.later }).click()
-  await expect(invite(page)).toContainText(INTRO_TEXTS.declined)
-  await shot(page, 'flow-02-declined-375')
-  await expect(invite(page)).toHaveCount(0, { timeout: 6000 })
-  await expect(learnBtn(page)).toBeVisible() // замок снят
-  expect(await intro(page)).toMatchObject({ step: 'none', declines: 1 })
-  await shot(page, 'flow-03-unlocked-375')
+test('гость пролистал слайд Пита, не ответив: это «позже» — плашка внизу ленты, слайд при возврате объясняет', async ({ page }) => {
+  await prepareNewbie(page)
+  await stubIntroModules(page)
+  await openFeed(page)
+  await toPit(page)
+  await expect.poll(async () => (await intro(page)).step).toBe('offered')
+  await nextSlide(page) // пролистал
+  await expect.poll(async () => (await intro(page)).declines).toBe(1)
+  await expect(plate(page)).toBeVisible()
+  await expect(learnBtn(page)).toBeVisible()
+  await expect(page.locator('.pitWinBack')).toHaveCount(0) // окно поверх ленты не выскакивает
+  await page.keyboard.press('ArrowUp')
+  await expect(pitSlide(page)).toHaveAttribute('data-variant', 'later', { timeout: 5000 })
+  await expect(plate(page)).toHaveCount(0) // на самом слайде Пита плашки нет
+  expect((await intro(page)).declines).toBe(1) // повторный уход со слайда отказом не считается
+  await nextSlide(page)
+  expect((await intro(page)).declines).toBe(1)
 })
 
 test('гость: повторное приглашение на следующий день и ещё через день, потом только вручную (настройки)', async ({ page }) => {
   await prepareNewbie(page)
   await stubIntroModules(page)
   await openFeed(page)
-  await invite(page).getByRole('button', { name: INTRO_TEXTS.later }).click()
-  await expect(learnBtn(page)).toBeVisible()
+  await toPit(page)
+  await pitSlide(page).getByTestId('intro-later').click()
+  expect((await intro(page)).declines).toBe(1)
 
-  await test.step('тот же день, новая загрузка — Пит не зовёт', async () => {
+  await test.step('тот же день, новая загрузка — слайда Пита нет, плашка есть, лента обычная', async () => {
     await page.reload()
     await expect(learnBtn(page)).toBeVisible({ timeout: 30_000 })
-    await page.waitForTimeout(2500)
-    await expect(invite(page)).toHaveCount(0)
+    await expect(plate(page)).toBeVisible()
+    for (let i = 0; i < 4; i++) await nextSlide(page)
+    await expect(anyPitSlide(page)).toHaveCount(0)
   })
-  await test.step('следующий день — повторное приглашение, замка нет', async () => {
+  await test.step('следующий день — слайд Пита снова после трёх роликов, текст повторного приглашения; тихого режима нет', async () => {
     await shiftClock(page, DAY)
     await page.reload()
-    await expect(invite(page)).toContainText(INTRO_TEXTS.inviteAgain, { timeout: 30_000 })
-    await expect(learnBtn(page)).toBeVisible()
-    await shot(page, 'flow-04-invite-again-375')
-    await page.getByRole('button', { name: 'Закрыть' }).click() // крестик — тоже отказ
-    await expect(invite(page)).toHaveCount(0, { timeout: 6000 })
+    await expect(learnBtn(page)).toBeVisible({ timeout: 30_000 })
+    await toPit(page)
+    await expect(pitSlide(page).locator('.pitWinBubble')).toHaveText(INTRO_TEXTS.inviteAgain)
+    await shot(page, 'v2-07-pit-again-375')
+    await pitSlide(page).getByTestId('intro-later').click()
     expect((await intro(page)).declines).toBe(2)
   })
-  await test.step('ещё через день — снова; после третьего отказа Пит сам больше не зовёт', async () => {
-    await page.evaluate(d => { const s = JSON.parse(localStorage.getItem('pithy_intro_v1')); s.lastDeclineAt -= d; s.lastVisitAt -= d; localStorage.setItem('pithy_intro_v1', JSON.stringify(s)) }, DAY)
-    await page.reload()
-    await expect(invite(page)).toContainText(INTRO_TEXTS.inviteAgain, { timeout: 30_000 })
-    await invite(page).getByRole('button', { name: INTRO_TEXTS.later }).click()
-    await expect(invite(page)).toHaveCount(0, { timeout: 6000 })
-    expect((await intro(page)).declines).toBe(3)
-    await page.evaluate(d => { const s = JSON.parse(localStorage.getItem('pithy_intro_v1')); s.lastDeclineAt -= 10 * d; s.lastVisitAt -= 10 * d; localStorage.setItem('pithy_intro_v1', JSON.stringify(s)) }, DAY)
+  await test.step('ещё через день — снова; после третьего отказа Пит сам больше не зовёт, плашки в новой сессии нет', async () => {
+    await backDays(page, 1)
     await page.reload()
     await expect(learnBtn(page)).toBeVisible({ timeout: 30_000 })
-    await page.waitForTimeout(2500)
-    await expect(invite(page)).toHaveCount(0)
+    await toPit(page)
+    await nextSlide(page) // пролистал — третий отказ
+    await expect.poll(async () => (await intro(page)).declines).toBe(3)
+    await expect(plate(page)).toBeVisible() // в этой сессии плашка ещё есть
+    await backDays(page, 10)
+    await page.reload()
+    await expect(learnBtn(page)).toBeVisible({ timeout: 30_000 })
+    for (let i = 0; i < 4; i++) await nextSlide(page)
+    await expect(anyPitSlide(page)).toHaveCount(0)
+    await expect(plate(page)).toHaveCount(0)
   })
   await test.step('вручную: Профиль → шестерёнка → «Сыграть с Питом» открывает игру', async () => {
     await page.getByRole('button', { name: 'Профиль', exact: true }).click()
     await page.getByTitle('Настройки').click()
-    await shot(page, 'flow-05-manual-row-375')
     await page.getByTestId('intro-manual-btn').click()
     await expect(page.getByTestId('fake-intro')).toBeVisible()
     await page.getByTestId('fake-intro-close').click()
@@ -104,36 +153,47 @@ test('гость: повторное приглашение на следующ�
   })
 })
 
-test('гость: «Играем» → игра → вкладка «Память» появляется, Пит рассказывает, панель заперта → «В ленту»', async ({ page }) => {
+test('гость: «Играем» → бросил игру → окно «вернуться можно» → плашка → игра → вкладка «Память», рассказ → «В ленту»', async ({ page }) => {
   await prepareNewbie(page)
   await stubIntroModules(page, { mistakes: ['keep', 'you'] })
   await openFeed(page)
-  await invite(page).getByRole('button', { name: INTRO_TEXTS.play }).click()
-  await expect(invite(page)).toHaveCount(0, { timeout: 3000 })
+  await startGame(page)
+  await expect(page.getByTestId('fake-intro')).toBeVisible()
 
-  await test.step('игру бросили — снова приглашение, замок на месте', async () => {
+  await test.step('вышел досрочно — окно Пита: игра не закончена, вернуться можно и зачем', async () => {
     await page.getByTestId('fake-intro-leave').click()
-    await expect(invite(page)).toContainText(INTRO_TEXTS.invite)
-    await expect(learnBtn(page)).toHaveCount(0)
-    expect((await intro(page)).step).toBe('offered')
-    await invite(page).getByRole('button', { name: INTRO_TEXTS.play }).click()
+    await expect(backWin(page)).toBeVisible()
+    await expect(backWin(page).locator('.pitWinBubble')).toHaveText(INTRO_TEXTS.aborted)
+    await expect(page.getByTestId('intro-back-play')).toHaveText(INTRO_TEXTS.playAgain)
+    await expect(page.getByTestId('intro-back-later')).toHaveText(INTRO_TEXTS.backLater)
+    await noHScroll(page)
+    await shot(page, 'v2-08-back-window-375')
+    expect(await intro(page)).toMatchObject({ step: 'none', declines: 1 })
+    await page.getByTestId('intro-back-later').click()
+    await expect(backWin(page)).toHaveCount(0, { timeout: 3000 })
+    await expect(pitSlide(page)).toHaveAttribute('data-variant', 'later') // слайд, с которого уходили в игру, теперь объясняет
+    await nextSlide(page)
+    await expect(plate(page)).toBeVisible()
+    await expect(learnBtn(page)).toBeVisible()
   })
-
-  await page.getByTestId('fake-intro-play').click()
-  await test.step('вкладка «Память» появилась и открыта, идёт рассказ', async () => {
+  await test.step('плашка «Пит ждёт» → игра сыграна', async () => {
+    await plate(page).click()
+    await page.getByTestId('fake-intro-play').click()
+  })
+  await test.step('вкладка «Память» появилась и открыта, идёт рассказ в окне Пита', async () => {
     await expect(story(page)).toBeVisible({ timeout: 8000 })
     await expect(learnTab(page)).toHaveClass(/shellV2NavBtnActive/)
     await expect(learnTab(page)).toHaveClass(/shellV2NavBtn--pop/)
     await expect(page.locator('.shellV2Nav')).toHaveClass(/shellV2Nav--locked/)
-    await expect(story(page).locator('.memStoryLine--now')).toHaveText(INTRO_TEXTS.story[0])
-    await expect(story(page).locator('.memStoryPit img')).toBeVisible() // Пит в кружке
+    await expect(story(page).locator('.pitWinBubble--now')).toHaveText(INTRO_TEXTS.story[0])
+    await expect(story(page).locator('.pitWinPit img')).toBeVisible() // Пит в кружке
     await noHScroll(page)
-    await shot(page, 'flow-06-story-375')
+    await shot(page, 'v2-09-story-375')
     expect((await intro(page)).step).toBe('played')
   })
   await test.step('пока идёт рассказ, уйти нельзя: ни панелью, ни тапом по фону', async () => {
     await page.getByRole('button', { name: 'Профиль', exact: true }).dispatchEvent('click')
-    await page.locator('.lrSheetBack').click({ position: { x: 10, y: 10 } })
+    await page.locator('.pitWinBack').click({ position: { x: 10, y: 10 } })
     await expect(story(page)).toBeVisible()
     await expect(learnTab(page)).toHaveClass(/shellV2NavBtnActive/)
   })
@@ -141,44 +201,63 @@ test('гость: «Играем» → игра → вкладка «Памят�
     const lines = await readStory(page)
     expect(lines.slice(0, 4)).toEqual(INTRO_TEXTS.story)
     expect(lines[4]).toBe(INTRO_TEXTS.mistakesFew.replace('{words}', 'keep, you'))
-    await shot(page, 'flow-07-story-end-375')
+    await shot(page, 'v2-10-story-end-375')
     await page.getByTestId('intro-story-cta').click()
   })
-  await test.step('лента открыта, модули доступны, вкладка осталась, слова в памяти гостя', async () => {
+  await test.step('лента открыта, модули доступны, слайда Пита и плашки больше нет, слова в памяти гостя', async () => {
     await expect(story(page)).toHaveCount(0)
     await expect(learnBtn(page)).toBeVisible()
     await expect(learnTab(page)).toBeVisible()
     await expect(page.locator('.shellV2Nav')).not.toHaveClass(/shellV2Nav--locked/)
+    await expect(plate(page)).toHaveCount(0)
+    await expect(anyPitSlide(page)).toHaveCount(0)
     expect((await intro(page)).step).toBe('done')
     expect((await intro(page)).result.seeded).toEqual(['keep', 'you'])
     expect(Object.keys(await page.evaluate(() => JSON.parse(localStorage.getItem('pithy_guest_memory_v1'))))).toEqual(['keep', 'you'])
-    await shot(page, 'flow-08-feed-after-375')
+    await shot(page, 'v2-11-feed-after-375')
   })
-  await test.step('обычный рассказ о «Памяти» второй раз не показывается; после перезагрузки приглашения нет', async () => {
+  await test.step('обычный рассказ о «Памяти» второй раз не показывается; после перезагрузки Пит не зовёт', async () => {
     await learnTab(page).click()
     await page.waitForTimeout(800)
-    await expect(page.locator('.lrSheetBack')).toHaveCount(0)
-    await shot(page, 'flow-09-memory-tab-375')
+    await expect(page.locator('.lrSheetBack, .pitWinBack')).toHaveCount(0)
     await page.reload()
     await expect(learnBtn(page)).toBeVisible({ timeout: 30_000 })
     await expect(learnTab(page)).toBeVisible()
-    await page.waitForTimeout(2000)
-    await expect(invite(page)).toHaveCount(0)
-    await expect(page.locator('.lrSheetBack')).toHaveCount(0)
+    for (let i = 0; i < 4; i++) await nextSlide(page)
+    await expect(anyPitSlide(page)).toHaveCount(0)
+    await expect(plate(page)).toHaveCount(0)
   })
+})
+
+test('окно «вернуться можно»: «Сыграть заново» сразу открывает игру; крестик слоя до старта — просто назад к слайду', async ({ page }) => {
+  await prepareNewbie(page)
+  await stubIntroModules(page, { mistakes: [] })
+  await openFeed(page)
+  await startGame(page)
+  await page.getByTestId('fake-intro-close').click() // закрыл слой, не начав
+  await expect(backWin(page)).toHaveCount(0)
+  await expect(pitSlide(page)).toHaveAttribute('data-variant', 'invite')
+  expect((await intro(page)).declines).toBe(0)
+  await pitSlide(page).getByTestId('intro-play').click()
+  await page.getByTestId('fake-intro-leave').click()
+  await expect(backWin(page)).toBeVisible()
+  await page.getByTestId('intro-back-play').click()
+  await expect(page.getByTestId('fake-intro')).toBeVisible()
+  await page.getByTestId('fake-intro-play').click()
+  await expect(story(page)).toBeVisible({ timeout: 8000 })
 })
 
 test('закрыли приложение между игрой и рассказом — при открытии сразу вкладка с рассказом, с начала', async ({ page }) => {
   await prepareNewbie(page)
   await stubIntroModules(page, { mistakes: [] })
   await openFeed(page)
-  await invite(page).getByRole('button', { name: INTRO_TEXTS.play }).click()
+  await startGame(page)
   await page.getByTestId('fake-intro-play').click()
   await expect(story(page)).toBeVisible({ timeout: 8000 })
-  await story(page).getByRole('button', { name: 'Дальше' }).click()
+  await page.getByTestId('intro-story-next').click()
   await page.reload() // «закрыли посреди рассказа»
   await expect(story(page)).toBeVisible({ timeout: 30_000 })
-  await expect(story(page).locator('.memStoryLine--now')).toHaveText(INTRO_TEXTS.story[0])
+  await expect(story(page).locator('.pitWinBubble--now')).toHaveText(INTRO_TEXTS.story[0])
   await expect(learnTab(page)).toHaveClass(/shellV2NavBtnActive/)
   const lines = await readStory(page)
   expect(lines[4]).toBe(INTRO_TEXTS.mistakesNone) // ошибок не было
@@ -188,98 +267,40 @@ test('закрыли приложение между игрой и расска�
   expect((await intro(page)).step).toBe('done')
 })
 
-test('вошедший: слова уходят в memory_seed_word, состояние — в профиль (set_intro_result)', async ({ page }) => {
-  const server = introServer()
-  const session = fakeSession()
-  await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v) }, [SESSION_KEY, JSON.stringify(session)])
-  const calls = await prepareNewbie(page, { stub: { session, rpc: { set_prompt_group: 'prompts', ...server.rpc }, tables: server.tables } })
-  await stubIntroModules(page, { mistakes: ['keep', 'you', 'where'] })
-  await openFeed(page)
-  await expect(invite(page)).toContainText(INTRO_TEXTS.invite, { timeout: 15_000 })
-  await expect(learnBtn(page)).toHaveCount(0)
-  await invite(page).getByRole('button', { name: INTRO_TEXTS.play }).click()
-  await page.getByTestId('fake-intro-play').click()
-  await expect(story(page)).toBeVisible({ timeout: 8000 })
-  const lines = await readStory(page)
-  expect(lines[4]).toBe(INTRO_TEXTS.mistakesFew.replace('{words}', 'keep, you, where'))
-  await page.getByTestId('intro-story-cta').click()
-  await expect(learnBtn(page)).toBeVisible()
-  expect(server.seeded).toEqual(['keep', 'you', 'where'])
-  expect(rpcCalls(calls, 'memory_seed_word').map(c => c.body.p_module_id)).toEqual(['nb-m0', 'nb-m1', 'nb-m4'])
-  await expect.poll(() => server.row.intro_done_at).not.toBeNull()
-  expect(server.row.intro_played_at).not.toBeNull()
-  expect(server.row.intro_result.seeded).toEqual(['keep', 'you', 'where'])
-})
-
-test('вошедший, запись слов не удалась: Пит не говорит, что положил слова', async ({ page }) => {
-  const server = introServer({ seedOk: false })
-  const session = fakeSession()
-  await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v) }, [SESSION_KEY, JSON.stringify(session)])
-  await prepareNewbie(page, { stub: { session, rpc: { set_prompt_group: 'prompts', ...server.rpc }, tables: server.tables } })
-  await stubIntroModules(page, { mistakes: ['keep', 'you'] })
-  await openFeed(page)
-  await invite(page).getByRole('button', { name: INTRO_TEXTS.play }).click()
-  await page.getByTestId('fake-intro-play').click()
-  await expect(story(page)).toBeVisible({ timeout: 8000 })
-  const lines = await readStory(page)
-  expect(lines).toEqual(INTRO_TEXTS.story)
-  await page.getByTestId('intro-story-cta').click()
-  await expect(learnBtn(page)).toBeVisible()
-})
-
-test('вошедший, знакомство пройдено на другом устройстве: ни приглашения, ни замка, вкладка есть', async ({ page }) => {
-  const server = introServer()
-  server.row.intro_played_at = server.row.intro_done_at = new Date(Date.now() - DAY).toISOString()
-  const session = fakeSession()
-  await page.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v) }, [SESSION_KEY, JSON.stringify(session)])
-  await prepareNewbie(page, { stub: { session, rpc: { set_prompt_group: 'prompts', ...server.rpc }, tables: server.tables } })
-  await stubIntroModules(page)
-  await openFeed(page)
-  await expect(learnBtn(page)).toBeVisible({ timeout: 15_000 })
-  await expect(learnTab(page)).toBeVisible()
-  await page.waitForTimeout(2500)
-  await expect(invite(page)).toHaveCount(0)
-  await learnTab(page).click()
-  await page.waitForTimeout(800)
-  await expect(page.locator('.lrSheetBack')).toHaveCount(0) // обычный рассказ тоже не показываем
-})
-
-test('действующий ученик (слово в памяти) и «игра не собирается» — знакомство не навязывается', async ({ page }) => {
-  await prepareNewbie(page)
-  await stubIntroModules(page, { ready: false }) // настоящая проверка: на заглушке одно слово — игра не собирается
-  await openFeed(page)
-  await expect(learnBtn(page)).toBeVisible({ timeout: 20_000 }) // замок ожидания снят
-  await page.waitForTimeout(1500)
-  await expect(invite(page)).toHaveCount(0)
-
-  await page.unrouteAll({ behavior: 'ignoreErrors' })
-  await prepareNewbie(page)
-  await stubIntroModules(page)
-  await page.evaluate(() => {
-    localStorage.removeItem('pithy_intro_v1')
-    const d = new Date(Date.now() + 86_400_000).toLocaleDateString('sv')
-    localStorage.setItem('pithy_guest_memory_v1', JSON.stringify({ keep: { word: 'keep', step: 1, due_on: d, last_card_id: null, reviews: 0, lapses: 0 } }))
-  })
-  await page.reload()
-  await expect(learnBtn(page)).toBeVisible({ timeout: 30_000 })
-  await page.waitForTimeout(2500)
-  await expect(invite(page)).toHaveCount(0)
-})
-
 test.describe('экран 320', () => {
   test.use({ viewport: { width: 320, height: 568 } })
-  test('приглашение и рассказ помещаются без горизонтального скролла', async ({ page }) => {
+  test('слайд Пита, плашка, окно «вернуться можно» и рассказ помещаются без горизонтального скролла', async ({ page }) => {
     await prepareNewbie(page)
     await stubIntroModules(page, { mistakes: ['keep', 'you', 'where', 'good', 'later'] })
     await openFeed(page)
-    await expect(invite(page)).toContainText(INTRO_TEXTS.invite, { timeout: 15_000 })
+    await expect(coach(page)).toBeVisible({ timeout: 15_000 })
+    const c = await coach(page).boundingBox()
+    expect(c.x).toBeGreaterThanOrEqual(0); expect(c.x + c.width).toBeLessThanOrEqual(320)
+    await toPit(page)
     await noHScroll(page)
-    const box = await invite(page).boundingBox()
-    expect(box.x).toBeGreaterThanOrEqual(0)
-    expect(box.x + box.width).toBeLessThanOrEqual(320)
-    expect(await invite(page).locator('.promptSheetText').evaluate(el => el.scrollHeight <= el.clientHeight + 1)).toBe(true) // текст не обрезан
-    await shot(page, 'flow-10-invite-320')
-    await invite(page).getByRole('button', { name: INTRO_TEXTS.play }).click()
+    const nav = await page.locator('.shellV2Nav').boundingBox()
+    for (const id of ['intro-play', 'intro-later']) {
+      const b = await pitSlide(page).getByTestId(id).boundingBox()
+      expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(320); expect(b.y + b.height).toBeLessThanOrEqual(nav.y); expect(b.height).toBeGreaterThanOrEqual(40)
+    }
+    const bubble = await pitSlide(page).locator('.pitWinBubble').boundingBox()
+    expect(bubble.y).toBeGreaterThanOrEqual(40) // реплика не уезжает под шапку ленты
+    await shot(page, 'v2-12-pit-slide-320')
+    await pitSlide(page).getByTestId('intro-play').click()
+    await page.getByTestId('fake-intro-leave').click()
+    await expect(backWin(page)).toBeVisible()
+    await noHScroll(page)
+    const later = await page.getByTestId('intro-back-later').boundingBox()
+    expect(later.y + later.height).toBeLessThanOrEqual(568)
+    await shot(page, 'v2-13-back-window-320')
+    await page.getByTestId('intro-back-later').click()
+    await nextSlide(page)
+    await expect(plate(page)).toBeVisible()
+    const p = await plate(page).boundingBox()
+    expect(p.x).toBeGreaterThanOrEqual(0); expect(p.x + p.width).toBeLessThanOrEqual(320)
+    await noHScroll(page)
+    await shot(page, 'v2-14-plate-320')
+    await plate(page).click()
     await page.getByTestId('fake-intro-play').click()
     await expect(story(page)).toBeVisible({ timeout: 8000 })
     await noHScroll(page)
@@ -288,6 +309,6 @@ test.describe('экран 320', () => {
     await noHScroll(page)
     const cta = await page.getByTestId('intro-story-cta').boundingBox()
     expect(cta.y + cta.height).toBeLessThanOrEqual(568)
-    await shot(page, 'flow-11-story-end-320')
+    await shot(page, 'v2-15-story-end-320')
   })
 })

@@ -4,7 +4,7 @@ import { createIntroSession } from './introSession.js'
 
 // Ход открытой игры-знакомства: сыграна до итога / брошена, кому что сообщается. Нет jsdom — логика слоя вынесена в чистый модуль, связка слоя проверяется сторожами по исходнику.
 const ladder = ['how', 'nice', 'thank', 'where', 'good', 'later'].map((w, i) => ({ text: w, translation: `пер-${w}`, level: 'A1', step: 1 + (i > 3), moduleId: 'm1', lessonId: `l-${w}` }))
-const res = { weak: ladder.map((w, i) => ({ text: w.text, acc: { pct: i ? 90 : 0, a: { first: [i ? { hit: 1, miss: 0, ms: 900 } : { hit: 0, miss: 1 }] }, b: { first: [{ hit: 1, miss: 0, ms: 900 }] } } })) }
+const res = { weak: ladder.map((w, i) => ({ text: w.text, acc: { pct: i ? 90 : 0, b: { first: [i ? { hit: 1, miss: 0, ms: 900 } : { hit: 0, miss: 1 }] }} })) }
 const make = () => { const api = { introPlaying: vi.fn(), introAborted: vi.fn(), introPlayed: vi.fn() }, h = { onDone: vi.fn(), onSaid: vi.fn(), onClose: vi.fn() }; return { api, h, ses: createIntroSession({ api, ladder: () => ladder, handlers: () => h }) } }
 
 describe('ход игры-знакомства', () => {

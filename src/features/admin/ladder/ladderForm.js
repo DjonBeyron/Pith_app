@@ -1,5 +1,5 @@
 // Форма «Лесенка первой игры» (Админ → «Запуск») — чистая часть, без сети и интерфейса.
-// Лесенка — слова, с которых начинается знакомство нового человека с игрой «Встряхни память»: 6–8 слов от простых к трудным,
+// Лесенка — слова, с которых начинается знакомство нового человека с игрой «Встряхни память»: 6–12 слов от простых к трудным,
 // одинаковые для всех. Всё, что решает игра (какие слова годятся, автоподбор, как читается настройка), берётся из
 // pitrace/intro/introLadder.js — здесь только то, что нужно форме: список слов для выбора, строки формы, проверка перед сохранением.
 import { wordKey } from '../../../shared/lib/wordAudio/wordKey.js'
@@ -75,7 +75,7 @@ export function viewRows(rows, pool, lib = null) {
 
 /**
  * Можно ли сохранять и что подсказать: { count, block (почему нельзя, null — можно), warnings: [текст] }.
- * Запрет: слов не 6–8 или есть негодные (игра их пропустит, и слов станет меньше, чем видно в форме).
+ * Запрет: слов не 6–12 или есть негодные (игра их пропустит, и слов станет меньше, чем видно в форме).
  */
 export function checkRows(rows, pool, lib = null) {
   const view = viewRows(rows, pool, lib), bad = view.filter(r => r.why), count = rows.length
@@ -86,6 +86,8 @@ export function checkRows(rows, pool, lib = null) {
   const warnings = []
   const steps = rows.map(r => CEFR.indexOf(r.level))
   if (steps.some((s, i) => i > 0 && s < steps[i - 1])) warnings.push('Уровни идут не по возрастанию. Игра задаёт слова в этом порядке — лучше от простых к трудным.')
+  const thin = CEFR.filter(l => { const n = rows.filter(r => r.level === l).length; return n > 0 && n < 3 })
+  if (thin.length) warnings.push(`Точнее всего — по три слова на уровень (два из трёх верно — уровень взят). Меньше трёх слов: ${thin.join(', ')}.`)
   if (count && !rows.some(r => r.level === 'B2')) warnings.push('В лесенке нет слов уровня B2 — игра не сможет определить человеку уровень «сложно».')
   return { count, block, warnings }
 }
@@ -100,7 +102,7 @@ export function moveRow(rows, i, dir) {
 }
 export const removeRow = (rows, i) => rows.filter((_, k) => k !== i)
 export const setRowLevel = (rows, i, level) => (CEFR.includes(level) ? rows.map((r, k) => (k === i ? { ...r, level } : r)) : rows)
-/** Добавить слово из списка: негодное, уже добавленное и девятое не добавляются */
+/** Добавить слово из списка: негодное, уже добавленное и лишнее (сверх LADDER_MAX) не добавляются */
 export function addRow(rows, cand) {
   if (!cand || cand.why || rows.length >= LADDER_MAX || rows.some(r => r.word === cand.word)) return rows
   return [...rows, { word: cand.word, level: cand.level, moduleId: cand.moduleId }]

@@ -11,15 +11,15 @@ export function ladderHead(f, steps) {
   const { now, editing, dirty, hasSaved } = f
   if (!editing) {
     if (!now.ok && now.why === 'offline') return head('bad', 'Не получилось загрузить слова', { note: 'Проверь сеть и нажми кнопку ниже.', action: 'reload', label: 'Загрузить заново', primary: true })
-    if (now.ok) return head('ok', `✓ Готова: игра сама подобрала ${wordsText(now.words.length)} из твоих фраз`, { note: 'Хочешь задать слова сам — возьми готовый набор.', action: 'preset', label: 'Взять готовый набор (8 слов)' })
-    return head('bad', 'Не настроена — новичкам игру пока не предлагаем', { note: 'Нажми кнопку: получишь 8 подобранных слов, останется озвучить и сохранить.', action: 'preset', label: 'Взять готовый набор (8 слов)', primary: true })
+    if (now.ok) return head('ok', `✓ Готова: игра сама подобрала ${wordsText(now.words.length)} из твоих фраз`, { note: 'Хочешь задать слова сам — возьми готовый набор.', action: 'preset', label: 'Взять готовый набор (12 слов)' })
+    return head('bad', 'Не настроена — новичкам игру пока не предлагаем', { note: 'Нажми кнопку: получишь 12 подобранных слов, останется озвучить и сохранить.', action: 'preset', label: 'Взять готовый набор (12 слов)', primary: true })
   }
   const { current, words, sound, save } = steps
   const broken = hasSaved && !dirty && current !== 0 // сохранённая лесенка перестала годиться
   const lead = n => (broken ? 'Игра не собирается' : `Шаг ${n} из 3`), tone = broken ? 'bad' : 'todo'
   if (current === 1) {
     const few = words.count < LADDER_MIN
-    return head(tone, `${lead(1)} · слов ${words.count}, нужно 6–8`, { note: words.hint, help: 'game', primary: true, ...(few ? { action: 'more', label: '+ Добавить слова' } : { action: 'words', label: 'Показать слова' }) })
+    return head(tone, `${lead(1)} · слов ${words.count}, нужно 6–12`, { note: words.hint, help: 'game', primary: true, ...(few ? { action: 'more', label: '+ Добавить слова' } : { action: 'words', label: 'Показать слова' }) })
   }
   if (current === 2) {
     if (sound.busy) return head('todo', `${lead(2)} · озвучиваю…`, { help: 'voice' })

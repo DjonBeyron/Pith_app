@@ -4,6 +4,7 @@ import { planTexts } from '../rehearsal/rehearsalPlan.js'
 import { extrasOf } from './raceWords.js'
 import { phraseTexts } from './racePhraseData.js'
 import { isMode } from './raceOnly.js'
+import { ruReady } from './raceRu.js'
 import { readTapMode } from '../player/modules/rotate-phone/wordLaneHudSettings.js'
 
 /** Тексты, которые должна озвучить библиотека слов: куски, слова плана, двойники, слова фразы, добор «Разгона» (слова других планов), слова экзамена Мии (plan.exam) и слова фраз этапа 2 (Пит читает фразу по словам, racePhraseData.js); у раунда (plan.round) — всё то же */
@@ -13,7 +14,7 @@ export function raceTexts(plan) {
 }
 
 /** Стартовая фраза по режиму: «Голосом» — race_start, «Пальцами» (tap) — race_start_tap */
-export const raceStartId = (tap = readTapMode(), plan = null) => (plan?.intro ? (tap ? 'intro_start_tap' : 'intro_start') : tap ? 'race_start_tap' : 'race_start') // plan.intro — «знакомство» (первая игра): своё вступление, Пит объясняет игру
+export const raceStartId = (tap = readTapMode(), plan = null, ru = ruReady()) => (plan?.intro ? (tap || !ru ? 'intro_start_tap' : 'intro_start') : tap ? 'race_start_tap' : 'race_start') // plan.intro — «знакомство» (первая игра): своё вступление, Пит объясняет игру
 
 /** Есть ли у плана стартовая фраза: полная гонка, режимы этапов (raceOnly.MODES) и один «Проход A» — да (она заменяет объявление этапа A); другой одиночный раунд — нет, там говорит его реплика */
 export const raceHasStart = plan => !plan.startAt && (!plan.round || isMode(plan.round) || plan.round === 'sprint') // старт с этапа (отладка, plan.startAt) — как одиночный раунд: без стартовой фразы

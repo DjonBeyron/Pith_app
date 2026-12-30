@@ -1,26 +1,29 @@
 import { lazy, Suspense } from 'react'
-import PromptSheet from '../../shared/ui/PromptSheet.jsx'
-import PromptPit from '../../app/PromptPit.jsx'
+import PitWindow from '../../shared/ui/PitWindow.jsx'
+import { useHudPopupExit } from '../../app/hudPopupState.js'
 import { lazyRetry } from '../../shared/lib/lazyRetry.js'
-import { invitePrompt } from './introFlow.js'
+import { INTRO_TEXTS } from '../../shared/lib/intro/introTexts.js'
 
-// Слой знакомства в оболочке (ShellV2): приглашение Пита в ленте и сама игра. Пропсы — useIntroFlow().host.
-//  • приглашение — та же шторка, что у вопросов Пита (shared/ui/PromptSheet + Пит за карточкой), но мимо общего бюджета
-//    вопросов (тот не показывает ничего первые 20 с и считает лимиты): знакомство зовём сразу. «Играем» открывает игру,
-//    «Не сейчас» и крестик — отказ (шторка сама показывает ответ Пита «Хорошо, напомню тебе позже» 3 с);
-//  • игра (pitrace/intro/IntroOverlay — движок, слух, звук) грузится отдельным куском по тапу «Играем».
-//    Крестик на заставке игры есть всегда: он возвращает к приглашению (замок ленты при этом остаётся).
+// Слой знакомства в оболочке (ShellV2): сама игра и окно «игра не закончена — вернуться можно». Пропсы — useIntroFlow().host.
+// Приглашение Пита — не здесь: это обычный слайд ленты (feed/IntroFeedSlide.jsx), плашка «Пит ждёт» — feed/IntroPlate.jsx.
+//  • игра (pitrace/intro/IntroOverlay — движок, слух, звук) грузится отдельным куском по тапу «Играем»;
+//  • back — человек вышел из игры досрочно: Пит объясняет, что вернуться можно и зачем (окно в едином виде shared/ui/PitWindow,
+//    появление popSpringIn, скрытие hudPopOut). «Сыграть заново» открывает игру, «Позже» и тап мимо окна — закрывают.
 const IntroOverlay = lazy(() => lazyRetry(() => import('../pitrace/intro/IntroOverlay.jsx'), 'intro'))
 
-export default function IntroHost({ invite, again, onPlay, onDecline, overlay, ready, api, onSaid, onDone, onClose }) {
+export default function IntroHost({ overlay, ready, api, onSaid, onDone, onClose, back = false, onBackPlay, onBackClose }) {
+  const { shown, closing } = useHudPopupExit(!!back)
   return (
     <>
-      <PromptSheet
-        prompt={invite ? invitePrompt(again) : null}
-        onAnswer={id => (id === 'play' ? onPlay() : onDecline())}
-        onDismiss={onDecline}
-        pit={<PromptPit />}
-      />
+      {shown && (
+        <div onClick={closing ? undefined : onBackClose}>
+          <PitWindow
+            variant="sheet" testid="intro-back" closing={closing} lines={INTRO_TEXTS.aborted}
+            main={{ label: INTRO_TEXTS.playAgain, onClick: onBackPlay, testid: 'intro-back-play' }}
+            link={{ label: INTRO_TEXTS.backLater, onClick: onBackClose, testid: 'intro-back-later' }}
+          />
+        </div>
+      )}
       {overlay && (
         <Suspense fallback={null}>
           <IntroOverlay ready={ready} deps={{ api }} onSaid={onSaid} onDone={onDone} onClose={onClose} />

@@ -16,9 +16,6 @@ import { useFeedModules } from './useFeedModules.js'
 import { useBookmarkedLessons } from './useBookmarkedLessons.js'
 import { useFeedFilter } from './useFeedFilter.js'
 import { useFeedSplash } from './useFeedSplash.js'
-import { useSlowMotionHint } from './useSlowMotionHint.js'
-import { useRubHint } from './useRubHint.js'
-import { useBehaviorHints } from './hints/useBehaviorHints.js'
 import { useFeedTracking } from './useFeedTracking.js'
 import { track } from '../../shared/lib/analytics/track.js'
 import { buildFeedInfo } from './feedDebugInfo.js'
@@ -28,6 +25,9 @@ import { onOpenModule } from '../../shared/lib/openModuleEvent.js'
 import { useFeedKnowledge } from './useFeedKnowledge.js'
 import { useFeedRecall } from './useFeedRecall.js'
 import { useFeedCatch } from './catch/useFeedCatch.js'
+import { useFeedHints } from './useFeedHints.js'
+import { useIntroFeed } from '../intro/feed/useIntroFeed.js'
+import IntroPlate from '../intro/feed/IntroPlate.jsx'
 import { useFeedPosts } from '../posts/useFeedPosts.js' // посты между роликами (features/posts)
 import { onFeedJump } from './catch/catchForce.js'
 import FeedEmptyState from './FeedEmptyState.jsx'
@@ -42,7 +42,7 @@ import FeedGames from './games/FeedGames.jsx' // игры ленты (выбер
 // слово фразы со сроком «сегодня» дышит и по тапу проверяется прямо в переводе по словам
 // (useFeedRecall); «Ловля слов» — напечатать расслышанные слова фразы (catch/useFeedCatch); onLearnChanged — после ответа; introLock — замок знакомства
 // (features/intro): новичок ещё не ответил Питу на приглашение в первую игру — ролики листаются, но входов в модули, проверок слов, «Ловли», игр и подсказок нет
-export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, learnView = null, onLearnChanged, introLock = false }) {
+export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, learnView = null, onLearnChanged, introLock = false, intro = null }) {
   const [view, setView] = useState('feed') // feed | mine
   const [openModule, setOpenModule] = useState(null) // открытый модуль (схема Старт → уроки → Финал) поверх ленты
   const [showDebug, setShowDebug] = useState(false)
@@ -93,7 +93,8 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
     () => circleModules.filter(m => m.id === pinnedId || m.isSandbox || passesFeed(m, overallIdx.get(m.id) ?? 0)),
     [circleModules, pinnedId, passesFeed, overallIdx],
   )
-  const feedModules = useFeedPosts(videoModules, visible)
+  const introFeed = useIntroFeed(intro, videoModules, useFeedPosts(videoModules, visible)) // знакомство: слайд Пита после трёх роликов, первые ролики — без постов
+  const feedModules = introFeed.list
   const len = feedModules.length
   // Лента реально на экране: вкладка оболочки открыта И выбраны «Рекомендации». Скрытой ленте FeedSwiper выключает жесты, колесо и клавиатуру
   const feedActive = visible && view === 'feed'
@@ -103,11 +104,8 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
   const [activeIdx, setActiveIdx] = useState(-1)
 
   useFeedSplash(modules, len, feedModules)
-  // Обучающие подсказки — только в «Рекомендациях» (тут живёт activeIdx): «зажми — замедли» (3-е видео), «потри фразу» (5 фраз)
-  const { showHint: showSlowHint, markSeenNow: markSlowHintSeen } = useSlowMotionHint(activeIdx, soundReady)
-  // Вторая подсказка — «потри фразу, чтобы появился перевод»: после пяти открытых фраз (useRubHint.js)
-  const { showHint: showRubHint, markSeenNow: markRubHintSeen, noteOpened: noteRubOpened } = useRubHint(activeIdx)
-  useBehaviorHints(feedActive && !openModule && !introLock ? activeIdx : -1, soundReady, handleSoundOn) // по поведению через шторку Пита (B2)
+  // Обучающие подсказки — только в «Рекомендациях» (тут живёт activeIdx): useFeedHints.js; в тихом режиме знакомства молчат
+  const slideHints = useFeedHints({ activeIdx, soundReady, onSoundOn: handleSoundOn, behaviorOn: feedActive && !openModule, quiet: introLock })
   // Аналитика: сколько видео фразы было на экране (feed_view)
   useFeedTracking(feedActive && !openModule && len > 0 && activeIdx >= 0 ? feedModules[moduleOf(activeIdx, len)] : null)
 
@@ -156,11 +154,7 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
         onSoundOn={handleSoundOn}
         onSoundOff={handleSoundOff}
         onSoundBlocked={handleSoundBlocked}
-        showSlowHint={showSlowHint && rel === 0}
-        onSlowHintSeen={markSlowHintSeen}
-        showRubHint={showRubHint && rel === 0}
-        onRubHintSeen={markRubHintSeen}
-        onPhraseOpened={noteRubOpened}
+        {...slideHints(rel)} coachIndex={rel === 0 ? introFeed.coachIndex(m.id) : -1}
         onToggleLike={() => toggle(m.id, 'liked')}
         onToggleSave={() => toggle(m.id, 'saved')}
         onLearn={introLock ? null : () => { track('feed_learn', { module_id: m.id }); setOpenModule(m) }}
@@ -226,13 +220,14 @@ export default function FeedTab({ visible = true, onOpenCanvas, onRequireAuth, l
             active={feedActive}
             locked={catchFeed.locked}
             activeIdx={activeIdx}
-            onActiveIdx={idx => { const id = feedModules[moduleOf(idx, len)]?.id; setActiveIdx(idx); recall.onSlide(id); catchFeed.onSlide(id) }}
+            onActiveIdx={idx => { const id = feedModules[moduleOf(idx, len)]?.id; setActiveIdx(idx); recall.onSlide(id); catchFeed.onSlide(id); introFeed.onSlide(id) }}
             renderSlide={renderSlide}
           />
         )}
       </div>
 
       <GuestSaveHint activeIdx={activeIdx} user={user} onRequireAuth={onRequireAuth} />
+      {feedActive && <IntroPlate plate={introFeed.plate} />}
       <FeedGames learnView={learnView} enabled={feedActive && !introLock} soundOn={soundReady} />
       {showDebug && <DebugPanel getFeedInfo={feedInfo} onClose={() => setShowDebug(false)} />}
       {showSearch && (

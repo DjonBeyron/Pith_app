@@ -65,7 +65,7 @@ describe('игра собирается из своих слов, вообще �
 
 describe('после игры: в память — только слова модулей, Пит не врёт', () => {
   const ladder = buildIntroGame(noModules, setting).ladder
-  const res = missed => ({ weak: ladder.map(w => ({ text: w.text, acc: { pct: missed.includes(w.text) ? 40 : 95, a: { first: [missed.includes(w.text) ? { miss: true, ms: 900 } : { hit: true, ms: 900 }] }, b: { first: [{ hit: true, ms: 900 }] } } })) })
+  const res = missed => ({ weak: ladder.map(w => ({ text: w.text, acc: { pct: missed.includes(w.text) ? 40 : 95, b: { first: [missed.includes(w.text) ? { miss: true, ms: 900 } : { hit: true, ms: 900 }] } } })) })
   it('итог игры на своих словах: ошибки есть, у них нет ни модуля, ни урока; сигнал уровня — полный', () => {
     const o = introOutcome(res(['dog', 'purpose']), ladder, { tap: true })
     expect(o.mistakes.map(m => [m.word, m.moduleId, m.lessonId])).toEqual([['dog', null, null], ['purpose', null, null]])

@@ -19,11 +19,11 @@ const form = (rows, lib, over = {}) => {
 const state = (rows, lib, over) => ladderSteps(form(rows, lib, over))
 const headOf = (rows, lib, over) => { const f = form(rows, lib, over); return ladderHead(f, f.editing ? ladderSteps(f) : null) }
 const html = (rows, lib, over, p = {}) => { const f = form(rows, lib, over), steps = f.editing ? ladderSteps(f) : null; return renderToStaticMarkup(<LadderHead head={ladderHead(f, steps)} steps={steps} busy={false} onAction={() => {}} {...p} />) }
-const all = presetRows()
+const full12 = presetRows(), all = full12.filter(r => !['window', 'mirror', 'wheat', 'ceiling'].includes(r.word)) // all — лесенка из 8 слов (как у владельца до расширения до 12)
 
 describe('три шага', () => {
   it('мало слов — шаг 1; без озвучки — шаг 2; всё озвучено — шаг 3; сохранено — 0', () => {
-    expect(state(all.slice(0, 4), libOf(all))).toMatchObject({ current: 1, words: { status: '4 из 6–8', hint: 'Добавь ещё 2 слова.' }, save: { can: false } })
+    expect(state(all.slice(0, 4), libOf(all))).toMatchObject({ current: 1, words: { status: '4 из 6–12', hint: 'Добавь ещё 2 слова.' }, save: { can: false } })
     expect(state(all, new Map())).toMatchObject({ current: 2, sound: { status: 'озвучено 0 из 8', left: 8 }, save: { can: false, why: 'Сначала шаг 2: озвучь слова.' } })
     expect(state(all, libOf(all))).toMatchObject({ current: 3, sound: { ok: true }, save: { can: true, why: null } })
     expect(state(all, libOf(all), { dirty: false, hasSaved: true })).toMatchObject({ current: 0, save: { saved: true } })
@@ -45,17 +45,17 @@ describe('три шага', () => {
 describe('строка состояния и главное действие', () => {
   it('не настроена, игра не собирается — красная, главная кнопка «Взять готовый набор»', () => {
     const h = headOf([], new Map(), { editing: false })
-    expect(h).toMatchObject({ tone: 'bad', text: 'Не настроена — новичкам игру пока не предлагаем', action: 'preset', label: 'Взять готовый набор (8 слов)', primary: true })
+    expect(h).toMatchObject({ tone: 'bad', text: 'Не настроена — новичкам игру пока не предлагаем', action: 'preset', label: 'Взять готовый набор (12 слов)', primary: true })
     const out = html([], new Map(), { editing: false })
-    expect(out).toMatch(/class="primaryBtn ldMain"[^>]*>Взять готовый набор \(8 слов\)/); expect(out.match(/<button/g)).toHaveLength(1); expect(out).not.toContain('ladder-steps')
+    expect(out).toMatch(/class="primaryBtn ldMain"[^>]*>Взять готовый набор \(12 слов\)/); expect(out.match(/<button/g)).toHaveLength(1); expect(out).not.toContain('ladder-steps')
   })
   it('не настроена, но игра идёт на автоподборе — зелёная, готовый набор второстепенной кнопкой', () => {
     const h = headOf([], new Map(), { editing: false, now: { ok: true, source: 'auto', words: Array(8).fill({}) } })
     expect(h).toMatchObject({ tone: 'ok', text: '✓ Готова: игра сама подобрала 8 слов из твоих фраз', action: 'preset', primary: false })
   })
   it('шаг 1 — «+ Добавить слова»; лишние слова — «Показать слова»', () => {
-    expect(headOf(all.slice(0, 4), libOf(all))).toMatchObject({ tone: 'todo', text: 'Шаг 1 из 3 · слов 4, нужно 6–8', note: 'Добавь ещё 2 слова.', action: 'more', label: '+ Добавить слова' })
-    expect(headOf([...all, { word: 'cat', translation: 'кот', level: 'A1', moduleId: null }], libOf(all))).toMatchObject({ action: 'words', note: 'Убери 1 слово: ✎ у слова → «✕ убрать».' })
+    expect(headOf(all.slice(0, 4), libOf(all))).toMatchObject({ tone: 'todo', text: 'Шаг 1 из 3 · слов 4, нужно 6–12', note: 'Добавь ещё 2 слова.', action: 'more', label: '+ Добавить слова' })
+    expect(headOf([...full12, { word: 'cat', translation: 'кот', level: 'A1', moduleId: null }], libOf(full12))).toMatchObject({ action: 'words', note: 'Убери 1 слово: ✎ у слова → «✕ убрать».' })
   })
   it('шаг 2 — «Озвучить всё (осталось N слов)», пояснение «?» про озвучку; идёт озвучка — прогресс вместо кнопки', () => {
     expect(headOf(all, new Map())).toMatchObject({ tone: 'todo', text: 'Шаг 2 из 3 · озвучено 0 из 8', action: 'voice', label: '🔊 Озвучить всё (осталось 8 слов)', help: 'voice', primary: true })
@@ -91,14 +91,14 @@ describe('«Ещё действия» и сторожа', () => {
   it('свёрнуто — одна кнопка; раскрыто — добавить слово, заменить набором/автоподбором, убрать свою, загрузить заново', () => {
     expect(renderToStaticMarkup(<LadderMore f={f()} open={false} onToggle={() => {}} />).match(/<button/g)).toHaveLength(1)
     const out = renderToStaticMarkup(<LadderMore f={f({ hasSaved: true })} open onToggle={() => {}} />)
-    for (const t of ['+ Добавить слово из фраз', '+ Своё слово', 'Заменить готовым набором (8 слов)', 'Заменить автоподбором из фраз', 'Убрать свою лесенку', 'Загрузить заново']) expect(out).toContain(t)
+    for (const t of ['+ Добавить слово из фраз', '+ Своё слово', 'Заменить готовым набором (12 слов)', 'Заменить автоподбором из фраз', 'Убрать свою лесенку', 'Загрузить заново']) expect(out).toContain(t)
     expect(out).toContain('Пока недоступно: в опубликованных фразах меньше шести годных слов.'); expect(out).not.toContain('Собрать с пустого списка')
   })
-  it('своей лесенки нет — «Собрать с пустого списка» и автоподбор; при 8 словах добавление заменено пояснением', () => {
+  it('своей лесенки нет — «Собрать с пустого списка» и автоподбор; при 12 словах добавление заменено пояснением', () => {
     const start = renderToStaticMarkup(<LadderMore f={f({ editing: false })} open onToggle={() => {}} />)
     expect(start).toContain('Собрать с пустого списка'); expect(start).toContain('Взять автоподбор из фраз'); expect(start).not.toContain('Заменить готовым набором')
-    const full = renderToStaticMarkup(<LadderMore f={f({ rows: all })} open onToggle={() => {}} />)
-    expect(full).toContain('В списке уже 8 слов.'); expect(full).not.toContain('+ Своё слово')
+    const full = renderToStaticMarkup(<LadderMore f={f({ rows: full12 })} open onToggle={() => {}} />)
+    expect(full).toContain('В списке уже 12 слов.'); expect(full).not.toContain('+ Своё слово')
   })
   it('прогресс считает сам проход озвучки; заём кредитов и готовый набор на месте', () => {
     const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')

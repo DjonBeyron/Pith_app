@@ -20,7 +20,7 @@ const GAME_LINES = [
 export const CAT_LINES = [...GAME_LINES, ...REHEARSAL_LINES, ...RACE_LINES, ...MIA_LINES] // реплики «Гонки с Питом» (race/raceLines.js, ключи race_*) — там же; реплики Пита-тренера «Репетиции» (rehearsalLines.js) — тем же механизмом: каталог, редактор, озвучка, слоты
 CAT_LINES.splice(GAME_LINES.length + REHEARSAL_LINES.length, 0, ...INTRO_LINES) // реплики игры-знакомства (pitrace/intro/introLines.js, ключи intro_*) — перед репликами гонки: хвост каталога «гонка, потом Мия» и строка выше закреплены тестами, поэтому вставка отдельной строкой
 export const LINE_IDS = CAT_LINES.map(l => l.id)
-export const MAX_LINE_CHARS = 120
+export const MAX_LINE_CHARS = 130 // было 120; поднято ради вводной реплики знакомства (текст владельца, 124 знака); прежние реплики короче — для них ничего не меняется
 export const lineKey = id => `line:${id}`
 export const LINE_PAUSE_MS = 600      // после реплики кота ещё столько микрофон «не слушает» (эхо динамика)
 export const LINE_COOLDOWN_MS = 6000  // одну и ту же подсказку не чаще, чем раз в столько мс (иначе кот надоест)

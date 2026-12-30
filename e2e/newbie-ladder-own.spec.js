@@ -3,6 +3,7 @@ import { stubNewbieBackend, NEWBIE_HOST, SESSION_KEY, fakeSession } from './help
 import { server, json, ruKey, rowWords, noScroll, change, row, shot, openWords, openMore } from './helpers/ladderServer.js'
 import { stubIntroModules } from './helpers/introStubs.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
+import { pitSlide } from './helpers/introSteps.js'
 
 // Свои слова в лесенке первой игры (решение владельца 2026-12-29): набор не зависит от модулей.
 //  1) форма (стенд _stand/ladder/index.html), модулей НЕТ: «+ Своё слово» → уровень подставился из словаря → «Озвучить всё»
@@ -105,7 +106,7 @@ for (const width of [375, 320]) {
     const head = page.getByTestId('ladder-head'), card = page.getByTestId('ladder-card')
     await expect(head).toHaveAttribute('data-tone', 'bad', { timeout: 30_000 })
     await expect(head.getByRole('button')).toHaveCount(1) // одно состояние и одно главное действие
-    await expect(head.getByRole('button')).toHaveText('Взять готовый набор (8 слов)')
+    await expect(head.getByRole('button')).toHaveText('Взять готовый набор (12 слов)')
     await expect(page.getByTestId('ladder-row')).toHaveCount(0); await expect(page.getByTestId('ladder-more-panel')).toHaveCount(0)
     await openMore(page)
     await expect(page.getByTestId('ladder-use-auto')).toBeDisabled() // фраз нет — автоподбору не из чего, и это написано
@@ -117,26 +118,26 @@ for (const width of [375, 320]) {
     await page.getByTestId('ladder-use-preset').click()
     const steps = page.getByTestId('ladder-steps')
     await expect(page.getByTestId('ladder-row')).toHaveCount(0); await openWords(page)
-    await expect(page.getByTestId('ladder-row')).toHaveCount(8)
-    await expect(steps).toHaveAttribute('data-current', '2') // слов 8 — шаг 1 сделан сразу
-    await expect(page.getByTestId('ladder-step-words')).toHaveAttribute('data-state', 'done'); await expect(page.getByTestId('ladder-count')).toHaveText('Слова: 8 из 6–8')
+    await expect(page.getByTestId('ladder-row')).toHaveCount(12)
+    await expect(steps).toHaveAttribute('data-current', '2') // слов 12 — шаг 1 сделан сразу
+    await expect(page.getByTestId('ladder-step-words')).toHaveAttribute('data-state', 'done'); await expect(page.getByTestId('ladder-count')).toHaveText('Слова: 12 из 6–12')
     await expect(page.getByTestId('ladder-step-save')).toHaveAttribute('data-state', 'wait'); await expect(page.getByTestId('ladder-save')).toHaveCount(0)
-    await expect(page.getByTestId('ladder-voice-all')).toHaveText('🔊 Озвучить всё (осталось 8 слов)')
+    await expect(page.getByTestId('ladder-voice-all')).toHaveText('🔊 Озвучить всё (осталось 12 слов)')
     await expect(page.locator('.ldRowBad')).toHaveCount(0); await expect(page.getByTestId('ladder-row-edit')).toHaveCount(0)
-    await expect(page.getByTestId('ladder-now')).toHaveText('Шаг 2 из 3 · озвучено 0 из 8')
-    await openMore(page); await expect(page.getByTestId('ladder-full')).toBeVisible(); await expect(page.getByTestId('ladder-own-open')).toHaveCount(0) // слов 8 — добавлять некуда
+    await expect(page.getByTestId('ladder-now')).toHaveText('Шаг 2 из 3 · озвучено 0 из 12')
+    await openMore(page); await expect(page.getByTestId('ladder-full')).toBeVisible(); await expect(page.getByTestId('ladder-own-open')).toHaveCount(0) // слов 12 — добавлять некуда
     for (const b of await page.getByTestId('ladder-card').getByRole('button').all()) expect((await b.boundingBox()).height, await b.textContent()).toBeGreaterThanOrEqual(40)
     await noScroll(page); await shot(page, `steps-${width}-b-preset`)
 
     await page.getByTestId('ladder-voice-all').click()
-    await expect(page.getByTestId('ladder-progress')).toContainText(/Озвучиваю: (bridge|forest)… [3-6] из 16/, { timeout: 20_000 })
+    await expect(page.getByTestId('ladder-progress')).toContainText(/Озвучиваю: (bridge|window)… [3-6] из 24/, { timeout: 20_000 })
     await expect(steps).toHaveAttribute('data-current', '2'); await expect(page.getByTestId('ladder-save')).toHaveCount(0)
     await noScroll(page); await shot(page, `steps-${width}-c-voicing`)
-    await expect(page.getByTestId('ladder-voiced')).toContainText('озвучено 8 из 8', { timeout: 30_000 })
+    await expect(page.getByTestId('ladder-voiced')).toContainText('озвучено 12 из 12', { timeout: 30_000 })
     await expect(steps).toHaveAttribute('data-current', '3')
     await expect(page.getByTestId('ladder-step-voice')).toHaveAttribute('data-state', 'done'); await expect(page.getByTestId('ladder-step-save')).toHaveAttribute('data-state', 'now')
     await expect(page.getByTestId('ladder-voice-all')).toHaveCount(0); await expect(page.getByTestId('ladder-save')).toBeEnabled(); await expect(page.getByTestId('ladder-head')).toHaveAttribute('data-tone', 'save')
-    expect(store.tts).toHaveLength(16)
+    expect(store.tts).toHaveLength(24)
     await noScroll(page); await shot(page, `steps-${width}-d-voiced`)
 
     await change(page, 'pillow')
@@ -148,10 +149,10 @@ for (const width of [375, 320]) {
     await expect(page.getByTestId('ladder-row-edit')).toHaveCount(0)
 
     await page.getByTestId('ladder-save').click()
-    await expect(page.getByTestId('ladder-now')).toHaveText('✓ Готова: 8 слов'); await expect(page.getByTestId('ladder-head')).toHaveAttribute('data-tone', 'ok')
+    await expect(page.getByTestId('ladder-now')).toHaveText('✓ Готова: 12 слов'); await expect(page.getByTestId('ladder-head')).toHaveAttribute('data-tone', 'ok')
     await expect(steps).toHaveAttribute('data-current', '0'); await expect(page.getByTestId('ladder-save')).toHaveCount(0)
     const game = await page.evaluate(() => window.__introReady())
-    expect(game).toMatchObject({ ok: true, source: 'setting', plan: true, dropped: [] }); expect(game.planWords).toHaveLength(8)
+    expect(game).toMatchObject({ ok: true, source: 'setting', plan: true, dropped: [] }); expect(game.planWords).toHaveLength(12)
     await noScroll(page); await shot(page, `steps-${width}-f-saved`)
   })
 }
@@ -203,9 +204,9 @@ test('приложение без модулей, лесенка из своих
   const words = OWN.map(([word, translation, level], i) => ({ word, translation, level, step: 1, moduleId: null, lessonId: null, a: i < 2 ? 'wrong' : 'ok', b: 'ok', acc: i < 2 ? 40 : 95 }))
   await page.addInitScript(o => { window.__introOutcome = o }, { v: 1, mode: 'tap', tapA: true, tapB: true, xp: 20, signal: { type: 'intro', obs: [] }, metrics: {}, words, mistakes: words.slice(0, 2) })
   await page.goto('/')
-  const invite = page.locator('.promptSheet--intro')
-  await expect(invite).toContainText(INTRO_TEXTS.invite, { timeout: 30_000 })
-  await invite.getByRole('button', { name: INTRO_TEXTS.play }).click()
+  await expect(pitSlide(page)).toContainText(INTRO_TEXTS.invite, { timeout: 30_000 }) // роликов нет — лента из одного слайда Пита
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/v2-16-empty-feed-pit.png` })
+  await pitSlide(page).getByTestId('intro-play').click()
   await page.getByTestId('fake-intro-play').click()
   const story = page.getByTestId('intro-story')
   await expect(story).toBeVisible({ timeout: 8000 })

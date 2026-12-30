@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { flowView, isExisting, needsReady, invitePrompt, storyOf } from './introFlow.js'
+import { flowView, feedView, isExisting, needsReady, storyOf } from './introFlow.js'
+import { INTRO_SLIDE_ID, SLIDES_BEFORE, introModule, withIntroSlide, coachText, slideView } from './feed/introFeed.js'
 import { seedMistakes, seedWithin } from './introSeed.js'
 import { emptyIntro, introVisit, markOffered, markDeclined, markPlayed, markDone, markAborted, markPlaying } from '../../shared/lib/intro/introState.js'
 import { INTRO_TEXTS, MISTAKES_SEED_MAX } from '../../shared/lib/intro/introTexts.js'
@@ -75,16 +76,45 @@ describe('знакомство: что видит человек (flowView)', ()
 })
 
 describe('знакомство: приглашение и рассказ', () => {
-  it('первое приглашение — текст владельца, «Играем» / «Не сейчас», ответ Пита на отказ', () => {
-    const p = invitePrompt(false)
-    expect(p.text).toBe(INTRO_TEXTS.invite)
-    expect(p.answers.map(a => a.label)).toEqual([INTRO_TEXTS.play, INTRO_TEXTS.later])
-    expect(p.reply.later).toBe(INTRO_TEXTS.declined)
-    expect(p.kind).toBe('intro')
+  it('слайд Пита: первое приглашение — текст владельца, «Играем» и ссылка «Не сейчас»; повторное — другой текст', () => {
+    expect(slideView('invite')).toEqual({ text: INTRO_TEXTS.invite, main: INTRO_TEXTS.play, link: INTRO_TEXTS.later })
+    expect(slideView('again')).toEqual({ text: INTRO_TEXTS.inviteAgain, main: INTRO_TEXTS.play, link: INTRO_TEXTS.later })
   })
-  it('повторное — другой текст и другой id', () => {
-    expect(invitePrompt(true).text).toBe(INTRO_TEXTS.inviteAgain)
-    expect(invitePrompt(true).id).not.toBe(invitePrompt(false).id)
+  it('слайд после «позже»: вернуться можно и зачем; одна кнопка «Сыграть сейчас»', () => {
+    const v = slideView('later')
+    expect(v.text).toMatch(/Вернуться можно в любой момент/); expect(v.text).toMatch(/уровень/); expect(v).toMatchObject({ main: 'Сыграть сейчас', link: null })
+    expect(INTRO_TEXTS.aborted).toMatch(/Игра не закончена/); expect(INTRO_TEXTS.aborted).toMatch(/Вернуться можно/); expect(INTRO_TEXTS.plate).toBe('Пит ждёт: сыграем?')
+  })
+  it('слайд встаёт сразу после третьего просмотренного ролика; якоря нет в списке — четвёртым; без якоря лента как была', () => {
+    const list = ['a', 'b', 'c', 'd', 'e'].map(id => ({ id })), mod = introModule({ variant: 'invite' })
+    expect(withIntroSlide(list, 'c', mod).map(m => m.id)).toEqual(['a', 'b', 'c', INTRO_SLIDE_ID, 'd', 'e'])
+    expect(withIntroSlide(list, 'e', mod).map(m => m.id)).toEqual(['a', 'b', 'c', 'd', 'e', INTRO_SLIDE_ID])
+    expect(withIntroSlide(list, 'zzz', mod).map(m => m.id)).toEqual(['a', 'b', 'c', INTRO_SLIDE_ID, 'd', 'e'])
+    expect(withIntroSlide(list, null, mod)).toBe(list); expect(withIntroSlide(list, 'c', null)).toBe(list); expect(SLIDES_BEFORE).toBe(3)
+    expect(mod).toMatchObject({ isIntro: true, lessonIds: [], wordTranslations: [] })
+  })
+  it('первые три ролика: по одной подсказке, по нарастающей; дальше подсказок нет', () => {
+    expect(coachText(0)).toBe(INTRO_TEXTS.coach[0]); expect(coachText(0, true)).toBe(INTRO_TEXTS.coach[0])
+    expect(coachText(1)).toMatch(/Тапни по шарикам/); expect(coachText(1, true)).toBeNull() // фразу открыл — подсказка ушла
+    expect(coachText(2, true)).toMatch(/Тапни слово/); expect(coachText(2, false)).toBe(INTRO_TEXTS.coachOpenFirst)
+    expect(coachText(3)).toBeNull(); expect(coachText(-1)).toBeNull()
+  })
+  it('что видно в ленте: тихий режим и слайд до ответа; после «позже» — слайд-объяснение и плашка; сыграно — ничего', () => {
+    const fresh = introVisit(emptyIntro(), T0)
+    const f0 = flowView({ state: fresh, ready: OK, existing: false, now: T0 })
+    expect(feedView({ flow: f0, state: fresh, existing: false })).toEqual({ warm: true, slide: 'invite', plate: false })
+    const no = markDeclined(markOffered(fresh, T0), T0), f1 = flowView({ state: no, ready: OK, existing: false, now: T0 })
+    expect(feedView({ flow: f1, state: no, existing: false, later: true })).toEqual({ warm: false, slide: 'later', plate: true })
+    expect(feedView({ flow: f1, state: no, existing: false })).toEqual({ warm: false, slide: null, plate: true }) // новая сессия в тот же день: только плашка
+    const f2 = flowView({ state: no, ready: OK, existing: false, now: T0 + DAY })
+    expect(feedView({ flow: f2, state: no, existing: false })).toEqual({ warm: false, slide: 'again', plate: false }) // на следующий день — слайд снова
+    const three = markDeclined(markDeclined(no, T0), T0), f3 = flowView({ state: three, ready: OK, existing: false, now: T0 + 9 * DAY })
+    expect(feedView({ flow: f3, state: three, existing: false })).toEqual({ warm: false, slide: null, plate: false }) // дальше — только вручную
+    expect(feedView({ flow: f3, state: three, existing: false, later: true })).toMatchObject({ slide: 'later', plate: true }) // в сессии третьего отказа плашка ещё есть
+    expect(feedView({ flow: f1, state: no, existing: true, later: false }).plate).toBe(false) // начал учиться — плашки нет
+    const done = markDone(markPlayed(fresh, { mode: 'tap' }, T0), T0)
+    expect(feedView({ flow: flowView({ state: done, ready: OK, existing: false, now: T0 }), state: done, existing: false, later: true })).toEqual({ warm: false, slide: null, plate: false })
+    expect(feedView({ flow: flowView({ state: no, ready: { ok: false }, existing: false, now: T0 }), state: no, existing: false })).toMatchObject({ slide: null }) // игра не собирается
   })
   it('рассказ: четыре фразы + фраза про слова по фактически положенным', () => {
     const few = storyOf({ seeded: ['you', 'where'], total: 2 })
@@ -153,7 +183,7 @@ describe('знакомство: связка с оболочкой (сторож
   })
   it('пока идёт рассказ, вкладки не переключаются; замок ленты доходит до FeedTab', () => {
     expect(shell).toContain('if (!navLocked) setTabRaw(t)')
-    expect(shell).toContain('introLock={intro.lock}')
+    expect(shell).toContain('introLock={intro.lock} intro={intro.feed}')
     expect(shell).toContain('navLocked={navLocked}')
     expect(shell).toContain('force: intro.memoryForce')
   })
@@ -162,7 +192,9 @@ describe('знакомство: связка с оболочкой (сторож
     expect(feed).toContain('recall={introLock ? null : recall}')
     expect(feed).toContain('catchFeed={introLock ? null : catchFeed}')
     expect(feed).toContain('enabled={feedActive && !introLock}')
-    expect(feed).toContain('!openModule && !introLock ? activeIdx : -1')
+    expect(feed).toContain('quiet: introLock })'); expect(read('../feed/useFeedHints.js')).toContain('behaviorOn && !quiet ? activeIdx : -1')
+    expect(feed).toContain('useIntroFeed(intro, videoModules, useFeedPosts(videoModules, visible))'); expect(read('./feed/useIntroFeed.js')).toContain('const base = warm ? videos : mixed') // постов в тихом режиме нет
+    expect(shell).toContain("feedActive={tab === 'feed' && !intro.lock}") // вопросы Пита (бюджет) в тихом режиме молчат
     expect(feed).toContain('if (openModule && !introLock)')
     expect(read('../feed/FeedSlide.jsx')).toContain('{!mod.previewOnly && onLearn && (')
   })

@@ -17,6 +17,7 @@ import { resumeFields } from '../pitrace/raceLeave.js'
 
 export const SOURCES = ['sim', 'memory', 'node']
 export const MAX_PLAN_WORDS = 8
+export const MAX_INTRO_WORDS = 12 // игра-знакомство (raw.intro): лесенка до трёх слов на уровень A1…B2 (pitrace/intro/introLadder.LADDER_MAX)
 export const MAX_WARMUP = 12       // потолок слов в разминке (слов фразы бывает больше; сверх потолка отрезаются слова без «к повтору»)
 export const MAX_DISCERN = 2       // слов в акте «Различи»
 
@@ -46,7 +47,7 @@ export function normalizePlan(raw) {
   const fromChunks = Array.isArray(raw.chunks) ? raw.chunks.map(clean).filter(Boolean).slice(0, SLOT_COUNT) : []
   const chunks = fromChunks.length ? fromChunks : parsePhrase(raw.phrase)
   if (!chunks.length) return null
-  const words = (Array.isArray(raw.words) ? raw.words : []).map(normalizeWord).filter(Boolean).slice(0, MAX_PLAN_WORDS)
+  const words = (Array.isArray(raw.words) ? raw.words : []).map(normalizeWord).filter(Boolean).slice(0, raw.intro === true ? MAX_INTRO_WORDS : MAX_PLAN_WORDS)
   const stressed = [...new Set((Array.isArray(raw.stressed) ? raw.stressed : []).map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < chunks.length))]
   const phrase = raw.audio?.phrase
   return {

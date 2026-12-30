@@ -5,7 +5,7 @@ import { readIntro } from './introState.js'
 // pitrace/intro/introOutcome.js). Начисляет сервер, один раз на профиль и не больше потолка (RPC claim_intro_xp, миграция
 // 20261229120000_intro_xp.sql); сколько начислено — пишется в итог: result.xpGot. Гостю начислять некуда: число ждёт в итоге на
 // устройстве и начисляется, когда он войдёт или зарегистрируется (состояние гостя переносится в профиль — introApi.loadIntro).
-export const INTRO_XP_CAP = 48 // потолок: 8 слов × 2 прохода × 2 XP за пилюлю и запас на «Допрос у Мии»; тот же — на сервере
+export const INTRO_XP_CAP = 48 // потолок с запасом: сейчас игра даёт до 12 слов × 2 XP за пилюлю = 24 (раньше — 8 слов × 2 прохода и «Допрос у Мии»); тот же — на сервере
 const EVENT = 'pithy:intro-xp'
 
 const whole = v => (Number.isFinite(Number(v)) && Number(v) > 0 ? Math.floor(Number(v)) : 0)

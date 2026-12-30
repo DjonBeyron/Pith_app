@@ -42,7 +42,8 @@ export function buildRaceActs(plan, tap = readTapMode(), ru = ruReady()) {
   if (!tapA && examList.length >= BOSS_MIN) acts.push({ id: 'boss', title: 'Шкала памяти', brief: 'скажи слово, пока линия едет', task: 'финал, скажи слово по-английски, пока линия не ушла вниз', line: null, words: examList }) // line: null — реплик у акта нет: церемонию ведут Мия и Пит (boss_*), а подпись реплики pit_forgot на заставке при старте с финала была лишней; финал проводит Мия (boss/raceStagesBoss.js); только голосом
   acts.push({ id: 'summary', title: 'Итог' })
   const picked = fromStage(pickRound(acts, plan.round), plan.startAt)
-  if (picked[0]?.id === 'catch') picked[0].line = tapB ? 'race_reverse_tap' : 'race_reverse' // проход B — первый акт игры (отладочный раунд / старт с этапа): разворота нет, реплику про «наоборот» говорит его плашка
+  if (plan.intro && picked[0]?.id === 'catch') Object.assign(picked[0], tapB ? { brief: 'выбери перевод слова', task: 'я говорю слово, тапни его перевод' } : { brief: 'скажи перевод слова', task: 'я говорю слово, а ты называешь перевод' }) // «знакомство»: проход единственный — без слова «теперь»
+  if (picked[0]?.id === 'catch' && !plan.intro) picked[0].line = tapB ? 'race_reverse_tap' : 'race_reverse' // проход B — первый акт игры (отладочный раунд / старт с этапа): разворота нет, реплику про «наоборот» говорит его плашка
   return { plan, acts: picked } // plan.startAt — «начать с этапа» (отладка, raceStartStage.js)
 }
 

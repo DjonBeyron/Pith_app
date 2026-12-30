@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { introLadder, normalizeLadderSetting, LADDER_MIN, LADDER_MAX } from './introLadder.js'
 import { introPlan, buildIntroGame, INTRO_SEED } from './introPlan.js'
 import { introReady } from './introReady.js'
-import { introOutcome } from './introOutcome.js'
+import { introOutcome, levelTaken, topLevel } from './introOutcome.js'
+import { setRuReady } from '../raceRu.js'
 import { finishIntro, sayIntroDone, onIntroResult, onIntroSaid, INTRO_DONE_LINE, INTRO_TRIES } from './introFinish.js'
 import { INTRO_LINES, INTRO_LINE_IDS } from './introLines.js'
 import { INTRO_ROUND, MODES, RACE_ROUNDS } from '../raceOnly.js'
@@ -16,7 +17,6 @@ import { RACE_START_LEAD_MS } from '../raceStartTrace.js'
 import { hasWord } from '../raceLineWord.js'
 import { RACE_LINE_IDS } from '../raceLines.js'
 import { miaFor } from '../mia/miaConfig.js'
-import { miaAfterPass } from '../mia/miaRound.js'
 import { memoryOn } from '../raceMemory.js'
 import { CAT_LINES, MAX_LINE_CHARS } from '../../player/modules/rotate-phone/wordLaneCatLines.js'
 import { TTS_OF, ttsProblem } from '../../rehearsal/tts/ttsText.js'
@@ -33,7 +33,7 @@ const deps = (over = {}) => ({ curricula: CURRICULA.map(m => ({ ...m, difficulty
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8')
 
 describe('лесенка слов', () => {
-  it('автоподбор: 6–8 озвученных слов опубликованных модулей, от простых к трудным, у каждого модуль и урок-слово', () => {
+  it('автоподбор: 6–12 озвученных слов опубликованных модулей, от простых к трудным, у каждого модуль и урок-слово', () => {
     const l = introLadder(deps())
     expect(l.ok).toBe(true); expect(l.source).toBe('auto'); expect(l.dropped).toEqual([])
     expect(l.ladder.length).toBeGreaterThanOrEqual(LADDER_MIN); expect(l.ladder.length).toBeLessThanOrEqual(LADDER_MAX)
@@ -67,11 +67,13 @@ describe('лесенка слов', () => {
 
 describe('план и стадии игры-знакомства', () => {
   const game = buildIntroGame(deps()), plan = game.plan
-  it('план: обычная игра в режиме «знакомство» — только два прохода и итог; память не пишет; семя одно на всех', () => {
+  it('план: обычная игра в режиме «знакомство» — только один проход и итог; память не пишет; семя одно на всех', () => {
     expect(plan).toMatchObject({ game: 'race', round: INTRO_ROUND, intro: true, starter: true, source: 'memory', seed: INTRO_SEED })
-    expect(MODES[INTRO_ROUND]).toEqual(['sprint', 'catch']); expect(RACE_ROUNDS.map(r => r.id ?? r)).not.toContain(INTRO_ROUND) // в списках раундов стенда режима нет
+    expect(MODES[INTRO_ROUND]).toEqual(['catch']); expect(RACE_ROUNDS.map(r => r.id ?? r)).not.toContain(INTRO_ROUND) // в списках раундов стенда режима нет
     expect(memoryOn(plan)).toBe(false)
-    expect(buildRaceActs(plan, false).acts.map(a => a.id)).toEqual(['sprint', 'catch', 'summary']); expect(buildRaceActs(plan, true).acts.map(a => a.id)).toEqual(['sprint', 'catch', 'summary'])
+    expect(buildRaceActs(plan, false).acts.map(a => a.id)).toEqual(['catch', 'summary']); expect(buildRaceActs(plan, true).acts.map(a => a.id)).toEqual(['catch', 'summary'])
+    expect(buildRaceActs(plan, false, true).acts[0].brief).toBe('скажи перевод слова'); expect(buildRaceActs(plan, true).acts[0].brief).toBe('выбери перевод слова'); expect(buildRaceActs({ ...plan, intro: undefined, round: 'catch' }, true).acts[0].brief).toBe('теперь тапай перевод')
+    expect(buildRaceActs(plan, false, true).acts[0].line).toBeNull(); expect(buildRaceActs(plan, true).acts[0].line).toBeNull() // про «наоборот» Пит не говорит: разворота нет
     expect(introPlan([])).toBeNull()
   })
   it('слова обоих проходов — лесенка как есть: от простых к трудным, без перемешивания и чужих слов; три дорожки', () => {
@@ -79,28 +81,34 @@ describe('план и стадии игры-знакомства', () => {
     expect(sprintWords(plan).map(w => w.text)).toEqual(want); expect(catchWords(plan).map(w => w.text)).toEqual(want)
     expect(sprintWords(plan).map(w => w.lane)).toEqual(want.map((_, i) => i % 3)); expect(catchWords(plan).every(w => !w.trap)).toBe(true)
   })
-  it('стадии: проход A → разворот прежней репликой → проход B → итог; стадии «Допроса у Мии» на месте — она приходит при ошибках, как в обычной игре', () => {
+  it('стадии: один проход (английское слово → перевод) и итог; разворота и его реплик нет; Мии в знакомстве нет — при ошибке игра идёт дальше', () => {
     for (const tap of [false, true]) {
       const { stages } = buildRaceStages({ plan, tap })
       const sids = stages.map(s => s.sid)
-      expect(sids.filter(s => !/3/.test(s))).toEqual(['sprint-ann', 'sprint', 'catch-rev', 'catch-ann', 'catch', 'summary'])
-      expect(sids).toEqual(expect.arrayContaining(['sprint3-intro-ann', 'sprint3-ann', 'sprint3', 'sprint3-end', 'catch3-intro-ann', 'catch3-ann', 'catch3', 'catch3-end']))
-      expect(stages.find(s => s.sid === 'catch-rev').line).toMatch(tap ? /^race_reverse_tap$/ : /^race_reverse(_tap)?$/) // голосом без русской модели слуха проход B идёт тапом — реплика тап-варианта
-      expect(sids.some(s => /phrases|boss|climb|descent/.test(s))).toBe(false)
-      const sprint = stages.find(s => s.sid === 'sprint'), results = Object.fromEntries(sprint.words.map((w, i) => [i, i < 2 ? { miss: 1 } : { hit: 1, ms: 900 }]))
-      expect(miaAfterPass(stages, sprint, { results }, plan.seed, { used: {} })).toBe(sids.indexOf('sprint3-intro-ann')) // две ошибки в проходе — Мия
-      expect(miaAfterPass(stages, sprint, { results: Object.fromEntries(sprint.words.map((w, i) => [i, { hit: 1, ms: 900 }])) }, plan.seed, { used: {} })).toBe(-1)
+      expect(sids.filter(s => !/3/.test(s))).toEqual(['catch-ann', 'catch', 'summary'])
+      expect(stages.some(s => /race_reverse/.test(s.line ?? ''))).toBe(false)
+      expect(sids.some(s => /sprint|phrases|boss|climb|descent/.test(s))).toBe(false)
+      const round = stages.find(s => s.sid === 'catch')
+      expect(round.words.map(w => w.text)).toEqual(game.ladder.map(w => w.text)); expect(round.step.tapOnly).toBe(true) // русская модель слуха в тесте не готова — тап
     }
-    expect(miaFor(plan, { getItem: () => null })).toBe(miaFor(null, { getItem: () => null })) // выключатель Мии от плана не зависит
+    setRuReady(true)
+    try {
+      const { stages } = buildRaceStages({ plan, tap: false })
+      expect(stages.map(s => s.sid).filter(s => !/3/.test(s))).toEqual(['catch-sw', 'catch-ann', 'catch', 'summary']) // голосом: сначала слух переключается на русский
+      expect(stages.some(s => /race_reverse/.test(s.line ?? ''))).toBe(false); expect(stages.find(s => s.sid === 'catch').step.lang).toBe('ru')
+    } finally { setRuReady(false) }
+    expect(miaFor(plan, { getItem: () => null })).toBe(false); expect(miaFor(null, { getItem: () => null })).toBe(true); expect(miaFor({ game: 'race' }, { getItem: () => null })).toBe(true) // обычная игра — Мия как была
+    const acts = read('../useRaceActs.js')
+    expect(acts.match(/miaFor\(plan\)/g)).toHaveLength(3) // событие Мии, «Мия придёт следом» и маршрут после прохода — все три спрашивают план
   })
-  it('реплики: своё вступление по режиму; плашка этапа — на слове «Начинаю» (в тексте нет «запускаю»)', () => {
-    expect(raceStartId(false, plan)).toBe('intro_start'); expect(raceStartId(true, plan)).toBe('intro_start_tap')
+  it('реплики: своё вступление по режиму; плашка этапа — на слове «пойму» (в тексте нет «запускаю»)', () => {
+    expect(raceStartId(false, plan, true)).toBe('intro_start'); expect(raceStartId(true, plan, true)).toBe('intro_start_tap'); expect(raceStartId(false, plan, false)).toBe('intro_start_tap') // голос без русского слуха — игра идёт тапом, и говорит Пит про «выбираешь»
     const lines = Object.fromEntries(CAT_LINES.map(l => [l.id, { text: l.text, url: 'u', duration: 3 }]))
     for (const id of ['intro_start', 'intro_start_tap']) { expect(hasWord(lines[id], INTRO_LAUNCH_WORD)).toBe(true); expect(hasWord(lines[id], LAUNCH_WORD)).toBe(false) }
     for (const tap of [false, true]) {
-      const id = tap ? 'intro_start_tap' : 'intro_start', o = openingPlan(plan, lines, 1, tap), at = lines[id].text.toLowerCase().indexOf('начинаю') / lines[id].text.length
+      const id = 'intro_start_tap', o = openingPlan(plan, lines, 1, tap), at = lines[id].text.toLowerCase().indexOf('пойму') / lines[id].text.length
       expect(o.startMs).toBe(3000); expect(o.early).toBe(true)
-      expect(o.plateAt).toBe(RACE_START_LEAD_MS + Math.round(3000 * at)); expect(o.plateAt).toBeGreaterThan(RACE_START_LEAD_MS + 1500) // плашка — в последней трети фразы, а не с её начала
+      expect(o.plateAt).toBe(RACE_START_LEAD_MS + Math.round(3000 * at)); expect(o.plateAt).toBeGreaterThan(RACE_START_LEAD_MS + 2000) // плашка — в последней трети фразы, а не с её начала
     }
     const src = read('../../rehearsal/useRehearsalActs.js')
     expect(src).toContain("plan?.intro ? raceStartId(undefined, plan)"); expect(src).toContain("plan?.intro ? 'intro_done'")
@@ -123,8 +131,8 @@ describe('обычная игра от знакомства не меняетс�
     for (const id of INTRO_LINE_IDS) expect(ids).toContain(id)
     for (const l of INTRO_LINES) { expect(l.text).not.toMatch(/[.…!—–]/); expect(l.text.length).toBeLessThanOrEqual(MAX_LINE_CHARS); expect(l.when).toBeTruthy(); expect(TTS_OF[l.id]).toBe(l.tts); expect(ttsProblem(l.text, l.tts)).toBeFalsy() }
     const t = Object.fromEntries(INTRO_LINES.map(l => [l.id, l.tts]))
-    expect(t.intro_start).toBe('Встряхнём память! Я говорю слова, а ты переводишь вслух. Начинаю с простых слов.')
-    expect(t.intro_start_tap).toBe('Встряхнём память! Я говорю слова, а ты нажимаешь на перевод. Начинаю с простых слов.')
+    expect(t.intro_start).toBe('Давай проверим, какие слова ты уже знаешь. Я говорю слово, ты говоришь перевод. Ошибаться можно: так я пойму, с чего начать.')
+    expect(t.intro_start_tap).toBe('Давай проверим, какие слова ты уже знаешь. Я говорю слово, ты выбираешь перевод. Ошибаться можно: так я пойму, с чего начать.')
     expect(t.intro_done).toBe('Отлично! Теперь я знаю, с чего начать.')
     expect(INTRO_LINES.some(l => /Ми[яюи]/.test(l.text))).toBe(false) // про Мию Пит не говорит (решение владельца)
   })
@@ -137,10 +145,10 @@ describe('обычная игра от знакомства не меняетс�
     expect(keys(usual).filter(k => k.startsWith('line:'))).toHaveLength(CAT_LINES.length - INTRO_LINES.length)
     expect(intro.now[0].key).toBe('line:intro_start'); expect(intro.firstCount).toBe(1); expect(keys(intro)).toEqual(expect.arrayContaining(['line:intro_done', 'line:race_reverse']))
   })
-  it('директор: ветка знакомства — только при plan.intro; Мия от плана не отключается', () => {
+  it('директор: ветка знакомства — только при plan.intro; Мию выключает только plan.intro', () => {
     const acts = read('../useRaceActs.js')
     expect(acts).toContain('if (plan.intro) finishIntro('); expect(acts.match(/plan\.intro/g)).toHaveLength(1)
-    expect(read('../mia/miaConfig.js')).not.toContain('intro')
+    expect(read('../mia/miaConfig.js')).toContain('!plan?.intro && miaOn(storage)')
     expect(read('../raceOpening.js')).toContain('plan.intro ? INTRO_LAUNCH_WORD : LAUNCH_WORD')
   })
 })
@@ -148,20 +156,33 @@ describe('обычная игра от знакомства не меняетс�
 describe('итог игры', () => {
   const ladder = buildIntroGame(deps()).ladder
   const first = (hit, miss, extra = {}) => ({ first: [{ hit, miss, ms: 1000, ...extra }] })
-  const res = { weak: ladder.map((w, i) => ({ text: w.text, acc: { pct: i === 1 ? 0 : i === 4 ? 45 : 90, a: i === 1 ? first(0, 1) : first(1, 0), b: i === 1 ? first(0, 0) : i === 4 ? first(1, 1, { wrong: 1 }) : first(1, 0) } })) }
+  const res = { weak: ladder.map((w, i) => ({ text: w.text, acc: { pct: i === 1 ? 0 : i === 4 ? 45 : 90, b: i === 1 ? first(0, 0) : i === 4 ? first(1, 1, { wrong: 1 }) : first(1, 0) } })) }
   it('слова-ошибки — слабые первыми, у каждого ключ слова, модуль и урок для записи в память; сигнал уровня и метрики', () => {
     const o = introOutcome(res, ladder, { tap: false, ru: true })
     expect(o.mode).toBe('voice'); expect(o.words).toHaveLength(ladder.length)
     expect(o.mistakes.map(w => w.word)).toEqual([ladder[1].text, ladder[4].text])
-    expect(o.mistakes[0]).toMatchObject({ a: 'wrong', b: 'late', moduleId: ladder[1].moduleId, lessonId: ladder[1].lessonId, translation: ladder[1].translation })
-    expect(o.mistakes[1]).toMatchObject({ a: 'ok', b: 'wrong' })
-    expect(o.signal.type).toBe('intro'); expect(o.signal.obs).toHaveLength(ladder.length * 2)
-    expect(o.metrics).toMatchObject({ words: ladder.length * 2, partial: false }); expect(JSON.stringify(o).length).toBeLessThan(12000)
+    expect(o.mistakes[0]).toMatchObject({ a: null, b: 'late', moduleId: ladder[1].moduleId, lessonId: ladder[1].lessonId, translation: ladder[1].translation })
+    expect(o.mistakes[1]).toMatchObject({ a: null, b: 'wrong' })
+    expect(o.signal.type).toBe('intro'); expect(o.signal.obs).toHaveLength(ladder.length * 2); expect(o.signal.obs.map(x => x.axis)).toEqual([...ladder.map(() => 'vocab'), ...ladder.map(() => 'ear')])
+    expect(o.metrics).toMatchObject({ words: ladder.length, ok: ladder.length - 2, wrong: 1, late: 1, partial: false }); expect(JSON.stringify(o).length).toBeLessThan(12000)
+    expect(o.xp).toBe(2 * (ladder.length - 1)) // принятых пилюль — все, кроме промолчанной
   })
-  it('режим: «Пальцами» — tap; голосом без русской модели — mixed (проход B шёл тапом); без счёта — всё «не сыграно»', () => {
-    expect(introOutcome(res, ladder, { tap: true }).mode).toBe('tap'); expect(introOutcome(res, ladder, { tap: false, ru: false })).toMatchObject({ mode: 'mixed', tapA: false, tapB: true })
+  it('правило уровня: верных больше половины слов уровня — уровень взят целиком, иначе — целиком нет; верхний — взятый подряд от простого', () => {
+    const t = (step, ...rs) => rs.map(result => ({ step, result }))
+    expect(levelTaken([...t(1, 'ok', 'ok', 'wrong'), ...t(2, 'ok', 'late', 'wrong'), ...t(3, 'ok', 'ok', 'ok')])).toEqual({ A1: true, A2: false, B1: true })
+    expect(levelTaken([...t(1, 'ok', 'wrong'), ...t(2, 'ok', 'ok'), ...t(4, 'ok'), ...t(3, 'late')])).toEqual({ A1: false, A2: true, B1: false, B2: true }) // два слова — нужны оба; одно — оно само
+    expect(levelTaken([])).toEqual({})
+    expect(topLevel({ A1: true, A2: true, B1: false, B2: true })).toBe('A2'); expect(topLevel({ A1: false, A2: true })).toBeNull(); expect(topLevel({ A2: true, B1: true })).toBe('B1'); expect(topLevel({})).toBeNull()
+    const lad = ['A1', 'A1', 'A1', 'A2', 'A2', 'A2'].map((level, i) => ({ text: `w${i}`, translation: `п${i}`, level, step: level === 'A1' ? 1 : 2 }))
+    const got = introOutcome({ weak: lad.map((w, i) => ({ text: w.text, acc: { pct: 50, b: [0, 3, 4].includes(i) ? first(0, 1) : first(1, 0) } })) }, lad, { tap: true })
+    expect(got.metrics).toMatchObject({ taken: { A1: true, A2: false }, level: 'A1' })
+    expect(got.signal.obs.filter(x => x.axis === 'vocab').map(x => x.ok)).toEqual([true, true, true, false, false, false]) // ошибка во взятом A1 не тянет вниз, попадание в невзятом A2 — вверх
+    expect(got.mistakes.map(w => w.word).sort()).toEqual(['w0', 'w3', 'w4']) // в память идут настоящие ошибки, а не «по правилу»
+  })
+  it('режим: «Пальцами» и голос без русской модели слуха — tap; без счёта — всё «не сыграно»', () => {
+    expect(introOutcome(res, ladder, { tap: true }).mode).toBe('tap'); expect(introOutcome(res, ladder, { tap: false, ru: false })).toMatchObject({ mode: 'tap', tapA: true, tapB: true })
     const none = introOutcome(null, ladder)
-    expect(none.mistakes).toEqual([]); expect(none.words.every(w => w.a === null && w.b === null)).toBe(true); expect(none.metrics.partial).toBe(true)
+    expect(none.mistakes).toEqual([]); expect(none.words.every(w => w.a === null && w.b === null)).toBe(true); expect(none.metrics.partial).toBe(true); expect(none.metrics.level).toBeNull()
   })
   it('finishIntro: счёт уходит слою, Пит говорит одну реплику без прощания; по её концу — сигнал «можно вести дальше»', () => {
     const got = [], said = vi.fn(), off1 = onIntroResult(x => got.push(x)), off2 = onIntroSaid(said)
@@ -187,7 +208,7 @@ describe('итог игры', () => {
 describe('тексты ленты и вкладки (этапы 3–4)', () => {
   it('приглашение, отказ, рассказ и кнопки — тексты владельца', () => {
     expect(INTRO_TEXTS.invite).toContain('Привет! Я Пит.'); expect([INTRO_TEXTS.play, INTRO_TEXTS.later, INTRO_TEXTS.toFeed]).toEqual(['Играем', 'Не сейчас', 'В ленту'])
-    expect(INTRO_TEXTS.declined).toBe('Хорошо, напомню тебе позже.'); expect(INTRO_TEXTS.story).toHaveLength(4)
+    expect(INTRO_TEXTS.declined).toMatch(/^Хорошо, сыграем позже\. Вернуться можно в любой момент/); expect(INTRO_TEXTS.story).toHaveLength(4)
   })
   it('про слова-ошибки: нет — похвала; до трёх — поимённо; больше — «несколько слов»; в память — не больше четырёх, слабые первыми', () => {
     expect(mistakesText([])).toBe(INTRO_TEXTS.mistakesNone)

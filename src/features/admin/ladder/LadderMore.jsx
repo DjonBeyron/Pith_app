@@ -29,7 +29,7 @@ export default function LadderMore({ f, open, onToggle }) {
                 <LadderOwnAdd rows={f.rows} edit={f.edit} cefr={f.cefr} disabled={f.busy} />
               </div>
             ))}
-          {f.editing && <Act label="Заменить готовым набором (8 слов)" note="Подобранные слова от простых к трудным." testid="ladder-use-preset" onClick={f.takePreset} disabled={f.busy} />}
+          {f.editing && <Act label="Заменить готовым набором (12 слов)" note="Подобранные слова от простых к трудным." testid="ladder-use-preset" onClick={f.takePreset} disabled={f.busy} />}
           <Act label={f.editing ? 'Заменить автоподбором из фраз' : 'Взять автоподбор из фраз'} note={f.now.ok ? 'Слова из твоих опубликованных фраз — те, что игра подобрала бы сама.' : 'Пока недоступно: в опубликованных фразах меньше шести годных слов.'} testid="ladder-use-auto" onClick={f.takeAuto} disabled={f.busy || !f.now.ok} />
           {!f.editing && <Act label="Собрать с пустого списка" note="Вписать все слова самому, по одному." testid="ladder-start-empty" onClick={f.startEmpty} disabled={f.busy} />}
           {f.hasSaved && <Act label="Убрать свою лесенку" note="Игра снова будет подбирать слова сама." testid="ladder-reset" onClick={f.resetToAuto} disabled={f.busy} danger />}

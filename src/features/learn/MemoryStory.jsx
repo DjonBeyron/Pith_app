@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import PitAvatar from '../../shared/ui/PitAvatar.jsx'
+import PitWindow from '../../shared/ui/PitWindow.jsx'
 import { track } from '../../shared/lib/analytics/track.js'
 import { MEMORY_INTRO_OPEN } from '../../shared/lib/analytics/eventNames.js'
 import { MEMORY_STORY } from './memoryStoryText.js'
@@ -50,19 +51,31 @@ export default function MemoryStory({ open, onDone, intro = null, onIntroDone, s
   }
 
   const from = Math.max(0, idx - (SHOWN - 1))
+  // Рассказ-знакомство — в едином виде окон Пита (shared/ui/PitWindow): узор, Пит слева, реплики в облачках, одна кнопка
+  if (intro) {
+    return (
+      <>
+        <PitWindow
+          variant="sheet" testid="intro-story" label="Пит рассказывает о Памяти" lines={lines.slice(from, idx + 1)}
+          main={done ? { label: cta, onClick: closeIntro, testid: 'intro-story-cta' } : { label: 'Дальше', onClick: () => player.current?.next(), testid: 'intro-story-next' }}
+        >
+          {introXp > 0 && <p className="memStoryXp" data-testid="intro-story-xp">+{introXp} XP за первую игру</p>}
+        </PitWindow>
+      </>
+    )
+  }
   return (
-    <div className="lrSheetBack" onClick={intro ? undefined : close} data-testid={intro ? 'intro-story' : undefined}>
+    <div className="lrSheetBack" onClick={close}>
       <div className="lrSheet memStory" role="dialog" aria-label="Пит рассказывает о Памяти" onClick={e => e.stopPropagation()}>
         <div className="memStoryPit"><PitAvatar size={56} /></div>
-        {intro && introXp > 0 && <p className="memStoryXp" data-testid="intro-story-xp">+{introXp} XP за первую игру</p>}
         <div className="memStoryLines" aria-live="polite">
           {lines.slice(from, idx + 1).map((text, k) => (
             <p key={from + k} className={`memStoryLine${from + k === idx ? ' memStoryLine--now' : ''}`}>{text}</p>
           ))}
         </div>
         {done
-          ? intro ? <button className="lrCta memStoryCta" onClick={closeIntro} data-testid="intro-story-cta">{cta}</button> : <button className="lrCta memStoryCta" onClick={close}>{cta}</button>
-          : <button className="lrBtn lrBtnGhost memStoryNext" onClick={() => (intro ? player.current?.next() : player.current?.skip())}>Дальше</button>}
+          ? <button className="lrCta memStoryCta" onClick={close}>{cta}</button>
+          : <button className="lrBtn lrBtnGhost memStoryNext" onClick={() => player.current?.skip()}>Дальше</button>}
       </div>
     </div>
   )

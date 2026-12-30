@@ -1,0 +1,36 @@
+/* Подсказка внизу слоя запуска игры «Встряхни память» (pitrace/load/RaceLoadHints.jsx): одна фраза, сменяется раз в 3 с.
+   Проявление — только opacity, один раз на фразу (бесконечных анимаций нет); слабое устройство и «меньше движения» — без него. */
+.rcHint {
+  position: absolute;
+  z-index: 1;
+  left: calc(env(safe-area-inset-left, 0px) + 24px);
+  right: calc(env(safe-area-inset-right, 0px) + 24px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+  margin: 0 auto;
+  max-width: 320px;
+  min-height: 2.8em; /* две строки: смена фразы не двигает экран */
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  color: #aab2c0;
+  pointer-events: none;
+  animation: popFadeIn 0.35s ease-out both;
+}
+.weak-device .rcHint { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rcHint { animation: none; } }
+
+/* Узор слоя запуска (.rcSheet, learn-race.css) — копия узора сцены игры и окна «Голосом / Пальцами» (race-stage-bg.css,
+   .wlStage[data-tex]::before: тот же рисунок, размер и сила 0,04): фон с узором всё время до старта, и у обычной игры, и у знакомства.
+   Статичный слой без анимации и transform; слабое устройство — без узора, как в игре. Содержимое слоя — над узором */
+.rcSheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='none' stroke='white' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M28 118 C34 92 66 82 92 94 C120 107 122 140 94 152 C64 165 34 146 28 118 Z'/%3E%3Cpath d='M44 118 C48 100 70 93 88 102 C107 112 106 134 86 142 C64 150 46 136 44 118 Z'/%3E%3Cpath d='M58 117 C61 106 74 101 85 107 C96 113 94 127 82 131 C69 136 59 128 58 117 Z'/%3E%3Cpath d='M120 12 C150 6 172 22 174 44 C175 60 160 70 146 63 C134 57 136 40 148 36'/%3E%3Cpath d='M132 22 C152 18 164 30 164 42'/%3E%3Cpath d='M4 60 C30 44 60 58 84 42 C102 30 96 14 78 12'/%3E%3Cpath d='M118 168 C140 158 158 164 176 150'/%3E%3Cpath d='M150 96 l6 6 -6 6 -6 -6 z'/%3E%3Cpath d='M22 150 l7 -7 7 7'/%3E%3Cpath d='M104 74 v12 M104 78 l6 5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+.weak-device .rcSheet::before { display: none; }
+.rcSheet > .sayCenter, .rcSheet > .rcClose { z-index: 1; }

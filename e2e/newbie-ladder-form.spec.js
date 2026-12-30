@@ -32,17 +32,18 @@ for (const width of [375, 320, 1280]) {
     await page.setViewportSize({ width, height: 812 })
     const store = {}
     await open(page, store)
-    await expect(page.getByTestId('ladder-now')).toHaveText('✓ Готова: игра сама подобрала 8 слов из твоих фраз')
+    await expect(page.getByTestId('ladder-now')).toHaveText('✓ Готова: игра сама подобрала 10 слов из твоих фраз')
     await expect(page.getByTestId('ladder-row')).toHaveCount(0); await openWords(page) // слова свёрнуты под «Слова ▾»
     const auto = await rowWords(page)
-    expect(auto).toHaveLength(8)
+    expect(auto).toHaveLength(10) // на стенде годных слов десять (потолок лесенки — 12)
+    const last = auto.at(-1)
     expect((await page.evaluate(() => window.__introReady())).source).toBe('auto')
     await noScroll(page); await shot(page, `ladder-${width}-1-auto`)
 
     // начало: на виду одна кнопка — готовый набор; автоподбор и пустой список — в «Ещё действия»
-    await expect(page.getByTestId('ladder-head').getByRole('button')).toHaveText('Взять готовый набор (8 слов)') // одно действие на виду
+    await expect(page.getByTestId('ladder-head').getByRole('button')).toHaveText('Взять готовый набор (12 слов)') // одно действие на виду
     await openMore(page); await page.getByTestId('ladder-use-auto').click()
-    await expect(page.getByTestId('ladder-count')).toContainText('8 из 6–8')
+    await expect(page.getByTestId('ladder-count')).toContainText('10 из 6–12')
     // слова из фраз уже озвучены: шаги 1 и 2 сделаны, сейчас — «Сохранить»; кнопки озвучки нет
     await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '3')
     await expect(page.getByTestId('ladder-step-voice')).toHaveAttribute('data-state', 'done'); await expect(page.getByTestId('ladder-voice-all')).toHaveCount(0)
@@ -52,20 +53,20 @@ for (const width of [375, 320, 1280]) {
     // порядок: второе слово — наверх; уровень: последнему — B2
     await change(page, auto[1])
     await page.getByRole('button', { name: `Поднять ${auto[1]} выше` }).click()
-    await change(page, auto[7])
+    await change(page, last)
     await expect(page.getByTestId('ladder-row-edit')).toHaveCount(1) // раскрыта одна строка
-    await page.getByRole('group', { name: `Уровень слова ${auto[7]}` }).getByRole('button', { name: 'B2' }).click()
+    await page.getByRole('group', { name: `Уровень слова ${last}` }).getByRole('button', { name: 'B2' }).click()
     const want = [auto[1], auto[0], ...auto.slice(2)]
     expect(await rowWords(page)).toEqual(want)
     await expect(page.getByTestId('ladder-now')).toHaveText('Шаг 3 из 3 · осталось сохранить')
-    await expect(page.getByTestId('ladder-warning')).toHaveCount(0) // B2 появился — подсказка ушла
+    await expect(page.getByTestId('ladder-warning')).not.toContainText('нет слов уровня B2') // B2 появился — этой подсказки больше нет
     await noScroll(page); await shot(page, `ladder-${width}-2-edit`)
 
-    // убрать три слова — сохранить нельзя, объяснение; добавить обратно через поиск
-    for (const w of want.slice(2, 5)) { await change(page, w); await page.getByRole('button', { name: `Убрать ${w}` }).click() }
+    // убрать пять слов — сохранить нельзя, объяснение; добавить обратно через поиск
+    for (const w of want.slice(2, 7)) { await change(page, w); await page.getByRole('button', { name: `Убрать ${w}` }).click() }
     await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '1')
-    await expect(page.getByTestId('ladder-count')).toContainText('5 из 6–8'); await expect(page.getByTestId('ladder-note')).toHaveText('Добавь ещё 1 слово.')
-    await expect(page.getByTestId('ladder-now')).toHaveText('Шаг 1 из 3 · слов 5, нужно 6–8')
+    await expect(page.getByTestId('ladder-count')).toContainText('5 из 6–12'); await expect(page.getByTestId('ladder-note')).toHaveText('Добавь ещё 1 слово.')
+    await expect(page.getByTestId('ladder-now')).toHaveText('Шаг 1 из 3 · слов 5, нужно 6–12')
     await expect(page.getByTestId('ladder-save')).toHaveCount(0) // сохранить нельзя: кнопки «Сохранить» нет, главная — «+ Добавить слова»
     await page.getByTestId('ladder-do-more').click()
     await page.getByTestId('ladder-add').click()
@@ -76,7 +77,7 @@ for (const width of [375, 320, 1280]) {
     await page.getByLabel('Поиск слова').fill(want[2])
     await page.locator(`[data-testid="ladder-cand"][data-word="${want[2]}"]`).click()
     await expect(page.getByTestId('ladder-save')).toBeEnabled()
-    const final = [...want.slice(0, 2), ...want.slice(5), want[2]]
+    const final = [...want.slice(0, 2), ...want.slice(7), want[2]]
     expect(await rowWords(page)).toEqual(final)
 
     await page.getByTestId('ladder-save').click()
@@ -89,12 +90,12 @@ for (const width of [375, 320, 1280]) {
     await expect(page.getByTestId('ladder-now')).toHaveText('✓ Готова: 6 слов', { timeout: 30_000 })
     await openWords(page)
     expect(await rowWords(page)).toEqual(final)
-    await change(page, auto[7])
-    await expect(page.getByRole('group', { name: `Уровень слова ${auto[7]}` }).getByRole('button', { name: 'B2' })).toHaveAttribute('aria-pressed', 'true')
+    await change(page, last)
+    await expect(page.getByRole('group', { name: `Уровень слова ${last}` }).getByRole('button', { name: 'B2' })).toHaveAttribute('aria-pressed', 'true')
     const game = await page.evaluate(() => window.__introReady())
     expect(game).toMatchObject({ ok: true, source: 'setting', plan: true })
     expect(game.ladder.map(x => x[0])).toEqual(final); expect(game.planWords).toEqual(final)
-    expect(game.ladder.find(x => x[0] === auto[7])[1]).toBe('B2')
+    expect(game.ladder.find(x => x[0] === last)[1]).toBe('B2')
   })
 }
 
@@ -132,6 +133,6 @@ test('сервер не подтвердил запись — ошибка ви�
   await page.getByTestId('ladder-save').click()
   await expect(page.getByTestId('ladder-msg')).toContainText('Не сохранилось')
   await openWords(page)
-  await expect(page.getByTestId('ladder-row')).toHaveCount(8)
+  await expect(page.getByTestId('ladder-row')).toHaveCount(10)
   await expect(page.getByTestId('ladder-save')).toBeEnabled()
 })

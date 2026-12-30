@@ -1,0 +1,55 @@
+import { expect } from '../fixtures.js'
+
+// Шаги знакомства версии 2 для сценариев новичка: приглашение Пита — обычный слайд ленты после трёх просмотренных роликов.
+export const pitSlide = page => page.locator('.feedSlideWrapActive [data-testid="intro-slide"]')
+export const anyPitSlide = page => page.getByTestId('intro-slide')
+export const plate = page => page.getByTestId('intro-plate')
+export const backWin = page => page.getByTestId('intro-back')
+export const coach = page => page.locator('.feedSlideWrapActive [data-testid="feed-coach"]')
+export const learnBtn = page => page.locator('.feedSlideWrapActive .feedLearnBtn')
+export const story = page => page.getByTestId('intro-story')
+export const introState = page => page.evaluate(() => JSON.parse(localStorage.getItem('pithy_intro_v1') ?? 'null'))
+export const openFeed = async page => { await page.goto('/'); await expect(page.locator('.feedSlideWrapActive')).toBeVisible({ timeout: 30_000 }) }
+export const noHScroll = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+
+/** Следующий слайд ленты (клавиша — тот же переход, что свайп вверх) */
+export async function nextSlide(page) {
+  const was = await page.locator('.feedSlideWrapActive').getAttribute('data-swiper-slide-index')
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => page.locator('.feedSlideWrapActive').getAttribute('data-swiper-slide-index'), { timeout: 5000 }).not.toBe(was)
+  await page.waitForTimeout(350)
+}
+
+/** Пролистать ролики до слайда Пита (не больше max переходов); → сколько роликов пролистано */
+export async function toPit(page, max = 6) {
+  for (let i = 0; i < max; i++) {
+    if (await pitSlide(page).count()) return i
+    await nextSlide(page)
+  }
+  await expect(pitSlide(page)).toBeVisible({ timeout: 5000 })
+  return max
+}
+
+/** Рассказ во вкладке «Память» до конца кнопкой «Дальше»; → тексты всех показанных реплик по порядку */
+export async function readStory(page) {
+  const lines = []
+  for (let i = 0; i < 8; i++) {
+    lines.push(await story(page).locator('.pitWinBubble--now').innerText())
+    if (await page.getByTestId('intro-story-cta').count()) break
+    await page.getByTestId('intro-story-next').click()
+    await page.waitForTimeout(150)
+  }
+  return [...new Set(lines)]
+}
+
+/** Досмотреть рассказ и уйти в ленту */
+export async function finishStory(page) {
+  for (let i = 0; i < 8 && !(await page.getByTestId('intro-story-cta').count()); i++) { await page.getByTestId('intro-story-next').click(); await page.waitForTimeout(150) }
+  await page.getByTestId('intro-story-cta').click()
+}
+
+/** Дойти до слайда Пита и нажать «Играем» (открывается слой игры) */
+export async function startGame(page) {
+  await toPit(page)
+  await pitSlide(page).getByTestId('intro-play').click()
+}

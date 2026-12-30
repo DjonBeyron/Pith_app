@@ -1,6 +1,6 @@
 // «Три шага» первой игры — что сейчас сделано (подача, без логики лесенки: годность слов и запрет сохранения по-прежнему
 // считает ladderForm.checkRows). Чистая функция: её читают ladderHead.js (строка состояния) и LadderHead.jsx (строка шагов).
-//  ① Слова — их 6–8;  ② Озвучка — у каждого слова две записи голосом Пита (слово и перевод);  ③ Сохранить.
+//  ① Слова — их 6–12;  ② Озвучка — у каждого слова две записи голосом Пита (слово и перевод);  ③ Сохранить.
 import { LADDER_MIN, LADDER_MAX } from './ladderForm.js'
 import { ownVoice } from './ladderOwn.js'
 
@@ -42,7 +42,7 @@ export function ladderSteps({ view, check, voice, dirty, hasSaved }) {
   }
 
   const bad = view.filter(r => r.why && !needsVoiceOnly(r, lib)).map(r => r.word)
-  const why = !wordsOk ? 'Сначала шаг 1: в лесенке должно быть 6–8 слов.'
+  const why = !wordsOk ? 'Сначала шаг 1: в лесенке должно быть 6–12 слов.'
     : left > 0 ? 'Сначала шаг 2: озвучь слова.'
       : bad.length ? `Мешают слова: ${bad.join(', ')} — причина написана в красной строке.`
         : check.block ? `${check.block}.`

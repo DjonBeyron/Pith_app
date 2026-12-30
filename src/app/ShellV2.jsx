@@ -137,7 +137,7 @@ export default function ShellV2() {
   const feedPaused = (!!gate && splashGone) || !!lessonOverlay
 
   return (
-    <PromptHost feedActive={tab === 'feed' && !intro.host.invite}>
+    <PromptHost feedActive={tab === 'feed' && !intro.lock}>
     <div className="shellV2">
       <OrientationGuard />
       <InstallPrompt />
@@ -168,7 +168,7 @@ export default function ShellV2() {
             onRequireAuth={() => setTab('profile')}
             learnView={learn.view}
             onLearnChanged={learn.reload}
-            introLock={intro.lock}
+            introLock={intro.lock} intro={intro.feed}
           />
         </div>
         <div className={tab === 'learn' ? 'shellV2Tab' : 'shellV2Tab shellV2TabHidden'}>

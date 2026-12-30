@@ -1505,6 +1505,19 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/pitrace/intro/introLadderOwn.js` | Свои слова лесенки (нет в модулях): перевод из настройки, кандидат для игры, привязка к модулю, когда слово в нём появится |
 | `src/features/admin/ladder/ladderOwn.js` | Свои слова в форме лесенки: проверка перед добавлением, статус озвучки, что осталось озвучить |
 | `src/features/admin/ladder/ladderPreset.js` | Готовый набор слов первой игры (8 слов A1–B2) для кнопки «Взять готовый набор» |
+| `src/shared/ui/PitWindow.jsx` | Единое окно Пита (слайд, шторка, плашка): узор, Пит слева, реплики в облачках, одна салатовая кнопка, второе действие ссылкой |
+| `src/styles/pit-window.css` | Стили окна Пита |
+| `src/features/intro/feed/introFeed.js` | Слайд Пита как псевдо-модуль ленты, порог «три ролика», тексты подсказок новичка (чистая логика) |
+| `src/features/intro/feed/useIntroFeed.js` | Куда встаёт слайд Пита, счёт просмотренных роликов, плашка |
+| `src/features/intro/feed/IntroFeedSlide.jsx` | Слайд-приглашение Пита в ленте |
+| `src/features/intro/feed/IntroPlate.jsx` | Плашка «Пит ждёт: сыграем?» |
+| `src/styles/intro-feed.css` | Место плашки и подсказки новичка в ленте |
+| `src/features/feed/useFeedHints.js` | Подсказки ленты (вынесены из FeedTab.jsx) |
+| `src/features/pitrace/load/raceLoadHints.js` | Наборы подсказок экрана загрузки игры (знакомство и обычная игра) |
+| `src/features/pitrace/load/RaceLoadHints.jsx` | Сменяющаяся подсказка на экране загрузки игры |
+| `src/styles/player/modules/race-load-hints.css` | Подсказка и узор слоя запуска игры |
+| `e2e/helpers/introSteps.js` | Шаги e2e знакомства (слайд Пита, плашка, рассказ) |
+| `e2e/newbie-intro-account.spec.js` | Знакомство у вошедшего и у тех, кому оно не положено |
 | `src/features/admin/launch/LaunchContent.jsx` | Раздел «Наполнение приложения» вкладки «Запуск»: «N из M выполнено», на виду только невыполненные условия, выполненные и справочные — под кнопками |
 | `src/features/admin/launch/launchIntro.js` | Условие «Первая игра новичка» в общем счёте вкладки «Запуск» (связывает раздел игры с наполнением) |
 | `src/features/admin/launch/launchVerdict.js` | Самая верхняя строка вкладки «Запуск»: один итог про первую игру и наполнение |

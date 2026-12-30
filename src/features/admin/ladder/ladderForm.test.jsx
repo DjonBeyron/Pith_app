@@ -25,7 +25,7 @@ const lessons = [...WORDS, 'silent', 'mute', 'naked', 'the', 'draft'].map(w => (
 const wordAudio = new Map([...WORDS.flatMap(w => [[w, { url: 'u' }], [`ru:пер-${w}`, { url: 'u' }]]), ['silent', { url: 'u' }], ['the', { url: 'u' }], ['ru:пер-the', { url: 'u' }]])
 const deps = { curricula, lessons, wordAudio, errors: [] }
 const pool = ladderPool(deps)
-const rows = n => WORDS.slice(0, n).map(w => ({ word: w, level: 'A1', moduleId: null }))
+const rows = n => Array.from({ length: n }, (_, i) => ({ word: WORDS[i] ?? `extra${i}`, level: 'A1', moduleId: null })) // слов в данных 10, дальше — выдуманные (для проверок потолка)
 
 describe('слова для выбора (ladderPool)', () => {
   const by = w => pool.find(p => p.word === w)
@@ -87,11 +87,11 @@ describe('строки формы', () => {
     expect(removeRow(r, 1).map(x => x.word)).toEqual(['meet', 'thank'])
     expect(setRowLevel(r, 1, 'B2')[1].level).toBe('B2'); expect(setRowLevel(r, 1, 'C1')).toBe(r); expect(r[1].level).toBe('A1')
   })
-  it('добавить: годное — с предложенным уровнем; негодное, повтор и девятое — нет', () => {
+  it('добавить: годное — с предложенным уровнем; негодное, повтор и лишнее (тринадцатое) — нет', () => {
     const by = w => pool.find(p => p.word === w)
     expect(addRow(rows(2), by('thank')).at(-1)).toEqual({ word: 'thank', level: 'B1', moduleId: 'm2' })
     const r = rows(2)
-    expect(addRow(r, by('silent'))).toBe(r); expect(addRow(r, by('meet'))).toBe(r); expect(addRow(rows(8), by('window'))).toHaveLength(8)
+    expect(addRow(r, by('silent'))).toBe(r); expect(addRow(r, by('meet'))).toBe(r); expect(addRow(rows(12), by('window'))).toHaveLength(12)
   })
   it('поиск: по слову, переводу и фразе; годные сверху; добавленные помечены', () => {
     expect(searchPool(pool, 'WAT').map(p => p.word)).toEqual(['water']); expect(searchPool(pool, 'пер-good').map(p => p.word)).toEqual(['good'])
@@ -106,13 +106,13 @@ describe('строки формы', () => {
 
 describe('проверка перед сохранением (checkRows)', () => {
   const up = n => rows(n).map((r, i) => ({ ...r, level: ['A1', 'A1', 'A2', 'A2', 'B1', 'B1', 'B2', 'B2'][i] }))
-  it('6–8 годных слов по возрастанию, есть B2 — можно, подсказок нет', () => expect(checkRows(up(8), pool)).toEqual({ count: 8, block: null, warnings: [] }))
+  it('6–12 годных слов по возрастанию, есть B2 — можно, подсказка одна — про три слова на уровень', () => { const c = checkRows(up(8), pool); expect(c).toMatchObject({ count: 8, block: null }); expect(c.warnings).toHaveLength(1); expect(c.warnings[0]).toMatch(/по три слова на уровень.*A1, A2, B1, B2/) })
   it('меньше шести — нельзя, сказано, сколько добавить', () => expect(checkRows(up(4), pool).block).toMatch(/сейчас 4 — добавь ещё 2/))
-  it('больше восьми — нельзя', () => expect(checkRows([...up(8), { word: 'window', level: 'B2' }], pool).block).toMatch(/сейчас 9 — убери 1/))
+  it('больше двенадцати — нельзя', () => expect(checkRows([...rows(12), { word: 'window', level: 'A1' }], pool).block).toMatch(/сейчас 13 — убери 1/))
   it('есть негодное слово — нельзя, слово названо', () => expect(checkRows([...up(6), { word: 'silent', level: 'B2' }], pool).block).toMatch(/silent/))
   it('уровни не по возрастанию и нет B2 — предупреждения, но сохранить можно', () => {
     const c = checkRows(rows(6).map((r, i) => ({ ...r, level: i === 0 ? 'B1' : 'A1' })), pool)
-    expect(c.block).toBeNull(); expect(c.warnings).toHaveLength(2); expect(c.warnings[0]).toMatch(/не по возрастанию/); expect(c.warnings[1]).toMatch(/B2/)
+    expect(c.block).toBeNull(); expect(c.warnings).toHaveLength(3); expect(c.warnings[0]).toMatch(/не по возрастанию/); expect(c.warnings[1]).toMatch(/Меньше трёх слов: B1\./); expect(c.warnings[2]).toMatch(/B2/)
   })
 })
 
@@ -136,9 +136,9 @@ describe('рендер', () => {
     const html = renderToStaticMarkup(<LadderRows view={[{ word: 'meet', translation: 'пер-meet', level: 'A1', moduleTitle: '', why: null }]} />)
     expect(html).not.toContain('<button'); expect(html).toContain('class="ldLevel">A1<')
   })
-  it('выбор слова закрыт кнопкой; при восьми словах — объяснение вместо добавления', () => {
+  it('выбор слова закрыт кнопкой; при двенадцати словах — объяснение вместо добавления', () => {
     expect(renderToStaticMarkup(<LadderPicker pool={pool} rows={rows(3)} edit={() => {}} />)).toContain('+ Добавить слово')
-    expect(renderToStaticMarkup(<LadderPicker pool={pool} rows={rows(8)} edit={() => {}} />)).toMatch(/уже 8 слов.*disabled|disabled.*уже 8 слов/)
+    expect(renderToStaticMarkup(<LadderPicker pool={pool} rows={rows(12)} edit={() => {}} />)).toMatch(/уже 12 слов.*disabled|disabled.*уже 12 слов/)
   })
   it('сторожа: форма подключена во вкладку «Запуск», сохраняет ключ лесенки, которую читает игра', () => {
     const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')

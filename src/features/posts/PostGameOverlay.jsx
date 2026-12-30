@@ -6,6 +6,7 @@ import { postPlan } from './postGamePlan.js'
 import { POST_TEXTS as T, fill } from './postTexts.js'
 import '../../styles/say-aloud.css'
 import '../../styles/learn-race.css'
+import '../../styles/player/modules/race-load-hints.css' // узор слоя запуска
 import '../../styles/posts-game.css'
 
 // Слой настоящей игры «Встряхни память» на словах поста (portal в body) — по образцу слоя игры-знакомства (pitrace/intro/IntroOverlay.jsx):

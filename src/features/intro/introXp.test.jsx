@@ -30,18 +30,18 @@ beforeEach(() => { vi.stubGlobal('localStorage', mem()); viewSession.mockReset()
 
 describe('сколько XP показал счётчик игры (introOutcome)', () => {
   const ladder = ['a', 'b', 'c'].map(w => ({ text: w, translation: `п-${w}`, level: 'A1', step: 1 }))
-  const res = hits => ({ weak: ladder.map((w, i) => ({ text: w.text, acc: { pct: 90, a: { first: [{ hit: hits[i][0], miss: !hits[i][0], ms: 900 }] }, b: { first: [{ hit: hits[i][1], miss: !hits[i][1], ms: 900 }] } } })) })
-  it('2 XP за каждую принятую пилюлю двух проходов', () => {
-    expect(introOutcome(res([[true, true], [true, true], [true, true]]), ladder, { tap: true }).xp).toBe(12)
-    expect(introOutcome(res([[true, false], [false, false], [true, true]]), ladder, { tap: true }).xp).toBe(6)
-    expect(introOutcome(res([[false, false], [false, false], [false, false]]), ladder, { tap: true }).xp).toBe(0)
+  const res = hits => ({ weak: ladder.map((w, i) => ({ text: w.text, acc: { pct: 90, b: { first: [{ hit: hits[i], miss: !hits[i], ms: 900 }] } } })) }) // проход один: английское слово → перевод
+  it('2 XP за каждую принятую пилюлю прохода', () => {
+    expect(introOutcome(res([true, true, true]), ladder, { tap: true }).xp).toBe(6)
+    expect(introOutcome(res([true, false, true]), ladder, { tap: true }).xp).toBe(4)
+    expect(introOutcome(res([false, false, false]), ladder, { tap: true }).xp).toBe(0)
   })
-  it('счётчик показал больше (пилюли «Допроса у Мии») — берём показание счётчика; меньше — не ниже принятых слов; потолок', () => {
-    const r = res([[true, true], [true, false], [true, true]])
+  it('счётчик показал больше — берём показание счётчика; меньше — не ниже принятых слов; потолок', () => {
+    const r = res([true, false, true])
     expect(introOutcome(r, ladder, { tap: true, hud: 16 }).xp).toBe(16)
-    expect(introOutcome(r, ladder, { tap: true, hud: 4 }).xp).toBe(10)
+    expect(introOutcome(r, ladder, { tap: true, hud: 2 }).xp).toBe(4)
     expect(introOutcome(r, ladder, { tap: true, hud: 9999 }).xp).toBe(INTRO_XP_CAP)
-    expect(introOutcome(r, ladder, { tap: true, hud: NaN }).xp).toBe(10)
+    expect(introOutcome(r, ladder, { tap: true, hud: NaN }).xp).toBe(4)
   })
 })
 

@@ -3,6 +3,7 @@ import { prepareNewbie } from './helpers/newbieSteps.js'
 import { SESSION_KEY, fakeSession, rpcCalls } from './helpers/newbieBackend.js'
 import { stubIntroModules, introServer } from './helpers/introStubs.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
+import { startGame } from './helpers/introSteps.js'
 
 // XP за игру-знакомство (решение владельца 2026-12-29): что показал счётчик игры, то начисляется по-настоящему, один раз.
 // Игру заменяет заглушка (helpers/introStubs.js: итог несёт xp — 2 за каждую принятую пилюлю); начисление, отметка и экран — настоящие,
@@ -10,15 +11,14 @@ import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
 test.use({ viewport: { width: 375, height: 812 } })
 
 const SHOTS = process.env.SHOTS
-const invite = page => page.locator('.promptSheet--intro')
 const story = page => page.getByTestId('intro-story')
 const badge = page => page.getByTestId('intro-story-xp')
 const intro = page => page.evaluate(() => JSON.parse(localStorage.getItem('pithy_intro_v1') ?? 'null'))
 
 async function play(page) {
   await page.goto('/')
-  await expect(invite(page)).toContainText(INTRO_TEXTS.invite, { timeout: 30_000 })
-  await invite(page).getByRole('button', { name: INTRO_TEXTS.play }).click()
+  await expect(page.locator('.feedSlideWrapActive')).toBeVisible({ timeout: 30_000 })
+  await startGame(page)
   await page.getByTestId('fake-intro-play').click()
   await expect(story(page)).toBeVisible({ timeout: 8000 })
 }

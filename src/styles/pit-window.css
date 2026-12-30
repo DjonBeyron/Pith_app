@@ -1,0 +1,144 @@
+/* Единый вид окон Пита (shared/ui/PitWindow.jsx): слайд-приглашение в ленте, окно «вернуться можно», плашка «Пит ждёт»,
+   рассказ в «Моей памяти». Фон — тёмный с узором игры «Встряхни память» (копия узора сцены, race-stage-bg.css: тот же рисунок,
+   размер и сила 0,04 — статичный слой ::before без анимации), Пит слева в кружке, реплика в «облачке», одна салатовая кнопка,
+   второе действие — ссылкой. Появление окна — popSpringIn (pop-spring.css), скрытие — hudPopOut + заливка hudPopFlood
+   (hud-pop-out.css). Бесконечных анимаций нет. Слабое устройство — без узора (как в игре) */
+.pitWin {
+  --pit-bg: #0e1116;
+  --pit-tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='none' stroke='white' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M28 118 C34 92 66 82 92 94 C120 107 122 140 94 152 C64 165 34 146 28 118 Z'/%3E%3Cpath d='M44 118 C48 100 70 93 88 102 C107 112 106 134 86 142 C64 150 46 136 44 118 Z'/%3E%3Cpath d='M58 117 C61 106 74 101 85 107 C96 113 94 127 82 131 C69 136 59 128 58 117 Z'/%3E%3Cpath d='M120 12 C150 6 172 22 174 44 C175 60 160 70 146 63 C134 57 136 40 148 36'/%3E%3Cpath d='M132 22 C152 18 164 30 164 42'/%3E%3Cpath d='M4 60 C30 44 60 58 84 42 C102 30 96 14 78 12'/%3E%3Cpath d='M118 168 C140 158 158 164 176 150'/%3E%3Cpath d='M150 96 l6 6 -6 6 -6 -6 z'/%3E%3Cpath d='M22 150 l7 -7 7 7'/%3E%3Cpath d='M104 74 v12 M104 78 l6 5'/%3E%3C/g%3E%3C/svg%3E");
+  position: relative;
+  box-sizing: border-box;
+  color: #f2f3f7;
+  background: var(--pit-bg);
+  isolation: isolate;
+}
+.pitWin::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: var(--pit-tex);
+  background-size: 180px 180px;
+}
+.weak-device .pitWin::before { display: none; }
+
+.pitWinRow { display: flex; align-items: flex-start; gap: 10px; width: 100%; }
+.pitWinPit { flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; background: #1b2029; border: 1px solid rgba(255, 255, 255, 0.12); }
+.pitWinBubbles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.pitWinBubble {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 4px 16px 16px 16px;
+  background: #1b2029;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  color: #aab2c0;
+  overflow-wrap: break-word;
+}
+.pitWinBubble--now { color: #f2f3f7; }
+.pitWinActs { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin-top: 16px; }
+.pitWinMain {
+  width: 100%;
+  max-width: 320px;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lvl1, #b6fe3b);
+  color: #0d1500;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pitWinMain:disabled { opacity: 0.55; cursor: default; }
+.pitWinLink {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: #aab2c0;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* На весь слайд ленты: содержимое по центру, ниже шапки ленты и выше нижней панели (слайд уже стоит между ними) */
+.pitWin--slide {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 72px max(20px, env(safe-area-inset-right, 0px)) 40px max(20px, env(safe-area-inset-left, 0px));
+}
+.pitWin--slide .pitWinRow, .pitWin--slide .pitWinActs { max-width: 420px; margin-left: auto; margin-right: auto; }
+.pitWin--slide .pitWinActs { margin-top: 20px; }
+
+/* Окно поверх экрана */
+.pitWinBack {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px max(12px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 16px) max(12px, env(safe-area-inset-left, 0px));
+  background: rgba(5, 7, 10, 0.6);
+  animation: popFadeIn 0.2s ease-out backwards;
+}
+.pitWin--sheet {
+  width: 100%;
+  max-width: 440px;
+  padding: 18px 16px 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transform-origin: bottom center;
+  animation: popSpringIn 0.5s backwards;
+}
+.pitWin--sheet.pitWin--out, .pitWin--plate.pitWin--out { pointer-events: none; animation: hudPopOut 0.34s cubic-bezier(0.55, 0, 0.45, 1) forwards; }
+.pitWin--sheet.pitWin--out::after, .pitWin--plate.pitWin--out::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pit-bg);
+  opacity: 0;
+  animation: hudPopFlood 0.34s cubic-bezier(0.55, 0, 0.45, 1) forwards;
+}
+
+/* Плашка-кнопка: одна строка, Пит в маленьком кружке */
+.pitWin--plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 16px 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--lvl1, #b6fe3b) 45%, transparent);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transform-origin: bottom center;
+  animation: popSpringIn 0.5s backwards;
+}
+.pitWin--plate .pitWinPit { width: 28px; height: 28px; }
+.pitWinPlateText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 340px) {
+  .pitWinPit { width: 44px; height: 44px; }
+  .pitWinBubble { font-size: 14px; padding: 10px 12px; }
+  .pitWin--slide { padding-left: 14px; padding-right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pitWinBack, .pitWin--sheet, .pitWin--plate, .pitWin--out, .pitWin--out::after { animation: none; }
+}

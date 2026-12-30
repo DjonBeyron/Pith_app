@@ -101,6 +101,8 @@ async function guestFeed(page, { posts, every = 2, width = 375, height = 812 }) 
   await prepareNewbie(page)
   const store = await postsServer(page, { posts, settings: { feed_posts: { every } }, audio: posts.flatMap(keysOf) })
   await openFeed(page)
+  await expect(page.locator('.feedSlideWrapActive .feedLearnBtn')).toBeVisible({ timeout: 15_000 }) // тихий режим новичка снят (игра-знакомство на этом стенде не собирается) — посты встают в ленту
+  await page.waitForTimeout(600) // лента пересобирается с постами
   return store
 }
 // Свайп пальцем: настоящие события касания (CDP) — браузер сам решает, что листать: карусель поста или ленту

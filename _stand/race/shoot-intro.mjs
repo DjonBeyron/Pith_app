@@ -17,6 +17,7 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_
 const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, permissions: ['microphone'] })
 await ctx.addInitScript(() => { localStorage.setItem('pithy_debug', '1'); localStorage.setItem('pithy_debug_console', '1') })
 await ctx.addInitScript(() => { window.__hudMax = 0; setInterval(() => { const n = parseInt(document.querySelector('[data-testid="wl-xp"]')?.textContent ?? '', 10) || 0; if (n > window.__hudMax) window.__hudMax = n }, 200) }) // что показывал счётчик XP игры
+if (process.env.CPU) await ctx.addInitScript(() => { const f = window.__frames = []; const tick = t => { f.push(t); requestAnimationFrame(tick) }; requestAnimationFrame(tick) }) // CPU=4 — замер кадров (троттлинг CPU включается перед стартом)
 const page = await ctx.newPage()
 const t0 = Date.now(), log = [], steps = []
 page.on('console', m => {
@@ -35,19 +36,21 @@ const root = () => page.evaluate(() => { const r = document.querySelector('[data
 
 await page.goto(`${BASE}?lines=1${process.env.QUERY ? `&${process.env.QUERY}` : ''}`)
 if (process.env.FLOW === '1') { // весь сценарий: приглашение Пита в «ленте» → «Играем» → настоящая игра → вкладка «Память» и рассказ
-  await page.waitForSelector('.promptSheet--intro', { timeout: 60000 }); await sleep(900); await shot('00-invite')
+  await page.waitForSelector('[data-testid="intro-slide"]', { timeout: 60000 }); await sleep(900); await shot('00-invite')
   console.log('до игры:', JSON.stringify(await page.evaluate(() => ({ ...window.__flow, learnBtn: !!document.querySelector('[data-testid="stand-learn"]'), memoryBtn: !!document.querySelector('[data-nav="learn"]') }))))
-  await page.click('.promptSheet--intro .promptSheetBtn')
+  await page.click('[data-testid="intro-play"]')
 }
 await page.waitForSelector('[data-testid="intro-begin"]:not([disabled])', { timeout: 60000 })
 console.log('лесенка:', JSON.stringify(await page.evaluate(() => ({ source: window.__ready.source, words: window.__ready.ladder.map(w => `${w.text} ${w.level}`), dropped: window.__ready.dropped }))))
 const TR = await page.evaluate(() => Object.fromEntries(window.__ready.ladder.map(w => [w.text, w.translation]))) // проход B голосом: на пилюле слово, говорить нужно перевод
 await shot('01-sheet')
+if (process.env.CPU) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.CPU) }) }
+const tBegin = await page.evaluate(() => performance.now())
 await page.click('[data-testid="intro-begin"]')
 await page.waitForSelector('[data-testid="race-ask-scene"]', { timeout: 10000 }); await sleep(700); await shot('02-ask')
 await page.click(`[data-testid="race-ask-${ASK}"]`)
 await page.waitForSelector('[data-testid="wl"]', { timeout: 15000 })
-const g0 = Date.now()
+const g0 = Date.now(), tWl = await page.evaluate(() => performance.now())
 await sleep(1500); await shot('03-start-line')
 let passA = 0, seenSid = new Set(), left = false
 const end = Date.now() + 240000
@@ -64,7 +67,7 @@ while (Date.now() < end) {
     const pill = await page.evaluate(cap => { const el = [...document.querySelectorAll('.wlPill[data-held][data-cap]:not([data-fail]):not([data-lock]):not([data-rise])')].filter(e => e.getAttribute('data-cap') === cap).map(e => e.getBoundingClientRect()).sort((x, y) => x.top - y.top)[0]; return el && el.top > 60 && el.bottom < 640 ? { x: el.left + el.width / 2, y: el.top + el.height / 2 } : null }, st.cap) // самая верхняя пилюля с этой подписью — новая (ниже может ещё уезжать чужой вариант прошлого шага)
     if (pill) {
       st.done = true
-      const inA = r.sid === 'sprint', skip = inA && MISS.has(passA)
+      const inA = r.sid === 'sprint' || r.sid === 'catch', skip = inA && MISS.has(passA) // проход знакомства один (catch); у прежних записей — проход A (sprint)
       if (inA) passA += 1
       await shot(`20-pill-${r.sid}`)
       if (skip) console.log(`шаг ${st.n} (${r.sid}): «${st.word}» — молчу (ошибка)`)
@@ -90,10 +93,16 @@ if (process.env.FLOW === '1') { // после реплики Пита: слой 
   console.log('вкладка:', JSON.stringify(await page.evaluate(() => ({ ...window.__flow, story: !!window.__flow.story, pop: document.querySelector('[data-nav="learn"]').className, game: !!document.querySelector('[data-testid="wl"]'), sheet: !!document.querySelector('[data-testid="intro-sheet"]') }))))
   await page.waitForSelector('[data-testid="intro-story"]', { timeout: 15000 }); console.log('рассказ через', Date.now() - tSaid, 'мс после появления итога'); await sleep(500); await shot('61-story')
   const lines = []
-  for (let i = 0; i < 8; i++) { lines.push(await page.textContent('.memStoryLine--now')); if (await page.$('[data-testid="intro-story-cta"]')) break; await page.click('.memStoryNext'); await sleep(200) }
+  for (let i = 0; i < 8; i++) { lines.push(await page.textContent('.pitWinBubble--now')); if (await page.$('[data-testid="intro-story-cta"]')) break; await page.click('[data-testid="intro-story-next"]'); await sleep(200) }
   await shot('62-story-end'); console.log('рассказ:', JSON.stringify([...new Set(lines)]))
   await page.click('[data-testid="intro-story-cta"]'); await sleep(800); await shot('63-feed-after')
   console.log('после «В ленту»:', JSON.stringify(await page.evaluate(() => ({ ...window.__flow, learnBtn: !!document.querySelector('[data-testid="stand-learn"]'), memoryBtn: !!document.querySelector('[data-nav="learn"]'), game: !!document.querySelector('[data-testid="wl"]'), guestMemory: Object.keys(JSON.parse(localStorage.getItem('pithy_guest_memory_v1') || '{}')), seeded: JSON.parse(localStorage.getItem('pithy_intro_v1')).result?.seeded, levelAt: !!JSON.parse(localStorage.getItem('pithy_intro_v1')).result?.levelAt, levelFor: JSON.parse(localStorage.getItem('pithy_intro_v1')).result?.levelFor, level: JSON.parse(localStorage.getItem('pithy_level_v1') || 'null') }))))
+}
+if (process.env.CPU) { // кадры: от «Начать» до сцены, первые 10 с игры и вся игра
+  const f = await page.evaluate(() => window.__frames), tEnd = await page.evaluate(() => performance.now())
+  const stat = (a, b) => { const d = []; for (let i = 1; i < f.length; i++) if (f[i] >= a && f[i] <= b) d.push(f[i] - f[i - 1]); const s = [...d].sort((x, y) => x - y); return `кадров ${d.length}, средний ${(d.reduce((x, y) => x + y, 0) / (d.length || 1)).toFixed(1)} мс, 95 % ${(s[Math.floor(s.length * 0.95)] ?? 0).toFixed(1)}, макс ${(s.at(-1) ?? 0).toFixed(0)}, > 33 мс ${d.filter(x => x > 34).length}, > 50 мс ${d.filter(x => x > 51).length}` }
+  console.log(`ЗАМЕР CPU ${process.env.CPU}×: от «Начать» до сцены ${Math.round(tWl - tBegin)} мс (с окном выбора режима)`)
+  console.log('  старт, первые 10 с игры:', stat(tWl, tWl + 10000)); console.log('  вся игра:', stat(tWl, tEnd))
 }
 await sleep(2500); await shot('50-after')
 const hudMax = await page.evaluate(() => window.__hudMax ?? 0) // наибольшее показание счётчика XP за игру (следит наблюдатель ниже)

@@ -25,7 +25,7 @@ describe('MemoryStory — рассказ-знакомство', () => {
     markMemoryStorySeen()
     const html = renderToStaticMarkup(<MemoryStory open intro={intro} onDone={() => {}} />)
     expect(html).toContain('data-testid="intro-story"')
-    expect(html).toContain('memStoryPit')
+    expect(html).toContain('pitWin--sheet'); expect(html).toContain('pitWinBubble')
     expect(html).toContain('Раз.')
     expect(html).not.toContain(MEMORY_STORY.lines[0])
     expect(html).toContain('Дальше')
