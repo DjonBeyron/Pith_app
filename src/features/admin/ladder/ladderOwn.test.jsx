@@ -100,7 +100,7 @@ describe('рендер', () => {
   it('своё слово в списке: значок «🔊 ✓» и одна кнопка «послушать»; под «Изменить» — «своё», слово и перевод отдельно, подсказка словаря', () => {
     const view = viewWithDict(viewRows(rows.slice(0, 1), [], lib), buildCefr({ A1: 'cat' }))
     const shut = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} voice={voice} />)
-    expect(shut).toContain('ldSoundOk'); expect(shut).toContain('data-voiced="1"'); expect(shut).toContain('aria-label="Послушать cat"'); expect(shut).not.toContain('Послушать слово cat')
+    expect(shut).toContain('ldIconPlay'); expect(shut).toContain('data-voiced="1"'); expect(shut).toContain('aria-label="Послушать cat"'); expect(shut).not.toContain('Послушать слово cat')
     const html = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} voice={voice} initialOpen="cat" />)
     expect(html).toContain('class="ldOwn">своё<'); expect(html).toContain('aria-label="Послушать слово cat"'); expect(html).toContain('aria-label="Послушать перевод cat"')
     expect(html).toContain('озвучено'); expect(html).not.toContain('aria-label="Озвучить cat"'); expect(html).toContain('по словарю: A1')
@@ -109,7 +109,7 @@ describe('рендер', () => {
     const part = new Map(lib); part.delete('ru:кот')
     const view = viewRows(rows.slice(0, 1), [], part), row = view[0]
     const shut = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} voice={{ ...voice, lib: part }} />)
-    expect(shut).toContain('нет звука'); expect(shut).toContain('data-voiced="0"'); expect(shut).not.toContain('ldRowBad'); expect(shut).not.toContain('Не годится')
+    expect(shut).toContain('class="ldMute">без звука<'); expect(shut).not.toContain('aria-label="Послушать cat"'); expect(shut).toContain('data-voiced="0"'); expect(shut).not.toContain('ldRowBad'); expect(shut).not.toContain('Не годится')
     const html = renderToStaticMarkup(<LadderVoice row={row} voice={voice} />)
     expect(html).toContain('перевод: нет'); expect(html).toContain('aria-label="Озвучить cat"'); expect(html).toContain('data-voiced="0"')
     expect(renderToStaticMarkup(<LadderVoice row={row} voice={{ ...voice, busy: 'cat' }} />)).toContain('Озвучиваю…')
@@ -133,7 +133,7 @@ describe('сторожа', () => {
   })
   it('озвучка своих слов — общий путь библиотеки слов; источник словаря указан под формой', () => {
     expect(read('./useLadderVoice.js')).toContain("import { generateWordAudio } from '../../../shared/lib/wordAudio/wordAudioGenerate.js'")
-    expect(read('./AdminLadderCard.jsx')).toContain('{CEFR_CREDIT}')
+    expect(read('./LadderMore.jsx')).toContain('{CEFR_CREDIT}')
   })
 })
 

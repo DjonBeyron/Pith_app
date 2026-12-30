@@ -5,84 +5,105 @@ import { viewRows, checkRows } from './ladderForm.js'
 import { presetRows } from './ladderPreset.js'
 import { voiceJobs } from './ladderOwn.js'
 import { ladderSteps, wordsText, voiceErr } from './ladderSteps.js'
-import LadderSteps from './LadderSteps.jsx'
-import LadderStart from './LadderStart.jsx'
+import { ladderHead } from './ladderHead.js'
+import LadderHead from './LadderHead.jsx'
+import LadderMore from './LadderMore.jsx'
 
-// «Три шага» формы лесенки: какой шаг сейчас, статусы, прогресс озвучки, почему нельзя сохранить.
+// Раздел «Первая игра новичка»: какой шаг сейчас, ОДНА строка состояния и ОДНО главное действие в каждом состоянии.
 const libOf = rows => new Map(rows.flatMap(r => [[r.word, { url: `u/${r.word}` }], [`ru:${r.translation}`, { url: `u/ru-${r.word}` }]]))
-const state = (rows, lib, over = {}) => {
+const NOW_BAD = { ok: false, why: 'few', words: [], hasSetting: false }
+const form = (rows, lib, over = {}) => {
   const voice = { lib, busy: null, progress: { done: 0, total: 0 }, errors: {}, ...over.voice }
-  return ladderSteps({ view: viewRows(rows, [], lib), check: checkRows(rows, [], lib), voice, dirty: over.dirty ?? true, hasSaved: over.hasSaved ?? false })
+  return { view: viewRows(rows, [], lib), check: checkRows(rows, [], lib), rows, dirty: true, hasSaved: false, editing: true, now: NOW_BAD, ...over, voice }
 }
-const html = (steps, p = {}) => renderToStaticMarkup(<LadderSteps steps={steps} dirty saving={false} voiceBusy={false} onVoice={() => {}} onSave={() => {}} {...p} />)
+const state = (rows, lib, over) => ladderSteps(form(rows, lib, over))
+const headOf = (rows, lib, over) => { const f = form(rows, lib, over); return ladderHead(f, f.editing ? ladderSteps(f) : null) }
+const html = (rows, lib, over, p = {}) => { const f = form(rows, lib, over), steps = f.editing ? ladderSteps(f) : null; return renderToStaticMarkup(<LadderHead head={ladderHead(f, steps)} steps={steps} busy={false} onAction={() => {}} {...p} />) }
 const all = presetRows()
 
-describe('порядок шагов', () => {
-  it('мало слов — шаг 1: сколько добавить; сохранить нельзя, причина одной строкой', () => {
-    const s = state(all.slice(0, 4), libOf(all))
-    expect(s.current).toBe(1); expect(s.words.status).toBe('4 из 6–8'); expect(s.words.hint).toBe('Добавь ещё 2 слова — кнопки под списком.')
-    expect(s.save.can).toBe(false); expect(s.save.why).toBe('Сначала шаг 1: в лесенке должно быть 6–8 слов.')
-  })
-  it('готовый набор без озвучки — шаг 2: «озвучено 0 из 8», осталось 8 слов; сохранить нельзя — «сначала шаг 2»', () => {
-    const s = state(all, new Map())
-    expect(s.current).toBe(2); expect(s.words.ok).toBe(true); expect(s.sound.status).toBe('озвучено 0 из 8'); expect(s.sound.left).toBe(8)
-    expect(s.save.can).toBe(false); expect(s.save.why).toBe('Сначала шаг 2: озвучь слова.')
-    const out = html(s)
-    expect(out).toContain('data-current="2"'); expect(out).toContain('🔊 Озвучить всё (осталось 8 слов)'); expect(out).toContain('primaryBtn')
-    expect(out).toContain('Каждому слову нужны две записи голосом Пита'); expect(out).toMatch(/data-testid="ladder-save"[^>]*disabled|disabled=""[^>]*data-testid="ladder-save"/)
+describe('три шага', () => {
+  it('мало слов — шаг 1; без озвучки — шаг 2; всё озвучено — шаг 3; сохранено — 0', () => {
+    expect(state(all.slice(0, 4), libOf(all))).toMatchObject({ current: 1, words: { status: '4 из 6–8', hint: 'Добавь ещё 2 слова.' }, save: { can: false } })
+    expect(state(all, new Map())).toMatchObject({ current: 2, sound: { status: 'озвучено 0 из 8', left: 8 }, save: { can: false, why: 'Сначала шаг 2: озвучь слова.' } })
+    expect(state(all, libOf(all))).toMatchObject({ current: 3, sound: { ok: true }, save: { can: true, why: null } })
+    expect(state(all, libOf(all), { dirty: false, hasSaved: true })).toMatchObject({ current: 0, save: { saved: true } })
   })
   it('часть озвучена — считаются только слова с обеими записями', () => {
     const lib = libOf(all.slice(0, 3)); lib.delete('ru:мост')
-    const s = state(all, lib)
-    expect(s.sound.status).toBe('озвучено 2 из 8'); expect(s.sound.left).toBe(6); expect(voiceJobs(all, lib)).toHaveLength(11)
+    expect(state(all, lib).sound).toMatchObject({ status: 'озвучено 2 из 8', left: 6 }); expect(voiceJobs(all, lib)).toHaveLength(11)
   })
-  it('идёт озвучка — прогресс «Озвучиваю: water… 3 из 16» и полоска, кнопки нет', () => {
-    const s = state(all, new Map(), { voice: { busy: 'bridge', progress: { done: 2, total: 16 } } })
-    expect(s.current).toBe(2); expect(s.sound.progress.text).toBe('Озвучиваю: bridge… 3 из 16')
-    const out = html(s, { voiceBusy: true })
-    expect(out).toContain('data-testid="ladder-progress"'); expect(out).toContain('width:13%'); expect(out).not.toContain('ladder-voice-all')
-  })
-  it('всё озвучено — шаг 3: «✓ Все слова озвучены», кнопки озвучки нет, «Сохранить» включена', () => {
-    const s = state(all, libOf(all))
-    expect(s.current).toBe(3); expect(s.sound.ok).toBe(true); expect(s.save.can).toBe(true); expect(s.save.why).toBe(null)
-    const out = html(s)
-    expect(out).toContain('✓ Все слова озвучены'); expect(out).not.toContain('ladder-voice-all'); expect(out).not.toContain('Каждому слову нужны')
-    expect(out).toMatch(/data-testid="ladder-step-voice" data-state="done"/); expect(out).toMatch(/data-testid="ladder-step-save" data-state="now"/)
-  })
-  it('сохранено — все шаги сделаны, кнопки «Сохранить» нет', () => {
-    const s = state(all, libOf(all), { dirty: false, hasSaved: true })
-    expect(s.current).toBe(0); expect(s.save.saved).toBe(true)
-    const out = html(s, { dirty: false })
-    expect(out).not.toContain('data-testid="ladder-save"'); expect(out).toContain('>✓ Сохранено<')
-  })
-  it('озвучка упала (кончились кредиты, от займа отказались) — одна строка в шаге 2, кнопка остаётся', () => {
-    const s = state(all, libOf(all.slice(0, 6)), { voice: { errors: { courage: 'закончились кредиты ElevenLabs', drought: 'закончились кредиты ElevenLabs' } } })
-    expect(s.current).toBe(2); expect(s.sound.error).toBe('Не озвучилось: courage, drought. Закончились кредиты ElevenLabs. Пополни их или согласись занять у Мии — и нажми ещё раз.')
-    expect(voiceErr('[generateSpeech] сеть недоступна')).toBe('сеть недоступна')
-    const out = html(s)
-    expect(out).toContain('data-testid="ladder-voice-error"'); expect(out).toContain('осталось 2 слова')
-  })
-  it('жёлтые подсказки — мелко в шаге 1, сохранению не мешают', () => {
-    const rows = all.slice(0, 6).map(r => ({ ...r, level: 'A1' }))
-    const s = state(rows, libOf(all))
+  it('жёлтые советы сохранению не мешают', () => {
+    const s = state(all.slice(0, 6).map(r => ({ ...r, level: 'A1' })), libOf(all))
     expect(s.words.notes.length).toBeGreaterThan(0); expect(s.save.can).toBe(true)
-    expect(html(s)).toContain('class="ldStepNote" data-testid="ladder-warning"')
   })
-  it('склонение', () => expect([1, 2, 5, 11, 21].map(wordsText)).toEqual(['1 слово', '2 слова', '5 слов', '11 слов', '21 слово']))
+  it('склонение и понятный текст ошибки', () => {
+    expect([1, 2, 5, 11, 21].map(wordsText)).toEqual(['1 слово', '2 слова', '5 слов', '11 слов', '21 слово'])
+    expect(voiceErr('[generateSpeech] сеть недоступна')).toBe('сеть недоступна')
+  })
 })
 
-describe('начало и сторожа', () => {
-  it('главная кнопка — готовый набор; автоподбор и пустой список — второстепенные, у каждой строка «что это»', () => {
-    const out = renderToStaticMarkup(<LadderStart canAuto onPreset={() => {}} onAuto={() => {}} onEmpty={() => {}} />)
-    expect(out).toMatch(/class="primaryBtn ldMain"[^>]*>Взять готовый набор \(8 слов\)/); expect(out).toContain('останется озвучить и сохранить')
-    expect(out).toMatch(/class="aeRefresh ldAlt"[^>]*>Взять автоподбор за основу/); expect(out).toMatch(/class="aeRefresh ldAlt"[^>]*>Собрать с пустого списка/)
-    expect(out.indexOf('готовый набор')).toBeLessThan(out.indexOf('автоподбор'))
-    expect(renderToStaticMarkup(<LadderStart canAuto={false} onPreset={() => {}} onAuto={() => {}} onEmpty={() => {}} />)).toContain('Пока недоступно')
+describe('строка состояния и главное действие', () => {
+  it('не настроена, игра не собирается — красная, главная кнопка «Взять готовый набор»', () => {
+    const h = headOf([], new Map(), { editing: false })
+    expect(h).toMatchObject({ tone: 'bad', text: 'Не настроена — новичкам игру пока не предлагаем', action: 'preset', label: 'Взять готовый набор (8 слов)', primary: true })
+    const out = html([], new Map(), { editing: false })
+    expect(out).toMatch(/class="primaryBtn ldMain"[^>]*>Взять готовый набор \(8 слов\)/); expect(out.match(/<button/g)).toHaveLength(1); expect(out).not.toContain('ladder-steps')
+  })
+  it('не настроена, но игра идёт на автоподборе — зелёная, готовый набор второстепенной кнопкой', () => {
+    const h = headOf([], new Map(), { editing: false, now: { ok: true, source: 'auto', words: Array(8).fill({}) } })
+    expect(h).toMatchObject({ tone: 'ok', text: '✓ Готова: игра сама подобрала 8 слов из твоих фраз', action: 'preset', primary: false })
+  })
+  it('шаг 1 — «+ Добавить слова»; лишние слова — «Показать слова»', () => {
+    expect(headOf(all.slice(0, 4), libOf(all))).toMatchObject({ tone: 'todo', text: 'Шаг 1 из 3 · слов 4, нужно 6–8', note: 'Добавь ещё 2 слова.', action: 'more', label: '+ Добавить слова' })
+    expect(headOf([...all, { word: 'cat', translation: 'кот', level: 'A1', moduleId: null }], libOf(all))).toMatchObject({ action: 'words', note: 'Убери 1 слово: ✎ у слова → «✕ убрать».' })
+  })
+  it('шаг 2 — «Озвучить всё (осталось N слов)», пояснение «?» про озвучку; идёт озвучка — прогресс вместо кнопки', () => {
+    expect(headOf(all, new Map())).toMatchObject({ tone: 'todo', text: 'Шаг 2 из 3 · озвучено 0 из 8', action: 'voice', label: '🔊 Озвучить всё (осталось 8 слов)', help: 'voice', primary: true })
+    const out = html(all, new Map())
+    expect(out).toContain('data-current="2"'); expect(out).toContain('data-help="voice"'); expect(out.match(/<button/g)).toHaveLength(2) // «?» и главная
+    const busy = html(all, new Map(), { voice: { busy: 'bridge', progress: { done: 2, total: 16 } } })
+    expect(busy).toContain('Озвучиваю: bridge… 3 из 16'); expect(busy).toContain('width:13%'); expect(busy).not.toContain('ladder-do-voice')
+  })
+  it('озвучка упала (кончились кредиты, от займа отказались) — красная строка с причиной, кнопка остаётся', () => {
+    const h = headOf(all, libOf(all.slice(0, 6)), { voice: { errors: { courage: 'закончились кредиты ElevenLabs', drought: 'закончились кредиты ElevenLabs' } } })
+    expect(h).toMatchObject({ tone: 'bad', action: 'voice', label: '🔊 Озвучить всё (осталось 2 слова)', note: 'Не озвучилось: courage, drought. Закончились кредиты ElevenLabs. Пополни их или согласись занять у Мии — и нажми ещё раз.' })
+  })
+  it('шаг 3 — самое заметное: «осталось сохранить» и кнопка «Сохранить»; шаги 1–2 отмечены сделанными', () => {
+    expect(headOf(all, libOf(all))).toMatchObject({ tone: 'save', text: 'Шаг 3 из 3 · осталось сохранить', note: 'Пока не сохранено, игра эти слова не использует.', action: 'save', label: 'Сохранить', help: 'save' })
+    const out = html(all, libOf(all))
+    expect(out).toContain('ldHead_save'); expect(out).toMatch(/data-testid="ladder-step-voice" data-state="done"/); expect(out).toMatch(/data-testid="ladder-step-save" data-state="now"/)
+    expect(out).toContain('① Слова ✓'); expect(out).toContain('② Озвучка ✓'); expect(out).toContain('③ Сохранить<')
+  })
+  it('сохранена и годна — «✓ Готова: 8 слов» и второстепенная «Изменить»; «Сохранено» не повторяется', () => {
+    const over = { dirty: false, hasSaved: true, now: { ok: true, source: 'setting', words: Array(8).fill({}) } }
+    expect(headOf(all, libOf(all), over)).toMatchObject({ tone: 'ok', text: '✓ Готова: 8 слов', action: 'toggle', label: 'Изменить', primary: false, note: null })
+    const out = html(all, libOf(all), over)
+    expect(out).not.toContain('Сохранено'); expect(out).toMatch(/class="aeRefresh ldAlt"[^>]*>Изменить/)
+  })
+  it('сохранена, но сломалась (пропала озвучка) — красная строка «Игра не собирается» и кнопка, что нажать', () => {
+    const h = headOf(all, libOf(all.slice(0, 7)), { dirty: false, hasSaved: true })
+    expect(h).toMatchObject({ tone: 'bad', text: 'Игра не собирается · озвучено 7 из 8', action: 'voice', label: '🔊 Озвучить всё (осталось 1 слово)' })
+  })
+})
+
+describe('«Ещё действия» и сторожа', () => {
+  const f = (over = {}) => ({ ...form(all.slice(0, 6), libOf(all)), pool: [], cefr: null, busy: false, edit: () => {}, ...over })
+  it('свёрнуто — одна кнопка; раскрыто — добавить слово, заменить набором/автоподбором, убрать свою, загрузить заново', () => {
+    expect(renderToStaticMarkup(<LadderMore f={f()} open={false} onToggle={() => {}} />).match(/<button/g)).toHaveLength(1)
+    const out = renderToStaticMarkup(<LadderMore f={f({ hasSaved: true })} open onToggle={() => {}} />)
+    for (const t of ['+ Добавить слово из фраз', '+ Своё слово', 'Заменить готовым набором (8 слов)', 'Заменить автоподбором из фраз', 'Убрать свою лесенку', 'Загрузить заново']) expect(out).toContain(t)
+    expect(out).toContain('Пока недоступно: в опубликованных фразах меньше шести годных слов.'); expect(out).not.toContain('Собрать с пустого списка')
+  })
+  it('своей лесенки нет — «Собрать с пустого списка» и автоподбор; при 8 словах добавление заменено пояснением', () => {
+    const start = renderToStaticMarkup(<LadderMore f={f({ editing: false })} open onToggle={() => {}} />)
+    expect(start).toContain('Собрать с пустого списка'); expect(start).toContain('Взять автоподбор из фраз'); expect(start).not.toContain('Заменить готовым набором')
+    const full = renderToStaticMarkup(<LadderMore f={f({ rows: all })} open onToggle={() => {}} />)
+    expect(full).toContain('В списке уже 8 слов.'); expect(full).not.toContain('+ Своё слово')
   })
   it('прогресс считает сам проход озвучки; заём кредитов и готовый набор на месте', () => {
     const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
     const hook = read('./useLadderVoice.js')
     expect(hook).toContain('setProgress({ done: i + 1, total: jobs.length })'); expect(hook).toContain('borrow(await pass(rows)')
-    expect(read('./AdminLadderCard.jsx')).toContain('onPreset={f.takePreset}')
+    expect(read('./AdminLadderCard.jsx')).toContain('preset: f.takePreset')
   })
 })

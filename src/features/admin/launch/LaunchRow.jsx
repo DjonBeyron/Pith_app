@@ -1,63 +1,44 @@
 import { useState } from 'react'
+import HelpButton from './help/HelpButton.jsx'
+import { rowShort } from './launchRowText.js'
 
-// Одна строка вкладки «Запуск»: название, есть / нужно / не хватает, «зачем» и раскрываемый список нехватки.
-const MARK = { ok: '✓', fail: '✕', nodata: '?', info: 'i' }
-
-function have(r) {
-  if (r.status === 'nodata' || r.have == null) return 'нет данных'
-  if (r.kind === 'bool') return r.have ? 'да' : 'нет'
-  if (r.kind === 'percent') return `${r.have}%`
-  return r.have
-}
-
-function need(r) {
-  if (r.need == null) return '—'
-  if (r.kind === 'bool') return 'все 3'
-  return `${r.limit === 'max' ? '≤ ' : '≥ '}${r.need}${r.kind === 'percent' ? '%' : ''}`
-}
-
-function lack(r) {
-  if (r.status === 'ok') return '✓'
-  if (r.status !== 'fail') return '—'
-  if (r.kind === 'percent') return `ещё ${r.missing} шт.`
-  if (r.kind === 'bool') return `выключено: ${r.missing}`
-  return r.limit === 'max' ? `лишних: ${r.missing}` : r.missing
-}
+// Одно условие наполнения — одной строкой: значок, название, «есть X из Y», «?» (зачем это нужно — текст why из
+// launchThresholds.js). Нажатие на строку раскрывает, что сделать, и список конкретных фраз/слов.
+const MARK = { ok: '✓', fail: '!', nodata: '…', info: 'i' }
 
 export default function LaunchRow({ row: r }) {
   const [open, setOpen] = useState(false)
-  const info = r.status === 'info'
+  const more = r.items.length > 0 || !!r.note || (r.status === 'fail' && (!!r.hint || r.kind === 'percent'))
   return (
-    <section className={`lnRow lnRow_${r.status}`}>
+    <section className={`lnRow lnRow_${r.status}`} data-testid="launch-row" data-id={r.id} data-status={r.status}>
       <div className="lnTop">
-        <span className="lnMark" aria-hidden="true">{MARK[r.status]}</span>
-        <span className="lnTitle">{r.title}</span>
+        <button type="button" className="lnMain" onClick={() => setOpen(o => !o)} disabled={!more} aria-expanded={more ? open : undefined}>
+          <span className="lnMark" aria-hidden="true">{MARK[r.status]}</span>
+          <span className="lnTitle">{r.title}</span>
+          <span className="lnShort">{rowShort(r)}{more ? (open ? ' ▴' : ' ▾') : ''}</span>
+        </button>
+        <HelpButton id={`row-${r.id}`} title={r.title} text={r.why} />
       </div>
-      <div className="lnNums">
-        <span><i>есть</i> <b>{have(r)}</b>{r.kind === 'percent' && r.total ? ` (${r.count} из ${r.total})` : ''}</span>
-        {!info && <span><i>нужно</i> <b>{need(r)}</b></span>}
-        {!info && <span><i>не хватает</i> <b>{lack(r)}</b></span>}
-      </div>
-      <p className="lnWhy">{r.why}</p>
-      {r.status === 'fail' && r.hint && <p className="lnHint">{r.hint}</p>}
-      {r.note && <p className="lnNote">{r.note}</p>}
-      {r.items.length > 0 && (
-        <>
-          <button className="lnToggle" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-            {open ? '▾' : '▸'} {r.itemsLabel} ({r.items.length})
-          </button>
-          {open && (
-            <ul className="lnItems">
-              {r.items.map(i => (
-                <li key={i.id}>
-                  <span className="lnItemTitle">{i.title}</span>
-                  {i.id !== i.title && <code className="lnItemId">{i.id}</code>}
-                  {i.note && <em className="lnItemNote">{i.note}</em>}
-                </li>
-              ))}
-            </ul>
+      {open && (
+        <div className="lnMore" data-testid="launch-row-more">
+          {r.status === 'fail' && r.kind === 'percent' && <p className="lnHint">Не хватает ещё {r.missing} шт. ({r.count} из {r.total}).</p>}
+          {r.status === 'fail' && r.hint && <p className="lnHint">{r.hint}</p>}
+          {r.note && <p className="lnNote">{r.note}</p>}
+          {r.items.length > 0 && (
+            <>
+              <p className="lnItemsLabel">{r.itemsLabel} ({r.items.length})</p>
+              <ul className="lnItems">
+                {r.items.map(i => (
+                  <li key={i.id}>
+                    <span className="lnItemTitle">{i.title}</span>
+                    {i.id !== i.title && <code className="lnItemId">{i.id}</code>}
+                    {i.note && <em className="lnItemNote">{i.note}</em>}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
-        </>
+        </div>
       )}
     </section>
   )

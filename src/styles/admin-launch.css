@@ -1,116 +1,51 @@
 /* ── Admin → Запуск ────────────────────────────────────────────────────
-   Сводка «Готово к запуску: N из M» и список условий наполнения (AdminLaunchTab.jsx, LaunchRow.jsx).
-   Каркас, «Обновить», подсказки — общие классы вкладки «Ошибки» (admin-errors.css: aeWrap/aeHead/aeRefresh/aeHint).
-   Рассчитано на 375 px: числа переносятся, длинные названия и id ломаются по словам, горизонтального скролла нет.
+   Общий итог (AdminLaunchTab.jsx) и раздел «Наполнение приложения» (LaunchContent.jsx, LaunchRow.jsx). Раздел «Первая игра
+   новичка» — admin-ladder.css (карточка .ldCard общая для обоих разделов). Окно «?» — admin-help.css.
+   Цвета — по одной легенде: красный мешает запуску · жёлтый стоит поправить · зелёный готово · серый справочно.
+   Рассчитано на 320 px: названия и id ломаются по словам, горизонтального скролла нет; кнопки не ниже 40 px.
    ──────────────────────────────────────────────────────────────────── */
+.lnWrap { gap: 10px; max-width: 720px; }
 
-.lnWrap { gap: 10px; }
-.lnWrap .aeRefresh:disabled { opacity: 0.5; cursor: default; }
+.lnVerdict { display: flex; flex-direction: column; padding: 6px 6px 4px 14px; border-radius: 12px; border: 1px solid #2a2d35; background: #14161b; }
+.lnVerdictText { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: #e8e8e8; }
+.lnVerdict_ok { border-color: #4d6b1c; background: #161d0e; }
+.lnVerdict_ok .lnVerdictText { color: #b6fe3b; }
+.lnVerdict_bad .lnVerdictText { color: #f87171; }
+.lnParts { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; }
+.lnPart { color: #999; }
+.lnPart_ok { color: #b6fe3b; }
+.lnPart_bad { color: #f87171; }
 
-.lnSummary {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid #2a2d35;
-  background: #14161b;
-}
-.lnSumText { font-size: 16px; font-weight: 700; color: #e8e8e8; }
-.lnSumSub  { font-size: 12px; color: #999; }
-.lnSumOk   { border-color: #4d6b1c; background: #161d0e; }
-.lnSumOk .lnSumText { color: #b6fe3b; }
-.lnSumBad  { border-color: #6b2a2a; background: #1d1010; }
-.lnSumBad .lnSumText { color: #f87171; }
-.lnSumWarn { border-color: #6b5a1c; background: #1d190e; }
-.lnSumWarn .lnSumText { color: #e0b34a; }
+.lnSecHead { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.lnSecTitle { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; color: #f0f0f0; }
+.lnReload { flex-shrink: 0; width: 40px; height: 40px; border: 0; background: transparent; color: #9aa3b2; font: inherit; font-size: 18px; cursor: pointer; }
+.lnReload:disabled { opacity: 0.4; cursor: default; }
 
-.lnList { display: flex; flex-direction: column; gap: 8px; }
+.lnCount { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #e8e8e8; }
+.lnList { display: flex; flex-direction: column; gap: 4px; }
 
-.lnRow {
-  background: #14161b;
-  border: 1px solid #23262d;
-  border-left-width: 3px;
-  border-radius: 11px;
-  padding: 10px 12px;
-  min-width: 0;
-}
-.lnRow_ok     { border-left-color: #6a9a1f; }
-.lnRow_fail   { border-left-color: #f87171; }
-.lnRow_nodata { border-left-color: #e0b34a; }
-.lnRow_info   { border-left-color: #4a5160; }
-
-.lnTop { display: flex; align-items: flex-start; gap: 8px; }
-.lnMark {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 700;
-  color: #111;
-  background: #4a5160;
-  margin-top: 1px;
-}
-.lnRow_ok .lnMark     { background: #b6fe3b; }
-.lnRow_fail .lnMark   { background: #f87171; }
+.lnRow { border: 1px solid #23262d; border-radius: 10px; background: #14161b; min-width: 0; }
+.lnTop { display: flex; align-items: center; min-width: 0; }
+.lnMain { flex: 1; min-width: 0; min-height: 44px; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 0 4px 10px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lnMain:disabled { cursor: default; opacity: 1; }
+.lnMark { flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #111; background: #4a5160; }
+.lnRow_ok .lnMark { background: #b6fe3b; }
+.lnRow_fail .lnMark { background: #f87171; }
 .lnRow_nodata .lnMark { background: #e0b34a; }
-.lnTitle { font-size: 14px; font-weight: 600; color: #e0e0e0; overflow-wrap: anywhere; }
+.lnTitle { min-width: 0; font-size: 14px; color: #e0e0e0; overflow-wrap: anywhere; }
+.lnRow_ok .lnTitle { color: #aaa; }
+.lnShort { max-width: 132px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: #999; }
+.lnRow_fail .lnShort { color: #f87171; }
+.lnRow_nodata .lnShort { color: #e0b34a; }
 
-.lnNums {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin: 6px 0 0 26px;
-  font-size: 12px;
-  color: #ddd;
-  font-variant-numeric: tabular-nums;
-}
-.lnNums i { font-style: normal; color: #777; }
-.lnNums b { font-weight: 600; }
-
-.lnWhy, .lnHint, .lnNote { margin: 6px 0 0 26px; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; }
-.lnWhy  { color: #8a8f99; }
-.lnHint { color: #e0b34a; }
-.lnNote { color: #7ab0e0; }
-
-.lnToggle {
-  margin: 8px 0 0 26px;
-  background: transparent;
-  border: 1px solid #2a2d35;
-  border-radius: 9px;
-  padding: 6px 10px;
-  font-size: 12px;
-  color: #bbb;
-  font-family: inherit;
-  cursor: pointer;
-  text-align: left;
-  max-width: calc(100% - 26px);
-}
-.lnToggle:hover { border-color: #555; color: #ddd; }
-
-.lnItems {
-  list-style: none;
-  margin: 8px 0 0 26px;
-  padding: 0;
-  max-height: 320px;
-  overflow-y: auto;
-  border: 1px solid #1f2229;
-  border-radius: 9px;
-}
-.lnItems li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  padding: 6px 8px;
-  border-bottom: 1px solid #1a1d23;
-  font-size: 12px;
-}
+.lnMore { padding: 0 10px 10px 36px; display: flex; flex-direction: column; gap: 6px; }
+.lnHint, .lnNote, .lnItemsLabel { margin: 0; font-size: 13px; line-height: 1.4; overflow-wrap: anywhere; }
+.lnHint { color: #e8e8e8; }
+.lnNote, .lnItemsLabel { color: #999; }
+.lnItems { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; border: 1px solid #1f2229; border-radius: 9px; }
+.lnItems li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 8px; border-bottom: 1px solid #1a1d23; font-size: 12px; }
 .lnItems li:last-child { border-bottom: 0; }
 .lnItemTitle { color: #ddd; overflow-wrap: anywhere; min-width: 0; }
-.lnItemId    { color: #666; font-size: 11px; overflow-wrap: anywhere; }
-.lnItemNote  { color: #e0b34a; font-style: normal; font-size: 11px; }
+.lnItemId { color: #666; font-size: 11px; overflow-wrap: anywhere; }
+.lnItemNote { color: #999; font-style: normal; font-size: 11px; }
+@media (max-width: 340px) { .lnShort { max-width: 96px; } .lnTitle { overflow-wrap: break-word; } }

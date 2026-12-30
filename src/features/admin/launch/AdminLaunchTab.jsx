@@ -1,62 +1,47 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { loadLaunchData } from './launchLoad.js'
 import { buildLaunchStats } from './launchStats.js'
-import LaunchRow from './LaunchRow.jsx'
+import { launchVerdict } from './launchVerdict.js'
+import LaunchContent from './LaunchContent.jsx'
+import HelpButton from './help/HelpButton.jsx'
 import AdminLadderCard from '../ladder/AdminLadderCard.jsx'
 import '../../../styles/admin-launch.css'
 
-// Админ → «Запуск»: готово ли наполнение, чтобы приложение жило для новых пользователей. Одна сводка сверху
-// («Готово к запуску: N из M условий») и список условий: сколько есть, сколько нужно минимум, сколько не хватает
-// и зачем это нужно; при нехватке раскрывается список конкретных фраз/слов. Пороги — launchThresholds.js,
-// подсчёт — launchStats.js (тот же отчёт печатает scripts/launch-stats.mjs для GitHub Actions).
-// Ниже — «Лесенка первой игры»: слова игры-знакомства для нового человека (ladder/AdminLadderCard.jsx).
+// Админ → «Запуск»: готово ли приложение для нового человека. Сверху — один итог про всё (launchVerdict.js), ниже два раздела:
+//  A. «Первая игра новичка» — слова игры-знакомства (ladder/AdminLadderCard.jsx): это настраивается прямо здесь;
+//  B. «Наполнение приложения» — минимумы контента (LaunchContent.jsx; пороги — launchThresholds.js, подсчёт — launchStats.js).
+// Разделы связаны одним счётом: «Первая игра новичка» — одно из условий (launchIntro.js), поэтому сохранение слов игры сразу
+// меняет общий счёт, без перезагрузки. Отчёт scripts/launch-stats.mjs считает то же наполнение без этого условия.
 export default function AdminLaunchTab() {
-  const [res, setRes] = useState(null) // null — загрузка; { stats } | { error }
+  const [res, setRes] = useState(null) // null — загрузка; { data } | { error }
+  const [intro, setIntro] = useState(null) // собирается ли первая игра (сообщает раздел A); null — ещё неизвестно
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
     let cancelled = false
     loadLaunchData()
-      .then(d => ({ stats: buildLaunchStats(d) }))
+      .then(data => ({ data }))
       .catch(e => ({ error: e?.message || String(e) }))
       .then(r => { if (!cancelled) setRes(r) })
     return () => { cancelled = true }
   }, [tick])
 
-  function reload() {
-    setRes(null)
-    setTick(t => t + 1)
-  }
-
-  const stats = res?.stats
-  const summary = stats?.summary
-  const tone = !summary ? '' : summary.ready ? ' lnSumOk' : summary.passed < summary.total ? ' lnSumBad' : ' lnSumWarn'
+  const reload = useCallback(() => { setRes(null); setTick(t => t + 1) }, [])
+  const stats = useMemo(() => (res?.data ? buildLaunchStats({ ...res.data, intro }) : null), [res, intro])
+  const v = stats ? launchVerdict(stats) : null
 
   return (
     <div className="aeWrap lnWrap">
-      <div className="aeHead">
-        <span className="aeTitle">Запуск</span>
-        <button className="aeRefresh" onClick={reload} disabled={res === null}>Обновить</button>
+      <div className={`lnVerdict lnVerdict_${v?.tone ?? 'wait'}`} data-testid="launch-verdict" data-tone={v?.tone ?? 'wait'}>
+        <div className="lnSecHead">
+          <span className="lnVerdictText">{v ? v.text : 'Проверяю готовность…'}</span>
+          <HelpButton id="total" />
+        </div>
+        {v && <div className="lnParts">{v.parts.map(p => <span key={p.id} className={`lnPart lnPart_${p.tone}`} data-testid={`launch-part-${p.id}`}>{p.text}</span>)}</div>}
+        <HelpButton id="colors" caption="Что значат цвета" />
       </div>
-
-      {res === null && <p className="aeHint">Считаем наполнение…</p>}
-      {res?.error && <p className="aeError">Не удалось посчитать: {res.error}</p>}
-
-      {summary && (
-        <>
-          <div className={`lnSummary${tone}`}>
-            <span className="lnSumText">{summary.text}</span>
-            <span className="lnSumSub">
-              {summary.ready ? 'Наполнения хватает: приложение живёт для новичка.' : 'Раскройте красные строки — там конкретные фразы и слова.'}
-            </span>
-          </div>
-          <div className="lnList">
-            {stats.rows.map(r => <LaunchRow key={r.id} row={r} />)}
-          </div>
-        </>
-      )}
-
-      <AdminLadderCard />
+      <AdminLadderCard onNow={setIntro} />
+      <LaunchContent stats={stats} loading={res === null} error={res?.error} onReload={reload} />
     </div>
   )
 }

@@ -80,7 +80,7 @@ const stats = buildLaunchStats({ curricula: cur, lessonCards: lessons, wordAudio
 
 const header = [
   'Данные читаются анонимным ключом: видны только опубликованные не-Pro фразы и опубликованные уроки.',
-  'Черновики, Pro и шаблоны пушей здесь не видны — полная картина во вкладке «Запуск» в админке.',
+  'Черновики, Pro, шаблоны пушей и условие «Первая игра новичка» здесь не видны — полная картина во вкладке «Запуск» в админке.',
 ].join(' ')
 const md = formatLaunchReport(stats, { header })
 console.log(md)

@@ -1,5 +1,5 @@
-// «Три шага» формы «Лесенка первой игры» — что сейчас сделано и что нажать (подача, без логики лесенки: годность слов и запрет
-// сохранения по-прежнему считает ladderForm.checkRows). Чистая функция: её читает LadderSteps.jsx.
+// «Три шага» первой игры — что сейчас сделано (подача, без логики лесенки: годность слов и запрет сохранения по-прежнему
+// считает ladderForm.checkRows). Чистая функция: её читают ladderHead.js (строка состояния) и LadderHead.jsx (строка шагов).
 //  ① Слова — их 6–8;  ② Озвучка — у каждого слова две записи голосом Пита (слово и перевод);  ③ Сохранить.
 import { LADDER_MIN, LADDER_MAX } from './ladderForm.js'
 import { ownVoice } from './ladderOwn.js'
@@ -26,8 +26,8 @@ export function ladderSteps({ view, check, voice, dirty, hasSaved }) {
   const count = check.count, lib = voice.lib
   const wordsOk = count >= LADDER_MIN && count <= LADDER_MAX
   const words = {
-    ok: wordsOk, status: `${count} из ${LADDER_MIN}–${LADDER_MAX}`, notes: check.warnings,
-    hint: wordsOk ? null : count < LADDER_MIN ? `Добавь ещё ${wordsText(LADDER_MIN - count)} — кнопки под списком.` : `Убери ${wordsText(count - LADDER_MAX)}: «Изменить» у слова → ✕.`,
+    ok: wordsOk, count, status: `${count} из ${LADDER_MIN}–${LADDER_MAX}`, notes: check.warnings,
+    hint: wordsOk ? null : count < LADDER_MIN ? `Добавь ещё ${wordsText(LADDER_MIN - count)}.` : `Убери ${wordsText(count - LADDER_MAX)}: ✎ у слова → «✕ убрать».`,
   }
 
   const voiced = view.filter(r => rowVoice(r, lib).both).length

@@ -3,6 +3,7 @@ import { buildDeckReport } from '../deckReport.js'
 import { wordLessonsOf } from '../../../shared/lib/memory/wordLessons.js'
 import { THRESHOLDS as T, MIN_DIFFICULTY_VOTES, REQUIRED_PUSH } from './launchThresholds.js'
 import { countRow, percentRow, boolRow, infoRow, noDataRow } from './launchRows.js'
+import { introRow } from './launchIntro.js'
 import { gameMaterial } from './launchGames.js'
 
 // Подсчёт вкладки «Запуск»: хватает ли наполнения, чтобы приложение жило для новичка.
@@ -165,9 +166,11 @@ export function summarize(rows) {
   return { passed, total: known.length, unknown, ready: known.length > 0 && passed === known.length && unknown === 0, text }
 }
 
-export function buildLaunchStats({ curricula = null, lessonCards = null, wordAudio = null, pushTemplates = null, scenes = null, reasons = {} } = {}) {
+// intro — собирается ли игра-знакомство (ladderForm.ladderNow: { ok }; null — ещё неизвестно). Не передан вовсе (отчёт
+// scripts/launch-stats.mjs: анонимный ключ настройку лесенки не читает) — строки «Первая игра новичка» в отчёте нет.
+export function buildLaunchStats({ curricula = null, lessonCards = null, wordAudio = null, pushTemplates = null, scenes = null, reasons = {}, intro } = {}) {
   const all = Array.isArray(curricula) ? curricula : null
-  const rows = []
+  const rows = intro === undefined ? [] : [introRow(intro)]
   if (all) {
     const live = all.filter(isLive)
     rows.push(...feedRows(all, live, scenes, lessonCards, reasons))

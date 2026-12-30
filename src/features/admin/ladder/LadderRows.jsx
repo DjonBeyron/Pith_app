@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { rowVoice, needsVoiceOnly, voiceErr } from './ladderSteps.js'
 import LadderRowEdit from './LadderRowEdit.jsx'
 
-// Слова лесенки по порядку игры — компактной строкой: номер, слово — перевод, уровень, значок озвучки, ▶ (слово и перевод подряд).
-// Всё остальное (уровень, место, убрать, отдельная озвучка) — под кнопкой «Изменить» (LadderRowEdit.jsx), раскрыта одна строка.
-// Негодное слово — красная строка с причиной. Слову, которому не хватает только озвучки, красной строки нет: значок «нет звука»
-// (это шаг 2, кнопка «Озвучить всё»). view — ladderForm.viewRows; edit(fn) — правка; без edit — список только для чтения.
+// Слова первой игры по порядку — одной строкой каждое: номер, слово — перевод, уровень, ▶ (слово и перевод подряд; «без звука»,
+// пока не озвучено) и ✎ «Изменить» (LadderRowEdit.jsx: уровень, место, убрать, отдельная озвучка; раскрыта одна строка).
+// Красная строка — только негодное слово, с причиной. Слово, которому не хватает лишь озвучки, не красное: это шаг 2.
+// view — ladderForm.viewRows; edit(fn) — правка; без edit — список только для чтения.
 export default function LadderRows({ view, edit = null, voice = null, disabled = false, initialOpen = null }) {
   const [open, setOpen] = useState(initialOpen) // слово раскрытой строки
-  if (!view.length) return <p className="aeHint">Список пуст — добавь слова кнопками ниже.</p>
+  if (!view.length) return <p className="ldActNote">Список пуст — добавь слова в «Ещё действия».</p>
   const lib = voice?.lib ?? null
   return (
     <ol className="ldRows">
@@ -22,16 +22,13 @@ export default function LadderRows({ view, edit = null, voice = null, disabled =
               <span className="ldNum">{i + 1}</span>
               <span className="ldText"><span className="ldWord">{r.word}</span> <span className="ldTr">— {r.translation || 'нет перевода'}</span></span>
               <span className="ldLevel">{r.level}</span>
-              {v && <span className={v.both ? 'ldSound ldSoundOk' : 'ldSound ldSoundNo'}>{v.both ? '🔊 ✓' : 'нет звука'}</span>}
+              {edit && (v?.both
+                ? <button type="button" className="ldIcon ldIconPlay" onClick={() => voice.play([v.word, v.ru])} aria-label={`Послушать ${r.word}`}>▶</button>
+                : <span className="ldMute">без звука</span>)}
+              {edit && <button type="button" className={isOpen ? 'ldIcon ldIconOn' : 'ldIcon'} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.word)} aria-label={`Изменить ${r.word}`}>✎</button>}
             </div>
-            {bad && <div className="ldWhy">Не годится: {r.why}{edit && !isOpen ? ' Нажми «Изменить».' : ''}</div>}
+            {bad && <div className="ldWhy">Не годится: {r.why}{edit && !isOpen ? ' Нажми ✎.' : ''}</div>}
             {err && <div className="ldWhy">Не получилось озвучить: {voiceErr(err)}</div>}
-            {edit && (
-              <div className="ldRowBtns">
-                <button type="button" className="ldBtn" disabled={!v?.word && !v?.ru} onClick={() => voice.play([v.word, v.ru])} aria-label={`Послушать ${r.word}`}>▶ послушать</button>
-                <button type="button" className={isOpen ? 'ldBtn ldBtnOn' : 'ldBtn'} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : r.word)} aria-label={`Изменить ${r.word}`}>{isOpen ? 'Свернуть' : 'Изменить'}</button>
-              </div>
-            )}
             {edit && isOpen && <LadderRowEdit r={r} i={i} last={i === view.length - 1} edit={edit} voice={voice} disabled={disabled} />}
           </li>
         )

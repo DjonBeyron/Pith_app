@@ -121,8 +121,9 @@ describe('рендер', () => {
     const view = viewRows([{ word: 'meet', level: 'A2' }, { word: 'silent', level: 'A1' }], pool)
     const html = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} />)
     expect(html).toContain('пер-meet'); expect(html).toContain('class="ldLevel">A2<'); expect(html).toContain('aria-label="Изменить meet"')
+    expect(html).not.toContain('ldRowBtns') // ▶ и ✎ — в той же строке, не отдельным рядом
     expect(html).not.toContain('class="ldLvl'); expect(html).not.toContain('Поднять meet выше') // уровни и стрелки спрятаны под «Изменить»
-    expect(html).toContain('Не годится: перевод не озвучен голосом Пита'); expect(html).toContain('Нажми «Изменить».'); expect(html).toContain('ldRowBad')
+    expect(html).toContain('Не годится: перевод не озвучен голосом Пита'); expect(html).toContain('Нажми ✎.'); expect(html).toContain('ldRowBad')
   })
   it('раскрытая строка («Изменить»): фраза, четыре уровня, ↑ ↓ ✕; у первой «выше» выключено, у последней — «ниже»; раскрыта одна', () => {
     const view = viewRows([{ word: 'meet', level: 'A2' }, { word: 'silent', level: 'A1' }], pool)
@@ -141,7 +142,7 @@ describe('рендер', () => {
   })
   it('сторожа: форма подключена во вкладку «Запуск», сохраняет ключ лесенки, которую читает игра', () => {
     const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')
-    expect(read('../launch/AdminLaunchTab.jsx')).toContain('<AdminLadderCard />')
+    expect(read('../launch/AdminLaunchTab.jsx')).toContain('<AdminLadderCard onNow={setIntro} />')
     expect(read('./useLadderForm.js')).toContain('saveAppSetting(LADDER_KEY, v)'); expect(read('./useLadderForm.js')).toContain('getAppSetting(LADDER_KEY)')
     expect(read('../../pitrace/intro/introReady.js')).toContain('getAppSetting(LADDER_KEY)')
   })

@@ -1,79 +1,64 @@
+import { useEffect, useState } from 'react'
 import { useLadderForm } from './useLadderForm.js'
-import { LADDER_MAX } from './ladderForm.js'
 import { ladderSteps } from './ladderSteps.js'
-import LadderSteps from './LadderSteps.jsx'
-import LadderStart from './LadderStart.jsx'
+import { ladderHead } from './ladderHead.js'
+import LadderHead from './LadderHead.jsx'
 import LadderRows from './LadderRows.jsx'
-import LadderPicker from './LadderPicker.jsx'
-import LadderOwnAdd from './LadderOwnAdd.jsx'
-import { CEFR_CREDIT } from './cefr/loadCefr.js'
+import LadderMore from './LadderMore.jsx'
+import HelpButton from '../launch/help/HelpButton.jsx'
 import '../../../styles/admin-ladder.css'
 
-// Админ → «Запуск» → «Лесенка первой игры»: какие слова услышит новый человек в игре-знакомстве «Встряхни память».
-// Сверху — по чему игра идёт сейчас. Своей лесенки нет — выбор, с чего начать (LadderStart.jsx). Есть — «три шага»
-// (LadderSteps.jsx: слова → озвучка → сохранить), список слов (LadderRows.jsx) и добавление слов под ним.
-// Логика — ladderForm.js, состояние и сохранение — useLadderForm.js. deps — подмена загрузчиков в тестах.
-const WHY = { offline: 'Не получилось загрузить слова или озвучку — проверь сеть и нажми «Обновить».', few: 'Годных слов меньше шести: игра-знакомство сейчас не собирается и новичкам не предлагается.' }
-
-function nowText(now, editing) {
-  if (!now.ok && now.why !== 'offline' && now.hasSetting) return { tone: 'Bad', text: 'В своей лесенке годных слов меньше шести — игра-знакомство не собирается. Пройди шаги ниже.' }
-  if (!now.ok && editing && now.why !== 'offline') return { tone: 'Bad', text: 'Игра-знакомство пока не собирается — пройди три шага ниже.' }
-  if (!now.ok) return { tone: 'Bad', text: WHY[now.why] ?? WHY.few }
-  if (now.source === 'setting') return { tone: 'Ok', text: `Сейчас игра идёт по своей лесенке: ${now.words.length} слов.` }
-  return now.hasSetting
-    ? { tone: 'Warn', text: 'Своя лесенка сохранена, но годных слов в ней меньше шести — игра подбирает слова сама. Пройди шаги ниже.' }
-    : { tone: 'Info', text: 'Слова подобраны автоматически, своя лесенка не задана.' }
-}
-
-export default function AdminLadderCard({ deps }) {
+// Админ → «Запуск» → раздел «Первая игра новичка»: на каких словах новый человек играет игру-знакомство «Встряхни память».
+// На экране по умолчанию — состояние и одна главная кнопка (LadderHead.jsx); слова свёрнуты под «Слова», второстепенное — под
+// «Ещё действия» (LadderMore.jsx); пояснения — под «?». Логика — ladderForm.js, состояние и сохранение — useLadderForm.js.
+// onNow(now) — сообщить вкладке, собирается ли игра (условие «Первая игра новичка» в общем счёте). deps — подмена в тестах.
+export default function AdminLadderCard({ deps, onNow }) {
   const f = useLadderForm(deps)
-  const head = (
-    <div className="aeHead">
-      <span className="aeTitle">Лесенка первой игры</span>
-      <button className="aeRefresh" onClick={f.reload} disabled={f.loading || f.busy}>Обновить</button>
+  const [wordsOpen, setWordsOpen] = useState(null) // null — как решит раздел (раскрыт, если есть негодное слово)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const known = !f.loading && !f.error
+  useEffect(() => { onNow?.(f.loading ? null : f.error ? { ok: false, why: 'offline' } : f.now) }, [onNow, f.loading, f.error, f.now])
+
+  const title = (
+    <div className="lnSecHead">
+      <span className="lnSecTitle">Первая игра новичка</span>
+      <HelpButton id="game" />
     </div>
   )
-  if (f.loading) return <section className="ldCard" data-testid="ladder-card">{head}<p className="aeHint">Загружаю слова…</p></section>
-  if (f.error) return <section className="ldCard" data-testid="ladder-card">{head}<p className="aeError">Не удалось загрузить: {f.error}</p></section>
-  const st = nowText(f.now, f.editing)
+  if (!known) return <section className="ldCard" data-testid="ladder-card">{title}{f.loading ? <p className="ldActNote">Загружаю слова…</p> : <><p className="aeError">Не удалось загрузить: {f.error}</p><button className="aeRefresh ldAlt" onClick={f.reload}>Загрузить заново</button></>}</section>
+
+  const steps = f.editing ? ladderSteps(f) : null
+  const head = ladderHead(f, steps)
+  const view = f.editing ? f.view : f.now.words.map(w => ({ ...w, why: null }))
+  const hasBad = f.editing && f.view.some(r => r.why && !(r.own && /озвуч/.test(r.why)))
+  const showWords = wordsOpen ?? hasBad
+  const act = { preset: f.takePreset, save: f.saveRows, reload: f.reload, voice: () => f.voice.voice(f.rows), words: () => setWordsOpen(true), toggle: () => setWordsOpen(o => !(o ?? hasBad)), more: () => { setMoreOpen(true); setWordsOpen(true) } }
   const voiceBusy = f.voice.busy != null
+  const showing = fn => (...a) => { setWordsOpen(true); return fn(...a) } // добавил слово в «Ещё действия» — список раскрывается, чтобы его было видно
   return (
     <section className="ldCard" data-testid="ladder-card">
-      {head}
-      <p className="aeHint">Слова, с которых новичок начинает игру «Встряхни память»: 6–8 слов от простых к трудным, одни для всех.</p>
-      <div className={`ldNow ldNow${st.tone}`} data-testid="ladder-now">{st.text}</div>
+      {title}
+      <LadderHead head={head} steps={steps} busy={f.busy || voiceBusy} onAction={a => act[a]()} />
+      {f.restored && <p className="ldTip" data-testid="ladder-restored">Это несохранённые правки с прошлого раза. «Загрузить заново» в «Ещё действия» вернёт сохранённое.</p>}
+      {f.msg && (f.msg.kind !== 'ok' || !f.editing) && <p className={f.msg.kind === 'ok' ? 'ldOk' : 'aeError'} role="status" data-testid="ladder-msg">{f.msg.text}</p>}
 
-      {!f.editing && (
+      {(f.editing || view.length > 0) && (
+        <div className="ldFoldRow">
+          <button type="button" className="ldFold" aria-expanded={showWords} onClick={act.toggle} data-testid="ladder-words">
+            <span data-testid="ladder-count">Слова: {steps ? steps.words.status : view.length}</span>
+            {steps && <span data-testid="ladder-voiced"> · {steps.sound.status}</span>}
+            {steps?.words.notes.length > 0 && <span className="ldFoldTip"> · {steps.words.notes.length === 1 ? 'есть совет' : `советов: ${steps.words.notes.length}`}</span>} {showWords ? '▴' : '▾'}
+          </button>
+          <HelpButton id="levels" />
+        </div>
+      )}
+      {showWords && (
         <>
-          <LadderStart canAuto={f.now.ok} onPreset={f.takePreset} onAuto={f.takeAuto} onEmpty={f.startEmpty} />
-          {f.now.words.length > 0 && <><p className="ldStepNote">Сейчас игра берёт эти слова:</p><LadderRows view={f.now.words.map(w => ({ ...w, why: null }))} /></>}
+          {steps?.words.notes.map(w => <p key={w} className="ldTip" data-testid="ladder-warning">{w}</p>)}
+          {f.editing ? <LadderRows view={view} edit={f.edit} voice={f.voice} disabled={f.busy || voiceBusy} /> : <LadderRows view={view} />}
         </>
       )}
-
-      {f.editing && (
-        <>
-          {f.restored && <p className="ldStepNote" data-testid="ladder-restored">Это несохранённые правки с прошлого раза. «Обновить» вернёт сохранённое.</p>}
-          <LadderSteps steps={ladderSteps(f)} dirty={f.dirty} saving={f.busy} voiceBusy={voiceBusy} onVoice={() => f.voice.voice(f.rows)} onSave={f.saveRows} />
-          {f.msg && <p className={f.msg.kind === 'ok' ? 'ldOk' : 'aeError'} role="status" data-testid="ladder-msg">{f.msg.text}</p>}
-          <LadderRows view={f.view} edit={f.edit} voice={f.voice} disabled={f.busy || voiceBusy} />
-          {f.rows.length >= LADDER_MAX
-            ? <p className="ldStepNote" data-testid="ladder-full">В лесенке уже {LADDER_MAX} слов — чтобы добавить другое, убери одно («Изменить» → ✕).</p>
-            : (
-              <div className="ldMore">
-                <LadderPicker pool={f.pool} rows={f.rows} edit={f.edit} disabled={f.busy} />
-                <LadderOwnAdd rows={f.rows} edit={f.edit} cefr={f.cefr} disabled={f.busy} />
-              </div>
-            )}
-          <div className="ldOther">
-            <span className="ldStepNote">Начать заново:</span>
-            <button className="ldLink" onClick={f.takePreset} disabled={f.busy} data-testid="ladder-use-preset">готовый набор</button>
-            <button className="ldLink" onClick={f.takeAuto} disabled={f.busy || !f.now.ok} data-testid="ladder-use-auto">автоподбор из фраз</button>
-            {f.hasSaved && <button className="ldLink" onClick={f.resetToAuto} disabled={f.busy} data-testid="ladder-reset">убрать свою лесенку</button>}
-          </div>
-        </>
-      )}
-      {!f.editing && f.msg && <p className={f.msg.kind === 'ok' ? 'ldOk' : 'aeError'} role="status" data-testid="ladder-msg">{f.msg.text}</p>}
-      <p className="ldCredit">{CEFR_CREDIT}</p>
+      <LadderMore f={{ ...f, edit: showing(f.edit), startEmpty: showing(f.startEmpty) }} open={moreOpen} onToggle={() => setMoreOpen(o => !o)} />
     </section>
   )
 }
