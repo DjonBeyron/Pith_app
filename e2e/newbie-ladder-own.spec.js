@@ -17,7 +17,7 @@ const json = (route, payload) => route.fulfill({ status: 200, contentType: 'appl
 const ruKey = t => `ru:${t}`
 
 // Сервер в памяти: настройки приложения, библиотека озвучки (чтение и запись), функции «озвучить» и «дать адрес загрузки»
-async function server(page, { settings = {}, audio = [] } = {}) {
+async function server(page, { settings = {}, audio = [], slow = 0 } = {}) {
   const store = { settings, audio: audio.map(key => ({ key, lang: 'en', url: `https://${NEWBIE_HOST}/media/own-${encodeURIComponent(key)}.mp3` })), tts: [], uploads: 0 }
   await page.route(HOST, async route => {
     const req = route.request(), url = new URL(req.url()), method = req.method()
@@ -33,7 +33,7 @@ async function server(page, { settings = {}, audio = [] } = {}) {
       const row = JSON.parse(req.postData()); store.audio = [...store.audio.filter(r => r.key !== row.key), row]
       return json(route, row) // upsert(...).select().single() — одна строка
     }
-    if (url.pathname === '/functions/v1/tts-elevenlabs') { store.tts.push(JSON.parse(req.postData()).text); return json(route, { audioBase64: 'AAAA', contentType: 'audio/mpeg', wordTimings: [] }) }
+    if (url.pathname === '/functions/v1/tts-elevenlabs') { if (slow) await new Promise(r => setTimeout(r, slow)); store.tts.push(JSON.parse(req.postData()).text); return json(route, { audioBase64: 'AAAA', contentType: 'audio/mpeg', wordTimings: [] }) }
     if (url.pathname === '/functions/v1/r2-upload-url') { store.uploads++; return json(route, { uploadUrl: `https://${NEWBIE_HOST}/upload/${store.uploads}`, publicUrl: `https://${NEWBIE_HOST}/media/own-${store.uploads}.mp3` }) }
     if (url.pathname.startsWith('/upload/')) return route.fulfill({ status: 200, body: '', headers: CORS })
     if (url.pathname.startsWith('/media/own-')) return route.fulfill({ status: 200, contentType: 'audio/mpeg', body: '', headers: CORS })
@@ -43,7 +43,15 @@ async function server(page, { settings = {}, audio = [] } = {}) {
 }
 const rowWords = page => page.getByTestId('ladder-row').evaluateAll(els => els.map(e => e.dataset.word))
 const noScroll = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
-const shot = (page, name) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) : null)
+const change = (page, w) => page.getByRole('button', { name: `Изменить ${w}` }).click() // раскрыть строку слова
+const row = (page, w) => page.locator(`[data-testid="ladder-row"][data-word="${w}"]`)
+// снимок всей карточки: на время снимка страница растягивается по содержимому (оболочка приложения держит высоту экрана)
+async function shot(page, name) {
+  if (!SHOTS) return
+  const tag = await page.addStyleTag({ content: 'html, body, #root { height: auto !important; overflow: visible !important; }' })
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true })
+  await tag.evaluate(el => el.remove())
+}
 
 for (const width of [375, 320]) {
   test(`форма на ${width}, модулей нет: свои слова → уровень из словаря → озвучить → сохранить → после перезагрузки игра собирается из них`, async ({ page }) => {
@@ -51,7 +59,7 @@ for (const width of [375, 320]) {
     const session = fakeSession()
     await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [SESSION_KEY, JSON.stringify(session)])
     await stubNewbieBackend(page, { session, tables: { curricula: [], lessons: [] } })
-    const store = await server(page)
+    const store = await server(page, { slow: 120 })
     await page.goto('/_stand/ladder/index.html')
     await expect(page.getByTestId('ladder-now')).toContainText('Годных слов меньше шести', { timeout: 30_000 }) // модулей нет — автоподбору не из чего
     await page.getByRole('button', { name: 'Собрать с пустого списка' }).click()
@@ -75,22 +83,40 @@ for (const width of [375, 320]) {
       await page.getByTestId('ladder-own-add').click()
     }
     expect(await rowWords(page)).toEqual(OWN.map(x => x[0]))
-    await expect(page.locator('.ldOwn')).toHaveCount(6)
-    await expect(page.getByTestId('ladder-block')).toContainText('игра не возьмёт') // не озвучены — сохранить нельзя
+    // шаг 1 сделан, сейчас шаг 2: слова не озвучены — это не «плохие слова» (красных строк нет), а несделанный шаг; сохранить нельзя
+    await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '2')
+    await expect(page.getByTestId('ladder-step-words')).toHaveAttribute('data-state', 'done'); await expect(page.getByTestId('ladder-step-voice')).toHaveAttribute('data-state', 'now')
+    await expect(page.getByTestId('ladder-voiced')).toHaveText('озвучено 0 из 6')
+    await expect(page.locator('[data-testid="ladder-row"][data-voiced="0"]')).toHaveCount(6); await expect(page.locator('.ldRowBad')).toHaveCount(0)
+    await expect(page.getByTestId('ladder-block')).toContainText('Сначала шаг 2') // не озвучены — сохранить нельзя
     await expect(page.getByTestId('ladder-save')).toBeDisabled()
-    await expect(page.locator('[data-testid="ladder-row"][data-word="abandon"]').getByTestId('ladder-dict')).toContainText('по словарю: B1 · выбрано B2')
+    await expect(page.getByTestId('ladder-voice-all')).toHaveText('🔊 Озвучить всё (осталось 6 слов)')
+    expect(await page.getByTestId('ladder-voice-all').evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(40)
+    await change(page, 'abandon')
+    await expect(row(page, 'abandon').getByTestId('ladder-dict')).toContainText('по словарю: B1 · выбрано B2')
+    await expect(row(page, 'abandon').locator('.ldOwn')).toHaveText('своё')
     await noScroll(page); await shot(page, `own-${width}-1-unvoiced`)
 
-    // одно слово — своей кнопкой, остальные — «Озвучить всё»
+    // одно слово — своей кнопкой под «Изменить», остальные — «Озвучить всё»
+    await change(page, 'cat')
     await page.getByRole('button', { name: 'Озвучить cat' }).click()
-    await expect(page.locator('[data-testid="ladder-row"][data-word="cat"]').getByTestId('ladder-voice')).toHaveAttribute('data-voiced', '1')
+    await expect(page.getByTestId('ladder-progress')).toContainText(/Озвучиваю: cat… [12] из 2/)
+    await expect(row(page, 'cat')).toHaveAttribute('data-voiced', '1')
     expect(store.tts).toEqual(['cat', 'кот'])
-    await expect(page.getByTestId('ladder-voice-all')).toContainText('(10)')
+    await expect(page.getByTestId('ladder-voiced')).toHaveText('озвучено 1 из 6')
+    await expect(page.getByTestId('ladder-voice-all')).toContainText('осталось 5 слов')
     await page.getByTestId('ladder-voice-all').click()
-    await expect(page.locator('[data-testid="ladder-voice"][data-voiced="1"]')).toHaveCount(6, { timeout: 20_000 })
+    // прогресс: слово и счётчик записей (5 слов × 2 записи), кнопки на это время нет
+    await expect(page.getByTestId('ladder-progress')).toContainText(/Озвучиваю: \w+… \d+ из 10/)
     await expect(page.getByTestId('ladder-voice-all')).toHaveCount(0)
+    await expect(page.getByTestId('ladder-progress')).toContainText(/Озвучиваю: (house|weather|journey)… [5-8] из 10/, { timeout: 20_000 }); await shot(page, `own-${width}-1b-voicing`)
+    await expect(page.locator('[data-testid="ladder-row"][data-voiced="1"]')).toHaveCount(6, { timeout: 20_000 })
+    await expect(page.getByTestId('ladder-progress')).toHaveCount(0)
+    await expect(page.getByTestId('ladder-voice-all')).toHaveCount(0); await expect(page.getByTestId('ladder-step-voice')).toContainText('Все слова озвучены')
     expect(store.tts).toHaveLength(12); expect(store.audio.map(r => r.key).sort()).toEqual(OWN.flatMap(([w, t]) => [w, ruKey(t)]).sort())
-    await expect(page.getByTestId('ladder-block')).toHaveCount(0)
+    await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '3'); await expect(page.getByTestId('ladder-block')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Послушать dog', exact: true })).toBeEnabled() // одна кнопка: слово и перевод подряд
+    await change(page, 'dog')
     await expect(page.getByRole('button', { name: 'Послушать перевод dog' })).toBeVisible()
     await noScroll(page); await shot(page, `own-${width}-2-voiced`)
 
@@ -102,12 +128,68 @@ for (const width of [375, 320]) {
     await page.reload()
     await expect(page.getByTestId('ladder-now')).toContainText('по своей лесенке: 6 слов', { timeout: 30_000 })
     expect(await rowWords(page)).toEqual(OWN.map(x => x[0]))
-    await expect(page.locator('[data-testid="ladder-voice"][data-voiced="1"]')).toHaveCount(6)
+    await expect(page.locator('[data-testid="ladder-row"][data-voiced="1"]')).toHaveCount(6)
+    await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '0')
     expect(store.tts).toHaveLength(12) // повторно ничего не озвучивается
     const game = await page.evaluate(() => window.__introReady())
     expect(game).toMatchObject({ ok: true, source: 'setting', plan: true, dropped: [] })
     expect(game.planWords).toEqual(OWN.map(x => x[0])); expect(game.ladder.at(-1)).toEqual(['abandon', 'B2'])
     await noScroll(page); await shot(page, `own-${width}-3-saved`)
+  })
+}
+
+for (const width of [375, 320]) {
+  test(`главный путь на ${width}: готовый набор → три шага по порядку (слова ✓ → озвучить всё с прогрессом → сохранить) → игра идёт по набору`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 })
+    await stubNewbieBackend(page, { tables: { curricula: [], lessons: [] } })
+    const store = await server(page, { slow: 150 })
+    await page.goto('/_stand/ladder/index.html')
+    const start = page.getByTestId('ladder-start')
+    await expect(start).toBeVisible({ timeout: 30_000 })
+    await expect(start.getByRole('button').first()).toHaveText('Взять готовый набор (8 слов)')
+    await expect(start.getByTestId('ladder-use-auto')).toBeDisabled() // фраз нет — автоподбору не из чего, и это написано
+    await expect(start).toContainText('Пока недоступно')
+    for (const b of await start.getByRole('button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(40)
+    await noScroll(page); await shot(page, `steps-${width}-a-start`)
+
+    await page.getByTestId('ladder-use-preset').click()
+    const steps = page.getByTestId('ladder-steps')
+    await expect(page.getByTestId('ladder-row')).toHaveCount(8)
+    await expect(steps).toHaveAttribute('data-current', '2') // слов 8 — шаг 1 сделан сразу
+    await expect(page.getByTestId('ladder-step-words')).toHaveAttribute('data-state', 'done'); await expect(page.getByTestId('ladder-count')).toHaveText('8 из 6–8')
+    await expect(page.getByTestId('ladder-step-save')).toHaveAttribute('data-state', 'wait'); await expect(page.getByTestId('ladder-save')).toBeDisabled()
+    await expect(page.getByTestId('ladder-voice-all')).toHaveText('🔊 Озвучить всё (осталось 8 слов)')
+    await expect(page.locator('.ldRowBad')).toHaveCount(0); await expect(page.getByTestId('ladder-row-edit')).toHaveCount(0)
+    await expect(page.getByTestId('ladder-now')).toHaveText('Игра-знакомство пока не собирается — пройди три шага ниже.')
+    await expect(page.getByTestId('ladder-full')).toBeVisible(); await expect(page.getByTestId('ladder-own-open')).toHaveCount(0) // слов 8 — добавлять некуда
+    for (const b of await page.getByTestId('ladder-card').getByRole('button').all()) expect((await b.boundingBox()).height, await b.textContent()).toBeGreaterThanOrEqual(40)
+    await noScroll(page); await shot(page, `steps-${width}-b-preset`)
+
+    await page.getByTestId('ladder-voice-all').click()
+    await expect(page.getByTestId('ladder-progress')).toContainText(/Озвучиваю: (bridge|forest)… [3-6] из 16/, { timeout: 20_000 })
+    await expect(steps).toHaveAttribute('data-current', '2'); await expect(page.getByTestId('ladder-save')).toBeDisabled()
+    await noScroll(page); await shot(page, `steps-${width}-c-voicing`)
+    await expect(page.getByTestId('ladder-voiced')).toHaveText('озвучено 8 из 8', { timeout: 30_000 })
+    await expect(steps).toHaveAttribute('data-current', '3')
+    await expect(page.getByTestId('ladder-step-voice')).toHaveAttribute('data-state', 'done'); await expect(page.getByTestId('ladder-step-save')).toHaveAttribute('data-state', 'now')
+    await expect(page.getByTestId('ladder-voice-all')).toHaveCount(0); await expect(page.getByTestId('ladder-save')).toBeEnabled()
+    expect(store.tts).toHaveLength(16)
+    await noScroll(page); await shot(page, `steps-${width}-d-voiced`)
+
+    await change(page, 'pillow')
+    await expect(page.getByTestId('ladder-row-edit')).toHaveCount(1)
+    await expect(page.getByRole('group', { name: 'Уровень слова pillow' }).getByRole('button', { name: 'B1' })).toHaveAttribute('aria-pressed', 'true')
+    for (const b of await page.getByTestId('ladder-row-edit').getByRole('button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(40)
+    await noScroll(page); await shot(page, `steps-${width}-e-edit`)
+    await page.getByRole('button', { name: 'Изменить pillow' }).click() // «Свернуть»
+    await expect(page.getByTestId('ladder-row-edit')).toHaveCount(0)
+
+    await page.getByTestId('ladder-save').click()
+    await expect(page.getByTestId('ladder-saved')).toHaveText('✓ Сохранено')
+    await expect(steps).toHaveAttribute('data-current', '0'); await expect(page.getByTestId('ladder-now')).toContainText('по своей лесенке: 8 слов')
+    const game = await page.evaluate(() => window.__introReady())
+    expect(game).toMatchObject({ ok: true, source: 'setting', plan: true, dropped: [] }); expect(game.planWords).toHaveLength(8)
+    await noScroll(page); await shot(page, `steps-${width}-f-saved`)
   })
 }
 
@@ -118,9 +200,33 @@ test('озвучка не удалась (функция озвучки верн
   await page.route(new RegExp(`^https://${NEWBIE_HOST.replaceAll('.', '\\.')}/functions/v1/tts-elevenlabs`), route => json(route, { error: 'закончились кредиты' })) // функция озвучки вернула ошибку (ответ 200: «ловец багов» стенда не считает это сбоем сети)
   await page.goto('/_stand/ladder/index.html')
   await expect(page.getByTestId('ladder-now')).toContainText('В своей лесенке годных слов меньше шести', { timeout: 30_000 })
-  await page.getByRole('button', { name: 'Озвучить cat' }).click()
-  await expect(page.locator('[data-testid="ladder-row"][data-word="cat"]')).toContainText('Не получилось озвучить')
+  // от займа кредитов отказались (вопрос браузера закрыт) — ошибка одной строкой в шаге 2 и у слова; кнопка «Озвучить всё» остаётся
+  await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '2')
+  await page.getByTestId('ladder-voice-all').click()
+  await expect(page.getByTestId('ladder-voice-error')).toHaveText('Не озвучилось: cat. Закончились кредиты ElevenLabs. Пополни их или согласись занять у Мии — и нажми ещё раз.')
+  await expect(row(page, 'cat')).toContainText('Не получилось озвучить')
+  await expect(page.getByTestId('ladder-voice-all')).toContainText('осталось 1 слово'); await expect(page.getByTestId('ladder-save')).toBeDisabled()
+  await change(page, 'cat')
+  await page.getByRole('button', { name: 'Озвучить cat' }).click() // и кнопка одного слова даёт ту же причину
+  await expect(row(page, 'cat')).toContainText('Не получилось озвучить')
   await expect(page.getByTestId('ladder-row')).toHaveCount(6)
+})
+
+test('кончились кредиты Пита, владелец согласился занять у Мии: упавшее слово озвучивается повтором, шаг 2 закрывается', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await stubNewbieBackend(page, { tables: { curricula: [], lessons: [] } })
+  const store = await server(page, { settings: { intro_ladder: { v: 2, words: OWN.map(([word, translation, level]) => ({ word, translation, level })) } }, audio: OWN.slice(1).flatMap(([w, t]) => [w, ruKey(t)]) })
+  let calls = 0
+  await page.route(new RegExp(`^https://${NEWBIE_HOST.replaceAll('.', '\\.')}/functions/v1/tts-elevenlabs`), route => (route.request().method() === 'POST' && calls++ < 2 ? json(route, { error: 'закончились кредиты' }) : route.fallback()))
+  const asked = []
+  page.on('dialog', d => { asked.push(d.message()); d.accept() })
+  await page.goto('/_stand/ladder/index.html')
+  await expect(page.getByTestId('ladder-voice-all')).toContainText('осталось 1 слово', { timeout: 30_000 })
+  await page.getByTestId('ladder-voice-all').click()
+  await expect(row(page, 'cat')).toHaveAttribute('data-voiced', '1', { timeout: 20_000 })
+  expect(asked.join(' ')).toContain('Занять у аккаунта Мии')
+  expect(store.tts).toEqual(['cat', 'кот'])
+  await expect(page.getByTestId('ladder-voice-error')).toHaveCount(0); await expect(page.getByTestId('ladder-step-voice')).toContainText('Все слова озвучены')
 })
 
 test('приложение без модулей, лесенка из своих слов: Пит зовёт играть; ошибки в своих словах — в память ничего, текст Пита нейтральный', async ({ page }) => {

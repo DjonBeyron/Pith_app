@@ -16,6 +16,8 @@
 .ldRow { padding: 8px 10px; border: 1px solid #23262d; border-radius: 10px; background: #14161b; min-width: 0; }
 .ldRowBad { border-color: #6b2a2a; background: #1d1010; }
 .ldRowTop, .ldCandTop { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ldText { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ldText .ldTr { font-size: 14px; }
 .ldNum { flex-shrink: 0; width: 16px; font-size: 12px; color: #777; }
 .ldWord { font-size: 15px; font-weight: 700; color: #e8e8e8; overflow-wrap: anywhere; }
 .ldTr { flex: 1; min-width: 0; font-size: 13px; color: #aaa; overflow-wrap: anywhere; }
@@ -24,16 +26,16 @@
 .ldWhy { margin-top: 4px; font-size: 12px; color: #f87171; }
 .ldCtl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .ldLevels, .ldMoves { display: flex; gap: 3px; }
-.ldLvl, .ldBtn { min-width: 36px; min-height: 36px; padding: 0 6px; border: 1px solid #2a2d35; border-radius: 8px; background: transparent; color: #aaa; font: inherit; font-size: 13px; cursor: pointer; }
+.ldLvl, .ldBtn { min-width: 40px; min-height: 40px; padding: 0 8px; border: 1px solid #2a2d35; border-radius: 8px; background: transparent; color: #aaa; font: inherit; font-size: 13px; cursor: pointer; }
 .ldLvlOn { border-color: #b6fe3b; background: rgba(182, 254, 59, 0.12); color: #b6fe3b; font-weight: 700; }
 .ldDel { color: #f87171; }
 .ldLvl:disabled, .ldBtn:disabled { opacity: 0.35; cursor: default; }
 
-.ldAdd { min-height: 40px; border: 1px dashed #3a3e48; border-radius: 10px; background: transparent; color: #ccc; font: inherit; font-size: 14px; cursor: pointer; }
+.ldAdd { flex: 1 1 140px; min-height: 40px; padding: 0 10px; border: 1px dashed #3a3e48; border-radius: 10px; background: transparent; color: #aaa; font: inherit; font-size: 13px; cursor: pointer; }
 .ldAdd:disabled { opacity: 0.5; cursor: default; }
-.ldPick { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #2a2d35; border-radius: 10px; background: #0e1014; min-width: 0; }
+.ldPick { flex: 1 1 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #2a2d35; border-radius: 10px; background: #0e1014; min-width: 0; }
 .ldPickHead { display: flex; gap: 6px; }
-.ldSearch { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid #2a2d35; border-radius: 8px; background: #14161b; color: #e8e8e8; font: inherit; font-size: 16px; }
+.ldSearch { flex: 1; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid #2a2d35; border-radius: 8px; background: #14161b; color: #e8e8e8; font: inherit; font-size: 16px; }
 .ldPickList { display: flex; flex-direction: column; gap: 4px; max-height: 320px; overflow-y: auto; }
 .ldCand { display: flex; flex-direction: column; padding: 8px 10px; border: 1px solid #23262d; border-radius: 8px; background: #14161b; font: inherit; text-align: left; cursor: pointer; min-width: 0; }
 .ldCand:disabled { opacity: 0.55; cursor: default; }
@@ -42,10 +44,54 @@
 .ldBtns .primaryBtn:disabled, .ldBtns .aeRefresh:disabled { opacity: 0.45; cursor: default; }
 .ldOwn { flex-shrink: 0; padding: 1px 6px; border-radius: 999px; background: rgba(120, 170, 255, 0.16); color: #8fb4ff; font-size: 11px; font-weight: 700; }
 .ldVoice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
-.ldPlay { min-height: 32px; padding: 0 10px; border: 1px solid #2a2d35; border-radius: 8px; background: transparent; color: #b6fe3b; font: inherit; font-size: 12px; cursor: pointer; }
+.ldPlay { min-height: 40px; padding: 0 10px; border: 1px solid #2a2d35; border-radius: 8px; background: transparent; color: #b6fe3b; font: inherit; font-size: 12px; cursor: pointer; }
 .ldNoVoice { font-size: 12px; color: #f87171; }
 .ldVoiceOk { font-size: 12px; color: #777; }
 .ldVoiceBtn { color: #e8e8e8; border-color: #4d6b1c; }
 .ldOwnFields { display: flex; flex-wrap: wrap; gap: 6px; }
 .ldOwnFields .ldSearch { flex: 1 1 130px; }
 .ldCredit { margin: 0; font-size: 10px; color: #666; }
+
+/* Три шага: слова → озвучка → сохранить (LadderSteps.jsx). Текущий шаг выделен, сделанные приглушены */
+.ldSteps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ldStep { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid #23262d; border-radius: 12px; background: #14161b; min-width: 0; }
+.ldStep_now { border-color: #b6fe3b; background: #161d0e; }
+.ldStep_done { opacity: 0.7; }
+.ldStepHead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ldStepNum { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #2a2d35; color: #ddd; font-size: 13px; font-weight: 700; }
+.ldStep_now .ldStepNum, .ldStep_done .ldStepNum { background: #b6fe3b; color: #111; }
+.ldStepTitle { font-size: 15px; font-weight: 700; color: #e8e8e8; }
+.ldStepStatus { margin-left: auto; font-size: 12px; color: #aaa; text-align: right; }
+.ldStepText { margin: 0; font-size: 13px; line-height: 1.35; color: #bbb; }
+.ldStepNote { margin: 0; font-size: 12px; color: #999; }
+.ldStep .ldStepNote { color: #e0b34a; }
+.ldStepDone { margin: 0; font-size: 13px; color: #b6fe3b; }
+.ldStepErr { margin: 0; font-size: 13px; color: #f87171; }
+.ldMain { width: 100%; min-height: 48px; font-size: 16px; font-weight: 700; }
+.ldMain:disabled { opacity: 0.4; cursor: default; }
+.ldProg { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #e8e8e8; }
+.ldProgBar { display: block; height: 8px; border-radius: 999px; background: #2a2d35; overflow: hidden; }
+.ldProgBar span { display: block; height: 100%; border-radius: 999px; background: #b6fe3b; transition: width 0.25s ease-out; }
+
+/* Строка слова: значок озвучки, кнопки «послушать» и «Изменить», раскрытая правка (LadderRows.jsx, LadderRowEdit.jsx) */
+.ldSound { flex-shrink: 0; font-size: 12px; font-weight: 700; }
+.ldSoundOk { color: #b6fe3b; }
+.ldSoundNo { color: #f87171; }
+.ldRowBtns { display: flex; gap: 6px; margin-top: 8px; }
+.ldRowBtns .ldBtn { flex: 1; }
+.ldBtnOn { border-color: #b6fe3b; color: #b6fe3b; }
+.ldEdit { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #23262d; }
+.ldEditLine { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ldEditLabel { width: 60px; font-size: 12px; color: #999; }
+
+/* Начало (LadderStart.jsx), добавление слов под списком, «начать заново» */
+.ldStart { display: flex; flex-direction: column; gap: 10px; }
+.ldStartMain { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #b6fe3b; border-radius: 12px; background: #161d0e; }
+.ldStartAlt { display: flex; flex-direction: column; gap: 4px; }
+.ldAlt { min-height: 40px; width: 100%; }
+.ldAlt:disabled { opacity: 0.45; cursor: default; }
+.ldMore { display: flex; flex-wrap: wrap; gap: 6px; }
+.ldOther { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.ldLink { min-height: 40px; padding: 0; border: 0; background: transparent; color: #8fb4ff; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.ldLink:disabled { opacity: 0.4; cursor: default; }
+.ldCard .aeHead .aeRefresh { min-height: 40px; }

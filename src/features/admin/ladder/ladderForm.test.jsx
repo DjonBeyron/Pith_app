@@ -117,12 +117,19 @@ describe('проверка перед сохранением (checkRows)', () =>
 })
 
 describe('рендер', () => {
-  it('строки правки: слово, перевод, фраза, четыре уровня, ↑ ↓ ✕; у первой «выше» выключено; негодная — с причиной', () => {
-    const html = renderToStaticMarkup(<LadderRows view={viewRows([{ word: 'meet', level: 'A2' }, { word: 'silent', level: 'A1' }], pool)} edit={() => {}} />)
-    expect(html).toContain('пер-meet'); expect(html).toContain('из фразы «Phrase 0 with meet»')
-    expect(html.match(/class="ldLvl/g)).toHaveLength(8); expect(html).toContain('aria-pressed="true" >A2<'.replace(' >', '>'))
-    expect(html).toMatch(/aria-label="Поднять meet выше" disabled=""/); expect(html).toMatch(/aria-label="Опустить silent ниже" disabled=""/)
-    expect(html).toContain('Не годится: перевод не озвучен голосом Пита'); expect(html).toContain('ldRowBad')
+  it('строка правки компактная: слово — перевод, уровень, «Изменить»; негодная — красная, с причиной и подсказкой, что нажать', () => {
+    const view = viewRows([{ word: 'meet', level: 'A2' }, { word: 'silent', level: 'A1' }], pool)
+    const html = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} />)
+    expect(html).toContain('пер-meet'); expect(html).toContain('class="ldLevel">A2<'); expect(html).toContain('aria-label="Изменить meet"')
+    expect(html).not.toContain('class="ldLvl'); expect(html).not.toContain('Поднять meet выше') // уровни и стрелки спрятаны под «Изменить»
+    expect(html).toContain('Не годится: перевод не озвучен голосом Пита'); expect(html).toContain('Нажми «Изменить».'); expect(html).toContain('ldRowBad')
+  })
+  it('раскрытая строка («Изменить»): фраза, четыре уровня, ↑ ↓ ✕; у первой «выше» выключено, у последней — «ниже»; раскрыта одна', () => {
+    const view = viewRows([{ word: 'meet', level: 'A2' }, { word: 'silent', level: 'A1' }], pool)
+    const html = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} initialOpen="meet" />)
+    expect(html).toContain('из фразы «Phrase 0 with meet»'); expect(html.match(/class="ldLvl/g)).toHaveLength(4)
+    expect(html).toContain('aria-pressed="true">A2<'); expect(html).toMatch(/aria-label="Поднять meet выше" disabled=""/); expect(html).toContain('aria-label="Убрать meet"')
+    expect(renderToStaticMarkup(<LadderRows view={view} edit={() => {}} initialOpen="silent" />)).toMatch(/aria-label="Опустить silent ниже" disabled=""/)
   })
   it('строки только для чтения — без кнопок, с уровнем', () => {
     const html = renderToStaticMarkup(<LadderRows view={[{ word: 'meet', translation: 'пер-meet', level: 'A1', moduleTitle: '', why: null }]} />)

@@ -96,23 +96,27 @@ describe('словарь уровней CEFR-J', () => {
 })
 
 describe('рендер', () => {
-  const voice = { busy: null, errors: {}, voice: () => {}, play: () => {}, lib }
-  it('своё слово в списке: пометка «своё», послушать слово и перевод, «озвучено»; подсказка словаря под уровнем', () => {
+  const voice = { busy: null, progress: { done: 0, total: 0 }, errors: {}, voice: () => {}, play: () => {}, lib }
+  it('своё слово в списке: значок «🔊 ✓» и одна кнопка «послушать»; под «Изменить» — «своё», слово и перевод отдельно, подсказка словаря', () => {
     const view = viewWithDict(viewRows(rows.slice(0, 1), [], lib), buildCefr({ A1: 'cat' }))
-    const html = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} voice={voice} />)
+    const shut = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} voice={voice} />)
+    expect(shut).toContain('ldSoundOk'); expect(shut).toContain('data-voiced="1"'); expect(shut).toContain('aria-label="Послушать cat"'); expect(shut).not.toContain('Послушать слово cat')
+    const html = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} voice={voice} initialOpen="cat" />)
     expect(html).toContain('class="ldOwn">своё<'); expect(html).toContain('aria-label="Послушать слово cat"'); expect(html).toContain('aria-label="Послушать перевод cat"')
     expect(html).toContain('озвучено'); expect(html).not.toContain('aria-label="Озвучить cat"'); expect(html).toContain('по словарю: A1')
   })
-  it('не озвучено — кнопка «Озвучить» и что именно отсутствует; идёт озвучка — «Озвучиваю…»; ошибка видна', () => {
+  it('не озвучено: в строке «нет звука» без красной рамки (это шаг 2); под «Изменить» — что отсутствует и «Озвучить»; ошибка видна у слова', () => {
     const part = new Map(lib); part.delete('ru:кот')
-    const row = viewRows(rows.slice(0, 1), [], part)[0]
+    const view = viewRows(rows.slice(0, 1), [], part), row = view[0]
+    const shut = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} voice={{ ...voice, lib: part }} />)
+    expect(shut).toContain('нет звука'); expect(shut).toContain('data-voiced="0"'); expect(shut).not.toContain('ldRowBad'); expect(shut).not.toContain('Не годится')
     const html = renderToStaticMarkup(<LadderVoice row={row} voice={voice} />)
     expect(html).toContain('перевод: нет'); expect(html).toContain('aria-label="Озвучить cat"'); expect(html).toContain('data-voiced="0"')
     expect(renderToStaticMarkup(<LadderVoice row={row} voice={{ ...voice, busy: 'cat' }} />)).toContain('Озвучиваю…')
-    expect(renderToStaticMarkup(<LadderVoice row={row} voice={{ ...voice, errors: { cat: 'закончились кредиты' } }} />)).toContain('Не получилось озвучить: закончились кредиты')
+    expect(renderToStaticMarkup(<LadderRows view={view} edit={() => {}} voice={{ ...voice, lib: part, errors: { cat: 'закончились кредиты' } }} />)).toContain('Не получилось озвучить: Закончились кредиты ElevenLabs.')
   })
   it('слово не из словаря — «в словаре уровней нет»; у слова модуля озвучки-кнопок нет', () => {
-    const html = renderToStaticMarkup(<LadderRows view={[{ word: 'zzzqq', translation: 'x', level: 'A2', moduleTitle: 'Ph', why: null, own: false, voice: null, dict: null }]} edit={() => {}} voice={voice} />)
+    const html = renderToStaticMarkup(<LadderRows view={[{ word: 'zzzqq', translation: 'x', level: 'A2', moduleTitle: 'Ph', why: null, own: false, voice: null, dict: null }]} edit={() => {}} voice={voice} initialOpen="zzzqq" />)
     expect(html).toContain('в словаре уровней нет'); expect(html).not.toContain('ldVoice'); expect(html).not.toContain('ldOwn')
   })
   it('«+ Своё слово» закрыто кнопкой', () => expect(renderToStaticMarkup(<LadderOwnAdd rows={rows} edit={() => {}} cefr={null} />)).toContain('+ Своё слово'))

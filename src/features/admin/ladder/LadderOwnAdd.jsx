@@ -12,7 +12,7 @@ export default function LadderOwnAdd({ rows, edit, cefr, disabled = false }) {
   const [picked, setPicked] = useState(null) // уровень, выбранный вручную (null — берём подсказку словаря)
   const [tried, setTried] = useState(false)
   const full = rows.length >= LADDER_MAX
-  if (!open) return <button type="button" className="ldAdd" disabled={disabled || full} onClick={() => setOpen(true)} data-testid="ladder-own-open">+ Своё слово (нет в модулях)</button>
+  if (!open) return <button type="button" className="ldAdd" disabled={disabled || full} onClick={() => setOpen(true)} data-testid="ladder-own-open">+ Своё слово</button>
 
   const dict = dictLevel(word, cefr), level = picked ?? dict
   const draft = { word, translation, level }

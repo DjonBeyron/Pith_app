@@ -9,7 +9,7 @@ export default function LadderPicker({ pool, rows, edit, disabled = false }) {
   const [q, setQ] = useState('')
   const list = useMemo(() => searchPool(pool, q, rows), [pool, q, rows])
   const full = rows.length >= LADDER_MAX
-  if (!open) return <button type="button" className="ldAdd" disabled={disabled || full} onClick={() => setOpen(true)} data-testid="ladder-add">{full ? `В лесенке уже ${LADDER_MAX} слов — больше нельзя` : '+ Добавить слово'}</button>
+  if (!open) return <button type="button" className="ldAdd" disabled={disabled || full} onClick={() => setOpen(true)} data-testid="ladder-add">{full ? `В лесенке уже ${LADDER_MAX} слов — больше нельзя` : '+ Добавить слово из фраз'}</button>
   return (
     <div className="ldPick" data-testid="ladder-picker">
       <div className="ldPickHead">

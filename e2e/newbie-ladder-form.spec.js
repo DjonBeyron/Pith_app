@@ -27,6 +27,7 @@ async function open(page, store) {
 }
 const rowWords = page => page.getByTestId('ladder-row').evaluateAll(els => els.map(e => e.dataset.word))
 const noScroll = async page => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
+const change = (page, w) => page.getByRole('button', { name: `Изменить ${w}` }).click() // раскрыть строку слова (раскрыта одна)
 const shot = (page, name) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true }) : null)
 
 for (const width of [375, 320, 1280]) {
@@ -40,22 +41,33 @@ for (const width of [375, 320, 1280]) {
     expect((await page.evaluate(() => window.__introReady())).source).toBe('auto')
     await noScroll(page); await shot(page, `ladder-${width}-1-auto`)
 
+    // начало: главная кнопка — готовый набор, автоподбор и пустой список — ниже
+    await expect(page.getByTestId('ladder-start').getByRole('button').first()).toHaveText('Взять готовый набор (8 слов)')
     await page.getByTestId('ladder-use-auto').click()
-    await expect(page.getByTestId('ladder-count')).toContainText('8')
+    await expect(page.getByTestId('ladder-count')).toContainText('8 из 6–8')
+    // слова из фраз уже озвучены: шаги 1 и 2 сделаны, сейчас — «Сохранить»; кнопки озвучки нет
+    await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '3')
+    await expect(page.getByTestId('ladder-step-voice')).toContainText('Все слова озвучены'); await expect(page.getByTestId('ladder-voice-all')).toHaveCount(0)
+    await expect(page.getByRole('group', { name: `Уровень слова ${auto[1]}` })).toHaveCount(0) // правка спрятана под «Изменить»
     await expect(page.getByTestId('ladder-save')).toBeEnabled() // своей лесенки ещё нет — автоподбор можно сохранить как свою
     await expect(page.getByTestId('ladder-warning')).toContainText('нет слов уровня B2') // автоподбор даёт уровни только до B1
     // порядок: второе слово — наверх; уровень: последнему — B2
+    await change(page, auto[1])
     await page.getByRole('button', { name: `Поднять ${auto[1]} выше` }).click()
+    await change(page, auto[7])
+    await expect(page.getByTestId('ladder-row-edit')).toHaveCount(1) // раскрыта одна строка
     await page.getByRole('group', { name: `Уровень слова ${auto[7]}` }).getByRole('button', { name: 'B2' }).click()
     const want = [auto[1], auto[0], ...auto.slice(2)]
     expect(await rowWords(page)).toEqual(want)
-    await expect(page.getByTestId('ladder-count')).toContainText('есть несохранённые правки')
+    await expect(page.getByTestId('ladder-step-save')).toContainText('есть несохранённые правки')
     await expect(page.getByTestId('ladder-warning')).toHaveCount(0) // B2 появился — подсказка ушла
     await noScroll(page); await shot(page, `ladder-${width}-2-edit`)
 
     // убрать три слова — сохранить нельзя, объяснение; добавить обратно через поиск
-    for (const w of want.slice(2, 5)) await page.getByRole('button', { name: `Убрать ${w}` }).click()
-    await expect(page.getByTestId('ladder-block')).toContainText('сейчас 5 — добавь ещё 1')
+    for (const w of want.slice(2, 5)) { await change(page, w); await page.getByRole('button', { name: `Убрать ${w}` }).click() }
+    await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '1')
+    await expect(page.getByTestId('ladder-count')).toContainText('5 из 6–8'); await expect(page.getByTestId('ladder-words-hint')).toContainText('Добавь ещё 1 слово')
+    await expect(page.getByTestId('ladder-block')).toContainText('Сначала шаг 1')
     await expect(page.getByTestId('ladder-save')).toBeDisabled()
     await page.getByTestId('ladder-add').click()
     await expect(page.locator('[data-testid="ladder-cand"][data-word="silent"]')).toBeDisabled() // негодное взять нельзя, причина видна
@@ -71,12 +83,14 @@ for (const width of [375, 320, 1280]) {
     await page.getByTestId('ladder-save').click()
     await expect(page.getByTestId('ladder-msg')).toContainText('Сохранено')
     await expect(page.getByTestId('ladder-now')).toContainText('по своей лесенке: 6 слов')
+    await expect(page.getByTestId('ladder-steps')).toHaveAttribute('data-current', '0'); await expect(page.getByTestId('ladder-save')).toHaveCount(0)
     expect(store.intro_ladder.words.map(w => w.word)).toEqual(final)
     await noScroll(page); await shot(page, `ladder-${width}-4-saved`)
 
     await page.reload()
     await expect(page.getByTestId('ladder-now')).toContainText('по своей лесенке: 6 слов', { timeout: 30_000 })
     expect(await rowWords(page)).toEqual(final)
+    await change(page, auto[7])
     await expect(page.getByRole('group', { name: `Уровень слова ${auto[7]}` }).getByRole('button', { name: 'B2' })).toHaveAttribute('aria-pressed', 'true')
     const game = await page.evaluate(() => window.__introReady())
     expect(game).toMatchObject({ ok: true, source: 'setting', plan: true })
@@ -90,7 +104,7 @@ test('несохранённые правки переживают переза�
   const store = { intro_ladder: { v: 1, words: WORDS.slice(0, 6).map(w => ({ word: w, level: 'A1' })) } }
   await open(page, store)
   await expect(page.getByTestId('ladder-now')).toContainText('по своей лесенке: 6 слов')
-  await page.getByRole('button', { name: 'Убрать meet' }).click()
+  await change(page, 'meet'); await page.getByRole('button', { name: 'Убрать meet' }).click()
   page.once('dialog', d => d.accept()) // браузер переспрашивает про несохранённое
   await page.reload()
   await expect(page.getByTestId('ladder-restored')).toBeVisible({ timeout: 30_000 })
