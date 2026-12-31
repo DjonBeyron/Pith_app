@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import PolishSettings from './PolishSettings.jsx'
 import RaceMiaVoice from './RaceMiaVoice.jsx'
+import RaceIntroVoice from './RaceIntroVoice.jsx'
 import RaceVoiceRow from './RaceVoiceRow.jsx'
 import VoiceEnginePick from './VoiceEnginePick.jsx'
 import VoiceAuditPanel from './VoiceAuditPanel.jsx'
@@ -10,12 +10,12 @@ import { voiceCount, missingRows, voiceable, unvoicedFirst, missingNote, spendNo
 
 // Админ → «Голос» → «Встряхнём память» → «Озвучка Пита»: фразы плана целиком (английская фраза одной записью, game2_phrases), все реплики игры (каталог raceLines.js), смыслы и ситуации фраз текущего плана и (свёрнуто) переводы слов — текст, статус озвучки, переозвучка.
 // Реплики Мии (mia_*, boss_mia_*) — отдельный сворачиваемый блок рядом, «Озвучка Мии» (RaceMiaVoice.jsx, miaOpen / onMiaToggle), на тех же данных; реплики Пита в эпизоде и финале (pit_*, boss_pit_*) — здесь, его голосом (v3.3.240). Сворачивается (open / onToggle ведёт блок через usePolishOpen, по умолчанию свёрнуто). Сверху — «озвучено N из M», «Озвучить недостающие» и «Переозвучить все» (второе — по ВСЕМ репликам Пита и Мии, с подтверждением: прежние файлы стираются из R2 после записи новых; движок выбирается рядом — ElevenLabs или ПК).
-// «Знакомство» (pitrace/intro/introLines.js, ключи intro_*) — своя сворачиваемая группа под репликами Пита (кнопка «Знакомство — первая игра…»): тексты правятся и озвучиваются кнопкой в строке; в общий счёт «озвучено N из M» и «Озвучить недостающие» не входит (это другая игра — первая игра нового пользователя).
+// «Знакомство» (pitrace/intro/introLines.js, ключи intro_*) — свой блок на самом верху вкладки (RaceIntroVoice.jsx, через introSlot): тексты правятся и озвучиваются кнопкой в строке; в общий счёт «озвучено N из M» и «Озвучить недостающие» не входит (это другая игра — первая игра нового пользователя).
 // Сохранённый здесь текст реплики главнее каталога кода: игра говорит и показывает его (raceLineText.js), до переозвучки статус «текст изменён после озвучки».
-export default function RaceVoiceTable({ plan, locked = false, open, onToggle, miaOpen = false, onMiaToggle = () => {}, onChange, confirm = q => globalThis.confirm?.(q) ?? false, deps }) {
+export default function RaceVoiceTable({ plan, locked = false, open, onToggle, miaOpen = false, onMiaToggle = () => {}, onChange, confirm = q => globalThis.confirm?.(q) ?? false, introSlot = null, deps }) {
   const t = useRaceVoiceTable({ plan, onChange, deps })
   const { whole, lines, mia, pitMia, meanings, scenes, trans } = t.groups
-  const intro = t.groups.intro ?? []; const [introOpen, setIntroOpen] = useState(false) // реплики игры-знакомства: своя сворачиваемая группа, по умолчанию свёрнута
+  const intro = t.groups.intro ?? [] // реплики «Знакомства» — отдельный блок на самом верху вкладки (RaceIntroVoice.jsx, introSlot)
   const all = [...whole, ...lines, ...pitMia, ...meanings, ...scenes, ...trans] // эпизод «Мия» — отдельная группа со своим счётом и кнопкой (другой аккаунт ElevenLabs)
   const count = voiceCount(all)
   const missing = missingRows(all)
@@ -45,8 +45,6 @@ export default function RaceVoiceTable({ plan, locked = false, open, onToggle, m
       <ul className="rvList" data-testid="rv-lines">{unvoicedFirst(lines).map(row)}</ul>
       <h4 className="rvGroup">Реплики Пита в эпизоде «Мия» и в финале</h4>
       <ul className="rvList" data-testid="rv-pit-mia">{unvoicedFirst(pitMia).map(row)}</ul>
-      {intro.length > 0 && <button type="button" className="aspChip" aria-expanded={introOpen} onClick={() => setIntroOpen(v => !v)} data-testid="rv-intro-toggle">Знакомство — первая игра нового пользователя · озвучено {voiceCount(intro).done} из {voiceCount(intro).total} {introOpen ? '▾' : '▸'}</button>}
-      {introOpen && <ul className="rvList" data-testid="rv-intro">{unvoicedFirst(intro).map(row)}</ul>}
       {meanings.length > 0 && <><h4 className="rvGroup">Смыслы фраз плана</h4><ul className="rvList" data-testid="rv-meanings">{unvoicedFirst(meanings).map(row)}</ul></>}
       {scenes.length > 0 && <><h4 className="rvGroup">Ситуации (круг 1)</h4><ul className="rvList" data-testid="rv-scenes">{unvoicedFirst(scenes).map(row)}</ul></>}
       {trans.length > 0 && (
@@ -56,6 +54,7 @@ export default function RaceVoiceTable({ plan, locked = false, open, onToggle, m
         </details>
       )}
     </PolishSettings>
+    <RaceIntroVoice rows={intro} row={row} voice={t.voice} off={off} slot={introSlot} />
     <RaceMiaVoice rows={mia} t={t} off={off} open={miaOpen} onToggle={onMiaToggle} deps={deps} />
     </>
   )

@@ -44,6 +44,7 @@ const MIA_VOICE_ID = 'mia-voice'
 const OLD_ID = 'race-old'
 
 export default function RaceBlock({ save = saveDebugFile }) {
+  const [introSlot, setIntroSlot] = useState(null)         // место на самом верху вкладки для блока «Знакомство» (RaceIntroVoice.jsx)
   const [rform, setRform] = useState(loadRehearsalForm)
   useEffect(() => subscribeRehearsalForm(setRform), []) // фикстуру правят и в «Шлифовке репетиции» — форма общая
   const [round, setRound] = useState(null)               // с каким раундом собрана нода игры (null — вся гонка)
@@ -120,13 +121,14 @@ export default function RaceBlock({ save = saveDebugFile }) {
 
   return (
     <section className="aspBlock rhpBlock" data-testid="race-block">
+      <div ref={setIntroSlot} data-testid="rv-intro-slot" />
       <h3 className="aspH">Встряхнём память (стенд)</h3>
       <button type="button" className="aspSay rhpBig" onClick={() => launch(main)} disabled={!idle || !racePlan} title={mainRaceTitle()} data-testid="race-run-main">Встряхнём память</button>
       {!idle && !playing && <p className="rhpHint" role="status" data-testid="race-why">{whyNotIdle(status)}</p>}
       {status.warm && <p className="rhpHint" role="status" data-testid="race-warm">{status.warm}</p>}
       {status.problem && <p className="aspErr" role="alert" data-testid="race-problem">{status.problem}</p>}
       {error && <p className="aspErr" role="alert" data-testid="race-error">{error}</p>}
-      <RaceVoiceTable plan={racePlan} locked={playing} open={isOpen(VOICE_ID)} onToggle={() => toggle(VOICE_ID)} miaOpen={isOpen(MIA_VOICE_ID)} onMiaToggle={() => toggle(MIA_VOICE_ID)} onChange={voice.reload} />
+      <RaceVoiceTable introSlot={introSlot} plan={racePlan} locked={playing} open={isOpen(VOICE_ID)} onToggle={() => toggle(VOICE_ID)} miaOpen={isOpen(MIA_VOICE_ID)} onMiaToggle={() => toggle(MIA_VOICE_ID)} onChange={voice.reload} />
       {oldSlot === undefined ? <PolishSettings title="Старое (old), не в прод" open={isOpen(OLD_ID)} onToggle={() => toggle(OLD_ID)} summary={`режим кнопки: ${mainRaceTitle()}`} testid="race-old">{old}</PolishSettings> : oldSlot ? createPortal(old, oldSlot) : null}
       {racePlan && <RotatePhoneModule linesRev={voice.rev} node={node} bare forceDebug startRef={startRef} onStatus={setStatus} onTap={setTap} />}
     </section>
