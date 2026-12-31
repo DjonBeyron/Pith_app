@@ -1511,6 +1511,13 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/intro/feed/useIntroFeed.js` | Куда встаёт слайд Пита, счёт просмотренных роликов, плашка |
 | `src/features/intro/feed/IntroFeedSlide.jsx` | Слайд-приглашение Пита в ленте |
 | `src/features/intro/feed/IntroPlate.jsx` | Плашка «Пит ждёт: сыграем?» |
+| `src/features/intro/feed/IntroPit.jsx` | Пит крупным планом для слайда-«селфи»: векторный маскот сцен, кадр заморожен, двигается только рот |
+| `src/features/intro/feed/useInviteVoice.js` | Голос приглашения на слайде Пита по правилам ленты: звучит на экране при включённом звуке, стоп при уходе |
+| `src/features/intro/feed/introInviteLine.js` | Адрес озвучки приглашения из каталога реплик «Знакомство» (intro_invite, intro_invite_again) |
+| `src/features/intro/feed/introPitMouth.js` | Цикл форм рта Пита по таймеру, пока идёт звук |
+| `src/features/intro/feed/introSelfie.test.js` | Тесты слайда-«селфи»: реплики в каталоге, текст слайда равен тексту диктора, озвучка, рот |
+| `src/styles/intro-selfie.css` | Стили слайда-«селфи»: фон, Пит во весь экран, затемнение под текстом, ссылка «Не сейчас» |
+| `e2e/newbie-intro-selfie.spec.js` | e2e слайда Пита: чип звука, запуск и стоп голоса, цена неактивного слайда, рот |
 | `src/styles/intro-feed.css` | Место плашки и подсказки новичка в ленте |
 | `src/features/feed/useFeedHints.js` | Подсказки ленты (вынесены из FeedTab.jsx) |
 | `src/features/pitrace/load/raceLoadHints.js` | Наборы подсказок экрана загрузки игры (знакомство и обычная игра) |

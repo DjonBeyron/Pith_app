@@ -13,5 +13,3 @@
 }
 .introPlate > * { pointer-events: auto; }
 .feedRubHint.feedCoach { white-space: normal; line-height: 1.3; border-radius: 14px; }
-/* Слайд Пита стоит во весь экран ленты: кнопки — выше нижней панели */
-.feedSlide > .pitWin--slide { padding-bottom: calc(var(--v2-nav-h, 60px) + 40px); }

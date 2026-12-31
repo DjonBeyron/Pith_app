@@ -1,0 +1,64 @@
+/* Слайд Пита в ленте — «селфи» (features/intro/feed/IntroFeedSlide.jsx): Пит крупно во весь экран, как блогер, который снимает себя;
+   приглашение — фразой на месте фразы ролика (.feedPhraseBlock), «Играем» — обычная .feedLearnBtn (место и вид не трогаем).
+   Фон — «комната»: тёплое сиреневое пятно света за Питом и узор приложения; снизу затемнение под текст, как у роликов.
+   Всё статично: ни анимаций, ни фильтров, ни will-change. */
+.introSelfie {
+  background:
+    linear-gradient(180deg, transparent 52%, rgba(8, 10, 13, 0.78) 82%, rgba(8, 10, 13, 0.92) 100%),
+    var(--v2-tex-f),
+    radial-gradient(90% 62% at 50% 34%, #4b3a78 0%, #2a2244 42%, transparent 78%),
+    linear-gradient(170deg, #1b1630 0%, #0e1116 100%);
+}
+/* Пит: шире экрана и чуть под углом — близко к «камере». Низ фигуры уходит под фразу и затемнение */
+.introPit {
+  position: absolute;
+  left: 50%;
+  top: calc(env(safe-area-inset-top, 0px) + 56px);
+  width: min(136%, 64vh);
+  transform: translateX(-52%) rotate(-5deg);
+  transform-origin: 50% 40%;
+  pointer-events: none;
+  z-index: 1;
+  background: none; /* у .scn свой фон сцены — здесь фон у слайда */
+}
+.introPitSvg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Затемнение под текстом идёт ВМЕСТЕ с блоком фразы (сколько бы строк ни было — текст всегда на тёмном): верх блока — плавный
+   переход, ниже — плотная подложка; полоса под блоком (до нижней панели, там кнопка) — такая же плотная */
+.introSelfie::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(92px + var(--v2-nav-h, 60px));
+  z-index: 2;
+  pointer-events: none;
+  background: rgba(8, 10, 13, 0.9);
+}
+/* Фраза-приглашение: место блока фразы ролика; боковой колонки кнопок на слайде нет — текст во всю ширину */
+.introSelfieBlock { padding-right: 16px; background: linear-gradient(180deg, transparent 0, rgba(8, 10, 13, 0.9) 56px); }
+.introSelfie .introSelfieText { margin: 0; line-height: 1.3; touch-action: auto; text-wrap: pretty; }
+.introSelfieLater {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 0 2px;
+  border: none;
+  background: none;
+  color: rgba(255, 255, 255, 0.72);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.introSelfie .feedSoundChip.introSelfieSound { top: calc(env(safe-area-inset-top, 0px) + 64px); transform: translate(-50%, 0); }
+.introSelfie .feedLearnBtn { min-height: 51px; } /* как «Изучить фразу» со счётчиком уроков: та же высота, тот же верхний край */
+/* Низкий экран (iPhone SE и ниже): Пит мельче и выше, текст компактнее — лицо остаётся над текстом */
+@media (max-height: 640px) {
+  .introPit { top: calc(env(safe-area-inset-top, 0px) + 44px); width: min(120%, 54vh); }
+  .introSelfie .introSelfieText { font-size: 15px; line-height: 1.25; }
+  .introSelfieLater { min-height: 40px; margin-top: 0; }
+}
