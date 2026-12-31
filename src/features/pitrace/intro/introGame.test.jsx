@@ -125,7 +125,7 @@ describe('обычная игра от знакомства не меняетс�
     expect(b).not.toEqual(a) // у обычной игры порядок B — свой (по семени)
   })
   it('каталог: реплики знакомства — свой список с ключами intro_*, список реплик гонки прежний; правила текста те же', () => {
-    expect(INTRO_LINE_IDS).toEqual(['intro_start', 'intro_start_tap', 'intro_done', 'intro_invite', 'intro_invite_again']) // две последние — приглашение на слайде ленты, в игре не звучат
+    expect(INTRO_LINE_IDS).toEqual(['intro_start', 'intro_start_tap', 'intro_done', 'intro_invite_hi', 'intro_invite_name', 'intro_invite', 'intro_invite_again', 'intro_later_ok', 'intro_later_back', 'intro_later_why']) // после intro_done — реплики слайда ленты, в игре не звучат
     expect(RACE_LINE_IDS.some(id => id.startsWith('intro_'))).toBe(false)
     const ids = CAT_LINES.map(l => l.id)
     for (const id of INTRO_LINE_IDS) expect(ids).toContain(id)

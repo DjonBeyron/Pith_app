@@ -76,13 +76,12 @@ describe('знакомство: что видит человек (flowView)', ()
 })
 
 describe('знакомство: приглашение и рассказ', () => {
-  it('слайд Пита: первое приглашение — текст владельца, «Играем» и ссылка «Не сейчас»; повторное — другой текст', () => {
-    expect(slideView('invite')).toEqual({ text: INTRO_TEXTS.invite, main: INTRO_TEXTS.play, link: INTRO_TEXTS.later })
-    expect(slideView('again')).toEqual({ text: INTRO_TEXTS.inviteAgain, main: INTRO_TEXTS.play, link: INTRO_TEXTS.later })
+  it('слайд Пита: приглашение (первое и повторное) — «Играем» и ссылка «Не сейчас»; реплики говорит сцена (feed/introScene.js)', () => {
+    expect(slideView('invite')).toEqual({ main: INTRO_TEXTS.play, link: INTRO_TEXTS.later })
+    expect(slideView('again')).toEqual({ main: INTRO_TEXTS.play, link: INTRO_TEXTS.later })
   })
   it('слайд после «позже»: вернуться можно и зачем; одна кнопка «Сыграть сейчас»', () => {
-    const v = slideView('later')
-    expect(v.text).toMatch(/Вернуться можно в любой момент/); expect(v.text).toMatch(/уровень/); expect(v).toMatchObject({ main: 'Сыграть сейчас', link: null })
+    expect(INTRO_TEXTS.declined).toMatch(/Вернуться можно в любой момент/); expect(INTRO_TEXTS.declined).toMatch(/уровень/); expect(slideView('later')).toEqual({ main: 'Сыграть сейчас', link: null })
     expect(INTRO_TEXTS.aborted).toMatch(/Игра не закончена/); expect(INTRO_TEXTS.aborted).toMatch(/Вернуться можно/); expect(INTRO_TEXTS.plate).toBe('Пит ждёт: сыграем?')
   })
   it('слайд встаёт сразу после третьего просмотренного ролика; якоря нет в списке — четвёртым; без якоря лента как была', () => {

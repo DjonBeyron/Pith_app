@@ -204,7 +204,7 @@ test('приложение без модулей, лесенка из своих
   const words = OWN.map(([word, translation, level], i) => ({ word, translation, level, step: 1, moduleId: null, lessonId: null, a: i < 2 ? 'wrong' : 'ok', b: 'ok', acc: i < 2 ? 40 : 95 }))
   await page.addInitScript(o => { window.__introOutcome = o }, { v: 1, mode: 'tap', tapA: true, tapB: true, xp: 20, signal: { type: 'intro', obs: [] }, metrics: {}, words, mistakes: words.slice(0, 2) })
   await page.goto('/')
-  await expect(pitSlide(page)).toContainText(INTRO_TEXTS.invite, { timeout: 30_000 }) // роликов нет — лента из одного слайда Пита
+  await expect(pitSlide(page).locator('.scn-bubble__text')).toHaveText(/Привет!|Я Пит\.|Давай сыграем/, { timeout: 30_000 }) // роликов нет — лента из одного слайда Пита
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/v2-16-empty-feed-pit.png` })
   await pitSlide(page).getByTestId('intro-play').click()
   await page.getByTestId('fake-intro-play').click()

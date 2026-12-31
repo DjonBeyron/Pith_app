@@ -28,8 +28,8 @@ export function coachText(n, opened = false) {
   return INTRO_TEXTS.coach[n]
 }
 
-/** Реплика и кнопки слайда Пита по варианту: 'invite' | 'again' | 'later' */
+/** Кнопки слайда Пита по варианту: 'invite' | 'again' | 'later' (реплики Пита — сцена, introScene.js) */
 export function slideView(variant) {
-  if (variant === 'later') return { text: INTRO_TEXTS.declined, main: INTRO_TEXTS.playNow, link: null }
-  return { text: variant === 'again' ? INTRO_TEXTS.inviteAgain : INTRO_TEXTS.invite, main: INTRO_TEXTS.play, link: INTRO_TEXTS.later }
+  if (variant === 'later') return { main: INTRO_TEXTS.playNow, link: null }
+  return { main: INTRO_TEXTS.play, link: INTRO_TEXTS.later }
 }

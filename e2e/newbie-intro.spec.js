@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js'
 import { prepareNewbie, learnTab } from './helpers/newbieSteps.js'
 import { stubIntroModules, shiftClock } from './helpers/introStubs.js'
-import { pitSlide, anyPitSlide, plate, backWin, coach, learnBtn, story, introState as intro, openFeed, noHScroll, nextSlide, toPit, startGame, readStory } from './helpers/introSteps.js'
+import { pitSlide, pitLine, pitSays, anyPitSlide, plate, backWin, coach, learnBtn, story, introState as intro, openFeed, noHScroll, nextSlide, toPit, startGame, readStory } from './helpers/introSteps.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
 
 // Знакомство нового пользователя, версия 2 (решения владельца 2026-12-30): новичок свободно листает ленту — три ролика в тихом
@@ -45,30 +45,30 @@ test('гость, первое посещение: три ролика с под
   await test.step('следующий слайд — Пит: реплика в облачке, «Играем» и ссылка «Не сейчас»; показ отмечен', async () => {
     await nextSlide(page)
     await expect(pitSlide(page)).toBeVisible()
-    await expect(pitSlide(page).getByTestId('intro-slide-text')).toHaveText(INTRO_TEXTS.invite)
+    await pitSays(page, INTRO_TEXTS.invite) // живая сцена: Пит говорит приглашение по предложению на облачко
     await expect(pitSlide(page).getByTestId('intro-play')).toHaveText(INTRO_TEXTS.play)
     await expect(pitSlide(page).getByTestId('intro-later')).toHaveText(INTRO_TEXTS.later)
-    await expect(pitSlide(page).getByTestId('intro-pit')).toBeVisible() // Пит во весь экран («селфи»), а не в кружке
-    await expect(pitSlide(page).locator('.pitWin, .pitWinBubble')).toHaveCount(0)
+    await expect(pitSlide(page).locator('.slideSceneRoot .scn [data-skin="kit"]')).toBeVisible() // сцена штатного плеера ленты, Пит крупно
+    await expect(pitSlide(page).locator('.pitWin, .pitWinBubble, .feedPhrase')).toHaveCount(0) // ни кружка, ни абзаца текста
     await expect(plate(page)).toHaveCount(0)
     await expect.poll(async () => (await intro(page)).step).toBe('offered')
     await noHScroll(page)
-    const play = await pitSlide(page).getByTestId('intro-play').boundingBox(), text = await pitSlide(page).getByTestId('intro-slide-text').boundingBox(), later = await pitSlide(page).getByTestId('intro-later').boundingBox()
+    const play = await pitSlide(page).getByTestId('intro-play').boundingBox(), text = await pitLine(page).first().boundingBox(), later = await pitSlide(page).getByTestId('intro-later').boundingBox()
     const nav = await page.locator('.shellV2Nav').boundingBox()
     expect([Math.round(play.x), Math.round(375 - play.x - play.width), Math.round(nav.y - play.y - play.height)], '«Играем» — на месте «Изучить фразу»: по 16 с боков и 20 над панелью').toEqual([16, 16, 20])
-    expect(text.y + text.height, 'кнопка не перекрывает текст').toBeLessThanOrEqual(later.y + 1); expect(later.y + later.height).toBeLessThanOrEqual(play.y)
+    expect(text.y + text.height, 'субтитр не лежит на кнопках').toBeLessThanOrEqual(later.y + 1); expect(later.y + later.height).toBeLessThanOrEqual(play.y)
     await page.waitForTimeout(900)
-    // Цена слайда: у Пита ни одной анимации (кадр заморожен); на слайде идёт только блик кнопки — тот же, что у «Изучить фразу»
-    const cost = await pitSlide(page).evaluate(el => { const run = el.getAnimations({ subtree: true }).filter(a => a.playState === 'running'); return { nodes: el.querySelectorAll('*').length, pit: el.querySelector('[data-testid="intro-pit"]').getAnimations({ subtree: true }).length, names: run.map(a => a.animationName ?? 'transition') } })
-    expect(cost.pit, 'анимаций у Пита').toBe(0); expect(cost.names).toEqual(['feedShine']); expect(cost.nodes).toBeLessThan(250)
-    console.log('ЦЕНА слайда Пита (активный):', JSON.stringify(cost))
+    // Цена слайда: одна живая сцена в бюджете узлов; бесконечные анимации — только idle сцены (не больше 9) и блик кнопки, тот же, что у
+    // «Изучить фразу». Слабое устройство и неактивный слайд — newbie-intro-selfie.spec.js
+    const cost = await pitSlide(page).evaluate(el => { const inf = el.getAnimations({ subtree: true }).filter(a => a.effect?.getComputedTiming().iterations === Infinity && a.playState === 'running'); return { scenes: el.querySelectorAll('.scn').length, nodes: el.querySelector('.scn').querySelectorAll('*').length, idle: inf.filter(a => a.animationName !== 'feedShine').length, shine: inf.filter(a => a.animationName === 'feedShine').length } })
+    expect(cost.scenes).toBe(1); expect(cost.nodes).toBeLessThanOrEqual(250); expect(cost.idle).toBeLessThanOrEqual(9); expect(cost.shine).toBe(1)
     await shot(page, 'v2-04-pit-slide-375')
     const pb = await pitSlide(page).getByTestId('intro-play').boundingBox(); playBox = [Math.round(pb.x), Math.round(pb.y), Math.round(pb.width), Math.round(pb.height)]
   })
   await test.step('«Не сейчас»: слайд меняется — вернуться можно и зачем; тихий режим снят, плашка — на других слайдах', async () => {
     await pitSlide(page).getByTestId('intro-later').click()
     await expect(pitSlide(page)).toHaveAttribute('data-variant', 'later')
-    await expect(pitSlide(page).getByTestId('intro-slide-text')).toHaveText(INTRO_TEXTS.declined)
+    await pitSays(page, INTRO_TEXTS.declined)
     await expect(pitSlide(page).getByTestId('intro-play')).toHaveText(INTRO_TEXTS.playNow)
     await expect(pitSlide(page).getByTestId('intro-later')).toHaveCount(0)
     await shot(page, 'v2-05-pit-later-375')
@@ -133,7 +133,7 @@ test('гость: повторное приглашение на следующ�
     await page.reload()
     await expect(learnBtn(page)).toBeVisible({ timeout: 30_000 })
     await toPit(page)
-    await expect(pitSlide(page).getByTestId('intro-slide-text')).toHaveText(INTRO_TEXTS.inviteAgain)
+    await expect(pitLine(page)).toHaveText(INTRO_TEXTS.inviteAgain, { timeout: 10_000 })
     await shot(page, 'v2-07-pit-again-375')
     await pitSlide(page).getByTestId('intro-later').click()
     expect((await intro(page)).declines).toBe(2)
@@ -293,7 +293,7 @@ test.describe('экран 320', () => {
       const b = await pitSlide(page).getByTestId(id).boundingBox()
       expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(320); expect(b.y + b.height).toBeLessThanOrEqual(nav.y); expect(b.height).toBeGreaterThanOrEqual(40)
     }
-    const bubble = await pitSlide(page).getByTestId('intro-slide-text').boundingBox()
+    const bubble = await pitLine(page).first().boundingBox()
     expect(bubble.y).toBeGreaterThanOrEqual(40) // реплика не уезжает под шапку ленты
     await shot(page, 'v2-12-pit-slide-320')
     await pitSlide(page).getByTestId('intro-play').click()

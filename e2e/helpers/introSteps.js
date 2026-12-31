@@ -3,6 +3,18 @@ import { expect } from '../fixtures.js'
 // Шаги знакомства версии 2 для сценариев новичка: приглашение Пита — обычный слайд ленты после трёх просмотренных роликов.
 export const pitSlide = page => page.locator('.feedSlideWrapActive [data-testid="intro-slide"]')
 export const anyPitSlide = page => page.getByTestId('intro-slide')
+/** Облачко реплики Пита на его слайде (слайд — живая сцена, реплики идут по очереди) */
+export const pitLine = page => pitSlide(page).locator('.scn-bubble__text')
+/** Пит на слайде сказал весь текст text — по предложению на облачко, в любом порядке круга сцены */
+export async function pitSays(page, text, timeout = 40_000) {
+  const want = text.match(/[^.!?]+[.!?]+/g).map(x => x.trim()), seen = new Set()
+  await expect.poll(async () => {
+    const t = await pitLine(page).first().textContent({ timeout: 500 }).catch(() => null)
+    if (t) seen.add(t.trim())
+    return want.filter(w => !seen.has(w))
+  }, { timeout, intervals: [120], message: 'Пит сказал не всё' }).toEqual([])
+  expect([...seen].filter(t => !want.includes(t)), 'лишних реплик нет').toEqual([])
+}
 export const plate = page => page.getByTestId('intro-plate')
 export const backWin = page => page.getByTestId('intro-back')
 export const coach = page => page.locator('.feedSlideWrapActive [data-testid="feed-coach"]')
