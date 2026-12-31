@@ -14,6 +14,8 @@ import { auditVoice, raceCatalog } from './voiceAudit.js'
 import { lineRows, meaningVoiceRows, transVoiceRows, wholeRows, miaRows } from './raceVoiceTable.js'
 import { MIA_LINES, isMiaLine } from '../../pitrace/mia/miaLines.js'
 import { INTRO_LINES } from '../../pitrace/intro/introLines.js'
+import { retryOnBorrow } from '../../../shared/lib/ttsBorrowAsk.js'
+import { voiceWithBorrow } from './voiceBorrowPass.js'
 
 // Данные и действия таблицы «Озвучка Пита» (RaceVoiceTable.jsx). Реплики — app_settings.rotate_cat_lines (озвучка voicePitLines: ElevenLabs → R2 → настройки, тот же путь, что «Озвучить реплики»),
 // смыслы, переводы и фразы целиком — библиотека слов word_audio (generateWordAudio, ключ ru:текст как у useTransVoice; фраза — phrase:<normText>, тот же английский голос диктора, что у слов). Каталог реплик берётся из raceLines.js как есть: новые реплики появляются в таблице сами.
@@ -21,7 +23,7 @@ import { INTRO_LINES } from '../../pitrace/intro/introLines.js'
 const defaults = {
   loadLines: () => getCatLines({ fresh: true }), cachedLines: getCachedCatLines, loadMeanings: () => getAppSetting(RACE_PHRASE_RU_KEY), saveMeanings: v => saveAppSetting(RACE_PHRASE_RU_KEY, v),
   loadScenes: () => getAppSetting(RACE_PHRASE_SCENE_KEY), saveScenes: v => saveAppSetting(RACE_PHRASE_SCENE_KEY, v),
-  voiceLines: voicePitLines, voiceTexts: voiceMissingTexts, generate: generateWordAudio, saveText: saveLineText,
+  voiceLines: voicePitLines, voiceTexts: voiceMissingTexts, generate: generateWordAudio, saveText: saveLineText, borrow: retryOnBorrow,
 }
 
 export default function useRaceVoiceTable({ plan, list = RACE_LINES, onChange = () => {}, deps = {} }) {
@@ -63,23 +65,28 @@ export default function useRaceVoiceTable({ plan, list = RACE_LINES, onChange = 
     return { whole: wholeRows(plan, lib), lines: lineRows(list, lines, audit.byId), mia: miaRows(MIA_LINES.filter(l => isMiaLine(l.id)), lines, audit.byId), pitMia: miaRows(MIA_LINES.filter(l => !isMiaLine(l.id)), lines, audit.byId), intro: lineRows(INTRO_LINES, lines, audit.byId), meanings, scenes, trans: transVoiceRows(plan, [...meanings, ...scenes], lib) }
   }, [plan, saved, lib, list, lines, audit])
 
-  /** Озвучить строки (любых групп) заново; ошибки — по строкам */
+  /** Озвучить строки (любых групп) заново; ошибки — по строкам. Кончились кредиты — вопрос «занять у другого аккаунта?» и повтор только упавшего (voiceBorrowPass.js) */
   const voice = useCallback(async rows => {
     setBusy(true); setErrors({})
-    const failed = {}
-    try {
-      const ids = rows.filter(r => r.group === 'line').map(r => r.id)
-      if (ids.length) { const res = await d.voiceLines({ ids, onStep: setStep }); Object.assign(failed, res.failed); setWeak(res.weak ?? {}) }
-      const words = rows.filter(r => r.group !== 'line')
-      const keyOf = r => r.key ?? transKey(r.text) // фраза целиком — свой ключ phrase:…, смысл и перевод — ru:…
-      const byKey = Object.fromEntries(words.map(r => [keyOf(r), r.id]))
-      if (words.length) {
-        const res = await d.voiceTexts(words.map(r => ({ key: keyOf(r), text: r.text, has: false })), d.generate, setStep)
-        for (const [k, e] of Object.entries(res.failed)) failed[byKey[k] ?? k] = e
-      }
-    } catch (e) { failed._all = e?.message || String(e) }
-    setErrors(failed); setStep(''); setBusy(false); setRev(n => n + 1); onChange()
-  }, [d.voiceLines, d.voiceTexts, d.generate, onChange]) // eslint-disable-line react-hooks/exhaustive-deps -- d собирается заново на рендер, нужны только функции
+    const seen = {}
+    const pass = async list => { // один прогон: что упало — { id строки: текст ошибки }
+      const failed = {}
+      try {
+        const ids = list.filter(r => r.group === 'line').map(r => r.id)
+        if (ids.length) { const res = await d.voiceLines({ ids, onStep: setStep }); Object.assign(failed, res.failed); for (const id of ids) delete seen[id]; Object.assign(seen, res.weak ?? {}) }
+        const words = list.filter(r => r.group !== 'line')
+        const keyOf = r => r.key ?? transKey(r.text) // фраза целиком — свой ключ phrase:…, смысл и перевод — ru:…
+        const byKey = Object.fromEntries(words.map(r => [keyOf(r), r.id]))
+        if (words.length) {
+          const res = await d.voiceTexts(words.map(r => ({ key: keyOf(r), text: r.text, has: false })), d.generate, setStep)
+          for (const [k, e] of Object.entries(res.failed)) failed[byKey[k] ?? k] = e
+        }
+      } catch (e) { failed._all = e?.message || String(e) }
+      return failed
+    }
+    const failed = await voiceWithBorrow(rows, pass, d.borrow)
+    setWeak(seen); setErrors(failed); setStep(''); setBusy(false); setRev(n => n + 1); onChange()
+  }, [d.voiceLines, d.voiceTexts, d.generate, d.borrow, onChange]) // eslint-disable-line react-hooks/exhaustive-deps -- d собирается заново на рендер, нужны только функции
 
   /** Сохранить текст строки: реплика — в rotate_cat_lines (custom, главнее каталога), смысл — в race_phrase_ru, ситуация — в race_phrase_scene */
   const save = useCallback(async (row, text) => {
