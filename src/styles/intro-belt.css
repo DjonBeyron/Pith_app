@@ -1,0 +1,36 @@
+/* «Конвейер» за спиной Пита на его слайде ленты (features/intro/feed/IntroBelt.jsx) — лёгкая копия вида игры «Встряхни память»:
+   пилюля-капсула с цветной обводкой дорожки (--lvl1…3 игры) и сиреневой «жидкостью» (#bc82fa), три дорожки. Стили игры не подключаются.
+   Цена: одна бесконечная анимация (transform всей ленты), 10 пилюль без теней и фильтров; дорожки — один градиент фона. */
+.introBelt {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.6;
+  background:
+    linear-gradient(90deg, transparent 17.5%, rgba(255, 255, 255, 0.05) 17.5% 18%, transparent 18% 49.75%, rgba(255, 255, 255, 0.05) 49.75% 50.25%, transparent 50.25% 82%, rgba(255, 255, 255, 0.05) 82% 82.5%, transparent 82.5%);
+}
+.introBeltRun { position: absolute; left: 0; right: 0; top: -100%; height: 200%; }
+.introBeltRun i {
+  --rgb: 182, 254, 59;
+  position: absolute;
+  left: 18%;
+  height: 30px;
+  translate: -50% 0;
+  border-radius: 999px;
+  border: 2px solid rgba(var(--rgb), 0.9);
+  background:
+    linear-gradient(to top, #bc82fa 0 var(--fill, 0%), transparent var(--fill, 0%)) padding-box,
+    linear-gradient(to bottom, rgba(var(--rgb), 0.16), rgba(var(--rgb), 0.05)) border-box,
+    #161a22;
+}
+.introBeltRun i[data-lane='1'] { --rgb: 79, 179, 238; left: 50%; }
+.introBeltRun i[data-lane='2'] { --rgb: 154, 118, 248; left: 82%; }
+/* Лента едет только у живого слайда: сосед, скрытая вкладка, пауза и слабое устройство — неподвижный кадр */
+.introSelfie[data-live='1'] .introBeltRun { animation: introBeltRun 16s linear infinite; will-change: transform; }
+@keyframes introBeltRun { from { transform: translateY(0); } to { transform: translateY(50%); } }
+.feedSwiper[data-scrolling='1'] .introBeltRun { animation-play-state: paused; }
+.weak-device .introSelfie .introBeltRun { animation: none; will-change: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .introSelfie .introBeltRun { animation: none; will-change: auto; }
+}

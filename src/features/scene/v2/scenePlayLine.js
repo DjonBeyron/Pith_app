@@ -75,7 +75,10 @@ export function makeScenePlayLine({
   logFallback = logAudioFallback, playChain = playSegmentChain, getSpare = peekSceneSpareElement, getLook = () => null,
 }) {
   let who = null
-  const apply = shape => setMouth(getMouthEl(who), shape)
+  let voiced = true // у текущей реплики звучит (или ещё может зазвучать) файл озвучки
+  // opts().mouthOnlyWithSound (слайд Пита в ленте): рот двигается, только пока реплика реально слышна — звук включён и играет её файл;
+  // без звука, без файла и когда файл не завёлся рот закрыт (реплика идёт по времени, как обычно). По умолчанию выключено — поведение прежнее
+  const apply = shape => { const o = opts(); setMouth(getMouthEl(who), o.mouthOnlyWithSound && !(o.sound && voiced) ? 'closed' : shape) }
   const driver = createMouthDriver(apply, timers)
   const timeline = scene.timeline ?? []
   const loop = !!scene.options?.loop
@@ -160,7 +163,9 @@ export function makeScenePlayLine({
     for (const u of nextAudioUrls(timeline, index, loop)) prefetch(u)
     if (hasTr) prefetch(line.translationAudioUrl)
     const soundOriginal = o.sound && flags.original
+    voiced = flags.original && (!!line.audioUrl || (Array.isArray(line.segments) && line.segments.length > 0))
     const speakOriginal = () => {
+      voiced = false // файла нет или он не завёлся: дальше таймер (синтез устройства у сцен выключен)
       driver.start()
       cancels.push(speak(line.text, voice, { sound: soundOriginal, lang: detectLang(line.text), onWord: () => { driver.onWord(); if (v2On) getLook()?.word(line.who) }, onEnd: afterOriginal, onMode: setMode }))
     }

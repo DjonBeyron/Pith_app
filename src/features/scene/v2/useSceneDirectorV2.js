@@ -31,7 +31,7 @@ export const ANCHOR_DRIFT_MS = 120
 // rate — множитель скорости речи поверх voice.rate персонажа (скорость голоса
 // урока, lessonVolume.js); читается на старте каждой реплики, сцену не пересоздаёт
 export function useSceneDirectorV2(scene, {
-  enabled = true, sound = true, active = true, paused = false, rate = 1, mouthEls, audioSrcOf = null, audioEnvOf = null, voice = null, animV2 = false, lite, anchors = true, // anchors=false — якоря не считаются (кольцо по часам звука, useSceneClockRing.js)
+  enabled = true, sound = true, active = true, paused = false, rate = 1, mouthEls, audioSrcOf = null, audioEnvOf = null, voice = null, animV2 = false, lite, anchors = true, mouthOnlyWithSound = false, // anchors=false — якоря не считаются (кольцо по часам звука, useSceneClockRing.js)
 } = {}) {
   const [state, setState] = useState({ ...IDLE, total: scene?.timeline?.length ?? 0 })
   const [mode, setMode] = useState('timer')
@@ -50,8 +50,8 @@ export function useSceneDirectorV2(scene, {
   const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden)
   const dirRef = useRef(null)
   const autoPausedRef = useRef(false)
-  const optsRef = useRef({ sound, rate, mouthEls, audioSrcOf, voice, lowPower: false, animV2, anchors })
-  useEffect(() => { optsRef.current = { sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lowPower: lite ?? isWeakDevice(), animV2, anchors } }, [sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lite, animV2, anchors])
+  const optsRef = useRef({ sound, rate, mouthEls, audioSrcOf, voice, lowPower: false, animV2, anchors, mouthOnlyWithSound })
+  useEffect(() => { optsRef.current = { sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lowPower: lite ?? isWeakDevice(), animV2, anchors, mouthOnlyWithSound } }, [sound, rate, mouthEls, audioSrcOf, audioEnvOf, voice, lite, animV2, anchors, mouthOnlyWithSound])
   const lookRef = useRef(null) // зрачки Пита v2 (pupilLook.js) | null
 
   // Смена сцены — состояние сбрасывается прямо в рендере (паттерн «подстроить

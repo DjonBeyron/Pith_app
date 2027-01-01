@@ -35,6 +35,8 @@ let override = null // свой <audio> финала-диалога (dialogSound
 
 /** Подменить общий <audio> сцен своим (уже открытым жестом) элементом; null — вернуть общий */
 export function setSceneAudioOverride(a) { override = a ?? null }
+/** Вернуть общий элемент, только если подмена всё ещё моя (чужую, поставленную позже, не трогаем) */
+export function releaseSceneAudioOverride(a) { if (override === a) override = null }
 
 function makeAudio() {
   const a = document.createElement('audio')

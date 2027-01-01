@@ -1518,6 +1518,13 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/intro/feed/useIntroFeed.js` | Куда встаёт слайд Пита, счёт просмотренных роликов, плашка |
 | `src/features/intro/feed/IntroFeedSlide.jsx` | Слайд-приглашение Пита в ленте |
 | `src/features/intro/feed/IntroPlate.jsx` | Плашка «Пит ждёт: сыграем?» |
+| `src/features/intro/feed/IntroBelt.jsx` | Бутафорский «конвейер» за спиной Пита на его слайде ленты: 10 пилюль в стиле игры на одной ленте, одна CSS-анимация |
+| `src/features/intro/feed/useIntroSound.js` | Звук слайда Пита: слышна ли реплика (субтитры, один круг или по кругу), запасной элемент голоса на iOS |
+| `src/features/intro/feed/introVoiceChain.test.js` | Тест цепочки «озвучили в админке → сцена слайда Пита звучит» на настоящем формате записи voicePitLines |
+| `src/features/feed/scene/sceneVoiceEl.js` | Запасной `<video>` под голос слайда-сцены на iOS: открывается жестом включения звука на видео |
+| `src/features/feed/scene/sceneVoiceEl.test.js` | Тесты запасного элемента голоса |
+| `src/features/scene/v2/scenePlayLineQuiet.test.js` | Тесты правила «рот двигается только под настоящий звук» |
+| `src/styles/intro-belt.css` | Стили конвейера слайда Пита (лёгкая копия пилюль игры) |
 | `src/features/intro/feed/introScene.js` | Сцена слайда Пита в формате сцен приложения: реплики по предложениям, лицо/поза/эмоция по репликам, озвучка из каталога; играет штатный плеер сцен ленты |
 | `src/features/intro/feed/introSceneVoice.js` | Озвученные реплики слайда Пита из каталога голоса «Знакомство» (файл и тайминги слов) |
 | `src/features/intro/feed/useIntroScene.js` | Собирает сцену слайда Пита один раз, когда слайд рядом, уже с озвучкой |

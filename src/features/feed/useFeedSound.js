@@ -3,6 +3,7 @@ import { fdbg } from '../../shared/lib/feedDebug.js'
 import { trackDedup } from '../../shared/lib/analytics/trackDedup.js'
 import { FEED_SOUND } from '../../shared/lib/analytics/eventNames.js'
 import { unlockSceneAudioFromVideoGesture } from '../scene/v2/sceneAudioUnlock.js'
+import { blessSceneVoice } from './scene/sceneVoiceEl.js'
 import { strace } from '../../shared/lib/soundGestureTrace.js'
 
 // Звук ленты: первый тап по чипу включает его для всех слайдов и
@@ -42,7 +43,7 @@ export function useFeedSound() {
     // Аудио сцен (общий <audio> + speechSynthesis, sceneAudioUnlock.js) тем же жестом открываем только вне iOS: на iOS
     // это могло глушить <video> — там их открывает первый жест на слайде-сцене (SCENE_AUDIO_EAGER_UNLOCK)
     strace('handleSoundOn: состояние звука включено')
-    unlockSceneAudioFromVideoGesture()
+    if (!unlockSceneAudioFromVideoGesture()) blessSceneVoice() // iOS: запасной приглушённый <video> под голос слайда-сцены (scene/sceneVoiceEl.js)
     // Аналитика: только реальное включение (звук ещё не играл в этой сессии), повтор в 1,5 с не пишем
     if (!(soundOn && soundGesture)) trackDedup(FEED_SOUND, { on: true }, 'on')
     soundGestureRef.current = true

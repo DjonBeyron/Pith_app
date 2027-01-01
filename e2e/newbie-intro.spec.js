@@ -42,7 +42,7 @@ test('гость, первое посещение: три ролика с под
     await expect(learnBtn(page)).toHaveCount(0)
     await shot(page, 'v2-03-slide3-375')
   })
-  await test.step('следующий слайд — Пит: реплика в облачке, «Играем» и ссылка «Не сейчас»; показ отмечен', async () => {
+  await test.step('следующий слайд — Пит: реплика в облачке, «Играем» и серая «Не сейчас» под ней; показ отмечен', async () => {
     await nextSlide(page)
     await expect(pitSlide(page)).toBeVisible()
     await pitSays(page, INTRO_TEXTS.invite) // живая сцена: Пит говорит приглашение по предложению на облачко
@@ -55,15 +55,17 @@ test('гость, первое посещение: три ролика с под
     await noHScroll(page)
     const play = await pitSlide(page).getByTestId('intro-play').boundingBox(), text = await pitLine(page).first().boundingBox(), later = await pitSlide(page).getByTestId('intro-later').boundingBox()
     const nav = await page.locator('.shellV2Nav').boundingBox()
-    expect([Math.round(play.x), Math.round(375 - play.x - play.width), Math.round(nav.y - play.y - play.height)], '«Играем» — на месте «Изучить фразу»: по 16 с боков и 20 над панелью').toEqual([16, 16, 20])
-    expect(text.y + text.height, 'субтитр не лежит на кнопках').toBeLessThanOrEqual(later.y + 1); expect(later.y + later.height).toBeLessThanOrEqual(play.y)
+    const gaps = b => [Math.round(b.x), Math.round(375 - b.x - b.width), Math.round(nav.y - b.y - b.height), Math.round(b.height)]
+    expect(gaps(later), '«Не сейчас» — под «Играем»: по 16 с боков, 12 над панелью, та же высота').toEqual([16, 16, 12, 51])
+    expect(gaps(play), '«Играем» — над ней через 8: поднята на высоту второй кнопки').toEqual([16, 16, 71, 51])
+    expect(text.y + text.height, 'субтитр не лежит на кнопках').toBeLessThanOrEqual(play.y + 1); expect(play.y + play.height).toBeLessThanOrEqual(later.y)
+    expect(await pitSlide(page).getByTestId('intro-later').evaluate(el => getComputedStyle(el, '::after').content), 'у серой кнопки блика нет').toBe('none')
     await page.waitForTimeout(900)
     // Цена слайда: одна живая сцена в бюджете узлов; бесконечные анимации — только idle сцены (не больше 9) и блик кнопки, тот же, что у
     // «Изучить фразу». Слабое устройство и неактивный слайд — newbie-intro-selfie.spec.js
     const cost = await pitSlide(page).evaluate(el => { const inf = el.getAnimations({ subtree: true }).filter(a => a.effect?.getComputedTiming().iterations === Infinity && a.playState === 'running'); return { scenes: el.querySelectorAll('.scn').length, nodes: el.querySelector('.scn').querySelectorAll('*').length, idle: inf.filter(a => a.animationName !== 'feedShine').length, shine: inf.filter(a => a.animationName === 'feedShine').length } })
     expect(cost.scenes).toBe(1); expect(cost.nodes).toBeLessThanOrEqual(250); expect(cost.idle).toBeLessThanOrEqual(9); expect(cost.shine).toBe(1)
     await shot(page, 'v2-04-pit-slide-375')
-    const pb = await pitSlide(page).getByTestId('intro-play').boundingBox(); playBox = [Math.round(pb.x), Math.round(pb.y), Math.round(pb.width), Math.round(pb.height)]
   })
   await test.step('«Не сейчас»: слайд меняется — вернуться можно и зачем; тихий режим снят, плашка — на других слайдах', async () => {
     await pitSlide(page).getByTestId('intro-later').click()
@@ -71,6 +73,7 @@ test('гость, первое посещение: три ролика с под
     await pitSays(page, INTRO_TEXTS.declined)
     await expect(pitSlide(page).getByTestId('intro-play')).toHaveText(INTRO_TEXTS.playNow)
     await expect(pitSlide(page).getByTestId('intro-later')).toHaveCount(0)
+    const pb = await pitSlide(page).getByTestId('intro-play').boundingBox(); playBox = [Math.round(pb.x), Math.round(pb.y), Math.round(pb.width), Math.round(pb.height)] // одна кнопка — на месте «Изучить фразу»
     await shot(page, 'v2-05-pit-later-375')
     expect(await intro(page)).toMatchObject({ step: 'none', declines: 1 })
     await nextSlide(page)
@@ -83,7 +86,7 @@ test('гость, первое посещение: три ролика с под
     const cost = await plate(page).evaluate(el => ({ nodes: el.querySelectorAll('*').length, endless: el.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length }))
     expect(cost.endless, 'бесконечных анимаций у плашки').toBe(0); expect(cost.nodes).toBeLessThan(12)
     const p = await plate(page).boundingBox(), b = await learnBtn(page).boundingBox()
-    expect([Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)], '«Играем» слайда Пита стояла ровно там же, где «Изучить фразу»').toEqual(playBox)
+    expect([Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)], 'единственная кнопка слайда «вернуться можно» стояла ровно там же, где «Изучить фразу»').toEqual(playBox)
     expect(p.height).toBeGreaterThanOrEqual(40); expect(p.y + p.height <= b.y || p.y >= b.y + b.height).toBe(true) // плашка не закрывает «Изучить фразу»
   })
   await test.step('плашка открывает игру', async () => {
