@@ -4,6 +4,7 @@ import { unlockSceneAudio } from '../../scene/v2/sceneAudioUnlock.js'
 import { unlockAllForSound } from '../videoPool.js'
 import { straceGesture } from '../../../shared/lib/soundGestureTrace.js'
 import { sceneNeedsOwnGesture } from '../../scene/v2/sceneAudioUnlock.js'
+import { blessedSceneVoice } from './sceneVoiceEl.js'
 import { trackDedup } from '../../../shared/lib/analytics/trackDedup.js'
 import { FEED_PAUSE } from '../../../shared/lib/analytics/eventNames.js'
 
@@ -39,9 +40,11 @@ export function useSlideScenePlay({ live, active, moduleId, soundOn: soundIsOn =
   const onTap = useCallback(() => {
     if (!active) return
     straceGesture('тап по сцене')
-    const locked = soundIsOn && sceneNeedsOwnGesture()
-    unlockSceneAudio()
-    // Звук включён, а аудио сцен ещё закрыто (iOS): этот тап только открывает его, сцену на паузу не ставим
+    // Голос уже идёт через запасной элемент ленты (sceneVoiceEl.js) — открывать нечего: тап это обычная пауза, общий <audio> не трогаем
+    const spare = soundIsOn && !!blessedSceneVoice()
+    const locked = soundIsOn && !spare && sceneNeedsOwnGesture()
+    if (!spare) unlockSceneAudio()
+    // Звук включён, а аудио сцен закрыто (iOS, браузер отказал запасному элементу): этот тап только открывает его, сцену на паузу не ставим
     if (locked) { onSoundOn?.(); return }
     const on = !getFeedPaused()
     trackDedup(FEED_PAUSE, { module_id: moduleId, on }, `${moduleId}:${on}`)

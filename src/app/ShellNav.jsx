@@ -1,3 +1,4 @@
+import PersonaLogButton from '../features/admin/persona/PersonaLogButton.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { Video, UserRound, Trophy, Brain, Flame } from 'lucide-react'
 import { requestLessonsHome } from '../shared/lib/lessonsHomeEvent.js'
@@ -47,6 +48,8 @@ export default function ShellNav({ tab, setTab, memoryTab = 'normal', onMemoryTa
     <>
     {/* Строка «Здесь твои слова не потеряются» — вне <nav>: у панели will-change: transform, position: fixed внутри неё считался бы от панели */}
     <MemoryTabHello show={memoryHello} />
+    {/* «📤 лог» админа, пока он смотрит приложение как ученик (userMode здесь — «режим пользователя» ИЛИ «я новенький») */}
+    <PersonaLogButton isRealAdmin={isRealAdmin} userMode={userMode} tab={tab} />
     <nav className={navLocked ? 'shellV2Nav shellV2Nav--locked' : 'shellV2Nav'} aria-disabled={navLocked || undefined}>
       <button
         className={cls('feed')}

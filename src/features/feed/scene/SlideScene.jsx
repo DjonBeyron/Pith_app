@@ -8,10 +8,11 @@ import SlideSceneChips from './SlideSceneChips.jsx'
 import SceneTaskPanel from './SceneTaskPanel.jsx'
 import { useSceneTask } from './useSceneTask.js'
 import { useAfterPaint } from './useAfterPaint.js'
-import { useSceneNeedsGesture } from './useSceneNeedsGesture.js'
+import { useFeedSceneVoice } from './useFeedSceneVoice.js'
 import { useSceneAudioPrefetch } from './useSceneAudioPrefetch.js'
 import { useFeedFrame } from './useFeedFrame.js'
 import { isSolo } from '../../scene/v2/scenePit.js'
+import { sceneTrace } from '../../scene/v2/sceneTrace.js'
 import { sceneLayerMode, loopedScene, sceneSound, sceneRate } from './slideSceneRules.js'
 
 // SceneRenderer без memo перерисовывал всё SVG-дерево сцены на каждое изменение состояния задания (тап по микрофону, «Готово»: ~45 мс на
@@ -37,8 +38,8 @@ function SlideScene({
   soundOn = false, soundEverOn = false, onSoundOn, onSoundOff, onLock, frameIndex = null,
   // Слайд Пита (intro/feed/IntroFeedSlide.jsx); по умолчанию всё как было. once (true / false вместо null) — сцена у режиссёра не зациклена, а круг
   // заново запускается отсюда, пока once = false: правило можно менять на ходу, не пересобирая сцену; keepIdle — доигравшая сцена живёт дальше;
-  // mouthOnlyWithSound — рот только пока реплика слышна; audioOpen — звук сцены уже открыт своим элементом (iOS, sceneVoiceEl.js); onSceneState — состояние режиссёра
-  once = null, keepIdle = false, mouthOnlyWithSound = false, audioOpen = false, onSceneState = null,
+  // mouthOnlyWithSound — рот только пока реплика слышна; onSceneState — состояние режиссёра; audioWaitMs — сколько ждать начала звука реплики (иначе 7 с)
+  once = null, keepIdle = false, mouthOnlyWithSound = false, onSceneState = null, audioWaitMs = null,
 }) {
   const wanted = sceneLayerMode({ active, near, noVideo: !!perfFlags.noVideo })
   // скрытая вкладка: активный слайд стоит статичным кадром, речи нет. Режиссёр стартует ПОСЛЕ первого кадра нового слайда
@@ -48,15 +49,16 @@ function SlideScene({
   const ownLoop = once !== null
   const looped = useMemo(() => { const s = loopedScene(scene); return ownLoop && s ? { ...s, options: { ...s.options, loop: false } } : s }, [scene, ownLoop])
   const slow = useFeedSlow(slideKey)
-  // iOS: звук включён жестом на видео, а аудио сцен ещё закрыто — до первого жеста на сцене она звучит как «без звука», с чипом
-  const gestureLocked = useSceneNeedsGesture() && soundOn && !audioOpen
+  // Звук ленты — общий: на iOS голос сцены идёт через запасной элемент, открытый жестом включения звука (useFeedSceneVoice.js).
+  // gestureLocked — звук включён, а браузер его не дал: только тогда сцена идёт «без звука», с чипом (тап по нему открывает звук везде)
+  const gestureLocked = useFeedSceneVoice({ active, soundOn }).blocked
   const pb = useSlideScenePlay({ live, active, moduleId, soundOn, onSoundOn, onSoundOff })
   const task = useSceneTask({ scene, sceneId, active, live, apiRef: pb.apiRef, onLock, soundOn: soundOn && !gestureLocked })
   const taskState = task.onState
   const onState = useCallback(st => { onSceneState?.(st); if (once !== true) taskState(st) }, [onSceneState, once, taskState]) // once: круг заново не запускаем (повтор — taskState: «круг доиграл — заново»)
   // Реплику стало слышно посреди круга (включили звук на самом слайде) — сцена начинается сначала: со звуком она идёт один раз, целиком
   const wasOnce = useRef(once), { apiRef } = pb
-  useEffect(() => { if (live && once === true && wasOnce.current === false) apiRef.current?.restart?.(); wasOnce.current = once }, [once, live, apiRef])
+  useEffect(() => { if (live && once === true && wasOnce.current === false) { sceneTrace('слайд-сцена: реплику стало слышно посреди круга → сцена с начала (один раз)'); apiRef.current?.restart?.() } wasOnce.current = once }, [once, live, apiRef])
   useSceneAudioPrefetch({ scene, active, near }) // сосед: первая реплика в кэш озвучки заранее (useSceneAudioPrefetch.js)
   // Кадр сцены (useFeedFrame / feedFrameCalc.js): ноги котов — над блоком фразы и кнопкой, лишний верх уходит за край;
   // пол сцены продолжается вниз за viewBox (backgrounds.js), градиент корня (feed-scene.css) — только запасной фон под скелетоном
@@ -75,7 +77,7 @@ function SlideScene({
       ) : (
         <SceneRenderer
           scene={looped} mode={mode} active={active && tabVisible} paused={pb.paused || task.freeze}
-          frameIndex={frameIndex} sound={sceneSound(soundOn && !gestureLocked)} rate={sceneRate(slow)} showProgress={false} apiRef={pb.apiRef} onState={onState} keepIdle={keepIdle} mouthOnlyWithSound={mouthOnlyWithSound}
+          frameIndex={frameIndex} sound={sceneSound(soundOn && !gestureLocked)} rate={sceneRate(slow)} showProgress={false} apiRef={pb.apiRef} onState={onState} keepIdle={keepIdle} mouthOnlyWithSound={mouthOnlyWithSound} audioWaitMs={audioWaitMs}
         />
       )}
       {task.mounted && task.info && <SceneTaskPanel task={task} apiRef={pb.apiRef} total={scene?.timeline?.length ?? 0} />}

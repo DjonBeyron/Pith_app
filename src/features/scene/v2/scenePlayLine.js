@@ -112,7 +112,7 @@ export function makeScenePlayLine({
       cache.pin(part.audioUrl)
       const slot = cancels.push(null) - 1 // место файла — перед запасным вариантом, даже если onFail пришёл синхронно
       cancels[slot] = playAudio(part, audio, {
-        src, muted: !sound, rate: k, lowPower: !!o.lowPower, applyMouth, timers, v2: kind === 'original' ? v2Of(part, src) : null, lv: () => envOf(src, part.audioUrl), // функция: огибающая может досчитаться уже во время реплики
+        src, muted: !sound, rate: k, lowPower: !!o.lowPower, loadTimeoutMs: o.audioWaitMs ?? null, applyMouth, timers, v2: kind === 'original' ? v2Of(part, src) : null, lv: () => envOf(src, part.audioUrl), // функция: огибающая может досчитаться уже во время реплики
         onEnd: onDone, onMode: setMode, onStarted: kind === 'original' && onStarted ? ms => onStarted(index, ms) : undefined,
         onClock: kind === 'original' && onClock ? ms => onClock(index, ms) : undefined,
         onFail: reason => {

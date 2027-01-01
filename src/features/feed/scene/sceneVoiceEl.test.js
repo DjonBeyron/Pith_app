@@ -7,7 +7,7 @@ let proto, doc
 beforeEach(() => {
   resetSceneVoice()
   proto = vi.fn(() => Promise.resolve())
-  doc = { body: { appendChild: vi.fn() }, createElement: tag => ({ tagName: tag.toUpperCase(), style: {}, setAttribute: () => {}, remove: () => {}, pause: vi.fn(), play: (...a) => proto(...a) }) }
+  doc = { body: { appendChild: vi.fn() }, createElement: tag => ({ tagName: tag.toUpperCase(), style: {}, src: '', setAttribute: () => {}, remove: () => {}, pause: vi.fn(), play: (...a) => proto(...a) }) }
 })
 const bless = (deferred = true) => blessSceneVoice({ deferred: () => deferred, doc })
 
@@ -37,6 +37,28 @@ describe('sceneVoiceEl', () => {
     bless()
     await flush()
     expect(blessedSceneVoice()).toBeNull()
+  })
+
+  it('прогрев прерван не отказом (AbortError: реплика уже сменила src; ошибка файла тишины) — право звучать остаётся', async () => {
+    for (const name of ['AbortError', 'NotSupportedError']) {
+      resetSceneVoice()
+      proto.mockImplementation(() => Promise.reject(Object.assign(new Error('x'), { name })))
+      bless()
+      await flush()
+      expect(blessedSceneVoice()?.tagName, name).toBe('VIDEO')
+    }
+  })
+
+  it('реплика стартовала сразу за жестом (src уже не тишина) — пауза после прогрева её не обрывает', async () => {
+    bless()
+    const el = blessedSceneVoice()
+    el.src = 'https://r2/line.mp3'
+    await flush()
+    expect(el.pause).not.toHaveBeenCalled()
+    resetSceneVoice(); bless()
+    const quiet = blessedSceneVoice()
+    await flush()
+    expect(quiet.pause, 'на элементе всё ещё тишина — паузу ставим').toHaveBeenCalled()
   })
 
   it('отказ автозапуска реплики позже (NotAllowedError) — элемент отзывается, подписчики узнают; другие ошибки не отзывают', async () => {

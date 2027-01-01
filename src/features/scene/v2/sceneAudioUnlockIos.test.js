@@ -52,6 +52,47 @@ describe('аудио сцен и жест на видео (iOS)', () => {
   })
 })
 
+// Жалоба владельца v3.3.619 (iPhone, слайд Пита): включил звук чипом на слайде — «Пит сказал "Привет" и завис», чип вернулся. Причина:
+// реплика стартует сразу за жестом и меняет src общего <audio> — промис прогрева тишиной отклоняется AbortError, а это считалось отказом.
+describe('прогрев тишиной и реплика, стартовавшая сразу за жестом', () => {
+  const flush = () => new Promise(r => setTimeout(r, 0))
+  function env(outcome) {
+    const els = []
+    const mk = () => { const a = { src: '', setAttribute() {}, style: {}, remove() {}, pause: vi.fn(), play: () => outcome() }; els.push(a); return a }
+    vi.stubGlobal('navigator', { userAgent: IOS, platform: 'iPhone', maxTouchPoints: 5 })
+    vi.stubGlobal('document', { createElement: mk, body: { appendChild() {} } })
+    vi.stubGlobal('window', { speechSynthesis: { cancel() {}, speak() {}, getVoices: () => [] }, SpeechSynthesisUtterance: function () {} })
+    return els
+  }
+  const err = name => () => Promise.reject(Object.assign(new Error('x'), { name }))
+
+  it('AbortError (src сменила реплика) — аудио сцен остаётся открытым, чип не возвращается', async () => {
+    env(err('AbortError')); await load()
+    const seen = vi.fn(); mod.unlockSceneAudio(); mod.subscribeSceneAudio(seen)
+    await flush()
+    expect(mod.sceneAudioUnlocked()).toBe(true)
+    expect(mod.sceneNeedsOwnGesture()).toBe(false)
+    expect(seen).not.toHaveBeenCalled()
+  })
+
+  it('NotAllowedError — настоящий отказ браузера: закрыто, подписчики узнают', async () => {
+    env(err('NotAllowedError')); await load()
+    const seen = vi.fn(); mod.unlockSceneAudio(); mod.subscribeSceneAudio(seen)
+    await flush()
+    expect(mod.sceneAudioUnlocked()).toBe(false)
+    expect(seen).toHaveBeenCalled()
+  })
+
+  it('тишина доиграла, а на элементе уже реплика — паузу не ставим (не обрываем её); всё ещё тишина — ставим', async () => {
+    const els = env(() => Promise.resolve()); await load()
+    mod.unlockSceneAudio()
+    els[0].src = 'https://r2/line.mp3' // реплика стартовала до ответа прогрева
+    await flush()
+    expect(els[0].pause).not.toHaveBeenCalled()
+    if (els[1]) expect(els[1].pause).toHaveBeenCalled()
+  })
+})
+
 describe('вне iOS жест на видео открывает аудио сцен как раньше', () => {
   it('Android: unlockSceneAudioFromVideoGesture играет wav (speak не зовёт — синтез выключен)', async () => {
     stubEnv(ANDROID)

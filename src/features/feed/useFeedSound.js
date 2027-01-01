@@ -5,6 +5,7 @@ import { FEED_SOUND } from '../../shared/lib/analytics/eventNames.js'
 import { unlockSceneAudioFromVideoGesture } from '../scene/v2/sceneAudioUnlock.js'
 import { blessSceneVoice } from './scene/sceneVoiceEl.js'
 import { strace } from '../../shared/lib/soundGestureTrace.js'
+import { pLog } from '../../shared/lib/debug.js'
 
 // Звук ленты: первый тап по чипу включает его для всех слайдов и
 // запоминается между запусками. Если при холодном старте iOS заблокирует
@@ -43,7 +44,9 @@ export function useFeedSound() {
     // Аудио сцен (общий <audio> + speechSynthesis, sceneAudioUnlock.js) тем же жестом открываем только вне iOS: на iOS
     // это могло глушить <video> — там их открывает первый жест на слайде-сцене (SCENE_AUDIO_EAGER_UNLOCK)
     strace('handleSoundOn: состояние звука включено')
-    if (!unlockSceneAudioFromVideoGesture()) blessSceneVoice() // iOS: запасной приглушённый <video> под голос слайда-сцены (scene/sceneVoiceEl.js)
+    pLog(`[sound] звук ленты: ВКЛЮЧЁН жестом (был ${soundOn ? 'включён' : 'выключен'}, жест в этой сессии ${soundGesture ? 'уже был' : 'первый'})`)
+    // Звук ленты — один переключатель на все слайды: на iOS этим же жестом открывается запасной приглушённый <video> под голос ВСЕХ слайдов-сцен (scene/sceneVoiceEl.js, useFeedSceneVoice.js)
+    if (!unlockSceneAudioFromVideoGesture()) blessSceneVoice()
     // Аналитика: только реальное включение (звук ещё не играл в этой сессии), повтор в 1,5 с не пишем
     if (!(soundOn && soundGesture)) trackDedup(FEED_SOUND, { on: true }, 'on')
     soundGestureRef.current = true
@@ -54,6 +57,7 @@ export function useFeedSound() {
   // жест уже был дан раньше (soundGestureRef не трогаем), просто гасим звук
   function handleSoundOff() {
     fdbg('sound: user muted from pause overlay')
+    pLog('[sound] звук ленты: ВЫКЛЮЧЕН пользователем')
     trackDedup(FEED_SOUND, { on: false }, 'off')
     setSoundOn(false)
   }
@@ -63,6 +67,7 @@ export function useFeedSound() {
       return
     }
     fdbg('sound: blocked → откат soundOn=false')
+    pLog('[sound] звук ленты: браузер не дал автозвук на старте → выключен до жеста')
     setSoundOn(false)
   }
   // Реально играть со звуком можно только после жеста пользователя В ЭТОЙ сессии

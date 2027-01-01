@@ -69,13 +69,22 @@ export function subscribeSceneAudio(fn) {
   return () => listeners.delete(fn)
 }
 
+// Прогрев тишиной в жесте. Право звучать элемент получает в момент вызова play() в жесте, а не по исходу промиса: реплика, стартовавшая
+// сразу за жестом, меняет src — промис тишины отклоняется AbortError («прервано новой загрузкой»), и это НЕ отказ браузера (раньше сбрасывало
+// «открыто»: звук гас посреди первой реплики и возвращался чип — слайд Пита, v3.3.620). Отказ — только NotAllowedError. И паузу после
+// тишины ставим, только если на элементе всё ещё тишина: иначе она оборвала бы уже идущую реплику
 function unlockOne(a, label) {
   a.muted = false
   a.src = SILENCE
   const p = a.play()
   straceOutcome(label, p, a)
-  if (p?.then) p.then(() => { sceneTrace(`${label}: прогрев тишиной ok`); a.pause() }, e => { sceneTrace(`${label}: прогрев тишиной ОТКАЗ ${e?.name ?? e} (${audioState(a)})`); unlocked = false; emit() })
+  if (!p?.then) return
+  p.then(() => { sceneTrace(`${label}: прогрев тишиной ok`); if (onSilence(a)) a.pause() }, e => {
+    sceneTrace(`${label}: прогрев тишиной ${e?.name === 'NotAllowedError' ? 'ОТКАЗ' : 'прерван'} ${e?.name ?? e} (${audioState(a)})`)
+    if (e?.name === 'NotAllowedError') { unlocked = false; emit() }
+  })
 }
+const onSilence = a => String(a?.src ?? '').startsWith('data:audio/wav')
 
 // Зовётся только из обработчика пользовательского жеста
 // keepMain (по умолчанию false — как раньше): общий <audio> тишиной НЕ греть — вызывающий в этом же жесте сам запускает на нём настоящий файл

@@ -64,7 +64,9 @@ export function knownDurationSec(line, timings) {
 export function playLineAudio(line, audio, {
   src = null, muted = false, rate = 1, applyMouth = () => {}, lowPower = false, v2 = null, lv = null,
   onEnd, onFail, onMode, onStarted, onClock, timers = globalThis, raf, caf, now, isHidden,
+  loadTimeoutMs = null, // сколько ждать начала звука до повтора / отказа (по умолчанию LOAD_TIMEOUT_MS; слайд Пита в ленте ждёт меньше)
 } = {}) {
+  const waitMs = Number.isFinite(loadTimeoutMs) && loadTimeoutMs > 0 ? loadTimeoutMs : LOAD_TIMEOUT_MS
   if (!audio || !line?.audioUrl) { onFail?.(audio ? 'no-url' : 'no-element'); return () => {} }
   const token = ++seq
   owners.set(audio, token)
@@ -153,7 +155,7 @@ export function playLineAudio(line, audio, {
   }
   function onLoadTimeout() {
     if (done || started) return
-    tr(`не зазвучал за ${LOAD_TIMEOUT_MS / 1000} с (${audioState(audio)}) ${retried ? '→ отказ' : '→ повтор'}`)
+    tr(`не зазвучал за ${waitMs / 1000} с (${audioState(audio)}) ${retried ? '→ отказ' : '→ повтор'}`)
     if (!retried) retry()
     else finish(true, 'load-timeout')
   }
@@ -169,7 +171,7 @@ export function playLineAudio(line, audio, {
   }
 
   function start() {
-    loadTimer = timers.setTimeout(onLoadTimeout, LOAD_TIMEOUT_MS)
+    loadTimer = timers.setTimeout(onLoadTimeout, waitMs)
     let p
     try {
       try { audio.currentTime = 0 } catch { /* до метаданных может бросить */ }

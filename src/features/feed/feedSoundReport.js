@@ -1,5 +1,6 @@
 import { straceLines, mediaState } from '../../shared/lib/soundGestureTrace.js'
 import { soundCtxState } from '../../shared/lib/sounds.js'
+import { blessedSceneVoice, sceneVoiceWhy } from './scene/sceneVoiceEl.js'
 import { sceneAudioUnlocked, SCENE_AUDIO_EAGER_UNLOCK, sceneUnlockDeferred, forEachSceneAudio } from '../scene/v2/sceneAudioUnlock.js'
 
 // Секция DBG-панели «звук (жест)»: что было в последнем тапе по звуку и каково состояние звука сейчас.
@@ -18,6 +19,7 @@ export function feedSoundReport() {
     `AudioContext (звуки интерфейса): ${soundCtxState() ?? 'не создан'}`,
     `speechSynthesis: ${ss ? `speaking=${ss.speaking} paused=${ss.paused} pending=${ss.pending}` : 'нет'}`,
     `аудио сцен: открыто=${sceneAudioUnlocked()} EAGER=${SCENE_AUDIO_EAGER_UNLOCK} отложено до жеста на сцене=${sceneUnlockDeferred()} <audio>: ${aud.join(' | ') || 'нет'}`,
+    `голос слайдов-сцен (запасной элемент, общий звук ленты): ${blessedSceneVoice() ? `открыт, ${mediaState(blessedSceneVoice())}` : `не открыт — ${sceneVoiceWhy()}`}`,
     `видео пула (${vids.length}):`,
     ...vids,
     'трасса последнего жеста звука:',

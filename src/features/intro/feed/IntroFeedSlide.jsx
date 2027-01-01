@@ -35,7 +35,7 @@ export default function IntroFeedSlide({
         <SlideScene
           key={s.variant} scene={scene} slideKey={slideKey} moduleId={mod.id} active={active} near={near} tabVisible={tabVisible}
           soundOn={soundOn} soundEverOn={soundEverOn} onSoundOn={onSoundOn} onSoundOff={onSoundOff} onLock={onLock}
-          once={snd.once} keepIdle mouthOnlyWithSound audioOpen={snd.audioOpen} onSceneState={snd.onSceneState}
+          once={snd.once} keepIdle mouthOnlyWithSound audioWaitMs={snd.waitMs} onSceneState={snd.onSceneState}
         />
       )}
       <div className="feedPauseGuard" aria-hidden="true" />

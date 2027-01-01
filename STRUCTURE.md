@@ -1519,6 +1519,14 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/intro/feed/IntroFeedSlide.jsx` | Слайд-приглашение Пита в ленте |
 | `src/features/intro/feed/IntroPlate.jsx` | Плашка «Пит ждёт: сыграем?» |
 | `src/features/intro/feed/IntroBelt.jsx` | Бутафорский «конвейер» за спиной Пита на его слайде ленты: 10 пилюль в стиле игры на одной ленте, одна CSS-анимация |
+| `src/features/feed/scene/useFeedSceneVoice.js` | Звук ленты один на все слайды-сцены: запасной элемент голоса активному слайду, чип только при отказе браузера |
+| `src/features/admin/persona/PersonaLogButton.jsx` | «📤 лог» для админа в режиме «я новенький» / «режим пользователя» |
+| `src/features/admin/persona/personaLog.js` | Правило, кому видна кнопка лога |
+| `src/features/admin/persona/personaLog.test.jsx` | Тест правила кнопки лога |
+| `src/styles/persona-log.css` | Стили кнопки лога в режиме новичка |
+| `src/features/intro/feed/introSound.test.js` | Правила субтитра слайда Пита и общего звука |
+| `src/features/scene/v2/sceneLineStuck.test.js` | Сцена не зависает при сбое звука реплики |
+| `e2e/newbie-feed-sound.spec.js` | Общий звук ленты, сбои звука второй реплики, кнопка лога |
 | `src/features/admin/speech/summary/voiceSummary.js` | Сводка «Что не озвучено»: разделы, счёт, строка состояния |
 | `src/features/admin/speech/summary/voiceSummaryLoad.js` | Данные сводки одним пакетом с кэшем на минуту |
 | `src/features/admin/speech/summary/voiceSummaryRun.js` | «Озвучить недостающие» раздела с займом кредитов |

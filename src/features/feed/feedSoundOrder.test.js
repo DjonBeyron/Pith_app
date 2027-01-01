@@ -33,7 +33,8 @@ describe('порядок жеста звука', () => {
     const p = read('./scene/useSlideScenePlay.js')
     expect(p).toMatch(/sceneNeedsOwnGesture\(\)/)
     expect(p).toMatch(/unlockSceneAudio\(\)/)
-    expect(read('./scene/SlideScene.jsx')).toMatch(/useSceneNeedsGesture\(\)/)
+    expect(read('./scene/SlideScene.jsx')).toMatch(/useFeedSceneVoice\(/)
+    expect(read('./scene/useFeedSceneVoice.js')).toMatch(/useSceneNeedsGesture\(\)/)
   })
 
   it('DBG-панель показывает секцию звука', () => {
