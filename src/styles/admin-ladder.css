@@ -90,3 +90,5 @@
 .ldIconOn { border-color: #b6fe3b; color: #b6fe3b; }
 .ldMute { flex-shrink: 0; align-self: center; width: 40px; font-size: 10px; line-height: 1.1; text-align: center; color: #777; }
 
+/* Игра готова, но её стоит дополнить (меньше 12 слов) — жёлтым, не красным */
+.ldHead_warn .ldHeadText { color: #fbbf24; }

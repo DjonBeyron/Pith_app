@@ -39,12 +39,13 @@ function mount() {
   box.dataset.testid = 'fake-intro'
   box.style.cssText = 'position:fixed;inset:0;z-index:999;background:#101216;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center'
   const mk = (id, text, fn) => { const b = document.createElement('button'); b.dataset.testid = id; b.textContent = text; b.style.cssText = 'font-size:18px;padding:12px 20px'; b.onclick = fn; box.appendChild(b) }
-  mk('fake-intro-play', 'сыграть', () => { const o = window.__introOutcome; props.deps.api.introPlaying(); props.deps.api.introPlayed(o); setTimeout(() => { drop(); props.onSaid(o) }, 400) })
+  mk('fake-intro-play', 'сыграть', () => { const o = window.__introOutcome; props.deps.api.introPlaying(); props.deps.api.introPlayed(o); setTimeout(() => { played = true; drop(); props.onSaid(o) }, 400) })
   mk('fake-intro-leave', 'бросить', () => { props.deps.api.introPlaying(); props.deps.api.introAborted(); drop(); props.onClose({ started: true, aborted: true }) })
   mk('fake-intro-close', 'закрыть', () => { drop(); props.onClose({ started: false, aborted: false }) })
   document.body.appendChild(box)
 }
-export default function FakeIntroOverlay(p) { props = p; queueMicrotask(mount); return null }
+let played = false // игра сыграна: слой под окном итога остаётся смонтированным (как настоящий), но заново кнопки не рисует
+export default function FakeIntroOverlay(p) { props = p; if (!played) queueMicrotask(mount); return null }
 `
 const js = body => ({ status: 200, contentType: 'application/javascript', body })
 

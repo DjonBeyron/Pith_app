@@ -13,7 +13,10 @@ export const INTRO_RETRY_MS = 500
 export const INTRO_TRIES = 4
 
 const hub = () => { const subs = new Set(); return { on: fn => { subs.add(fn); return () => subs.delete(fn) }, emit: info => { for (const fn of [...subs]) { try { fn(info) } catch { /* слушатель не ломает итог игры */ } } } } }
-const result = hub(), said = hub()
+const result = hub(), said = hub(), pass = hub()
+/** Подписка «ученик ответил „не знаю“»: fn(слово) → отписка */
+export const onIntroPass = pass.on
+export const emitIntroPass = pass.emit
 /** Подписка на счёт сыгранной игры-знакомства: fn({ plan, res, tap, ru }) → отписка */
 export const onIntroResult = result.on
 export const emitIntroResult = result.emit

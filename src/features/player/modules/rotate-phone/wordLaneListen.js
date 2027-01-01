@@ -3,6 +3,7 @@
 // Микрофон открывается внутри start() (getUserMedia; доступ ученик дал заранее), модель берётся из voskRuntime (прогрета при входе в урок). Нет модели — status 'unavailable':
 // игра переходит на ручной режим (тап по микрофону = одно произнесённое слово). Уровень голоса (RMS кусков звука) идёт в level — им дышат кольца микрофона.
 // Заход кончается сам (все повторы услышаны / пауза / потолок записи); не хватает слов — следующий заход начинается автоматически, счёт копится, пока не выйдет общее время OVERALL_MS.
+import { heardPass } from '../../../pitrace/intro/introPass.js'
 import { runtimeOf } from '../../../../shared/lib/vosk/voskRuntimes.js'
 import { startListening } from '../../../../shared/lib/vosk/voskEngine.js'
 import { cleanPartial } from '../../../../shared/lib/vosk/voskResult.js'
@@ -45,7 +46,7 @@ export const MISS_SETTLE_MS = 550 // «чужое слово» из чернов
  * trace: true (слушатель фраз «Скажи», racePhraseListen.js) — ещё и onDebug('gate', { open, rms }) — затвор тишины открылся / закрылся, и onDebug('partial-same', { raw }) — черновик Vosk с тем же текстом.
  * flush(ms) — дубль закончен: просит у Vosk итог текущего захода (stop), ждёт его (не дольше ms) и больше заходов не начинает; после него words() полные. Зависимости подставляются в тестах.
  */
-export function createWordListener({ word, targets: targetsIn, expected = SLOT_COUNT, maxWords = SLOT_COUNT, getStream = null, isHeld = () => false, onChange, onDebug = null, gate = true, trace = false, restartMs = RESTART_MS, lang = 'en', earRule = false, noVosk = false, runtime = runtimeOf(lang), listen = startListening, micGain = readMicGain, level = createRmsLevel(), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function createWordListener({ word, targets: targetsIn, expected = SLOT_COUNT, maxWords = SLOT_COUNT, getStream = null, isHeld = () => false, onChange, onDebug = null, gate = true, trace = false, restartMs = RESTART_MS, lang = 'en', earRule = false, noVosk = false, pass = null, runtime = runtimeOf(lang), listen = startListening, micGain = readMicGain, level = createRmsLevel(), now = () => Date.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   const targets = targetsIn?.length ? targetsIn : [word]
   let seq = [], misses = 0            // накоплено за все заходы
   let base = { seq: [], misses: 0 }   // накоплено до текущего захода
@@ -70,7 +71,7 @@ export function createWordListener({ word, targets: targetsIn, expected = SLOT_C
   let hitTimer = 0    // русская модель: ожидание, устоится ли попадание из черновика (RU_SETTLE_MS)
   let pend = null     // русская модель: неподтверждённый счёт из черновика (seq), его возьмёт таймер или итог
   let said = { partial: '', final: '' } // что распознаватель услышал с последнего resetSaid(): журнал слова прохода B
-  const settleRu = lang === 'ru'
+  const settleRu = lang === 'ru'; let passed = 0 // passed — сколько раз услышано «не знаю» (игра-знакомство)
   const voice = createEarVoice({ now }) // «голос или тишина»: один счётчик на правило слова и на затвор тишины движка (voskVoice.js) — что правило назвало голосом, то ушло в Vosk
   const ear = earRule ? createWordEar({ targets, lang, now, voice, own: JSON.parse(targetGrammar(targets, 1, null, lang) ?? '[]').flatMap(f => f.split(' ')), hit: t => analyzeTargets(t, targets, true, lang).seq.length > 0, log: s => { pLog(`[word-ear] ${s}`); onDebug?.('ear', { text: s }) } }) : null // честный зачёт слова (wordEarRule.js)
   const tapOnly = () => (typeof noVosk === 'function' ? !!noVosk() : !!noVosk) // функция — тап включили по ходу (русская модель не включилась, stage.demote)
@@ -82,7 +83,8 @@ export function createWordListener({ word, targets: targetsIn, expected = SLOT_C
     if (patch.heard != null) heard = patch.heard
     if (patch.tail !== undefined) tail = patch.tail
     if (patch.heardAt) heardAt = patch.heardAt
-    onChange?.({ status, hits: seq.length, seq, misses, heard, tail, heardAt, ...(patch.error ? { error: patch.error } : {}) })
+    if (patch.pass) passed += 1 // игра-знакомство: услышано «не знаю» (pass — фразы, pitrace/intro/introPass.js)
+    onChange?.({ status, hits: seq.length, seq, misses, heard, tail, heardAt, ...(pass ? { pass: passed } : {}), ...(patch.error ? { error: patch.error } : {}) })
   }
   const remaining = () => Math.max(1, expected - base.seq.length) // сколько слов ещё ждём (заход закрывается, когда услышаны все); что делать дальше, решает конвейер (wordLaneStudent)
 
@@ -117,7 +119,7 @@ export function createWordListener({ word, targets: targetsIn, expected = SLOT_C
       waitedAt ??= now()
       if (now() - waitedAt < (snap.expecting ? SWITCH_WAIT_MS : MODEL_WAIT_MS)) { publish({ status: 'starting' }); timer = setTimer(() => { if (!disposed && !cur && !closing) run() }, WAIT_POLL_MS); return }
     }
-    const grammar = model ? earGrammar(targetGrammar(targets, maxWords, null, lang), ear?.decoys) : null
+    const grammar = model ? earGrammar(earGrammar(targetGrammar(targets, maxWords, null, lang), ear?.decoys), pass) : null
     if (!model || !grammar) { if (waitedAt != null) pLog(`[word-lane] модель ${lang} не дождались за ${now() - waitedAt} мс`); publish({ status: 'unavailable' }); return }
     onDebug?.('grammar', { targets, grammar })
     const session = { handle: null, stopped: false }
@@ -130,6 +132,8 @@ export function createWordListener({ word, targets: targetsIn, expected = SLOT_C
       if (!session.stopped && !closing) stop()
     }
     const part = (raw, final, stats = null) => {
+      if (session.passed) return
+      if (pass && heardPass(raw, final, pass) && !analyzeTargets(raw, targets, final, lang).seq.length) { session.passed = true; clearTimer(missTimer); clearTimer(hitTimer); pend = null; onDebug?.('pass', { raw, final }); publish({ pass: true, heard: String(raw ?? '').trim(), heardAt: now(), tail: null }); if (!final && !session.stopped && !closing) stop(); return } // игра-знакомство: «не знаю» — не промах: слово уходит, следующий заход слушает следующее
       const r = analyzeTargets(ear ? ear.neutral(raw) : raw, targets, final, lang)
       const heardText = String(raw ?? '').trim()
       if (heardText) said = { ...said, [final ? 'final' : 'partial']: heardText }

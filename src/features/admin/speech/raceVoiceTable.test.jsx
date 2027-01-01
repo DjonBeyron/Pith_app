@@ -105,7 +105,7 @@ describe('таблица и блок', () => {
   })
   it('свёрнута по умолчанию: только заголовок «Озвучка Пита» и сводка', () => {
     const h = html({ open: false })
-    expect(h).toContain('Озвучка Пита'); expect(h).toContain('aria-expanded="false"'); expect(h).toContain(`озвучено 1 из ${ALL}`); expect(h).not.toContain('rv-row-')
+    expect(h).toContain('Встряхни память → реплики Пита'); expect(h).toContain('aria-expanded="false"'); expect(h).toContain(`озвучено 1 из ${ALL}`); expect(h).not.toContain('rv-row-')
   })
   it('блок: сверху одна «Встряхнём память» (режим по умолчанию), ниже «Озвучка Пита», всё прежнее — в свёрнутом «Старое (old), не в прод»', () => {
     vi.stubGlobal('localStorage', { getItem: () => null, setItem() {} })

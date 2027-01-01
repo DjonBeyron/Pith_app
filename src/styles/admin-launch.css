@@ -49,3 +49,6 @@
 .lnItemId { color: #666; font-size: 11px; overflow-wrap: anywhere; }
 .lnItemNote { color: #999; font-style: normal; font-size: 11px; }
 @media (max-width: 340px) { .lnShort { max-width: 96px; } .lnTitle { overflow-wrap: break-word; } }
+/* «Выполнено, но стоит поправить» — жёлтым (в счёт выполненных входит): короткая лесенка первой игры */
+.lnPart_warn { color: #fbbf24; }
+.lnRow_soft .lnMark { background: #fbbf24; }

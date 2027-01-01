@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { rowVoice, needsVoiceOnly, voiceErr } from './ladderSteps.js'
 import LadderRowEdit from './LadderRowEdit.jsx'
+import { levelLabel } from './ladderForm.js'
 
 // Слова первой игры по порядку — одной строкой каждое: номер, слово — перевод, уровень, ▶ (слово и перевод подряд; «без звука»,
 // пока не озвучено) и ✎ «Изменить» (LadderRowEdit.jsx: уровень, место, убрать, отдельная озвучка; раскрыта одна строка).
@@ -21,7 +22,7 @@ export default function LadderRows({ view, edit = null, voice = null, disabled =
             <div className="ldRowTop">
               <span className="ldNum">{i + 1}</span>
               <span className="ldText"><span className="ldWord">{r.word}</span> <span className="ldTr">— {r.translation || 'нет перевода'}</span></span>
-              <span className="ldLevel">{r.level}</span>
+              <span className="ldLevel">{levelLabel(r.level)}</span>
               {edit && (v?.both
                 ? <button type="button" className="ldIcon ldIconPlay" onClick={() => voice.play([v.word, v.ru])} aria-label={`Послушать ${r.word}`}>▶</button>
                 : <span className="ldMute">без звука</span>)}

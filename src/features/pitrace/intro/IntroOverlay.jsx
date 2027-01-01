@@ -7,7 +7,7 @@ import { pLog } from '../../../shared/lib/debug.js'
 import { plural } from '../../../shared/lib/plural.js'
 import { introReady, WHY_TEXT } from './introReady.js'
 import { createIntroSession } from './introSession.js'
-import { onIntroResult, onIntroSaid } from './introFinish.js'
+import { onIntroResult, onIntroSaid, onIntroPass } from './introFinish.js'
 import RaceLoadHints from '../load/RaceLoadHints.jsx'
 import '../../../styles/say-aloud.css'
 import '../../../styles/learn-race.css'
@@ -24,7 +24,7 @@ import '../../../styles/learn-race.css'
 // «Сыграна до итога» — пришёл счёт игры (introFinish.onIntroResult шлёт его на экране итога): выход раньше счёта не шлёт, поэтому брошенная игра итогом не станет. Логика — introSession.js.
 const INTRO_HINT_PLAN = { intro: true } // пока план грузится, подсказки уже идут
 const readHudXp = () => parseInt(document.querySelector('[data-testid="wl-xp"]')?.textContent ?? '', 10) || 0 // счётчик XP игры (WordLaneXp.jsx): «N XP»
-const words = n => `${n} ${plural(n, 'слово', 'слова', 'слов')}`
+const wordsGen = n => `${n} ${plural(n, 'слова', 'слов', 'слов')}` // «до 15 слов»: игра может закончиться раньше (ранняя остановка, introStop.js)
 
 export default function IntroOverlay({ ready = null, onDone, onSaid, onClose, closable = true, forceDebug = false, askAuto = null, deps = {} }) {
   const { loadReady = introReady, api = { introPlaying, introAborted, introPlayed } } = deps
@@ -46,6 +46,7 @@ export default function IntroOverlay({ ready = null, onDone, onSaid, onClose, cl
   useEffect(() => { Object.assign(ses.box, { onDone, onSaid, onClose, ladder: game?.ladder ?? [] }) })
   useEffect(() => onIntroResult(ses.result), [ses])
   useEffect(() => onIntroSaid(ses.said), [ses])
+  useEffect(() => onIntroPass(ses.pass), [ses])
   const idle = status.phase === 'wait' && !status.busy && status.ready
   const start = () => { ses.start(); startRef.current?.() }
 
@@ -55,7 +56,7 @@ export default function IntroOverlay({ ready = null, onDone, onSaid, onClose, cl
         <p className="sayTitle">Встряхни память</p>
         {!game && <p className="saySub" data-testid="intro-loading">Готовлю игру…</p>}
         {game && !plan && <p className="saySub" data-testid="intro-why">{WHY_TEXT[game.why] ?? 'Игра пока не собирается'}</p>}
-        {plan && <p className="saySub" data-testid="intro-sub">Небольшая игра: {words(game.ladder.length)}, от простых к трудным</p>}
+        {plan && <p className="saySub" data-testid="intro-sub">Небольшая игра: до {wordsGen(game.ladder.length)}, от простых к трудным</p>}
         {plan && status.problem && <p className="rcNeed" role="alert" data-testid="intro-problem">{status.problem}</p>}
         {plan && <button type="button" className="sayBtn" onClick={start} disabled={!idle} data-testid="intro-begin">{idle ? 'Начать' : status.phase === 'wait' ? 'Готовлю игру…' : 'Игра идёт'}</button>}
         {node && <RotatePhoneModule node={node} bare forceDebug={forceDebug} startRef={startRef} onStatus={setStatus} onDone={ses.gameDone} askAuto={askAuto} />}

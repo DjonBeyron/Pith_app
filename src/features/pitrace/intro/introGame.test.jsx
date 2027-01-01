@@ -6,7 +6,8 @@ import { introReady } from './introReady.js'
 import { introOutcome, levelTaken, topLevel } from './introOutcome.js'
 import { setRuReady } from '../raceRu.js'
 import { finishIntro, sayIntroDone, onIntroResult, onIntroSaid, INTRO_DONE_LINE, INTRO_TRIES } from './introFinish.js'
-import { INTRO_LINES, INTRO_LINE_IDS } from './introLines.js'
+import { INTRO_LINES, INTRO_LINE_IDS, INTRO_GAME_IDS } from './introLines.js'
+import { STORY_LINES } from './introStoryLines.js'
 import { INTRO_ROUND, MODES, RACE_ROUNDS } from '../raceOnly.js'
 import { sprintWords, catchWords } from '../raceWords.js'
 import { raceStartId } from '../raceTexts.js'
@@ -125,7 +126,7 @@ describe('обычная игра от знакомства не меняетс�
     expect(b).not.toEqual(a) // у обычной игры порядок B — свой (по семени)
   })
   it('каталог: реплики знакомства — свой список с ключами intro_*, список реплик гонки прежний; правила текста те же', () => {
-    expect(INTRO_LINE_IDS).toEqual(['intro_start', 'intro_start_tap', 'intro_done', 'intro_invite_hi', 'intro_invite_name', 'intro_invite', 'intro_invite_again', 'intro_later_ok', 'intro_later_back', 'intro_later_why']) // после intro_done — реплики слайда ленты, в игре не звучат
+    expect(INTRO_LINE_IDS.slice(0, 12)).toEqual(['intro_start', 'intro_start_tap', 'intro_pass', 'intro_pass_tap', 'intro_done', 'intro_invite_hi', 'intro_invite_name', 'intro_invite', 'intro_invite_again', 'intro_later_ok', 'intro_later_back', 'intro_later_why']); expect(INTRO_LINE_IDS.slice(12)).toEqual(STORY_LINES.map(l => l.id)); expect(INTRO_LINE_IDS).toHaveLength(29); expect(INTRO_GAME_IDS).toEqual(['intro_start', 'intro_start_tap', 'intro_pass', 'intro_pass_tap', 'intro_done']) // после intro_done — реплики слайда ленты, в игре не звучат
     expect(RACE_LINE_IDS.some(id => id.startsWith('intro_'))).toBe(false)
     const ids = CAT_LINES.map(l => l.id)
     for (const id of INTRO_LINE_IDS) expect(ids).toContain(id)

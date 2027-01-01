@@ -122,7 +122,7 @@ export default function AdminV2({ onOpenCanvas, onOpenProduction, onOpenCards, o
           Достижения
         </button>
         <button className={sub === 'speech' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('speech')}>
-          Голос{voiceNeed?.total > 0 && <span className="avTabAlert" title={`Нужно озвучить: ${voiceNeed.text}`} data-testid="av-voice-need">{voiceNeed.total}</span>}
+          Голос{voiceNeed?.total > 0 && <span className="avTabAlert" title={voiceNeed.text} data-testid="av-voice-need">{voiceNeed.total}</span>}
         </button>
         <button className={sub === 'localtts' ? 'avTab avTabActive' : 'avTab'} onClick={() => setSub('localtts')}>
           Озвучка ПК
@@ -160,7 +160,7 @@ export default function AdminV2({ onOpenCanvas, onOpenProduction, onOpenCards, o
       {sub === 'review' && <div className="shellV2Panel"><AdminReviewTab /></div>}
       {sub === 'catch' && <div className="shellV2Panel"><AdminCatchTab /></div>}
       {sub === 'achievements' && <div className="shellV2Panel"><AdminAchievementsTab /></div>}
-      {sub === 'speech' && <div className="shellV2Panel"><AdminSpeechTab /></div>}
+      {sub === 'speech' && <div className="shellV2Panel"><AdminSpeechTab onOpenSub={setSub} /></div>}
       {sub === 'localtts' && <div className="shellV2Panel"><AdminLocalTtsTab /></div>}
       {sub === 'start' && <div className="shellV2Panel"><AdminStartTab /></div>}
       {sub === 'signals' && <div className="shellV2Panel"><AdminSignalsTab learnView={learnView} /></div>}

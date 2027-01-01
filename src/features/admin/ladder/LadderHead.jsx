@@ -4,7 +4,7 @@ import HelpButton from '../launch/help/HelpButton.jsx'
 // тонкая строка трёх шагов. head — ladderHead.ladderHead(...), steps — ladderSteps.ladderSteps(...) (null, пока своей лесенки нет).
 const STEPS = [['words', 'Слова'], ['voice', 'Озвучка'], ['save', 'Сохранить']]
 const NUM = ['①', '②', '③']
-const TESTID = { voice: 'ladder-voice-all', save: 'ladder-save', preset: 'ladder-use-preset' }
+const TESTID = { voice: 'ladder-voice-all', save: 'ladder-save', preset: 'ladder-use-preset', fill: 'ladder-fill' }
 
 export default function LadderHead({ head, steps, busy, onAction }) {
   const p = steps?.sound.progress

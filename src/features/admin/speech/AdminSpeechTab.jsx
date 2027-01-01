@@ -29,6 +29,7 @@ import GameTestBlock from './GameTestBlock.jsx'
 import OtherLinesAudit from './OtherLinesAudit.jsx'
 import SpeechMemo from './SpeechMemo.jsx'
 import SpeechCaptureMemo from './SpeechCaptureMemo.jsx'
+import VoiceSummary from './summary/VoiceSummary.jsx'
 import '../../../styles/admin-speech.css'
 
 // «Сеанс» = с открытия страницы приложения (а не вкладки админки)
@@ -36,7 +37,7 @@ const SESSION_START = Math.round(performance.timeOrigin || Date.now())
 
 // Админ → «Голос»: пробная страница Web Speech API на реальных телефонах (перед модулем «Сказать фразу»).
 // Ничего не пишем в БД и не шлём на сервер, звук не сохраняем; микрофон — только по тапу «Сказать». Пока вкладка видна, звуки приложения и «разблокировки» молчат (useTabSilence).
-export default function AdminSpeechTab() {
+export default function AdminSpeechTab({ onOpenSub = null }) {
   const rootRef = useRef(null)
   useTabSilence(rootRef)
   const [caps] = useState(getCapabilities)
@@ -81,6 +82,7 @@ export default function AdminSpeechTab() {
       <div className="aeHead"><span className="aeTitle">Голос (проба распознавания речи)</span></div>
       <p className="aeHint">Тест Web Speech API перед модулем «Сказать фразу». Ничего не отправляется на наш сервер и не сохраняется, кроме журнала в этом браузере.</p>
       {/* v3.3.344 (владелец: «режимы запуска звука закинь тоже в олд, встряхни память в самом верху, а таймлайн под ним компактно. два олда объедини»): «Встряхнём память» → таймлайн одной строкой → ОДНО «Старое» */}
+      <VoiceSummary onOpenSub={onOpenSub} />
       <RaceOldSlot.Provider value={oldSlot}>
       <RaceBlock />
       <VoiceGuide />

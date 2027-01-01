@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 
 const BASE = process.env.BASE || 'http://127.0.0.1:5497/_stand/race/intro.html'
 const OUT = process.env.OUT || '/tmp/race-intro', ASK = process.env.ASK || 'voice', NAME = process.env.NAME || `intro-${ASK}`
+const PASS = new Set((process.env.PASS || '').split(',').filter(Boolean).map(Number)) // PASS=0,1 — на этих шагах драйвер отвечает «не знаю» (голосом — говорит, пальцами — выбирает пилюлю «не знаю»)
 const MISS = new Set((process.env.MISS || '').split(',').filter(Boolean).map(Number)), LEAVE = Number(process.env.LEAVE || 0)
 mkdirSync(OUT, { recursive: true })
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -67,10 +68,14 @@ while (Date.now() < end) {
     const pill = await page.evaluate(cap => { const el = [...document.querySelectorAll('.wlPill[data-held][data-cap]:not([data-fail]):not([data-lock]):not([data-rise])')].filter(e => e.getAttribute('data-cap') === cap).map(e => e.getBoundingClientRect()).sort((x, y) => x.top - y.top)[0]; return el && el.top > 60 && el.bottom < 640 ? { x: el.left + el.width / 2, y: el.top + el.height / 2 } : null }, st.cap) // самая верхняя пилюля с этой подписью — новая (ниже может ещё уезжать чужой вариант прошлого шага)
     if (pill) {
       st.done = true
-      const inA = r.sid === 'sprint' || r.sid === 'catch', skip = inA && MISS.has(passA) // проход знакомства один (catch); у прежних записей — проход A (sprint)
+      const inA = r.sid === 'sprint' || r.sid === 'catch', skip = inA && MISS.has(passA), pass = inA && PASS.has(passA) // проход знакомства один (catch); у прежних записей — проход A (sprint)
       if (inA) passA += 1
       await shot(`20-pill-${r.sid}`)
       if (skip) console.log(`шаг ${st.n} (${r.sid}): «${st.word}» — молчу (ошибка)`)
+      else if (pass && ASK === 'tap') {
+        const no = await page.evaluate(() => { const el = [...document.querySelectorAll('.wlPill[data-cap="не знаю"]:not([data-fail])')].map(e => e.getBoundingClientRect()).sort((x, y) => x.top - y.top)[0]; return el ? { x: el.left + el.width / 2, y: el.top + el.height / 2 } : null })
+        console.log(`шаг ${st.n}: «${st.word}» — выбираю «не знаю»${no ? '' : ' (пилюли «не знаю» НЕТ)'}`); await shot('22-pass-pill'); if (no) await page.touchscreen.tap(no.x, no.y)
+      } else if (pass) { console.log(`шаг ${st.n}: «${st.word}» — говорю «не знаю»`); st.say = 'не знаю'; st.said = Date.now(); await page.evaluate(t => window.__sayQueue.push(t), st.say) }
       else if (ASK === 'tap') await page.touchscreen.tap(pill.x, pill.y)
       else { st.say = r.act === 'catch' ? (TR[st.word] ?? st.tr).replace(/-/g, ' ') : st.word; st.said = Date.now(); await page.evaluate(t => window.__sayQueue.push(t), st.say) }
       st.skip = skip
@@ -79,7 +84,7 @@ while (Date.now() < end) {
   }
   await sleep(70)
 }
-if (await page.$('[data-testid="race-summary"]')) {
+if (process.env.FLOW !== '1' && await page.$('[data-testid="race-summary"]')) { // в сценарии (FLOW) экран итога игры закрыт окном Пита «Далее» — его ученик не видит
   await sleep(600); await shot('30-summary-hidden-while-line')
   await page.waitForFunction(() => { const el = document.querySelector('[data-testid="race-summary"]'); return el && getComputedStyle(el).opacity === '1' && getComputedStyle(el).visibility !== 'hidden' }, null, { timeout: 20000 }).catch(() => {})
   await sleep(1200); await shot('31-summary')
@@ -89,6 +94,11 @@ if (await page.$('[data-testid="race-summary"]')) {
 }
 if (process.env.FLOW === '1') { // после реплики Пита: слой игры снят, вкладка «Память» появилась, идёт рассказ
   const tSaid = Date.now()
+  await page.waitForSelector('[data-testid="intro-result"]', { timeout: 30000 }); await sleep(700); await shot('59-result')
+  console.log('поверх всего — окно итога:', await page.evaluate(() => !!document.elementFromPoint(20, 20)?.closest('.introResult')), '· экран итога игры под ним:', !!(await page.$('[data-testid="race-summary"]'))) // окно итога: во вкладку ведёт только «Далее»
+  console.log('окно итога:', JSON.stringify(await page.evaluate(() => ({ lines: [...document.querySelectorAll('[data-testid="intro-result"] .pitWinBubble')].map(e => e.textContent), buttons: [...document.querySelectorAll('[data-testid="intro-result"] button')].map(b => b.textContent), xp: document.querySelector('[data-testid="intro-result-xp"]')?.textContent ?? null, story: !!document.querySelector('[data-testid="intro-story"]'), step: JSON.parse(localStorage.getItem('pithy_intro_v1') || 'null')?.step }))))
+  await sleep(2500); console.log('через 2,5 с окно на месте:', !!(await page.$('[data-testid="intro-result"]')), '· рассказ не открылся сам:', !(await page.$('[data-testid="intro-story"]')))
+  await page.click('[data-testid="intro-result-next"]')
   await page.waitForSelector('[data-nav="learn"]', { timeout: 15000 }); await sleep(250); await shot('60-tab-pop')
   console.log('вкладка:', JSON.stringify(await page.evaluate(() => ({ ...window.__flow, story: !!window.__flow.story, pop: document.querySelector('[data-nav="learn"]').className, game: !!document.querySelector('[data-testid="wl"]'), sheet: !!document.querySelector('[data-testid="intro-sheet"]') }))))
   await page.waitForSelector('[data-testid="intro-story"]', { timeout: 15000 }); console.log('рассказ через', Date.now() - tSaid, 'мс после появления итога'); await sleep(500); await shot('61-story')

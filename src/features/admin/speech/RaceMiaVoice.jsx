@@ -19,7 +19,7 @@ export default function RaceMiaVoice({ rows, t, off, open, onToggle, deps, confi
   const checkQuota = () => { setQuota('смотрю…'); (deps?.quota ?? getElevenLabsQuota)('mia').then(q => setQuota(`осталось ${(q.limit - q.used).toLocaleString('ru-RU')} из ${q.limit.toLocaleString('ru-RU')} символов`), e => setQuota(`не получилось: ${e?.message ?? e}`)) }
   const row = r => <RaceVoiceRow key={`${r.id}|${r.text}`} row={r} locked={off} error={t.errors[r.id]} onSave={t.save} onVoice={x => t.voice([x])} />
   return (
-    <PolishSettings title="Озвучка Мии" open={open} onToggle={onToggle} summary={t.loaded ? `озвучено ${count.done} из ${count.total}${missing.length ? ` · НЕ озвучено ${missing.length}` : ''}` : 'загружаю…'} testid="mia-voice">
+    <PolishSettings title="Встряхни память → реплики Мии" open={open} onToggle={onToggle} summary={t.loaded ? `озвучено ${count.done} из ${count.total}${missing.length ? ` · НЕ озвучено ${missing.length}` : ''}` : 'загружаю…'} testid="mia-voice">
       <div className="rvTop" data-testid="rv-mia-top">
         <span data-testid="rv-mia-count">Озвучено {count.done} из {count.total}</span>
         {missing.length > 0 && <span className="aspErr" role="status" data-testid="rv-mia-missing">{missingNote(rows)}</span>}

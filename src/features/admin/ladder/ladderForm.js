@@ -1,14 +1,14 @@
 // Форма «Лесенка первой игры» (Админ → «Запуск») — чистая часть, без сети и интерфейса.
-// Лесенка — слова, с которых начинается знакомство нового человека с игрой «Встряхни память»: 6–12 слов от простых к трудным,
+// Лесенка — слова, с которых начинается знакомство нового человека с игрой «Встряхни память»: 6–15 слов от простых к трудным,
 // одинаковые для всех. Всё, что решает игра (какие слова годятся, автоподбор, как читается настройка), берётся из
 // pitrace/intro/introLadder.js — здесь только то, что нужно форме: список слов для выбора, строки формы, проверка перед сохранением.
 import { wordKey } from '../../../shared/lib/wordAudio/wordKey.js'
 import { moduleTranslations, moduleWordKeys } from '../../pitrace/plan/racePhraseOf.js'
 import { ruKey } from '../../pitrace/plan/racePlanReady.js'
 import { isOwn, ownView } from './ladderOwn.js'
-import { CEFR, DIFF_CEFR, LADDER_MIN, LADDER_MAX, ladderCandidates, autoLadder, introLadder, normalizeLadderSetting, ladderSetting, whyNot } from '../../pitrace/intro/introLadder.js'
+import { LADDER_LEVELS as CEFR, levelLabel, DIFF_CEFR, LADDER_MIN, LADDER_MAX, ladderCandidates, autoLadder, introLadder, normalizeLadderSetting, ladderSetting, whyNot } from '../../pitrace/intro/introLadder.js'
 
-export { CEFR, LADDER_MIN, LADDER_MAX }
+export { CEFR, levelLabel, LADDER_MIN, LADDER_MAX } // CEFR здесь — ступени лесенки: «с нуля» (A0) и A1…B2
 export const EMPTY_SETTING = { v: 1, words: [] } // «своей лесенки нет»: игра берёт автоподбор
 
 // Причины «слово не годится» простыми словами: что сделать, чтобы стало годным
@@ -75,7 +75,7 @@ export function viewRows(rows, pool, lib = null) {
 
 /**
  * Можно ли сохранять и что подсказать: { count, block (почему нельзя, null — можно), warnings: [текст] }.
- * Запрет: слов не 6–12 или есть негодные (игра их пропустит, и слов станет меньше, чем видно в форме).
+ * Запрет: слов не 6–15 или есть негодные (игра их пропустит, и слов станет меньше, чем видно в форме).
  */
 export function checkRows(rows, pool, lib = null) {
   const view = viewRows(rows, pool, lib), bad = view.filter(r => r.why), count = rows.length

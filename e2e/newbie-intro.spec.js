@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js'
 import { prepareNewbie, learnTab } from './helpers/newbieSteps.js'
 import { stubIntroModules, shiftClock } from './helpers/introStubs.js'
-import { pitSlide, pitLine, pitSays, anyPitSlide, plate, backWin, coach, learnBtn, story, introState as intro, openFeed, noHScroll, nextSlide, toPit, startGame, readStory } from './helpers/introSteps.js'
+import { pitSlide, pitLine, pitSays, anyPitSlide, plate, backWin, coach, learnBtn, story, introState as intro, openFeed, noHScroll, nextSlide, toPit, startGame, readStory, playFake, resultWin } from './helpers/introSteps.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
 
 // Знакомство нового пользователя, версия 2 (решения владельца 2026-12-30): новичок свободно листает ленту — три ролика в тихом
@@ -189,9 +189,21 @@ test('гость: «Играем» → бросил игру → окно «ве
     await expect(plate(page)).toBeVisible()
     await expect(learnBtn(page)).toBeVisible()
   })
-  await test.step('плашка «Пит ждёт» → игра сыграна', async () => {
+  await test.step('плашка «Пит ждёт» → игра сыграна: окно итога, во вкладку сама игра НЕ уводит', async () => {
     await plate(page).click()
     await page.getByTestId('fake-intro-play').click()
+    await expect(resultWin(page)).toBeVisible({ timeout: 8000 })
+    await expect(resultWin(page).locator('.pitWinBubble').first()).toHaveText(INTRO_TEXTS.resultLead)
+    await expect(resultWin(page)).toContainText(INTRO_TEXTS.resultAll)
+    await expect(resultWin(page).getByRole('button')).toHaveCount(1)
+    await expect(page.getByTestId('intro-result-next')).toHaveText(INTRO_TEXTS.next)
+    await page.waitForTimeout(2500) // ждём дольше прежнего автоперехода: окно на месте, рассказа нет
+    await expect(resultWin(page)).toBeVisible(); await expect(story(page)).toHaveCount(0)
+    expect((await intro(page)).step).toBe('played') // результат записан ДО нажатия
+    await noHScroll(page)
+    await shot(page, 'v2-08b-result-375')
+    await page.getByTestId('intro-result-next').click()
+    await expect(resultWin(page)).toHaveCount(0)
   })
   await test.step('вкладка «Память» появилась и открыта, идёт рассказ в окне Пита', async () => {
     await expect(story(page)).toBeVisible({ timeout: 8000 })
@@ -256,7 +268,7 @@ test('окно «вернуться можно»: «Сыграть заново�
   await expect(backWin(page)).toBeVisible()
   await page.getByTestId('intro-back-play').click()
   await expect(page.getByTestId('fake-intro')).toBeVisible()
-  await page.getByTestId('fake-intro-play').click()
+  await playFake(page)
   await expect(story(page)).toBeVisible({ timeout: 8000 })
 })
 
@@ -265,7 +277,7 @@ test('закрыли приложение между игрой и расска�
   await stubIntroModules(page, { mistakes: [] })
   await openFeed(page)
   await startGame(page)
-  await page.getByTestId('fake-intro-play').click()
+  await playFake(page)
   await expect(story(page)).toBeVisible({ timeout: 8000 })
   await page.getByTestId('intro-story-next').click()
   await page.reload() // «закрыли посреди рассказа»
@@ -315,6 +327,12 @@ test.describe('экран 320', () => {
     await shot(page, 'v2-14-plate-320')
     await plate(page).click()
     await page.getByTestId('fake-intro-play').click()
+    await expect(resultWin(page)).toBeVisible({ timeout: 8000 })
+    const nx = await page.getByTestId('intro-result-next').boundingBox()
+    expect(nx.x).toBeGreaterThanOrEqual(0); expect(nx.x + nx.width).toBeLessThanOrEqual(320); expect(nx.y + nx.height).toBeLessThanOrEqual(568); expect(nx.height).toBeGreaterThanOrEqual(44)
+    await noHScroll(page)
+    await page.waitForTimeout(400); await shot(page, 'v2-14b-result-320')
+    await page.locator('.introResult .pitWinBack').click({ position: { x: 8, y: 8 } }) // тап мимо окна — то же «Далее»
     await expect(story(page)).toBeVisible({ timeout: 8000 })
     await noHScroll(page)
     const lines = await readStory(page)

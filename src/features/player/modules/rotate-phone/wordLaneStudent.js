@@ -108,7 +108,7 @@ export function createStudentGame({ step, chunks, estMs = c => estChunkMs(chunks
     const offs = durs.map((_, k) => durs.slice(0, k).reduce((a, d) => a + d + PIECE_PAD_MS, 0))
     const cnt = rp.parts.map(c => (step.lang === 'ru' ? wordCountRu(chunks[c]) : Math.max(1, tokenize(chunks[c]).length))) // русский перевод: английский tokenize стирал кириллицу (у «добрый день» было 1 слово)
     const cum = cnt.reduce((a, k) => [...a, a.at(-1) + k], [0])      // сколько слов цели приходится на начало каждого куска и на конец всех
-    return { idx, parts: rp.parts, target: repTarget[idx], text: textOf(chunks, rp.parts), state: idx < from ? 'skip' : 'todo', tries: 0, pills: [], tk: 0, cnt, cum, durs, offs, lanes: rp.lane != null ? [rp.lane] : rp.parts.map(c => laneOf(n, c, idx)), speed: rp.speed ?? 1, y0: rp.y0 ?? null, cap: rp.cap ?? null, say: rp.say ?? null, trap: !!rp.trap, reveal: rp.reveal ?? null } // lane / speed / cap / reveal — «Гонка с Питом»: своя дорожка, скорость, подпись внутри пилюли и слово, которое проявится при промахе
+    return { idx, parts: rp.parts, target: repTarget[idx], text: textOf(chunks, rp.parts), state: idx < from ? 'skip' : 'todo', tries: 0, pills: [], tk: 0, cnt, cum, durs, offs, lanes: rp.lane != null ? [rp.lane] : rp.parts.map(c => laneOf(n, c, idx)), speed: rp.speed ?? 1, y0: rp.y0 ?? null, cap: rp.cap ?? null, say: rp.say ?? null, trap: !!rp.trap, reveal: rp.reveal ?? null, ...(rp.gate ? { gate: true } : {}) } // lane / speed / cap / reveal — «Гонка с Питом»: своя дорожка, скорость, подпись внутри пилюли и слово, которое проявится при промахе
   })
   const life = Math.max(0, ...reps.map(r => repLifeMs(r.offs.at(-1)) / Math.min(1, r.speed > 0 ? r.speed : 1))) // медленная пилюля (экзамен «Шкала памяти»: скорость 0,5) живёт на экране дольше — бюджет ступени считает её настоящую жизнь; раньше он считался по полной скорости конвейера, и при нескольких «не успел» подряд последнее слово блока экзамена не выезжало вовсе (время ступени «вышло»). Быстрые пилюли бюджет не уменьшают
   return { t: 0, boost: step.boost ?? null, overlap, holdAll: !!step.holdAll, holdMax: step.holdMax > 0 ? step.holdMax : MAX_HOLD_MS, preSay: !!step.preSay, claimGap: step.claimGap ?? 0, preGap: step.preGap ?? 0, gapAt: step.goodAt ?? [], goodDone: 0, up: !!step.reverse, maxTries, leadIn, budget: budget ?? budgetOf(reps.length - from, life), reps, pills: [], nextId: 1, nextSpawn: 0, claimed: 0, locked: 0, failed: [], seenSeq: 0, seenMisses: 0, spentTail: null, finished: false, spawned: 0, waited: 0 }
@@ -150,7 +150,7 @@ export function stepStudent(g, t, { level = 0, seq = [], misses = 0, confirmed =
         claimRep(g, rep, t, tail, events); events.at(-1).draft = true; lateClaim = true
       } else if (rep.pills.at(-1).y > FAIL_Y && rep.state === 'fly' && (rep.graceAt != null || level > 0 || (tail && tail !== g.spentTail && confirmed && t - heardT < DRAFT_FRESH_MS)) && (rep.graceAt ??= t) + SPEAK_GRACE_MS > t && rep.pills.at(-1).y < EXIT_Y - 2) {
         // пилюля прошла границу, но ученик говорит (голос звучит / черновик есть): ждём итог — он может засчитать слово (rep.graceAt открывает приём ниже границы, isClaimable)
-      } else if (rep.pills.at(-1).y > FAIL_Y) {
+      } else if (rep.pass || rep.pills.at(-1).y > FAIL_Y) { // rep.pass — только игра-знакомство: ответ «не знаю» (pitrace/intro/introPass.js) — слово уходит сразу, как «не успел», без ошибки
         rep.state = rep.tries + 1 >= g.maxTries || t >= g.budget ? 'lost' : 'todo'
         rep.tries += 1
         if (tail) g.spentTail = tail
@@ -198,7 +198,7 @@ export function stepStudent(g, t, { level = 0, seq = [], misses = 0, confirmed =
   }
 
   // Следующий повтор — только когда нет живого и прошла пауза. Сначала повторы, которые ещё ни разу не выкатывали (меньше попыток), потом повторы неудачных: иначе не успевший один закрывал бы остальные от выката
-  const busy = r => (r.state === 'fly' && !(g.overlap && isDeaf(r))) || (r.state === 'lock' && !g.overlap) // очередь: принятый (взлетает) и недоступный повторы выкат не держат
+  const busy = r => (r.state === 'fly' && !(g.overlap && isDeaf(r) && !r.gate)) || (r.state === 'lock' && !g.overlap) || (r.gate && r.state === 'lock') // r.gate — только игра-знакомство: последнее слово ступени; следующее ждёт его исхода (по нему решается ранняя остановка, pitrace/intro/introStop.js) // очередь: принятый (взлетает) и недоступный повторы выкат не держат
   const spawnReady = !g.finished && t >= g.nextSpawn && !g.reps.some(busy)
   const next = g.reps.filter(r => r.state === 'todo').sort((a, b) => a.tries - b.tries || a.idx - b.idx)[0]
   const early = hold && !!next?.pre && spawnEarly(pitMs, next.speed)   // «Гонка»: перевод уже говорят — пилюля выезжает ЗА время пути до 50 % до конца речи, чтобы Пит договорил ровно к её 50 % (wordLaneConveyorSpeed.spawnEarly)

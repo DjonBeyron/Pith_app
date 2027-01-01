@@ -6,7 +6,7 @@ import { playSpan, clipsFor } from './wordLaneAudio.js'
 import { libItems } from './wordLaneLib.js'
 import { transItems } from '../../../pitrace/raceTrans.js'
 import { linesItems, lineKey } from './wordLaneCatLines.js'
-import { INTRO_LINE_IDS } from '../../../pitrace/intro/introLines.js'
+import { INTRO_LINE_IDS, INTRO_GAME_IDS } from '../../../pitrace/intro/introLines.js'
 import { prefetchWords, reviveWarm } from './wordLaneFetch.js'
 import { waitWarmGate, GATE_MAX_MS } from './wordLaneGate.js'
 import { unlockGameCtx, gameCtxState, recreateGameCtx, ensureGameCtxRunning } from '../../../../shared/lib/gameAudioCtx.js'
@@ -32,6 +32,7 @@ import { renewUntilLive } from '../../../../shared/lib/gameAudioRenewLive.js'
 import { armOutputCheck } from '../../../../shared/lib/gameAudioOutputCheck.js'
 import { installReturnClean } from '../../../../shared/lib/gameAudioReturnClean.js'
 const INTRO_KEYS = new Set(INTRO_LINE_IDS.map(id => `line:${id}`))
+const INTRO_GAME_KEYS = new Set(INTRO_GAME_IDS.map(id => `line:${id}`)) // из них игра-знакомство качает только свои (реплики ленты и рассказа звучат не в игре)
 
 export const FAST_CTX_WAIT_MS = 200 // быстрый старт гонки: resume контекста ждём не дольше (идёт ПАРАЛЛЕЛЬНО воротам и регистрации буферов; микрофон открывается тоже параллельно; сам playGameBuffer при необходимости дожмёт resume)
 export const MIC_OFF = 'off' // «Тапаю» в «Гонке»: микрофон игре не нужен и не открывается (startGameAudio → mic: 'off')
@@ -64,7 +65,7 @@ export { GATE_MAX_MS } // потолок ожидания ворот с тапа
  * стадиям (реплики первых секунд + кусок первой ступени); cfg.phraseAudio — целые озвучки фраз «Встряхнём память» (racePhraseAudio.js) — в late, к этапу фраз: ворота (wordLaneGate.js) открываются, когда готовы они (не меньше GATE_MIN)
  */
 export function wordsPlan({ cfg, lines }) {
-  const intro = !!cfg.plan?.intro, all = linesItems(lines).filter(x => intro || !INTRO_KEYS.has(x.key)) // реплики игры-знакомства (pitrace/intro/introLines.js) греются только в ней: обычная игра их не качает и не декодирует
+  const intro = !!cfg.plan?.intro, all = linesItems(lines).filter(x => (intro ? !INTRO_KEYS.has(x.key) || INTRO_GAME_KEYS.has(x.key) : !INTRO_KEYS.has(x.key))) // реплики игры-знакомства (pitrace/intro/introLines.js) греются только в ней: обычная игра их не качает и не декодирует
   const first = cfg.firstLines ? new Set(cfg.firstLines.map(lineKey)) : null
   const trans = transItems(cfg.translations) // «Гонка»: озвучка русских переводов «Разгона» — первыми среди слов: первая пилюля выезжает после перевода
   const words = [...trans, ...libItems([...cfg.chunks, ...cfg.confusers.flat(), ...(cfg.extraWords ?? [])])]

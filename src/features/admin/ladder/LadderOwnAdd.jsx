@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CEFR, LADDER_MAX } from './ladderForm.js'
+import { CEFR, levelLabel, LADDER_MAX } from './ladderForm.js'
 import { addOwnRow, ownError, OWN_TRANSLATION_MAX } from './ladderOwn.js'
 import { dictLevel } from './ladderLevels.js'
 
@@ -32,7 +32,7 @@ export default function LadderOwnAdd({ rows, edit, cefr, disabled = false }) {
         <input className="ldSearch" value={translation} onChange={e => setTranslation(e.target.value)} placeholder="Перевод" aria-label="Перевод своего слова" maxLength={OWN_TRANSLATION_MAX} />
       </div>
       <div className="ldLevels" role="group" aria-label="Уровень своего слова">
-        {CEFR.map(l => <button key={l} type="button" className={l === level ? 'ldLvl ldLvlOn' : 'ldLvl'} aria-pressed={l === level} onClick={() => setPicked(l)}>{l}</button>)}
+        {CEFR.map(l => <button key={l} type="button" className={l === level ? 'ldLvl ldLvlOn' : 'ldLvl'} aria-pressed={l === level} onClick={() => setPicked(l)}>{levelLabel(l)}</button>)}
       </div>
       <p className="aeHint" data-testid="ladder-own-hint">{hint}</p>
       {tried && error && <p className="ldBlock" data-testid="ladder-own-error">{error}.</p>}

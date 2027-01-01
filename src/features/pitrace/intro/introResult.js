@@ -9,7 +9,7 @@
 import { STEP_CEFR } from './introWords.js'
 import { stairCeil } from './introStair.js'
 
-export const STEP_LEVEL = { 1: 0.2, 2: 0.4, 3: 0.6, 4: 0.8 } // ступень игры → точка на шкале уровня 0..1 (сложность слайдов ленты: 0,25 / 0,5 / 0,75 — levelRules.DIFF_TO_LEVEL)
+export const STEP_LEVEL = { 0: 0.1, 1: 0.2, 2: 0.4, 3: 0.6, 4: 0.8 } // 0 — ступень «с нуля» (A0) лесенки первой игры // ступень игры → точка на шкале уровня 0..1 (сложность слайдов ленты: 0,25 / 0,5 / 0,75 — levelRules.DIFF_TO_LEVEL)
 export const INTRO_WEIGHT = { unknown: 1, okVoice: 1, okTap: 0.6, wrong: 0.8, late: 0.5 }
 export const EAR_SHARE = 0.7
 

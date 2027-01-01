@@ -3,7 +3,7 @@
 export function launchVerdict({ rows, summary }) {
   const intro = rows.find(r => r.id === 'intro')
   const game = !intro || intro.status === 'nodata' ? { id: 'game', text: 'Первая игра: проверяю…', tone: 'wait' }
-    : intro.ok ? { id: 'game', text: 'Первая игра: готова', tone: 'ok' } : { id: 'game', text: 'Первая игра: не готова', tone: 'bad' }
+    : intro.ok ? { id: 'game', text: intro.soft ? 'Первая игра: готова, стоит дополнить до 15 слов' : 'Первая игра: готова', tone: intro.soft ? 'warn' : 'ok' } : { id: 'game', text: 'Первая игра: не готова', tone: 'bad' }
   const all = summary.passed === summary.total && summary.total > 0
   const content = { id: 'content', text: `Наполнение: ${summary.passed} из ${summary.total}`, tone: all ? 'ok' : 'bad' }
   const wait = summary.unknown > 0

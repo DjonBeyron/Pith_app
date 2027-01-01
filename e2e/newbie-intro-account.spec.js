@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.js'
 import { prepareNewbie, learnTab } from './helpers/newbieSteps.js'
 import { SESSION_KEY, fakeSession, rpcCalls } from './helpers/newbieBackend.js'
 import { stubIntroModules, introServer } from './helpers/introStubs.js'
-import { anyPitSlide, plate, coach, learnBtn, story, openFeed, nextSlide, startGame, readStory } from './helpers/introSteps.js'
+import { anyPitSlide, plate, coach, learnBtn, story, openFeed, nextSlide, startGame, readStory, playFake } from './helpers/introSteps.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
 
 // Знакомство версии 2 у ВОШЕДШЕГО и у тех, кому оно не положено: запись слов и состояния в профиль, отказ записи слов,
@@ -21,7 +21,7 @@ test('вошедший: слова уходят в memory_seed_word, состо�
   await expect(coach(page)).toBeVisible({ timeout: 15_000 })
   await expect(learnBtn(page)).toHaveCount(0)
   await startGame(page)
-  await page.getByTestId('fake-intro-play').click()
+  await playFake(page)
   await expect(story(page)).toBeVisible({ timeout: 8000 })
   const lines = await readStory(page)
   expect(lines[4]).toBe(INTRO_TEXTS.mistakesFew.replace('{words}', 'keep, you, where'))
@@ -42,7 +42,7 @@ test('вошедший, запись слов не удалась: Пит не �
   await stubIntroModules(page, { mistakes: ['keep', 'you'] })
   await openFeed(page)
   await startGame(page)
-  await page.getByTestId('fake-intro-play').click()
+  await playFake(page)
   await expect(story(page)).toBeVisible({ timeout: 8000 })
   const lines = await readStory(page)
   expect(lines).toEqual(INTRO_TEXTS.story)

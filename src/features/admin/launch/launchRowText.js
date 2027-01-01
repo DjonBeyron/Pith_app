@@ -2,7 +2,7 @@
 /** Коротко: сколько есть и сколько нужно */
 export function rowShort(r) {
   if (r.status === 'nodata' || r.have == null) return 'нет данных'
-  if (r.id === 'intro') return r.have ? 'готова' : 'не готова'
+  if (r.id === 'intro') return r.have ? (r.soft ? 'готова · стоит поправить' : 'готова') : 'не готова'
   if (r.kind === 'bool') return r.have ? 'включены' : `выключено: ${r.missing}`
   if (r.need == null) return String(r.have)
   if (r.kind === 'percent') return r.ok ? `${r.have}%` : `${r.have}% из ${r.need}%`

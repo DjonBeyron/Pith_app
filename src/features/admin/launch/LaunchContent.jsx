@@ -20,6 +20,7 @@ export default function LaunchContent({ stats, loading, error, onReload }) {
   const s = stats?.summary
   const rows = stats?.rows ?? []
   const todo = rows.filter(r => r.status === 'fail' || r.status === 'nodata')
+  const soft = rows.filter(r => r.status === 'ok' && r.soft) // выполнено, но стоит поправить — жёлтым, на виду
   return (
     <section className="ldCard" data-testid="launch-content">
       <div className="lnSecHead">
@@ -38,7 +39,8 @@ export default function LaunchContent({ stats, loading, error, onReload }) {
           {todo.length > 0
             ? <div className="lnList" data-testid="launch-todo">{todo.map(r => <LaunchRow key={r.id} row={r} />)}</div>
             : <p className="ldOk">✓ Все условия выполнены</p>}
-          <Fold label="Выполнено" rows={rows.filter(r => r.status === 'ok')} testid="launch-done" />
+          {soft.length > 0 && <div className="lnList" data-testid="launch-soft">{soft.map(r => <LaunchRow key={r.id} row={r} />)}</div>}
+          <Fold label="Выполнено" rows={rows.filter(r => r.status === 'ok' && !r.soft)} testid="launch-done" />
           <Fold label="Справочно" rows={rows.filter(r => r.status === 'info')} testid="launch-info" />
         </>
       )}

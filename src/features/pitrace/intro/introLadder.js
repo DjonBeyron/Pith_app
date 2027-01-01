@@ -18,13 +18,16 @@ import { ownTranslation, ownCandidate } from './introLadderOwn.js'
 
 export const LADDER_KEY = 'intro_ladder'
 export const LADDER_MIN = 6 // = raceWords.SPRINT_MIN: меньше слов в проходе не бывает
-export const LADDER_MAX = 12 // = rehearsalPlan.MAX_INTRO_WORDS: по три слова на уровень A1…B2; больше слов план знакомства не несёт
+export const LADDER_MAX = 15 // = rehearsalPlan.MAX_INTRO_WORDS: по три слова на ступень — «с нуля» (A0) и A1…B2; больше слов план знакомства не берёт
 export const CEFR = ['A1', 'A2', 'B1', 'B2']
+export const ZERO = 'A0' // ступень «с нуля» перед A1: три самых простых слова (в форме админки подписана «С нуля»)
+export const LADDER_LEVELS = [ZERO, ...CEFR] // ступени лесенки по порядку игры
+export const levelLabel = l => (l === ZERO ? 'С нуля' : l)
 export const DIFF_CEFR = { 1: 'A1', 2: 'A2', 3: 'B1' } // сложность модуля от админа → уровень слова при автоподборе
 const BLOCKING = ['curricula', 'lessons', 'wordAudio']
 
-const cefrOf = v => { const s = String(v ?? '').trim().toUpperCase(); return CEFR.includes(s) ? s : null }
-export const stepOf = level => CEFR.indexOf(level) + 1 // ступень 1…4 для introResult (STEP_LEVEL)
+const cefrOf = v => { const s = String(v ?? '').trim().toUpperCase(); return LADDER_LEVELS.includes(s) ? s : null }
+export const stepOf = level => Math.max(0, LADDER_LEVELS.indexOf(level)) // ступень 0 («с нуля») … 4 для introResult (STEP_LEVEL)
 
 /** Настройка → [{ word (ключ слова), level, moduleId | null, translation? (только у своего слова) }] (без повторов слов, не больше LADDER_MAX); не настройка — [] */
 export function normalizeLadderSetting(raw) {

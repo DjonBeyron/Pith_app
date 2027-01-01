@@ -10,10 +10,10 @@ export default function LaunchRow({ row: r }) {
   const [open, setOpen] = useState(false)
   const more = r.items.length > 0 || !!r.note || (r.status === 'fail' && (!!r.hint || r.kind === 'percent'))
   return (
-    <section className={`lnRow lnRow_${r.status}`} data-testid="launch-row" data-id={r.id} data-status={r.status}>
+    <section className={`lnRow lnRow_${r.soft ? 'soft' : r.status}`} data-testid="launch-row" data-id={r.id} data-status={r.status} data-soft={r.soft ? '1' : undefined}>
       <div className="lnTop">
         <button type="button" className="lnMain" onClick={() => setOpen(o => !o)} disabled={!more} aria-expanded={more ? open : undefined}>
-          <span className="lnMark" aria-hidden="true">{MARK[r.status]}</span>
+          <span className="lnMark" aria-hidden="true">{r.soft ? '!' : MARK[r.status]}</span>
           <span className="lnTitle">{r.title}</span>
           <span className="lnShort">{rowShort(r)}{more ? (open ? ' ▴' : ' ▾') : ''}</span>
         </button>

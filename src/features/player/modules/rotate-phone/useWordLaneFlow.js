@@ -196,9 +196,9 @@ export function useWordLaneFlow({ chunks, translation, lang, clips = null, audio
     const { texts } = stepTargets(listenStep, listenStep.chunks ?? chunks) // репетиция: цель — слово (step.chunks), словарь Vosk шире цели (step.extra)
     let wordsHeard = 0
     const l = createWordListener({
-      targets: [...texts, ...(listenStep.extra ?? [])], expected: listenStep.reps.length, maxWords: listenStep.maxWords, lang: listenStep.lang, earRule: !listenStep.record, noVosk: () => !!listenStep.tapOnly, gate: !listenStep.record, restartMs: listenStep.record ? 0 : undefined, level: rms, getStream: guardStream(getGameMic), isHeld: gameMicHold.active, onDebug: dbg.enabled ? dbg.listen : null,
-      onChange: ({ status, seq, misses, heard, tail, heardAt }) => {
-        signalRef.current = { tail, heardAt }
+      targets: [...texts, ...(listenStep.extra ?? [])], expected: listenStep.reps.length, maxWords: listenStep.maxWords, lang: listenStep.lang, earRule: !listenStep.record, noVosk: () => !!listenStep.tapOnly, pass: listenStep.pass ?? null, gate: !listenStep.record, restartMs: listenStep.record ? 0 : undefined, level: rms, getStream: guardStream(getGameMic), isHeld: gameMicHold.active, onDebug: dbg.enabled ? dbg.listen : null,
+      onChange: ({ status, seq, misses, heard, tail, heardAt, pass }) => {
+        signalRef.current = { tail, heardAt, pass }
         const words = seq.length * 8 + (tail?.tokens ?? 0) // растёт с каждым услышанным словом (недосказанная цель — по токенам, засчитанная — по номеру в seq)
         if (words > wordsHeard) catApi?.current?.look?.word() // граница слова ученика: кот чуть переводит взгляд
         wordsHeard = words
@@ -239,7 +239,7 @@ export function useWordLaneFlow({ chunks, translation, lang, clips = null, audio
   // signal: недосказанная цель и когда распознаватель последний раз что-то слышал (повторный черновик с тем же текстом слушатель пропускает, но «слышал» отмечает — heardAt)
   const live = useMemo(() => ({
     seq: s.lid === listenId ? s.seq : [], misses: s.lid === listenId ? s.misses : 0,
-    signal: () => { const sg = signalRef.current; const h = listenerRef.current?.heardAt?.() ?? 0; return h > sg.heardAt ? { tail: sg.tail, heardAt: h } : sg },
+    signal: () => { const sg = signalRef.current; const h = listenerRef.current?.heardAt?.() ?? 0; return h > sg.heardAt ? { ...sg, heardAt: h } : sg },
   }), [s.lid, s.seq, s.misses, listenId])
   const phase = s.stage === 'run' ? (engineKind(stageObj) ?? 'idle') : s.stage
   const shown = s.stage === 'paused' && s.from === 'run' ? stages[s.idx] : stageObj // на паузе подписи дорожек остаются на месте

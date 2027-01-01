@@ -29,6 +29,17 @@ describe('первая игра — одно из условий общего с
     expect(on.summary.passed).toBe(off.summary.passed + 1); expect(on.rows[0].id).toBe('intro')
     expect(off.rows[0]).toMatchObject({ status: 'fail', hint: 'Настрой в разделе «Первая игра новичка» выше: слова → озвучка → сохранить.' })
   })
+  it('своя лесенка годна, но короче 15 слов — условие ВЫПОЛНЕНО (в счёт входит), а строка жёлтая: «стоит поправить»', () => {
+    const words = n => Array.from({ length: n }, (_, i) => ({ word: `w${i}`, level: ['A0', 'A1', 'A2', 'B1', 'B2'][Math.floor(i / 3)] ?? 'B2' }))
+    const short = introRow({ ok: true, source: 'setting', words: words(8) })
+    expect(short).toMatchObject({ status: 'ok', soft: true }); expect(short.note).toContain('Слов в игре 8'); expect(short.note).toContain('Дополнить до 15 слов')
+    expect(rowShort(short)).toBe('готова · стоит поправить')
+    expect(introRow({ ok: true, source: 'setting', words: words(15) }).soft).toBeUndefined()
+    expect(introRow({ ok: true, source: 'auto', words: words(8) }).soft).toBeUndefined() // автоподбор — не своя лесенка, дополнять нечего
+    const stats = buildLaunchStats({ ...empty, intro: { ok: true, source: 'setting', words: words(8) } }), full = buildLaunchStats({ ...empty, intro: { ok: true } })
+    expect(stats.summary.passed).toBe(full.summary.passed)
+    expect(launchVerdict(stats).parts[0]).toMatchObject({ text: 'Первая игра: готова, стоит дополнить до 15 слов', tone: 'warn' })
+  })
   it('слова игры ещё грузятся — «нет данных», в счёт не идёт', () => {
     expect(introRow(null)).toMatchObject({ status: 'nodata', note: 'слова игры ещё загружаются' })
     expect(buildLaunchStats({ ...empty, intro: null }).summary.unknown).toBe(1)

@@ -65,3 +65,12 @@ export async function startGame(page) {
   await toPit(page)
   await pitSlide(page).getByTestId('intro-play').click()
 }
+
+/** Окно итога первой игры (реплика Пита, «Ты знаешь N из M слов», одна кнопка «Далее») */
+export const resultWin = page => page.getByTestId('intro-result')
+/** Сыграть игру на стенде и нажать «Далее» в окне итога: во вкладку «Память» ведёт только эта кнопка */
+export async function playFake(page) {
+  await page.getByTestId('fake-intro-play').click()
+  await expect(resultWin(page)).toBeVisible({ timeout: 8000 })
+  await page.getByTestId('intro-result-next').click()
+}

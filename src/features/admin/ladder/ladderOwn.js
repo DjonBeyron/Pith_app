@@ -4,7 +4,7 @@
 import { wordKey, cleanWordText } from '../../../shared/lib/wordAudio/wordKey.js'
 import { isStopWord } from '../../rehearsal/rehearsalStopWords.js'
 import { ruKey } from '../../pitrace/plan/racePlanReady.js'
-import { whyNot, LADDER_MAX, CEFR } from '../../pitrace/intro/introLadder.js'
+import { whyNot, LADDER_MAX, LADDER_LEVELS as CEFR } from '../../pitrace/intro/introLadder.js'
 import { ownTranslation, ownCandidate, OWN_TRANSLATION_MAX } from '../../pitrace/intro/introLadderOwn.js'
 
 export { OWN_TRANSLATION_MAX }

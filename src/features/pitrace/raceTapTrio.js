@@ -7,6 +7,7 @@
 // и для каждого повтора — список чужих пилюль { lane, cap, dy }. Движок пилюль (useWordLanePills.js) выкатывает чужие рядом с верной; сдвиг dy — доля высоты экрана (по семени, ±TRIO_SHIFT %), поэтому три пилюли не стоят ровной линейкой.
 // Случайность — только rngFor (по семени плана), поэтому одна сессия воспроизводима.
 import { rngFor, rngShuffle } from '../rehearsal/rehearsalSeed.js'
+import { PASS_CAP } from './intro/introPass.js'
 
 export const TRIO_SHIFT = 8     // чужие пилюли сдвинуты по высоте относительно верной не больше чем на 8 % экрана (по семени)
 export const TRIO_ACTS = ['sprint', 'catch'] // акты-очереди, где в режиме тапа три пилюли
@@ -27,20 +28,22 @@ export function transPool(plan, key = 'translation') {
 export const trioFor = ({ tap, stage }) => (!!tap || !!stage?.step?.tapOnly) && ACT_OK(stage)
 
 /** Что нужно тройке пилюль от хода игры: семя, слова стадии, поле надписи (язык ответа, противоположный речи Пита) и запас чужих надписей */
-export const trioCtx = (plan, stage) => ({ seed: plan.seed, words: stage.words, key: capKey(stage), pool: transPool(plan, capKey(stage)) })
+export const trioCtx = (plan, stage) => ({ seed: plan.seed, words: stage.words, key: capKey(stage), pool: transPool(plan, capKey(stage)), ...(stage.step?.pass ? { pass: PASS_CAP } : {}) }) // pass — игра-знакомство: один из трёх вариантов — «не знаю» (intro/introPass.js)
 
 /**
  * Чужие пилюли одного повтора: две штуки на двух других дорожках, каждая — { lane, cap (чужая надпись того же языка, что верная — язык ответа), dy (% высоты экрана, ±TRIO_SHIFT) }.
  * words — слова круга, i — номер повтора (= номер слова), lane — дорожка верной пилюли, pool — запас надписей, key — поле надписи (text в проходе A, translation в проходе B).
  */
-export function decoysOf({ seed, sid, words, i, lane, pool = [], key = 'translation' }) {
+export function decoysOf({ seed, sid, words, i, lane, pool = [], key = 'translation', pass = null }) {
   const rng = rngFor(seed, `race-trio-${sid}-${i}`)
   const right = lc(words[i]?.[key])
   const seen = new Set([right])
   const others = [...words.map(w => w[key]), ...pool].filter(t => { const k = lc(t); if (!k || seen.has(k)) return false; seen.add(k); return true })
   const caps = rngShuffle(rng, others).slice(0, 2)
   const lanes = [0, 1, 2].filter(l => l !== lane)
-  return lanes.map((l, j) => ({ lane: l, cap: caps[j] ?? '…', dy: +((rng() * 2 - 1) * TRIO_SHIFT).toFixed(2) }))
+  const out = lanes.map((l, j) => ({ lane: l, cap: caps[j] ?? '…', dy: +((rng() * 2 - 1) * TRIO_SHIFT).toFixed(2) }))
+  if (pass) Object.assign(out[1], { cap: pass, pass: true }) // знакомство: вторая чужая пилюля — вариант «не знаю» (тап по ней — не ошибка, слово просто уходит)
+  return out
 }
 
 /**
@@ -50,7 +53,7 @@ export function decoysOf({ seed, sid, words, i, lane, pool = [], key = 'translat
 export function trioStep(step, ctx) {
   if (!step?.reps?.length || !ctx?.words?.length) return null
   const reps = step.reps.map((r, i) => ({ ...r, cap: ctx.words[i]?.[ctx.key ?? 'translation'] ?? r.cap, trap: false }))
-  const decoys = reps.map((r, i) => decoysOf({ seed: ctx.seed, sid: step.id, words: ctx.words, i, lane: r.lane ?? 0, pool: ctx.pool, key: ctx.key }))
+  const decoys = reps.map((r, i) => decoysOf({ seed: ctx.seed, sid: step.id, words: ctx.words, i, lane: r.lane ?? 0, pool: ctx.pool, key: ctx.key, pass: ctx.pass ?? null }))
   return { step: { ...step, reps }, decoys: i => decoys[i] ?? [] }
 }
 

@@ -6,7 +6,7 @@ import { makeBox, putState, markEntered, reduceRace, climbTarget, climbStageIdx 
 import { leftMs, isOut } from './raceClimbTimer.js'
 import { reportRace } from './raceSim.js'
 import { useRaceMemoryWrite } from './useRaceMemoryWrite.js'; import { raceDoneLine } from './raceDoneLine.js'
-import { finishIntro } from './intro/introFinish.js'
+import { finishIntro, emitIntroPass } from './intro/introFinish.js'
 import { DESCENT_RATE } from './raceRecipe.js'
 import { sayTrap } from './raceTrapVoice.js'
 import { isLate } from './raceExtraRound.js'
@@ -232,6 +232,7 @@ export function useRaceActs(args) {
       if (kind === 'win' && info?.last !== false) speech.riseStart() // пилюля взлетает: с этого мгновения идёт задержка похвалы
       if (ruOn && kind === 'miss') ru.miss(listenerRef?.current?.heard?.())
       if (ruOn && kind === 'fail') ruLog(info, 'fail', info?.peak)
+      if (kind === 'fail' && info?.pass) emitIntroPass(running.words?.[info.idx]?.text) // знакомство: ответ «не знаю» — слою знакомства (в итоге слово «не знает», а не «не успел»)
       if (kind === 'miss' && running.act === 'boss') redAlarm() // финал: сказано неверно — зрачки сжимаются сразу, а верное слово Пит скажет, когда пилюля уйдёт (ученик успеет поправиться, Пит его не перебьёт)
       if (kind === 'fail' && running.act === 'boss') redAlarm() // финал: слово не названо (пилюля ушла) — зрачки сжимаются; верное слово Пит скажет после колкости Мии (очередь речи, miaEvent ниже)
       if (kind === 'fail' && failIsWeak(running.words?.[info?.idx], info)) weakSay(running, info?.idx ?? 0, 'не успел')

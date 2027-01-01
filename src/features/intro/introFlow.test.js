@@ -119,7 +119,9 @@ describe('знакомство: приглашение и рассказ', () =>
     const few = storyOf({ seeded: ['you', 'where'], total: 2 })
     expect(few.lines.slice(0, 4)).toEqual(INTRO_TEXTS.story)
     expect(few.lines[4]).toContain('you, where')
-    expect(few.voiced).toBe(4)
+    expect(few.says).toHaveLength(5); expect(few.says[0]).toEqual(['intro_story_1a', 'intro_story_1b']); expect(few.says[4]).toEqual(['intro_story_few', 'intro_story_few_b']) // голос — по репликам каталога; слова-ошибки голосом не перечисляются
+    expect(storyOf({ seeded: ['a', 'b', 'c', 'd'], total: 6 }).says[4]).toEqual(['intro_story_many_a', 'intro_story_many_b']); expect(storyOf({ seeded: [], total: 0 }).says[4]).toEqual(['intro_story_none_a', 'intro_story_none_b'])
+    expect(storyOf({ seeded: [], total: 2, ownOnly: true }).says[4]).toEqual(['intro_story_own_a', 'intro_story_own_b']); expect(storyOf({ seeded: [], total: 3 }).says).toHaveLength(4)
     expect(few.cta).toBe(INTRO_TEXTS.toFeed)
     expect(storyOf({ seeded: ['a', 'b', 'c', 'd'], total: 6 }).lines[4]).toBe(INTRO_TEXTS.mistakesMany)
     expect(storyOf({ seeded: [], total: 0 }).lines[4]).toBe(INTRO_TEXTS.mistakesNone)

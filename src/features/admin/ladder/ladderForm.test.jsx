@@ -91,7 +91,7 @@ describe('строки формы', () => {
     const by = w => pool.find(p => p.word === w)
     expect(addRow(rows(2), by('thank')).at(-1)).toEqual({ word: 'thank', level: 'B1', moduleId: 'm2' })
     const r = rows(2)
-    expect(addRow(r, by('silent'))).toBe(r); expect(addRow(r, by('meet'))).toBe(r); expect(addRow(rows(12), by('window'))).toHaveLength(12)
+    expect(addRow(r, by('silent'))).toBe(r); expect(addRow(r, by('meet'))).toBe(r); expect(addRow(rows(15), by('window'))).toHaveLength(15)
   })
   it('поиск: по слову, переводу и фразе; годные сверху; добавленные помечены', () => {
     expect(searchPool(pool, 'WAT').map(p => p.word)).toEqual(['water']); expect(searchPool(pool, 'пер-good').map(p => p.word)).toEqual(['good'])
@@ -108,7 +108,7 @@ describe('проверка перед сохранением (checkRows)', () =>
   const up = n => rows(n).map((r, i) => ({ ...r, level: ['A1', 'A1', 'A2', 'A2', 'B1', 'B1', 'B2', 'B2'][i] }))
   it('6–12 годных слов по возрастанию, есть B2 — можно, подсказка одна — про три слова на уровень', () => { const c = checkRows(up(8), pool); expect(c).toMatchObject({ count: 8, block: null }); expect(c.warnings).toHaveLength(1); expect(c.warnings[0]).toMatch(/по три слова на уровень.*A1, A2, B1, B2/) })
   it('меньше шести — нельзя, сказано, сколько добавить', () => expect(checkRows(up(4), pool).block).toMatch(/сейчас 4 — добавь ещё 2/))
-  it('больше двенадцати — нельзя', () => expect(checkRows([...rows(12), { word: 'window', level: 'A1' }], pool).block).toMatch(/сейчас 13 — убери 1/))
+  it('больше пятнадцати — нельзя', () => expect(checkRows([...rows(15), { word: 'window', level: 'A1' }], pool).block).toMatch(/сейчас 16 — убери 1/))
   it('есть негодное слово — нельзя, слово названо', () => expect(checkRows([...up(6), { word: 'silent', level: 'B2' }], pool).block).toMatch(/silent/))
   it('уровни не по возрастанию и нет B2 — предупреждения, но сохранить можно', () => {
     const c = checkRows(rows(6).map((r, i) => ({ ...r, level: i === 0 ? 'B1' : 'A1' })), pool)
@@ -125,10 +125,10 @@ describe('рендер', () => {
     expect(html).not.toContain('class="ldLvl'); expect(html).not.toContain('Поднять meet выше') // уровни и стрелки спрятаны под «Изменить»
     expect(html).toContain('Не годится: перевод не озвучен голосом Пита'); expect(html).toContain('Нажми ✎.'); expect(html).toContain('ldRowBad')
   })
-  it('раскрытая строка («Изменить»): фраза, четыре уровня, ↑ ↓ ✕; у первой «выше» выключено, у последней — «ниже»; раскрыта одна', () => {
+  it('раскрытая строка («Изменить»): фраза, пять ступеней («С нуля» и A1–B2), ↑ ↓ ✕; у первой «выше» выключено, у последней — «ниже»; раскрыта одна', () => {
     const view = viewRows([{ word: 'meet', level: 'A2' }, { word: 'silent', level: 'A1' }], pool)
     const html = renderToStaticMarkup(<LadderRows view={view} edit={() => {}} initialOpen="meet" />)
-    expect(html).toContain('из фразы «Phrase 0 with meet»'); expect(html.match(/class="ldLvl/g)).toHaveLength(4)
+    expect(html).toContain('из фразы «Phrase 0 with meet»'); expect(html.match(/class="ldLvl/g)).toHaveLength(5); expect(html).toContain('>С нуля<')
     expect(html).toContain('aria-pressed="true">A2<'); expect(html).toMatch(/aria-label="Поднять meet выше" disabled=""/); expect(html).toContain('aria-label="Убрать meet"')
     expect(renderToStaticMarkup(<LadderRows view={view} edit={() => {}} initialOpen="silent" />)).toMatch(/aria-label="Опустить silent ниже" disabled=""/)
   })
@@ -136,9 +136,9 @@ describe('рендер', () => {
     const html = renderToStaticMarkup(<LadderRows view={[{ word: 'meet', translation: 'пер-meet', level: 'A1', moduleTitle: '', why: null }]} />)
     expect(html).not.toContain('<button'); expect(html).toContain('class="ldLevel">A1<')
   })
-  it('выбор слова закрыт кнопкой; при двенадцати словах — объяснение вместо добавления', () => {
+  it('выбор слова закрыт кнопкой; при пятнадцати словах — объяснение вместо добавления', () => {
     expect(renderToStaticMarkup(<LadderPicker pool={pool} rows={rows(3)} edit={() => {}} />)).toContain('+ Добавить слово')
-    expect(renderToStaticMarkup(<LadderPicker pool={pool} rows={rows(12)} edit={() => {}} />)).toMatch(/уже 12 слов.*disabled|disabled.*уже 12 слов/)
+    expect(renderToStaticMarkup(<LadderPicker pool={pool} rows={rows(15)} edit={() => {}} />)).toMatch(/уже 15 слов.*disabled|disabled.*уже 15 слов/)
   })
   it('сторожа: форма подключена во вкладку «Запуск», сохраняет ключ лесенки, которую читает игра', () => {
     const read = p => readFileSync(new URL(p, import.meta.url), 'utf8')

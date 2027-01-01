@@ -1,4 +1,4 @@
-import { CEFR, moveRow, removeRow, setRowLevel } from './ladderForm.js'
+import { CEFR, levelLabel, moveRow, removeRow, setRowLevel } from './ladderForm.js'
 import LadderVoice from './LadderVoice.jsx'
 
 // Раскрытая строка слова («Изменить»): уровень A1–B2 с подсказкой словаря, место в списке (↑ ↓), убрать; у своего слова — отдельно
@@ -10,11 +10,11 @@ export default function LadderRowEdit({ r, i, last, edit, voice, disabled = fals
         <span className="ldEditLabel">Уровень</span>
         <div className="ldLevels" role="group" aria-label={`Уровень слова ${r.word}`}>
           {CEFR.map(l => (
-            <button key={l} type="button" className={l === r.level ? 'ldLvl ldLvlOn' : 'ldLvl'} aria-pressed={l === r.level} disabled={disabled} onClick={() => edit(rows => setRowLevel(rows, i, l))}>{l}</button>
+            <button key={l} type="button" className={l === r.level ? 'ldLvl ldLvlOn' : 'ldLvl'} aria-pressed={l === r.level} disabled={disabled} onClick={() => edit(rows => setRowLevel(rows, i, l))}>{levelLabel(l)}</button>
           ))}
         </div>
       </div>
-      {r.dict !== undefined && <div className="ldMod" data-testid="ladder-dict">{r.dict ? `по словарю: ${r.dict}${r.dict === r.level ? '' : ` · выбрано ${r.level}`}` : 'в словаре уровней нет — уровень на твой выбор'}</div>}
+      {r.dict !== undefined && <div className="ldMod" data-testid="ladder-dict">{r.dict ? `по словарю: ${r.dict}${r.dict === r.level ? '' : ` · выбрано ${levelLabel(r.level)}`}` : 'в словаре уровней нет — уровень на твой выбор'}</div>}
       <div className="ldEditLine">
         <span className="ldEditLabel">Место</span>
         <div className="ldMoves">

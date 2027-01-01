@@ -5,7 +5,9 @@ import RaceVoiceRow from './RaceVoiceRow.jsx'
 import VoiceEnginePick from './VoiceEnginePick.jsx'
 import VoiceAuditPanel from './VoiceAuditPanel.jsx'
 import VoiceTonePanel from './VoiceTonePanel.jsx'
+import { useEffect } from 'react'
 import useRaceVoiceTable from './useRaceVoiceTable.js'
+import { setRacePlanVoice } from './summary/racePlanVoice.js'
 import { voiceCount, missingRows, voiceable, unvoicedFirst, missingNote, spendNote } from './raceVoiceTable.js'
 
 // Админ → «Голос» → «Встряхнём память» → «Озвучка Пита»: фразы плана целиком (английская фраза одной записью, game2_phrases), все реплики игры (каталог raceLines.js), смыслы и ситуации фраз текущего плана и (свёрнуто) переводы слов — текст, статус озвучки, переозвучка.
@@ -18,6 +20,8 @@ export default function RaceVoiceTable({ plan, locked = false, open, onToggle, m
   const intro = t.groups.intro ?? [] // реплики «Знакомства» — отдельный блок на самом верху вкладки (RaceIntroVoice.jsx, introSlot)
   const all = [...whole, ...lines, ...pitMia, ...meanings, ...scenes, ...trans] // эпизод «Мия» — отдельная группа со своим счётом и кнопкой (другой аккаунт ElevenLabs)
   const count = voiceCount(all)
+  const planCount = voiceCount([...whole, ...meanings, ...scenes, ...trans]) // в сводку «Что не озвучено»: эти строки зависят от плана стенда, их знает только таблица
+  useEffect(() => { if (t.loaded) setRacePlanVoice(planCount) }, [t.loaded, planCount.total, planCount.done]) // eslint-disable-line react-hooks/exhaustive-deps -- важны числа, а не объект
   const missing = missingRows(all)
   const off = locked || t.busy || !t.loaded
   const everyone = [...all, ...t.groups.mia].filter(voiceable) // Мия (mia_*) — отдельный блок ниже, но «Переозвучить все» берёт и её реплики
@@ -26,7 +30,7 @@ export default function RaceVoiceTable({ plan, locked = false, open, onToggle, m
   const transCount = voiceCount(trans)
   return (
     <>
-    <PolishSettings title="Озвучка Пита" open={open} onToggle={onToggle} summary={t.loaded ? `озвучено ${count.done} из ${count.total}${missing.length ? ` · НЕ озвучено ${missing.length}` : ''}` : 'загружаю…'} testid="race-voice">
+    <PolishSettings title="Встряхни память → реплики Пита" open={open} onToggle={onToggle} summary={t.loaded ? `озвучено ${count.done} из ${count.total}${missing.length ? ` · НЕ озвучено ${missing.length}` : ''}` : 'загружаю…'} testid="race-voice">
       <div className="rvTop">
         <span data-testid="rv-count">Озвучено {count.done} из {count.total}</span>
         {missing.length > 0 && <span className="aspErr" role="status" data-testid="rv-missing">{missingNote(all)}</span>}

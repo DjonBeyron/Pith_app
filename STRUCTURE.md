@@ -1519,6 +1519,25 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/intro/feed/IntroFeedSlide.jsx` | Слайд-приглашение Пита в ленте |
 | `src/features/intro/feed/IntroPlate.jsx` | Плашка «Пит ждёт: сыграем?» |
 | `src/features/intro/feed/IntroBelt.jsx` | Бутафорский «конвейер» за спиной Пита на его слайде ленты: 10 пилюль в стиле игры на одной ленте, одна CSS-анимация |
+| `src/features/admin/speech/summary/voiceSummary.js` | Сводка «Что не озвучено»: разделы, счёт, строка состояния |
+| `src/features/admin/speech/summary/voiceSummaryLoad.js` | Данные сводки одним пакетом с кэшем на минуту |
+| `src/features/admin/speech/summary/voiceSummaryRun.js` | «Озвучить недостающие» раздела с займом кредитов |
+| `src/features/admin/speech/summary/useVoiceSummary.js` | Состояние сводки и сигнал «озвучка изменилась» |
+| `src/features/admin/speech/summary/racePlanVoice.js` | Счёт озвучки плана игры из таблицы Пита для сводки |
+| `src/features/admin/speech/summary/VoiceSummary.jsx` | Блок сводки наверху вкладки «Голос» |
+| `src/features/admin/speech/summary/voiceSummary.test.js` | Тесты сводки озвучки |
+| `src/styles/admin-voice-summary.css` | Стили сводки «Что не озвучено» |
+| `src/features/pitrace/intro/introStoryLines.js` | Реплики Пита после первой игры (рассказ, окно «Игра не закончена») |
+| `src/features/pitrace/intro/introPass.js` | Ответ «не знаю» в первой игре |
+| `src/features/pitrace/intro/introStop.js` | Правило ранней остановки первой игры |
+| `src/features/pitrace/intro/introStop.test.js` | Тесты ранней остановки и оценки уровня |
+| `src/features/intro/introStoryVoice.js` | Адреса озвучки строк рассказа |
+| `src/features/intro/useBackVoice.js` | Голос окна «Игра не закончена» |
+| `src/features/intro/introResult.test.jsx` | Тесты окна итога первой игры («Далее») |
+| `src/features/learn/memoryStoryVoice.js` | Проигрывание рассказа Пита голосом по репликам |
+| `src/features/player/modules/rotate-phone/wordLaneListenPass.test.js` | Тест: «не знаю» в словаре распознавания только у первой игры |
+| `_stand/voice/index.html` | Стенд вкладки «Голос» |
+| `e2e/newbie-voice-summary.spec.js` | Сценарий сводки «Что не озвучено» |
 | `src/features/intro/feed/useIntroSound.js` | Звук слайда Пита: слышна ли реплика (субтитры, один круг или по кругу), запасной элемент голоса на iOS |
 | `src/features/intro/feed/introVoiceChain.test.js` | Тест цепочки «озвучили в админке → сцена слайда Пита звучит» на настоящем формате записи voicePitLines |
 | `src/features/feed/scene/sceneVoiceEl.js` | Запасной `<video>` под голос слайда-сцены на iOS: открывается жестом включения звука на видео |

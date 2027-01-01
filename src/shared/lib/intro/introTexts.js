@@ -34,6 +34,21 @@ export const INTRO_TEXTS = {
   mistakesMany: 'Я положил сюда несколько слов из игры — те, что были для тебя труднее всего. Остальные подтянем по дороге.',
   /** Кнопка в конце рассказа */
   toFeed: 'В ленту',
+  /** Итог игры (окно Пита сразу после игры; во вкладку «Моя память» ведёт только кнопка): первая строка — то, что Пит только что сказал голосом */
+  resultLead: 'Отлично, теперь я знаю, с чего начать.',
+  resultKnown: 'Ты знаешь {n} из {m} слов.',
+  resultAll: 'Ты знаешь все слова из игры — сильное начало.',
+  resultNone: 'Эти слова пока новые для тебя — с них и начнём.',
+  resultZero: 'Начнём с самых основ — шаг за шагом, без спешки.',
+  next: 'Далее',
+}
+
+/** Строки окна итога игры: реплика Пита и результат по-человечески (без оценок). outcome — introOutcome (words[].b: 'ok' — знает; null — слово не выезжало) */
+export function resultLines(outcome) {
+  const played = (outcome?.words ?? []).filter(w => w?.b != null), known = played.filter(w => w.b === 'ok').length
+  const zero = outcome?.metrics?.stopped && (outcome.metrics.level == null || outcome.metrics.level === 'A0') // игра остановилась рано: человек только начинает
+  const score = !played.length ? null : zero ? INTRO_TEXTS.resultZero : known === played.length ? INTRO_TEXTS.resultAll : known === 0 ? INTRO_TEXTS.resultNone : INTRO_TEXTS.resultKnown.replace('{n}', known).replace('{m}', played.length)
+  return [INTRO_TEXTS.resultLead, ...(score ? [score] : [])]
 }
 
 export const MISTAKES_FEW_MAX = 3 // до стольких слов Пит называет их поимённо
@@ -46,6 +61,12 @@ export const onlyOwnMistakes = mistakes => Array.isArray(mistakes) && mistakes.l
 
 /** Какие слова-ошибки класть в память: слова модулей, самые трудные первыми (introOutcome.mistakes уже так отсортированы), не больше MISTAKES_SEED_MAX */
 export const mistakesToSeed = mistakes => seedableMistakes(mistakes).slice(0, MISTAKES_SEED_MAX)
+
+/** Какой это случай фразы про слова-ошибки: 'mistakesNone' | 'mistakesFew' | 'mistakesMany' */
+export function mistakesKey(words = [], total = words.length) {
+  const n = words.map(w => (typeof w === 'string' ? w : w?.word)).filter(Boolean).length
+  return !n ? 'mistakesNone' : total <= MISTAKES_FEW_MAX && n <= MISTAKES_FEW_MAX ? 'mistakesFew' : 'mistakesMany'
+}
 
 /** Текст Пита про слова-ошибки: words — слова, которые положены в память (строки или { word }); total — сколько ошибок было всего */
 export function mistakesText(words = [], total = words.length) {

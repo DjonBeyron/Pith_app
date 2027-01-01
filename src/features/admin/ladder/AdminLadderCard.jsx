@@ -32,7 +32,7 @@ export default function AdminLadderCard({ deps, onNow }) {
   const view = f.editing ? f.view : f.now.words.map(w => ({ ...w, why: null }))
   const hasBad = f.editing && f.view.some(r => r.why && !(r.own && /озвуч/.test(r.why)))
   const showWords = wordsOpen ?? hasBad
-  const act = { preset: f.takePreset, save: f.saveRows, reload: f.reload, voice: () => f.voice.voice(f.rows), words: () => setWordsOpen(true), toggle: () => setWordsOpen(o => !(o ?? hasBad)), more: () => { setMoreOpen(true); setWordsOpen(true) } }
+  const act = { preset: f.takePreset, fill: () => { f.fill(); setWordsOpen(true) }, save: f.saveRows, reload: f.reload, voice: () => f.voice.voice(f.rows), words: () => setWordsOpen(true), toggle: () => setWordsOpen(o => !(o ?? hasBad)), more: () => { setMoreOpen(true); setWordsOpen(true) } }
   const voiceBusy = f.voice.busy != null
   const showing = fn => (...a) => { setWordsOpen(true); return fn(...a) } // добавил слово в «Ещё действия» — список раскрывается, чтобы его было видно
   return (

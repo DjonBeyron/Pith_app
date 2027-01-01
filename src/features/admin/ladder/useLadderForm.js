@@ -4,7 +4,7 @@ import { getAppSetting, saveAppSetting } from '../../../shared/api/appSettingsAp
 import { LADDER_KEY } from '../../pitrace/intro/introLadder.js'
 import { useLadderVoice } from './useLadderVoice.js'
 import { useCefr } from './cefr/useCefr.js'
-import { presetRows } from './ladderPreset.js'
+import { presetRows, fillRows } from './ladderPreset.js'
 import { poolWithDict, rowsWithDict, viewWithDict } from './ladderLevels.js'
 import { EMPTY_SETTING, ladderPool, ladderNow, rowsOfSetting, rowsOfAuto, settingOfRows, checkRows, viewRows, isDirty } from './ladderForm.js'
 
@@ -69,6 +69,7 @@ export function useLadderForm({ loadDeps = () => loadPlanDeps({ force: true }), 
     if (!sure('Заменить список готовым набором? Несохранённые правки пропадут.')) return
     setMsg(null); setRows(presetRows()); setEditing(true); setRestored(false)
   }
+  function fill() { setMsg(null); setRows(r => fillRows(r)); setEditing(true) } // «Дополнить до 15 слов»: свои слова на месте, добор из готового набора
   function reload() {
     if (!sure('Загрузить заново? Несохранённые правки пропадут.')) return
     writeDraft(null); setMsg(null); setData(null); setTick(t => t + 1)
@@ -90,5 +91,5 @@ export function useLadderForm({ loadDeps = () => loadPlanDeps({ force: true }), 
     if (await write(EMPTY_SETTING, 'Своя лесенка убрана — игра подбирает слова сама.')) { setRows([]); setEditing(false) }
   }
 
-  return { loading: data === null, error: data?.error ?? null, voice, cefr, now, pool, rows, view, check, editing, dirty, restored, busy, msg, edit, takeAuto, startEmpty, takePreset, reload, saveRows, resetToAuto, hasSaved: saved.length > 0 }
+  return { loading: data === null, error: data?.error ?? null, voice, cefr, now, pool, rows, view, check, editing, dirty, restored, busy, msg, edit, takeAuto, startEmpty, takePreset, fill, reload, saveRows, resetToAuto, hasSaved: saved.length > 0 }
 }

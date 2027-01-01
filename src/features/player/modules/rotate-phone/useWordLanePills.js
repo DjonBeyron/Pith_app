@@ -9,6 +9,7 @@ import { runOrderScene } from './wordLaneOrderScene.js'
 import { riseRep } from './wordLaneDictorRise.js'
 import { runMirrorScene } from './wordLaneMirrorScene.js'
 import { trioStep, shiftMs } from '../../../pitrace/raceTapTrio.js'
+import { introStopTracker } from '../../../pitrace/intro/introStop.js'
 import { createDodgeDrive } from '../../../pitrace/raceDodgeDrive.js'
 import { createDodgeUp } from '../../../pitrace/raceDodgeUp.js'
 import { runReverseTurn, revBack } from '../../../pitrace/raceReverseTurn.js'
@@ -138,6 +139,7 @@ export function useWordLanePills(rootRef, { scene, levels, fx, live, sceneApi, t
       const off = levels?.subscribe(l => { raw = l })
       const blind = !step.labels.length
       const dodger = dodgeRef.current && !tr ? (step.reverse ? createDodgeUp({ cat: root.parentElement?.querySelector('.wlCat'), peek: ms => fxRef.current?.peek?.(ms), lanes: step.reps.map(r => r.lane), from: scene.from ?? 0 }) : createDodgeDrive({ cat: root.parentElement?.querySelector('.wlCat'), lanes: step.reps.map(r => r.lane), from: scene.from ?? 0, peek: ms => fxRef.current?.peek?.(ms) })) : null // «Говорю» гонки: Пит ныряет / прыгает к дорожке следующей пилюли (pitrace/raceDodgeDrive.js)
+      const intro = scene.step.pass ? { seen: liveRef.current.signal?.()?.pass ?? 0, stop: introStopTracker(scene.step) } : null // только игра-знакомство (ступень несёт step.pass): «не знаю» и ранняя остановка
       const decoys = [] // чужие пилюли тройки: { k (номер в пуле), lane, speed, born, end, hit }
       const shake = d => { const now = performance.now(), y = ENTER_Y + (SPEED * d.speed * (now - d.born)) / 1000; return y > 0 && y < EXIT_Y - 6 && now < d.end } // чужая пилюля ещё на экране?
       setApi(sceneApi, {
@@ -148,6 +150,7 @@ export function useWordLanePills(rootRef, { scene, levels, fx, live, sceneApi, t
           const d = rep && rep.lanes[0] === lane ? null : decoys.find(x => x.lane === lane && shake(x))
           logTrioTap(root, lane, pt, d ? 'чужая: ошибка' : rep && rep.lanes[0] === lane ? 'верная дорожка' : 'в игру (нет чужой на дорожке)')
           if (!d) return true
+          if (d.pass) { if (rep) rep.pass = true; return false } // знакомство: тап по варианту «не знаю» — слово уходит без ошибки (pitrace/intro/introPass.js)
           missPill(pool.el(d.k)); if (rep && !d.hit) fxRef.current?.miss?.({ rep })
           d.hit = true
           return false
@@ -165,7 +168,7 @@ export function useWordLanePills(rootRef, { scene, levels, fx, live, sceneApi, t
           if (tr) for (const d of tr.decoys(e.rep.idx)) { // чужие пилюли рядом с верной: те же скорость и подпись-перевод, сдвиг по высоте d.dy % (по семени)
             const atMs = performance.now() - t0 - e.pills[0].spawnAt + shiftMs(d.dy, e.rep.speed, SPEED)
             const k = pool.take(d.lane, { atMs, speed: e.rep.speed, cap: d.cap, edge: step.edge, quiet: step.quiet, up: !!step.reverse })
-            if (k != null) decoys.push({ k, lane: d.lane, speed: e.rep.speed, born: performance.now() - atMs, end: performance.now() + ((EXIT_Y - ENTER_Y) / (SPEED * e.rep.speed)) * 1000 - atMs, hit: false })
+            if (k != null) decoys.push({ k, lane: d.lane, speed: e.rep.speed, born: performance.now() - atMs, end: performance.now() + ((EXIT_Y - ENTER_Y) / (SPEED * e.rep.speed)) * 1000 - atMs, hit: false, pass: !!d.pass })
           }
         } else if (e.type === 'piece-ok') lockPiece(e.pill) // слова куска произнесены — он зеленеет сразу (его заливку доведёт движок, щелчок и нота придут событиями snap / win)
         else if (e.type === 'claim') {
@@ -174,7 +177,7 @@ export function useWordLanePills(rootRef, { scene, levels, fx, live, sceneApi, t
           fxRef.current?.claim?.(e) // слово принято (раньше щелчка заливки): «Гонка» говорит мини-реплику успеха, пока следующая пилюля ждёт
         } else if (e.type === 'snap') { const k = held.get(e.pill.id); if (k != null) { pool.paintFill(k, 1); snapPill(pool.el(k), e.pill.lane, { full: e.full, simple: riseSimple(e.rep.share, isWeakDevice()), rect: e.rect }) } } // отклик — в кадре, где заливка принятого куска дошла до 100 % (LOCK_MS после принятия); вспышка и искры — один раз на повтор (у последнего защёлкнутого куска), остальные куски только хлопают
         else if (e.type === 'win') { gate.mute(performance.now()); const k = held.get(e.pill.id); frameAfter(() => pool.flashLane(e.pill.lane), 1); const simple = riseSimple(e.rep.share, isWeakDevice()); const xpOk = fxRef.current?.win?.(e.order, e.rect ?? null, { last: e.last, count: e.rep.pills.length, idx: e.rep.idx, share: e.rep.share, simple }); const a = k != null ? pool.rise(k, { xp: xpOk === true, simple }) : null; if (a) { held.delete(e.pill.id); gone.rose(e.pill.id, e.rep.idx, a, e.last !== false) } } // нота-награда: микрофон слышит динамик — голосом это не считаем. last / count: XP одна цифра на повтор (когда принят последний кусок). Залитая пилюля улетает вверх (pool.rise, wordLaneRise.js) и возвращается в пул сама, по окончании взлёта: из рук движка её отпускаем (иначе уход «за нижний край» вернул бы её в пул посреди взлёта); конвейер о ней не знает — ни fly, ни lock, спавн следующего повтора она не держит
-        else if (e.type === 'fail') { if (!step.quiet) e.pills.forEach(p => { const k = held.get(p.id); if (k != null) { pool.attr(k, 'data-fail'); pool.hint(k, '0', null); if (e.rep.reveal) { pool.cap(k, e.rep.reveal); pool.attr(k, 'data-reveal'); held.delete(p.id); gone.lingered(p.id, e.rep.idx, pool.linger(k)) } } }); fxRef.current?.fail?.(e) } // reveal: «Гонка с Питом» — на упущенной пилюле проявляется английское слово
+        else if (e.type === 'fail') { if (e.rep.pass) { e.pills.forEach(p => { p.gone = true }); decoys.forEach(d => { d.end = 0 }) } if (!step.quiet) e.pills.forEach(p => { const k = held.get(p.id); if (k != null) { pool.attr(k, 'data-fail'); pool.hint(k, '0', null); if (e.rep.reveal) { pool.cap(k, e.rep.reveal); pool.attr(k, 'data-reveal'); held.delete(p.id); gone.lingered(p.id, e.rep.idx, pool.linger(k)) } } }); fxRef.current?.fail?.(e) } // reveal: «Гонка с Питом» — на упущенной пилюле проявляется английское слово
         else if (e.type === 'miss') {
           const k = e.rep ? held.get(e.rep.pills.find(p => p.state === 'fly')?.id) : null // красная вспышка — на первом куске, который ещё не принят (принятые остаются зелёными)
           if (k != null) missPill(pool.el(k))
@@ -193,7 +196,9 @@ export function useWordLanePills(rootRef, { scene, levels, fx, live, sceneApi, t
         if (pitMs > 0) gate.mute(now, PIT_ECHO_MS) // v3.3.216: Пит говорит — его голос из динамика микрофон слышит (на громкой игре громче): ворота закрыты, пока он говорит и ещё PIT_ECHO_MS после, иначе эхо наливало пилюлю на 20 % в тишине
         level = gate.step(raw, now, now - lastNow).level; lastNow = now
         const heardT = sig.heardAt ? t - (Date.now() - sig.heardAt) : -Infinity // когда распознаватель что-то услышал — на шкале ступени («аванс» заливки по первому черновику)
-        const evs = stepStudent(g, t, { level, seq, misses: liveRef.current.misses, confirmed, tail: sig.tail ?? null, hold, pitMs, heardT })
+        if (intro && (sig.pass ?? 0) !== intro.seen) { if (sig.pass > intro.seen) { const r = g.reps.filter(isClaimable)[0]; if (r) r.pass = true } intro.seen = sig.pass ?? 0 } // знакомство: ученик сказал «не знаю»
+        let evs = stepStudent(g, t, { level, seq, misses: liveRef.current.misses, confirmed, tail: sig.tail ?? null, hold, pitMs, heardT })
+        if (intro?.stop.feed(evs)) { g.reps.forEach(r => { if (r.state === 'todo') r.state = 'lost' }); evs = evs.filter(e => e.type !== 'pre') } // знакомство: ранняя остановка — оставшиеся слова не выезжают (pitrace/intro/introStop.js)
         for (const e of evs) if (e.type === 'snap' && !riseSimple(e.rep.share, isWeakDevice())) { const k = held.get(e.pill.id); if (k != null) e.rect = pool.el(k).getBoundingClientRect() } // рамка принятой пилюли (откуда бьёт запасной залп щелчка; у простого улёта и у win рамка не нужна — XP её не читает: v3.3.392 убрал вынужденный пересчёт раскладки ≈ 2,5 мс в кадре ответа при CPU 4×) — ДО записей этого кадра: после щелчка и вспышек чтение рамки заставляло браузер пересчитывать стили и раскладку посреди кадра ответа
         for (const e of evs) handle(e)
         if (level > 0) lastVoiceAt = now

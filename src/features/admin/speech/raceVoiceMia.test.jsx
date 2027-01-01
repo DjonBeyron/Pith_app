@@ -19,7 +19,7 @@ describe('группа «Эпизод Мия» в таблице озвучки'
   })
   it('развёрнутая таблица: группа Мии, свой счёт, кнопка «Озвучить Мию (N)», «Остаток аккаунта Мии», ▶ у озвученной; основной счёт не считает Мию', () => {
     const h = html()
-    expect(h).toContain('Озвучка Мии'); expect(h).toContain('data-testid="mia-voice"'); expect(h).toContain('data-testid="rv-mia"'); expect(h).toMatch(new RegExp(`data-testid="rv-mia-count">Озвучено (<!-- -->)?1(<!-- -->)? из (<!-- -->)?${MIA_LINES.filter(l => isMiaLine(l.id)).length}<`))
+    expect(h).toContain('Встряхни память → реплики Мии'); expect(h).toContain('data-testid="mia-voice"'); expect(h).toContain('data-testid="rv-mia"'); expect(h).toMatch(new RegExp(`data-testid="rv-mia-count">Озвучено (<!-- -->)?1(<!-- -->)? из (<!-- -->)?${MIA_LINES.filter(l => isMiaLine(l.id)).length}<`))
     expect(h).toContain('data-testid="rv-voice-mia"'); expect(h).toContain(`Озвучить Мию (${MIA_LINES.filter(l => isMiaLine(l.id)).length - 1})`); expect(h).toContain('data-testid="rv-mia-quota-btn"')
     expect(h).toContain('data-testid="rv-row-mia_leave"'); expect(h).toContain('data-testid="rv-play"'); expect(h).toContain('второй аккаунт ElevenLabs')
     expect(h).toMatch(/data-testid="rv-count">Озвучено (<!-- -->)?0(<!-- -->)? из (<!-- -->)?\d+</) // основной счёт Пита Мию не считает (в нём 0: озвучена только mia_push)
@@ -41,7 +41,7 @@ describe('группа «Эпизод Мия» в таблице озвучки'
     expect((saved[0].lines ?? saved[0]).mia_push).toMatchObject({ said: 'Посиди в коробке, пушистик, дальше командую я', saidTts: 'Посиди в коробке, пушистик. Дальше командую я.' })
   })
   it('блок свёрнут по умолчанию и отдельный от блока Пита: строк Мии нет, строки Пита не содержат реплик эпизода', () => {
-    const closed = html({ miaOpen: false }); expect(closed).toContain('Озвучка Мии'); expect(closed).not.toContain('data-testid="rv-mia"')
+    const closed = html({ miaOpen: false }); expect(closed).toContain('Встряхни память → реплики Мии'); expect(closed).not.toContain('data-testid="rv-mia"')
     expect(html({ miaOpen: false }).match(/data-testid="rv-row-mia_/g)).toBeNull(); expect(html().match(/data-testid="rv-lines"[\s\S]*?<\/ul>/)[0]).not.toContain('rv-row-mia_leave')
   })
   it('кнопка «Переозвучить Мию (N)»: все реплики Мии (mia_*) заново, без реплик Пита; с подтверждением', () => {

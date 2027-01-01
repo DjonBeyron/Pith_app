@@ -12,6 +12,7 @@ import { rngFor, rngShuffle } from '../rehearsal/rehearsalSeed.js'
 import { normText } from '../player/modules/rotate-phone/wordLaneRecipe.js'
 import { STANDBY_WORDS, standbyPhraseWords } from './raceStandby.js'
 import { starterWords } from './intro/introSet.js'
+import { stepEnds } from './intro/introStop.js'
 
 export const SPRINT_MIN = 6      // меньше слов в «Разгоне» не бывает (если слов не хватает у плана, берём чужие)
 export const SPRINT_MAX = 10
@@ -56,7 +57,8 @@ export function sprintWords(plan) {
  */
 export function catchWords(plan, words = sprintWords(plan)) {
   const rng = rngFor(plan.seed, 'race-catch')
-  return (plan.intro ? words : rngShuffle(rng, words)).map((w, idx) => ({ text: w.text, translation: w.translation, shown: w.translation, trap: false, foreign: null, due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) }))
+  const ends = plan.intro && !plan.post && plan.introLevels ? stepEnds(plan.introLevels) : null // «знакомство»: последнее слово ступени — после него проверяется ранняя остановка (intro/introStop.js)
+  return (plan.intro ? words : rngShuffle(rng, words)).map((w, idx) => ({ ...(ends?.[idx] ? { gate: true } : {}), text: w.text, translation: w.translation, shown: w.translation, trap: false, foreign: null, due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) }))
 }
 
 /** Слова лестницы «Вершины»: слова всех кусков фразы по порядку (ступень k — первые k слов) */

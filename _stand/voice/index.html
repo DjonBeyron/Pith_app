@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>voice tab</title>
+<style>body{margin:0;background:#0e1013;color:#fff;font-family:system-ui}#root{padding:12px}</style></head>
+<body><div id="root"></div>
+<script type="module">
+// Стенд вкладки Админ → «Голос» целиком (dev, в сборку не входит): сводка «Что не озвучено» и блоки озвучки — настоящая вкладка
+// с настоящими запросами (сеть подменяет сценарий e2e/newbie-voice-summary.spec.js). window.__sub — куда увела кнопка «Открыть раздел».
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import '/src/index.css'
+import AdminSpeechTab from '/src/features/admin/speech/AdminSpeechTab.jsx'
+
+window.__sub = null
+createRoot(document.getElementById('root')).render(React.createElement(AdminSpeechTab, { onOpenSub: s => { window.__sub = s } }))
+</script></body></html>

@@ -3,14 +3,15 @@ import { beginIntroSession, introOffered, introDeclined, introPlaying, introAbor
 import { readIntro } from '../../shared/lib/intro/introState.js'
 import { getCompletedLessons } from '../../shared/lib/completedLessons.js'
 import { markMemoryStorySeen } from '../learn/memoryStoryFlag.js'
-import { INTRO_STORY } from '../learn/memoryStoryText.js'
+import { blessStoryVoice } from '../learn/memoryStoryVoice.js'
+import { loadStoryVoice } from './introStoryVoice.js'
 import { flowView, feedView, isExisting, needsReady, storyOf, READY_WAIT_MS, SEED_WAIT_MS, STORY_DELAY_MS } from './introFlow.js'
 import { seedMistakes, seedWithin } from './introSeed.js'
 import { onRequestIntro, trackIntro } from './introEvents.js'
 import { syncIntroLevel } from './introLevel.js'
 import { syncIntroXp } from './introXpSync.js'
 import { grantedXp } from '../../shared/lib/intro/introXp.js'
-import { onlyOwnMistakes } from '../../shared/lib/intro/introTexts.js'
+import { onlyOwnMistakes, resultLines } from '../../shared/lib/intro/introTexts.js'
 
 // Знакомство в оболочке (ShellV2): один хук ведёт весь сценарий — слайд-приглашение Пита в ленте (после трёх просмотренных
 // слайдов, feed/useIntroFeed.js), игра, вкладка «Моя память» с рассказом Пита, тихий режим первых слайдов. Решения — чистые функции introFlow.js; здесь только загрузка, запись и переходы.
@@ -24,6 +25,7 @@ import { onlyOwnMistakes } from '../../shared/lib/intro/introTexts.js'
 //   learn — пропсы вкладки: { story, onStoryDone, done }; host — пропсы слоя приглашения и игры (IntroHost.jsx).
 // Проверку «игра собирается» (introReady тянет слова модулей и код плана игры) грузим отдельным куском и только новичку.
 const loadReady = () => import('../pitrace/intro/introReady.js').then(m => m.introReady())
+const VOICE_WAIT_MS = 1500 // столько рассказ ждёт адреса озвучки (обычно они уже в кэше после игры); дольше — идёт текстом
 const expire = (p, ms, value) => Promise.race([p, new Promise(r => setTimeout(() => r(value), ms))])
 
 export function useIntroFlow({ userId = null, view = null, viewError = false, tab, setTab, hold = false, admin = false, deps = {} }) {
@@ -34,8 +36,9 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
   const [overlay, setOverlay] = useState(null)  // null | 'invite' | 'manual' — слой игры открыт
   const [later, setLater] = useState(false)     // в этой сессии Питу уже ответили «позже» (кнопкой, пролистав слайд или бросив игру): слайд остаётся и объясняет, что можно вернуться
   const [back, setBack] = useState(false)       // окно «игра не закончена — вернуться можно» после досрочного выхода
-  const [story, setStory] = useState(null)      // рассказ во вкладке: { lines, voiced, cta, audioUrl }
+  const [story, setStory] = useState(null)      // рассказ во вкладке: { lines, says, cta, voice }
   const [toStory, setToStory] = useState(false) // игра сыграна: идём во вкладку (рассказ ждёт записи слов)
+  const [result, setResult] = useState(null)    // игра сыграна, окно итога открыто: итог игры (во вкладку ведёт только «Далее»)
   const [pop, setPop] = useState(false)
   const seed = useRef(null)                     // запись слов-ошибок этой игры (обещание)
   const shown = useRef(false)                   // приглашение этой сессии уже отмечено показанным
@@ -65,7 +68,7 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
   }, [want, ready, askReady])
 
   const flow = useMemo(() => flowView({ state, ready, existing, admin, now, completed }), [state, ready, existing, admin, now, completed])
-  const busy = !!overlay || toStory || !!story
+  const busy = !!overlay || toStory || !!story || !!result
   const again = flow.again
 
   // Слайд Пита встал на экран — отметить показ (один раз за сессию)
@@ -86,6 +89,7 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
   // Рассказ: слова-ошибки уже пишутся (seed) — ждём недолго и собираем текст по фактически положенным
   const openStory = useCallback(outcome => {
     setOverlay(null)
+    setResult(null)
     setToStory(true)
     setPop(true)
     setTab('learn')
@@ -93,9 +97,11 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
     const already = Array.isArray(outcome?.seeded)
     const job = already ? Promise.resolve({ words: outcome.seeded, total: outcome.mistakes?.length ?? 0, failed: 0 }) : (seed.current ?? seedMistakes(outcome))
     // Рассказ выезжает не сразу: сначала человек видит, как на панели появилась вкладка «Память» (шторка рассказа панель закрывает)
-    Promise.all([seedWithin(job, SEED_WAIT_MS, outcome?.mistakes?.length ?? 0), new Promise(r => setTimeout(r, STORY_DELAY_MS))]).then(([r]) => {
+    Promise.all([seedWithin(job, SEED_WAIT_MS, outcome?.mistakes?.length ?? 0), new Promise(r => setTimeout(r, STORY_DELAY_MS))]).then(async ([r]) => {
       const ownOnly = onlyOwnMistakes(outcome?.mistakes) // все ошибки — в своих словах лесенки: класть нечего, и это не «запись не удалась»
-      setStory({ ...storyOf({ seeded: r.words, total: r.total, ownOnly }), audioUrl: INTRO_STORY.audioUrl })
+      const made = storyOf({ seeded: r.words, total: r.total, ownOnly })
+      // Голос — по репликам каталога «Знакомство» (Админ → «Голос»); не озвучено или нет сети — строка идёт текстом
+      setStory({ ...made, voice: await expire(loadStoryVoice(made.says), VOICE_WAIT_MS, []) })
       if (!already && !r.late && (r.words.length || r.total === 0 || ownOnly)) introPatchResult({ seeded: r.words, seededAt: Date.now() }).then(setState)
     })
   }, [setTab])
@@ -138,6 +144,7 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
     },
   }), [manual])
 
+  const showResult = useCallback(outcome => { setResult(r => r ?? outcome); setState(readIntro()) }, [])
   const play = useCallback(() => { setBack(false); setOverlay('invite') }, [])
   const fv = feedView({ flow, state, existing, later })
   const feed = {
@@ -147,19 +154,23 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
   }
   const host = {
     overlay: !!overlay, ready: ready?.ok ? ready : null, api,
-    onSaid: openStory, onDone: openStory,
+    // Пит договорил итоговую реплику: НЕ уводим сами — поверх игры встаёт окно итога с кнопкой «Далее». Итог уже записан (api.introPlayed),
+    // а setState поднимает запись уровня и XP (эффект выше) — от кнопки они не зависят
+    onSaid: showResult, onDone: showResult,
+    result: result ? { lines: resultLines(result), xp: grantedXp(state) } : null, onResultNext: () => { blessStoryVoice(); openStory(result) }, // нажатие открывает звук рассказа (iPhone)
     // Слой игры закрыт без итога: бросил посреди (или после «Начать») — это «позже», и Пит объясняет, что можно вернуться; крестик до «Начать» — просто назад к слайду
     onClose: ({ started = false, aborted = false } = {}) => {
       setOverlay(null)
       setState(readIntro())
-      if (started || aborted) { decline('aborted'); setBack(true) }
+      if (started || aborted) { decline('aborted'); blessStoryVoice(); setBack(true) }
     },
     back: back && !busy && !hold, onBackPlay: play, onBackClose: () => setBack(false),
   }
-  const navLocked = toStory || !!story
+  const inStory = toStory || !!story
+  const navLocked = inStory || !!result
   return {
     feed, lock: fv.warm && !navLocked, navLocked, manual: flow.manual,
-    memoryForce: navLocked || flow.story || flow.done, memoryPop: pop,
+    memoryForce: inStory || (flow.story && !result) || flow.done, memoryPop: pop,
     learn: { story, onStoryDone: finishStory, done: flow.done, xp: grantedXp(state) },
     host,
   }

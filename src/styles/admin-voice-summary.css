@@ -1,0 +1,24 @@
+/* Админ → «Голос»: сводка «Что не озвучено» (admin/speech/summary/VoiceSummary.jsx). Одна строка состояния; красное — только когда надо действовать */
+.vsBlock { margin: 0 0 14px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; background: rgba(255, 255, 255, 0.04); }
+.vsBlock_bad { border-color: rgba(248, 113, 113, 0.55); }
+.vsHead { display: flex; align-items: center; gap: 6px; padding-right: 8px; }
+.vsBar { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 12px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vsArrow { opacity: 0.6; }
+.vsName { font-size: 15px; }
+.vsState { font-size: 13px; color: #86efac; }
+.vsBlock_bad .vsState { color: #f87171; font-weight: 600; }
+.vsList { list-style: none; margin: 0; padding: 0 12px 10px; }
+.vsRow { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.vsLine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; }
+.vsTitle { font-size: 14px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.vsCount { font-size: 13px; opacity: 0.75; white-space: nowrap; }
+.vsRow_bad .vsCount { color: #f87171; opacity: 1; font-weight: 600; }
+.vsWhere { margin: 3px 0 0; font-size: 12px; line-height: 1.35; opacity: 0.65; }
+.vsActs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.vsActs:empty { display: none; }
+.vsMain { min-height: 40px; padding: 8px 14px; border: 0; border-radius: 10px; background: #b8ff3c; color: #10130a; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.vsMain:disabled { opacity: 0.5; cursor: default; }
+.vsLink { min-height: 40px; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+.vsPath { font-size: 12px; opacity: 0.7; }
+.vsStep { margin: 6px 0 0; font-size: 12px; opacity: 0.7; overflow-wrap: anywhere; }
+.vsErr { margin: 6px 0 0; font-size: 12px; color: #f87171; overflow-wrap: anywhere; }

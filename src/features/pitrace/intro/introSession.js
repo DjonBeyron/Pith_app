@@ -9,11 +9,13 @@ import { introOutcome } from './introOutcome.js'
 
 export function createIntroSession({ api, ladder = () => [], handlers = () => ({}), log = () => {}, hud = () => 0 }) { // hud() — показание счётчика XP игры на момент итога
   let outcome = null, started = false, told = false
+  const passed = new Set() // слова, на которые ученик ответил «не знаю» (introPass.js)
   return {
-    start() { started = true; outcome = null; told = false; api.introPlaying() },
+    start() { started = true; outcome = null; told = false; passed.clear(); api.introPlaying() },
+    pass(word) { if (started && word) passed.add(String(word).toLowerCase()) },
     result({ res, tap, ru }) {
       if (!started) return null
-      outcome = introOutcome(res, ladder(), { tap, ru, hud: hud() })
+      outcome = introOutcome(res, ladder(), { tap, ru, hud: hud(), passed })
       log(`[intro] игра сыграна: режим ${outcome.mode}, ошибок ${outcome.mistakes.length} из ${outcome.words.length}, на счётчике ${outcome.xp} XP`)
       api.introPlayed(outcome)
       return outcome

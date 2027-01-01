@@ -3,7 +3,7 @@ import { prepareNewbie } from './helpers/newbieSteps.js'
 import { SESSION_KEY, fakeSession, rpcCalls } from './helpers/newbieBackend.js'
 import { stubIntroModules, introServer, curriculaWithDifficulty, diffOf, WEAK, STRONG } from './helpers/introStubs.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
-import { startGame, anyPitSlide } from './helpers/introSteps.js'
+import { startGame, anyPitSlide, playFake } from './helpers/introSteps.js'
 
 // Знакомство, этап 5: уровень из первой игры подстраивает ленту. Игру заменяет заглушка (helpers/introStubs.js) с настоящими по
 // форме наблюдениями уровня; модель уровня, отметка «учтено» и порядок ленты — настоящие. У модулей стенда сложность от админа
@@ -24,7 +24,7 @@ const firstPhrase = async page => {
 
 async function playIntro(page) {
   await startGame(page)
-  await page.getByTestId('fake-intro-play').click()
+  await playFake(page)
   await expect(story(page)).toBeVisible({ timeout: 8000 })
 }
 async function finishStory(page) {

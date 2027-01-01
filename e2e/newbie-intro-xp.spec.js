@@ -3,7 +3,7 @@ import { prepareNewbie } from './helpers/newbieSteps.js'
 import { SESSION_KEY, fakeSession, rpcCalls } from './helpers/newbieBackend.js'
 import { stubIntroModules, introServer } from './helpers/introStubs.js'
 import { INTRO_TEXTS } from '../src/shared/lib/intro/introTexts.js'
-import { startGame } from './helpers/introSteps.js'
+import { startGame, playFake } from './helpers/introSteps.js'
 
 // XP за игру-знакомство (решение владельца 2026-12-29): что показал счётчик игры, то начисляется по-настоящему, один раз.
 // Игру заменяет заглушка (helpers/introStubs.js: итог несёт xp — 2 за каждую принятую пилюлю); начисление, отметка и экран — настоящие,
@@ -19,7 +19,7 @@ async function play(page) {
   await page.goto('/')
   await expect(page.locator('.feedSlideWrapActive')).toBeVisible({ timeout: 30_000 })
   await startGame(page)
-  await page.getByTestId('fake-intro-play').click()
+  await playFake(page)
   await expect(story(page)).toBeVisible({ timeout: 8000 })
 }
 async function signedIn(page, server, mistakes) {
