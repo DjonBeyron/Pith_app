@@ -1,0 +1,67 @@
+iOS-standalone: navigator.standalone=true display-mode=true
+AudioContext (звуки интерфейса): не создан
+speechSynthesis: speaking=false paused=false pending=false
+аудио сцен: открыто=false EAGER=false отложено до жеста на сцене=true <audio>: muted=false vol=1 paused=true rs=4
+голос слайдов-сцен (запасной элемент, общий звук ленты): открыт, muted=false vol=1 paused=true rs=4
+видео пула (4):
+  55c4.mp4 [сосед] muted=true vol=1 paused=true rs=4
+  fc99.mp4 [парковка] muted=true vol=1 paused=true rs=4
+  745f.mp4 [парковка] muted=false vol=1 paused=true rs=4
+  8e50.mp4 [парковка] muted=true vol=1 paused=true rs=4
+трасса последнего жеста звука:
+  [4.47] #1 ── жест: чип звука на видео
+  [4.48] #2 handleSoundOn: состояние звука включено
+  [4.48] #3 аудио сцен: пропущено на жесте видео (iOS, отложено до жеста на слайде-сцене)
+  [4.48] #4 голос слайдов-сцен: открыт жестом (приглушённый прогрев)
+  [4.49] #5 видео слайда: play() вызван (muted=false vol=1 paused=false rs=4)
+  [4.51] #6 видео слайда: play() ok (muted=false vol=1 paused=false rs=4)
+  [16.27] #7 пул видео: play() 4 шт → AbortError×3 ok×1
+  [27.56] #8 голос слайдов-сцен: прогрев: AbortError
+
+журнал ленты:
+[0.05] splash: первый кадр (HTML разобран, cssReady=false)
+[0.09] splash: CSS бандла загружен
+[1.06] splash: приложение готово: первый кадр видео
+[1.07] splash: улетает
+[0.11] tab: visible=true view=feed → tabVisible(feed)=true
+[0.46] pool: recycle (free) → key#99
+[0.46] pool: recycle (free) → key#100
+[0.46] pool: recycle (free) → key#101
+[0.46] vid 745f.mp4 ev:waiting ct=0.00
+[1.06] splash release: первый кадр видео
+[1.07] vid 745f.mp4 ev:playing ct=0.00
+[3.55] vid 745f.mp4 ev:seeked ct=0.00
+[4.47] snd: ── жест: чип звука на видео
+[4.48] sound: user tapped chip
+[4.48] snd: handleSoundOn: состояние звука включено
+[4.48] snd: аудио сцен: пропущено на жесте видео (iOS, отложено до жеста на слайде-сцене)
+[4.48] snd: голос слайдов-сцен: открыт жестом (приглушённый прогрев)
+[4.48] pool: unlock all (sound gesture)
+[4.49] snd: видео слайда: play() вызван (muted=false vol=1 paused=false rs=4)
+[4.51] vid fc99.mp4 ev:waiting ct=0.00
+[4.51] vid 8e50.mp4 ev:waiting ct=0.00
+[4.51] vid — ev:waiting ct=0.00
+[4.51] snd: видео слайда: play() ok (muted=false vol=1 paused=false rs=4)
+[4.74] stall: главный поток встал на 215мс (через n/aмс после visibilitychange, hidden=false)
+[6.09] vid 745f.mp4 ev:seeked ct=0.01
+[8.71] vid 745f.mp4 ev:seeked ct=0.00
+[10.98] pool: park key#99 (fc99.mp4) paused=true
+[11.05] vid 8e50.mp4 ev:playing ct=0.00
+[11.05] жест: dy=-88 цель=div.feedPauseGuard touch-action=auto скроллер=нет сдвиг=нет скроллера pointercancel=false touchmove-отменён=true
+[11.39] vid 745f.mp4 уход: осталось 0.29с < 2 → на начало
+[11.40] vid 745f.mp4 ev:seeked ct=0.00
+[13.73] vid 8e50.mp4 ev:seeked ct=0.01
+[16.19] pool: park key#100 (745f.mp4) paused=true
+[16.19] pool: park key#101 (8e50.mp4) paused=false
+[16.19] pool: recycle (free) → key#102
+[16.19] pool: recycle key#99 → key#103
+[16.26] pool: park key#101 (fc99.mp4) paused=true
+[16.26] pool: park key#102 (745f.mp4) paused=false
+[16.27] snd: пул видео: play() 4 шт → AbortError×3 ok×1
+[16.27] stall: главный поток встал на 154мс (через n/aмс после visibilitychange, hidden=false)
+[16.27] жест: dy=-81 цель=div.feedPhraseStack touch-action=- скроллер=нет сдвиг=нет скроллера pointercancel=false touchmove-отменён=true
+[27.55] pool: park key#103 (8e50.mp4) paused=true
+[27.55] pool: recycle key#100 → key#106
+[27.56] snd: голос слайдов-сцен: прогрев: AbortError
+[27.56] жест: dy=-68 цель=div.feedPhraseBlock touch-action=auto скроллер=нет сдвиг=нет скроллера pointercancel=false touchmove-отменён=true
+[44.47] окно (visual): inner=638 visual=416 низ панели=638
