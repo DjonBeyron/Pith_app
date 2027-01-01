@@ -134,7 +134,7 @@ export default function ShellV2() {
   // скелетон — блик все 10 минут урока (датчик на iPhone: video=4/1,
   // feedSkelShine весь урок). Пул видео при этом не размонтируется — только
   // паркуется, разблокировка звука остаётся
-  const feedPaused = (!!gate && splashGone) || !!lessonOverlay
+  const feedPaused = (!!gate && splashGone) || !!lessonOverlay || intro.feedHold
 
   return (
     <PromptHost feedActive={tab === 'feed' && !intro.lock}>

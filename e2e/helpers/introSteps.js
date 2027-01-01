@@ -42,21 +42,24 @@ export async function toPit(page, max = 6) {
   return max
 }
 
-/** Рассказ во вкладке «Память» до конца кнопкой «Дальше»; → тексты всех показанных реплик по порядку */
+/** Рассказ во вкладке «Память» (Пит-проводник) до конца кнопкой «Дальше»; → тексты всех показанных реплик по порядку показа
+ * (фраза про слова из игры стоит перед последней — guide/guideSteps.js) */
 export async function readStory(page) {
   const lines = []
   for (let i = 0; i < 8; i++) {
-    lines.push(await story(page).locator('.pitWinBubble--now').innerText())
+    await expect(page.getByTestId('intro-story-text')).toBeVisible({ timeout: 5000 })
+    lines.push(await page.getByTestId('intro-story-text').innerText())
     if (await page.getByTestId('intro-story-cta').count()) break
+    const was = await story(page).getAttribute('data-step')
     await page.getByTestId('intro-story-next').click()
-    await page.waitForTimeout(150)
+    await expect(story(page)).not.toHaveAttribute('data-step', was ?? '', { timeout: 5000 })
   }
   return [...new Set(lines)]
 }
 
 /** Досмотреть рассказ и уйти в ленту */
 export async function finishStory(page) {
-  for (let i = 0; i < 8 && !(await page.getByTestId('intro-story-cta').count()); i++) { await page.getByTestId('intro-story-next').click(); await page.waitForTimeout(150) }
+  for (let i = 0; i < 8 && !(await page.getByTestId('intro-story-cta').count()); i++) { await page.getByTestId('intro-story-next').click(); await page.waitForTimeout(250) }
   await page.getByTestId('intro-story-cta').click()
 }
 
@@ -66,9 +69,9 @@ export async function startGame(page) {
   await pitSlide(page).getByTestId('intro-play').click()
 }
 
-/** Окно итога первой игры (реплика Пита, «Ты знаешь N из M слов», одна кнопка «Далее») */
+/** Окно итога первой игры (реплика Пита, «Ты знаешь N из M слов», одна кнопка «Пойдём») */
 export const resultWin = page => page.getByTestId('intro-result')
-/** Сыграть игру на стенде и нажать «Далее» в окне итога: во вкладку «Память» ведёт только эта кнопка */
+/** Сыграть игру на стенде и нажать «Пойдём» в окне итога: во вкладку «Память» ведёт только эта кнопка */
 export async function playFake(page) {
   await page.getByTestId('fake-intro-play').click()
   await expect(resultWin(page)).toBeVisible({ timeout: 8000 })

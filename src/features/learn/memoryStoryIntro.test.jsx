@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import MemoryStory from './MemoryStory.jsx'
@@ -10,7 +11,7 @@ import { startVoicedStory, blessStoryVoice, resetStoryVoice, LINE_GAP_MS } from 
 
 vi.mock('../../shared/lib/analytics/track.js', () => ({ track: vi.fn() }))
 
-// Рассказ-знакомство (features/intro): тот же MemoryStory, но со своими строками, независимо от флага, без закрытия по фону
+// Рассказ-знакомство (features/intro): ход рассказа по репликам и вкладка; сам рассказ показывает Пит-проводник (guide/memoryGuide.test.jsx)
 const store = {}
 const intro = { lines: ['Раз.', 'Два-два.', 'Три-три-три.', 'Про слова.'], voiced: 3, cta: 'В ленту', audioUrl: null }
 
@@ -21,23 +22,18 @@ beforeEach(() => {
 })
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals() })
 
-describe('MemoryStory — рассказ-знакомство', () => {
-  it('показывается со своими строками, даже если обычный рассказ уже видели', () => {
-    markMemoryStorySeen()
-    const html = renderToStaticMarkup(<MemoryStory open intro={intro} onDone={() => {}} />)
-    expect(html).toContain('data-testid="intro-story"')
-    expect(html).toContain('pitWin--sheet'); expect(html).toContain('pitWinBubble')
-    expect(html).toContain('Раз.')
-    expect(html).not.toContain(MEMORY_STORY.lines[0])
-    expect(html).toContain('Дальше')
-    expect(html).not.toContain('В ленту')
-  })
-  it('вкладка скрыта — рассказ не идёт', () => {
-    expect(renderToStaticMarkup(<MemoryStory open={false} intro={intro} onDone={() => {}} />)).toBe('')
-  })
-  it('знакомство пройдено (skip) — обычный рассказ не показывается, даже без флага на устройстве', () => {
+describe('MemoryStory и знакомство', () => {
+  it('знакомство пройдено или идёт (skip) — обычный рассказ не показывается, даже без флага на устройстве', () => {
     expect(renderToStaticMarkup(<MemoryStory open skip onDone={() => {}} />)).toBe('')
     expect(renderToStaticMarkup(<MemoryStory open onDone={() => {}} />)).toContain(MEMORY_STORY.lines[0]) // обычный пользователь — как раньше
+  })
+  it('рассказ после первой игры ведёт Пит-проводник (guide/MemoryGuide), окна с аватаром у него нет', () => {
+    markMemoryStorySeen()
+    expect(renderToStaticMarkup(<MemoryStory open onDone={() => {}} />)).toBe('')
+    const tab = readFileSync(new URL('./LearnTab.jsx', import.meta.url), 'utf8')
+    expect(tab).toContain("lazy(() => import('./guide/MemoryGuide.jsx'))")
+    expect(tab).toContain('skip={!!intro?.done || !!intro?.story}')
+    expect(readFileSync(new URL('./MemoryStory.jsx', import.meta.url), 'utf8')).not.toContain('PitWindow')
   })
 })
 

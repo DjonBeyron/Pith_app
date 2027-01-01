@@ -38,6 +38,11 @@ import { voiceEnvOf } from '../../../shared/lib/voiceEnv.js'
 // Без React: опции читаются через opts() на старте каждой реплики. Тесты —
 // scenePlayLine.test.js, scenePlayLineTranslation.test.js.
 
+// Запасной <video> ленты (feed/scene/sceneVoiceEl.js) получает файл реплики ТОЛЬКО по http-ссылке. Журнал владельца с iPhone (v3.3.620):
+// на этом элементе первая реплика (по ссылке) была слышна, а вторая и третья (blob из кэша подкачки) «играли» — время шло, ended пришёл,
+// muted=false — но беззвучно. Общий <audio> сцен (уроки, жест на сцене) blob играет со звуком — для него всё как раньше.
+export const directOnly = audio => String(audio?.tagName ?? '').toUpperCase() === 'VIDEO'
+
 // Ссылка озвучки следующей реплики (с учётом loop) или null; у реплики-шаблона — первой её части
 export function nextAudioUrl(timeline, index, loop) {
   return nextAudioUrls(timeline, index, loop)[0] ?? null
@@ -107,8 +112,9 @@ export function makeScenePlayLine({
       const part = audioPartOf(line, kind)
       if (!part.audioUrl) { fallback(); return }
       const audio = getAudio()
-      const src = o.audioSrcOf?.(part.audioUrl) ?? cache.resolve(part.audioUrl) ?? null
-      sceneTrace(`реплика ${index} ${kind} «${shortText(part.text ?? line.text)}»: файл ${src ? (o.audioSrcOf?.(part.audioUrl) ? 'из blob прогрева' : 'из кэша подкачки') : 'по ссылке'} ${srcKind(part.audioUrl)} sound=${sound}`)
+      const direct = directOnly(audio) // запасной <video> ленты: только по ссылке, без blob
+      const src = direct ? null : o.audioSrcOf?.(part.audioUrl) ?? cache.resolve(part.audioUrl) ?? null
+      sceneTrace(`реплика ${index} ${kind} «${shortText(part.text ?? line.text)}»: файл ${src ? (o.audioSrcOf?.(part.audioUrl) ? 'из blob прогрева' : `из кэша подкачки (blob ${cache.typeOf?.(part.audioUrl) || 'без типа'})`) : direct ? 'по ссылке (элемент <video>: blob не даём)' : 'по ссылке'} ${srcKind(part.audioUrl)} sound=${sound}`)
       cache.pin(part.audioUrl)
       const slot = cancels.push(null) - 1 // место файла — перед запасным вариантом, даже если onFail пришёл синхронно
       cancels[slot] = playAudio(part, audio, {
@@ -134,7 +140,7 @@ export function makeScenePlayLine({
         return
       }
       for (const p of plan.parts) { prefetch(p.audioUrl); cache.pin(p.audioUrl) }
-      const srcOf = url => o.audioSrcOf?.(url) ?? cache.resolve(url) ?? null
+      const srcOf = url => (directOnly(getAudio()) ? null : o.audioSrcOf?.(url) ?? cache.resolve(url) ?? null)
       const slot = cancels.push(null) - 1
       cancels[slot] = playChain(plan, getAudio(), {
         spare: getSpare(), srcOf, muted: !sound, rate: k, lowPower: !!o.lowPower, applyMouth: apply, timers, v2: v2Of({}),

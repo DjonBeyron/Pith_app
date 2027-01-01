@@ -1519,6 +1519,16 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/intro/feed/IntroFeedSlide.jsx` | Слайд-приглашение Пита в ленте |
 | `src/features/intro/feed/IntroPlate.jsx` | Плашка «Пит ждёт: сыграем?» |
 | `src/features/intro/feed/IntroBelt.jsx` | Бутафорский «конвейер» за спиной Пита на его слайде ленты: 10 пилюль в стиле игры на одной ленте, одна CSS-анимация |
+| `src/features/learn/guide/MemoryGuide.jsx` | Пит-проводник во вкладке «Моя память» (рассказ после первой игры): слой поверх вкладки, шаги, замер места, улёт в ленту |
+| `src/features/learn/guide/GuidePit.jsx` | Голова штатного маскота Пита без туловища с дымкой (привидение) |
+| `src/features/learn/guide/GuideBubble.jsx` | Облачко проводника: реплика, XP, «Пропустить», «Дальше» / «В ленту» |
+| `src/features/learn/guide/guideSteps.js` | Шаги проводника: порядок реплик рассказа и места вкладки |
+| `src/features/learn/guide/guidePlace.js` | Расчёт мест Пита, облачка и подсветки, прокрутка к цели |
+| `src/features/learn/guide/guideVoice.js` | Голос шага проводника; сигнал «звук идёт» для рта |
+| `src/features/learn/guide/memoryGuide.test.jsx` | Тесты проводника |
+| `src/styles/memory-guide.css` | Стили проводника: перелёт, парение, подсветка, облачко |
+| `src/features/scene/v2/sceneVideoDirect.test.js` | Тесты: `<video>` получает реплику только по ссылке, blob кэша с аудио-типом |
+| `e2e/newbie-intro-guide.spec.js` | e2e: приглашение «Пойдём», проводник проходит все места и уводит в ленту, лента молчит под знакомством |
 | `src/features/feed/scene/useFeedSceneVoice.js` | Звук ленты один на все слайды-сцены: запасной элемент голоса активному слайду, чип только при отказе браузера |
 | `src/features/admin/persona/PersonaLogButton.jsx` | «📤 лог» для админа в режиме «я новенький» / «режим пользователя» |
 | `src/features/admin/persona/personaLog.js` | Правило, кому видна кнопка лога |

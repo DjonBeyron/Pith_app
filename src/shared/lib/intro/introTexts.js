@@ -40,7 +40,12 @@ export const INTRO_TEXTS = {
   resultAll: 'Ты знаешь все слова из игры — сильное начало.',
   resultNone: 'Эти слова пока новые для тебя — с них и начнём.',
   resultZero: 'Начнём с самых основ — шаг за шагом, без спешки.',
-  next: 'Далее',
+  /** Приглашение во вкладку «Моя память»: последняя реплика окна итога (Пит говорит её голосом) и его кнопка */
+  resultGo: 'Пойдём, покажу, где живут твои слова.',
+  go: 'Пойдём',
+  /** Пит-проводник во вкладке «Моя память»: кнопки облачка */
+  guideNext: 'Дальше',
+  guideSkip: 'Пропустить',
 }
 
 /** Строки окна итога игры: реплика Пита и результат по-человечески (без оценок). outcome — introOutcome (words[].b: 'ok' — знает; null — слово не выезжало) */
@@ -48,7 +53,7 @@ export function resultLines(outcome) {
   const played = (outcome?.words ?? []).filter(w => w?.b != null), known = played.filter(w => w.b === 'ok').length
   const zero = outcome?.metrics?.stopped && (outcome.metrics.level == null || outcome.metrics.level === 'A0') // игра остановилась рано: человек только начинает
   const score = !played.length ? null : zero ? INTRO_TEXTS.resultZero : known === played.length ? INTRO_TEXTS.resultAll : known === 0 ? INTRO_TEXTS.resultNone : INTRO_TEXTS.resultKnown.replace('{n}', known).replace('{m}', played.length)
-  return [INTRO_TEXTS.resultLead, ...(score ? [score] : [])]
+  return [INTRO_TEXTS.resultLead, ...(score ? [score] : []), INTRO_TEXTS.resultGo]
 }
 
 export const MISTAKES_FEW_MAX = 3 // до стольких слов Пит называет их поимённо

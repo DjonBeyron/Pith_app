@@ -206,3 +206,17 @@ describe('знакомство: связка с оболочкой (сторож
     expect(read('../../../supabase/migrations/20261228130000_intro_state.sql')).toContain("'intro_game'")
   })
 })
+
+describe('feedHeld — лента спит под знакомством', () => {
+  it('слой игры, окно итога и рассказ в «Моей памяти» держат ленту спящей; без них — нет', async () => {
+    const { feedHeld } = await import('./introFlow.js')
+    expect(feedHeld({ overlay: true })).toBe(true); expect(feedHeld({ result: true })).toBe(true); expect(feedHeld({ inStory: true })).toBe(true)
+    expect(feedHeld({})).toBe(false); expect(feedHeld()).toBe(false)
+  })
+  it('оболочка: лента видна, только когда открыта её вкладка и знакомство её не держит', async () => {
+    const { readFileSync } = await import('node:fs')
+    const shell = readFileSync(new URL('../../app/ShellV2.jsx', import.meta.url), 'utf8'), hook = readFileSync(new URL('./useIntroFlow.js', import.meta.url), 'utf8')
+    expect(shell).toContain('|| intro.feedHold'); expect(shell).toContain("visible={tab === 'feed' && !feedPaused}")
+    expect(hook).toContain('feedHold: feedHeld({ overlay: !!overlay, result: !!result, inStory })')
+  })
+})

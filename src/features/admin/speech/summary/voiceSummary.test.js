@@ -19,13 +19,13 @@ describe('сводка «Что не озвучено»', () => {
     expect(list.map(s => s.id)).toEqual(['intro-feed', 'intro-game', 'intro-after', 'ladder', 'race-pit', 'race-mia', 'race-words', 'posts', 'finals'])
     expect(list.slice(0, 4).every(s => s.group === 'Знакомство')).toBe(true); expect(list.map(s => s.open?.block ?? s.open?.sub ?? null)).toEqual(['rv-intro-feed', 'rv-intro-game', 'rv-intro-after', 'launch', 'race-voice', 'mia-voice', null, 'posts', null])
     for (const s of list) { expect(s.title).toBeTruthy(); expect(s.where).toBeTruthy(); expect(s.done + s.need).toBe(s.total); if (!s.open) expect(s.path ?? s.id).toBeTruthy() }
-    expect(byId(bundle(), 'intro-feed').total).toBe(7); expect(byId(bundle(), 'intro-game').total).toBe(5); expect(byId(bundle(), 'intro-after').total).toBe(17)
+    expect(byId(bundle(), 'intro-feed').total).toBe(7); expect(byId(bundle(), 'intro-game').total).toBe(5); expect(byId(bundle(), 'intro-after').total).toBe(18)
   })
   it('всё озвучено — одна зелёная строка; недостающее в трёх разделах — сумма и счёт по каждому', () => {
     const ok = bundle({ deps: { modules: [] }, posts: [], finals: [] }); expect(voiceTotal(voiceSections(ok))).toEqual({ need: 0, stale: 0, unknown: 0 }); expect(summaryLine(voiceSections(ok))).toBe('Всё озвучено ✓')
     expect(summaryLine(voiceSections(bundle({ posts: null })))).toBe('Часть разделов не прочиталась — открой список') // данные не прочитались — «всё озвучено» не пишем
     const b = bundle({ cat: voicedCat(['intro_invite_hi', 'intro_story_3', 'intro_story_4a']), lib: libOf([wordKey('cat'), ruKey('кошка'), wordKey('water')]) })
-    expect(byId(b, 'intro-feed')).toMatchObject({ need: 1, done: 6, lines: ['intro_invite_hi'] }); expect(byId(b, 'intro-after')).toMatchObject({ need: 2, done: 15 })
+    expect(byId(b, 'intro-feed')).toMatchObject({ need: 1, done: 6, lines: ['intro_invite_hi'] }); expect(byId(b, 'intro-after')).toMatchObject({ need: 2, done: 16 })
     expect(byId(b, 'ladder')).toMatchObject({ need: 1, total: 4, words: [{ key: ruKey('вода'), text: 'вода' }] })
     expect(voiceTotal(voiceSections(b)).need).toBe(4); expect(summaryLine(voiceSections(b))).toBe('Не озвучено: 4')
   })

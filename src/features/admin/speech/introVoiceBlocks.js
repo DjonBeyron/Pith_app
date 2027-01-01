@@ -18,6 +18,7 @@ const GAME_PARTS = [
 
 const S = STORY_LINES_OF
 const AFTER_PARTS = [
+  { title: 'Окно итога игры: Пит зовёт во вкладку «Моя память» (кнопка «Пойдём»)', ids: S.resultGo },
   { title: 'Рассказ в «Моей памяти» — по порядку', ids: S.story.flat() },
   { title: 'Про слова из игры: ошибок не было', ids: S.mistakesNone },
   { title: 'Про слова из игры: положил 1–3 слова (сами слова — текстом на экране)', ids: S.mistakesFew },
@@ -32,7 +33,7 @@ export function introVoiceBlocks(rows) {
   const block = (id, title, hint, list) => { const ps = parts(list); ps.forEach(p => p.rows.forEach(r => used.add(r.id))); return { id, title, hint, parts: ps, rows: ps.flatMap(p => p.rows) } }
   const feed = block('intro-feed', 'Знакомство → приглашение в ленте', 'Что Пит говорит на своём слайде в ленте, зовя в первую игру.', FEED_PARTS)
   const game = block('intro-game', 'Знакомство → первая игра', 'Что Пит говорит внутри первой игры «Встряхни память».', GAME_PARTS)
-  const after = block('intro-after', 'Знакомство → после игры', 'Что Пит говорит после игры: рассказ во вкладке «Моя память» и окно при досрочном выходе.', AFTER_PARTS)
+  const after = block('intro-after', 'Знакомство → после игры', 'Что Пит говорит после игры: приглашение в окне итога, рассказ во вкладке «Моя память» и окно при досрочном выходе.', AFTER_PARTS)
   const rest = rows.filter(r => !used.has(r.id)) // новая реплика каталога, которой ещё нет в раскладке, не теряется
   if (rest.length) { game.parts.push({ title: 'Прочее', rows: rest }); game.rows.push(...rest) }
   return [feed, game, after].filter(b => b.rows.length)

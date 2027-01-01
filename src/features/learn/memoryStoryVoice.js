@@ -19,6 +19,8 @@ export function blessStoryVoice(createAudio = () => new Audio()) {
     shared.play()?.catch?.(() => {})
   } catch { /* звука не будет — рассказ пойдёт текстом */ }
 }
+/** Общий элемент звука рассказа (его же берёт Пит-проводник, guide/guideVoice.js): открытый жестом или новый */
+export function storyVoiceEl(createAudio = () => new Audio()) { shared ??= createAudio(); return shared }
 /** Для тестов */
 export function resetStoryVoice() { shared = null }
 

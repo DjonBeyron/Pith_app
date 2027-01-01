@@ -63,6 +63,18 @@ export function audioState(el) {
   return `muted=${!!el.muted} paused=${el.paused !== false} rs=${el.readyState ?? '?'} t=${n(el.currentTime)} dur=${n(el.duration)} src=${srcKind(el.src)}`
 }
 
+// Диагностика «играет, а не слышно» (iPhone, v3.3.620: реплики из blob на запасном <video> шли беззвучно): какой элемент, громкость,
+// есть ли звуковые дорожки и декодируется ли звук (webkitAudioDecodedByteCount: 0 при идущем времени — звук не декодируется). Поля, которых
+// у браузера нет, не пишутся
+export function audioDiag(el) {
+  if (!el) return 'нет элемента'
+  const out = [`<${String(el.tagName ?? '?').toLowerCase()}>`, `vol=${el.volume ?? '?'}`]
+  try { if (el.audioTracks && Number.isFinite(el.audioTracks.length)) out.push(`дорожек=${el.audioTracks.length}`) } catch { /* нет API */ }
+  try { if (Number.isFinite(el.webkitAudioDecodedByteCount)) out.push(`декодировано=${el.webkitAudioDecodedByteCount}Б`) } catch { /* нет API */ }
+  try { if (Number.isFinite(el.videoWidth) && String(el.tagName).toUpperCase() === 'VIDEO') out.push(`кадр=${el.videoWidth}x${el.videoHeight}`) } catch { /* нет API */ }
+  return out.join(' ')
+}
+
 // Короткий текст реплики для строки трассы
 export const shortText = (t, n = 28) => {
   const s = String(t ?? '').replace(/\s+/g, ' ').trim()

@@ -196,7 +196,7 @@ test('гость: «Играем» → бросил игру → окно «ве
     await expect(resultWin(page).locator('.pitWinBubble').first()).toHaveText(INTRO_TEXTS.resultLead)
     await expect(resultWin(page)).toContainText(INTRO_TEXTS.resultAll)
     await expect(resultWin(page).getByRole('button')).toHaveCount(1)
-    await expect(page.getByTestId('intro-result-next')).toHaveText(INTRO_TEXTS.next)
+    await expect(page.getByTestId('intro-result-next')).toHaveText(INTRO_TEXTS.go)
     await page.waitForTimeout(2500) // ждём дольше прежнего автоперехода: окно на месте, рассказа нет
     await expect(resultWin(page)).toBeVisible(); await expect(story(page)).toHaveCount(0)
     expect((await intro(page)).step).toBe('played') // результат записан ДО нажатия
@@ -205,27 +205,27 @@ test('гость: «Играем» → бросил игру → окно «ве
     await page.getByTestId('intro-result-next').click()
     await expect(resultWin(page)).toHaveCount(0)
   })
-  await test.step('вкладка «Память» появилась и открыта, идёт рассказ в окне Пита', async () => {
+  await test.step('вкладка «Память» появилась и открыта, идёт рассказ Пита-проводника', async () => {
     await expect(story(page)).toBeVisible({ timeout: 8000 })
     await expect(learnTab(page)).toHaveClass(/shellV2NavBtnActive/)
     await expect(learnTab(page)).toHaveClass(/shellV2NavBtn--pop/)
     await expect(page.locator('.shellV2Nav')).toHaveClass(/shellV2Nav--locked/)
-    await expect(story(page).locator('.pitWinBubble--now')).toHaveText(INTRO_TEXTS.story[0])
-    await expect(story(page).locator('.pitWinPit img')).toBeVisible() // Пит в кружке
+    await expect(page.getByTestId('intro-story-text')).toHaveText(INTRO_TEXTS.story[0])
+    await expect(page.getByTestId('intro-story-pit').locator('svg [data-part="head"]')).toBeVisible() // Пит-проводник: голова без кружка
+    await expect(page.getByTestId('intro-story-pit').locator('[data-part="body"], [data-part="tail"]')).toHaveCount(0)
     await noHScroll(page)
     await shot(page, 'v2-09-story-375')
     expect((await intro(page)).step).toBe('played')
   })
   await test.step('пока идёт рассказ, уйти нельзя: ни панелью, ни тапом по фону', async () => {
     await page.getByRole('button', { name: 'Профиль', exact: true }).dispatchEvent('click')
-    await page.locator('.pitWinBack').click({ position: { x: 10, y: 10 } })
     await expect(story(page)).toBeVisible()
     await expect(learnTab(page)).toHaveClass(/shellV2NavBtnActive/)
   })
   await test.step('рассказ: четыре фразы и фраза про положенные слова; «В ленту»', async () => {
     const lines = await readStory(page)
-    expect(lines.slice(0, 4)).toEqual(INTRO_TEXTS.story)
-    expect(lines[4]).toBe(INTRO_TEXTS.mistakesFew.replace('{words}', 'keep, you'))
+    expect([...lines.slice(0, 3), lines[4]]).toEqual(INTRO_TEXTS.story) // фраза про слова — перед последней (про ленту)
+    expect(lines[3]).toBe(INTRO_TEXTS.mistakesFew.replace('{words}', 'keep, you'))
     await shot(page, 'v2-10-story-end-375')
     await page.getByTestId('intro-story-cta').click()
   })
@@ -282,10 +282,10 @@ test('закрыли приложение между игрой и расска�
   await page.getByTestId('intro-story-next').click()
   await page.reload() // «закрыли посреди рассказа»
   await expect(story(page)).toBeVisible({ timeout: 30_000 })
-  await expect(story(page).locator('.pitWinBubble--now')).toHaveText(INTRO_TEXTS.story[0])
+  await expect(page.getByTestId('intro-story-text')).toHaveText(INTRO_TEXTS.story[0])
   await expect(learnTab(page)).toHaveClass(/shellV2NavBtnActive/)
   const lines = await readStory(page)
-  expect(lines[4]).toBe(INTRO_TEXTS.mistakesNone) // ошибок не было
+  expect(lines[3]).toBe(INTRO_TEXTS.mistakesNone) // ошибок не было
   await page.getByTestId('intro-story-cta').click()
   await expect(learnBtn(page)).toBeVisible()
   await expect(learnTab(page)).toBeVisible() // слов нет, но вкладка остаётся
@@ -336,7 +336,7 @@ test.describe('экран 320', () => {
     await expect(story(page)).toBeVisible({ timeout: 8000 })
     await noHScroll(page)
     const lines = await readStory(page)
-    expect(lines[4]).toBe(INTRO_TEXTS.mistakesMany)
+    expect(lines[3]).toBe(INTRO_TEXTS.mistakesMany)
     await noHScroll(page)
     const cta = await page.getByTestId('intro-story-cta').boundingBox()
     expect(cta.y + cta.height).toBeLessThanOrEqual(568)

@@ -5,7 +5,7 @@ import { getCompletedLessons } from '../../shared/lib/completedLessons.js'
 import { markMemoryStorySeen } from '../learn/memoryStoryFlag.js'
 import { blessStoryVoice } from '../learn/memoryStoryVoice.js'
 import { loadStoryVoice } from './introStoryVoice.js'
-import { flowView, feedView, isExisting, needsReady, storyOf, READY_WAIT_MS, SEED_WAIT_MS, STORY_DELAY_MS } from './introFlow.js'
+import { flowView, feedView, feedHeld, isExisting, needsReady, storyOf, READY_WAIT_MS, SEED_WAIT_MS, STORY_DELAY_MS } from './introFlow.js'
 import { seedMistakes, seedWithin } from './introSeed.js'
 import { onRequestIntro, trackIntro } from './introEvents.js'
 import { syncIntroLevel } from './introLevel.js'
@@ -145,7 +145,7 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
   }), [manual])
 
   const showResult = useCallback(outcome => { setResult(r => r ?? outcome); setState(readIntro()) }, [])
-  const play = useCallback(() => { setBack(false); setOverlay('invite') }, [])
+  const play = useCallback(() => { blessStoryVoice(); setBack(false); setOverlay('invite') }, []) // нажатие «Играем» заодно открывает звук реплик оболочки (окно итога, проводник в «Моей памяти»)
   const fv = feedView({ flow, state, existing, later })
   const feed = {
     warm: fv.warm,
@@ -170,8 +170,9 @@ export function useIntroFlow({ userId = null, view = null, viewError = false, ta
   const navLocked = inStory || !!result
   return {
     feed, lock: fv.warm && !navLocked, navLocked, manual: flow.manual,
+    feedHold: feedHeld({ overlay: !!overlay, result: !!result, inStory }), // лента под игрой, окном итога и рассказом спит (ShellV2: FeedTab visible)
     memoryForce: inStory || (flow.story && !result) || flow.done, memoryPop: pop,
-    learn: { story, onStoryDone: finishStory, done: flow.done, xp: grantedXp(state) },
+    learn: { story, onStoryDone: finishStory, done: flow.done || inStory, xp: grantedXp(state) }, // done — обычный рассказ о «Памяти» не нужен (и пока идёт проводник)
     host,
   }
 }

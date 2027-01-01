@@ -19,6 +19,14 @@ export const MAX_BYTES = 3 * 1024 * 1024
 export const MAX_FILE = 700 * 1024
 export const CONCURRENCY = 2
 
+/** Blob с аудио-типом: свой тип оставляем, если он audio/*; иначе — по расширению (wav / ogg / m4a), по умолчанию audio/mpeg (озвучка — mp3) */
+export function audioTyped(blob, url = '') {
+  if (/^audio\//.test(blob?.type ?? '') || typeof Blob === 'undefined' || !(blob instanceof Blob)) return blob
+  const ext = /\.(wav|ogg|m4a|aac|webm)(\?|#|$)/i.exec(url)?.[1]?.toLowerCase()
+  const type = { wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac', webm: 'audio/webm' }[ext] ?? 'audio/mpeg'
+  return new Blob([blob], { type })
+}
+
 export function prefetchAllowed(conn = (typeof navigator !== 'undefined' ? navigator.connection : null)) {
   if (!conn) return true
   if (conn.saveData) return false
@@ -59,10 +67,12 @@ export function createSceneAudioCache({
     try {
       const res = await fetchFn(url)
       if (!res?.ok) throw new Error(`HTTP ${res?.status}`)
-      const blob = await res.blob()
-      if (blob.size > maxFile) return
+      const raw = await res.blob()
+      if (raw.size > maxFile) return
+      // blob без понятного типа (R2 мог отдать application/octet-stream или пусто) iOS на media-элементе может сыграть «немым»: тип — всегда аудио
+      const blob = audioTyped(raw, url)
       if (entries.has(url)) return
-      entries.set(url, { blobUrl: createUrl(blob), bytes: blob.size })
+      entries.set(url, { blobUrl: createUrl(blob), bytes: blob.size, type: blob.type || '' })
       bytes += blob.size
       evict()
     } catch {
@@ -90,6 +100,8 @@ export function createSceneAudioCache({
       pump()
       return true
     },
+    /** MIME прогретого файла (для журнала) или null */
+    typeOf(url) { return entries.get(url)?.type ?? null },
     // blob-URL прогретого файла (и отметка «только что нужен» для LRU) либо null
     resolve(url) {
       const e = entries.get(url)

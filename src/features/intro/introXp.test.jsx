@@ -17,7 +17,6 @@ import { trackIntro } from './introEvents.js'
 import { readIntro, writeIntro, emptyIntro, markPlayed, markDone, mergeIntro } from '../../shared/lib/intro/introState.js'
 import { introOutcome } from '../pitrace/intro/introOutcome.js'
 import IntroXpRow from '../pitrace/intro/IntroXpRow.jsx'
-import MemoryStory from '../learn/MemoryStory.jsx'
 
 // XP за игру-знакомство (решение владельца 2026-12-29): что человек видел на счётчике игры, то и получает — один раз, с потолком,
 // начисляет сервер (claim_intro_xp). Гостю — когда войдёт. Не начислено — экран ничего не обещает.
@@ -136,17 +135,15 @@ describe('экран: XP показан, только когда начисле�
     writeIntro(played({ xpGot: 0 }))
     expect(renderToStaticMarkup(<IntroXpRow />)).toBe('')
   })
-  it('рассказ Пита: метка «+N XP за первую игру» только с начисленным XP и только в рассказе-знакомстве', () => {
-    const intro = { lines: ['раз'], cta: 'В ленту', audioUrl: null, voiced: 1 }
-    expect(renderToStaticMarkup(<MemoryStory open intro={intro} introXp={28} />)).toContain('+28 XP за первую игру')
-    expect(renderToStaticMarkup(<MemoryStory open intro={intro} introXp={null} />)).not.toContain('intro-story-xp')
-    expect(renderToStaticMarkup(<MemoryStory open intro={intro} introXp={0} />)).not.toContain('intro-story-xp')
+  it('рассказ Пита: метка «+N XP за первую игру» — в облачке проводника, только с начисленным XP (сам вид — guide/memoryGuide.test.jsx)', () => {
+    expect(read('../learn/guide/GuideBubble.jsx')).toContain("first && xp > 0 && <p className=\"memStoryXp\" data-testid=\"intro-story-xp\">+{xp} XP за первую игру</p>")
+    expect(read('../learn/LearnTab.jsx')).toContain('xp={intro.xp ?? 0}')
   })
   it('сторожа: итог игры ветвится только под plan.intro (обычная игра — прежняя строка XP); хук зовёт начисление и отдаёт начисленное вкладке', () => {
     const sum = read('../pitrace/RaceSummary.jsx'), hook = read('./useIntroFlow.js'), tab = read('../learn/LearnTab.jsx'), sql = read('../../../supabase/migrations/20261229120000_intro_xp.sql')
     expect(sum).toContain("{plan.intro ? <IntroXpRow /> : <div><dt>XP</dt><dd data-testid=\"race-summary-xp\">{r ? `+${r.xp}${r.capped ? ' (потолок дня)' : ''}` : '…'}</dd></div>}")
     expect(hook).toContain('syncIntroXp(userId)'); expect(hook).toContain('xp: grantedXp(state)')
-    expect(tab).toContain('introXp={intro?.xp ?? null}')
+    expect(tab).toContain('xp={intro.xp ?? 0}')
     expect(sql).toContain(`v_cap constant integer := ${INTRO_XP_CAP};`) // потолок клиента и сервера — один
     expect(sql).toContain('if prof.intro_xp is not null then'); expect(sql).toContain('for update')
   })

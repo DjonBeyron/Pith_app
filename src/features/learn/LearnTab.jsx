@@ -26,6 +26,7 @@ import { askRemindOnce } from './remindAskOnce.js'
 import ProPaywall from '../pro/ProPaywall.jsx'
 
 const ReviewScreen = lazy(loadReviewScreen)
+const MemoryGuide = lazy(() => import('./guide/MemoryGuide.jsx'))
 const TimelineOpenButton = lazy(() => import('../timeline/TimelineOpenButton.jsx')) // таймлайн игры «Встряхни память» — только админу, отдельным куском
 
 // Вкладка «Моя память» — отвечает на вопрос «что я помню?» (PROJECT.md →
@@ -159,7 +160,9 @@ export default function LearnTab({ learn, visible, isLoggedIn, onRequireAuth, in
           </Suspense>
         )}
         {showPro && <ProPaywall onClose={() => setShowPro(false)} />}
-        <MemoryStory open={visible} intro={intro?.story ?? null} onIntroDone={intro?.onStoryDone} skip={!!intro?.done} introXp={intro?.xp ?? null} onDone={() => askRemindOnce(() => setAskRemind(true))} />
+        <MemoryStory open={visible} skip={!!intro?.done || !!intro?.story} onDone={() => askRemindOnce(() => setAskRemind(true))} />
+        {/* Рассказ после первой игры ведёт Пит-проводник: летает по вкладке и показывает её места (отдельный кусок — нужен только новичку) */}
+        {intro?.story && visible && <Suspense fallback={null}><MemoryGuide story={intro.story} ready={!!view} xp={intro.xp ?? 0} onDone={intro.onStoryDone} /></Suspense>}
         {askRemind && <RemindAskSheet onClose={() => setAskRemind(false)} />}
       </div>
       {/* Затемнение снизу — как у схемы модуля (moduleGraphEdge--bottom): то, что

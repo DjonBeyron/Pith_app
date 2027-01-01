@@ -1,0 +1,63 @@
+/* Пит-проводник во вкладке «Моя память» (features/learn/guide/MemoryGuide.jsx): голова Пита парит над вкладкой, перелетает от места к
+   месту, подсвечивает его и говорит в облачке. Движется только transform и opacity; геометрию (left/top подсветки и облачка) ставит
+   один замер на шаг — без переходов по геометрии. Бесконечных анимаций три: парение, моргание, дымка. */
+.mg { position: fixed; inset: 0; z-index: 10030; overflow: hidden; touch-action: none; -webkit-tap-highlight-color: transparent; }
+
+/* Подсветка места: рамка с «дыркой» — всё вокруг затемнено одной тенью. Места нет — рамка нулевая, затемнён весь экран */
+.mgRing {
+  position: absolute; border-radius: 18px; pointer-events: none;
+  box-shadow: 0 0 0 2px var(--lvl1, #b6fe3b), 0 0 0 200vmax rgba(8, 10, 14, 0.66);
+}
+.mg--leave .mgRing { opacity: 0; transition: opacity 0.3s ease-out; }
+
+/* Перелёт: ось X и ось Y идут с разными кривыми — путь выходит дугой */
+.mgFly, .mgRise { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; }
+.mgFly { transition: transform 0.72s cubic-bezier(0.45, 0, 0.3, 1); }
+.mgRise { transform-origin: 50% 60%; transition: transform 0.72s cubic-bezier(0.3, 1.25, 0.5, 1), opacity 0.4s ease-in; }
+.mg--start .mgRise { opacity: 0; }
+.mg--leave .mgRise { opacity: 0; transition: transform 0.5s cubic-bezier(0.5, 0, 0.8, 0.4), opacity 0.45s ease-in 0.05s; }
+.mg--leave .mgFly { transition-duration: 0.5s; }
+
+.mgPit { width: 100%; height: 100%; animation: mgBob 3.2s ease-in-out infinite; }
+.mgHead { display: block; width: 100%; height: 100%; overflow: visible; }
+.mgHead .pu { transform-box: fill-box; transform-origin: 50% 50%; }
+.mgHead .cat-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: mgBlink 4.2s linear infinite; }
+.mgWisp { transform-box: fill-box; transform-origin: 50% 0; animation: mgWisp 2.4s ease-in-out infinite; }
+@keyframes mgBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes mgBlink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.08); } }
+@keyframes mgWisp { 0%, 100% { transform: skewX(-5deg); } 50% { transform: skewX(6deg) scaleY(1.05); } }
+
+/* Облачко: тёмная карточка приложения, хвостик смотрит на Пита (--mg-tail — где он по ширине облачка) */
+.mgBubble {
+  position: absolute; box-sizing: border-box; padding: 14px 14px 12px;
+  border-radius: 18px; background: #1b2029; border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  animation: popFadeIn 0.28s ease-out 0.3s backwards;
+}
+.mgBubble::before {
+  content: ''; position: absolute; left: var(--mg-tail, 50%); width: 14px; height: 14px; margin-left: -7px;
+  background: #1b2029; border: 1px solid rgba(255, 255, 255, 0.1); border-right: 0; border-bottom: 0; transform: rotate(45deg);
+}
+.mgBubble--below::before, .mgBubble--center::before { top: -8px; }
+.mgBubble--above::before { bottom: -8px; transform: rotate(225deg); }
+.mgText { margin: 0; font-size: 15px; line-height: 1.4; color: #f2f3f7; overflow-wrap: break-word; }
+.mgBubble .memStoryXp { margin: 10px 0 0; }
+.mgActs { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.mgSkip { min-height: 40px; padding: 0 6px; border: 0; background: none; color: #8b95a1; font: inherit; font-size: 13px; cursor: pointer; }
+.mgNext {
+  margin-left: auto; min-height: 42px; padding: 0 22px; border: 0; border-radius: 999px;
+  background: var(--lvl1, #b6fe3b); color: #0d1500; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+@media (max-width: 340px) {
+  .mgText { font-size: 14px; }
+  .mgBubble { padding: 12px 12px 10px; }
+}
+
+/* Слабое устройство и «меньше движения»: без полёта, парения, моргания и дымки — Пит просто встаёт на место */
+html.weak-device .mgFly, html.weak-device .mgRise { transition: none; }
+html.weak-device .mgPit, html.weak-device .mgHead .cat-eyes, html.weak-device .mgWisp { animation: none; }
+html.weak-device .mgBubble { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mgFly, .mgRise { transition: none; }
+  .mgPit, .mgHead .cat-eyes, .mgWisp, .mgBubble { animation: none; }
+}

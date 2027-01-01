@@ -52,7 +52,7 @@ export default function ShellNav({ tab, setTab, memoryTab = 'normal', onMemoryTa
     <PersonaLogButton isRealAdmin={isRealAdmin} userMode={userMode} tab={tab} />
     <nav className={navLocked ? 'shellV2Nav shellV2Nav--locked' : 'shellV2Nav'} aria-disabled={navLocked || undefined}>
       <button
-        className={cls('feed')}
+        className={cls('feed')} data-nav="feed"
         // Уже на «Уроках» — повторное нажатие = «назад» из схемы модуля
         onClick={() => { if (tab === 'feed') requestLessonsHome(); setTab('feed') }}>
         <Video />

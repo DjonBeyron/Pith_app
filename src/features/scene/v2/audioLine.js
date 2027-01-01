@@ -1,7 +1,7 @@
 import { fallbackMs } from './linePlayback.js'
 import { createMouthSync } from './mouthSync.js'
 import { validTimings, syntheticTimings, timingsEnd } from './mouthRhythm.js'
-import { sceneTrace, audioState, shortText, ms } from './sceneTrace.js'
+import { sceneTrace, audioState, audioDiag, shortText, ms } from './sceneTrace.js'
 
 // Озвучка реплики заранее записанным файлом (audioUrl — mp3 ElevenLabs из
 // сборщика) через общий HTMLAudio (sceneAudioUnlock.js; не WebAudio: на iOS
@@ -94,7 +94,7 @@ export function playLineAudio(line, audio, {
 
   function onPlaying() {
     if (done) return
-    if (!started) tr(`зазвучал через ${since()} (${audioState(audio)})`)
+    if (!started) tr(`зазвучал через ${since()} (${audioState(audio)}; ${audioDiag(audio)})`)
     else tr(`играет дальше после буферизации (${since()})`)
     const first = !started
     started = true
@@ -138,7 +138,7 @@ export function playLineAudio(line, audio, {
     const d = audio.duration
     if (Number.isFinite(d) && d > 0) { durationSec = d; sync.setTimings(synth(d)) }
   }
-  function onEnded() { tr(`ended за ${since()} (${audioState(audio)})`); finish(false) }
+  function onEnded() { tr(`ended за ${since()} (${audioState(audio)}; ${audioDiag(audio)})`); finish(false) }
   function onTime() {
     if (done || !started) return
     const r = remainingMs()

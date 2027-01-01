@@ -24,7 +24,7 @@ test('вошедший: слова уходят в memory_seed_word, состо�
   await playFake(page)
   await expect(story(page)).toBeVisible({ timeout: 8000 })
   const lines = await readStory(page)
-  expect(lines[4]).toBe(INTRO_TEXTS.mistakesFew.replace('{words}', 'keep, you, where'))
+  expect(lines[3]).toBe(INTRO_TEXTS.mistakesFew.replace('{words}', 'keep, you, where'))
   await page.getByTestId('intro-story-cta').click()
   await expect(learnBtn(page)).toBeVisible()
   expect(server.seeded).toEqual(['keep', 'you', 'where'])
