@@ -102,6 +102,10 @@
   // Navigation preload: браузер шлёт запрос страницы сам, ещё до подъёма воркера, и берёт её из своего HTTP-кеша (vercel.json:
   // '/' max-age=86400) — без Cache API. Ответ годится, если это настоящая страница: 200, без редиректа, HTML
   var preloadUsable = function (r) { return !!r && r.ok === true && !r.redirected && /text\/html/i.test(r.ct || '') }
+  // Страница ТОЙ ЖЕ сборки, что и воркер (в index.html стоит метка <meta name="pithy-build">). Страницу другой сборки из HTTP-кеша
+  // браузера (он живёт сутки и обновляется отдельно от воркера) не отдаём: её чанков нет в кеше оболочки, а на сервере их уже
+  // может не быть (404 → «Что-то со связью»), и номер версии скакал бы между запусками. Вместо неё — '/' из кеша оболочки
+  var htmlOfBuild = function (html, buildId) { return typeof html === 'string' && !!buildId && html.indexOf(buildId) !== -1 }
   // Бухгалтерия после ответа из кеша быстрым путём. Меняет st; результат { why, disableFor?, purge? }:
   // срок отключения вышел — снимаем; кеш отдан при действующем отключении (гонка с purge) — стереть; два запуска без boot-ok —
   // отключить на DISABLE_MS и стереть (сработает со СЛЕДУЮЩЕГО запуска, а не с этого); иначе — ждём boot-ok этого запуска
@@ -128,6 +132,9 @@
     return del
   }
   var fetchMode = function (url) { return String(url).indexOf('/assets/') === 0 ? 'default' : 'reload' } // хешированные — из HTTP-кеша, остальное — свежим
+  // Хешированный файл сборки (/assets/*): имя = содержимое, поэтому при предзагрузке его можно взять из кеша прежней сборки
+  // или из недокачанного кеша прошлой попытки, а не качать заново (обычная выкладка меняет несколько чанков из ~180)
+  var isHashed = function (url) { return String(url).indexOf('/assets/') === 0 }
   // Ответ на предзагрузку годится, только если это настоящий файл: 200, без редиректа, а js/css — не HTML (rewrite на index.html)
   function validPrecache(url, res) {
     if (!res || !res.ok || res.redirected) return false
@@ -169,7 +176,7 @@
     DISABLE_MS: DISABLE_MS, BOOT_WAIT_MS: BOOT_WAIT_MS, BOOT_FAILS: BOOT_FAILS, BLOCK_MS: BLOCK_MS, MAX_SHELL_CACHES: MAX_SHELL_CACHES,
     OFFLINE_SHELL: OFFLINE_SHELL, configured: configured, cacheName: cacheName, isShellName: isShellName, isNosw: isNosw, route: route,
     normState: normState, isDisabled: isDisabled, isBlocked: isBlocked, disableState: disableState, enableState: enableState,
-    blockBuild: blockBuild, bootCheck: bootCheck, confirmBoot: confirmBoot, decideNav: decideNav, fastShellHit: fastShellHit, preloadUsable: preloadUsable, afterFastNav: afterFastNav, shellActive: shellActive,
+    blockBuild: blockBuild, bootCheck: bootCheck, confirmBoot: confirmBoot, decideNav: decideNav, fastShellHit: fastShellHit, preloadUsable: preloadUsable, htmlOfBuild: htmlOfBuild, isHashed: isHashed, afterFastNav: afterFastNav, shellActive: shellActive,
     planRotation: planRotation, fetchMode: fetchMode, validPrecache: validPrecache, assetHit: assetHit, assetStorable: assetStorable, matchesDropPrefix: matchesDropPrefix, precacheOrder: precacheOrder, statusView: statusView,
   }
 })

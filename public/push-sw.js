@@ -9,8 +9,10 @@
 // источников, отвечаем первым годным. (1) navigation preload — браузер запросил '/' сам, до подъёма воркера, и берёт его из СВОЕГО
 // HTTP-кеша (vercel.json: max-age=86400; без сети/кеша — промах, ждём не его); (2) '/' из кеша оболочки, годный при заголовке
 // X-Pithy-Shell-Ok = BUILD_ID (кладётся последним при предзагрузке = кеш полный). Состояние, boot-ok и сверка — после ответа.
-// Страница из HTTP-кеша может быть старее/новее кеша воркера — это нормально: /assets/* cache-first по всем shell-*, промах — сеть,
-// новая версия приходит плашкой (reload обновляет HTTP-кеш), пропавший чанк — lazyRetry (purge + reload).
+// Страница из HTTP-кеша годится, ТОЛЬКО если она той же сборки, что воркер (метка BUILD_ID в index.html): HTTP-кеш обновляется отдельно
+// от воркера (сверка, начало предзагрузки новой сборки), и страница другой сборки тянула бы чанки с сети (медленный запуск), а после
+// следующей выкладки — 404 и «Что-то со связью»; версия скакала бы между запусками. Другая сборка — отдаём '/' из кеша оболочки.
+// Предзагрузка новой сборки: хешированные файлы берём из кешей прежних сборок и недокачанной попытки, с сети — только новые.
 // Защита от залипания: ?nosw=1, флаг «выключено на 24 ч», boot-ok (два запуска из кеша без boot-ok → выключаем), purge-shell
 // (ленивый чанк не загрузился). Логика решений — в sw-core.js (тесты: swCore.test.js). BUILD_ID/APP_VER/PRECACHE подставляет
 // vite-плагин при сборке (tools/viteShellCache.js); в dev и тестах остаются токены — кеш оболочки ВЫКЛЮЧЕН, воркер как раньше.
@@ -84,18 +86,24 @@ function precacheShell() {
   if (precaching) return precaching
   precaching = (async () => {
     if (await markOf(SHELL)) return // уже полный (пересборка воркера без изменений файлов)
-    await caches.delete(SHELL)
-    const cache = await caches.open(SHELL)
+    const cache = await caches.open(SHELL) // недокачанное прошлой попыткой НЕ стираем — продолжаем (приложение закрыли раньше, чем всё скачалось)
     const queue = Core.precacheOrder(PRECACHE)
     let failed = null
+    let dead = false // index.html на сервере уже другой сборки — этот кеш не соберётся никогда, стираем
+    const valid = (u, r) => Core.validPrecache(u, { ok: r.ok, redirected: r.redirected, ct: r.headers.get('content-type') })
     let indexRes = null // '/' качается первой (проверка сборки), но кладётся ПОСЛЕДНЕЙ с заголовком полноты (быстрый путь навигации)
     const worker = async () => {
       for (let u = queue.shift(); u !== undefined && !failed; u = queue.shift()) {
+        if (Core.isHashed(u)) { // хешированный файл уже есть (своя прошлая попытка / кеш прежней сборки) — с сети не качаем
+          if (await cache.match(u, { ignoreVary: true })) continue
+          const old = await caches.match(u, { ignoreVary: true })
+          if (old && valid(u, old)) { await cache.put(u, old); continue }
+        }
         const res = await fetch(new Request(u, { cache: Core.fetchMode(u) }))
-        if (!Core.validPrecache(u, { ok: res.ok, redirected: res.redirected, ct: res.headers.get('content-type') })) throw new Error('precache ' + u + ' ' + res.status)
+        if (!valid(u, res)) throw new Error('precache ' + u + ' ' + res.status)
         if (u !== Core.SHELL_KEY) { await cache.put(u, res); continue }
         // страница из сети обязана быть ЭТОЙ сборки (метка BUILD_ID в index.html): иначе устаревший ответ CDN положил бы в новый кеш старую страницу
-        if (!(await res.clone().text()).includes(BUILD_ID)) throw new Error('precache: index.html другой сборки')
+        if (!Core.htmlOfBuild(await res.clone().text(), BUILD_ID)) { dead = true; throw new Error('precache: index.html другой сборки') }
         const headers = new Headers(res.headers)
         headers.set(Core.SHELL_OK_HEADER, BUILD_ID)
         indexRes = new Response(res.body, { status: res.status, statusText: res.statusText, headers })
@@ -107,7 +115,7 @@ function precacheShell() {
       if (!indexRes) throw new Error('precache: нет index.html')
       await cache.put(Core.SHELL_KEY, indexRes)
       await cache.put(Core.MARK_KEY, new Response(JSON.stringify({ build: BUILD_ID, ver: APP_VER, at: Date.now(), n: PRECACHE.length }), { headers: { 'content-type': 'application/json' } }))
-    } catch (err) { await caches.delete(SHELL); throw err }
+    } catch (err) { if (dead) await caches.delete(SHELL); throw err } // обрыв сети: скачанное остаётся (без метки полноты кеш не используется как оболочка)
   })().finally(() => { precaching = null })
   return precaching
 }
@@ -156,13 +164,19 @@ async function afterFastNav(e, source, hit, t0, ms) {
   const st = await loadState()
   const d = Core.afterFastNav(st, t0, BUILD_ID)
   st.nav = { source, why: d.why, build: BUILD_ID, ms, boot: t0 - BOOT_AT, fast: true, at: t0, cid: e.resultingClientId || '' }
+  if (e.preStale) st.nav.pre = 'stale' // страница в HTTP-кеше браузера была другой сборки (в журнале старта: pre=stale) — сверка ниже её обновит
   await Promise.allSettled([saveState(), d.purge ? purgeShell() : hit ? revalidate(hit) : null])
 }
 
-// Гонка «preload из HTTP-кеша» против «'/' из кеша оболочки»: первый ГОДНЫЙ; оба негодные — null
+// Гонка «preload из HTTP-кеша» против «'/' из кеша оболочки»: первый ГОДНЫЙ; оба негодные — null.
+// preload годен, только если страница ЭТОЙ сборки (см. шапку): тело (~50 КБ из HTTP-кеша) читаем целиком и сверяем метку
 function fastShell(e) {
-  const pre = (e.preloadResponse || Promise.resolve(null))
-    .then(r => (r && Core.preloadUsable({ ok: r.ok, redirected: r.redirected, ct: r.headers.get('content-type') }) ? { source: 'preload', res: r } : null), () => null)
+  const pre = (e.preloadResponse || Promise.resolve(null)).then(async r => {
+    if (!r || !Core.preloadUsable({ ok: r.ok, redirected: r.redirected, ct: r.headers.get('content-type') })) return null
+    const html = await r.text()
+    if (!Core.htmlOfBuild(html, BUILD_ID)) { e.preStale = true; return null }
+    return { source: 'preload', res: new Response(html, { status: r.status, statusText: r.statusText, headers: r.headers }) }
+  }).catch(() => null)
   const hit = caches.match(Core.SHELL_KEY, { cacheName: SHELL, ignoreSearch: true, ignoreVary: true })
     .then(r => (r && Core.fastShellHit(r.headers.get(Core.SHELL_OK_HEADER), BUILD_ID) ? { source: 'cache', res: r } : null), () => null)
   return new Promise(resolve => {
@@ -303,7 +317,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
     const now = Date.now()
     if (!Core.isDisabled(st, now) && !Core.isBlocked(st, BUILD_ID, now)) {
       // не загрузилось — НОВЫЙ воркер не ставим, пока есть прежний кеш (атомарность); на чистом устройстве воркер важнее кеша
-      try { await precacheShell() } catch (err) { if ((await shellNames()).length) throw err }
+      try { await precacheShell() } catch (err) { if ((await shellNames()).some(n => n !== SHELL)) throw err }
     }
   }
   await self.skipWaiting()

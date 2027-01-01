@@ -132,7 +132,7 @@
               try {
                 if (sw && sw.controller) {
                   var mc = new MessageChannel()
-                  mc.port1.onmessage = function (e) { var d = e.data || {}, nv = d.nav || {}; CTX.shell = nv.source || '?'; CTX.shellBuild = nv.build || d.build || ''; CTX.shellWhy = nv.why || (d.enabled === false ? 'off' : ''); CTX.shellMs = nv.ms; CTX.shellBoot = nv.boot; mark('shell', CTX.shell + ' ' + CTX.shellBuild + ' ' + CTX.shellWhy + ' ' + nv.ms + 'ms' + (typeof nv.boot === 'number' ? ' boot=' + nv.boot + 'ms' : '')) }
+                  mc.port1.onmessage = function (e) { var d = e.data || {}, nv = d.nav || {}; CTX.shell = nv.source || '?'; CTX.shellBuild = nv.build || d.build || ''; CTX.shellWhy = nv.why || (d.enabled === false ? 'off' : ''); CTX.shellMs = nv.ms; CTX.shellBoot = nv.boot; mark('shell', CTX.shell + ' ' + CTX.shellBuild + ' ' + CTX.shellWhy + ' ' + nv.ms + 'ms' + (typeof nv.boot === 'number' ? ' boot=' + nv.boot + 'ms' : '') + (nv.pre ? ' pre=' + nv.pre : '')) }
                   sw.controller.postMessage({ type: 'shell-status' }, [mc.port2])
                 }
               } catch (e) { /* без MessageChannel / воркера — shell остаётся '?' */ }

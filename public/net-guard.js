@@ -16,6 +16,9 @@
    подряд (пауза 1.5с, всего ≤ ~9.5с) → экран; дальше проверка раз в 3.5с и по «Повторить», ответили — экран уходит сам,
    а если приложение уже смонтировано (каркас без данных) — одна перезагрузка. После первого ответа экран в этой
    сессии больше не появляется (пропала сеть потом — поведение прежнее, без блокирующего экрана).
+   (3) Самовосстановление: свой скрипт/стиль не загрузился, а сеть ЖИВА (пинг ответил) — значит, страница устарела (её чанков
+   на сервере уже нет: вышла новая версия, а страница пришла из HTTP-кеша браузера) или испорчен кеш оболочки. Один раз за
+   сессию сбрасываем кеш оболочки (воркер пересоберёт его сам) и перезагружаемся, не дожидаясь экрана и «Повторить».
    Стили оверлеев (.ng*) лежат инлайном в index.html.
    ЗЕРКАЛО логики: src/app/networkGuard.js (decideNetworkState, decideServerReach, serverHealthUrl и константы) — менять парно.
    Разметка CABLE — копия src/app/networkCableSvg.js (сверяет networkGuard.test.js) */
@@ -143,6 +146,28 @@
     if (state === 'none') { if (kind) hide() } else show(state)
   }
 
+  /* Самовосстановление (шапка, п. 3). Перезагрузка перепроверяет страницу на сервере; флаг в sessionStorage — защита от
+     зацикливания (нет хранилища — не перезагружаемся). Сеть молчит или её нет — ничего не делаем: дальше обычный экран */
+  var RECOVER_KEY = 'pithy_ng_recover_v1', RECOVER_WAIT = 2000, recovering = false
+  function recover() {
+    if (recovering) return
+    recovering = true
+    try { if (navigator.onLine === false || sessionStorage.getItem(RECOVER_KEY)) return } catch (e) { return } // eslint-disable-line no-unused-vars -- ES5
+    ping(function (ok) {
+      if (!ok || finished || mounted()) return
+      try { sessionStorage.setItem(RECOVER_KEY, '1') } catch (e) { return } // eslint-disable-line no-unused-vars -- ES5
+      var c = navigator.serviceWorker && navigator.serviceWorker.controller, gone = false
+      function go() { if (!gone) { gone = true; location.reload() } }
+      if (!c || typeof MessageChannel !== 'function') { go(); return }
+      try {
+        var ch = new MessageChannel()
+        ch.port1.onmessage = go
+        c.postMessage({ type: 'purge-shell', rebuild: true }, [ch.port2])
+      } catch (e) { /* воркер не ответит — перезагрузимся по таймеру */ } // eslint-disable-line no-unused-vars -- ES5
+      setTimeout(go, RECOVER_WAIT)
+    })
+  }
+
   /* Приложение готово: сплэш ушёл. Если #root пуст (сплэш убрала страховка HARD, а бандла нет) —
      не считаем готовым, сторож продолжает следить */
   window.__netGuardDone = check
@@ -155,6 +180,7 @@
     if (tag !== 'SCRIPT' && tag !== 'LINK') return
     if (url.indexOf(location.origin) !== 0) return
     if (failedAt === null) failedAt = Date.now()
+    if (tag === 'SCRIPT' || /^(stylesheet|modulepreload)$/i.test(t.rel || '')) recover() /* иконки/манифест страницу не ломают */
   }, true)
 
   /* online + пустой #root + оверлей так и не показывали и ресурс не падал = обычная загрузка (iOS на холодном старте
