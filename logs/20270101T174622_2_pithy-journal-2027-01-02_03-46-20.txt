@@ -1,0 +1,311 @@
+Pithy — журнал игры, v3.3.620
+режим запуска звука: default, тип сессии игры: playback; audioSession сейчас: auto/—; Последний старт: ещё не было (с загрузки страницы)
+строк в журнале: 307
+
+    110.0 03:45:22.506 [perf] probe start (всё приложение)
+    718.0 03:45:23.115 [page] журнал страницы включён, visibilityState=visible; ctx=нет, audioSession=auto/—, микрофон=нет потока
+    718.0 03:45:23.115 [say-vosk] прогрев: проверяем кэш модели — прогрев запущен при входе в урок
+    761.0 03:45:23.157 [page] устройства звука при запуске: ввод 1, вывод 0 (вх:?); ctx=нет, audioSession=auto/—, микрофон=нет потока
+    761.0 03:45:23.158 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×3.68 для «reward:notes:1» (peak −12.3 dBFS, RMS −21.8 dBFS)
+    761.0 03:45:23.158 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×7.27 для «plate» (peak −18.2 dBFS, RMS −27.7 dBFS)
+    761.0 03:45:23.158 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×3.68 для «reward:notes:0» (peak −12.3 dBFS, RMS −21.8 dBFS)
+    762.0 03:45:23.158 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.06 для «reward:notes:2» (peak −7.3 dBFS, RMS −20.1 dBFS)
+    762.0 03:45:23.159 [intro] знакомство: лесенка (настройка) — water A1, bridge A1, forest A2, shadow A2, pillow B1, luggage B1, courage B1, drought B2
+    889.0 03:45:23.286 [say-vosk] прогрев: загружаем библиотеку
+    897.0 03:45:23.294 [lag-mark] загрузка модели Vosk (60000 мс)
+    897.0 03:45:23.294 [say-vosk] прогрев: загружаем модель в память
+   1110.0 03:45:23.507 [perf] fps=51 worst=70ms drops=2 anim=3 inf=0 waves=0 audio=0/0 video=3/1 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:muted:loop raf=149(l:52,frame:51,y:34,anon:12) canvas=1 snd=нет ses=auto/— mic=нет потока
+   1131.0 03:45:23.528 [page] pageshow; ctx=нет, audioSession=auto/—, микрофон=нет потока
+   1132.0 03:45:23.528 [audio] pageshow: ctx=нет, audioSession.type=auto
+   1132.0 03:45:23.528 [note] audio-life {"what":"pageshow","ctx":null,"as":"auto","suspect":null}
+   1450.0 03:45:23.846 [race] проход B на тапе (три пилюли): выбрано «Тапаю», русская модель не нужна
+   1701.0 03:45:24.098 [suspects] (start) elements=3238 willChange=6(memRing:3,svg:1,lrEdgeBottom:1) backdropFilter=0 filter=14(rect:3,path:3,shellV2NavBtn:3) transform3d=0 blend=0 canvas=1(phraseBubbleCanvas:1) video=3(slideVideoRoot:2,slideVideoRoot:playing:1)
+   1716.0 03:45:24.113 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.43 для «e4fd1079-cba5-4a23-bba8-1ec003e970b0.mp3» (peak −8.7 dBFS, RMS −21.5 dBFS)
+   1952.0 03:45:24.348 [say-vosk] прогрев: готово — модель в памяти за 1062 мс (библиотека 8 мс, модель 1048 мс)
+   1953.0 03:45:24.349 [say-vosk] прогрев распознавателя отправлен за 0 мс (yes, no)
+   2085.0 03:45:24.481 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.59 для «f6d81a27-b486-4a97-bdb0-f67aa6d16cd0.mp3» (peak −5.0 dBFS, RMS −21.3 dBFS)
+   2111.0 03:45:24.508 [perf] fps=57 worst=97ms drops=1 anim=0 inf=0 waves=0 audio=0/0 video=3/1 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:muted:loop raf=172(frame:57,l:57,y:57,anon:1) canvas=1 snd=нет ses=auto/— mic=нет потока
+   2237.0 03:45:24.634 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.46 для «5edc17d3-b174-4416-8a91-f08d454fa022.mp3» (peak −4.3 dBFS, RMS −19.4 dBFS)
+   2247.0 03:45:24.644 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.21 для «47483a38-016b-41b3-b49c-44d106d8f356.mp3» (peak −7.9 dBFS, RMS −23.8 dBFS)
+   2248.0 03:45:24.645 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.83 для «ba46d977-e7a5-4c08-8e6f-527f9a39bac3.mp3» (peak −6.2 dBFS, RMS −21.2 dBFS)
+   2274.0 03:45:24.670 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.75 для «9eb74f9b-5043-4c03-b351-0297119c70f8.mp3» (peak −5.9 dBFS, RMS −17.4 dBFS)
+   2280.0 03:45:24.677 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.40 для «ebca4c27-8f34-4eef-91b6-e830a7c2f52d.mp3» (peak −8.6 dBFS, RMS −22.7 dBFS)
+   2414.0 03:45:24.811 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.55 для «a031c87f-3368-4b53-917c-557ca4c098a2.mp3» (peak −4.8 dBFS, RMS −21.8 dBFS)
+   2544.0 03:45:24.940 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.73 для «4ef8bda1-29fc-4fab-b128-368e13c5cdd7.mp3» (peak −5.8 dBFS, RMS −17.5 dBFS)
+   2585.0 03:45:24.982 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.55 для «5b263d8e-b29a-4e96-8794-2682629979da.mp3» (peak −4.8 dBFS, RMS −21.8 dBFS)
+   2686.0 03:45:25.082 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×3.54 для «a4c07079-9107-4bb8-a762-719039c937b1.mp3» (peak −12.0 dBFS, RMS −22.3 dBFS)
+   2693.0 03:45:25.090 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.93 для «a0af1f99-d779-4868-9ce8-dc8795bb028c.mp3» (peak −6.7 dBFS, RMS −20.8 dBFS)
+   2718.0 03:45:25.115 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.88 для «e645d3c4-0cae-4e80-b276-b7b4c5f73543.mp3» (peak −6.5 dBFS, RMS −22.5 dBFS)
+   2771.0 03:45:25.168 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.93 для «7f58b552-da42-429a-99bb-173a550c7c2b.mp3» (peak −6.7 dBFS, RMS −21.1 dBFS)
+   2828.0 03:45:25.225 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.69 для «6740584e-0593-4e52-8f3c-24c6b9975b9a.mp3» (peak −9.6 dBFS, RMS −22.1 dBFS)
+   2954.0 03:45:25.351 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.05 для «f4c2693d-0864-4e59-bcc9-7a9e13edacd0.mp3» (peak −7.2 dBFS, RMS −18.4 dBFS)
+   2974.0 03:45:25.371 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.08 для «f4dee731-0781-45c0-9ebf-ed1af1c2ae5d.mp3» (peak −7.4 dBFS, RMS −20.5 dBFS)
+   2988.0 03:45:25.385 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.30 для «f398dcee-94f5-401c-90f0-538318a59394.mp3» (peak −8.2 dBFS, RMS −26.8 dBFS)
+   3071.0 03:45:25.468 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.10 для «7ae0a88b-0f90-4cdb-b423-b2ff1a68acf3.mp3» (peak −7.4 dBFS, RMS −17.3 dBFS)
+   3081.0 03:45:25.477 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.99 для «a0f74cf3-d926-432b-98da-7bf5c416cd50.mp3» (peak −7.0 dBFS, RMS −20.9 dBFS)
+   3111.0 03:45:25.508 [perf] fps=60 worst=18ms drops=0 anim=3 inf=0 waves=0 audio=0/0 video=3/1 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:muted:loop raf=177(l:60,y:60,frame:57) canvas=1 snd=нет ses=auto/— mic=нет потока
+   3224.0 03:45:25.621 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.96 для «307d9102-2df8-489c-8176-baffcfe52e07.mp3» (peak −6.8 dBFS, RMS −20.2 dBFS)
+   3236.0 03:45:25.633 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.78 для «f80a5cde-8a5c-43c4-aed8-fc3cb3a849a0.mp3» (peak −9.9 dBFS, RMS −21.7 dBFS)
+   3265.0 03:45:25.661 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.58 для «66956466-6f45-4ec0-9bd9-b7e97962edbe.mp3» (peak −4.9 dBFS, RMS −19.8 dBFS)
+   3366.0 03:45:25.762 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.00 для «829c8f59-eb56-4e7a-b45b-94a3ac2899b4.mp3» (peak −7.0 dBFS, RMS −22.0 dBFS)
+   3391.0 03:45:25.788 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×3.45 для «40f4c00b-75de-4e7b-ba78-5d2c1615efe0.mp3» (peak −11.8 dBFS, RMS −23.3 dBFS)
+   3408.0 03:45:25.805 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.15 для «a4948c9f-479a-4568-b867-28d30416471b.mp3» (peak −7.6 dBFS, RMS −20.1 dBFS)
+   3536.0 03:45:25.933 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.33 для «3338e63a-4719-4c9c-998b-bbac15e8ce67.mp3» (peak −3.5 dBFS, RMS −20.8 dBFS)
+   3551.0 03:45:25.948 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.72 для «05efbeac-95de-4e2d-a705-583ac371727a.mp3» (peak −9.7 dBFS, RMS −23.2 dBFS)
+   3574.0 03:45:25.971 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.47 для «d48abadc-bcad-46d5-a3b4-8f7399332e12.mp3» (peak −8.9 dBFS, RMS −21.7 dBFS)
+   3694.0 03:45:26.091 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.78 для «6c8e2a3d-7397-4451-b2c7-be90cc5bd4e0.mp3» (peak −6.0 dBFS, RMS −20.8 dBFS)
+   3862.0 03:45:26.259 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.89 для «d8b0c90d-741d-49fb-b3d0-e6e39a212772.mp3» (peak −6.5 dBFS, RMS −23.3 dBFS)
+   3894.0 03:45:26.291 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.61 для «89274351-6772-4bb8-a185-eff045794a14.mp3» (peak −5.1 dBFS, RMS −20.1 dBFS)
+   3899.0 03:45:26.295 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.05 для «bbf0decb-6234-4ce7-a094-5032bd51e5cb.mp3» (peak −7.2 dBFS, RMS −22.2 dBFS)
+   3978.0 03:45:26.375 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.11 для «20a2bed5-31a8-46d1-819e-b5f718fe4f8a.mp3» (peak −1.9 dBFS, RMS −20.7 dBFS)
+   3993.0 03:45:26.390 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.27 для «44fe546a-ad43-4eb9-9fff-eb3a10f4db61.mp3» (peak −8.1 dBFS, RMS −22.1 dBFS)
+   4049.0 03:45:26.445 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.11 для «lab:race_start» (peak −1.9 dBFS, RMS −20.7 dBFS)
+   4112.0 03:45:26.508 [perf] fps=60 worst=20ms drops=0 anim=4 inf=0 waves=0 audio=0/0 video=3/1 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:muted:loop raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+   4181.0 03:45:26.578 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.74 для «d9a657f9-0b41-49f1-8ffa-24bc3a20022c.mp3» (peak −9.8 dBFS, RMS −22.8 dBFS)
+   4329.0 03:45:26.725 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.29 для «adc032a5-a852-47e0-9e17-d73c41816342.mp3» (peak −3.2 dBFS, RMS −20.3 dBFS)
+   4342.0 03:45:26.739 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.24 для «65962297-d940-4845-867f-18a76a2d7e27.mp3» (peak −2.8 dBFS, RMS −21.6 dBFS)
+   4363.0 03:45:26.760 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.60 для «dbd1c143-ae89-4ab1-8dfc-55b6a3c4e278.mp3» (peak −5.1 dBFS, RMS −21.7 dBFS)
+   4414.0 03:45:26.811 [motion] разрешение не получено: NotAllowedError
+   4414.0 03:45:26.811 [motion] датчик движения: denied
+   4422.0 03:45:26.819 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.91 для «d43cf175-357d-4b1a-8b62-72ddaa5da6c7.mp3» (peak −6.6 dBFS, RMS −21.8 dBFS)
+   4476.0 03:45:26.872 [sound] звук ленты: ВКЛЮЧЁН жестом (был выключен, жест в этой сессии первый)
+   4476.0 03:45:26.873 [scene] голос слайдов-сцен: открыт жестом (приглушённый прогрев)
+   4506.0 03:45:26.903 [page] audioSession: смена состояния; ctx=нет, audioSession=auto/—, микрофон=нет потока
+   4738.0 03:45:27.135 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.39 для «7d5ea052-473a-499a-b299-855c17f52f2c.mp3» (peak −3.9 dBFS, RMS −21.5 dBFS)
+   4882.0 03:45:27.278 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.39 для «9a8a4b17-952e-4e0a-bba4-7229caa8f354.mp3» (peak −3.9 dBFS, RMS −20.8 dBFS)
+   4882.0 03:45:27.279 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.09 для «8045a706-9a56-4b24-9c0d-985914ae3137.mp3» (peak −1.8 dBFS, RMS −21.7 dBFS)
+   4883.0 03:45:27.280 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.55 для «03d55bc2-0513-4851-ba1e-4c294b4bd9c4.mp3» (peak −4.8 dBFS, RMS −20.9 dBFS)
+   4894.0 03:45:27.290 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.90 для «bd1561cf-bfd4-4473-b2d0-bd56a0872b43.mp3» (peak −6.6 dBFS, RMS −21.6 dBFS)
+   4894.0 03:45:27.291 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.32 для «925ca894-66c9-4493-833e-7b384e69f405.mp3» (peak −3.4 dBFS, RMS −20.6 dBFS)
+   4895.0 03:45:27.292 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.63 для «9e89f8e5-cfe3-4f7f-8373-84b6e17e5cc0.mp3» (peak −5.2 dBFS, RMS −21.6 dBFS)
+   4902.0 03:45:27.299 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.33 для «39473896-a634-4e40-aaa4-2b392f8356e7.mp3» (peak −3.5 dBFS, RMS −21.9 dBFS)
+   5008.0 03:45:27.405 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.75 для «8f58bac7-9f3e-4178-8f2a-c738db56eeea.mp3» (peak −5.9 dBFS, RMS −21.6 dBFS)
+   5019.0 03:45:27.416 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.15 для «c0765283-41bd-48eb-a67f-8109985384b6.mp3» (peak −2.2 dBFS, RMS −18.1 dBFS)
+   5033.0 03:45:27.430 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.91 для «e8c97a2a-d190-4bcc-8fd9-f16fd1879be0.mp3» (peak −6.6 dBFS, RMS −22.0 dBFS)
+   5054.0 03:45:27.451 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.57 для «fc062cdd-e741-4085-84c1-a3f450f301b6.mp3» (peak −4.9 dBFS, RMS −19.4 dBFS)
+   5111.0 03:45:27.508 [perf] fps=44 worst=182ms drops=2 anim=4 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=88(l:44,y:44) canvas=1 snd=нет ses=auto/— mic=нет потока
+   5115.0 03:45:27.512 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.77 для «19600290-00cb-4cb4-a66b-0e790bc73548.mp3» (peak −5.9 dBFS, RMS −21.5 dBFS)
+   5187.0 03:45:27.584 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.47 для «ef49cdf3-260a-4007-b558-452b97be0f7c.mp3» (peak −4.4 dBFS, RMS −22.4 dBFS)
+   5336.0 03:45:27.733 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.34 для «a7ef6490-fd2f-41e8-a0fd-330414817925.mp3» (peak −8.4 dBFS, RMS −22.9 dBFS)
+   5408.0 03:45:27.805 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.99 для «231d00de-b327-4eee-b220-149ae6328570.mp3» (peak −7.0 dBFS, RMS −22.2 dBFS)
+   5411.0 03:45:27.808 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.77 для «7b6a3bb5-f1e3-486e-aebe-c3b29d58af73.mp3» (peak −6.0 dBFS, RMS −21.1 dBFS)
+   5412.0 03:45:27.808 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.76 для «3bb53b17-f77d-4635-aa90-78a86789ed1f.mp3» (peak −5.9 dBFS, RMS −21.8 dBFS)
+   5415.0 03:45:27.812 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.08 для «876bda2e-71f8-416e-97f3-6021bf2e09d8.mp3» (peak −7.4 dBFS, RMS −22.0 dBFS)
+   5582.0 03:45:27.979 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.80 для «a090656e-98e7-4333-a434-4d244dd372af.mp3» (peak −6.1 dBFS, RMS −22.6 dBFS)
+   5674.0 03:45:28.071 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.11 для «400209f5-abd1-4ab8-ac1b-a6d80237fa65.mp3» (peak −1.9 dBFS, RMS −22.0 dBFS)
+   5710.0 03:45:28.107 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.09 для «e6d3104d-69d9-44ae-ad5d-f0ef218952cb.mp3» (peak −7.4 dBFS, RMS −21.9 dBFS)
+   5712.0 03:45:28.109 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.16 для «7fae620a-b660-48d8-9340-3bf1dd266b07.mp3» (peak −7.7 dBFS, RMS −22.7 dBFS)
+   5806.0 03:45:28.203 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.93 для «627836c4-b568-4127-b44b-db55125001f7.mp3» (peak −6.7 dBFS, RMS −21.6 dBFS)
+   5808.0 03:45:28.205 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.56 для «12506306-ecc5-4f37-a853-51fa76c3b8fd.mp3» (peak −4.9 dBFS, RMS −21.3 dBFS)
+   5895.0 03:45:28.291 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.45 для «d2c82af1-f471-45d3-a3ab-17d5e00eb939.mp3» (peak −4.2 dBFS, RMS −20.9 dBFS)
+   6027.0 03:45:28.424 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.89 для «97c2253d-1895-4450-9318-1b110a3b1b21.mp3» (peak −6.5 dBFS, RMS −22.8 dBFS)
+   6112.0 03:45:28.508 [perf] fps=59 worst=39ms drops=0 anim=4 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=118(l:59,y:59) canvas=1 snd=нет ses=auto/— mic=нет потока
+   6172.0 03:45:28.569 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.67 для «b57eb8a1-8732-49e8-865a-834182542ced.mp3» (peak −5.4 dBFS, RMS −21.5 dBFS)
+   6176.0 03:45:28.573 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.79 для «86085c00-e918-4a41-8da8-7ea618812497.mp3» (peak −6.0 dBFS, RMS −21.5 dBFS)
+   6181.0 03:45:28.578 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.77 для «1a9ce155-4a4c-4cdc-bd7f-e022c14ae1a3.mp3» (peak −6.0 dBFS, RMS −21.2 dBFS)
+   6189.0 03:45:28.586 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.68 для «6a9f9838-412d-433c-9863-a4c5c92e6e69.mp3» (peak −5.5 dBFS, RMS −21.7 dBFS)
+   6192.0 03:45:28.589 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.84 для «327062ec-4c7e-42db-92bf-14febde5edfa.mp3» (peak −6.3 dBFS, RMS −21.1 dBFS)
+   6289.0 03:45:28.686 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.19 для «79e5049a-7db4-42fb-846c-d68a3ed67743.mp3» (peak −2.5 dBFS, RMS −20.9 dBFS)
+   6394.0 03:45:28.791 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.36 для «0ea09682-4239-4570-808b-59b61d7324ff.mp3» (peak −3.7 dBFS, RMS −21.4 dBFS)
+   6438.0 03:45:28.834 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.89 для «7e23159f-29c1-47e7-8ade-a45eb9fdfae0.mp3» (peak −6.5 dBFS, RMS −20.5 dBFS)
+   6445.0 03:45:28.842 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.41 для «9fd5406d-946e-4d11-a83b-bcc48186e9c4.mp3» (peak −4.0 dBFS, RMS −20.6 dBFS)
+   6446.0 03:45:28.843 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.54 для «45e4537d-c552-43ac-bdfc-dea7579a8869.mp3» (peak −4.7 dBFS, RMS −20.9 dBFS)
+   6449.0 03:45:28.846 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.38 для «3c2c7374-5a0c-411d-8443-74b6a64d4253.mp3» (peak −3.8 dBFS, RMS −21.2 dBFS)
+   6694.0 03:45:29.090 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.59 для «e3ef40af-9e86-40ab-8a1c-63e4c45f9fc5.mp3» (peak −5.0 dBFS, RMS −19.0 dBFS)
+   6713.0 03:45:29.110 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.31 для «a8cb8383-6925-4acb-b36f-4ffa40903eef.mp3» (peak −8.3 dBFS, RMS −21.7 dBFS)
+   6714.0 03:45:29.110 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.18 для «5260576e-466e-40fb-a37e-58999e16c3d6.mp3» (peak −7.8 dBFS, RMS −23.7 dBFS)
+   6725.0 03:45:29.121 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.64 для «932ccea5-5c7c-4070-9dc6-e8191c00e4af.mp3» (peak −5.3 dBFS, RMS −20.3 dBFS)
+   6770.0 03:45:29.166 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.00 для «7e0872dc-ea53-482d-8a0e-edfa68bbd5e5.mp3» (peak −1.0 dBFS, RMS −18.5 dBFS)
+   6793.0 03:45:29.190 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.74 для «e8066e6b-4920-4bdc-8a8c-ca3d672c0b67.mp3» (peak −5.8 dBFS, RMS −19.0 dBFS)
+   7044.0 03:45:29.441 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.93 для «df99845e-431c-4759-9a04-16e92bbfe71a.mp3» (peak −6.7 dBFS, RMS −20.5 dBFS)
+   7058.0 03:45:29.454 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.34 для «a916eaa2-b7a4-46ab-bd7d-9005be711eb6.mp3» (peak −3.5 dBFS, RMS −19.7 dBFS)
+   7081.0 03:45:29.478 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.37 для «69c1b7d5-e0ce-4b22-8b37-adfa5f14834d.mp3» (peak −3.7 dBFS, RMS −19.8 dBFS)
+   7096.0 03:45:29.492 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.76 для «599a47b7-98ed-467f-8e53-e6391afac3f1.mp3» (peak −5.9 dBFS, RMS −21.6 dBFS)
+   7108.0 03:45:29.505 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.32 для «e57cd143-6a55-41f2-87f0-cdd678f6ac5b.mp3» (peak −3.4 dBFS, RMS −20.3 dBFS)
+   7114.0 03:45:29.511 [perf] fps=59 worst=41ms drops=0 anim=4 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=118(l:59,y:59) canvas=1 snd=нет ses=auto/— mic=нет потока
+   7143.0 03:45:29.540 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.26 для «c5f900b2-f191-4fda-9ce8-0e5abaa88f8b.mp3» (peak −3.0 dBFS, RMS −21.8 dBFS)
+   7308.0 03:45:29.705 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.50 для «aec93924-fc6a-40f8-a4e6-b5c4560b9965.mp3» (peak −4.5 dBFS, RMS −20.2 dBFS)
+   7374.0 03:45:29.770 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.07 для «b4bf2837-edbe-4448-aa2f-46d4381f82b7.mp3» (peak −7.3 dBFS, RMS −20.8 dBFS)
+   7381.0 03:45:29.778 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.66 для «66586b04-cfaa-4118-95e1-ee298b8b8f4b.mp3» (peak −5.4 dBFS, RMS −20.4 dBFS)
+   7440.0 03:45:29.837 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.49 для «188a7fb7-d134-4ab3-ad0a-2eda996958a9.mp3» (peak −4.5 dBFS, RMS −21.4 dBFS)
+   7490.0 03:45:29.887 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.63 для «974ce249-6090-4d97-9432-65dd0be6010c.mp3» (peak −5.3 dBFS, RMS −21.6 dBFS)
+   7530.0 03:45:29.927 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.23 для «69f9176b-d9ef-4a3a-8e68-705556645373.mp3» (peak −2.8 dBFS, RMS −19.1 dBFS)
+   7578.0 03:45:29.975 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.33 для «d723b202-6680-49f8-864f-4ddcf6a5935e.mp3» (peak −3.5 dBFS, RMS −21.1 dBFS)
+   7692.0 03:45:30.089 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.49 для «7365f9ce-4868-45ff-baac-c1ce2d77a175.mp3» (peak −4.5 dBFS, RMS −18.6 dBFS)
+   7771.0 03:45:30.168 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.78 для «1a0f20d3-68a7-4626-a9e3-a57444202c7e.mp3» (peak −6.0 dBFS, RMS −21.1 dBFS)
+   7777.0 03:45:30.174 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.42 для «0b006c22-4d92-4c12-a688-9bb20e9ce724.mp3» (peak −4.1 dBFS, RMS −21.4 dBFS)
+   7787.0 03:45:30.184 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.84 для «149d1836-eb69-41be-b2b3-60724521000e.mp3» (peak −6.3 dBFS, RMS −21.3 dBFS)
+   7789.0 03:45:30.186 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.63 для «7b5b9ace-a5cb-4949-a0b6-e32aad56f2fb.mp3» (peak −9.4 dBFS, RMS −23.1 dBFS)
+   7827.0 03:45:30.224 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.91 для «1ef93016-6147-4b05-b234-92e454927e77.mp3» (peak −6.6 dBFS, RMS −22.3 dBFS)
+   8095.0 03:45:30.492 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.48 для «8565f862-c160-469c-bb56-3cead44e19c0.mp3» (peak −4.4 dBFS, RMS −19.7 dBFS)
+   8106.0 03:45:30.503 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.72 для «bcb8fd68-bd2e-4fd8-b724-551594c8079f.mp3» (peak −5.7 dBFS, RMS −21.9 dBFS)
+   8108.0 03:45:30.504 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.54 для «d8489315-f9d8-473e-b88e-dcd4fc76e8a4.mp3» (peak −4.8 dBFS, RMS −21.3 dBFS)
+   8111.0 03:45:30.508 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.23 для «3cd02fb6-9e60-4ceb-8d3d-d63505c08a94.mp3» (peak −2.8 dBFS, RMS −20.9 dBFS)
+   8118.0 03:45:30.515 [perf] fps=59 worst=54ms drops=1 anim=4 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=118(l:59,y:59) canvas=1 snd=нет ses=auto/— mic=нет потока
+   8137.0 03:45:30.534 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.23 для «7df123c8-331c-4974-a79f-38f20750961e.mp3» (peak −8.0 dBFS, RMS −22.1 dBFS)
+   8224.0 03:45:30.620 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.83 для «23a9a16a-b092-4871-ae55-d165c85682a4.mp3» (peak −6.3 dBFS, RMS −22.3 dBFS)
+   8328.0 03:45:30.724 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.48 для «d076b8d7-4c0c-47ca-9360-82d895ed2bc8.mp3» (peak −4.4 dBFS, RMS −21.1 dBFS)
+   8332.0 03:45:30.728 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.59 для «57473e54-b14d-4fc5-acc9-2973270c5b4b.mp3» (peak −5.0 dBFS, RMS −20.6 dBFS)
+   8375.0 03:45:30.772 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.97 для «233ec720-d921-458f-a304-2b347dae5749.mp3» (peak −6.9 dBFS, RMS −21.5 dBFS)
+   8435.0 03:45:30.832 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.74 для «c86e5a49-74a6-4d6a-9a5e-1520aa11c05d.mp3» (peak −5.8 dBFS, RMS −19.9 dBFS)
+   8527.0 03:45:30.924 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.80 для «ed000c89-2ae2-41ab-9355-d9516aba9173.mp3» (peak −6.1 dBFS, RMS −21.6 dBFS)
+   8541.0 03:45:30.938 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.04 для «2d91d049-95e0-4cb0-b781-04268207431e.mp3» (peak −1.3 dBFS, RMS −20.5 dBFS)
+   8664.0 03:45:31.061 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.39 для «de18256e-03a6-4227-9721-2cb6447aed27.mp3» (peak −3.8 dBFS, RMS −21.5 dBFS)
+   8694.0 03:45:31.091 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.25 для «9df9e950-671e-4da4-aaef-6b383742aaf8.mp3» (peak −2.9 dBFS, RMS −20.8 dBFS)
+   8816.0 03:45:31.213 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.02 для «b8835e62-d73c-4f9f-bf76-5da15eec03dc.mp3» (peak −1.2 dBFS, RMS −19.7 dBFS)
+   8818.0 03:45:31.214 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.63 для «1302151a-e9f5-4ef0-9c31-dcc15dadec85.mp3» (peak −5.2 dBFS, RMS −22.2 dBFS)
+   8823.0 03:45:31.219 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.64 для «f12dc63d-a637-4a04-9eb3-a21382498677.mp3» (peak −5.3 dBFS, RMS −21.2 dBFS)
+   8830.0 03:45:31.227 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.43 для «13d0a540-6ffc-4cfd-8d34-a39d5ded8d60.mp3» (peak −4.1 dBFS, RMS −20.4 dBFS)
+   8907.0 03:45:31.304 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.43 для «e6b8e1f1-c002-438d-8748-03b682cbaea2.mp3» (peak −4.1 dBFS, RMS −16.9 dBFS)
+   8908.0 03:45:31.305 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.31 для «7ed96f89-02cf-41db-9475-6a658ad50e7f.mp3» (peak −3.3 dBFS, RMS −20.8 dBFS)
+   8991.0 03:45:31.388 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.51 для «b9afe0d2-c4be-4d34-a893-d9f40aa439f3.mp3» (peak −4.6 dBFS, RMS −20.5 dBFS)
+   9026.0 03:45:31.422 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.33 для «cb0162e4-a92d-4feb-be85-9599fa3fec03.mp3» (peak −3.5 dBFS, RMS −20.8 dBFS)
+   9123.0 03:45:31.520 [perf] fps=59 worst=36ms drops=0 anim=4 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=118(l:59,y:59) canvas=1 snd=нет ses=auto/— mic=нет потока
+   9195.0 03:45:31.592 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.29 для «aa3db115-1db8-423b-b705-46ae7f65747e.mp3» (peak −3.2 dBFS, RMS −19.1 dBFS)
+   9214.0 03:45:31.610 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.26 для «b9a8c915-16f5-4380-9fbd-39e3892d3832.mp3» (peak −8.1 dBFS, RMS −22.9 dBFS)
+   9216.0 03:45:31.613 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.52 для «54358d98-7bdf-46f2-b29a-b281f4e062e3.mp3» (peak −4.6 dBFS, RMS −20.5 dBFS)
+   9284.0 03:45:31.680 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.86 для «fb9a3aca-c1dd-44a1-aa61-990d202b5a52.mp3» (peak −6.4 dBFS, RMS −21.4 dBFS)
+   9342.0 03:45:31.739 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.24 для «a72a09dd-a8d6-491f-846d-20f752cef196.mp3» (peak −2.9 dBFS, RMS −21.4 dBFS)
+   9447.0 03:45:31.844 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.42 для «ca58780b-f354-4179-892c-00cd24efb450.mp3» (peak −4.0 dBFS, RMS −20.3 dBFS)
+   9458.0 03:45:31.855 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.72 для «2892b15e-ec32-4511-b57a-be37ce01d1f3.mp3» (peak −5.7 dBFS, RMS −22.5 dBFS)
+   9527.0 03:45:31.924 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.12 для «089e99a9-87b1-4a11-8cc9-ec2b6e6cdee0.mp3» (peak −1.9 dBFS, RMS −19.9 dBFS)
+   9625.0 03:45:32.022 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.00 для «282d7f8f-e508-4f1f-95f8-f09590597645.mp3» (peak −0.9 dBFS, RMS −19.5 dBFS)
+   9636.0 03:45:32.032 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.35 для «6b4dd2de-f2ce-4aa2-84d4-38a9ae96a2be.mp3» (peak −3.6 dBFS, RMS −20.9 dBFS)
+   9675.0 03:45:32.072 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.38 для «e9864555-b4c5-4eb3-92e8-4d73bf03457c.mp3» (peak −3.8 dBFS, RMS −21.7 dBFS)
+   9868.0 03:45:32.265 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.43 для «9daabe0b-5ae9-46b1-862c-40e1d20a99b7.mp3» (peak −4.1 dBFS, RMS −21.6 dBFS)
+   9894.0 03:45:32.291 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.39 для «18b73111-9b61-4dfe-b284-4701932ab1b8.mp3» (peak −3.8 dBFS, RMS −21.0 dBFS)
+   9938.0 03:45:32.335 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.00 для «429eb91d-ccae-4792-95e3-44756cc58d05.mp3» (peak −0.7 dBFS, RMS −20.8 dBFS)
+   9940.0 03:45:32.336 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.14 для «1aeceff2-70a9-4ab0-ac3f-63508334c742.mp3» (peak −2.1 dBFS, RMS −20.0 dBFS)
+   9961.0 03:45:32.358 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.30 для «a4e1512b-baa5-4879-9d32-ac39f365ad02.mp3» (peak −3.2 dBFS, RMS −20.9 dBFS)
+  10026.0 03:45:32.423 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.40 для «31d9ed63-371f-4764-810e-b76fcb1f9767.mp3» (peak −3.9 dBFS, RMS −20.4 dBFS)
+  10126.0 03:45:32.523 [perf] fps=60 worst=22ms drops=0 anim=4 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+  10202.0 03:45:32.598 [suspects] (tick) elements=3228 willChange=6(memRing:3,svg:1,lrEdgeBottom:1) backdropFilter=0 filter=14(rect:3,path:3,shellV2NavBtn:3) transform3d=0 blend=0 canvas=1(phraseBubbleCanvas:1) video=4(slideVideoRoot:2,slideVideoRoot:playing:1,body:playing:1)
+  10204.0 03:45:32.601 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.60 для «8800103a-3c43-4396-91ec-031e70f76fd4.mp3» (peak −5.1 dBFS, RMS −19.5 dBFS)
+  10218.0 03:45:32.614 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.23 для «348c76e6-198a-4f21-b9c2-1030d61b1264.mp3» (peak −2.8 dBFS, RMS −19.8 dBFS)
+  10234.0 03:45:32.630 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.00 для «4cddf4e0-0917-43d5-adfb-254d124a1662.mp3» (peak −0.7 dBFS, RMS −19.1 dBFS)
+  10235.0 03:45:32.631 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.21 для «6853f63d-3ef3-47db-b901-ccd3464e57bd.mp3» (peak −2.6 dBFS, RMS −21.5 dBFS)
+  10325.0 03:45:32.721 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.69 для «e09761af-db86-41e4-bd36-3d1f548290e8.mp3» (peak −5.6 dBFS, RMS −21.2 dBFS)
+  10345.0 03:45:32.742 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.60 для «635b69e3-f6ee-4c9a-ba92-2620a42fa5ae.mp3» (peak −5.1 dBFS, RMS −22.2 dBFS)
+  10532.0 03:45:32.929 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.14 для «c66bf7f3-df55-47f5-852f-bb0bacd060ce.mp3» (peak −2.1 dBFS, RMS −19.8 dBFS)
+  10535.0 03:45:32.932 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.21 для «885618dc-a9e7-430f-a96f-5ad991d15389.mp3» (peak −2.6 dBFS, RMS −22.2 dBFS)
+  10606.0 03:45:33.003 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.07 для «e8e5d465-1715-44d6-9362-106d75447bf0.mp3» (peak −1.6 dBFS, RMS −20.3 dBFS)
+  10611.0 03:45:33.007 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.89 для «4272ebf2-fbff-4bd7-8f0f-8c6e301b051e.mp3» (peak −6.5 dBFS, RMS −20.7 dBFS)
+  10634.0 03:45:33.031 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.09 для «96114690-60b4-462c-8e50-40d6ef34a053.mp3» (peak −1.8 dBFS, RMS −21.0 dBFS)
+  10667.0 03:45:33.064 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.23 для «8537483c-b0cf-4078-a22a-cfb66b73304f.mp3» (peak −2.8 dBFS, RMS −22.1 dBFS)
+  10870.0 03:45:33.266 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×2.21 для «334b0aa2-9cb5-4a5b-afee-0a3a6aaed4b8.mp3» (peak −7.9 dBFS, RMS −23.9 dBFS)
+  10913.0 03:45:33.310 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.76 для «3c99bf89-5d6a-48f5-a8f3-6f33c3d48b72.mp3» (peak −5.9 dBFS, RMS −21.5 dBFS)
+  10927.0 03:45:33.324 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.78 для «8408779f-9b64-41f4-8beb-31fbac394e62.mp3» (peak −6.0 dBFS, RMS −21.1 dBFS)
+  11130.0 03:45:33.527 [perf] fps=53 worst=87ms drops=2 anim=4 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=108(y:54,l:53,anon:1) canvas=1 snd=нет ses=auto/— mic=нет потока
+  11140.0 03:45:33.537 [audio] громкость: сессия auto, мастер-gain 1, нормализация ×1.83 для «2ade9fd3-e0f0-4b36-bb6b-0e3ea4ee3975.mp3» (peak −6.2 dBFS, RMS −21.1 dBFS)
+  12137.0 03:45:34.533 [perf] fps=59 worst=33ms drops=0 anim=0 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=118(l:59,y:59) canvas=1 snd=нет ses=auto/— mic=нет потока
+  13139.0 03:45:35.536 [perf] fps=58 worst=38ms drops=0 anim=0 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=116(l:58,y:58) canvas=1 snd=нет ses=auto/— mic=нет потока
+  14144.0 03:45:36.541 [perf] fps=60 worst=27ms drops=0 anim=0 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=121(l:60,y:40,I:21) canvas=2 snd=нет ses=auto/— mic=нет потока
+  15148.0 03:45:37.545 [perf] fps=61 worst=17ms drops=0 anim=0 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=102(l:61,I:41) canvas=0 snd=нет ses=auto/— mic=нет потока
+  16152.0 03:45:38.549 [perf] fps=59 worst=42ms drops=0 anim=1 inf=0 waves=0 audio=0/0 video=4/2 bubbles=-1 frozen=0 dom=-1 vplay=slideVideoRoot:loop,BODY:muted raf=60(l:59,anon:1) canvas=0 snd=нет ses=auto/— mic=нет потока
+  16267.0 03:45:38.664 [scene] слайд-сцена ленты: звук ленты включён, голос через запасной элемент
+  16270.0 03:45:38.667 [page] audioSession: смена состояния; ctx=нет, audioSession=auto/—, микрофон=нет потока
+  16278.0 03:45:38.675 [scene] режиссёр создан: 6 реплик, loop=true
+  16279.0 03:45:38.676 [scene] таймер «Дымка, у нас дедлайн по отч…»: нет файла, синтез выключен (4400 мс)
+  16342.0 03:45:38.739 [scene] рендерер: на экране (ratio=1)
+  17155.0 03:45:39.552 [perf] fps=51 worst=109ms drops=2 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=109(y:52,l:51,anon:6) canvas=1 snd=нет ses=auto/— mic=нет потока
+  18158.0 03:45:40.555 [perf] fps=60 worst=17ms drops=0 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+  19162.0 03:45:41.559 [perf] fps=61 worst=18ms drops=0 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=122(l:61,y:61) canvas=1 snd=нет ses=auto/— mic=нет потока
+  20166.0 03:45:42.563 [perf] fps=60 worst=21ms drops=0 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+  20228.0 03:45:42.624 [suspects] (tick) elements=3463 willChange=6(memRing:3,svg:1,lrEdgeBottom:1) backdropFilter=0 filter=14(rect:3,path:3,shellV2NavBtn:3) transform3d=0 blend=0 canvas=1(phraseBubbleCanvas:1) video=5(div:3,slideVideoRoot:1,body:playing:1)
+  20680.0 03:45:43.077 [scene] таймер «Видела. Поэтому я с утра на…»: нет файла, синтез выключен (3448 мс)
+  21171.0 03:45:43.567 [perf] fps=58 worst=70ms drops=1 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=116(l:58,y:58) canvas=1 snd=нет ses=auto/— mic=нет потока
+  22175.0 03:45:44.571 [perf] fps=60 worst=17ms drops=0 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+  23179.0 03:45:45.575 [perf] fps=61 worst=17ms drops=0 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=122(l:61,y:61) canvas=1 snd=нет ses=auto/— mic=нет потока
+  24129.0 03:45:46.525 [scene] таймер «Кофе — это план? Нам ещё со…»: нет файла, синтез выключен (3490 мс)
+  24183.0 03:45:46.579 [perf] fps=60 worst=17ms drops=0 anim=13 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+  25187.0 03:45:47.584 [perf] fps=60 worst=17ms drops=0 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+  26191.0 03:45:48.588 [perf] fps=60 worst=17ms drops=0 anim=11 inf=11(scnTail:2,scnBreath:2,scnSway:2,scnTalkNod:2) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+  27194.0 03:45:49.591 [perf] fps=60 worst=23ms drops=0 anim=11 inf=0 waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,y:60) canvas=1 snd=нет ses=auto/— mic=нет потока
+  27523.0 03:45:49.919 [scene] режиссёр: рендерер стал статичным → состояние сброшено в idle
+  27554.0 03:45:49.950 [scene] режиссёр уничтожен (был playing 2)
+  27555.0 03:45:49.951 [scene] слайд-сцена ленты: звук ленты включён, голос через запасной элемент
+  27555.0 03:45:49.951 [scene] слайд Пита: на экране (intro-pit-invite), озвучено 3 из 3 реплик, звук ленты=true, слышно=true, запасной элемент=true, один раз=true
+  27557.0 03:45:49.954 [scene] голос слайдов-сцен: прогрев: AbortError
+  27571.0 03:45:49.968 [scene] режиссёр создан: 3 реплик, loop=false
+  27572.0 03:45:49.968 [scene] реплика 0 original «Привет!»: файл по ссылке http:2108f35b-8b1c-4e02-86d3- sound=true
+  27573.0 03:45:49.969 [scene] файл «Привет!»: play() (muted=false paused=true rs=0 t=0 dur=? src=http:2108f35b-8b1c-4e02-86d3-) rate=1
+  27585.0 03:45:49.981 [page] audioSession: смена состояния; ctx=нет, audioSession=auto/—, микрофон=нет потока
+  27587.0 03:45:49.984 [scene] рендерер: на экране (ratio=1)
+  27591.0 03:45:49.988 [scene] слайд Пита: реплика 1/3 (запуск 1) — ждёт звук
+  28038.0 03:45:50.434 [scene] файл «Привет!»: зазвучал через 465 мс (muted=false paused=false rs=4 t=0 dur=0.91 src=http:2108f35b-8b1c-4e02-86d3-)
+  28039.0 03:45:50.435 [scene] файл «Привет!»: play() ok (muted=false paused=false rs=4 t=0 dur=0.91 src=http:2108f35b-8b1c-4e02-86d3-)
+  28044.0 03:45:50.441 [scene] слайд Пита: реплика 1/3 (запуск 1) — зазвучала
+  28199.0 03:45:50.595 [perf] fps=57 worst=49ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=89(l:57,y:18,j:11,anon:3) canvas=0 snd=нет ses=auto/— mic=нет потока
+  28288.0 03:45:50.685 [scene] якорь: часы файла разошлись с кольцом на 151 мс → перепривязка (остаток 815 мс)
+  28790.0 03:45:51.187 [scene] якорь: часы файла разошлись с кольцом на 158 мс → перепривязка (остаток 471 мс)
+  29040.0 03:45:51.437 [scene] файл «Привет!»: часы: остаток 221 мс (t=0.69)
+  29203.0 03:45:51.599 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,j:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  29291.0 03:45:51.688 [scene] файл «Привет!»: часы: остаток 0 мс (t=0.91)
+  29298.0 03:45:51.694 [page] audioSession: смена состояния; ctx=нет, audioSession=auto/—, микрофон=нет потока
+  29298.0 03:45:51.694 [scene] файл «Привет!»: ended за 1725 мс (muted=false paused=true rs=4 t=0.91 dur=0.91 src=http:2108f35b-8b1c-4e02-86d3-)
+  29298.0 03:45:51.695 [scene] рот: часы <audio>.currentTime, опрос каждый кадр; шаг часов мин/ср/макс 16/19/167 мс (56 изм. за 77 тактов), скачок вперёд до 1 мс; первое изменение через 155 мс, за первые 500 мс набрали 255 мс; ход 0.728×; досчёт ср/макс 10/38 мс; упреждение 35 мс; рот не по огибающей (тайминги слов); формы: 2 смен (1.6 в с), дольше всего half 417 мс на 0.25 с («Привет!»); доли: closed 35 %, half 33 %, open 32 %
+  29299.0 03:45:51.695 [scene] реплика 1 original «Я Пит.»: файл из кэша подкачки http:6b733e2e-71d4-4e93-a653- sound=true
+  29299.0 03:45:51.696 [scene] файл «Я Пит.»: play() (muted=false paused=true rs=0 t=0 dur=? src=blob) rate=1
+  29318.0 03:45:51.714 [page] audioSession: смена состояния; ctx=нет, audioSession=auto/—, микрофон=нет потока
+  29322.0 03:45:51.718 [scene] слайд Пита: реплика 2/3 (запуск 2) — ждёт звук
+  29489.0 03:45:51.885 [scene] файл «Я Пит.»: зазвучал через 190 мс (muted=false paused=false rs=4 t=0 dur=0.97 src=blob)
+  29489.0 03:45:51.886 [scene] файл «Я Пит.»: play() ok (muted=false paused=false rs=4 t=0 dur=0.97 src=blob)
+  29490.0 03:45:51.887 [scene] слайд Пита: реплика 2/3 (запуск 2) — зазвучала
+  29988.0 03:45:52.385 [scene] якорь: часы файла разошлись с кольцом на 185 мс → перепривязка (остаток 653 мс)
+  30207.0 03:45:52.604 [perf] fps=59 worst=27ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=109(l:59,j:50) canvas=0 snd=нет ses=auto/— mic=нет потока
+  30282.0 03:45:52.678 [suspects] (tick) elements=3453 willChange=7(memRing:3,introBeltRun:1,svg:1) backdropFilter=0 filter=14(rect:3,path:3,shellV2NavBtn:3) transform3d=0 blend=0 canvas=0 video=5(div:3,slideVideoRoot:1,body:playing:1)
+  30285.0 03:45:52.681 [scene] файл «Я Пит.»: часы: остаток 357 мс (t=0.61)
+  30535.0 03:45:52.931 [scene] файл «Я Пит.»: часы: остаток 107 мс (t=0.86)
+  30686.0 03:45:53.083 [scene] файл «Я Пит.»: часы: остаток 0 мс (t=0.97)
+  30686.0 03:45:53.083 [page] audioSession: смена состояния; ctx=нет, audioSession=auto/—, микрофон=нет потока
+  30687.0 03:45:53.083 [scene] файл «Я Пит.»: ended за 1387 мс (muted=false paused=true rs=4 t=0.97 dur=0.97 src=blob)
+  30687.0 03:45:53.083 [scene] рот: часы <audio>.currentTime, опрос каждый кадр; шаг часов мин/ср/макс 3/20/167 мс (55 изм. за 70 тактов), скачок вперёд до 1 мс; первое изменение через 38 мс, за первые 500 мс набрали 319 мс; ход 0.814×; досчёт ср/макс 10/38 мс; упреждение 35 мс; рот не по огибающей (тайминги слов); формы: 3 смен (2.5 в с), дольше всего open 505 мс на 0.26 с («Пит.»); доли: open 54 %, closed 46 %
+  30687.0 03:45:53.083 [scene] реплика 2 original «Давай сыграем в небольшую и…»: файл из кэша подкачки http:71377a9e-adef-42bc-9332- sound=true
+  30687.0 03:45:53.083 [scene] файл «Давай сыграем в небольшую и…»: play() (muted=false paused=true rs=0 t=0 dur=? src=blob) rate=1
+  30705.0 03:45:53.101 [page] audioSession: смена состояния; ctx=нет, audioSession=auto/—, микрофон=нет потока
+  30707.0 03:45:53.103 [scene] слайд Пита: реплика 3/3 (запуск 3) — ждёт звук
+  30878.0 03:45:53.274 [scene] файл «Давай сыграем в небольшую и…»: зазвучал через 191 мс (muted=false paused=false rs=4 t=0 dur=7.37 src=blob)
+  30878.0 03:45:53.274 [scene] файл «Давай сыграем в небольшую и…»: play() ok (muted=false paused=false rs=4 t=0 dur=7.37 src=blob)
+  30883.0 03:45:53.279 [scene] слайд Пита: реплика 3/3 (запуск 3) — зазвучала
+  31211.0 03:45:53.607 [perf] fps=56 worst=88ms drops=1 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=103(l:56,j:47) canvas=0 snd=нет ses=auto/— mic=нет потока
+  31382.0 03:45:53.778 [scene] якорь: часы файла разошлись с кольцом на 189 мс → перепривязка (остаток 7052 мс)
+  32216.0 03:45:54.612 [perf] fps=61 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=122(l:61,j:61) canvas=0 snd=нет ses=auto/— mic=нет потока
+  33219.0 03:45:55.615 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,j:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  34223.0 03:45:56.620 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,j:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  35227.0 03:45:57.623 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,j:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  36233.0 03:45:58.629 [perf] fps=61 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=122(l:61,j:61) canvas=0 snd=нет ses=auto/— mic=нет потока
+  37235.0 03:45:59.631 [perf] fps=60 worst=18ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,j:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  38143.0 03:46:00.539 [scene] файл «Давай сыграем в небольшую и…»: часы: остаток 290 мс (t=7.08)
+  38239.0 03:46:00.636 [perf] fps=60 worst=18ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/1 bubbles=-1 frozen=0 dom=-1 vplay=BODY raf=120(l:60,j:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  38394.0 03:46:00.790 [scene] файл «Давай сыграем в небольшую и…»: часы: остаток 39 мс (t=7.33)
+  38478.0 03:46:00.874 [scene] файл «Давай сыграем в небольшую и…»: часы: остаток 0 мс (t=7.37)
+  38478.0 03:46:00.874 [page] audioSession: смена состояния; ctx=нет, audioSession=auto/—, микрофон=нет потока
+  38478.0 03:46:00.874 [scene] файл «Давай сыграем в небольшую и…»: ended за 7791 мс (muted=false paused=true rs=4 t=7.37 dur=7.37 src=blob)
+  38478.0 03:46:00.874 [scene] рот: часы <audio>.currentTime, опрос каждый кадр; шаг часов мин/ср/макс 16/17/167 мс (443 изм. за 457 тактов), скачок вперёд до 1 мс; первое изменение через 32 мс, за первые 500 мс набрали 327 мс; ход 0.971×; досчёт ср/макс 2/38 мс; упреждение 35 мс; рот не по огибающей (тайминги слов); формы: 56 смен (7.4 в с), дольше всего half 317 мс на 0.14 с («Давай»); доли: open 45 %, half 33 %, closed 22 %
+  38483.0 03:46:00.879 [scene] слайд Пита: сцена ended на реплике 2
+  39243.0 03:46:01.639 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=74(l:60,j:14) canvas=0 snd=нет ses=auto/— mic=нет потока
+  40251.0 03:46:02.647 [perf] fps=61 worst=18ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=61(l:61) canvas=0 snd=нет ses=auto/— mic=нет потока
+  40340.0 03:46:02.736 [suspects] (tick) elements=3453 willChange=7(memRing:3,introBeltRun:1,svg:1) backdropFilter=0 filter=14(rect:3,path:3,shellV2NavBtn:3) transform3d=0 blend=0 canvas=0 video=5(div:3,slideVideoRoot:1,body:1)
+  41255.0 03:46:03.651 [perf] fps=57 worst=95ms drops=1 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=57(l:57) canvas=0 snd=нет ses=auto/— mic=нет потока
+  42259.0 03:46:04.656 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  43263.0 03:46:05.659 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  43584.0 03:46:05.980 [mic] комментарий к логам: попап открыт — игра отпускает микрофон по-настоящему, чтобы iPhone дал диктовку голосом в поле (поток был уже закрыт); следующая игра спросит разрешение заново
+  44085.0 03:46:06.482 [mic] через 500 мс после отпускания: поток закрыт, audioSession=auto
+  44268.0 03:46:06.664 [perf] fps=60 worst=27ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  45085.0 03:46:07.481 [mic] через 1500 мс после отпускания: поток закрыт, audioSession=auto
+  45271.0 03:46:07.667 [perf] fps=56 worst=92ms drops=1 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=56(l:56) canvas=0 snd=нет ses=auto/— mic=нет потока
+  46276.0 03:46:08.672 [perf] fps=60 worst=29ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  46585.0 03:46:08.981 [mic] через 3000 мс после отпускания: поток закрыт, audioSession=auto
+  47279.0 03:46:09.675 [perf] fps=60 worst=21ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  48282.0 03:46:10.678 [perf] fps=61 worst=21ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=61(l:61) canvas=0 snd=нет ses=auto/— mic=нет потока
+  49287.0 03:46:11.683 [perf] fps=60 worst=20ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  50291.0 03:46:12.687 [perf] fps=60 worst=21ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  50376.0 03:46:12.772 [suspects] (tick) elements=3465 willChange=7(memRing:3,introBeltRun:1,svg:1) backdropFilter=0 filter=14(rect:3,path:3,shellV2NavBtn:3) transform3d=0 blend=0 canvas=0 video=5(div:3,slideVideoRoot:1,body:1)
+  51295.0 03:46:13.691 [perf] fps=57 worst=96ms drops=1 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=57(l:57) canvas=0 snd=нет ses=auto/— mic=нет потока
+  52299.0 03:46:14.695 [perf] fps=61 worst=26ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=61(l:61) canvas=0 snd=нет ses=auto/— mic=нет потока
+  53303.0 03:46:15.699 [perf] fps=60 worst=25ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  54307.0 03:46:16.703 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  55311.0 03:46:17.707 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  56315.0 03:46:18.711 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
+  57320.0 03:46:19.716 [perf] fps=61 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=61(l:61) canvas=0 snd=нет ses=auto/— mic=нет потока
+  58323.0 03:46:20.719 [perf] fps=60 worst=17ms drops=0 anim=7 inf=7(introBeltRun:1,scnTail:1,scnBreath:1,scnSway:1) waves=0 audio=0/0 video=5/0 bubbles=-1 frozen=0 dom=-1 raf=60(l:60) canvas=0 snd=нет ses=auto/— mic=нет потока
