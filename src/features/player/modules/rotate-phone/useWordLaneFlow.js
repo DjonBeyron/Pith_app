@@ -240,6 +240,7 @@ export function useWordLaneFlow({ chunks, translation, lang, clips = null, audio
   const live = useMemo(() => ({
     seq: s.lid === listenId ? s.seq : [], misses: s.lid === listenId ? s.misses : 0,
     signal: () => { const sg = signalRef.current; const h = listenerRef.current?.heardAt?.() ?? 0; return h > sg.heardAt ? { ...sg, heardAt: h } : sg },
+    awaiting: () => !!listenerRef.current?.awaiting?.(), // знакомство: ученик ещё говорит или итог распознавателя в пути — «не успел» подождёт (wordLaneStudent.INTRO_WAIT_MS)
   }), [s.lid, s.seq, s.misses, listenId])
   const phase = s.stage === 'run' ? (engineKind(stageObj) ?? 'idle') : s.stage
   const shown = s.stage === 'paused' && s.from === 'run' ? stages[s.idx] : stageObj // на паузе подписи дорожек остаются на месте

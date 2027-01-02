@@ -16,6 +16,7 @@ import { stepEnds } from './intro/introStop.js'
 
 export const SPRINT_MIN = 6      // меньше слов в «Разгоне» не бывает (если слов не хватает у плана, берём чужие)
 export const SPRINT_MAX = 10
+export const INTRO_SPEED = 1     // игра-знакомство: пилюли не разгоняются — у новичка на каждое слово одно и то же время (≈ 4 с на экране). Журнал владельца v3.3.621: к 8-му слову (×1,41) на ответ оставалось ≈ 2 с, «не знаю» не успевало дойти до распознавателя; при 15 словах было бы ×1,98
 export const SPEED_STEP = 1.05   // каждая следующая пилюля «Разгона» быстрее на 5 %
 export const MAX_VOCAB = 8       // слов словаря Vosk сверх целей
 
@@ -40,7 +41,7 @@ export function translationOf(plan, text) {
 
 /** Слова «Разгона» по порядку выезда: [{ text, translation, due, confusers, idx, lane, speed }] */
 export function sprintWords(plan) {
-  if (plan.intro) return plan.words.filter(w => w.translation).map((w, idx) => ({ text: w.text, translation: w.translation, due: false, confusers: [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) })) // «знакомство» (intro/introPlan.js): лесенка слов плана как есть — порядок от простых к сложным, без перемешивания и добора
+  if (plan.intro) return plan.words.filter(w => w.translation).map((w, idx) => ({ text: w.text, translation: w.translation, due: false, confusers: [], level: w.level ?? 1, idx, lane: idx % 3, speed: INTRO_SPEED })) // скорость ровная (INTRO_SPEED): «знакомство» — замер, а не гонка // «знакомство» (intro/introPlan.js): лесенка слов плана как есть — порядок от простых к сложным, без перемешивания и добора
   const base = orderWarmup(warmupWords(plan), plan.seed).slice(0, SPRINT_MAX)
   const taken = new Set(base.map(w => key(w.text)))
   const rest = extrasOf(plan).filter(w => !taken.has(key(w.text)))
@@ -58,7 +59,7 @@ export function sprintWords(plan) {
 export function catchWords(plan, words = sprintWords(plan)) {
   const rng = rngFor(plan.seed, 'race-catch')
   const ends = plan.intro && !plan.post && plan.introLevels ? stepEnds(plan.introLevels) : null // «знакомство»: последнее слово ступени — после него проверяется ранняя остановка (intro/introStop.js)
-  return (plan.intro ? words : rngShuffle(rng, words)).map((w, idx) => ({ ...(ends?.[idx] ? { gate: true } : {}), text: w.text, translation: w.translation, shown: w.translation, trap: false, foreign: null, due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: +(SPEED_STEP ** idx).toFixed(4) }))
+  return (plan.intro ? words : rngShuffle(rng, words)).map((w, idx) => ({ ...(ends?.[idx] ? { gate: true } : {}), text: w.text, translation: w.translation, shown: w.translation, trap: false, foreign: null, due: !!w.due, confusers: w.confusers ?? [], level: w.level ?? 1, idx, lane: idx % 3, speed: plan.intro ? INTRO_SPEED : +(SPEED_STEP ** idx).toFixed(4) }))
 }
 
 /** Слова лестницы «Вершины»: слова всех кусков фразы по порядку (ступень k — первые k слов) */

@@ -17,6 +17,7 @@ writeFileSync(`${OUT}/mic-voice.wav`, voiceWav())
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH, args: ['--no-sandbox', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${OUT}/mic-voice.wav`, '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] })
 const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, permissions: ['microphone'] })
 await ctx.addInitScript(() => { localStorage.setItem('pithy_debug', '1'); localStorage.setItem('pithy_debug_console', '1') })
+if (process.env.STRONG === '1') await ctx.addInitScript(k => localStorage.setItem(k, '0'), 'pithy_weak_device_v6') // STRONG=1 — стенд считает устройство сильным (полные эффекты, deviceTier.js)
 await ctx.addInitScript(() => { window.__hudMax = 0; setInterval(() => { const n = parseInt(document.querySelector('[data-testid="wl-xp"]')?.textContent ?? '', 10) || 0; if (n > window.__hudMax) window.__hudMax = n }, 200) }) // что показывал счётчик XP игры
 if (process.env.CPU) await ctx.addInitScript(() => { const f = window.__frames = []; const tick = t => { f.push(t); requestAnimationFrame(tick) }; requestAnimationFrame(tick) }) // CPU=4 — замер кадров (троттлинг CPU включается перед стартом)
 const page = await ctx.newPage()
@@ -33,6 +34,17 @@ page.on('console', m => {
 page.on('pageerror', e => { console.log('PAGEERROR', e.message); log.push(`PAGEERROR ${e.message}`) })
 const shots = new Set()
 const shot = async name => { if (shots.has(name)) return; shots.add(name); await page.screenshot({ path: `${OUT}/${NAME}-${name}.png` }); console.log('shot', `${OUT}/${NAME}-${name}.png`) }
+const popShots = async tag => { // POP=1 — кадры «пилюля лопнула»: серия снимков сразу после ответа «не знаю» (POPRATE=0.125 — анимации страницы замедлены на время съёмки)
+  if (process.env.POP !== '1' || shots.has(`pop-${tag}-0`)) return
+  const ok = await page.waitForFunction(() => !!document.querySelector('.wlPill[data-pop]'), null, { timeout: 4000, polling: 'raf' }).then(() => true, () => false)
+  console.log(`лопание (${tag}): data-pop ${ok ? 'появился' : 'НЕ появился'}; узлов залпа: ${await page.evaluate(() => document.querySelectorAll('.wlPopFx').length)}, в залпе элементов: ${await page.evaluate(() => document.querySelector('.wlPopFx')?.childElementCount ?? 0)}`)
+  for (let i = 0; i < 12 && ok; i++) { await shot(`pop-${tag}-${i}`); if (process.env.POPRATE) await sleep(300) }
+  if (rateCdp) await rateCdp.send('Animation.setPlaybackRate', { playbackRate: 1 })
+  await sleep(900)
+  console.log(`после лопания (${tag}): узлов залпа осталось ${await page.evaluate(() => document.querySelectorAll('.wlPopFx').length)}, пилюль с data-pop ${await page.evaluate(() => document.querySelectorAll('.wlPill[data-pop]').length)}`)
+}
+let rateCdp = null
+const slow = async () => { if (process.env.POP !== '1' || !process.env.POPRATE) return; rateCdp ??= await ctx.newCDPSession(page); await rateCdp.send('Animation.enable'); await rateCdp.send('Animation.setPlaybackRate', { playbackRate: Number(process.env.POPRATE) }) } // замедление — прямо перед ответом «не знаю»
 const root = () => page.evaluate(() => { const r = document.querySelector('[data-testid="wl"]'); return r ? { act: r.dataset.act, sid: r.dataset.sid } : null })
 
 await page.goto(`${BASE}?lines=1${process.env.QUERY ? `&${process.env.QUERY}` : ''}`)
@@ -53,6 +65,7 @@ await page.click(`[data-testid="race-ask-${ASK}"]`)
 await page.waitForSelector('[data-testid="wl"]', { timeout: 15000 })
 const g0 = Date.now(), tWl = await page.evaluate(() => performance.now())
 await sleep(1500); await shot('03-start-line')
+const passTimes = [] // когда драйвер ответил «не знаю» пальцами (часы страницы): замер кадров вокруг лопания
 let passA = 0, seenSid = new Set(), left = false
 const end = Date.now() + 240000
 while (Date.now() < end) {
@@ -73,9 +86,9 @@ while (Date.now() < end) {
       await shot(`20-pill-${r.sid}`)
       if (skip) console.log(`шаг ${st.n} (${r.sid}): «${st.word}» — молчу (ошибка)`)
       else if (pass && ASK === 'tap') {
-        const no = await page.evaluate(() => { const el = [...document.querySelectorAll('.wlPill[data-cap="не знаю"]:not([data-fail])')].map(e => e.getBoundingClientRect()).sort((x, y) => x.top - y.top)[0]; return el ? { x: el.left + el.width / 2, y: el.top + el.height / 2 } : null })
-        console.log(`шаг ${st.n}: «${st.word}» — выбираю «не знаю»${no ? '' : ' (пилюли «не знаю» НЕТ)'}`); await shot('22-pass-pill'); if (no) await page.touchscreen.tap(no.x, no.y)
-      } else if (pass) { console.log(`шаг ${st.n}: «${st.word}» — говорю «не знаю»`); st.say = 'не знаю'; st.said = Date.now(); await page.evaluate(t => window.__sayQueue.push(t), st.say) }
+        let no = null; for (let i = 0; i < 25 && !no; i++) { no = await page.evaluate(() => { const el = [...document.querySelectorAll('.wlPill[data-held][data-cap="не знаю"]:not([data-fail]):not([data-pop])')].map(e => e.getBoundingClientRect()).sort((x, y) => x.top - y.top)[0]; return el && el.top > 40 && el.bottom < 700 ? { x: el.left + el.width / 2, y: el.top + el.height / 2 } : null }); if (!no) await sleep(60) } // вариант «не знаю» сдвинут по высоте — ждём, пока въедет в экран
+        console.log(`шаг ${st.n}: «${st.word}» — выбираю «не знаю»${no ? '' : ' (пилюли «не знаю» НЕТ)'}`); await shot('22-pass-pill'); await slow(); passTimes.push(await page.evaluate(() => performance.now())); if (no) await page.touchscreen.tap(no.x, no.y); await popShots('tap')
+      } else if (pass) { console.log(`шаг ${st.n}: «${st.word}» — говорю «не знаю»`); st.say = 'не знаю'; st.said = Date.now(); await slow(); await page.evaluate(t => window.__sayQueue.push(t), st.say); await popShots('voice') }
       else if (ASK === 'tap') await page.touchscreen.tap(pill.x, pill.y)
       else { st.say = r.act === 'catch' ? (TR[st.word] ?? st.tr).replace(/-/g, ' ') : st.word; st.said = Date.now(); await page.evaluate(t => window.__sayQueue.push(t), st.say) }
       st.skip = skip
@@ -113,6 +126,7 @@ if (process.env.CPU) { // кадры: от «Начать» до сцены, п�
   const stat = (a, b) => { const d = []; for (let i = 1; i < f.length; i++) if (f[i] >= a && f[i] <= b) d.push(f[i] - f[i - 1]); const s = [...d].sort((x, y) => x - y); return `кадров ${d.length}, средний ${(d.reduce((x, y) => x + y, 0) / (d.length || 1)).toFixed(1)} мс, 95 % ${(s[Math.floor(s.length * 0.95)] ?? 0).toFixed(1)}, макс ${(s.at(-1) ?? 0).toFixed(0)}, > 33 мс ${d.filter(x => x > 34).length}, > 50 мс ${d.filter(x => x > 51).length}` }
   console.log(`ЗАМЕР CPU ${process.env.CPU}×: от «Начать» до сцены ${Math.round(tWl - tBegin)} мс (с окном выбора режима)`)
   console.log('  старт, первые 10 с игры:', stat(tWl, tWl + 10000)); console.log('  вся игра:', stat(tWl, tEnd))
+  passTimes.forEach((t, i) => console.log(`  «не знаю» № ${i + 1}, 800 мс после тапа:`, stat(t, t + 800)))
 }
 await sleep(2500); await shot('50-after')
 const hudMax = await page.evaluate(() => window.__hudMax ?? 0) // наибольшее показание счётчика XP за игру (следит наблюдатель ниже)

@@ -1548,6 +1548,11 @@ CurriculaList, useCurricula, useLessons, LessonMapCanvas), старый проф
 | `src/features/pitrace/intro/introStoryLines.js` | Реплики Пита после первой игры (рассказ, окно «Игра не закончена») |
 | `src/features/pitrace/intro/introPass.js` | Ответ «не знаю» в первой игре |
 | `src/features/pitrace/intro/introStop.js` | Правило ранней остановки первой игры |
+| `src/features/player/modules/rotate-phone/wordLanePop.js` | «Пилюля лопнула» (ответ «не знаю» в первой игре): раздувание и гашение, залп из кольца и 7 капель; на слабом устройстве — простое гашение |
+| `src/features/player/modules/rotate-phone/wordLanePassPop.js` | Что лопается на «не знаю»: голосом — пилюля слова, пальцами — все три варианта; тихий звук |
+| `src/features/player/modules/rotate-phone/wordLaneIntroWait.test.js` | Тест: в первой игре «не успел» ждёт итог распознавателя; страж «обычная игра не изменилась» |
+| `src/features/player/modules/rotate-phone/wordLanePop.test.js` | Тест анимации лопания |
+| `src/features/pitrace/intro/introSpeed.test.js` | Тест: в первой игре пилюли не разгоняются, в обычной разгон прежний |
 | `src/features/pitrace/intro/introStop.test.js` | Тесты ранней остановки и оценки уровня |
 | `src/features/intro/introStoryVoice.js` | Адреса озвучки строк рассказа |
 | `src/features/intro/useBackVoice.js` | Голос окна «Игра не закончена» |

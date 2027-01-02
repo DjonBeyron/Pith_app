@@ -23,6 +23,7 @@ import { createLaneFlash } from './wordLaneLaneFlash.js'
 import { isWeakDevice } from '../../../../shared/lib/deviceTier.js'
 import { msToExit, addRider, coastTail } from './wordLaneCoast.js'
 import { startScatter } from './wordLaneRise.js'
+import { startPop } from './wordLanePop.js'
 import { createBubbles } from './wordLaneBubbles.js'
 import { fillTransform, inkTransform, levelTransform, lineAt, FULL_V } from './wordLaneLevel.js'
 
@@ -91,7 +92,7 @@ export function createPool(root) {
   const clean = k => {
     Object.assign(rise[k], { v: 0, at: -1e9, on: false, ringed: false, full: false }); parts[k].el.removeAttribute('data-live'); parts[k].el.removeAttribute('data-full'); flat[k] = false; bubs.clear(parts[k].el)
     paintFill(k, 0); hint(k, '0', null); setCap(k, null)
-    for (const a of ['data-lock', 'data-bzf', 'data-scatter', 'data-partial', 'data-up', 'data-arrow', 'data-turn', 'data-wait', 'data-fail', 'data-wrong', 'data-hint', 'data-voice', 'data-rise', 'data-ring', 'data-still', 'data-tag', 'data-cmp', 'data-reveal', 'data-quiet', 'data-edge', 'data-wide', 'data-faded', 'data-hot', 'data-spent', 'data-mode', 'data-coast', 'data-pass', 'data-demo', 'data-nudge']) parts[k].el.removeAttribute(a)
+    for (const a of ['data-lock', 'data-bzf', 'data-scatter', 'data-partial', 'data-up', 'data-arrow', 'data-turn', 'data-wait', 'data-fail', 'data-wrong', 'data-hint', 'data-voice', 'data-rise', 'data-ring', 'data-still', 'data-tag', 'data-cmp', 'data-reveal', 'data-quiet', 'data-edge', 'data-wide', 'data-faded', 'data-hot', 'data-spent', 'data-mode', 'data-coast', 'data-pass', 'data-pop', 'data-demo', 'data-nudge']) parts[k].el.removeAttribute(a)
   }
   /** Тень слова: ширина полосок по громкости куска слова диктора (без кривой — ровно) */
   const shape = (k, curve) => {
@@ -208,6 +209,17 @@ export function createPool(root) {
       if (isWeakDevice() || root.classList?.contains?.('wl--lite')) parts[k].fill.style.willChange = '' // слабое устройство: принятая пилюля полна и не меняется — слой заливки не нужен, всё рисуется в одном слое пилюли (word-lane-pill.css, «заморозка»)
       paintFill(k, 1)
       a.finished?.then(() => { if (live.get(k)?.rise === a) give(k) }).catch(() => { /* снята раньше (give / смена сцены) */ })
+      return a
+    },
+    /** Игра-знакомство, ответ «не знаю»: пилюля лопается на месте (wordLanePop.js) и возвращается в пул сама. simple — просто гаснет (слабое устройство, «меньше движения»). → анимация или null */
+    pop(k, { simple = false, delay = 0 } = {}) {
+      const l = live.get(k)
+      if (!l?.anim || l.rise) return null
+      const a = startPop(parts[k].el, scr(l), { simple, delay })
+      try { l.anim.cancel() } catch { /* уже снята */ }
+      l.anim = null; l.rise = a
+      parts[k].el.setAttribute('data-pop', '1')
+      a.finished?.then(() => { if (live.get(k)?.rise === a) give(k) }).catch(() => { /* снята раньше */ })
       return a
     },
     /** Разлёт пилюли в сторону dir (−1 / +1) с того места, где она сейчас (круг выбора «Фразы»): после него пилюля возвращается в пул. Возвращает анимацию или null */

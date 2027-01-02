@@ -40,6 +40,7 @@ export const CLAIM_FROM_Y = -4          // слово засчитывается
 export const CLAIM_TO_Y = 96            // …а последняя ещё не ушла в нижнее
 export const DRAFT_FRESH_MS = 1200 // черновик у нижней границы засчитывается, только если распознаватель слышал речь не раньше этого (хвост давней речи — не в счёт)
 export const SPEAK_GRACE_MS = 450 // голос ещё звучит (или итог не пришёл), а пилюля прошла границу: «не успел» откладывается не дольше (владелец, журнал v3.3.278: «Мия сказала «не прошло», хотя я уже говорил»; не дольше, чем пилюля уходит под экран)
+export const INTRO_WAIT_MS = 900 // только игра-знакомство (step.pass): не дольше стольких мс (и не дольше, чем пилюля видна) «не успел» ждёт итог распознавателя, пока ученик говорит (журнал v3.3.621: «не знаю» пришло через 42 мс после «не успел»)
 export const FAIL_Y = CLAIM_TO_Y        // центр последней пилюли ниже — не успел
 export const LEAD_IN_MS = 0             // первая пилюля выезжает из-за верхнего края на глазах (появиться посреди экрана рывком нельзя)
 export const LOCK_STAGGER_MS = 140      // куски принятого повтора защёлкиваются по очереди
@@ -111,7 +112,7 @@ export function createStudentGame({ step, chunks, estMs = c => estChunkMs(chunks
     return { idx, parts: rp.parts, target: repTarget[idx], text: textOf(chunks, rp.parts), state: idx < from ? 'skip' : 'todo', tries: 0, pills: [], tk: 0, cnt, cum, durs, offs, lanes: rp.lane != null ? [rp.lane] : rp.parts.map(c => laneOf(n, c, idx)), speed: rp.speed ?? 1, y0: rp.y0 ?? null, cap: rp.cap ?? null, say: rp.say ?? null, trap: !!rp.trap, reveal: rp.reveal ?? null, ...(rp.gate ? { gate: true } : {}) } // lane / speed / cap / reveal — «Гонка с Питом»: своя дорожка, скорость, подпись внутри пилюли и слово, которое проявится при промахе
   })
   const life = Math.max(0, ...reps.map(r => repLifeMs(r.offs.at(-1)) / Math.min(1, r.speed > 0 ? r.speed : 1))) // медленная пилюля (экзамен «Шкала памяти»: скорость 0,5) живёт на экране дольше — бюджет ступени считает её настоящую жизнь; раньше он считался по полной скорости конвейера, и при нескольких «не успел» подряд последнее слово блока экзамена не выезжало вовсе (время ступени «вышло»). Быстрые пилюли бюджет не уменьшают
-  return { t: 0, boost: step.boost ?? null, overlap, holdAll: !!step.holdAll, holdMax: step.holdMax > 0 ? step.holdMax : MAX_HOLD_MS, preSay: !!step.preSay, claimGap: step.claimGap ?? 0, preGap: step.preGap ?? 0, gapAt: step.goodAt ?? [], goodDone: 0, up: !!step.reverse, maxTries, leadIn, budget: budget ?? budgetOf(reps.length - from, life), reps, pills: [], nextId: 1, nextSpawn: 0, claimed: 0, locked: 0, failed: [], seenSeq: 0, seenMisses: 0, spentTail: null, finished: false, spawned: 0, waited: 0 }
+  return { t: 0, boost: step.boost ?? null, overlap, holdAll: !!step.holdAll, holdMax: step.holdMax > 0 ? step.holdMax : MAX_HOLD_MS, preSay: !!step.preSay, claimGap: step.claimGap ?? 0, preGap: step.preGap ?? 0, gapAt: step.goodAt ?? [], goodDone: 0, up: !!step.reverse, maxTries, leadIn, budget: budget ?? budgetOf(reps.length - from, life), reps, pills: [], nextId: 1, nextSpawn: 0, claimed: 0, locked: 0, failed: [], seenSeq: 0, seenMisses: 0, spentTail: null, finished: false, spawned: 0, waited: 0, passWait: !!step.pass }
 }
 
 /** Принять повтор rep: защёлкнуть куски, учесть паузу до следующего, событие claim (слово из итога или — «в последний момент» — из черновика, см. stepStudent) */
@@ -133,7 +134,7 @@ function claimRep(g, rep, t, tail, events) {
  * (у «Гонки» повтор с уже сказанным переводом выезжает заранее, spawnEarly).
  * Возвращает события шага: spawn / piece-ok / claim / snap / win / fail / miss / late / done. Состояние g меняется на месте.
  */
-export function stepStudent(g, t, { level = 0, seq = [], misses = 0, confirmed = true, tail = null, hold = false, pitMs = hold ? Infinity : 0, heardT = -Infinity } = {}) { // heardT — когда (по шкале t) распознаватель последний раз что-то услышал: для «аванса» заливки
+export function stepStudent(g, t, { level = 0, seq = [], misses = 0, confirmed = true, tail = null, hold = false, pitMs = hold ? Infinity : 0, heardT = -Infinity, pend = false } = {}) { // heardT — когда (по шкале t) распознаватель последний раз что-то услышал: для «аванса» заливки
   const events = []
   const dt = Math.max(0, t - g.t) / 1000
   g.t = t
@@ -148,8 +149,10 @@ export function stepStudent(g, t, { level = 0, seq = [], misses = 0, confirmed =
       if (isClaimable(rep)) stepFill(rep, dt, { level, confirmed, spoken, t, events, heardT })
       if (rep.pills.at(-1).y > FAIL_Y && tail && tail !== g.spentTail && tail.target === rep.target && !rep.trap && confirmed && t - heardT < DRAFT_FRESH_MS) { // время вышло, а в черновике уже ВЕРНОЕ слово пилюли (итог ещё не пришёл): засчитываем по черновику — «в последний момент», хвост закрыт (spentTail), новые слова эту пилюлю уже не касаются (владелец, журнал v3.3.276: «пытаюсь» было верным, итог опоздал)
         claimRep(g, rep, t, tail, events); events.at(-1).draft = true; lateClaim = true
-      } else if (rep.pills.at(-1).y > FAIL_Y && rep.state === 'fly' && (rep.graceAt != null || level > 0 || (tail && tail !== g.spentTail && confirmed && t - heardT < DRAFT_FRESH_MS)) && (rep.graceAt ??= t) + SPEAK_GRACE_MS > t && rep.pills.at(-1).y < EXIT_Y - 2) {
+      } else if (!rep.pass && rep.pills.at(-1).y > FAIL_Y && rep.state === 'fly' && (rep.graceAt != null || level > 0 || (tail && tail !== g.spentTail && confirmed && t - heardT < DRAFT_FRESH_MS)) && (rep.graceAt ??= t) + SPEAK_GRACE_MS > t && rep.pills.at(-1).y < EXIT_Y - 2) {
         // пилюля прошла границу, но ученик говорит (голос звучит / черновик есть): ждём итог — он может засчитать слово (rep.graceAt открывает приём ниже границы, isClaimable)
+      } else if (g.passWait && pend && !rep.pass && rep.pills.at(-1).y > FAIL_Y && (rep.graceAt ??= t) + INTRO_WAIT_MS > t && rep.pills.at(-1).y < EXIT_Y - 2) {
+        // только игра-знакомство: время вышло, но ученик ещё говорит или итог распознавателя в пути (pend) — ждём его: там может быть «не знаю» или само слово
       } else if (rep.pass || rep.pills.at(-1).y > FAIL_Y) { // rep.pass — только игра-знакомство: ответ «не знаю» (pitrace/intro/introPass.js) — слово уходит сразу, как «не успел», без ошибки
         rep.state = rep.tries + 1 >= g.maxTries || t >= g.budget ? 'lost' : 'todo'
         rep.tries += 1
